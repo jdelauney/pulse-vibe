@@ -47,7 +47,8 @@ test("--dernieres --majeures : toutes les versions montent", () => {
   assert.throws(() => lireArguments(["--inconnue"]), /Option inconnue/);
   assert.strictEqual(lireArguments([]).base, "neon");
   assert.strictEqual(lireArguments(["--base", "postgres"]).base, "postgres");
-  assert.throws(() => lireArguments(["--base", "mariadb"]), /Base inconnue/);
+  assert.strictEqual(lireArguments(["--base", "mariadb"]).base, "mariadb");
+  assert.throws(() => lireArguments(["--base", "sqlite"]), /Base inconnue/);
   assert.strictEqual(lireArguments([]).hebergement, "vercel");
   for (const h of ["docker", "serveur"]) assert.strictEqual(lireArguments(["--hebergement", h]).hebergement, h);
   assert.throws(() => lireArguments(["--hebergement", "netlify"]), /Hébergement inconnu/);
