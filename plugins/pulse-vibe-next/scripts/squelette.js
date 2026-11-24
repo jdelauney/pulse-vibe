@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 // Pulse Next.js – création du projet de départ (`pulse-aidd pile squelette`, depuis /pulse:tech).
 //
-//   pulse-aidd pile squelette --nom "<nom du projet>" [--description "<une phrase>"] [--base neon|postgres] [--hebergement vercel|docker|serveur] [--dossier <chemin>]
+//   pulse-aidd pile squelette --nom "<nom du projet>" [--description "<une phrase>"] [--base neon|postgres|mariadb] [--hebergement vercel|docker|serveur] [--dossier <chemin>]
 //
 // Copie templates/squelette/ dans le dossier du projet (le dossier courant par défaut), puis, par-dessus,
 // les fichiers des variantes choisies, une par axe (templates/squelette-variantes/<axe>/<valeur>/) :
-//   --base         neon (par défaut) : Neon pour tout ; postgres : PostgreSQL dans Docker en local, Neon en ligne
+//   --base         neon (par défaut) : Neon pour tout ; postgres : PostgreSQL dans Docker en local, Neon en ligne ;
+//                  mariadb : MariaDB (ou MySQL) partout, dans Docker en local (tests compris)
 //   --hebergement  vercel (par défaut) : vercel.json ; docker : image de production (Dockerfile, .dockerignore),
-//                  compose.production.yml (site, migrations ; au choix PostgreSQL et sa sauvegarde, Caddy) et
+//                  compose.production.yml (site, migrations ; au choix la base et sa sauvegarde, Caddy) et
 //                  scripts/deployer.sh ; serveur : Node.js lancé par un service systemd (deploiement/site.service),
 //                  Caddy au choix (deploiement/Caddyfile), .nvmrc et scripts/deployer.sh
-// Le package.json d'une variante ne porte que ce qu'elle ajoute (scripts), fusionné dans celui du squelette.
+// Une combinaison des deux axes (templates/squelette-variantes/combinaisons/<base>-<hebergement>/) remplace, s'il le
+// faut, un fichier des variantes (ex. compose.production.yml de docker avec une base MariaDB).
+// Le package.json d'une variante ne porte que ce qu'elle change, fusionné dans celui du squelette : scripts et
+// dépendances ajoutés ; « retirer » : dépendances du squelette inutiles à la variante, retirées d'un package.json neuf.
 // Principe : ne rien remplacer. Un fichier déjà présent est gardé tel quel et signalé ;
 // .gitignore, .env.example, .gitattributes et .npmrc reçoivent seulement les lignes qui leur manquent.
 // N'installe rien : la commande suivante est « npm install ».
@@ -33,7 +37,7 @@ const MODELES_A_FUSIONNER = {
 const EXTENSIONS_TEXTE = new Set([".ts", ".tsx", ".js", ".mjs", ".json", ".css", ".md", ".template", ".yml", ".sh", ".service", ""]);
 // Variantes du squelette, par axe : fichiers posés par-dessus le squelette commun.
 const VARIANTES = path.join(__dirname, "..", "templates", "squelette-variantes");
-const BASES = ["neon", "postgres"];
+const BASES = ["neon", "postgres", "mariadb"];
 const BASE_PAR_DEFAUT = "neon";
 const HEBERGEMENTS = ["vercel", "docker", "serveur"];
 const HEBERGEMENT_PAR_DEFAUT = "vercel";
@@ -137,14 +141,16 @@ function creerSquelette(opts) {
     bilan.crees.push(rel);
   }
   let ajoutes = 0;
-  for (const fragment of fragmentsPaquet) ajoutes += completerScripts(path.join(opts.dossier, "package.json"), JSON.parse(fs.readFileSync(fragment, "utf8")).scripts || {});
-  if (ajoutes && bilan.gardes.includes("package.json")) bilan.fusionnes.push(`package.json (${ajoutes} script${ajoutes > 1 ? "s" : ""})`);
+  const neuf = bilan.crees.includes("package.json");
+  for (const fragment of fragmentsPaquet) ajoutes += completerPaquet(path.join(opts.dossier, "package.json"), JSON.parse(fs.readFileSync(fragment, "utf8")), neuf);
+  if (ajoutes && bilan.gardes.includes("package.json")) bilan.fusionnes.push(`package.json (${ajoutes} ajout${ajoutes > 1 ? "s" : ""})`);
   return bilan;
 }
 
 /**
  * Fichiers à poser : le squelette commun, puis ceux de chaque variante choisie (base, puis hébergement), qui
- * remplacent un fichier commun de même chemin ; deux variantes ne posent jamais le même fichier.
+ * remplacent un fichier commun de même chemin ; deux variantes ne posent jamais le même fichier. Enfin, ceux de leur
+ * combinaison (combinaisons/<base>-<hebergement>/), qui peuvent remplacer un fichier d'une variante.
  * Rend { sources: [[chemin relatif, source]], fragmentsPaquet : les package.json des variantes }.
  */
 function sourcesDuSquelette(base, hebergement = HEBERGEMENT_PAR_DEFAUT) {
@@ -166,18 +172,40 @@ function sourcesDuSquelette(base, hebergement = HEBERGEMENT_PAR_DEFAUT) {
       sources.set(rel, path.join(dossierVariante, rel));
     }
   }
+  const combinaison = path.join(VARIANTES, "combinaisons", `${base}-${hebergement}`);
+  if (fs.existsSync(combinaison)) for (const rel of listerFichiers(combinaison)) sources.set(rel, path.join(combinaison, rel));
   return { sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), fragmentsPaquet };
 }
 
-/** Ajoute au package.json du projet les scripts qui lui manquent ; un script déjà présent reste tel quel. Rend le nombre ajouté. */
-function completerScripts(fichier, scripts) {
+/**
+ * Ajoute au package.json du projet les scripts et les dépendances d'une variante qui lui manquent ; ce qui est déjà
+ * présent reste tel quel. Un package.json neuf (posé par ce squelette) perd aussi les dépendances de « retirer ».
+ * Rend le nombre de scripts et de dépendances ajoutés.
+ */
+function completerPaquet(fichier, fragment, neuf = false) {
   const paquet = JSON.parse(fs.readFileSync(fichier, "utf8"));
-  const manquants = Object.keys(scripts).filter((nom) => !(paquet.scripts && nom in paquet.scripts));
-  if (!manquants.length) return 0;
-  paquet.scripts = { ...paquet.scripts };
-  for (const nom of manquants) paquet.scripts[nom] = scripts[nom];
-  fs.writeFileSync(fichier, `${JSON.stringify(paquet, null, 2)}\n`);
-  return manquants.length;
+  let changes = 0;
+  let ajoutes = 0;
+  for (const groupe of ["scripts", "dependencies", "devDependencies"]) {
+    const manquants = Object.keys(fragment[groupe] || {}).filter((nom) => !(paquet[groupe] && nom in paquet[groupe]));
+    if (!manquants.length) continue;
+    paquet[groupe] = { ...paquet[groupe] };
+    for (const nom of manquants) paquet[groupe][nom] = fragment[groupe][nom];
+    // Dépendances dans l'ordre alphabétique, comme npm les écrit.
+    if (groupe !== "scripts") paquet[groupe] = Object.fromEntries(Object.entries(paquet[groupe]).sort(([a], [b]) => a.localeCompare(b)));
+    ajoutes += manquants.length;
+  }
+  changes += ajoutes;
+  for (const nom of neuf ? fragment.retirer || [] : []) {
+    for (const groupe of ["dependencies", "devDependencies"]) {
+      if (paquet[groupe] && nom in paquet[groupe]) {
+        delete paquet[groupe][nom];
+        changes++;
+      }
+    }
+  }
+  if (changes) fs.writeFileSync(fichier, `${JSON.stringify(paquet, null, 2)}\n`);
+  return ajoutes;
 }
 
 function principal() {
@@ -204,11 +232,11 @@ function principal() {
   console.log(`   ${bilan.crees.length} fichiers créés.`);
   if (bilan.fusionnes.length) console.log(`   Complétés : ${bilan.fusionnes.join(", ")}.`);
   if (bilan.gardes.length) console.log(`   Gardés tels quels (déjà présents) : ${bilan.gardes.join(", ")}.`);
-  const base = opts.base === "postgres" ? ", copie de .env.example en .env, npm run db:up (Docker Desktop lancé), npm run db:migrate" : "";
+  const base = opts.base === "postgres" || opts.base === "mariadb" ? ", copie de .env.example en .env, npm run db:up (Docker Desktop lancé), npm run db:migrate" : "";
   console.log(`\nÉtapes suivantes : npm install${base}, puis npm run dev (adresse : http://localhost:3000).`);
   if (opts.hebergement !== HEBERGEMENT_PAR_DEFAUT) console.log(`Mise en ligne (${opts.hebergement}) : pulse-aidd pile reference hebergement-${opts.hebergement}.md, le moment venu.`);
 }
 
 if (require.main === module) principal();
 
-module.exports = { creerSquelette, nomDePaquet, sourcesDuSquelette, BASES, HEBERGEMENTS };
+module.exports = { creerSquelette, nomDePaquet, sourcesDuSquelette, completerPaquet, BASES, HEBERGEMENTS, VARIANTES };

@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
+  },
+  "dependencies": {
+    "mysql2": "3.24.6"
+  },
+  "retirer": ["@neondatabase/serverless", "pg", "@types/pg", "@electric-sql/pglite"]
+}

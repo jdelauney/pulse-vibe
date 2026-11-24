@@ -100,8 +100,9 @@ function texteRecette(nom, dossier = DOSSIER) {
   return recomposer(lireDossier(path.join(dossier, nom)));
 }
 
-// Fin d'une balise réservée à certains projets : « … hebergement: docker,serveur », « … stockage: s3 », ou les deux.
-const CONDITION = /\s+(hebergement|stockage):\s+([a-z0-9]+(?:,[a-z0-9]+)*)$/;
+// Fin d'une balise réservée à certains projets : « … hebergement: docker,serveur », « … stockage: s3 », « … base: mariadb »,
+// ou plusieurs à la suite.
+const CONDITION = /\s+(hebergement|stockage|base):\s+([a-z0-9]+(?:,[a-z0-9]+)*)$/;
 // Stockage des fichiers envoyés (recette fichiers) : un service compatible S3, ou un dossier du serveur (docker, serveur).
 const STOCKAGES = ["s3", "dossier"];
 
@@ -110,12 +111,15 @@ function stockageParDefaut(hebergement) {
   return hebergement === "vercel" ? "s3" : "dossier";
 }
 
+/** Base d'un projet sans ligne « **Base** » dans docs/technical.md : Neon (le choix par défaut du squelette). */
+const BASE_PAR_DEFAUT = "neon";
+
 /**
- * Valeur d'une balise sans ses conditions : { valeur, hebergements, stockages } (null : sans condition sur cet axe).
- * Un axe écrit deux fois lève une erreur.
+ * Valeur d'une balise sans ses conditions : { valeur, hebergements, stockages, bases } (null : sans condition sur cet
+ * axe). Un axe écrit deux fois lève une erreur.
  */
 function conditions(valeur) {
-  const lues = { hebergements: null, stockages: null };
+  const lues = { hebergements: null, stockages: null, bases: null };
   let reste = valeur;
   for (let m = CONDITION.exec(reste); m; m = CONDITION.exec(reste)) {
     const axe = `${m[1]}s`;
@@ -127,20 +131,21 @@ function conditions(valeur) {
 }
 
 /** Une balise vaut-elle pour ce projet ? Un axe sans condition vaut pour tous. */
-function valablePour({ hebergements, stockages }, hebergement, stockage) {
-  return (!hebergements || hebergements.includes(hebergement)) && (!stockages || stockages.includes(stockage));
+function valablePour({ hebergements, stockages, bases }, hebergement, stockage, base = BASE_PAR_DEFAUT) {
+  return (!hebergements || hebergements.includes(hebergement)) && (!stockages || stockages.includes(stockage)) && (!bases || bases.includes(base));
 }
 
 /**
- * Le texte d'une recette pour un projet (hébergement, stockage) : chaque balise réservée à d'autres projets disparaît,
- * avec le bloc de code qui la suit. Le reste est rendu tel quel (pulse-pile-next recette, d'après docs/technical.md).
+ * Le texte d'une recette pour un projet (hébergement, stockage, base) : chaque balise réservée à d'autres projets
+ * disparaît, avec le bloc de code qui la suit. Le reste est rendu tel quel (pulse-pile-next recette, d'après
+ * docs/technical.md).
  */
-function filtrerSelonHebergement(texte, hebergement, stockage = stockageParDefaut(hebergement)) {
+function filtrerSelonHebergement(texte, hebergement, stockage = stockageParDefaut(hebergement), base = BASE_PAR_DEFAUT) {
   const lignes = texte.split("\n");
   const sortie = [];
   for (let i = 0; i < lignes.length; i++) {
     const balise = /^<!--\s*[a-z-]+:\s*(.+?)\s*-->\s*$/.exec(lignes[i]);
-    if (!balise || valablePour(conditions(balise[1]), hebergement, stockage)) {
+    if (!balise || valablePour(conditions(balise[1]), hebergement, stockage, base)) {
       sortie.push(lignes[i]);
       continue;
     }
@@ -156,19 +161,23 @@ function filtrerSelonHebergement(texte, hebergement, stockage = stockageParDefau
   return sortie.join("\n");
 }
 
-/** Lit « --hebergement <valeur> [--stockage <valeur>] » (filtre de lecture) ; stockage inconnu ou absent : celui par défaut. */
+/**
+ * Lit « --hebergement <valeur> [--stockage <valeur>] [--base <valeur>] » (filtre de lecture) ; stockage inconnu ou
+ * absent : celui par défaut ; base absente : neon.
+ */
 function lireFiltre(argv) {
   const valeur = (nom) => (argv.includes(nom) ? argv[argv.indexOf(nom) + 1] : undefined);
   const hebergement = valeur("--hebergement") || "vercel";
   const stockage = hebergement !== "vercel" && STOCKAGES.includes(valeur("--stockage")) ? valeur("--stockage") : stockageParDefaut(hebergement);
-  return { hebergement, stockage };
+  const base = /^[a-z]+$/.test(valeur("--base") || "") ? valeur("--base") : BASE_PAR_DEFAUT;
+  return { hebergement, stockage, base };
 }
 
 if (require.main === module && process.argv[2] === "--hebergement") {
-  // Filtre de lecture : pulse-pile-next recette … | node decouper-recette.js --hebergement <valeur> [--stockage <valeur>]
+  // Filtre de lecture : pulse-pile-next recette … | node decouper-recette.js --hebergement <valeur> [--stockage <valeur>] [--base <valeur>]
   const texte = fs.readFileSync(0, "utf8");
-  const { hebergement, stockage } = lireFiltre(process.argv.slice(2));
-  process.stdout.write(filtrerSelonHebergement(texte, hebergement, stockage));
+  const { hebergement, stockage, base } = lireFiltre(process.argv.slice(2));
+  process.stdout.write(filtrerSelonHebergement(texte, hebergement, stockage, base));
 } else if (require.main === module) {
   const nom = process.argv[2];
   if (!nom || !/^[a-z0-9-]+$/.test(nom)) {
@@ -192,4 +201,4 @@ if (require.main === module && process.argv[2] === "--hebergement") {
   console.log(`${nom} : ${Object.keys(fichiers).length} fichiers dans references/recettes/${nom}/ ; retirer ${nom}.md avec git rm.`);
 }
 
-module.exports = { decouper, recomposer, lireDossier, texteRecette, identifiant, conditions, valablePour, filtrerSelonHebergement, lireFiltre, stockageParDefaut, STOCKAGES };
+module.exports = { decouper, recomposer, lireDossier, texteRecette, identifiant, conditions, valablePour, filtrerSelonHebergement, lireFiltre, stockageParDefaut, STOCKAGES, BASE_PAR_DEFAUT };

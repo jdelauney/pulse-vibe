@@ -14,10 +14,12 @@ RUN npm ci --no-audit --no-fund
 # 2. Tests, puis construction. Un test qui échoue arrête tout : le site en ligne reste celui d'avant.
 # Les secrets ne servent pas ici (ils resteraient lisibles dans l'image) : ils arrivent au démarrage,
 # depuis le fichier .env du serveur. SITE_URL (pas un secret) sert aux pages construites d'avance.
+# Base MariaDB : aucune base ici, les tests qui en ont besoin sont sautés (TESTS_SANS_BASE) ; ils passent sur le poste
+# et dans la CI. PostgreSQL : sans effet, ses tests tournent sur PGlite, en mémoire.
 FROM dependances AS construction
 COPY . .
 ARG SITE_URL
-ENV NEXT_TELEMETRY_DISABLED=1 PULSE_SORTIE=standalone SKIP_ENV_VALIDATION=1 SITE_URL=${SITE_URL}
+ENV NEXT_TELEMETRY_DISABLED=1 PULSE_SORTIE=standalone SKIP_ENV_VALIDATION=1 TESTS_SANS_BASE=1 SITE_URL=${SITE_URL}
 RUN test -n "$SITE_URL" || { echo "SITE_URL manque dans le fichier .env du serveur (ex. https://www.mon-site.fr)." >&2; exit 1; }
 RUN npm test
 RUN npm run build

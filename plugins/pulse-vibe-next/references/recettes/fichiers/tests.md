@@ -537,7 +537,7 @@ describe("Stockage des fichiers sur le disque", () => {
 });
 ```
 
-### Intégration (Vitest + PGlite)
+### Intégration (Vitest et la base de test)
 
 Le repository reçoit la base de test : aucune doublure de session ni de `getDb()`.
 

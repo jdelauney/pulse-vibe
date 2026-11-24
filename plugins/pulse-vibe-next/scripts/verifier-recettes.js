@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pulse Next.js – vérification des recettes (outil du dépôt : CI et maintenance).
 //
-//   node plugins/pulse-vibe-next/scripts/verifier-recettes.js [--recettes connexion,liste | --toutes | --depuis <ref>] [--hebergement vercel|docker|serveur] [--stockage s3|dossier] [--projet <dossier>] [--garder]
+//   node plugins/pulse-vibe-next/scripts/verifier-recettes.js [--recettes connexion,liste | --toutes | --depuis <ref>] [--base neon|postgres|mariadb] [--hebergement vercel|docker|serveur] [--stockage s3|dossier] [--projet <dossier>] [--garder]
 //
 //   --recettes   recettes à appliquer, dans l'ordre (par défaut : la chaîne connexion → liste)
 //   --toutes     vérifie chaque chaîne de CHAINES, chacune sur un squelette neuf ; résumé à la fin (CI : chaque semaine et à la demande)
@@ -11,11 +11,14 @@
 //                et --depuis vérifient aussi CHAINES_SERVEUR avec l'hébergement serveur
 //   --stockage   stockage des fichiers (recette fichiers) : s3 sur Vercel (seul possible), dossier par défaut ailleurs ;
 //                --toutes et --depuis vérifient chaque stockage sur le serveur pour une chaîne qui a des blocs « stockage: »
+//   --base       base du squelette (neon par défaut) : seuls les blocs de cette base sont posés ; mariadb : les tests
+//                tournent sur une vraie MariaDB, celle de TEST_DATABASE_URL (service de la CI) ou, sans elle, celle du
+//                docker-compose.yml du projet, lancée pour la chaîne puis retirée (Docker doit tourner, port 3306 libre)
 //   --projet     projet déjà créé et installé (sinon : squelette posé dans un dossier temporaire, puis npm install)
 //   --garder     garde le dossier temporaire et l'indique (pour regarder un échec)
 //
 // Pose sur le squelette le code balisé de chaque recette, dans l'ordre du document, puis :
-// npm run check, npm run typecheck, npm test (PGlite), npm run build. Sort en erreur au premier échec.
+// npm run check, npm run typecheck, npm test (PGlite, ou MariaDB), npm run build. Sort en erreur au premier échec.
 //
 // Balisage d'une recette (commentaires HTML, invisibles une fois le Markdown affiché) :
 //   <!-- fichier: <chemin> -->                         juste avant un bloc de code : le fichier entier
@@ -31,8 +34,9 @@
 //   <!-- sans-verification: <raison> -->               juste avant un bloc : bloc laissé de côté, listé à la fin
 // Chaque balise peut finir par « hebergement: <valeurs> » (ex. <!-- fichier: <chemin> hebergement: docker,serveur -->) :
 // elle ne vaut que pour ces hébergements (ligne « **Hébergement** » de docs/technical.md) ; sans elle, pour tous. De même
-// « stockage: s3|dossier » (ligne « **Stockage des fichiers** », recette fichiers), seule ou après l'hébergement. Seuls
-// les blocs qui diffèrent d'un projet à l'autre existent en double.
+// « stockage: s3|dossier » (ligne « **Stockage des fichiers** », recette fichiers) et « base: <valeurs> » (ligne « **Base** » :
+// le code qui dépend du dialecte SQL, base: neon,postgres et base: mariadb), seules ou à la suite. Seuls les blocs qui
+// diffèrent d'un projet à l'autre existent en double.
 // Un bloc sans balise reste une explication : il n'est pas posé.
 "use strict";
 
@@ -42,8 +46,8 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const RECETTES = path.join(__dirname, "..", "references", "recettes");
-const { texteRecette, conditions, valablePour, stockageParDefaut, STOCKAGES } = require("./decouper-recette.js");
-const { HEBERGEMENTS } = require("./squelette.js");
+const { texteRecette, conditions, valablePour, stockageParDefaut, STOCKAGES, BASE_PAR_DEFAUT } = require("./decouper-recette.js");
+const { HEBERGEMENTS, BASES } = require("./squelette.js");
 const CHAINE = ["connexion", "liste"];
 // Chaînes vérifiées par la CI (--toutes, --depuis), dans l'ordre d'application. Chaque recette du pack figure
 // dans l'une d'elles (tests/verifier-recettes.test.js).
@@ -109,8 +113,10 @@ function analyserCommande(commande, numero) {
   if (programme === "npm" && args.length === 2 && args[0] === "run" && args[1] === "db:generate") return { programme, args };
   throw new Error(`ligne ${numero} : commande non permise dans une balise : ${commande}`);
 }
-// drizzle-kit generate lit une adresse sans s'y connecter.
-const ADRESSE_FACTICE = "postgresql://verification@localhost:5432/verification";
+// drizzle-kit generate lit une adresse sans s'y connecter (PostgreSQL : DATABASE_URL_DIRECT ; MariaDB : DATABASE_URL).
+const ADRESSES_FACTICES = { DATABASE_URL_DIRECT: "postgresql://verification@localhost:5432/verification", DATABASE_URL: "mysql://verification@127.0.0.1:3306/verification" };
+// Projet Compose de la base MariaDB des tests, lancée pour une chaîne puis retirée avec son volume.
+const PROJET_COMPOSE = "pulse-verification-recettes";
 const BALISE = /^<!--\s*(fichier|ajout|remplacer-ligne|remplacer|commande|supprimer|deplacer|sans-verification):\s*(.+?)\s*-->\s*$/;
 
 /** Refuse un chemin hors du projet : absolu, lecteur Windows, option déguisée, « .. ». */
@@ -135,14 +141,15 @@ function lireCible(type, valeur, numero) {
  * Étapes balisées d'une recette, dans l'ordre : { type, chemin?, ancre?, commande?, contenu?, ligne }. Les balises réservées
  * à d'autres hébergements sont lues (et leur bloc consommé), puis laissées de côté.
  */
-function extraireEtapes(texte, { hebergement = "vercel", stockage = stockageParDefaut(hebergement) } = {}) {
+function extraireEtapes(texte, { hebergement = "vercel", stockage = stockageParDefaut(hebergement), base = BASE_PAR_DEFAUT } = {}) {
   const lignes = texte.replace(/\r\n/g, "\n").split("\n");
   const etapes = [];
   let attente = null; // balise de fichier qui attend son bloc
   const garder = (etape) => {
-    if (!valablePour(etape, hebergement, stockage)) return;
+    if (!valablePour(etape, hebergement, stockage, base)) return;
     if (!etape.hebergements) delete etape.hebergements;
     if (!etape.stockages) delete etape.stockages;
+    if (!etape.bases) delete etape.bases;
     etapes.push(etape);
   };
   for (let i = 0; i < lignes.length; i++) {
@@ -157,23 +164,24 @@ function extraireEtapes(texte, { hebergement = "vercel", stockage = stockageParD
       } catch (e) {
         throw new Error(`ligne ${i + 1} : ${e.message}`);
       }
-      const { valeur, hebergements, stockages } = lues;
+      const { valeur, hebergements, stockages, bases } = lues;
       for (const h of hebergements || []) if (!HEBERGEMENTS.includes(h)) throw new Error(`ligne ${i + 1} : hébergement inconnu : ${h} (${HEBERGEMENTS.join(", ")})`);
       for (const x of stockages || []) if (!STOCKAGES.includes(x)) throw new Error(`ligne ${i + 1} : stockage inconnu : ${x} (${STOCKAGES.join(", ")})`);
+      for (const b of bases || []) if (!BASES.includes(b)) throw new Error(`ligne ${i + 1} : base inconnue : ${b} (${BASES.join(", ")})`);
       if (type === "commande") {
         analyserCommande(valeur, i + 1);
-        garder({ type, commande: valeur, ligne: i + 1, hebergements, stockages });
+        garder({ type, commande: valeur, ligne: i + 1, hebergements, stockages, bases });
       } else if (type === "supprimer") {
-        garder({ type, chemin: verifierChemin(valeur, i + 1), ligne: i + 1, hebergements, stockages });
+        garder({ type, chemin: verifierChemin(valeur, i + 1), ligne: i + 1, hebergements, stockages, bases });
       } else if (type === "deplacer") {
         const m = /^(\S+)\s+vers:\s+(\S+)$/.exec(valeur);
         if (!m) throw new Error(`ligne ${i + 1} : deplacer demande « <source> vers: <destination> »`);
-        garder({ type, chemin: verifierChemin(m[1], i + 1), vers: verifierChemin(m[2], i + 1), ligne: i + 1, hebergements, stockages });
+        garder({ type, chemin: verifierChemin(m[1], i + 1), vers: verifierChemin(m[2], i + 1), ligne: i + 1, hebergements, stockages, bases });
       } else if (type === "sans-verification") {
         if (!/\S/.test(valeur)) throw new Error(`ligne ${i + 1} : sans-verification demande une raison`);
-        attente = { type, raison: valeur.trim(), ligne: i + 1, hebergements, stockages };
+        attente = { type, raison: valeur.trim(), ligne: i + 1, hebergements, stockages, bases };
       }
-      else attente = { type, ...lireCible(type, valeur, i + 1), ligne: i + 1, hebergements, stockages };
+      else attente = { type, ...lireCible(type, valeur, i + 1), ligne: i + 1, hebergements, stockages, bases };
       continue;
     }
     if (!attente) continue;
@@ -275,9 +283,9 @@ function poserEtape(dossier, e) {
  * Les blocs sans-verification s'ajoutent à nonVerifies. Une recette dont aucun fichier n'est posé (fichier, ajout,
  * remplacer, remplacer-ligne) ne vérifierait rien : échec.
  */
-function poserRecette(dossier, nom, nonVerifies, texte = null, hebergement = "vercel", stockage = stockageParDefaut(hebergement)) {
+function poserRecette(dossier, nom, nonVerifies, texte = null, hebergement = "vercel", stockage = stockageParDefaut(hebergement), base = BASE_PAR_DEFAUT) {
   if (texte === null && !fs.existsSync(path.join(RECETTES, nom, "index.md"))) throw new Error(`recette introuvable : ${nom}`);
-  const etapes = extraireEtapes(texte === null ? texteRecette(nom) : texte, { hebergement, stockage });
+  const etapes = extraireEtapes(texte === null ? texteRecette(nom) : texte, { hebergement, stockage, base });
   if (!etapes.length) throw new Error(`recette ${nom} : aucune balise (voir l'en-tête de ce script)`);
   const nonVerifiees = etapes.filter((e) => e.type === "sans-verification").length;
   console.log(`\n■ Recette ${nom} : ${etapes.length} étapes, dont ${nonVerifiees} non vérifiée${nonVerifiees > 1 ? "s" : ""}`);
@@ -290,7 +298,7 @@ function poserRecette(dossier, nom, nonVerifies, texte = null, hebergement = "ve
     if (e.type === "commande") {
       // shadcn demande confirmation pour un composant déjà présent : --yes --overwrite répond à sa place.
       const { programme, args } = analyserCommande(e.commande, e.ligne);
-      lancer(programme, programme === "npx" ? [...args, "--yes", "--overwrite"] : args, dossier, { DATABASE_URL_DIRECT: ADRESSE_FACTICE });
+      lancer(programme, programme === "npx" ? [...args, "--yes", "--overwrite"] : args, dossier, ADRESSES_FACTICES);
       continue;
     }
     const pose = poserEtape(dossier, e);
@@ -301,11 +309,11 @@ function poserRecette(dossier, nom, nonVerifies, texte = null, hebergement = "ve
 }
 
 function lireArguments(argv) {
-  const opts = { recettes: CHAINE, projet: null, garder: false, toutes: false, depuis: null, hebergement: "vercel", stockage: null };
+  const opts = { recettes: CHAINE, projet: null, garder: false, toutes: false, depuis: null, hebergement: "vercel", stockage: null, base: BASE_PAR_DEFAUT };
   let recettesDonnees = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (["--recettes", "--projet", "--hebergement", "--stockage"].includes(a) && (argv[i + 1] === undefined || argv[i + 1].startsWith("--"))) throw new Error(`${a} demande une valeur`);
+    if (["--recettes", "--projet", "--hebergement", "--stockage", "--base"].includes(a) && (argv[i + 1] === undefined || argv[i + 1].startsWith("--"))) throw new Error(`${a} demande une valeur`);
     // Une référence Git ne commence jamais par « - » : la refuser évite qu'elle soit lue comme une option de git diff.
     if (a === "--depuis" && (argv[i + 1] === undefined || argv[i + 1].startsWith("-") || argv[i + 1] === "")) throw new Error("--depuis demande une référence Git (branche ou commit)");
     if (a === "--recettes") {
@@ -316,6 +324,9 @@ function lireArguments(argv) {
     else if (a === "--hebergement") {
       opts.hebergement = argv[++i];
       if (!HEBERGEMENTS.includes(opts.hebergement)) throw new Error(`Hébergement inconnu : ${opts.hebergement}. Valeurs possibles : ${HEBERGEMENTS.join(", ")}.`);
+    } else if (a === "--base") {
+      opts.base = argv[++i];
+      if (!BASES.includes(opts.base)) throw new Error(`Base inconnue : ${opts.base}. Valeurs possibles : ${BASES.join(", ")}.`);
     } else if (a === "--stockage") {
       opts.stockage = argv[++i];
       if (!STOCKAGES.includes(opts.stockage)) throw new Error(`Stockage inconnu : ${opts.stockage}. Valeurs possibles : ${STOCKAGES.join(", ")}.`);
@@ -331,21 +342,36 @@ function lireArguments(argv) {
   return opts;
 }
 
+/**
+ * Base MariaDB des tests d'une chaîne : celle de TEST_DATABASE_URL (service de la CI), sinon celle du docker-compose.yml
+ * du projet, lancée ici. Rend la fonction qui la retire (rien à retirer pour celle de la CI).
+ */
+function lancerBaseDeTest(dossier) {
+  if (process.env.TEST_DATABASE_URL) return () => {};
+  const compose = ["compose", "-p", PROJET_COMPOSE];
+  const retirer = () => spawnSync("docker", [...compose, "down", "--volumes"], { cwd: dossier, stdio: "ignore" });
+  retirer();
+  lancer("docker", [...compose, "up", "-d", "--wait"], dossier);
+  return retirer;
+}
+
 /** Vérifie une chaîne de recettes sur un squelette neuf (ou sur --projet) ; rend { reussi, nonVerifies } (blocs laissés de côté, avec leur raison). */
-function verifierChaine(recettes, { projet = null, garder = false, hebergement = "vercel", stockage = stockageParDefaut(hebergement) } = {}) {
+function verifierChaine(recettes, { projet = null, garder = false, hebergement = "vercel", stockage = stockageParDefaut(hebergement), base = BASE_PAR_DEFAUT } = {}) {
   let dossier = projet;
   const temporaire = !dossier;
   let reussi = false;
+  let retirerBase = () => {};
   const nonVerifies = [];
+  const projetVerifie = { hebergement, stockage, base };
   try {
     if (temporaire) {
       const { creerSquelette } = require("./squelette");
       dossier = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-recettes-"));
-      creerSquelette({ nom: "Projet de vérification", description: "Vérification automatique des recettes.", hebergement, dossier });
+      creerSquelette({ nom: "Projet de vérification", description: "Vérification automatique des recettes.", base, hebergement, dossier });
       lancer("npm", ["install", "--no-audit", "--no-fund"], dossier);
     }
     const poses = [];
-    for (const nom of recettes) poses.push(...poserRecette(dossier, nom, nonVerifies, null, hebergement, stockage));
+    for (const nom of recettes) poses.push(...poserRecette(dossier, nom, nonVerifies, null, hebergement, stockage, base));
     // Mise en forme Biome des fichiers posés (et toujours présents) : un écart de forme se corrige chez la personne par npm run format.
     const uniques = [...new Set(poses)].filter((p) => fs.existsSync(path.join(dossier, p)));
     const avant = new Map(uniques.map((p) => [p, fs.readFileSync(path.join(dossier, p), "utf8")]));
@@ -357,13 +383,15 @@ function verifierChaine(recettes, { projet = null, garder = false, hebergement =
     if (reformes.length) console.log(`\n⚠️ Mise en forme différente de Biome (à reporter dans la recette) :\n  ${reformes.join("\n  ")}`);
     lancer("npm", ["run", "check"], dossier);
     lancer("npm", ["run", "typecheck"], dossier);
+    if (base === "mariadb") retirerBase = lancerBaseDeTest(dossier);
     lancer("npm", ["test"], dossier);
     lancer("npm", ["run", "build"], dossier, { SKIP_ENV_VALIDATION: "1" });
-    console.log(`\n✅ Recettes vérifiées : ${recettes.join(" → ")} (${libelle({ hebergement, stockage })}).`);
+    console.log(`\n✅ Recettes vérifiées : ${recettes.join(" → ")} (${libelle(projetVerifie)}).`);
     reussi = true;
   } catch (e) {
-    console.error(`\n❌ Échec (${recettes.join(" → ")}, ${libelle({ hebergement, stockage })}) : ${e.message}`);
+    console.error(`\n❌ Échec (${recettes.join(" → ")}, ${libelle(projetVerifie)}) : ${e.message}`);
   } finally {
+    retirerBase();
     // Après un succès comme après un échec : les blocs laissés de côté restent à relire à la main.
     if (nonVerifies.length) console.log(`\n⚠️ Blocs non vérifiés (raison écrite dans la recette) :\n  ${nonVerifies.join("\n  ")}`);
     if (temporaire && dossier) {
@@ -382,9 +410,9 @@ function verifierChaine(recettes, { projet = null, garder = false, hebergement =
   return { reussi, nonVerifies };
 }
 
-/** « hébergement serveur, stockage s3 » : le projet sur lequel une chaîne est vérifiée. */
-function libelle({ hebergement, stockage }) {
-  return `hébergement ${hebergement}, stockage ${stockage}`;
+/** « base mariadb, hébergement serveur, stockage s3 » : le projet sur lequel une chaîne est vérifiée (la base Neon, par défaut, est tue). */
+function libelle({ hebergement, stockage, base = BASE_PAR_DEFAUT }) {
+  return `${base === BASE_PAR_DEFAUT ? "" : `base ${base}, `}hébergement ${hebergement}, stockage ${stockage}`;
 }
 
 /** Une chaîne a-t-elle des blocs propres à un stockage (balises « stockage: ») ? */
@@ -398,9 +426,10 @@ function aDesStockages(recettes) {
  */
 function chainesAVerifier(opts) {
   const stockage = opts.stockage || stockageParDefaut(opts.hebergement);
-  const avec = (chaines) => chaines.map((recettes) => ({ recettes, hebergement: opts.hebergement, stockage }));
+  const base = opts.base || BASE_PAR_DEFAUT;
+  const avec = (chaines) => chaines.map((recettes) => ({ recettes, hebergement: opts.hebergement, stockage, base }));
   const surServeur = (chaines) =>
-    chaines.flatMap((recettes) => (aDesStockages(recettes) ? STOCKAGES : [stockageParDefaut("serveur")]).map((s) => ({ recettes, hebergement: "serveur", stockage: s })));
+    chaines.flatMap((recettes) => (aDesStockages(recettes) ? STOCKAGES : [stockageParDefaut("serveur")]).map((s) => ({ recettes, hebergement: "serveur", stockage: s, base })));
   const toutes = () => [...avec(CHAINES), ...surServeur(CHAINES_SERVEUR)];
   if (opts.toutes) return toutes();
   if (!opts.depuis) return avec([opts.recettes]);
@@ -425,7 +454,7 @@ function principal() {
   const echecs = [];
   const nonVerifies = new Set();
   for (const chaine of chaines) {
-    const r = verifierChaine(chaine.recettes, { ...opts, hebergement: chaine.hebergement, stockage: chaine.stockage });
+    const r = verifierChaine(chaine.recettes, { ...opts, hebergement: chaine.hebergement, stockage: chaine.stockage, base: chaine.base });
     if (!r.reussi) echecs.push(chaine);
     for (const bloc of r.nonVerifies) nonVerifies.add(bloc);
   }
