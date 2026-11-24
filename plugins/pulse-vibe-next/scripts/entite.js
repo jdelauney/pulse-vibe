@@ -12,6 +12,7 @@
 // suppression ; tests) d'après sa description JSON, rédigée depuis les « Informations manipulées » de la spec.
 // Format de la description : references/entite.md (`pulse-aidd pile reference entite.md`).
 // Le code reprend celui de la recette `liste`, généralisé. Prérequis : le squelette et la recette `connexion`.
+// Le code de src/db suit la base du projet (PostgreSQL, ou MariaDB : baseDuProjet) ; le reste est le même.
 // Ne remplace aucun fichier : un fichier déjà présent est un conflit (liste affichée, code 1, rien n'est écrit).
 // Seules exceptions : les aides communes à plusieurs entités (src/lib/helpers/…), gardées telles quelles quand
 // elles exportent déjà ce dont l'entité a besoin. Après l'écriture : mise en forme par le Biome du projet
@@ -294,6 +295,20 @@ const PREREQUIS = [
   { chemin: "e2e/aides/connexion.ts", motif: /connecterNouvelUtilisateur/, aide: "la recette connexion (aide de test connecterNouvelUtilisateur)" },
 ];
 
+/**
+ * Base du projet, d'où vient le dialecte SQL du code : la ligne « **Base** : neon|postgres|mariadb » de docs/technical.md,
+ * sinon le dialecte de drizzle.config.ts (« mysql » : mariadb) ; neon par défaut.
+ */
+function baseDuProjet(dossier) {
+  const lire = (rel) => {
+    const f = path.join(dossier, ...rel.split("/"));
+    return fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+  };
+  const ligne = /^\*\*Base\*\* *: *([a-z]+)/m.exec(lire("docs/technical.md"));
+  if (ligne && ["neon", "postgres", "mariadb"].includes(ligne[1])) return ligne[1];
+  return /dialect: "mysql"/.test(lire("drizzle.config.ts")) ? "mariadb" : "neon";
+}
+
 /** Ce qui manque au projet pour recevoir une entité : une ligne par prérequis absent. */
 function prerequisManquants(dossier) {
   return PREREQUIS.filter(({ chemin, motif }) => {
@@ -425,7 +440,7 @@ function principal(argv, sortie = console.log) {
     return 1;
   }
   const { genererFichiers } = require("./entite-modeles.js");
-  const fichiers = genererFichiers(entite, { us: opts.us });
+  const fichiers = genererFichiers(entite, { us: opts.us, base: baseDuProjet(opts.dossier) });
   const { aEcrire, gardes, conflits } = planifier(fichiers, opts.dossier);
   const titre = `Entité « ${entite.libelle} » (${entite.route})`;
   if (conflits.length) {
@@ -444,7 +459,7 @@ function principal(argv, sortie = console.log) {
   return 0;
 }
 
-module.exports = { validerDescription, lireDescription, lireArguments, planifier, ecrire, prerequisManquants, composantsNecessaires, gestesSuivants, principal, Grammaire, pascal, camel, snake, kebab, constante, enFrancais, majuscule, minuscule, TYPES };
+module.exports = { validerDescription, lireDescription, lireArguments, baseDuProjet, planifier, ecrire, prerequisManquants, composantsNecessaires, gestesSuivants, principal, Grammaire, pascal, camel, snake, kebab, constante, enFrancais, majuscule, minuscule, TYPES };
 
 // Après module.exports : entite-modeles.js, chargé par principal(), importe les aides de ce fichier.
 if (require.main === module) process.exitCode = principal(process.argv.slice(2));

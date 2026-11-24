@@ -1,6 +1,6 @@
 // Pulse Next.js – les modèles de code du générateur d'entité (scripts/entite.js).
 //
-// genererFichiers(entite, { us }) rend la liste des fichiers d'un type d'information : { chemin, contenu, commun? }.
+// genererFichiers(entite, { us, base }) rend la liste des fichiers d'un type d'information : { chemin, contenu, commun? }.
 // Le code reprend celui de la recette `liste` (references/recettes/liste/), généralisé aux 7 types de champs.
 // commun : noms exportés qu'une aide partagée entre entités doit fournir ; un fichier commun déjà présent qui les
 // exporte est gardé tel quel (tableau vide : un test commun déjà présent est toujours gardé).
@@ -244,63 +244,216 @@ function port(e) {
   );
 }
 
-// ---------------------------------------------------------------- src/db
+// ---------------------------------------------------------------- src/db : dialectes SQL
 
-function table(e) {
-  const { plurielCamel, table: nomTable } = e.n;
-  const choix = e.champs.filter((c) => c.type === "choix");
-  const builders = new Set(["index", "pgTable", "text", "timestamp", "uuid"]);
-  for (const c of e.champs) {
-    if (c.type === "nombre" || c.type === "montant") builders.add("integer");
-    if (c.type === "oui-non") builders.add("boolean");
-    if (c.type === "choix") builders.add("pgEnum");
+/**
+ * Ce qui change d'une base à l'autre dans src/db (patron Strategy) : la table et les requêtes du repository qui en
+ * dépendent. Le reste du code généré est le même pour toutes les bases.
+ * PostgreSQL : Neon, ou PostgreSQL dans Docker ou sur un serveur ; base de test PGlite.
+ */
+class DialectePostgres {
+  get nom() {
+    return "Postgres";
   }
-  const colonne = (c) => {
-    const nom = c.colonneBase !== c.cle ? q(c.colonneBase) : "";
-    if (c.type === "choix") return `${c.cle}: ${c.enumPg}(${nom}).notNull().default(${q(c.defaut)}),`;
-    if (c.type === "oui-non") return `${c.cle}: boolean(${nom}).notNull().default(${c.defaut}),`;
-    const fin = c.obligatoire ? ".notNull()" : "";
-    if (c.type === "date") return `${c.cle}: timestamp(${nom ? `${nom}, ` : ""}{ withTimezone: true })${fin},`;
-    if (c.type === "nombre" || c.type === "montant") return `${c.cle}: integer(${nom})${fin},`;
-    return `${c.cle}: text(${nom})${fin},`;
-  };
-  return lignes(
-    `// ${chemins(e).table}`,
-    choix.length ? `import { ${choix.map((c) => c.constanteValeurs).join(", ")} } from "${IMPORT.entite(e)}";` : null,
-    'import { user } from "@src/db/compte/auth.table";',
-    `import { ${[...builders].sort().join(", ")} } from "drizzle-orm/pg-core";`,
-    "",
-    choix.map((c) => `export const ${c.enumPg} = pgEnum(${q(c.nomEnumPg)}, ${c.constanteValeurs});`),
-    choix.length ? "" : null,
-    `// Montants en centimes entiers, dates avec leur fuseau ; chaque ligne appartient à une personne (utilisateur_id).`,
-    `export const ${plurielCamel} = pgTable(`,
-    `  ${q(nomTable)},`,
-    "  {",
-    "    id: uuid().primaryKey().defaultRandom(),",
-    '    utilisateurId: text("utilisateur_id")',
-    "      .notNull()",
-    '      .references(() => user.id, { onDelete: "cascade" }),',
-    e.champs.map((c) => `    ${colonne(c)}`),
-    '    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),',
-    "  },",
-    "  (table) => [",
-    `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
-    "  ],",
-    ");",
-    "",
-  );
+
+  /** Commentaire des tests du repository : la base que chaque test reçoit. */
+  get baseDeTest() {
+    return "// Une base PGlite neuve par test, avec les vraies migrations de drizzle/.";
+  }
+
+  /** Comparaison de la recherche, sans tenir compte des majuscules. */
+  get recherche() {
+    return "ilike";
+  }
+
+  /** Le tri d'une colonne ; une colonne facultative range ses cases vides à la fin. */
+  ordre(t, c, sens) {
+    if (sens === "desc" && c.nullable) return `sql\`\${${t}.${c.cle}} desc nulls last\``;
+    return `${sens}(${t}.${c.cle})`;
+  }
+
+  table(e) {
+    const { plurielCamel, table: nomTable } = e.n;
+    const choix = e.champs.filter((c) => c.type === "choix");
+    const builders = new Set(["index", "pgTable", "text", "timestamp", "uuid"]);
+    for (const c of e.champs) {
+      if (c.type === "nombre" || c.type === "montant") builders.add("integer");
+      if (c.type === "oui-non") builders.add("boolean");
+      if (c.type === "choix") builders.add("pgEnum");
+    }
+    const colonne = (c) => {
+      const nom = c.colonneBase !== c.cle ? q(c.colonneBase) : "";
+      if (c.type === "choix") return `${c.cle}: ${c.enumPg}(${nom}).notNull().default(${q(c.defaut)}),`;
+      if (c.type === "oui-non") return `${c.cle}: boolean(${nom}).notNull().default(${c.defaut}),`;
+      const fin = c.obligatoire ? ".notNull()" : "";
+      if (c.type === "date") return `${c.cle}: timestamp(${nom ? `${nom}, ` : ""}{ withTimezone: true })${fin},`;
+      if (c.type === "nombre" || c.type === "montant") return `${c.cle}: integer(${nom})${fin},`;
+      return `${c.cle}: text(${nom})${fin},`;
+    };
+    return lignes(
+      `// ${chemins(e).table}`,
+      choix.length ? `import { ${choix.map((c) => c.constanteValeurs).join(", ")} } from "${IMPORT.entite(e)}";` : null,
+      'import { user } from "@src/db/compte/auth.table";',
+      `import { ${[...builders].sort().join(", ")} } from "drizzle-orm/pg-core";`,
+      "",
+      choix.map((c) => `export const ${c.enumPg} = pgEnum(${q(c.nomEnumPg)}, ${c.constanteValeurs});`),
+      choix.length ? "" : null,
+      `// Montants en centimes entiers, dates avec leur fuseau ; chaque ligne appartient à une personne (utilisateur_id).`,
+      `export const ${plurielCamel} = pgTable(`,
+      `  ${q(nomTable)},`,
+      "  {",
+      "    id: uuid().primaryKey().defaultRandom(),",
+      '    utilisateurId: text("utilisateur_id")',
+      "      .notNull()",
+      '      .references(() => user.id, { onDelete: "cascade" }),',
+      e.champs.map((c) => `    ${colonne(c)}`),
+      '    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),',
+      "  },",
+      "  (table) => [",
+      `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
+      "  ],",
+      ");",
+      "",
+    );
+  }
+
+  /** Le corps de inserer : la ligne créée, rendue par la base. */
+  inserer(e) {
+    const { Sujet, plurielCamel: t } = e.n;
+    return [
+      `    const [ligne] = await this.db.insert(${t}).values({ utilisateurId, ...donnees }).returning();`,
+      `    if (!ligne) throw new Error(${q(`La base n'a pas renvoyé ${e.g.le()} ${e.g.accord("créé")}.`)});`,
+      `    return new ${Sujet}(ligne);`,
+    ];
+  }
+
+  /** Le corps de modifier (requête « update ») ou de supprimer (« delete ») : vrai si une ligne a été touchée. */
+  ecrire(e, requete) {
+    const t = e.n.plurielCamel;
+    return [
+      "    const lignes = await this.db",
+      requete === "update" ? [`      .update(${t})`, "      .set(donnees)"] : `      .delete(${t})`,
+      "      .where(this.proprietaire(id, utilisateurId))",
+      `      .returning({ id: ${t}.id });`,
+      "    return lignes.length === 1;",
+    ];
+  }
 }
 
-function repository(e) {
+/**
+ * MariaDB, ou MySQL : identifiant tiré par l'application (varchar(36)), dates en UTC à la milliseconde (datetime),
+ * choix en enum de la colonne ; une écriture ne rend pas ses lignes (ni RETURNING, ni NULLS LAST) ; base de test :
+ * la MariaDB Docker du poste, ou le service MariaDB de la CI.
+ */
+class DialecteMariadb extends DialectePostgres {
+  get nom() {
+    return "MariaDB";
+  }
+
+  get baseDeTest() {
+    return "// Une base vide par test (la MariaDB des tests), avec les vraies migrations de drizzle/.";
+  }
+
+  get recherche() {
+    return "like";
+  }
+
+  /** MariaDB range déjà les cases vides à la fin d'un tri décroissant ; un tri croissant les y envoie par « is null ». */
+  ordre(t, c, sens) {
+    if (sens === "asc" && c.nullable) return `sql\`\${${t}.${c.cle}} is null\`, asc(${t}.${c.cle})`;
+    return `${sens}(${t}.${c.cle})`;
+  }
+
+  table(e) {
+    const { plurielCamel, table: nomTable } = e.n;
+    const builders = new Set(["datetime", "index", "mysqlTable", "varchar"]);
+    const choix = e.champs.filter((c) => c.type === "choix");
+    for (const c of e.champs) {
+      if (c.type === "nombre" || c.type === "montant") builders.add("int");
+      if (c.type === "oui-non") builders.add("boolean");
+      if (c.type === "choix") builders.add("mysqlEnum");
+      if (c.type === "texte" || c.type === "texte-long") builders.add("text");
+    }
+    const colonne = (c) => {
+      const nom = c.colonneBase !== c.cle ? q(c.colonneBase) : "";
+      if (c.type === "choix") return `${c.cle}: mysqlEnum(${nom ? `${nom}, ` : ""}${c.constanteValeurs}).notNull().default(${q(c.defaut)}),`;
+      if (c.type === "oui-non") return `${c.cle}: boolean(${nom}).notNull().default(${c.defaut}),`;
+      const fin = c.obligatoire ? ".notNull()" : "";
+      if (c.type === "date") return `${c.cle}: datetime(${nom ? `${nom}, ` : ""}{ mode: "date", fsp: 3 })${fin},`;
+      if (c.type === "nombre" || c.type === "montant") return `${c.cle}: int(${nom})${fin},`;
+      return `${c.cle}: text(${nom})${fin},`;
+    };
+    return lignes(
+      `// ${chemins(e).table}`,
+      choix.length ? `import { ${choix.map((c) => c.constanteValeurs).join(", ")} } from "${IMPORT.entite(e)}";` : null,
+      'import { user } from "@src/db/compte/auth.table";',
+      `import { ${[...builders].sort().join(", ")} } from "drizzle-orm/mysql-core";`,
+      "",
+      `// Montants en centimes entiers, dates en UTC ; chaque ligne appartient à une personne (utilisateur_id).`,
+      `export const ${plurielCamel} = mysqlTable(`,
+      `  ${q(nomTable)},`,
+      "  {",
+      "    id: varchar({ length: 36 })",
+      "      .primaryKey()",
+      "      .$defaultFn(() => crypto.randomUUID()),",
+      '    utilisateurId: varchar("utilisateur_id", { length: 36 })',
+      "      .notNull()",
+      '      .references(() => user.id, { onDelete: "cascade" }),',
+      e.champs.map((c) => `    ${colonne(c)}`),
+      '    creeLe: datetime("cree_le", { mode: "date", fsp: 3 })',
+      "      .notNull()",
+      "      .$defaultFn(() => new Date()),",
+      "  },",
+      "  (table) => [",
+      `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
+      "  ],",
+      ");",
+      "",
+    );
+  }
+
+  /** L'insertion ne rend pas la ligne : l'identifiant est tiré ici, puis la ligne relue. */
+  inserer(e) {
+    const { Sujet, plurielCamel: t } = e.n;
+    return [
+      "    const id = crypto.randomUUID();",
+      `    await this.db.insert(${t}).values({ id, utilisateurId, ...donnees });`,
+      `    const [ligne] = await this.db.select().from(${t}).where(eq(${t}.id, id));`,
+      `    if (!ligne) throw new Error(${q(`La base n'a pas renvoyé ${e.g.le()} ${e.g.accord("créé")}.`)});`,
+      `    return new ${Sujet}(ligne);`,
+    ];
+  }
+
+  /** Le nombre de lignes trouvées par la condition de propriété (affectedRows), rendu par la base. */
+  ecrire(e, requete) {
+    const t = e.n.plurielCamel;
+    return [
+      "    const [resultat] = await this.db",
+      requete === "update" ? [`      .update(${t})`, "      .set(donnees)"] : `      .delete(${t})`,
+      "      .where(this.proprietaire(id, utilisateurId));",
+      "    return resultat.affectedRows === 1;",
+    ];
+  }
+}
+
+const DIALECTES = { neon: DialectePostgres, postgres: DialectePostgres, mariadb: DialecteMariadb };
+
+/** Le dialecte de la base du projet (neon, postgres, mariadb) ; neon par défaut. */
+function dialecteDe(base = "neon") {
+  const Dialecte = DIALECTES[base];
+  if (!Dialecte) throw new Error(`Base inconnue : ${base}. Valeurs possibles : ${Object.keys(DIALECTES).join(", ")}.`);
+  return new Dialecte();
+}
+
+// ---------------------------------------------------------------- src/db
+
+function repository(e, dialecte) {
   const { Sujet, Pluriel, plurielCamel: t } = e.n;
   const choix = e.champs.filter((c) => c.type === "choix");
   const triables = e.champs.filter((c) => c.triable);
   const avecSql = triables.some((c) => c.nullable);
   const titre = e.champTitre;
-  const ordre = (c, sens) => {
-    if (sens === "desc" && c.nullable) return `sql\`\${${t}.${c.cle}} desc nulls last\``;
-    return `${sens}(${t}.${c.cle})`;
-  };
+  const ordre = (c, sens) => dialecte.ordre(t, c, sens);
   return lignes(
     `// ${chemins(e).repository}`,
     'import "server-only";',
@@ -308,7 +461,7 @@ function repository(e) {
     `import type { ${Sujet}Repository } from "${IMPORT.port(e)}";`,
     'import type { Db } from "@src/db/db-client";',
     'import { decalagePourPage } from "@src/lib/helpers/pagination/pagination";',
-    `import { and, asc, desc, eq, ilike, type SQL${avecSql ? ", sql" : ""} } from "drizzle-orm";`,
+    `import { and, asc, desc, eq, ${dialecte.recherche}, type SQL${avecSql ? ", sql" : ""} } from "drizzle-orm";`,
     `import { ${t} } from "./${e.sujet}.table";`,
     "",
     `export type FiltresListe${Pluriel} = {`,
@@ -326,12 +479,12 @@ function repository(e) {
     triables.flatMap((c) => [`  ${q(`${c.kebab}-desc`)}: [${ordre(c, "desc")}, desc(${t}.creeLe), desc(${t}.id)],`, `  ${q(`${c.kebab}-asc`)}: [${ordre(c, "asc")}, desc(${t}.creeLe), desc(${t}.id)],`]),
     "};",
     "",
-    "/** Rend %, _ et \\ ordinaires dans un motif ILIKE : la recherche « 100% » cherche le texte « 100% ». */",
+    `/** Rend %, _ et \\ ordinaires dans un motif ${dialecte.recherche.toUpperCase()} : la recherche « 100% » cherche le texte « 100% ». */`,
     "function echapperMotifLike(texte: string): string {",
     '  return texte.replace(/[\\\\%_]/g, "\\\\$&");',
     "}",
     "",
-    `/** Le stockage des ${e.libellePluriel} dans Postgres (Drizzle) : chaque requête porte la condition de propriété. */`,
+    `/** Le stockage des ${e.libellePluriel} dans ${dialecte.nom} (Drizzle) : chaque requête porte la condition de propriété. */`,
     `export class Drizzle${Sujet}Repository implements ${Sujet}Repository {`,
     "  constructor(private readonly db: Db) {}",
     "",
@@ -343,7 +496,7 @@ function repository(e) {
     choix.map((c) => `    if (filtres.${c.cle}) conditions.push(eq(${t}.${c.cle}, filtres.${c.cle}));`),
     "    const recherche = filtres.recherche.trim();",
     '    if (recherche !== "") {',
-    `      conditions.push(ilike(${t}.${titre.cle}, \`%\${echapperMotifLike(recherche)}%\`));`,
+    `      conditions.push(${dialecte.recherche}(${t}.${titre.cle}, \`%\${echapperMotifLike(recherche)}%\`));`,
     "    }",
     "    const filtre = and(...conditions);",
     "",
@@ -366,26 +519,15 @@ function repository(e) {
     "  }",
     "",
     `  async inserer(utilisateurId: string, donnees: Donnees${Sujet}): Promise<${Sujet}> {`,
-    `    const [ligne] = await this.db.insert(${t}).values({ utilisateurId, ...donnees }).returning();`,
-    `    if (!ligne) throw new Error(${q(`La base n'a pas renvoyé ${e.g.le()} ${e.g.accord("créé")}.`)});`,
-    `    return new ${Sujet}(ligne);`,
+    dialecte.inserer(e),
     "  }",
     "",
     `  async modifier(id: string, utilisateurId: string, donnees: Donnees${Sujet}): Promise<boolean> {`,
-    "    const lignes = await this.db",
-    `      .update(${t})`,
-    "      .set(donnees)",
-    "      .where(this.proprietaire(id, utilisateurId))",
-    `      .returning({ id: ${t}.id });`,
-    "    return lignes.length === 1;",
+    dialecte.ecrire(e, "update"),
     "  }",
     "",
     "  async supprimer(id: string, utilisateurId: string): Promise<boolean> {",
-    "    const lignes = await this.db",
-    `      .delete(${t})`,
-    "      .where(this.proprietaire(id, utilisateurId))",
-    `      .returning({ id: ${t}.id });`,
-    "    return lignes.length === 1;",
+    dialecte.ecrire(e, "delete"),
     "  }",
     "",
     `  /** La condition de propriété : ${e.g.le()} ${e.g.accord("demandé")}, seulement ${e.feminin ? "si elle appartient" : "s'il appartient"} à la personne. */`,
@@ -1641,7 +1783,7 @@ function troisValeurs(c) {
   return valeurs;
 }
 
-function testRepository(e, us) {
+function testRepository(e, us, dialecte) {
   const { Sujet, Pluriel, plurielCamel: t } = e.n;
   const g = e.g;
   const titre = e.champTitre;
@@ -1675,7 +1817,7 @@ function testRepository(e, us) {
     "let fermer: () => Promise<void>;",
     `let depot: Drizzle${Sujet}Repository;`,
     "",
-    "// Une base PGlite neuve par test, avec les vraies migrations de drizzle/.",
+    dialecte.baseDeTest,
     "beforeEach(async () => {",
     "  ({ db, fermer } = await creerBaseDeTest());",
     "  await db.insert(user).values([",
@@ -2205,16 +2347,17 @@ const COMMUNS = {
 };
 
 /** Les fichiers d'une entité validée (entite.js) : { chemin, contenu, commun? }. */
-function genererFichiers(e, { us = null } = {}) {
+function genererFichiers(e, { us = null, base = "neon" } = {}) {
+  const dialecte = dialecteDe(base);
   const c = chemins(e);
   const g = e.g;
   const propres = [
     [c.entite, entite(e)],
     [c.erreurs, erreurs(e)],
     [c.port, port(e)],
-    [c.table, table(e)],
-    [c.repository, repository(e)],
-    [c.testRepository, testRepository(e, us)],
+    [c.table, dialecte.table(e)],
+    [c.repository, repository(e, dialecte)],
+    [c.testRepository, testRepository(e, us, dialecte)],
     [c.constantes, constantes(e)],
     [c.messages, messages(e)],
     [c.schema, schema(e)],
@@ -2245,4 +2388,4 @@ function genererFichiers(e, { us = null } = {}) {
   return [...propres, ...communs.map((x) => ({ ...x }))];
 }
 
-module.exports = { genererFichiers, chemins, schemaDuChamp, COMMUNS };
+module.exports = { genererFichiers, chemins, schemaDuChamp, dialecteDe, DialectePostgres, DialecteMariadb, COMMUNS };

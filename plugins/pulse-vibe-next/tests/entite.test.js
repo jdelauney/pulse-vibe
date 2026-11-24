@@ -12,7 +12,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const RACINE = path.join(__dirname, "..");
-const { validerDescription, lireArguments, planifier, prerequisManquants, composantsNecessaires, gestesSuivants, principal, Grammaire, pascal, snake, kebab, constante, camel } = require("../scripts/entite.js");
+const { validerDescription, lireArguments, baseDuProjet, planifier, prerequisManquants, composantsNecessaires, gestesSuivants, principal, Grammaire, pascal, snake, kebab, constante, camel } = require("../scripts/entite.js");
 const { genererFichiers, chemins } = require("../scripts/entite-modeles.js");
 const verifierEntite = require("../scripts/verifier-entite.js");
 
@@ -237,8 +237,37 @@ test("gestes suivants : composants qui manquent seulement, proxy.ts déjà à jo
   assert.deepStrictEqual(prerequisManquants(complet), []);
 });
 
+test("dialecte SQL : base du projet lue dans docs/technical.md, sinon dans drizzle.config.ts ; code de src/db pour MariaDB", () => {
+  assert.strictEqual(baseDuProjet(projet()), "neon", "sans indication : neon");
+  assert.strictEqual(baseDuProjet(projet({ "drizzle.config.ts": 'export default { dialect: "mysql" };\n' })), "mariadb");
+  assert.strictEqual(baseDuProjet(projet({ "docs/technical.md": "**Base** : postgres\n" })), "postgres");
+  assert.throws(() => genererFichiers(validerDescription(FACTURES()).entite, { base: "sqlite" }), /Base inconnue : sqlite/);
+  const { entite } = validerDescription(FACTURES());
+  const fichiers = genererFichiers(entite, { base: "mariadb" });
+  const contenu = (cle) => fichiers.find((f) => f.chemin === chemins(entite)[cle]).contenu;
+  const table = contenu("table");
+  assert.match(table, /from "drizzle-orm\/mysql-core"/);
+  assert.match(table, /mysqlTable\(/);
+  assert.match(table, /id: varchar\(\{ length: 36 \}\)\s*\.primaryKey\(\)\s*\.\$defaultFn\(\(\) => crypto\.randomUUID\(\)\)/);
+  assert.match(table, /statut: mysqlEnum\(VALEURS_STATUT_FACTURE\)/);
+  assert.match(table, /datetime\("cree_le", \{ mode: "date", fsp: 3 \}\)/);
+  assert.ok(!/pg-core|uuid\(|pgEnum|withTimezone/.test(table), "rien de PostgreSQL");
+  const repository = contenu("repository");
+  assert.ok(!/returning\(|ilike|nulls last/.test(repository), "ni RETURNING, ni ILIKE, ni NULLS LAST");
+  assert.match(repository, /like\(factures\.client/);
+  assert.match(repository, /const id = crypto\.randomUUID\(\);/);
+  assert.match(repository, /resultat\.affectedRows === 1/);
+  for (const methode of ["trouver", "modifier", "supprimer"]) assert.match(repository.split(`async ${methode}(`)[1].split("\n  }")[0], /this\.proprietaire\(id, utilisateurId\)/, methode);
+  // Seul src/db change d'une base à l'autre.
+  const pg = genererFichiers(entite);
+  const differents = fichiers.filter((f, i) => f.contenu !== pg[i].contenu).map((f) => f.chemin);
+  assert.deepStrictEqual(differents, [chemins(entite).table, chemins(entite).repository, chemins(entite).testRepository]);
+});
+
 test("verifier-entite : options, ajout au renvoi de proxy.ts", () => {
-  assert.deepStrictEqual(verifierEntite.lireArguments(["--e2e", "--garder"]), { e2e: true, garder: true });
+  assert.deepStrictEqual(verifierEntite.lireArguments(["--e2e", "--garder"]), { e2e: true, garder: true, base: "neon" });
+  assert.strictEqual(verifierEntite.lireArguments(["--base", "mariadb"]).base, "mariadb");
+  assert.throws(() => verifierEntite.lireArguments(["--base", "sqlite"]), /Base inconnue/);
   assert.throws(() => verifierEntite.lireArguments(["--toutes"]), /Option inconnue/);
   const dossier = projet();
   verifierEntite.ajouterAuProxy(dossier, ["/factures", "/articles", "/compte"]);

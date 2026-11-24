@@ -468,4 +468,4 @@ function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { extraireEtapes, appliquerAuTexte, analyserCommande, lireArguments, poserEtape, poserRecette, lancer, sansInterpreteur, CHAINES, CHAINES_SERVEUR, chainesTouchees, chainesAVerifier, fichiersModifies };
+module.exports = { extraireEtapes, appliquerAuTexte, analyserCommande, lireArguments, poserEtape, poserRecette, lancer, sansInterpreteur, lancerBaseDeTest, ADRESSES_FACTICES, CHAINES, CHAINES_SERVEUR, chainesTouchees, chainesAVerifier, fichiersModifies };
