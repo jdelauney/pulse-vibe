@@ -140,3 +140,13 @@ test("recettes : les blocs de la base notée dans docs/technical.md, sinon celle
   fs.writeFileSync(path.join(parDrizzle, "drizzle.config.ts"), 'export default defineConfig({ dialect: "mysql" });\n');
   assert.ok(table(parDrizzle).includes("mysqlTable("), "sans la ligne : le dialecte de drizzle.config.ts");
 });
+
+test("contexte : consignes de la base MariaDB à la suite, seulement dans un projet MariaDB", () => {
+  const mariadb = projet("docker");
+  fs.appendFileSync(path.join(mariadb, "docs", "technical.md"), "**Base** : mariadb\n");
+  for (const libelle of ["implement", "fix", "review", "test", "cicd", "deploy-premiere", "deploy-production", "fix-en-ligne", "secrets", "deploy-variables"]) {
+    assert.match(lancer(mariadb, ["contexte", libelle]).stdout, /----- Base MariaDB -----/, libelle);
+    assert.doesNotMatch(lancer(projet("docker"), ["contexte", libelle]).stdout, /Base MariaDB/, `${libelle} sans MariaDB`);
+  }
+  assert.doesNotMatch(lancer(mariadb, ["contexte", "spec"]).stdout, /----- Base MariaDB -----/);
+});

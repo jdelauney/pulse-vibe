@@ -31,7 +31,7 @@ src/
 ├── providers/  hooks/  stores/  types/  constants/
 ├── lib/                          utils.ts, logger.ts, safe-action.ts, auth-client.ts, seo/, errors/, helpers/<catégorie>/
 └── config/                       env.ts, site.ts, projet.ts
-tests/helpers/                    base de test PGlite, aides
+tests/helpers/                    base de test (PGlite ou MariaDB), aides
 e2e/                              parcours Playwright
 drizzle/                          migrations
 ```
@@ -145,7 +145,7 @@ Kebab-case, `[nom].[suffixe].[extension]`, un fichier par action et par query.
 | Quoi | Comment | Où |
 |---|---|---|
 | `core` | unitaires, ports remplacés par des doublures en mémoire | `src/core/<d>/__tests__/` |
-| repositories | intégration sur PGlite (`creerBaseDeTest()`), dont la condition `utilisateurId` | `src/db/<d>/__tests__/` |
+| repositories | intégration sur la base de test (`creerBaseDeTest()`), dont la condition `utilisateurId` | `src/db/<d>/__tests__/` |
 | `lib/`, `config/` | unitaires | `__tests__/` du dossier |
 | actions, queries, containers | parcours de bout en bout | `e2e/` |
 | composants d'affichage | pas de test dédié par défaut ; leurs props typées et les parcours `e2e/` les couvrent | — |

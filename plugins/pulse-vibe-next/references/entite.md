@@ -45,7 +45,7 @@ Chaque champ : `nom` (camelCase sans accent : `dateEcheance`), `libelle` (le tex
 | `nombre` | `obligatoire`, `min`, `max` (entiers) | `integer` | nombre entier |
 | `montant` | `obligatoire`, `min`, `max` (en euros, 2 décimales) | centimes entiers, colonne `<nom>_centimes` | euros (`120,50`), affiché avec `Intl` |
 | `date` | `obligatoire` | `timestamp with time zone`, à midi UTC | champ date, affiché à l'heure de Paris |
-| `choix` | `valeurs` (2 au moins : `{ "cle": "Libellé" }`), `defaut` (la première valeur sinon) | énumération Postgres | liste déroulante ; filtre de la liste ; badge |
+| `choix` | `valeurs` (2 au moins : `{ "cle": "Libellé" }`), `defaut` (la première valeur sinon) | énumération de la base | liste déroulante ; filtre de la liste ; badge |
 | `oui-non` | `defaut` (`false` sinon) | `boolean` | case à cocher |
 
 Un champ sans `"obligatoire": true` est facultatif : vide, il s'enregistre vide (`null`). Les colonnes `id`, `utilisateur_id` et `cree_le` s'ajoutent d'office : donnez aux champs un autre nom que `id`, `utilisateurId`, `creeLe`, `recherche`, `tri` et `page` (déjà pris par ces colonnes et par l'adresse de la liste). La description est contrôlée avant toute écriture : chaque problème est nommé, en français.
@@ -69,7 +69,7 @@ Puis les gestes affichés, dans l'ordre : composants shadcn qui manquent (`npx s
 | Stockage | `src/db/<d>/<sujet>.table.ts`, `<sujet>.repository.ts` (lister, trouver, insérer, modifier, supprimer : chaque requête porte la condition `utilisateurId`) |
 | Écran et actions | `src/features/<d>/` : `constants/<pluriel>.ts`, `constants/erreur-messages.ts`, `schemas/<sujet>.schema.ts` (Zod partagé formulaire ↔ action), `schemas/filtres-<pluriel>.schema.ts` (nuqs), `queries/lister-<pluriel>.query.ts`, `queries/trouver-<sujet>.query.ts` (`notFound()`), `actions/creer-`, `modifier-`, `supprimer-<sujet>.action.ts` (`actionConnectee`), sections `formulaire-<sujet>.tsx` et `tableau-<pluriel>.tsx`, containers de création, modification, suppression (confirmation qui nomme l'élément), filtres, pagination, liste |
 | Pages | `app/(connecte)/<route>/page.tsx` et `[id]/page.tsx`, chacune avec son `error.tsx` |
-| Tests | schéma (unitaires), repository sur PGlite (dont `@securite` : une autre personne ne lit, ne modifie ni ne supprime une ligne), parcours `e2e/<pluriel>.spec.ts` (créer, modifier, supprimer) |
+| Tests | schéma (unitaires), repository sur la base de test (dont `@securite` : une autre personne ne lit, ne modifie ni ne supprime une ligne), parcours `e2e/<pluriel>.spec.ts` (créer, modifier, supprimer) |
 | Aides communes | `src/lib/helpers/` : `pagination/`, `format/` (`format.ts`, `nombre.ts`), `formulaire/erreurs-de-champs.ts`, `saisie/saisie.ts` (euros ↔ centimes, jour saisi ↔ date) |
 
 Sans règle métier, les actions appellent directement le repository (architecture.md § 5). Une règle de la spec (un montant positif, une transition de statut) s'ajoute ensuite : méthode de l'entité, use-case qui reçoit le port, action qui l'appelle, et ses tests.

@@ -264,3 +264,14 @@ test("CI du squelette : un test instable avertit à chaque envoi, fait échouer 
   assert.match(verifier, /verifier-squelette\.js --e2e --tolerer-instables\n/);
   assert.strictEqual(yml.match(/--tolerer-instables/g).length, 1, "seulement dans le job de chaque envoi");
 });
+
+test("CI hebdomadaire MariaDB : recettes et générateur sur un service MariaDB, à la version de docker-compose.yml", () => {
+  const ci = fs.readFileSync(path.join(__dirname, "..", "..", "..", ".github", "workflows", "squelette-next.yml"), "utf8");
+  const image = /image: (mariadb:[\d.]+)/.exec(fs.readFileSync(path.join(__dirname, "..", "templates", "squelette-variantes", "base", "mariadb", "docker-compose.yml"), "utf8"))[1];
+  assert.match(ci, /verifier-recettes\.js --toutes --base mariadb/);
+  assert.match(ci, /verifier-entite\.js --base mariadb --e2e/);
+  assert.match(ci, /TEST_DATABASE_URL: mysql:\/\/root:mariadb@127\.0\.0\.1:3306/);
+  for (const texte of [ci, fs.readFileSync(path.join(__dirname, "..", "references", "contexte", "mariadb", "cicd.md"), "utf8"), fs.readFileSync(path.join(__dirname, "..", "templates", "squelette-variantes", "combinaisons", "mariadb-docker", "compose.production.yml"), "utf8")]) {
+    for (const [, vue] of texte.matchAll(/image: (mariadb:[\d.]+)/g)) assert.strictEqual(vue, image, "même version que docker-compose.yml");
+  }
+});

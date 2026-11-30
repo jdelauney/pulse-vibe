@@ -113,6 +113,21 @@ liste_recettes() {
   recettes
 }
 
+# Base MariaDB (« **Base** : mariadb ») : ses consignes propres, à la suite de celles du libellé (contexte/mariadb/).
+consignes_de_la_base() { # consignes_de_la_base <libellé>
+  [ "$(base)" = mariadb ] || return 0
+  case "$1" in
+    implement|fix|review) afficher "Base MariaDB" "$REF/contexte/mariadb/implement.md" ;;
+    test) afficher "Base MariaDB" "$REF/contexte/mariadb/test.md" ;;
+    cicd) afficher "Base MariaDB" "$REF/contexte/mariadb/cicd.md" ;;
+    deploy-premiere) afficher "Base MariaDB" "$REF/contexte/mariadb/deploy-premiere.md" ;;
+    deploy-production) afficher "Base MariaDB" "$REF/contexte/mariadb/deploy-production.md" ;;
+    fix-en-ligne) afficher "Base MariaDB" "$REF/contexte/mariadb/fix-en-ligne.md" ;;
+    secrets|deploy-variables) afficher "Base MariaDB" "$REF/contexte/mariadb/variables.md" ;;
+  esac
+  return 0
+}
+
 contexte() {
   case "$1" in
     piles)
@@ -183,6 +198,7 @@ contexte() {
       afficher "Pour écrire du code" "$REF/contexte/code.md" ;;
     *) ;;
   esac
+  consignes_de_la_base "$1"
 }
 
 case "$1" in

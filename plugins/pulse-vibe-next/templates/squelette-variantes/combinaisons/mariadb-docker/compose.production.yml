@@ -3,7 +3,6 @@
 # Réglages lus dans le fichier .env du serveur, saisi par la personne (jamais enregistré dans Git) :
 #   - toujours : SITE_URL, PULSE_ENV=production, et les variables des recettes ;
 #   - base MariaDB sur le serveur : COMPOSE_PROFILES=base et MARIADB_PASSWORD (l'adresse s'en déduit) ;
-#   - base MariaDB (ou MySQL) ailleurs, chez un fournisseur : DATABASE_URL (sans le profil base) ;
 #   - Caddy pour le HTTPS (rien d'autre devant le site) : ajouter caddy à COMPOSE_PROFILES (base,caddy) et DOMAINE ;
 #   - proxy du fournisseur devant le site : APP_ECOUTE=0.0.0.0 et APP_PORT (le port réglé chez lui).
 # Ordre au déploiement : construction (tests compris), base, sauvegarde, migrations, puis le site. Une étape qui

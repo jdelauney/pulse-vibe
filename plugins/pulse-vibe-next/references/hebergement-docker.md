@@ -34,6 +34,7 @@ La personne crée `~/site/.env` sur le serveur (`nano .env`), d'après `.env.exa
 - Toujours : `PULSE_ENV=production`, `SITE_URL=https://<domaine>` (utilisée aussi à la construction de l'image), puis les variables des recettes.
 - Base sur le serveur : `COMPOSE_PROFILES=base` et `POSTGRES_PASSWORD=<valeur>` (tirée au hasard sur le serveur : `openssl rand -hex 32`) ; `DATABASE_URL` et `DATABASE_URL_DIRECT` restent absentes : `compose.production.yml` les déduit (base `db`, compte `app`).
 - Base Neon : `DATABASE_URL` (adresse « pooled » de la branche principale), `DATABASE_URL_DIRECT` (adresse directe), `NEON_API_KEY` et `NEON_PROJECT_ID` (copie par une branche Neon avant chaque migration, comme sur Vercel) ; sans `COMPOSE_PROFILES=base`.
+- Base MariaDB (`**Base** : mariadb`) : les lignes de `pulse-aidd pile reference base-mariadb.md` (« Hébergement docker ») à la place des lignes PostgreSQL et Neon.
 - HTTPS par Caddy (rien d'autre devant le site) : ajouter `caddy` au profil (`COMPOSE_PROFILES=base,caddy`, ou `caddy` seul avec Neon) et `DOMAINE=<domaine sans https://>`.
 - Proxy du fournisseur devant le site : `APP_ECOUTE=0.0.0.0` et `APP_PORT=<port réglé chez lui>`. Docker ouvre ce port même si le pare-feu `ufw` le ferme (https://docs.docker.com/engine/network/packet-filtering-firewalls/) : limiter ce port au proxy chez le fournisseur (réseau privé ou pare-feu du fournisseur).
 - Une valeur qui contient `$` s'écrit entre apostrophes (`'…'`) : Docker Compose lit `$` comme une variable.

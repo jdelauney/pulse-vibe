@@ -18,6 +18,12 @@ Avec PostgreSQL dans Docker en développement, la ligne 2 devient :
 2. Copier `.env.example` en `.env` (ses adresses locales sont prêtes). Installer Docker Desktop une fois (« Mise en place » de `docs/technical.md`) et l'ouvrir, puis `npm run db:up` (la base de développement) et `npm run db:migrate`. Arrêter la base : `npm run db:down`.
 ```
 
+Avec MariaDB (`**Base** : mariadb`), la ligne 2 devient :
+
+```markdown
+2. Copier `.env.example` en `.env` (son adresse locale est prête). Installer Docker Desktop une fois (« Mise en place » de `docs/technical.md`) et l'ouvrir pour chaque séance de travail, puis `npm run db:up` (la base de développement et celle des tests) et `npm run db:migrate`. Arrêter la base : `npm run db:down`.
+```
+
 ## Lignes ajoutées par les recettes
 
 Recette `envoi-email` :
