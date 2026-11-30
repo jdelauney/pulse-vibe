@@ -31,7 +31,7 @@ src/
 ├── providers/  hooks/  stores/  types/  constants/
 ├── lib/                          utils.ts, logger.ts, safe-action.ts, auth-client.ts, seo/, errors/, helpers/<catégorie>/
 └── config/                       env.ts, site.ts, projet.ts
-tests/helpers/                    base de test (PGlite ou MariaDB), aides
+tests/helpers/                    base de test, aides
 e2e/                              parcours Playwright
 drizzle/                          migrations
 ```
