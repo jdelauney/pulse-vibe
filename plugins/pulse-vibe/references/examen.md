@@ -30,10 +30,10 @@ Un rapport par tâche, à côté du plan : `aidd_docs/tasks/<epic>/revues/PLAN-S
 
 - la ligne `Mode` (la commande) ;
 - le rapport du reviewer ;
-- la section `## Vérification` : le verdict et le tableau du verifier (les captures de la colonne « Preuve » s'y affichent en images, comme le dit le modèle ; pour la maquette, captures regardées soi-même d'abord : `fidelite-maquette.md` § 3), puis la ligne « Filet anti-régression », tirée de la preuve (« Lire la preuve » ci-dessous) ;
+- la section `## Vérification` : le verdict, le tableau du verifier et sa preuve par critère (lignes « critere N · … », telles quelles) (les captures de la colonne « Preuve » s'y affichent en images, comme le dit le modèle ; pour la maquette, captures regardées soi-même d'abord : `fidelite-maquette.md` § 3), puis la ligne « Filet anti-régression », tirée de la preuve (« Lire la preuve » ci-dessous) ;
 - avec les tests d'abord, la section `## Tests automatiques` (verdicts et tableaux du test-runner, rouge puis vert) ;
 
-La ligne **Verdict** en tête résume l'ensemble : ✅ Validé quand le reviewer valide **et** qu'aucun critère du verifier n'est ❌ ; en rythme complet, il demande aussi une preuve « à jour » et ✅ (code 0) : une preuve ❌, périmée ou absente n'est jamais une preuve.
+La ligne **Verdict** en tête résume l'ensemble : ✅ Validé quand le reviewer valide **et** qu'aucun critère du verifier n'est ❌, ni marqué « ⚠️ » ou « ❌ » par la preuve par critère ; en rythme complet, il demande aussi une preuve « à jour » et ✅ (code 0) : une preuve ❌, périmée ou absente n'est jamais une preuve.
 
 **Lire la preuve** : `pulse-aidd preuve etat --exiger suite` (filet limité : preuve de portée tâche, lue sans `--exiger suite` ; `--exiger construction` quand « Construire » existe et que la tâche touche une page, une route ou la configuration). « à jour » ✅ : « N tests, tous verts », ou « — (aucun test automatique) » si « Tester » vaut « aucune », « — (aucun test écrit pour l'instant) » si la preuve le dit. « à jour » ❌ : chaque échec est un constat 🟠 Haute, à corriger, sans relance, sauf cause hors des fichiers réparée (relance indiquée par la preuve). Périmée, aucune ou portée insuffisante : la relance indiquée par sa ligne, une fois (outil Bash : `timeout` 600000 ; filet limité : fichiers de test de cette tâche).
 

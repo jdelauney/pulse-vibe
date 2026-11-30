@@ -11,11 +11,16 @@
 //   US-001 · 4/4 tâches · 5 relectures · 3 du premier coup · 2 corrections · … · constats 0/1/3/2 · 1 écart au plan · 6 jours · spirc rapide
 // `pulse-aidd bilan --repetes` : les familles de constats (`clean-code` § 5, S3…) vues dans au moins deux relectures,
 // tous plans confondus, avec où : « repete: clean-code § 5 · 3 relectures · US-001 T2, US-002 T1, US-002 T3 ».
+// `pulse-aidd bilan <US-XXX>` : le résumé de fin de l'US, en Markdown, calculé (montré tel quel par /pulse:spirc) : tableau
+// des tâches (examen, vérification, constats corrigés / écartés, test, commit, rapport), preuve de chaque critère
+// (`pulse-aidd preuve criteres`), constats encore ouverts, fiche de test et sa première étape ; une pièce manquante : « absent ».
+// Sans date : relancé sans changement, il redonne le même texte.
 // Sert à voir où le temps se perd, sur des faits. Sort toujours avec le code 0.
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 const lireSi = (f) => {
   try {
@@ -147,13 +152,125 @@ function formaterRepetes(liste) {
   return liste.map((r) => `repete: ${r.famille} · ${pluriel(r.ou.length, "relecture")} · ${r.ou.join(", ")}`).join("\n");
 }
 
+// ---------------------------------------------------------------- Résumé de fin d'une US
+
+/** Une section « ## <titre> » d'un rapport, sans son titre. */
+const section = (texte, titre) => (texte.split(new RegExp(`^##[ \\t]+${titre}[^\\n]*$`, "im"))[1] || "").split(/^##[ \t]/m)[0];
+const valeur = (texte, cle) => ((new RegExp(`^[-*]?[ \\t]*\\*\\*${cle}\\*\\*[ \\t]*:[ \\t]*(.+)$`, "im").exec(texte) || [])[1] || "").trim();
+const auModele = (v) => !v || v.includes("{{") || (v.match(/\|/g) || []).length >= 2;
+
+/** Le dernier rapport d'une tâche, lu : verdict, vérification, constats ouverts (sans décision dans « Suite donnée aux constats »), test. */
+function lireDernierRapport(chemin) {
+  const texte = lireSi(chemin) || "";
+  const controle = section(texte, "Relecture de contr[ôo]le");
+  const constats = section(texte, "Constats")
+    .split(/\r?\n/)
+    .filter((l) => /^\d+\.\s/.test(l.trim()) && GRAVITES.filter((g) => l.includes(g)).length === 1 && !l.includes("{{"));
+  const decisions = new Map();
+  for (const l of section(texte, "Suite donn[ée]e aux constats").split(/\r?\n/)) {
+    const c = /^\|\s*(\d+)\s*\|\s*([^|]*?)\s*\|/.exec(l);
+    if (c && c[2] && !c[2].includes("/")) decisions.set(Number(c[1]), c[2]);
+  }
+  const ouverts = constats.filter((l) => !decisions.has(Number(/^\s*(\d+)\./.exec(l)[1])));
+  const decide = [...decisions.values()];
+  const verdict = valeur(texte.split(/^##[ \t]/m)[0], "Verdict");
+  const verif = valeur(section(texte, "V[ée]rification"), "Verdict");
+  const test = valeur(section(texte, "Test par la personne"), "R[ée]sultat");
+  return {
+    verdict: auModele(verdict) ? "—" : verdict,
+    verification: auModele(verif) ? "—" : verif,
+    corriges: decide.filter((d) => /corrig/i.test(d)).length,
+    ecartes: decide.filter((d) => /[ée]cart/i.test(d)).length,
+    ouverts: controle && /points restants\**\s*:\s*(aucun|—)/i.test(controle) ? [] : ouverts.map((l) => l.trim().replace(/^\d+\.\s*/, "")),
+    test: auModele(test) ? "—" : test,
+  };
+}
+
+/** Le dernier commit d'une tâche de l'US : sujet « <type>(Tn): … » et « Réf. : US-XXX » dans le message ; sinon « — ». */
+function commitDeTache(racine, us, tache) {
+  const r = spawnSync("git", ["log", "--format=%h%x00%s%x00%b%x1e", "-n", "500"], { cwd: racine, encoding: "utf8", windowsHide: true });
+  if (r.status !== 0) return "—";
+  for (const bloc of r.stdout.split("\x1e")) {
+    const [hash, sujet = "", corps = ""] = bloc.trim().split("\0");
+    if (new RegExp(`^\\w+\\(${tache}\\)`, "i").test(sujet) && new RegExp(`${us}(?!\\d)`, "i").test(corps)) return hash;
+  }
+  return "—";
+}
+
+/** La première étape d'une fiche de test : « Étape 1 – titre : premier geste ». */
+function premiereEtape(texte) {
+  const etape = /^###\s+(Étape 1\b[^\n]*)\n([\s\S]*?)(?=^###\s|^##\s|$(?![\s\S]))/m.exec(texte || "");
+  if (!etape) return null;
+  const geste = (/^\s*1\.\s+(.+)$/m.exec(etape[2]) || [])[1];
+  return `${etape[1].trim()}${geste ? ` : ${geste.trim()}` : ""}`;
+}
+
+/**
+ * Le résumé de fin d'une US, en Markdown, calculé (`pulse-aidd bilan <US-XXX>`) : tableau des tâches, preuve de chaque
+ * critère, constats encore ouverts, fiche de test et sa première étape. Sans date : le même projet donne le même texte.
+ * Chemins relatifs à la racine du projet. Une pièce absente est écrite « absent ».
+ */
+function resumeUs(racine, usBrut, preuveCriteres) {
+  const n = (/^US-?(\d+)$/i.exec(usBrut || "") || [])[1];
+  if (!n) return "bilan: numéro d'US attendu, par exemple US-003";
+  const us = `US-${n.padStart(3, "0")}`;
+  const taches = path.join(racine, "aidd_docs", "tasks");
+  let trouve = null;
+  for (const epic of dossiers(taches))
+    for (const f of fs.readdirSync(path.join(taches, epic)))
+      if (new RegExp(`^PLAN-SPEC-US-0*${Number(n)}-.+\\.md$`, "i").test(f)) trouve = { epic, plan: f };
+  if (!trouve) return `bilan: aucun plan pour ${us} dans aidd_docs/tasks/`;
+  const dossier = path.join(taches, trouve.epic);
+  const rel = (f) => path.relative(racine, f).split(path.sep).join("/");
+  const plan = lireSi(path.join(dossier, trouve.plan)) || "";
+  const titre = ((/^#\s+(.+)$/m.exec(plan) || [])[1] || us).trim();
+  const listeTaches = [...plan.matchAll(/^- \[(.)\]\s+\*\*(T\d+)\s*[–—-]\s*(.+?)\*\*/gm)].map((m) => ({ fait: /x/i.test(m[1]), id: m[2].toUpperCase(), titre: m[3].trim() }));
+  const revues = path.join(dossier, "revues", trouve.plan.replace(/\.md$/i, ""));
+  const rapports = fs.existsSync(revues) ? fs.readdirSync(revues).filter((x) => x.endsWith(".md")).sort() : [];
+  const fiches = fs.readdirSync(dossier).filter((f) => new RegExp(`^SMOKE-TEST-US-0*${Number(n)}-`, "i").test(f)).sort();
+
+  const lignes = [`## Bilan de ${us} – ${titre.replace(/^Plan\s*[–—-]\s*/i, "")}`, "", `Tâches terminées : ${listeTaches.filter((t) => t.fait).length}/${listeTaches.length}`, ""];
+  lignes.push("| Tâche | Examen | Vérification | Constats (corrigés / écartés) | Test | Commit | Rapport |", "|---|---|---|---|---|---|---|");
+  const ouverts = [];
+  for (const t of listeTaches) {
+    const siens = rapports.filter((x) => new RegExp(`^${t.id}-`, "i").test(x));
+    const dernier = siens[siens.length - 1];
+    if (!dernier) {
+      lignes.push(`| ${t.id} – ${t.titre} | absent | — | — | — | ${commitDeTache(racine, us, t.id)} | absent |`);
+      continue;
+    }
+    const r = lireDernierRapport(path.join(revues, dernier));
+    for (const o of r.ouverts) ouverts.push(`- ${t.id} : ${o} ([rapport](${rel(path.join(revues, dernier))}))`);
+    lignes.push(`| ${t.id} – ${t.titre} | ${r.verdict} | ${r.verification} | ${r.corriges} / ${r.ecartes} | ${r.test} | ${commitDeTache(racine, us, t.id)} | [${dernier}](${rel(path.join(revues, dernier))}) |`);
+  }
+  const rapportUs = rapports.find((x) => new RegExp(`^${us}-`, "i").test(x));
+  if (rapportUs) {
+    const r = lireDernierRapport(path.join(revues, rapportUs));
+    for (const o of r.ouverts) ouverts.push(`- ${us} : ${o} ([rapport](${rel(path.join(revues, rapportUs))}))`);
+    lignes.push(`| ${us} (toute l'US) | ${r.verdict} | ${r.verification} | ${r.corriges} / ${r.ecartes} | ${r.test} | — | [${rapportUs}](${rel(path.join(revues, rapportUs))}) |`);
+  }
+  lignes.push("", "### Critères", "", "```", ...(preuveCriteres || "criteres: non calculés").trim().split("\n"), "```", "");
+  lignes.push("### Constats encore ouverts", "", ...(ouverts.length ? ouverts : ["aucun"]), "");
+  lignes.push("### Test par vous", "");
+  if (!fiches.length) lignes.push("Fiche de test : absent");
+  for (const f of fiches) {
+    const etape = premiereEtape(lireSi(path.join(dossier, f)));
+    lignes.push(`- [${f}](${rel(path.join(dossier, f))}) · ${etape ? `première étape : ${etape}` : "première étape : absent"}`);
+  }
+  return lignes.join("\n");
+}
+
 if (require.main === module) {
   try {
-    if (process.argv.includes("--repetes")) console.log(formaterRepetes(repetes(bilan(process.cwd()))));
+    const usDemandee = process.argv.slice(2).find((a) => /^US-?\d+$/i.test(a));
+    if (usDemandee) {
+      const preuve = spawnSync(process.execPath, [path.join(__dirname, "preuve.js"), "criteres", usDemandee], { cwd: process.cwd(), encoding: "utf8", windowsHide: true });
+      console.log(resumeUs(process.cwd(), usDemandee, preuve.stdout));
+    } else if (process.argv.includes("--repetes")) console.log(formaterRepetes(repetes(bilan(process.cwd()))));
     else console.log(formater(bilan(process.cwd())));
   } catch (e) {
     console.log(`bilan: illisible (${e.message})`);
   }
 }
 
-module.exports = { bilan, formater, lireRapport, lireJournal, famillesDe, repetes, formaterRepetes };
+module.exports = { resumeUs, lireDernierRapport, premiereEtape, bilan, formater, lireRapport, lireJournal, famillesDe, repetes, formaterRepetes };

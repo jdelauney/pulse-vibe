@@ -215,13 +215,7 @@ En rythme rapide, d'abord écrire `aidd_docs/tasks/in-progress.md` (« Pour repr
 
 Rythme complet hors autonome, US faite : l'audit de sécurité de fin (§ « Audit de sécurité de fin »), puis « Tester de bout en bout » (§ 2 ter des tests) ; échec = constat Critique. Les tests de la fiche du cambrioleur se présentent ensuite, comme un test par la personne.
 
-Présenter un récapitulatif :
-
-```
-| Tâche | Tests auto | Examen | Constats (corrigés / écartés) | Test | Commit |
-|---|---|---|---|---|---|
-| T1 – … | 6 ✅ (ou —) | ✅ Validé · ✅ Prouvé | 3 / 1 | ✅ | abc1234 |
-```
+Présenter le récapitulatif calculé : la sortie de `pulse-aidd bilan <US-XXX>` telle quelle (tâches, preuve de chaque critère, constats encore ouverts, fiche de test et sa première étape), puis une phrase sur ce qu'elle montre (une pièce « absent », un critère ⚠️ ou ❓, un constat ouvert).
 
 Lancer `pulse-aidd bilan --repetes` : chaque famille de constats revenue deux fois ou plus devient une ligne proposée à la mémoire (« Pièges et leçons » ou « Conventions propres au projet »), montrée avant écriture (`pulse-aidd reference memoire.md`).
 

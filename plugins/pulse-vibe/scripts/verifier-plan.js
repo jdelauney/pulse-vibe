@@ -365,4 +365,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { verifierPlan, ecartsTache, formaterEcarts, casLimites, formater, lireTachesDetaillees, criteresCites, fichiersDeTache, scenariosDeSpec, criteresDeUs, horsFichier };
+module.exports = { trouverUs, verifierPlan, ecartsTache, formaterEcarts, casLimites, formater, lireTachesDetaillees, criteresCites, fichiersDeTache, scenariosDeSpec, criteresDeUs, horsFichier };
