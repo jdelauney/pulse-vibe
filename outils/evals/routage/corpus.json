@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "note": "Phrases écrites pour le premier groupe de commandes voisines ; à compléter par des phrases entendues en formation. « reglage » : pour réécrire CLAUDE.md ou les descriptions ; « mesure » : réservées à la mesure.",
+  "phrases": [
+    {
+      "phrase": "Quand je clique sur Enregistrer, rien ne se passe.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "La page des factures affiche une erreur rouge depuis ce matin.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Le total du panier est faux quand il y a une remise.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Mon formulaire d'inscription accepte une adresse e-mail vide, ce n'est pas normal.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Le bouton Supprimer efface la mauvaise ligne.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Depuis la dernière modification, la liste des clients reste vide.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Sur téléphone, le menu ne s'ouvre plus.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "La date affichée a un jour de décalage.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu relire ce que tu viens de coder avant que je teste ?",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je voudrais un regard extérieur sur la tâche T2 avant de l'enregistrer.",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Vérifie que la tâche terminée respecte bien les critères de la user story.",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Relis le travail fait sur la page de connexion.",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Avant d'enregistrer, contrôle la qualité du code de cette tâche.",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Est-ce que le code de la tâche T3 tient la route ?",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Fais une relecture de ce qui vient d'être réalisé.",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "J'aimerais être sûr que la tâche faite correspond à ce qui était demandé.",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Ajoute des tests automatiques pour le calcul des remises.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je veux être sûr que le calcul du total ne cassera pas plus tard : écris des tests.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Lance les tests du projet.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Il manque des tests sur la page d'inscription.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Écris des tests pour vérifier la règle des factures en retard.",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Est-ce que tous les tests passent ?",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu couvrir la recherche de clients par des tests ?",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je voudrais des tests qui protègent la règle des réservations.",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Explique-moi comment marche la page de connexion.",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je ne comprends pas ce fichier, tu peux me le décrire simplement ?",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "À quoi sert le dossier src/db ?",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Comment l'application enregistre-t-elle une facture ?",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Raconte-moi ce que fait ce code, sans jargon.",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Qu'est-ce qui se passe quand quelqu'un se connecte ?",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu m'expliquer l'organisation des fichiers du projet ?",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je voudrais comprendre comment la liste des clients est affichée.",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je voudrais démarrer une nouvelle application de prise de rendez-vous.",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "J'ai une idée d'appli pour gérer les adhérents de mon club, on commence ?",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Créons un nouveau projet de site pour ma boulangerie.",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je veux lancer une petite application de suivi de dépenses.",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "On part de zéro : une appli pour réserver des salles.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "J'aimerais créer une application pour mon association de jardinage.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je commence un nouveau projet de catalogue de livres.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Nouvelle idée : un outil pour partager des recettes entre amis.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Où en est le projet ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Qu'est-ce que je dois faire maintenant ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Quelle est la prochaine étape ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je reprends après une semaine, on en était où ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Fais-moi le point sur l'avancement.",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Qu'est-ce qui reste à faire ?",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je ne sais plus où j'en suis.",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Quelle tâche vient ensuite ?",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je suis bloqué depuis deux heures, j'ai besoin d'aide d'un humain.",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Comment demander de l'aide à mon formateur sur ce problème ?",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Prépare un message pour expliquer mon blocage à quelqu'un.",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Rien ne marche, je voudrais l'avis d'une vraie personne.",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "J'ai besoin qu'un expert regarde mon problème.",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Aide-moi à rédiger une demande d'aide claire.",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je n'y arrive pas, je veux demander de l'aide sur le forum.",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu préparer ce qu'il faut envoyer à quelqu'un pour qu'il m'aide ?",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Merci, c'est parfait.",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Quelle heure est-il à Tokyo ?",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Traduis « bonjour » en espagnol.",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Tu préfères le thé ou le café ?",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Bonne journée !",
+      "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Combien font 12 fois 7 ?",
+      "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Donne-moi un synonyme de rapide.",
+      "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "C'est quoi la capitale du Portugal ?",
+      "attendue": "aucune",
+      "partie": "mesure"
+    }
+  ]
+}
