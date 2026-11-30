@@ -41,7 +41,11 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.9",
+<<<<<<< HEAD
+    "@electric-sql/pglite": "0.5.16",
+=======
     "@electric-sql/pglite": "0.6.1",
+>>>>>>> origin/main
     "@next/env": "16.4.6",
     "@playwright/test": "1.65.1",
     "@tailwindcss/turbopack": "4.3.5",
