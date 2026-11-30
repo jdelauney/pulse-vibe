@@ -177,3 +177,35 @@ test("contenu du paquet : tests des plugins retirés, tests/ du squelette gardé
   assert.strictEqual(garder(path.join("pulse-vibe-next", "templates", "squelette-variantes", "base", "mariadb", "tests", "migrer.test.ts")), true);
   assert.strictEqual(garder(path.join("pulse-vibe", "skills", "ui", "SKILL.md")), true);
 });
+
+test("etat : garde-fous non installés, posés, puis absents ; navigateur introuvable conseillé ; rien n'est écrit", () => {
+  const maison = tmp();
+  const sansNavigateur = { CHROME_PATH: path.join(maison, "aucun-navigateur.exe") };
+  assert.strictEqual(installer(maison, "--outil", "codex", "--sans-gardes").status, 0);
+  let r = lancer(PULSEIA, ["etat"], maison, { env: sansNavigateur });
+  assert.match(r.stdout, /^Garde-fous : non installés/m);
+  assert.match(r.stdout, /^Conseillé : installez Google Chrome ou Microsoft Edge/m);
+
+  assert.strictEqual(installer(maison, "--outil", "codex", "--gardes").status, 0);
+  const hooks = path.join(maison, ".codex", "hooks.json");
+  const registre = path.join(maison, ".pulseia", "installation.json");
+  const avant = [hooks, registre].map((f) => fs.statSync(f).mtimeMs);
+  r = lancer(PULSEIA, ["etat"], maison, { env: sansNavigateur });
+  assert.match(r.stdout, /^Garde-fous pour OpenAI Codex : posés ; à vérifier dans l'outil/m);
+  assert.deepStrictEqual([hooks, registre].map((f) => fs.statSync(f).mtimeMs), avant, "etat ne réécrit rien");
+
+  fs.writeFileSync(hooks, JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: "command", command: "mon-script" }] }] } }));
+  r = lancer(PULSEIA, ["etat"], maison, { env: sansNavigateur });
+  assert.match(r.stdout, /^À faire : garde-fous pour OpenAI Codex absents \(.*hooks\.json\) : pulseia mettre-a-jour --gardes$/m);
+});
+
+test("etat : sous Windows, le bash retenu est celui de Git for Windows et répond, même avec un autre bash en tête du PATH", { skip: process.platform !== "win32" && "Windows seulement" }, () => {
+  const maison = tmp();
+  const faux = path.join(maison, "faux-wsl");
+  fs.mkdirSync(faux);
+  fs.writeFileSync(path.join(faux, "bash.exe"), "pas un programme");
+  const cle = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH");
+  const r = lancer(PULSEIA, ["etat"], maison, { env: { [cle]: [faux, process.env[cle]].join(path.delimiter) } });
+  assert.match(r.stdout, /^Bash retenu : .*Git.*bash\.exe \(répond\)$/m);
+  assert.doesNotMatch(r.stdout, /faux-wsl/);
+});

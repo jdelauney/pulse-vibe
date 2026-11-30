@@ -22,7 +22,7 @@ const AIDE = `pulseia ${versionPaquet()} – la méthode Pulse dans votre outil 
       --sans-gardes | --gardes    sans les garde-fous, ou avec même si pulseia n'est pas dans le PATH
   pulseia mettre-a-jour [--oui]   réinstalle les mêmes outils avec cette version
   pulseia desinstaller [--outil …] retire Pulse de ces outils (tous par défaut)
-  pulseia etat                    versions, outils équipés, prérequis et fichiers modifiés
+  pulseia etat                    versions, outils équipés, prérequis, bash retenu, navigateur, garde-fous et fichiers modifiés
   pulseia aide                    cette aide
   pulseia hook <outil> <événement> garde-fous, appelé par les hooks des outils (pas à la main)
 `;
@@ -206,8 +206,67 @@ function etat() {
   console.log(`Outils trouvés sur cet ordinateur : ${CIBLES.filter((c) => c.detecter()).map((c) => c.libelle).join(", ") || "aucun"}${surPath("claude") ? ", Claude Code" : ""}`);
   console.log(`pulse-aidd dans le PATH : ${surPath("pulse-aidd") ? "oui" : "non (npm install -g pulseia)"}`);
   const manques = prerequis();
+  const bash = etatBash();
+  if (bash && !bash.repond) manques.push(`le bash de Git for Windows (${bash.chemin}) ne répond pas : réinstallez Git for Windows depuis https://git-scm.com/download/win.`);
   console.log(manques.length ? manques.map((m) => `À faire : ${m}`).join("\n") : "Prérequis : Node.js, Git" + (process.platform === "win32" ? " et Git Bash" : "") + " présents.");
+  if (bash && bash.repond) console.log(`Bash retenu : ${bash.chemin} (répond)`);
+  const navigateur = etatNavigateur();
+  console.log(
+    navigateur
+      ? `Navigateur des captures et des mesures : ${navigateur.origine} (${navigateur.chemin})`
+      : "Conseillé : installez Google Chrome ou Microsoft Edge ; sans navigateur, les captures d'écran et les mesures de vitesse de Pulse sont impossibles.",
+  );
+  for (const ligne of etatGardes(installation)) console.log(ligne);
   return manques.length ? 1 : 0;
+}
+
+/** Sous Windows : le bash retenu (celui de Git for Windows) et sa réponse à --version ; ailleurs : null. Lecture seule. */
+function etatBash() {
+  if (process.platform !== "win32") return null;
+  const chemin = trouverBash();
+  if (!chemin) return null; // déjà signalé par prerequis()
+  const r = spawnSync(chemin, ["--version"], { encoding: "utf8", timeout: 5000, windowsHide: true });
+  return { chemin, repond: r.status === 0 && /bash/i.test(r.stdout || "") };
+}
+
+/** Le navigateur que Pulse pilote pour ses captures (scripts/navigateur.js du cœur), ou null. */
+function etatNavigateur() {
+  try {
+    const n = require(path.join(racineContenu(), COEUR, "scripts", "navigateur.js")).trouverNavigateur();
+    return n && fs.existsSync(n.chemin) ? n : null; // CHROME_PATH vers un fichier introuvable : pas de navigateur
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Les garde-fous, outil par outil : fichiers de hooks présents (pour un fichier partagé, l'entrée de Pulse s'y trouve),
+ * et ce que seul l'outil peut confirmer. Lecture seule.
+ */
+function etatGardes(installation) {
+  if (!installation.outils.length) return [];
+  if (!installation.gardes) return ["Garde-fous : non installés (pulseia mettre-a-jour --gardes, une fois pulseia dans le PATH)"];
+  const lignes = [];
+  for (const id of installation.outils) {
+    const c = cible(id);
+    const fichiers = c.fichiersHooks();
+    if (!fichiers.length) continue;
+    const absents = fichiers.filter((f) => {
+      let texte;
+      try {
+        texte = fs.readFileSync(f.chemin, "utf8");
+      } catch {
+        return true;
+      }
+      return f.fusion ? !/\bpulseia hook\b/.test(texte) : false;
+    });
+    lignes.push(
+      absents.length
+        ? `À faire : garde-fous pour ${c.libelle} absents (${absents.map((f) => f.chemin).join(", ")}) : pulseia mettre-a-jour --gardes`
+        : `Garde-fous pour ${c.libelle} : posés ; à vérifier dans l'outil : à la première commande, le message « Pulse vérifie… » ou un refus expliqué par Pulse montre qu'ils répondent.`,
+    );
+  }
+  return lignes;
 }
 
 async function principal(args) {
@@ -252,4 +311,4 @@ async function principal(args) {
   }
 }
 
-module.exports = { principal, lireOptions, AIDE };
+module.exports = { principal, lireOptions, AIDE, etatBash, etatNavigateur, etatGardes };
