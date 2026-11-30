@@ -83,7 +83,7 @@ function trouverNavigateur({ edge = true, env = process.env } = {}) {
 
 /**
  * Le protocole DevTools sur une connexion ouverte (WebSocket, ou tout objet qui a addEventListener et send).
- * Rend { brut(methode, params, sessionId), attendre(evenement, ms), perdre(raison) }. Connexion fermée ou en erreur, ou
+ * Rend { brut(methode, params, sessionId), attendre(evenement, ms), ecouter(evenement, fn), perdre(raison) }. Connexion fermée ou en erreur, ou
  * perdre() appelé (navigateur arrêté) : chaque commande et chaque attente en cours échouent aussitôt avec la raison, les
  * suivantes aussi ; une commande sans réponse échoue après `delai`. Sans cela, une promesse jamais tenue laissait Node
  * s'arrêter avec le code 0, sans rien écrire, comme si la capture avait réussi.
@@ -93,6 +93,7 @@ function relier(ws, { delai = 60000 } = {}) {
   let perdue = null;
   const enAttente = new Map();
   const ecouteurs = [];
+  const continus = [];
   const perdre = (raison) => {
     if (perdue) return;
     perdue = raison;
@@ -108,6 +109,7 @@ function relier(ws, { delai = 60000 } = {}) {
       if (msg.error) rejeter(new Error(msg.error.message));
       else resoudre(msg.result);
     } else if (msg.method) {
+      for (const f of continus.filter((x) => x.methode === msg.method)) f.fn(msg.params);
       for (const e of ecouteurs.filter((x) => x.methode === msg.method)) {
         ecouteurs.splice(ecouteurs.indexOf(e), 1);
         e.resoudre(msg.params);
@@ -150,11 +152,17 @@ function relier(ws, { delai = 60000 } = {}) {
     p.catch(() => {});
     return p;
   };
-  return { brut, attendre, perdre };
+  /** Chaque événement de ce nom, jusqu'à l'arrêt rendu (fonction). */
+  const ecouter = (methode, fn) => {
+    const e = { methode, fn };
+    continus.push(e);
+    return () => continus.splice(continus.indexOf(e), 1);
+  };
+  return { brut, attendre, ecouter, perdre };
 }
 
 /**
- * Lance le navigateur sans fenêtre et ouvre une page vide. Rend { envoyer(methode, params), attendre(evenement), fermer() } :
+ * Lance le navigateur sans fenêtre et ouvre une page vide. Rend { envoyer(methode, params), attendre(evenement), ecouter(evenement, fn), fermer() } :
  * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom.
  */
 async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
@@ -209,7 +217,7 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
     throw e;
   });
 
-  const { brut, attendre, perdre } = relier(ws, { delai });
+  const { brut, attendre, ecouter, perdre } = relier(ws, { delai });
   processus.on("exit", () => perdre("le navigateur s'est arrêté pendant le travail"));
 
   const { targetId } = await brut("Target.createTarget", { url: "about:blank" });
@@ -221,6 +229,7 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
   return {
     envoyer,
     attendre,
+    ecouter,
     fermer: async () => {
       try {
         await brut("Browser.close");
