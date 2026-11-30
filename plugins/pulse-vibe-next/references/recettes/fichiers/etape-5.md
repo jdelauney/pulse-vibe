@@ -1,6 +1,6 @@
 ### 5. Le repository
 
-`DrizzleFichierRepository` est une classe qui implémente le port des use-cases (patron Repository) : la base arrive par le constructeur (`getDb()` dans l'application, PGlite dans les tests). Chaque requête commence par la **condition de propriété** (`utilisateurId`, venu de la session). `trouver` renvoie l'entité `Fichier`, car un use-case s'en sert. `listerEnvoyes` et `trouverEnvoye` servent seulement l'affichage : ils renvoient des objets simples et ignorent les lignes `en_attente`.
+`DrizzleFichierRepository` est une classe qui implémente le port des use-cases (patron Repository) : la base arrive par le constructeur (`getDb()` dans l'application, `creerBaseDeTest()` dans les tests). Chaque requête commence par la **condition de propriété** (`utilisateurId`, venu de la session). `trouver` renvoie l'entité `Fichier`, car un use-case s'en sert. `listerEnvoyes` et `trouverEnvoye` servent seulement l'affichage : ils renvoient des objets simples et ignorent les lignes `en_attente`.
 
 <!-- fichier: src/db/fichiers/fichier.repository.ts -->
 ```ts
@@ -12,7 +12,7 @@ import type { Db } from "@src/db/db-client";
 import { and, desc, eq } from "drizzle-orm";
 import { fichiers } from "./fichier.table";
 
-/** Le stockage des fichiers dans Postgres (Drizzle) : implémente le port du métier. */
+/** Le stockage des fichiers dans la base (Drizzle) : implémente le port du métier. */
 export class DrizzleFichierRepository implements FichierRepository {
   constructor(private readonly db: Db) {}
 
@@ -91,4 +91,25 @@ export class DrizzleFichierRepository implements FichierRepository {
     return and(eq(fichiers.id, id), eq(fichiers.utilisateurId, utilisateurId));
   }
 }
+```
+
+Base MariaDB : une suppression ne rend pas la ligne supprimée ; `supprimer` lit la clé, puis supprime, dans une transaction :
+
+<!-- remplacer: src/db/fichiers/fichier.repository.ts base: mariadb -->
+```ts
+  async supprimer(
+    id: string,
+    utilisateurId: string,
+  ): Promise<{ cle: string } | null> {
+    return this.db.transaction(async (tx) => {
+      const [ligne] = await tx
+        .select({ cle: fichiers.cle })
+        .from(fichiers)
+        .where(this.proprietaire(id, utilisateurId))
+        .for("update");
+      if (!ligne) return null;
+      await tx.delete(fichiers).where(this.proprietaire(id, utilisateurId));
+      return ligne;
+    });
+  }
 ```

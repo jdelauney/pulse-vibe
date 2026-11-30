@@ -179,7 +179,7 @@ const CHEMINS_FERMES = [
   "/verify-password",
 ];
 
-/** Crée better-auth sur une base donnée : Neon dans l'application, PGlite dans les tests. */
+/** Crée better-auth sur une base donnée : celle de l'application, ou celle des tests. */
 export function creerAuth(db: Db, options: OptionsAuth) {
   return betterAuth({
     secret: options.secret,
@@ -237,6 +237,13 @@ export async function enTetesDeSession(): Promise<Headers> {
   enTetes.set("cookie", (await cookies()).toString());
   return enTetes;
 }
+```
+
+Base MariaDB : l'adaptateur parle MySQL.
+
+<!-- remplacer-ligne: src/adapters/auth/auth.adapter.ts début: provider: "pg", base: mariadb -->
+```ts
+      provider: "mysql",
 ```
 
 `disabledPaths` compare le chemin exact : chaque écriture de better-auth y est nommée (liste lue dans `auth.api` de better-auth 1.7.25). Les chemins à paramètre (`/callback/:id`, sans fournisseur configuré) ne s'y ferment pas. Le test « seuls les chemins de lecture restent ouverts » échoue si une nouvelle version de better-auth ajoute un chemin : le fermer, ou l'ajouter aux chemins ouverts si une recette s'en sert.

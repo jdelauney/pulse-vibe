@@ -41,6 +41,7 @@ La personne crée `~/site/.env` sur le serveur (`nano .env`), d'après `.env.exa
 
 - Toujours : `PULSE_ENV=production`, `SITE_URL=https://<domaine>`, puis les variables des recettes.
 - Base sur le serveur : `DATABASE_URL` et `DATABASE_URL_DIRECT`, la même adresse `postgresql://app:<mot de passe>@localhost:5432/app`. Base Neon : les deux adresses de la branche principale, `NEON_API_KEY` et `NEON_PROJECT_ID` (copie par une branche Neon avant chaque migration, comme sur Vercel).
+- Base MariaDB (`**Base** : mariadb`) : préparation de la base, ligne `DATABASE_URL` et retour arrière des données de `pulse-aidd pile reference base-mariadb.md` (« Hébergement serveur »), à la place des lignes PostgreSQL et Neon.
 - Proxy du fournisseur devant le site : `PORT=<le port qu'il attend>` et `HOSTNAME=0.0.0.0` (sans proxy, le site écoute sur le port 3000 du serveur seul, derrière Caddy).
 - Puis `chmod 600 .env`.
 

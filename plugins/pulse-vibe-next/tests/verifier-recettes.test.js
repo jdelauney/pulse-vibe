@@ -221,7 +221,7 @@ test("recettes des chaînes : chaque bloc « // chemin » porte sa balise ou dit
     lignes.forEach((ligne, i) => {
       if (/^###? /.test(ligne)) section = ligne;
       const chemin = /^```tsx?$/.test(ligne) && /^\/\/ ((?:app|src|e2e|tests)\/\S+|proxy\.ts)$/.exec(lignes[i + 1] || "");
-      const balise = (chemin && [`<!-- fichier: ${chemin[1]} -->`].includes((lignes[i - 1] || "").replace(/(?: (?:hebergement|stockage): [a-z0-9,]+)+ -->$/, " -->"))) || /^<!-- sans-verification: .+ -->$/.test(lignes[i - 1] || "");
+      const balise = (chemin && [`<!-- fichier: ${chemin[1]} -->`].includes((lignes[i - 1] || "").replace(/(?: (?:hebergement|stockage|base): [a-z0-9,]+)+ -->$/, " -->"))) || /^<!-- sans-verification: .+ -->$/.test(lignes[i - 1] || "");
       if (chemin && section !== sansBalise[nom] && !balise) oublis.push(`${nom}.md:${i + 1} ${chemin[1]}`);
     });
     assert.deepStrictEqual(oublis, [], "bloc « // chemin » sans <!-- fichier: … --> ni <!-- sans-verification: … -->");
@@ -336,6 +336,11 @@ test("balises par hébergement : seuls les blocs de l'hébergement choisi sont p
   assert.throws(() => extraireEtapes("<!-- fichier: src/a.ts hebergement: netlify -->\n```ts\nx\n```\n"), /hébergement inconnu : netlify/);
   assert.throws(() => extraireEtapes("<!-- fichier: src/a.ts stockage: nuage -->\n```ts\nx\n```\n"), /stockage inconnu : nuage/);
   assert.throws(() => extraireEtapes("<!-- fichier: src/a.ts stockage: s3 stockage: dossier -->\n```ts\nx\n```\n"), /ligne 1 : condition « stockage: » en double/);
+  assert.throws(() => extraireEtapes("<!-- fichier: src/a.ts base: sqlite -->\n```ts\nx\n```\n"), /base inconnue : sqlite/);
+  const parBase = "<!-- fichier: src/a.ts base: neon,postgres -->\n```ts\npg\n```\n<!-- fichier: src/a.ts base: mariadb -->\n```ts\nmy\n```\n";
+  assert.deepStrictEqual(extraireEtapes(parBase).map((e) => e.contenu.trim()), ["pg"], "neon par défaut");
+  assert.deepStrictEqual(extraireEtapes(parBase, { base: "postgres" }).map((e) => e.contenu.trim()), ["pg"]);
+  assert.deepStrictEqual(extraireEtapes(parBase, { base: "mariadb" }).map((e) => e.contenu.trim()), ["my"]);
 });
 
 test("lecture d'une recette par hébergement : les blocs d'un autre hébergement disparaissent avec leur balise", () => {
@@ -349,13 +354,19 @@ test("lecture d'une recette par hébergement : les blocs d'un autre hébergement
   assert.ok(filtrerSelonHebergement(parStockage, "vercel").includes("s3();") && !filtrerSelonHebergement(parStockage, "vercel").includes("dossier();"), "Vercel : s3");
   assert.ok(filtrerSelonHebergement(parStockage, "serveur").includes("dossier();") && !filtrerSelonHebergement(parStockage, "serveur").includes("s3();"), "serveur : dossier par défaut");
   assert.ok(filtrerSelonHebergement(parStockage, "docker", "s3").includes("s3();"), "docker avec s3");
+  const parBase = ["<!-- fichier: src/c.ts base: neon,postgres -->", `${F}ts`, "pg();", `${F}`, "<!-- fichier: src/c.ts hebergement: docker base: mariadb -->", `${F}ts`, "mariadb();", `${F}`].join("\n");
+  assert.ok(filtrerSelonHebergement(parBase, "vercel").includes("pg();") && !filtrerSelonHebergement(parBase, "vercel").includes("mariadb();"), "neon par défaut");
+  const mariadb = filtrerSelonHebergement(parBase, "docker", "dossier", "mariadb");
+  assert.ok(mariadb.includes("mariadb();") && !mariadb.includes("pg();"), "mariadb : ses blocs seulement");
+  assert.ok(!filtrerSelonHebergement(parBase, "serveur", "dossier", "mariadb").includes("mariadb();"), "les conditions des deux axes comptent");
 });
 
 test("filtre de lecture : --stockage lu seulement hors de Vercel ; valeur inconnue : stockage par défaut", () => {
-  assert.deepStrictEqual(lireFiltre(["--hebergement", "serveur", "--stockage", "s3"]), { hebergement: "serveur", stockage: "s3" });
-  assert.deepStrictEqual(lireFiltre(["--hebergement", "docker"]), { hebergement: "docker", stockage: "dossier" });
-  assert.deepStrictEqual(lireFiltre(["--hebergement", "vercel", "--stockage", "dossier"]), { hebergement: "vercel", stockage: "s3" });
-  assert.deepStrictEqual(lireFiltre(["--hebergement", "serveur", "--stockage", "nuage"]), { hebergement: "serveur", stockage: "dossier" });
+  assert.deepStrictEqual(lireFiltre(["--hebergement", "serveur", "--stockage", "s3"]), { hebergement: "serveur", stockage: "s3", base: "neon" });
+  assert.deepStrictEqual(lireFiltre(["--hebergement", "docker"]), { hebergement: "docker", stockage: "dossier", base: "neon" });
+  assert.deepStrictEqual(lireFiltre(["--hebergement", "vercel", "--stockage", "dossier"]), { hebergement: "vercel", stockage: "s3", base: "neon" });
+  assert.deepStrictEqual(lireFiltre(["--hebergement", "serveur", "--stockage", "nuage"]), { hebergement: "serveur", stockage: "dossier", base: "neon" });
+  assert.deepStrictEqual(lireFiltre(["--hebergement", "docker", "--base", "mariadb"]), { hebergement: "docker", stockage: "dossier", base: "mariadb" });
 });
 
 test("--hebergement et --stockage : options contrôlées ; --toutes ajoute les chaînes vérifiées sur un serveur, avec chaque stockage", () => {
@@ -367,7 +378,10 @@ test("--hebergement et --stockage : options contrôlées ; --toutes ajoute les c
   assert.throws(() => lireArguments(["--hebergement"]), /--hebergement demande/);
   assert.throws(() => lireArguments(["--stockage", "nuage"]), /Stockage inconnu/);
   assert.throws(() => lireArguments(["--stockage", "dossier"]), /demande un serveur/);
-  assert.deepStrictEqual(chainesAVerifier(lireArguments(["--recettes", "connexion,fichiers", "--hebergement", "serveur", "--stockage", "s3"])), [{ recettes: ["connexion", "fichiers"], hebergement: "serveur", stockage: "s3" }]);
+  assert.deepStrictEqual(chainesAVerifier(lireArguments(["--recettes", "connexion,fichiers", "--hebergement", "serveur", "--stockage", "s3"])), [{ recettes: ["connexion", "fichiers"], hebergement: "serveur", stockage: "s3", base: "neon" }]);
+  assert.strictEqual(lireArguments(["--base", "mariadb"]).base, "mariadb");
+  assert.throws(() => lireArguments(["--base", "sqlite"]), /Base inconnue/);
+  assert.ok(chainesAVerifier(lireArguments(["--toutes", "--base", "mariadb"])).every((c) => c.base === "mariadb"), "--toutes --base mariadb : chaque chaîne sur MariaDB");
   const toutes = chainesAVerifier(lireArguments(["--toutes"]));
   const surServeur = toutes.filter((c) => c.hebergement === "serveur");
   assert.strictEqual(toutes.length, CHAINES.length + surServeur.length);

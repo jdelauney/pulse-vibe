@@ -298,7 +298,7 @@ test("--base postgres sur un package.json existant : les scripts manquants s'ajo
   fs.writeFileSync(path.join(d, "package.json"), JSON.stringify({ name: "existant", scripts: { "db:up": "mon-script" } }));
   const r = lancer("--nom", "Essai", "--base", "postgres", "--dossier", d);
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Complétés : .*package\.json \(1 script\)/);
+  assert.match(r.stdout, /Complétés : .*package\.json \(1 ajout\)/);
   const paquet = JSON.parse(lire(d, "package.json"));
   assert.deepStrictEqual(paquet.scripts, { "db:up": "mon-script", "db:down": "docker compose down" });
 });
@@ -356,8 +356,8 @@ test("--hebergement serveur : service systemd, Caddy au choix, Node.js par .nvmr
   assert.match(lire(d, "deploiement/Caddyfile"), /reverse_proxy 127\.0\.0\.1:3000/);
   const script = lire(d, "scripts/deployer.sh");
   assert.match(script, /^NOM="mon-site"$/m);
-  for (const attendu of ["npm ci", "pg_dump --format=custom", "node --env-file=.env scripts/migrer.mjs --en-ligne", "PULSE_SORTIE=standalone npm run build", "systemctl --user restart", 'rm -f "$version"/.env', "/api/sante", "journalctl --user"]) assert.ok(script.includes(attendu), attendu);
-  const ordre = ["    npm test\n", "    sauvegarder\n", "    node --env-file=.env scripts/migrer.mjs", "    PULSE_SORTIE=standalone npm run build"].map((x) => script.indexOf(x));
+  for (const attendu of ["npm ci", "TESTS_SANS_BASE=1 npm test", "pg_dump --format=custom", "mariadb-dump --defaults-extra-file=", "export PULSE_SAUVEGARDE=mariadb-dump", "node --env-file=.env scripts/migrer.mjs --en-ligne", "PULSE_SORTIE=standalone npm run build", "systemctl --user restart", 'rm -f "$version"/.env', "/api/sante", "journalctl --user"]) assert.ok(script.includes(attendu), attendu);
+  const ordre = ["    TESTS_SANS_BASE=1 npm test\n", "    sauvegarder\n", "    node --env-file=.env scripts/migrer.mjs", "    PULSE_SORTIE=standalone npm run build"].map((x) => script.indexOf(x));
   assert.deepStrictEqual([...ordre].sort((a, b) => a - b), ordre, "tests, copie de la base, migrations, puis construction");
   assert.ok(!ordre.includes(-1));
   for (const ligne of ["/sauvegardes/", "/versions/", "/courante"]) assert.ok(lire(d, ".gitignore").split("\n").includes(ligne), ligne);
@@ -380,9 +380,9 @@ test("next.config.ts : sortie standalone seulement quand la construction la dema
 
 test("--base inconnue : message et code 1, rien n'est écrit", () => {
   const d = dossierVide();
-  const r = lancer("--nom", "Essai", "--base", "mariadb", "--dossier", d);
+  const r = lancer("--nom", "Essai", "--base", "sqlite", "--dossier", d);
   assert.strictEqual(r.status, 1);
-  assert.match(r.stderr, /Base inconnue : mariadb\. Valeurs possibles : neon, postgres/);
+  assert.match(r.stderr, /Base inconnue : sqlite\. Valeurs possibles : neon, postgres, mariadb/);
   assert.deepStrictEqual(fs.readdirSync(d), []);
 });
 
@@ -406,4 +406,74 @@ test("client de la base : pilote choisi selon l'adresse, par une fabrique, même
   // migrer.mjs reconnaît Neon à la même règle et ne sauvegarde par une branche Neon qu'une base Neon.
   const migrer = fs.readFileSync(path.join(S, "scripts", "migrer.mjs"), "utf8");
   for (const attendu of ["export function estNeon(adresse)", "/\\.neon\\.tech$/i", "!estNeon(adresse)", 'await import("pg")']) assert.ok(migrer.includes(attendu), `migrer.mjs : ${attendu}`);
+});
+
+test("--base mariadb : MariaDB dans Docker en local, schéma mysql, pilote mysql2, tests sur la base Docker", () => {
+  const d = dossierVide();
+  const r = lancer("--nom", "Essai", "--base", "mariadb", "--dossier", d);
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /npm run db:up/);
+  const compose = lire(d, "docker-compose.yml");
+  assert.match(compose, /image: mariadb:\d+\.\d+/);
+  assert.match(compose, /"127\.0\.0\.1:3306:3306"/, "la base répond seulement sur ce poste");
+  assert.match(compose, /- donnees:\/var\/lib\/mysql\n/, "volume nommé");
+  assert.match(compose, /healthcheck\.sh", "--connect"/, "état de santé, attendu par --wait");
+  const env = lire(d, ".env.example");
+  assert.match(env, /^DATABASE_URL=mysql:\/\/app:app@127\.0\.0\.1:3306\/app$/m);
+  assert.ok(!/DATABASE_URL_DIRECT|neon/i.test(env.replace(/^#.*$/gm, "")), "une seule adresse, ni Neon");
+  const paquet = JSON.parse(lire(d, "package.json"));
+  assert.strictEqual(paquet.scripts["db:up"], "docker compose up -d --wait");
+  assert.ok(paquet.dependencies.mysql2, "pilote mysql2");
+  for (const absent of ["pg", "@neondatabase/serverless"]) assert.ok(!paquet.dependencies[absent], absent);
+  for (const absent of ["@types/pg", "@electric-sql/pglite"]) assert.ok(!paquet.devDependencies[absent], absent);
+  assert.deepStrictEqual(Object.keys(paquet.dependencies), Object.keys(paquet.dependencies).sort(), "ordre alphabétique");
+  assert.match(lire(d, "drizzle.config.ts"), /dialect: "mysql"/);
+  const client = lire(d, "src/db/db-client.ts");
+  for (const attendu of ['from "drizzle-orm/mysql2"', "export type Db = MySql2Database;", "export class FabriqueDeBase", 'timezone: "Z"', "set time_zone = '+00:00'"]) assert.ok(client.includes(attendu), attendu);
+  assert.ok(!/pglite/i.test(lire(d, "tests/helpers/base-de-test.ts")), "tests sur la base Docker, sans PGlite");
+  const vitest = lire(d, "vitest.config.ts");
+  assert.match(vitest, /globalSetup/);
+  assert.match(vitest, /TESTS_SANS_BASE/);
+  assert.match(lire(d, "tests/helpers/mariadb-de-test.ts"), /npm run db:up/, "message clair si la base ne répond pas");
+  const migrer = lire(d, "scripts/migrer.mjs");
+  for (const attendu of ["ER_NO_SUCH_TABLE", "mariadb-dump", '"ignore-previsualisation"']) assert.ok(migrer.includes(attendu), attendu);
+  assert.ok(!/neon/i.test(migrer), "migrations sans Neon");
+  // Deuxième passage : rien ne change.
+  const avant = lire(d, "package.json");
+  assert.strictEqual(lancer("--nom", "Essai", "--base", "mariadb", "--dossier", d).status, 0);
+  assert.strictEqual(lire(d, "package.json"), avant);
+});
+
+test("--base mariadb sur un package.json existant : mysql2 s'ajoute, rien ne se retire", () => {
+  const d = dossierVide();
+  fs.writeFileSync(path.join(d, "package.json"), JSON.stringify({ name: "existant", dependencies: { pg: "8.0.0" } }));
+  assert.strictEqual(lancer("--nom", "Essai", "--base", "mariadb", "--dossier", d).status, 0);
+  const paquet = JSON.parse(lire(d, "package.json"));
+  assert.ok(paquet.dependencies.mysql2 && paquet.dependencies.pg, "ajout seulement");
+});
+
+test("--base mariadb --hebergement docker : compose de production avec MariaDB et sa copie mariadb-dump", () => {
+  const d = dossierVide();
+  assert.strictEqual(lancer("--nom", "Mon Site", "--base", "mariadb", "--hebergement", "docker", "--dossier", d).status, 0);
+  const compose = lire(d, "compose.production.yml");
+  assert.match(compose, /image: "mon-site:courante"/);
+  assert.match(compose, /image: mariadb:\d+\.\d+/);
+  assert.ok(!/postgres|pg_dump/.test(compose), "rien de PostgreSQL");
+  assert.match(compose, /mariadb-dump .*--single-transaction/);
+  assert.match(compose, /set -euo pipefail/, "une copie qui échoue arrête la mise en ligne");
+  assert.match(compose, /PULSE_SAUVEGARDE: mariadb-dump/);
+  assert.match(compose, /mysql:\/\/app:\$\{MARIADB_PASSWORD:-\}@db:3306\/app/);
+  assert.match(lire(d, "Dockerfile"), /TESTS_SANS_BASE=1/, "aucune base pendant la construction de l'image");
+  // Les autres combinaisons gardent le compose PostgreSQL.
+  const e = dossierVide();
+  assert.strictEqual(lancer("--nom", "Mon Site", "--base", "postgres", "--hebergement", "docker", "--dossier", e).status, 0);
+  assert.match(lire(e, "compose.production.yml"), /pg_dump --format=custom/);
+});
+
+test("combinaisons : chaque dossier nomme une base et un hébergement connus", () => {
+  const { BASES, HEBERGEMENTS, VARIANTES } = require(SCRIPT);
+  for (const nom of fs.readdirSync(path.join(VARIANTES, "combinaisons"))) {
+    const [base, hebergement] = nom.split("-");
+    assert.ok(BASES.includes(base) && HEBERGEMENTS.includes(hebergement), nom);
+  }
 });

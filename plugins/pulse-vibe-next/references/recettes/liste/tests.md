@@ -208,9 +208,9 @@ describe("Schéma de création de facture", () => {
 });
 ```
 
-### Intégration du repository (Vitest + PGlite)
+### Intégration du repository (Vitest et la base de test)
 
-Chaque test reçoit une base PGlite neuve (Postgres en mémoire) avec les vraies migrations : `creerBaseDeTest()` du squelette. La base est passée au repository ; le test n'ouvre jamais la base réelle.
+Chaque test reçoit une base vide avec les vraies migrations : `creerBaseDeTest()` du squelette (PGlite, Postgres en mémoire ; MariaDB : la base Docker des tests). La base est passée au repository ; le test n'ouvre jamais la base réelle.
 
 <!-- fichier: src/db/factures/__tests__/facture.repository.test.ts -->
 ```ts

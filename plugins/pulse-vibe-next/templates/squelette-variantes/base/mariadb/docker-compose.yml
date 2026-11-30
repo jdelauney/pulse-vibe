@@ -1,0 +1,25 @@
+# Base MariaDB du développement et des tests, sur ce poste seulement ; en ligne, la base MariaDB (ou MySQL) de la production.
+# Lancer : npm run db:up (Docker Desktop ouvert) ; arrêter : npm run db:down. Les données restent dans le volume
+# « donnees » d'un lancement à l'autre ; docker compose down --volumes les efface.
+# Identifiants de développement, pas des secrets : la base répond seulement sur ce poste (127.0.0.1).
+# npm test crée ses propres bases (tests_1, tests_2…) par le compte root, puis les retire : la base « app » reste intacte.
+services:
+  db:
+    image: mariadb:12.3
+    environment:
+      MARIADB_ROOT_PASSWORD: mariadb
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: app
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - donnees:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  donnees:

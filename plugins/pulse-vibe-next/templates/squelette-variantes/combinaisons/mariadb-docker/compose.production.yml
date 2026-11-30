@@ -1,0 +1,125 @@
+# Le site en production, sur le serveur (hébergement docker, base MariaDB). Lancé par scripts/deployer.sh :
+#   docker compose -f compose.production.yml up -d --build --wait
+# Réglages lus dans le fichier .env du serveur, saisi par la personne (jamais enregistré dans Git) :
+#   - toujours : SITE_URL, PULSE_ENV=production, et les variables des recettes ;
+#   - base MariaDB sur le serveur : COMPOSE_PROFILES=base et MARIADB_PASSWORD (l'adresse s'en déduit) ;
+#   - Caddy pour le HTTPS (rien d'autre devant le site) : ajouter caddy à COMPOSE_PROFILES (base,caddy) et DOMAINE ;
+#   - proxy du fournisseur devant le site : APP_ECOUTE=0.0.0.0 et APP_PORT (le port réglé chez lui).
+# Ordre au déploiement : construction (tests compris), base, sauvegarde, migrations, puis le site. Une étape qui
+# échoue arrête la suite : le site d'avant reste en ligne.
+services:
+  app:
+    build:
+      context: .
+      target: production
+      args:
+        SITE_URL: ${SITE_URL:-}
+    image: "{{NOM_PAQUET}}:courante"
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-mysql://app:${MARIADB_PASSWORD:-}@db:3306/app}
+    ports:
+      - "${APP_ECOUTE:-127.0.0.1}:${APP_PORT:-3000}:3000"
+    restart: unless-stopped
+    # Journal du site (./scripts/deployer.sh journal) : 5 fichiers de 10 Mo au plus, puis les plus anciens partent.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    # Répond quand la base répond (/api/sante) : --wait attend cet état avant de rendre la main.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/sante').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  migrations:
+    build:
+      context: .
+      target: migrations
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-mysql://app:${MARIADB_PASSWORD:-}@db:3306/app}
+      # Base sur le serveur : le service sauvegarde vient de faire la copie (scripts/migrer.mjs le dit).
+      PULSE_SAUVEGARDE: mariadb-dump
+    restart: "no"
+    depends_on:
+      sauvegarde:
+        condition: service_completed_successfully
+        required: false
+
+  # Profil « base » : MariaDB sur le serveur. Ses données restent dans le volume « donnees ».
+  db:
+    profiles: [base]
+    image: mariadb:12.3
+    environment:
+      MARIADB_USER: app
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-}
+      MARIADB_DATABASE: app
+      # Le compte root reçoit un mot de passe tiré au hasard, jamais utilisé : le site et la copie passent par « app ».
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - donnees:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Copie de la base avant chaque mise en ligne (donc avant toute migration), dans sauvegardes/ du serveur ;
+  # les 7 plus récentes sont gardées. Même image que la base : mariadb-dump a toujours sa version.
+  sauvegarde:
+    profiles: [base]
+    image: mariadb:12.3
+    environment:
+      MOT_DE_PASSE: ${MARIADB_PASSWORD:-}
+    volumes:
+      - ./sauvegardes:/sauvegardes
+    entrypoint: []
+    # bash et pipefail : une copie qui échoue arrête la mise en ligne (gzip seul ne le dirait pas).
+    command:
+      - bash
+      - -c
+      - >-
+        set -euo pipefail;
+        fichier=/sauvegardes/avant-mise-en-ligne-$$(date -u +%Y%m%d-%H%M%S).sql.gz;
+        mariadb-dump --host=db --user=app --password="$$MOT_DE_PASSE" --single-transaction --routines --triggers app | gzip > "$$fichier";
+        echo "Sauvegarde créée : $$fichier";
+        ls -1t /sauvegardes/*.sql.gz | tail -n +8 | xargs -r rm --
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Profil « caddy » : HTTPS automatique (certificat Let's Encrypt) quand rien d'autre n'est devant le site.
+  caddy:
+    profiles: [caddy]
+    image: caddy:2.11
+    environment:
+      DOMAINE: ${DOMAINE:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploiement/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_donnees:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    depends_on:
+      - app
+
+volumes:
+  donnees:
+  caddy_donnees:
+  caddy_config:

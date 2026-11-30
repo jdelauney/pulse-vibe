@@ -71,7 +71,7 @@ const CHEMINS_FERMES = [
   "/verify-password",
 ];
 
-/** Crée better-auth sur une base donnée : Neon dans l'application, PGlite dans les tests. */
+/** Crée better-auth sur une base donnée : celle de l'application, ou celle des tests. */
 export function creerAuth(db: Db, options: OptionsAuth) {
   const emails = new EmailsCompte();
   return betterAuth({
@@ -197,6 +197,13 @@ export async function enTetesDeSession(): Promise<Headers> {
   enTetes.set("cookie", (await cookies()).toString());
   return enTetes;
 }
+```
+
+Base MariaDB : l'adaptateur parle MySQL, comme à la recette `connexion`.
+
+<!-- remplacer-ligne: src/adapters/auth/auth.adapter.ts début: provider: "pg", base: mariadb -->
+```ts
+      provider: "mysql",
 ```
 
 Ce que changent ces options (noms vérifiés dans le code de better-auth 1.7.25) :

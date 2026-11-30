@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Pulse Next.js – vérification du générateur d'entité (outil du dépôt : maintenance et CI).
 //
-//   node plugins/pulse-vibe-next/scripts/verifier-entite.js [--e2e] [--garder]
+//   node plugins/pulse-vibe-next/scripts/verifier-entite.js [--base neon|postgres|mariadb] [--e2e] [--garder]
 //
+//   --base     base du squelette (neon par défaut) : le code de src/db suit son dialecte ; mariadb : les tests tournent
+//              sur une vraie MariaDB, celle de TEST_DATABASE_URL (service de la CI) ou, sans elle, celle du
+//              docker-compose.yml du projet, lancée pour la vérification puis retirée (Docker doit tourner, port 3306 libre)
 //   --e2e      lance aussi le parcours de bout en bout de chaque entité (Chromium installé au besoin), sur une base
-//              PGlite : dans le dossier temporaire seulement, src/db/db-client.ts est remplacé par une base PGlite
+//              PGlite (MariaDB : la base « app » de la MariaDB des tests, migrations appliquées) : dans le dossier temporaire seulement, src/db/db-client.ts est remplacé par une base PGlite
 //              (dossier PGLITE_DOSSIER, migrations appliquées avant le démarrage) ; un test instable fait échouer
 //   --garder   garde le dossier temporaire et l'indique (il est gardé aussi après un échec)
 //
@@ -19,7 +22,8 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { creerSquelette } = require("./squelette");
-const { poserRecette, lancer, sansInterpreteur } = require("./verifier-recettes");
+const { poserRecette, lancer, sansInterpreteur, lancerBaseDeTest, ADRESSES_FACTICES } = require("./verifier-recettes");
+const { BASES } = require("./squelette");
 const { principal: generer, validerDescription, composantsNecessaires } = require("./entite");
 
 // Deux entités d'exemple : la première couvre les 7 types de champs (et l'étiquette d'US des tests),
@@ -64,7 +68,9 @@ const EXEMPLES = [
 ];
 
 // drizzle-kit generate lit une adresse sans s'y connecter.
-const ADRESSE_FACTICE = "postgresql://verification@localhost:5432/verification";
+const ADRESSE_FACTICE = ADRESSES_FACTICES.DATABASE_URL_DIRECT;
+// --e2e --base mariadb : la base de développement du docker-compose.yml (ou du service de la CI, mêmes identifiants).
+const ADRESSE_MARIADB_E2E = "mysql://app:app@127.0.0.1:3306/app";
 
 // --e2e : la base de l'application devient un dossier PGlite, dans le dossier temporaire seulement.
 const DB_CLIENT_PGLITE = `import "server-only";
@@ -95,9 +101,14 @@ await client.close();
 `;
 
 function lireArguments(argv) {
-  const opts = { e2e: false, garder: false };
-  for (const a of argv) {
+  const opts = { e2e: false, garder: false, base: "neon" };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
     if (a === "--e2e") opts.e2e = true;
+    else if (a === "--base") {
+      opts.base = argv[++i];
+      if (!BASES.includes(opts.base)) throw new Error(`Base inconnue : ${opts.base}. Valeurs possibles : ${BASES.join(", ")}.`);
+    }
     else if (a === "--garder") opts.garder = true;
     else throw new Error(`Option inconnue : ${a}`);
   }
@@ -159,14 +170,16 @@ async function principal() {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-entite-"));
   const descriptions = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-entite-descriptions-"));
   let reussi = false;
+  let retirerBase = () => {};
+  const mariadb = opts.base === "mariadb";
   try {
     for (const { description } of EXEMPLES) {
       const { erreurs } = validerDescription(description);
       if (erreurs.length) throw new Error(`exemple ${description.sujet} invalide : ${erreurs.join(" ; ")}`);
     }
-    creerSquelette({ nom: "Projet de vérification", description: "Vérification automatique du générateur d'entité.", dossier });
+    creerSquelette({ nom: "Projet de vérification", description: "Vérification automatique du générateur d'entité.", base: opts.base, dossier });
     lancer("npm", ["install", "--no-audit", "--no-fund"], dossier);
-    const poses = poserRecette(dossier, "connexion", []);
+    const poses = poserRecette(dossier, "connexion", [], null, "vercel", "s3", opts.base);
     // Mise en forme Biome des fichiers de la recette, comme verifier-recettes.js.
     const { exe, args } = sansInterpreteur("npx", ["biome", "format", "--write", ...poses.filter((p) => fs.existsSync(path.join(dossier, p)))]);
     spawnSync(exe, args, { cwd: dossier, shell: false, stdio: "ignore" });
@@ -178,16 +191,18 @@ async function principal() {
 
     ajouterComposants(dossier, [...new Set(EXEMPLES.flatMap(({ description }) => composantsNecessaires(validerDescription(description).entite)))]);
     ajouterAuProxy(dossier, EXEMPLES.map(({ description }) => description.route));
-    lancer("npm", ["run", "db:generate"], dossier, { DATABASE_URL_DIRECT: ADRESSE_FACTICE });
+    lancer("npm", ["run", "db:generate"], dossier, ADRESSES_FACTICES);
     lancer("npm", ["run", "check"], dossier);
     lancer("npm", ["run", "typecheck"], dossier);
+    if (mariadb) retirerBase = lancerBaseDeTest(dossier);
     lancer("npm", ["test"], dossier);
     lancer("npm", ["run", "build"], dossier, { SKIP_ENV_VALIDATION: "1" });
 
     if (opts.e2e) {
       const { portLibre, controlerInstables } = require("./verifier-squelette");
       const pglite = path.join(dossier, ".pglite-e2e");
-      preparerBoutEnBout(dossier, pglite);
+      if (mariadb) lancer("npm", ["run", "db:migrate"], dossier, { DATABASE_URL: ADRESSE_MARIADB_E2E });
+      else preparerBoutEnBout(dossier, pglite);
       lancer("npx", ["playwright", "install", ...(process.env.CI && process.platform === "linux" ? ["--with-deps"] : []), "chromium"], dossier);
       const port = String(await portLibre());
       const rapport = path.join(dossier, "rapport-e2e.json");
@@ -199,7 +214,7 @@ async function principal() {
         PGLITE_DOSSIER: pglite,
         BETTER_AUTH_SECRET: "verification-entite-0123456789abcdef0123456789",
         BETTER_AUTH_URL: `http://localhost:${port}`,
-        DATABASE_URL: ADRESSE_FACTICE,
+        DATABASE_URL: mariadb ? ADRESSE_MARIADB_E2E : ADRESSE_FACTICE,
         PLAYWRIGHT_JSON_OUTPUT_NAME: rapport,
         PLAYWRIGHT_JSON_OUTPUT_FILE: rapport,
       });
@@ -207,12 +222,13 @@ async function principal() {
       if (controle.message) (controle.echec ? console.error : console.log)(controle.message);
       if (controle.echec) throw new Error("parcours de bout en bout instables");
     }
-    console.log(`\n✅ Générateur d'entité vérifié : ${EXEMPLES.map(({ description }) => description.sujet).join(", ")}${opts.e2e ? " (bout en bout compris)" : ""}.`);
+    console.log(`\n✅ Générateur d'entité vérifié : ${EXEMPLES.map(({ description }) => description.sujet).join(", ")}${opts.base === "neon" ? "" : ` (base ${opts.base})`}${opts.e2e ? " (bout en bout compris)" : ""}.`);
     reussi = true;
   } catch (e) {
     console.error(`\n❌ Échec : ${e.message}`);
     process.exitCode = 1;
   } finally {
+    retirerBase();
     fs.rmSync(descriptions, { recursive: true, force: true });
     if (opts.garder || !reussi) console.log(`Dossier gardé : ${dossier}`);
     else {

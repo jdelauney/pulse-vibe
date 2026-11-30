@@ -18,8 +18,9 @@
 
 **Pack de pile Pulse** : next
 **Hébergement** : vercel
+**Base** : neon
 
-Hébergement : `vercel` (ces valeurs), `docker` ou `serveur` (lignes et sections Vercel remplacées par celles de `pulse-aidd pile reference hebergement-<valeur>.md`). Docker ou serveur avec la recette `fichiers` : elle ajoute la ligne `**Stockage des fichiers** : dossier|s3`.
+Hébergement : `vercel` (ces valeurs), `docker` ou `serveur` (lignes et sections Vercel remplacées par celles de `pulse-aidd pile reference hebergement-<valeur>.md`). Docker ou serveur avec la recette `fichiers` : elle ajoute la ligne `**Stockage des fichiers** : dossier|s3`. Base (`--base` du squelette) : `neon` (ces valeurs), `postgres`, ou `mariadb` (fiche `pulse-aidd pile reference base-mariadb.md`).
 
 ## Organisation des fichiers
 

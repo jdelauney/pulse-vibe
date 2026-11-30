@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 // Pulse Next.js – vérification du squelette (outil du dépôt : CI hebdomadaire et maintenance).
 //
-//   node plugins/pulse-vibe-next/scripts/verifier-squelette.js [--base neon|postgres] [--hebergement vercel|docker|serveur] [--dernieres [--majeures]] [--ecrire] [--e2e [--tolerer-instables]] [--dossier <chemin>] [--garder]
+//   node plugins/pulse-vibe-next/scripts/verifier-squelette.js [--base neon|postgres|mariadb] [--hebergement vercel|docker|serveur] [--dernieres [--majeures]] [--ecrire] [--e2e [--tolerer-instables]] [--dossier <chemin>] [--garder]
 //
-//   --base        variante du squelette à vérifier (neon par défaut) ; postgres : lance aussi la base du
-//                 docker-compose.yml (Docker doit tourner, port 5432 libre), y applique la migration d'essai, puis
-//                 vérifie que src/db/db-client.ts choisit node-postgres et lit cette base ; la base et son volume
-//                 sont retirés à la fin
+//   --base        variante du squelette à vérifier (neon par défaut) ; postgres ou mariadb : lance aussi la base du
+//                 docker-compose.yml avant les tests (Docker doit tourner, port 5432 ou 3306 libre ; les tests d'un
+//                 projet MariaDB s'en servent), y applique la migration d'essai, puis vérifie que src/db/db-client.ts
+//                 lit cette base par son pilote (node-postgres, mysql2) ; la base et son volume sont retirés à la fin
 //   --hebergement variante d'hébergement à vérifier (vercel par défaut) ; docker : si Docker répond (docker version),
-//                 construit les images de compose.production.yml (tests compris), lance le site avec PostgreSQL sur
-//                 le serveur, sa sauvegarde et les migrations, puis vérifie que le site et sa route de santé
-//                 répondent ; conteneurs, images et volumes sont retirés à la fin ; serveur : construction
-//                 standalone, assemblée comme le fait scripts/deployer.sh, puis le serveur Node produit lancé et
-//                 interrogé (page d'accueil, route de santé : 200 avec --base postgres, 503 sans base)
+//                 construit les images de compose.production.yml (tests compris), lance le site avec sa base sur
+//                 le serveur (PostgreSQL, ou MariaDB avec --base mariadb), sa sauvegarde et les migrations, puis
+//                 vérifie que le site et sa route de santé répondent ; conteneurs, images et volumes sont retirés à
+//                 la fin ; serveur : construction standalone, assemblée comme le fait scripts/deployer.sh, puis le
+//                 serveur Node produit lancé et interrogé (page d'accueil, route de santé : 200 avec la base Docker
+//                 de --base postgres ou mariadb, 503 sans base)
 //   --dernieres   passe chaque dépendance à sa dernière version publiée (npm view) avant de vérifier,
 //                 sauf un changement de version majeure, signalé et laissé tel quel
 //   --majeures    avec --dernieres : monte aussi les versions majeures (demande de fusion à part)
-//   --ecrire      si tout passe, reporte ces versions dans templates/squelette/package.json (et biome.json)
+//   --ecrire      si tout passe, reporte ces versions dans templates/squelette/package.json (et biome.json), et
+//                 celles propres à la variante de base dans son package.json (ex. mysql2 de mariadb)
 //   --e2e         lance aussi les tests de bout en bout (Chromium doit être installé) et l'audit de
 //                 référencement du site servi (skills/seo/scripts/seo.js du cœur) ; pose d'abord, dans le dossier
 //                 temporaire seulement, une page d'essai qui provoque une erreur dans le navigateur et son test
@@ -35,15 +37,16 @@ const os = require("os");
 const path = require("path");
 const net = require("net");
 const { spawn, spawnSync } = require("child_process");
-const { creerSquelette, BASES, HEBERGEMENTS } = require("./squelette");
+const { creerSquelette, BASES, HEBERGEMENTS, VARIANTES } = require("./squelette");
 
-// Adresse de la base Docker de la variante postgres (identifiants de développement de son .env.example).
-const ADRESSE_DOCKER = "postgresql://postgres:postgres@localhost:5432/app";
-const PROJET_COMPOSE = "pulse-verification-base";
-
-// Test posé par --base postgres dans le dossier temporaire seulement : le vrai client de l'application
-// (FabriqueDeBase de src/db/db-client.ts) sur la base Docker, après la migration de la table d'essai.
-const TEST_BASE_DOCKER = `import { FabriqueDeBase } from "@src/db/db-client";
+// Bases lancées dans Docker sur le poste (docker-compose.yml de la variante) : adresse de son .env.example (identifiants
+// de développement), variables qui la désignent, et test posé dans le dossier temporaire seulement : le vrai client de
+// l'application (FabriqueDeBase de src/db/db-client.ts) sur la base Docker, après la migration de la table d'essai.
+const BASES_DOCKER = {
+  postgres: {
+    adresse: "postgresql://postgres:postgres@localhost:5432/app",
+    variables: (adresse) => ({ DATABASE_URL: adresse, DATABASE_URL_DIRECT: adresse }),
+    test: `import { FabriqueDeBase } from "@src/db/db-client";
 import { sql } from "drizzle-orm";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { expect, it } from "vitest";
@@ -57,21 +60,60 @@ it("la base Docker se lit par node-postgres, migration appliquée", async () => 
   const { rows } = await db.execute(sql\`select current_setting('server_version_num')::int as version\`);
   expect(Number(rows[0]?.version)).toBeGreaterThan(0);
 });
-`;
+`,
+  },
+  mariadb: {
+    adresse: "mysql://app:app@127.0.0.1:3306/app",
+    variables: (adresse) => ({ DATABASE_URL: adresse }),
+    test: `import { FabriqueDeBase } from "@src/db/db-client";
+import { sql } from "drizzle-orm";
+import { MySql2Database } from "drizzle-orm/mysql2";
+import { expect, it } from "vitest";
+import { essais } from "../src/db/verification/essai.table";
+
+it("la base Docker se lit par mysql2, migration appliquée", async () => {
+  const db = new FabriqueDeBase(process.env.DATABASE_URL ?? "").creer();
+  expect(db).toBeInstanceOf(MySql2Database);
+  await db.insert(essais).values({ id: "essai" }).onDuplicateKeyUpdate({ set: { id: "essai" } });
+  expect(await db.select().from(essais)).toEqual([{ id: "essai" }]);
+  const [lignes] = await db.execute(sql\`select version() as version\`);
+  expect(String((lignes as unknown as { version: string }[])[0]?.version)).toMatch(/MariaDB/);
+  await db.$client.end();
+});
+`,
+  },
+};
+const PROJET_COMPOSE = "pulse-verification-base";
+
+// Table d'essai, selon le dialecte de la base : drizzle-kit la trouve par motif et en génère une migration.
+const TABLE_D_ESSAI = {
+  pg: 'import { pgTable, text } from "drizzle-orm/pg-core";\n\nexport const essais = pgTable("essais", { id: text("id").primaryKey() });\n',
+  mysql: 'import { mysqlTable, varchar } from "drizzle-orm/mysql-core";\n\nexport const essais = mysqlTable("essais", { id: varchar("id", { length: 36 }).primaryKey() });\n',
+};
+
+/** Dialecte SQL d'une base : mysql pour MariaDB, pg pour Neon et PostgreSQL. */
+function dialecte(base) {
+  return base === "mariadb" ? "mysql" : "pg";
+}
 
 /**
- * Variante postgres : lance la base du docker-compose.yml, applique la migration d'essai et lit la base par le
- * client de l'application. La base et son volume sont retirés à la sortie du script, même en échec.
+ * Lance la base du docker-compose.yml de la variante (postgres, mariadb), avant les tests : les tests d'un projet
+ * MariaDB s'en servent. La base et son volume sont retirés à la sortie du script, même en échec.
  */
-function verifierBaseDocker(dossier) {
+function lancerBaseDocker(dossier) {
   // Nom de projet Compose fixe : la base se retire sans son dossier, déjà retiré par rangerDossier à la sortie.
   process.on("exit", () => {
     spawnSync(`docker compose -p ${PROJET_COMPOSE} down --volumes`, { shell: true, stdio: "ignore" });
   });
-  const env = { DATABASE_URL: ADRESSE_DOCKER, DATABASE_URL_DIRECT: ADRESSE_DOCKER };
   lancer("npm run db:up", dossier, { COMPOSE_PROJECT_NAME: PROJET_COMPOSE });
+}
+
+/** Applique la migration d'essai à la base Docker, puis la lit par le client de l'application. */
+function verifierBaseDocker(dossier, base) {
+  const { adresse, variables, test } = BASES_DOCKER[base];
+  const env = variables(adresse);
   lancer("npm run db:migrate", dossier, env);
-  fs.writeFileSync(path.join(dossier, "tests", "base-docker.test.ts"), TEST_BASE_DOCKER);
+  fs.writeFileSync(path.join(dossier, "tests", "base-docker.test.ts"), test);
   try {
     lancer("npx vitest run tests/base-docker.test.ts", dossier, { ...env, SKIP_ENV_VALIDATION: "1" });
   } finally {
@@ -115,7 +157,7 @@ async function controlerSiteProduit(adresse, santeAttendue, arret) {
  * Variante docker : le vrai déroulé de compose.production.yml (images construites avec leurs tests, PostgreSQL sur le
  * serveur, sauvegarde, migrations, site), avec un .env de vérification. Tout est retiré à la sortie, même en échec.
  */
-async function verifierHebergementDocker(dossier) {
+async function verifierHebergementDocker(dossier, base) {
   if (!dockerDisponible()) {
     console.log("\n(vérification de l'image sautée : Docker ne répond pas, docker version)");
     return;
@@ -134,11 +176,11 @@ async function verifierHebergementDocker(dossier) {
     spawnSync("docker image rm projet-de-verification:courante projet-de-verification:precedente", { shell: true, stdio: "ignore" });
   };
   process.on("exit", nettoyer);
-  fs.writeFileSync(path.join(dossier, ".env"), ["SITE_URL=https://www.exemple.org", "PULSE_ENV=production", "COMPOSE_PROFILES=base", "POSTGRES_PASSWORD=verification-locale", `APP_PORT=${port}`, ""].join("\n"));
+  fs.writeFileSync(path.join(dossier, ".env"), ["SITE_URL=https://www.exemple.org", "PULSE_ENV=production", "COMPOSE_PROFILES=base", `${base === "mariadb" ? "MARIADB_PASSWORD" : "POSTGRES_PASSWORD"}=verification-locale`, `APP_PORT=${port}`, ""].join("\n"));
   try {
     lancer(`${compose} up -d --build --wait`, dossier);
     const dossierCopies = path.join(dossier, "sauvegardes");
-    const copies = fs.existsSync(dossierCopies) ? fs.readdirSync(dossierCopies).filter((f) => f.endsWith(".dump")) : [];
+    const copies = fs.existsSync(dossierCopies) ? fs.readdirSync(dossierCopies).filter((f) => f.endsWith(".dump") || f.endsWith(".sql.gz")) : [];
     if (!copies.length) throw new Error("aucune copie de la base dans sauvegardes/ (service sauvegarde)");
     const journal = spawnSync(`${compose} logs migrations`, { cwd: dossier, shell: true, encoding: "utf8" }).stdout || "";
     if (!/Migrations appliquées/.test(journal)) throw new Error(`migrations non appliquées :\n${journal}`);
@@ -155,7 +197,7 @@ async function verifierHebergementDocker(dossier) {
 
 /**
  * Variante serveur : construction standalone, assemblée comme scripts/deployer.sh (statiques, public, sans .env),
- * puis le serveur Node produit, lancé sur un port libre. Avec la base Docker (--base postgres), /api/sante répond 200 ;
+ * puis le serveur Node produit, lancé sur un port libre. Avec la base Docker (--base postgres ou mariadb), /api/sante répond 200 ;
  * sans base, 503.
  */
 async function verifierHebergementServeur(dossier, base) {
@@ -167,14 +209,14 @@ async function verifierHebergementServeur(dossier, base) {
   for (const f of fs.readdirSync(version)) if (f.startsWith(".env")) fs.rmSync(path.join(version, f));
   const port = await portLibre();
   console.log("\n▶ node server.js (sortie standalone)");
-  const adresseBase = base === "postgres" ? ADRESSE_DOCKER : "postgresql://verification:verification@127.0.0.1:1/verification";
+  const adresseBase = BASES_DOCKER[base] ? BASES_DOCKER[base].adresse : "postgresql://verification:verification@127.0.0.1:1/verification";
   const serveur = spawn(process.execPath, ["server.js"], { cwd: version, stdio: "ignore", env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", SKIP_ENV_VALIDATION: "1", DATABASE_URL: adresseBase } });
   let arret = null;
   serveur.on("exit", (code, signal) => {
     arret = code ?? signal;
   });
   try {
-    await controlerSiteProduit(`http://127.0.0.1:${port}`, base === "postgres" ? 200 : 503, () => arret);
+    await controlerSiteProduit(`http://127.0.0.1:${port}`, BASES_DOCKER[base] ? 200 : 503, () => arret);
   } catch (e) {
     console.error(`\n❌ Échec : hébergement serveur (${e.message})`);
     process.exitCode = 1;
@@ -535,20 +577,22 @@ async function principal() {
   lancer("npm run check", dossier);
   lancer("npm run typecheck", dossier);
   controlerReglesDeCouches(dossier);
+  // Base dans Docker (postgres, mariadb) : lancée avant les tests, qui s'en servent avec MariaDB.
+  if (BASES_DOCKER[opts.base]) lancerBaseDocker(dossier);
   lancer("npm test", dossier);
   // drizzle-kit (et son esbuild) doit fonctionner après une installation neuve ; generate ne se connecte pas.
   // Le squelette n'a pas encore de table : une table d'essai, dans le dossier temporaire seulement,
   // vérifie que drizzle-kit trouve les tables par motif et génère une migration.
   fs.mkdirSync(path.join(dossier, "src", "db", "verification"), { recursive: true });
-  fs.writeFileSync(path.join(dossier, "src", "db", "verification", "essai.table.ts"), 'import { pgTable, text } from "drizzle-orm/pg-core";\n\nexport const essais = pgTable("essais", { id: text("id").primaryKey() });\n');
-  lancer("npm run db:generate", dossier, { DATABASE_URL_DIRECT: "postgresql://verification@localhost:5432/verification" });
-  if (opts.base === "postgres") verifierBaseDocker(dossier);
+  fs.writeFileSync(path.join(dossier, "src", "db", "verification", "essai.table.ts"), TABLE_D_ESSAI[dialecte(opts.base)]);
+  lancer("npm run db:generate", dossier, { DATABASE_URL_DIRECT: "postgresql://verification@localhost:5432/verification", DATABASE_URL: "mysql://verification@127.0.0.1:3306/verification" });
+  if (BASES_DOCKER[opts.base]) verifierBaseDocker(dossier, opts.base);
   // La construction de vérification se fait sans variables : t3 env saute alors la validation.
   lancer("npm run build", dossier, { SKIP_ENV_VALIDATION: "1" });
   controlerCodeSeo(dossier);
   controlerScriptDeDeploiement(dossier);
   if (opts.hebergement === "serveur") await verifierHebergementServeur(dossier, opts.base);
-  if (opts.hebergement === "docker") await verifierHebergementDocker(dossier);
+  if (opts.hebergement === "docker") await verifierHebergementDocker(dossier, opts.base);
   if (opts.e2e) {
     // La construction de bout en bout (npm run build du webServer de Playwright, en CI) inclut la page d'essai.
     poserPageDEssai(dossier);
@@ -567,8 +611,15 @@ async function principal() {
 
   if (opts.ecrire && changements.length) {
     const modele = JSON.parse(fs.readFileSync(path.join(MODELE, "package.json"), "utf8"));
-    for (const groupe of ["dependencies", "devDependencies"]) for (const nom of Object.keys(modele[groupe] || {})) modele[groupe][nom] = paquet[groupe][nom];
+    for (const groupe of ["dependencies", "devDependencies"]) for (const nom of Object.keys(modele[groupe] || {})) if (paquet[groupe]?.[nom]) modele[groupe][nom] = paquet[groupe][nom];
     fs.writeFileSync(path.join(MODELE, "package.json"), `${JSON.stringify(modele, null, 2)}\n`);
+    // Les dépendances propres à la variante de base (ex. mysql2) : dans son package.json.
+    const fragment = path.join(VARIANTES, "base", opts.base, "package.json");
+    if (fs.existsSync(fragment)) {
+      const variante = JSON.parse(fs.readFileSync(fragment, "utf8"));
+      for (const groupe of ["dependencies", "devDependencies"]) for (const nom of Object.keys(variante[groupe] || {})) variante[groupe][nom] = paquet[groupe][nom];
+      fs.writeFileSync(fragment, `${JSON.stringify(variante, null, 2)}\n`);
+    }
     accorderBiome(path.join(MODELE, "biome.json"), paquet.devDependencies["@biomejs/biome"]);
     console.log("\nVersions reportées dans templates/squelette/package.json.");
   }

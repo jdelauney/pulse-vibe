@@ -52,9 +52,9 @@ describe("E-mails de compte", () => {
 
 Le test de l'échec d'envoi (« L'échec de l'envoi lève une erreur de service « email » sans l'adresse ») est celui du transport, dans la recette `envoi-email`.
 
-### Intégration (Vitest + PGlite)
+### Intégration (Vitest et la base de test)
 
-better-auth tourne sur une base PGlite neuve ; `creerAuth` reçoit une doublure de l'envoyeur (une classe qui implémente `EnvoyeurEmail`) qui garde les messages au lieu de les envoyer, et une doublure du service des mots de passe compromis. Les liens et jetons viennent des e-mails gardés, comme pour une vraie personne.
+better-auth tourne sur une base de test neuve ; `creerAuth` reçoit une doublure de l'envoyeur (une classe qui implémente `EnvoyeurEmail`) qui garde les messages au lieu de les envoyer, et une doublure du service des mots de passe compromis. Les liens et jetons viennent des e-mails gardés, comme pour une vraie personne.
 
 <!-- fichier: src/adapters/auth/__tests__/auth-email.test.ts -->
 ```ts
