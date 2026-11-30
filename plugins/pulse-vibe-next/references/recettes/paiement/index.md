@@ -80,7 +80,7 @@ Le secret de webhook du poste et celui du site en ligne sont **différents** : c
 | `proxy.ts` (modifié) | `"/paiement/:path*"` dans le `matcher` |
 | `src/core/paiement/use-cases/__tests__/ouvrir-paiement.use-case.test.ts`, `confirmer-paiement.use-case.test.ts` | Tests unitaires des use-cases (doublures qui implémentent les interfaces) |
 | `src/adapters/payment/__tests__/payment.adapter.test.ts` | Tests de `StripePaiementAdapter` (Stripe doublé, signatures réelles) |
-| `src/db/paiement/__tests__/commande.repository.test.ts` | Tests d'intégration avec PGlite |
+| `src/db/paiement/__tests__/commande.repository.test.ts` | Tests d'intégration sur la base de test |
 | `src/features/paiement/webhooks/__tests__/stripe-paiement.webhook.test.ts` | Tests du webhook (réponses, journal) |
 
 ## Étapes

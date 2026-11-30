@@ -43,13 +43,14 @@ Aucune nouvelle variable.
 | `src/components/shared/elements/mesure-vitesse.tsx` | B | Composant client qui mesure et envoie |
 | `src/core/vitesse/__tests__/mesure.rules.test.ts`, `src/core/vitesse/__tests__/enregistrer-mesure.use-case.test.ts` | B | Tests unitaires de `ReglesMesure` et du use-case (repository en mémoire) |
 | `src/features/vitesse/schemas/__tests__/mesure.schema.test.ts`, `src/features/vitesse/webhooks/__tests__/recevoir-mesure.webhook.test.ts` | B | Tests unitaires du schéma et de la réception |
-| `src/db/vitesse/__tests__/mesure-vitesse.repository.test.ts` | B | Tests d'intégration avec PGlite |
+| `src/db/vitesse/__tests__/mesure-vitesse.repository.test.ts` | B | Tests d'intégration sur la base de test |
 | Mention de confidentialité du site (modifiée) | A et B | Mesure de la vitesse, anonyme |
 
 ## Étapes
 
 - Étape option-a – Option A – Speed Insights de Vercel : `pulse-aidd pile recette mesure-reelle etape option-a`
 - Étape option-b – Option B – Mesure envoyée au site : `pulse-aidd pile recette mesure-reelle etape option-b`
+- Étape option-b-pour-mariadb – Option B pour MariaDB – la table, le centile et sa lecture : `pulse-aidd pile recette mesure-reelle etape option-b-pour-mariadb`
 - Étape mention-de-confidentialite – Mention de confidentialité (A et B) : `pulse-aidd pile recette mesure-reelle etape mention-de-confidentialite`
 ## Scénarios Gherkin à ajouter à la spec
 

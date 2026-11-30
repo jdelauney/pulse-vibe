@@ -1,6 +1,6 @@
-### Intégration (Vitest + PGlite)
+### Intégration (Vitest et la base de test)
 
-better-auth tourne sur une base PGlite neuve, avec les migrations du projet. `creerAuth` reçoit cette base et une doublure du service des mots de passe compromis : aucune variable d'environnement n'est lue, aucun appel réseau ne part.
+better-auth tourne sur une base de test neuve, avec les migrations du projet. `creerAuth` reçoit cette base et une doublure du service des mots de passe compromis : aucune variable d'environnement n'est lue, aucun appel réseau ne part.
 
 <!-- fichier: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts

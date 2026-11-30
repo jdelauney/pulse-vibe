@@ -20,9 +20,9 @@ describe("E-mail du code de connexion", () => {
 });
 ```
 
-### Intégration (Vitest + PGlite)
+### Intégration (Vitest et la base de test)
 
-better-auth tourne sur une base PGlite neuve, avec le plugin et les migrations du projet ; l'envoyeur d'e-mails est une doublure qui garde les messages : le code se lit dans l'e-mail gardé, comme pour une vraie personne. Les cookies passent d'une étape à l'autre comme dans un navigateur.
+better-auth tourne sur une base de test neuve, avec le plugin et les migrations du projet ; l'envoyeur d'e-mails est une doublure qui garde les messages : le code se lit dans l'e-mail gardé, comme pour une vraie personne. Les cookies passent d'une étape à l'autre comme dans un navigateur.
 
 <!-- fichier: src/adapters/auth/__tests__/auth-double-authentification.test.ts -->
 ```ts

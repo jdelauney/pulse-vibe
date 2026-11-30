@@ -30,7 +30,7 @@ export class Realisation {
 }
 ```
 
-<!-- fichier: src/db/realisations/realisation.table.ts -->
+<!-- fichier: src/db/realisations/realisation.table.ts base: neon,postgres -->
 ```ts
 // src/db/realisations/realisation.table.ts
 import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
@@ -45,6 +45,34 @@ export const realisations = pgTable("realisations", {
   misAJourLe: timestamp("mis_a_jour_le", { withTimezone: true })
     .notNull()
     .defaultNow(),
+});
+```
+
+Base MariaDB : identifiant tiré par l'application, adresse (`slug`) en `varchar` pour son index, date en UTC à la milliseconde.
+
+<!-- fichier: src/db/realisations/realisation.table.ts base: mariadb -->
+```ts
+// src/db/realisations/realisation.table.ts
+import {
+  boolean,
+  datetime,
+  mysqlTable,
+  text,
+  varchar,
+} from "drizzle-orm/mysql-core";
+
+export const realisations = mysqlTable("realisations", {
+  id: varchar({ length: 36 })
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  // unique() crée l'index qui rend la vérification d'existence du proxy légère.
+  slug: varchar({ length: 255 }).notNull().unique(),
+  titre: text().notNull(),
+  resume: text().notNull(),
+  publiee: boolean().notNull().default(false),
+  misAJourLe: datetime("mis_a_jour_le", { mode: "date", fsp: 3 })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 ```
 
@@ -70,7 +98,7 @@ const colonnes = {
   misAJourLe: realisations.misAJourLe,
 };
 
-/** Le stockage des réalisations dans Postgres (Drizzle) : lecture publique seulement. */
+/** Le stockage des réalisations dans la base (Drizzle) : lecture publique seulement. */
 export class DrizzleRealisationRepository {
   constructor(private readonly db: Db) {}
 

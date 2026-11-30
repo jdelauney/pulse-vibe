@@ -20,7 +20,7 @@ describe("Référencement des pages publiques", () => {
 
 `vitest.config.ts` inclut déjà `app/**/*.test.ts` et `src/**/*.test.ts`.
 
-### Intégration (PGlite)
+### Intégration (la base de test)
 
 Le repository est testé sur une base en mémoire (`creerBaseDeTest()`) : une réalisation publiée est trouvée avec sa date, un brouillon et un `slug` inconnu n'existent pas pour le public, la liste ne contient que les publiées, la plus récente d'abord.
 

@@ -1,6 +1,6 @@
 ### 5. Le repository
 
-`DrizzleCommandeRepository` implémente le port `CommandeRepository`. Chaque requête qui touche la commande d'une personne commence par la **condition de propriété** (`utilisateurId`, venu de la session). La base arrive par le constructeur : `getDb()` dans l'application, PGlite dans les tests. La méthode qu'un use-case appelle (`creer`) renvoie l'entité `Commande` ; la lecture qui sert seulement l'écran (`trouverParSession`) renvoie des données simples (`CommandeAffichee`).
+`DrizzleCommandeRepository` implémente le port `CommandeRepository`. Chaque requête qui touche la commande d'une personne commence par la **condition de propriété** (`utilisateurId`, venu de la session). La base arrive par le constructeur : `getDb()` dans l'application, `creerBaseDeTest()` dans les tests. La méthode qu'un use-case appelle (`creer`) renvoie l'entité `Commande` ; la lecture qui sert seulement l'écran (`trouverParSession`) renvoie des données simples (`CommandeAffichee`).
 
 <!-- fichier: src/db/paiement/commande.repository.ts -->
 ```ts
@@ -18,7 +18,7 @@ import { and, eq } from "drizzle-orm";
 import { commande } from "./commande.table";
 import { evenementStripe } from "./evenement-stripe.table";
 
-/** Le stockage des commandes dans Postgres (Drizzle) : implémente le port du métier. */
+/** Le stockage des commandes dans la base (Drizzle) : implémente le port du métier. */
 export class DrizzleCommandeRepository implements CommandeRepository {
   constructor(private readonly db: Db) {}
 
@@ -111,4 +111,68 @@ export class DrizzleCommandeRepository implements CommandeRepository {
     return ligne ?? null;
   }
 }
+```
+
+Base MariaDB : une écriture ne rend pas ses lignes. `creer` tire l'identifiant, puis relit la commande ; `enregistrerConfirmation` note l'événement par `INSERT IGNORE` (un événement déjà noté est ignoré) et compte les lignes touchées (`affectedRows`).
+
+<!-- remplacer: src/db/paiement/commande.repository.ts base: mariadb -->
+```ts
+  async creer(donnees: {
+    utilisateurId: string;
+    offre: Offre;
+  }): Promise<Commande> {
+    const id = crypto.randomUUID();
+    await this.db.insert(commande).values({
+      id,
+      utilisateurId: donnees.utilisateurId,
+      libelle: donnees.offre.libelle,
+      montantCentimes: donnees.offre.montantCentimes,
+      devise: donnees.offre.devise,
+    });
+    const [ligne] = await this.db
+      .select()
+      .from(commande)
+      .where(eq(commande.id, id));
+    if (!ligne) throw new Error("La base n'a pas renvoyé la commande créée.");
+    return new Commande({
+      id: ligne.id,
+      utilisateurId: ligne.utilisateurId,
+      libelle: ligne.libelle,
+      montantCentimes: ligne.montantCentimes,
+      devise: ligne.devise,
+      statut: ligne.statut,
+    });
+  }
+```
+
+<!-- remplacer: src/db/paiement/commande.repository.ts base: mariadb -->
+```ts
+  async enregistrerConfirmation(confirmation: {
+    evenementId: string;
+    type: string;
+    commandeId: string;
+    montantCentimes: number;
+  }): Promise<ResultatConfirmation> {
+    return this.db.transaction(async (tx) => {
+      const [nouveau] = await tx
+        .insert(evenementStripe)
+        .ignore()
+        .values({ id: confirmation.evenementId, type: confirmation.type });
+      if (nouveau.affectedRows === 0) {
+        return "deja_traite";
+      }
+      // Seule une commande « en_attente », au montant payé, passe « payee ».
+      const [misesAJour] = await tx
+        .update(commande)
+        .set({ statut: "payee", payeeLe: new Date() })
+        .where(
+          and(
+            eq(commande.id, confirmation.commandeId),
+            eq(commande.statut, "en_attente"),
+            eq(commande.montantCentimes, confirmation.montantCentimes),
+          ),
+        );
+      return misesAJour.affectedRows > 0 ? "payee" : "ignore";
+    });
+  }
 ```

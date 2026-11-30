@@ -42,7 +42,7 @@ import { SupprimerFichier } from "../supprimer-fichier.use-case";
 
 export const ID = "0f8b6c1e-6f0a-4a57-9a4e-2f1f0c7f9b10";
 
-/** Le repository en mémoire : mêmes promesses que celui de Postgres, sans base. */
+/** Le repository en mémoire : mêmes promesses que celui de la base, sans base. */
 class FichierRepositoryEnMemoire implements FichierRepository {
   readonly lignes = new Map<string, FichierVue>();
 
