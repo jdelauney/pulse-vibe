@@ -11,8 +11,74 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const MAQUETTES = path.join(__dirname, "..", "skills", "ui", "scripts", "maquettes.js");
-const { largeurs, pages, constatsDeComposition } = require(path.join(__dirname, "..", "skills", "ui", "scripts", "capturer.js"));
-const { trouverNavigateur } = require(path.join(__dirname, "..", "scripts", "navigateur.js"));
+const { largeurs, pages, pagesSansCapture, constatsDeComposition } = require(path.join(__dirname, "..", "skills", "ui", "scripts", "capturer.js"));
+const { trouverNavigateur, relier } = require(path.join(__dirname, "..", "scripts", "navigateur.js"));
+
+/** Une fausse connexion DevTools : garde ce qui est envoyé, répond ou se ferme à la demande. */
+class FausseConnexion extends EventTarget {
+  constructor() {
+    super();
+    this.envois = [];
+  }
+  send(texte) {
+    this.envois.push(JSON.parse(texte));
+  }
+  repondre(id, result) {
+    this.dispatchEvent(Object.assign(new Event("message"), { data: JSON.stringify({ id, result }) }));
+  }
+  fermer() {
+    this.dispatchEvent(new Event("close"));
+  }
+}
+
+test("navigateur : une commande en cours échoue avec la raison quand la connexion se ferme (jamais de promesse en suspens)", async () => {
+  const ws = new FausseConnexion();
+  const { brut, attendre } = relier(ws, { delai: 5000 });
+  const capture = brut("Page.captureScreenshot");
+  const chargement = attendre("Page.loadEventFired");
+  ws.fermer();
+  await assert.rejects(capture, /navigateur s'est fermé pendant le travail/);
+  await assert.rejects(chargement, /navigateur s'est fermé/);
+  await assert.rejects(brut("Page.navigate"), /navigateur s'est fermé/, "les commandes suivantes échouent aussitôt");
+});
+
+test("navigateur : navigateur arrêté (perdre), commande sans réponse dans le délai, réponse normale", async () => {
+  const ws = new FausseConnexion();
+  const { brut, perdre } = relier(ws, { delai: 50 });
+  const ok = brut("Runtime.evaluate");
+  ws.repondre(ws.envois[0].id, { valeur: 1 });
+  assert.deepStrictEqual(await ok, { valeur: 1 });
+  await assert.rejects(brut("Page.captureScreenshot"), /Page\.captureScreenshot : le navigateur n'a pas répondu en 0\.05 s/);
+  const enCours = brut("Page.navigate");
+  perdre("le navigateur s'est arrêté pendant le travail");
+  await assert.rejects(enCours, /s'est arrêté pendant le travail/);
+});
+
+test("navigateur : une attente qui échoue avant d'être attendue n'arrête pas Node", async () => {
+  const ws = new FausseConnexion();
+  const { attendre } = relier(ws, { delai: 5000 });
+  let nonTraitee = false;
+  const surveiller = () => (nonTraitee = true);
+  process.on("unhandledRejection", surveiller);
+  attendre("Page.loadEventFired");
+  ws.fermer();
+  await new Promise((r) => setTimeout(r, 20));
+  process.off("unhandledRejection", surveiller);
+  assert.strictEqual(nonTraitee, false);
+});
+
+test("capturer : une page sans capture écrite (fichier absent ou vide) est relevée", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-sans-capture-"));
+  fs.mkdirSync(path.join(d, "captures"));
+  fs.writeFileSync(path.join(d, "captures", "a-390-1.png"), "png");
+  fs.writeFileSync(path.join(d, "captures", "b-390-1.png"), "");
+  const resultats = [
+    { page: "a.html", captures: [{ fichiers: ["captures/a-390-1.png"] }] },
+    { page: "b.html", captures: [{ fichiers: ["captures/b-390-1.png"] }] },
+    { page: "c.html", captures: [] },
+  ];
+  assert.deepStrictEqual(pagesSansCapture(resultats, d), ["b.html", "c.html"]);
+});
 
 test("largeurs : téléphone à 390 px (débordement mesuré à 320), ordinateur à 1 280 px, autres pages aux deux", () => {
   assert.deepStrictEqual(largeurs("mobile-2.html"), { capturees: [390], mesurees: [320] });
