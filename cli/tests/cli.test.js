@@ -167,3 +167,13 @@ test("relais pulse-aidd : sans pack choisi, aucun pack de pile visible", { skip:
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /Aucun pack de pile installé/);
 });
+
+test("contenu du paquet : tests des plugins retirés, tests/ du squelette gardés", () => {
+  const { garder } = require("../lib/preparer-contenu");
+  assert.strictEqual(garder(path.join("pulse-vibe", "tests", "coherence.test.js")), false);
+  assert.strictEqual(garder(path.join("pulse-vibe-next", "tests")), false);
+  assert.strictEqual(garder(path.join("pulse-vibe-next", "node_modules", "x", "index.js")), false);
+  assert.strictEqual(garder(path.join("pulse-vibe-next", "templates", "squelette", "tests", "helpers", "base-de-test.ts")), true);
+  assert.strictEqual(garder(path.join("pulse-vibe-next", "templates", "squelette-variantes", "base", "mariadb", "tests", "migrer.test.ts")), true);
+  assert.strictEqual(garder(path.join("pulse-vibe", "skills", "ui", "SKILL.md")), true);
+});
