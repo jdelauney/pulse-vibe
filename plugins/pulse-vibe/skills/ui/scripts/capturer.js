@@ -14,7 +14,8 @@
 // chargée signalée (les captures montrent alors la police de secours) ; échelle typographique (plus grand titre rapporté au
 // texte courant, seuils selon data-registre et la largeur), sections bâties sur le même modèle, tout centré, composition
 // sans rupture (vitrine), pastille au-dessus du titre d'ouverture, icônes en série dans des carrés arrondis colorés.
-// Codes de sortie : 0 aucun 🔴 ; 1 au moins un 🔴 ; 2 usage ou chemin introuvable ; 3 aucun navigateur, ou lancement impossible.
+// Codes de sortie : 0 aucun 🔴 ; 1 au moins un 🔴 ; 2 usage ou chemin introuvable ; 3 aucun navigateur, lancement impossible,
+// captures interrompues (navigateur fermé, sans réponse) ou page sans aucune capture écrite : jamais 0 sans capture.
 "use strict";
 
 const fs = require("fs");
@@ -31,6 +32,19 @@ function largeurs(nom) {
   if (/^mobile/i.test(nom)) return { capturees: [390], mesurees: [320] };
   if (/^desktop/i.test(nom)) return { capturees: [1280], mesurees: [] };
   return { capturees: [390, 1280], mesurees: [320] };
+}
+
+function nonVide(f) {
+  try {
+    return fs.statSync(f).size > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Les pages dont aucune capture n'existe, non vide, sur le disque (chemins des captures relatifs à base). */
+function pagesSansCapture(resultats, base) {
+  return resultats.filter((r) => !r.captures.some((c) => c.fichiers.some((f) => nonVide(path.join(base, f))))).map((r) => r.page);
 }
 
 function pages(chemin) {
@@ -395,6 +409,12 @@ async function principal(args) {
     await page.fermer();
   }
 
+  const sansCapture = pagesSansCapture(resultats, base);
+  if (sansCapture.length) {
+    console.log(`❓ Aucune capture produite pour : ${sansCapture.join(", ")} (navigateur : ${navigateur.origine}). Relancez la commande ; si cela recommence, fermez les fenêtres du navigateur ouvertes et réessayez.`);
+    return 3;
+  }
+
   console.log(`Captures (navigateur : ${navigateur.origine}), à ouvrir avec l'outil Read :`);
   for (const r of resultats) for (const c of r.captures) console.log(`- ${r.page}, ${c.largeur} px, état ${c.etat} : ${c.fichiers.join(", ")}`);
   const avertissements = resultats.flatMap((r) => [...r.avertissements]);
@@ -413,4 +433,4 @@ async function principal(args) {
 
 if (require.main === module) principal(process.argv.slice(2)).then((code) => (process.exitCode = code));
 
-module.exports = { principal, largeurs, pages, constatsDeComposition };
+module.exports = { principal, largeurs, pages, pagesSansCapture, constatsDeComposition };

@@ -5,7 +5,9 @@
 // (PATH sous Linux), puis le Chromium de Playwright. Rend { chemin, origine }, ou undefined si rien n'est trouvé.
 // ouvrir(chemin) : lance le navigateur sans fenêtre et rend une session du protocole DevTools (WebSocket de Node 22).
 //
-// Module : trouverNavigateur(options), ouvrir(chemin, options).
+// Une connexion perdue, un navigateur arrêté ou une commande sans réponse font échouer la commande en cours avec la raison.
+//
+// Module : trouverNavigateur(options), ouvrir(chemin, options), relier(connexion, options).
 "use strict";
 
 const fs = require("fs");
@@ -80,6 +82,78 @@ function trouverNavigateur({ edge = true, env = process.env } = {}) {
 }
 
 /**
+ * Le protocole DevTools sur une connexion ouverte (WebSocket, ou tout objet qui a addEventListener et send).
+ * Rend { brut(methode, params, sessionId), attendre(evenement, ms), perdre(raison) }. Connexion fermée ou en erreur, ou
+ * perdre() appelé (navigateur arrêté) : chaque commande et chaque attente en cours échouent aussitôt avec la raison, les
+ * suivantes aussi ; une commande sans réponse échoue après `delai`. Sans cela, une promesse jamais tenue laissait Node
+ * s'arrêter avec le code 0, sans rien écrire, comme si la capture avait réussi.
+ */
+function relier(ws, { delai = 60000 } = {}) {
+  let numero = 0;
+  let perdue = null;
+  const enAttente = new Map();
+  const ecouteurs = [];
+  const perdre = (raison) => {
+    if (perdue) return;
+    perdue = raison;
+    for (const { rejeter } of enAttente.values()) rejeter(new Error(raison));
+    enAttente.clear();
+    for (const e of ecouteurs.splice(0)) e.rejeter(new Error(raison));
+  };
+  ws.addEventListener("message", (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && enAttente.has(msg.id)) {
+      const { resoudre, rejeter } = enAttente.get(msg.id);
+      enAttente.delete(msg.id);
+      if (msg.error) rejeter(new Error(msg.error.message));
+      else resoudre(msg.result);
+    } else if (msg.method) {
+      for (const e of ecouteurs.filter((x) => x.methode === msg.method)) {
+        ecouteurs.splice(ecouteurs.indexOf(e), 1);
+        e.resoudre(msg.params);
+      }
+    }
+  });
+  ws.addEventListener("close", () => perdre("le navigateur s'est fermé pendant le travail (connexion perdue)"));
+  ws.addEventListener("error", () => perdre("la connexion au navigateur a échoué"));
+
+  const brut = (method, params = {}, sessionId) =>
+    new Promise((resoudre, rejeter) => {
+      if (perdue) return rejeter(new Error(perdue));
+      const id = ++numero;
+      const minuteur = setTimeout(() => {
+        enAttente.delete(id);
+        rejeter(new Error(`${method} : le navigateur n'a pas répondu en ${delai / 1000} s`));
+      }, delai);
+      enAttente.set(id, { resoudre: (r) => (clearTimeout(minuteur), resoudre(r)), rejeter: (e) => (clearTimeout(minuteur), rejeter(e)) });
+      try {
+        ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+      } catch (e) {
+        enAttente.get(id).rejeter(new Error(`${method} : envoi au navigateur impossible (${e.message})`));
+        enAttente.delete(id);
+      }
+    });
+
+  // Une attente se prépare avant la commande qui la déclenche : si la commande échoue d'abord, son échec ne doit pas
+  // arrêter Node en « promesse rejetée non traitée » (marquée traitée ici ; celui qui l'attend reçoit quand même l'erreur).
+  const attendre = (methode, ms = delai) => {
+    const p = new Promise((resoudre, rejeter) => {
+      if (perdue) return rejeter(new Error(perdue));
+      const minuteur = setTimeout(() => {
+        const i = ecouteurs.indexOf(e);
+        if (i >= 0) ecouteurs.splice(i, 1);
+        rejeter(new Error(`${methode} attendu en vain (${ms / 1000} s)`));
+      }, ms);
+      const e = { methode, resoudre: (r) => (clearTimeout(minuteur), resoudre(r)), rejeter: (err) => (clearTimeout(minuteur), rejeter(err)) };
+      ecouteurs.push(e);
+    });
+    p.catch(() => {});
+    return p;
+  };
+  return { brut, attendre, perdre };
+}
+
+/**
  * Lance le navigateur sans fenêtre et ouvre une page vide. Rend { envoyer(methode, params), attendre(evenement), fermer() } :
  * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom.
  */
@@ -135,43 +209,12 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
     throw e;
   });
 
-  let numero = 0;
-  const enAttente = new Map();
-  const ecouteurs = [];
-  ws.addEventListener("message", (m) => {
-    const msg = JSON.parse(m.data);
-    if (msg.id && enAttente.has(msg.id)) {
-      const { resoudre, rejeter } = enAttente.get(msg.id);
-      enAttente.delete(msg.id);
-      if (msg.error) rejeter(new Error(msg.error.message));
-      else resoudre(msg.result);
-    } else if (msg.method) {
-      for (const e of ecouteurs.filter((x) => x.methode === msg.method)) {
-        ecouteurs.splice(ecouteurs.indexOf(e), 1);
-        e.resoudre(msg.params);
-      }
-    }
-  });
-  const brut = (method, params = {}, sessionId) =>
-    new Promise((resoudre, rejeter) => {
-      const id = ++numero;
-      enAttente.set(id, { resoudre, rejeter });
-      ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
-    });
+  const { brut, attendre, perdre } = relier(ws, { delai });
+  processus.on("exit", () => perdre("le navigateur s'est arrêté pendant le travail"));
 
   const { targetId } = await brut("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await brut("Target.attachToTarget", { targetId, flatten: true });
   const envoyer = (method, params) => brut(method, params, sessionId);
-  const attendre = (methode, ms = delai) =>
-    new Promise((resoudre, rejeter) => {
-      const minuteur = setTimeout(() => {
-        const i = ecouteurs.indexOf(e);
-        if (i >= 0) ecouteurs.splice(i, 1);
-        rejeter(new Error(`${methode} attendu en vain (${ms / 1000} s)`));
-      }, ms);
-      const e = { methode, resoudre: (p) => (clearTimeout(minuteur), resoudre(p)) };
-      ecouteurs.push(e);
-    });
   await envoyer("Page.enable");
   await envoyer("Runtime.enable");
 
@@ -190,4 +233,4 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
   };
 }
 
-module.exports = { trouverNavigateur, ouvrir };
+module.exports = { trouverNavigateur, ouvrir, relier };
