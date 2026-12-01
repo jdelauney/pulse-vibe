@@ -6,7 +6,7 @@
 
 {{Description en une phrase, complétée après /pulse:brainstorm.}}
 
-Ce projet suit la **méthode Pulse** (plugin `pulse`) : l'idée, le besoin et les user stories d'abord, puis la réalisation par petites tâches testées une à une. L'idée racontée simplement : [docs/brief.md](docs/brief.md) ; le besoin et le périmètre de la première version : [docs/prd.md](docs/prd.md).
+Ce projet suit la **méthode Pulse** (plugin `pulse`) : l'idée, le besoin et les user stories d'abord, puis la réalisation par petites tâches testées une à une.
 
 ### Adresses
 
@@ -25,7 +25,7 @@ Pile non choisie : lancer `/pulse:tech`. Attendez ce choix pour installer ou cod
 
 ## Architecture
 
-L'organisation du code est décrite dans « Organisation des fichiers » de [docs/technical.md](docs/technical.md). Les documents de référence sont dans `docs/` et `aidd_docs/` ; **lisez ceux qui concernent la tâche avant de coder** :
+**Lisez les documents qui concernent la tâche avant de coder** :
 
 | Document | Contenu |
 |---|---|
@@ -56,17 +56,15 @@ Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli auto
 
 | Commande | Rôle |
 |---|---|
-| `/pulse:status` | Où en est le projet, et la prochaine étape |
 | `/pulse:init` | Préparer le projet, puis remettre ses contrôles à jour après une mise à jour de Pulse |
 | `/pulse:spirc US-XXX` | Réaliser une user story tâche par tâche : réalisation, relecture, commit |
 | `/pulse:spirc version` | Toute la première version : specs et plans préparés avec vous, puis réalisés à la suite |
 | `/pulse:commit` | Enregistrer le travail |
 | `/pulse:deploy` | Mettre le site en ligne |
-| `/pulse:get-help` | Préparer une demande d'aide |
 
 Le carnet de route, tâche par tâche : [docs/guide/index.md](docs/guide/index.md) (créé avec le premier plan).
 
-- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
+- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; bloqué, besoin d'une personne, `/pulse:get-help` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
 
 ## Contraintes
 
