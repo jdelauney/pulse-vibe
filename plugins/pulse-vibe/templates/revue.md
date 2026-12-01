@@ -20,6 +20,8 @@
 |---|---|---|---|---|
 | | | | ✅ / ❌ / ❓ à tester à la main | |
 
+<!-- Preuve par critère : les lignes « critere N · … » de `pulse-aidd preuve criteres`, recopiées du verifier telles quelles (en bloc de code) ; sinon supprimer ce commentaire. -->
+
 <!-- Avec des captures gardées par le verifier : une image par ligne, ![T1 critère 1, ordinateur](../../../../captures/US-XXX/T1-critere-1-ordinateur.png), puis la phrase « Ces images restent sur cet ordinateur, jusqu'à l'envoi de l'US. » ; sinon supprimer ce commentaire. -->
 
 ## Tests automatiques

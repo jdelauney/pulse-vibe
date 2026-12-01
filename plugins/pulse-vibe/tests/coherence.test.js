@@ -1227,8 +1227,9 @@ test("modèle CLAUDE.md, agents et références cohérents entre eux", () => {
   assert.doesNotMatch(claude, /traces de travail par session/);
   // Décision 4 : à la fin de « Commandes », la ligne qui fait proposer /pulse:status et /pulse:refine ; les commandes restent tapées par la personne.
   const commandes = claude.split(/^## Commandes\s*$/m)[1].split(/^## /m)[0];
-  assert.match(commandes, /proposez-lui de taper `\/pulse:status`/);
-  assert.match(commandes, /proposez `\/pulse:refine <US-XXX>`/);
+  assert.match(commandes, /quoi faire ensuite, `\/pulse:status`/);
+  for (const c of ["fix", "review", "test", "explain", "nouveau"]) assert.ok(commandes.includes("`/pulse:" + c + "`"), `la consigne de routage propose /pulse:${c}`);
+  assert.match(commandes, /changer un plan, `\/pulse:refine <US-XXX>`/);
   assert.match(commandes.trim().split("\n").pop(), /Les commandes `\/pulse:\*` se lancent quand la personne les tape\.$/, "dernière ligne de « Commandes »");
   // Hors d'une commande, aucune règle commune n'est chargée : le modèle n'y renvoie pas.
   assert.doesNotMatch(claude, /règles communes Pulse, § 1|règles de réalisation de Pulse/);

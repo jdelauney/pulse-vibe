@@ -433,4 +433,4 @@ async function principal(args) {
 
 if (require.main === module) principal(process.argv.slice(2)).then((code) => (process.exitCode = code));
 
-module.exports = { principal, largeurs, pages, pagesSansCapture, constatsDeComposition };
+module.exports = { principal, largeurs, pages, pagesSansCapture, constatsDeComposition, constatsDuRendu, RELEVES, nonVide };

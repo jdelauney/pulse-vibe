@@ -38,7 +38,7 @@ Une liste de courses partagée dans le navigateur. Ce projet suit la **méthode 
 
 ## Commandes
 
-- Quand la personne demande où elle en est ou quoi faire ensuite, proposez-lui de taper `/pulse:status`. Quand elle veut changer l'ordre ou le contenu d'un plan, proposez `/pulse:refine <US-XXX>`, qui garde intactes les tâches déjà faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
+- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
 EOF
 
 ecrire docs/brief.md <<'EOF'

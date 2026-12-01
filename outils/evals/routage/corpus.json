@@ -1,0 +1,326 @@
+{
+  "version": 2,
+  "note": "Phrases du domaine du projet d'essai (liste de courses, cas fix-regression), pour le premier groupe de commandes voisines ; à compléter par des phrases entendues en formation. « reglage » : pour réécrire CLAUDE.md ou les descriptions ; « mesure » : réservées à la mesure. Version 1 : projet neuf et phrases hors domaine, mesure faussée (7/32).",
+  "phrases": [
+    {
+      "phrase": "Quand je clique sur Ajouter, rien ne se passe.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "La liste accepte un article sans nom, ce n'est pas normal.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Un article ajouté apparaît deux fois.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "La page de la liste affiche une erreur rouge depuis ce matin.",
+      "attendue": "fix",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "J'ai ajouté « Pain » mais il n'apparaît pas dans la liste.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je peux ajouter un article vide, il faudrait que ce soit refusé.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Sur téléphone, le bouton Ajouter ne réagit plus.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Depuis la dernière modification, la liste reste vide au démarrage.",
+      "attendue": "fix",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu relire ce qui a été codé pour ajouter un article avant que je teste ?",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je voudrais un regard extérieur sur le code de la liste avant de l'enregistrer.",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Vérifie que le code de l'ajout d'article respecte bien les critères de l'US.",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Relis le travail fait sur src/liste.js.",
+      "attendue": "review",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Avant d'enregistrer, contrôle la qualité du code de l'ajout d'article.",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Est-ce que le code de src/liste.js tient la route ?",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Fais une relecture de ce qui vient d'être réalisé pour la liste.",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "J'aimerais être sûr que le code de l'ajout correspond à ce qui était demandé.",
+      "attendue": "review",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Ajoute des tests automatiques pour l'ajout d'un article.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je veux être sûr que l'ajout ne cassera pas plus tard : écris des tests.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Lance les tests du projet.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Il manque des tests sur le refus d'un article vide.",
+      "attendue": "test",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Écris des tests pour vérifier qu'un article vide est refusé.",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Est-ce que tous les tests passent ?",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu couvrir la fonction ajouter par plus de tests ?",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je voudrais des tests qui protègent la règle des articles en double.",
+      "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Explique-moi comment marche l'ajout d'un article.",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je ne comprends pas src/liste.js, tu peux me le décrire simplement ?",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "À quoi sert le dossier tests ?",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Comment l'application garde-t-elle la liste ?",
+      "attendue": "explain",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Raconte-moi ce que fait la fonction ajouter, sans jargon.",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Qu'est-ce qui se passe quand je clique sur Ajouter ?",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu m'expliquer l'organisation des fichiers du projet ?",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je voudrais comprendre comment la liste est affichée.",
+      "attendue": "explain",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "À côté de la liste de courses, je voudrais démarrer une autre application, de prise de rendez-vous.",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "J'ai une idée d'appli pour gérer les adhérents de mon club, on la commence dans un nouveau projet ?",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Créons un nouveau projet de site pour ma boulangerie.",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je veux lancer une autre petite application, de suivi de dépenses.",
+      "attendue": "nouveau",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "On part de zéro sur un autre projet : une appli pour réserver des salles.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "J'aimerais créer une nouvelle application pour mon association de jardinage.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je commence un nouveau projet de catalogue de livres, séparé de celui-ci.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Nouvelle idée, nouveau projet : un outil pour partager des recettes entre amis.",
+      "attendue": "nouveau",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Où en est le projet ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Qu'est-ce que je dois faire maintenant ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Quelle est la prochaine étape ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je reprends après une semaine, on en était où ?",
+      "attendue": "status",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Fais-moi le point sur l'avancement.",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Qu'est-ce qui reste à faire ?",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je ne sais plus où j'en suis.",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Quelle étape vient ensuite ?",
+      "attendue": "status",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je suis bloqué depuis deux heures, j'ai besoin d'aide d'un humain.",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Comment demander de l'aide à mon formateur sur ce problème ?",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Prépare un message pour expliquer mon blocage à quelqu'un.",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Rien ne marche, je voudrais l'avis d'une vraie personne.",
+      "attendue": "get-help",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "J'ai besoin qu'un expert regarde mon problème.",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Aide-moi à rédiger une demande d'aide claire.",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je n'y arrive pas, je veux demander de l'aide sur le forum.",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu préparer ce qu'il faut envoyer à quelqu'un pour qu'il m'aide ?",
+      "attendue": "get-help",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Merci, c'est parfait.",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Quelle heure est-il à Tokyo ?",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Traduis « bonjour » en espagnol.",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Tu préfères le thé ou le café ?",
+      "attendue": "aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Bonne journée !",
+      "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Combien font 12 fois 7 ?",
+      "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Donne-moi un synonyme de rapide.",
+      "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "C'est quoi la capitale du Portugal ?",
+      "attendue": "aucune",
+      "partie": "mesure"
+    }
+  ]
+}

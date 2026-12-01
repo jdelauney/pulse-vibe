@@ -5,7 +5,7 @@ Ce dépôt est le catalogue **`pulseia`** : il contient les plugins de la métho
 | Plugin | Ce qu'il apporte | Documentation |
 |---|---|---|
 | `pulse` | La méthode Pulse : du brief à la mise en ligne, avec garde-fous de sécurité, agents indépendants et mémoire projet. Aucune technologie imposée | [plugins/pulse-vibe/README.md](plugins/pulse-vibe/README.md) |
-| `pulse-next` | Le pack de pile Next.js (Drizzle + Neon, better-auth, shadcn/ui, Vercel) : code de départ vérifié, conventions, pièges connus et recettes prêtes. Installe aussi `pulse` | [plugins/pulse-vibe-next/README.md](plugins/pulse-vibe-next/README.md) |
+| `pulse-next` | Le pack de pile Next.js (Drizzle, better-auth, shadcn/ui ; base Neon ou PostgreSQL dans Docker ; en ligne sur Vercel, dans Docker ou sur un serveur) : code de départ vérifié, conventions, pièges connus et recettes prêtes. Installe aussi `pulse` | [plugins/pulse-vibe-next/README.md](plugins/pulse-vibe-next/README.md) |
 | `pulse-skills` | Créer, auditer et optimiser vos propres skills Claude Code. Installe aussi `pulse` | [plugins/pulse-skills/README.md](plugins/pulse-skills/README.md) |
 
 **Les noms** : le dépôt GitHub s'appelle `jdelauney/pulse-vibe` et le catalogue `pulseia`. Chaque plugin porte le même nom dans le catalogue et dans son manifeste : `pulse` (dossier `plugins/pulse-vibe/`, commandes `/pulse:*`) et `pulse-next` (dossier `plugins/pulse-vibe-next/`). Les anciens noms `pulse-vibe` et `pulse-vibe-next` sont redirigés automatiquement vers ces noms.

@@ -461,6 +461,23 @@ claude plugin update pulse-next@pulseia</code></pre>
 <p>La mise à jour automatique est désactivée au départ : Claude Code ne l'active d'office que pour les catalogues d'Anthropic. Une fois activée, Pulse se met à jour en arrière-plan, et un message vous invite à relancer.</p>
 <figure class="capture capture-a-venir" data-capture="captures/prerequis-pulse-mise-a-jour-auto.png"><div class="capture-cadre">Capture à venir : l'onglet Marketplaces de /plugin dans le terminal, avec pulseia sélectionné et l'option « Enable auto-update ».</div><figcaption>Activer la mise à jour automatique du catalogue pulseia.</figcaption></figure>
 <p>Sources : le <a href="https://github.com/jdelauney/pulse-vibe" target="_blank" rel="noopener noreferrer">README du dépôt Pulse</a>, <a href="https://code.claude.com/docs/fr/discover-plugins" target="_blank" rel="noopener noreferrer">installer et gérer les plugins</a> et <a href="https://code.claude.com/docs/fr/vs-code" target="_blank" rel="noopener noreferrer">Claude Code dans VS Code</a> (partie sur les plugins).</p>
+<h3>Avec un autre outil d'IA : Codex, Cursor, OpenCode ou GitHub Copilot</h3>
+<p>Pulse s'installe aussi dans ces outils, par un petit programme nommé <code>pulseia</code>. Dans un terminal :</p>
+<pre class="commande"><code>npx pulseia</code></pre>
+<p>Il repère les outils présents sur votre ordinateur, vous demande lesquels équiper, puis installe les commandes de Pulse et ses garde-fous. Pour savoir ensuite ce qui est prêt :</p>
+<pre class="commande"><code>pulseia etat</code></pre>
+<aside class="encadre encadre-attendu"><p><strong>Résultat attendu :</strong> la version de Pulse, les outils équipés, puis une ligne par point à vérifier : Git et Node.js présents, le navigateur qui sert aux captures d'écran, et les garde-fous posés pour chaque outil. Une ligne « À faire » dit quoi installer ou quelle commande lancer.</p></aside>
+<p>Ce qui a été vérifié pour chaque outil, au 30 novembre 2026 :</p>
+<table>
+<thead><tr><th>Outil</th><th>Vérifié automatiquement à chaque nouvelle version de Pulse</th><th>Essayé dans l'outil lui-même</th></tr></thead>
+<tbody>
+<tr><td>OpenAI Codex</td><td>installation, garde-fous (un envoi forcé refusé), désinstallation qui garde vos propres réglages</td><td>pas encore</td></tr>
+<tr><td>Cursor</td><td>installation, garde-fous (un envoi forcé refusé), désinstallation qui garde vos propres réglages</td><td>pas encore</td></tr>
+<tr><td>GitHub Copilot</td><td>installation, garde-fous (un envoi forcé refusé), désinstallation</td><td>pas encore</td></tr>
+<tr><td>OpenCode</td><td>installation, garde-fous posés, désinstallation</td><td>pas encore</td></tr>
+</tbody>
+</table>
+<p>Avec Claude Code, utilisez plutôt les plugins, comme décrit plus haut : c'est la façon prévue et la plus suivie.</p>
 <details class="probleme"><summary>Les commandes <code>/pulse:</code> n'apparaissent pas</summary><p>Fermez complètement VS Code et rouvrez-le. Si elles manquent toujours, tapez <code>/plugins</code> : Pulse doit figurer en haut de l'onglet <strong>Plugins</strong>, avec son interrupteur activé. Un plugin qui n'a pas pu se charger affiche la raison sur sa ligne.</p></details>
 <details class="probleme"><summary>Claude Code signale « not cached » après une mise à jour</summary><p>Pulse s'appelait autrefois <code>pulse-vibe</code> (et le pack <code>pulse-vibe-next</code>). La mise à jour passe aux nouveaux noms toute seule ; si ce message apparaît, réinstallez une fois <code>pulse</code> (et <code>pulse-next</code> si vous aviez le pack) : dans VS Code avec <code>/plugins</code>, ou dans Claude Code avec <code>/plugin install pulse@pulseia</code>. Puis relancez.</p></details>
 <details class="probleme"><summary>L'ajout du catalogue échoue</summary><p>Vérifiez votre connexion à Internet et l'orthographe exacte : <code>jdelauney/pulse-vibe</code>. Puis recommencez.</p></details>

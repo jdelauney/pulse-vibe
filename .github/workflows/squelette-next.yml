@@ -8,6 +8,9 @@
 #   bout) : à chaque envoi qui touche le générateur, le squelette ou les recettes connexion et liste, et chaque semaine avec les
 #   dernières versions.
 # - Chaque semaine, sous Windows : le squelette aux versions du dépôt, de bout en bout (la plateforme du public).
+# - Chaque semaine et à la demande, sous Ubuntu : les mises en ligne hors Vercel, sur PostgreSQL (--hebergement docker :
+#   images construites, site, base, sauvegarde et migrations lancés ; --hebergement serveur : construction standalone et
+#   serveur Node) ; chaque variante dit si le site s'est lancé et si sa route de santé a répondu.
 # - Chaque semaine et à la demande, sous Ubuntu : toutes les chaînes de recettes et le générateur d'entité sur la base
 #   MariaDB (--base mariadb), aux versions du dépôt, avec un service MariaDB (TEST_DATABASE_URL).
 # - Chaque semaine : toutes les dépendances à leur dernière version, sauf les versions majeures ; si tout
@@ -86,6 +89,26 @@ jobs:
           node-version: lts/*
       - name: Vérifier le squelette sous Windows (versions du dépôt)
         run: node plugins/pulse-vibe-next/scripts/verifier-squelette.js --e2e
+        env:
+          CI: "true"
+
+  hebergements:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: lts/*
+      - name: Mise en ligne dans Docker, avec PostgreSQL
+        run: node plugins/pulse-vibe-next/scripts/verifier-squelette.js --base postgres --hebergement docker
+        env:
+          CI: "true"
+      - name: Mise en ligne sur un serveur Node, avec PostgreSQL dans Docker
+        if: success() || failure()
+        run: node plugins/pulse-vibe-next/scripts/verifier-squelette.js --base postgres --hebergement serveur
         env:
           CI: "true"
 

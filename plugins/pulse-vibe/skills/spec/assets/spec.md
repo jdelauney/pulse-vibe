@@ -55,6 +55,7 @@ Pour chaque type d'information, en mots du métier :
 ## 5. Règles métier
 
 - {{Règle reprise de l'US, en une phrase vraie}} — US-{{XXX}}
+- 🔒 {{Facultatif, quand l'US calcule, compte ou réserve : la règle qui ne doit jamais être fausse, qu'un exemple chiffré peut contredire ; sinon supprimer cette ligne}} — US-{{XXX}}
 
 ## 6. Scénarios
 

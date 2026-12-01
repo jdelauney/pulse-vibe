@@ -31,7 +31,10 @@
 #   pulse-aidd autorisations [--ecrire]  les règles d'autorisation utiles au projet (clés, Git, contrôles de Pulse et du projet) ; --ecrire les ajoute à .claude/settings.json ; --bac-a-sable [--ecrire] : le bac à sable de Claude Code (macOS, Linux, WSL2) : plateforme, état, domaines qui manquent, puis le réglage écrit
 #   pulse-aidd copies [--mettre-a-jour]  l'état des copies de Pulse dans le projet (contrôle des secrets, ligne d'état) : a-jour, ancienne, adaptee ; --mettre-a-jour remplace les anciennes intactes
 #   pulse-aidd ligne-etat [--installer [--remplacer] | --retirer]  la ligne d'état de Claude Code (US, tâche, avancement, décision en attente) ; --installer la règle dans .claude/settings.local.json (/pulse:status ligne)
+#   pulse-aidd preuve criteres <US-XXX> [--tache Tn]  la preuve de chaque critère, calculée : automatique (tests des scénarios, preuve à jour), à essayer, dispensé (ligne « Dispensé : critère N – raison » du plan), sans scénario ; avec ses captures et leur date
+#   pulse-aidd preuve capture <fichiers…>  date les captures gardées par l'état actuel du code : une capture prise avant une modification redevient à revérifier
 #   pulse-aidd captures effacer <US-XXX>  retire les captures d'écran gardées comme preuves (aidd_docs/captures/<US-XXX>/), une fois l'US envoyée
+#   pulse-aidd bilan <US-XXX>        le résumé de fin de l'US, en Markdown, calculé : tâches (examen, vérification, constats, test, commit, rapport), preuve de chaque critère, constats encore ouverts, fiche de test et sa première étape
 #   pulse-aidd bilan [--repetes]     le bilan chiffré de chaque US (tâches, relectures, validées du premier coup, corrections, tests non concluants, constats par gravité, écarts au plan, tests figés touchés, durée) ; --repetes : les familles de constats revenues dans deux relectures ou plus
 #   pulse-aidd realisation [debut|etape|questions|fin]  le marqueur « réalisation en cours » (aidd_docs/tasks/realisation.json) : debut <US-XXX> --commande <spirc|implement> --rythme <complet|rapide> [--autonome] [--devant] · etape <Tn> <étape> (avec --devant, realisation affiche ensuite la fiche du pack de pile) · questions <n> · fin ; sans action : l'état
 #   pulse-aidd pret-production       où en est le projet avant la production (tests, audit de sécurité, clés, CI, branche protégée, surveillance, retour arrière essayé, relecture par une personne du métier conseillée), pour /pulse:deploy production ; rien ne bloque
@@ -59,6 +62,7 @@
 #   pulse-aidd identite extraire [dossier] [--json] | identite site <adresse> [--dossier <dossier>]   relève couleurs, polices et rayons déjà écrits dans le projet ; site : captures et valeurs affichées d'un site de référence, dans docs/design/references/ (/pulse:ui)
 #   pulse-aidd brandkit planche|verifier|css|resume [fichier|dossier]   le brandkit d'une identité (brandkit.json, couleurs en OKLCH) : vérifie, écrit la planche d'après le modèle commun, donne le CSS des maquettes ou les sections 6 à 8 de docs/design.md ; brandkit oklch <couleur> convertit #hex ou rgb() (/pulse:ui)
 #   pulse-aidd maquettes verifier|capturer <fichier|dossier>   contrôle les anti-patterns détectables dans les pages HTML ; capturer : captures d'écran et contrôles du rendu dans le navigateur du poste (/pulse:ui)
+#   pulse-aidd ecran mesurer <adresse> [--largeurs 1280,768,375] [--prefixe <chemin>]   l'écran d'une application en marche à chaque largeur : capture, débordement, champs sans étiquette, cibles tactiles, images, erreurs du navigateur (verifier) ; code 3 « à vérifier » sans navigateur
 #   pulse-aidd search-console <action>  Search Console en lecture seule : connecter, deconnecter, proprietes, lire, suivre, inspecter <adresse>
 #
 # Ne sort jamais en erreur pour "contexte" et "etape" : un échec annulerait la commande /pulse.
@@ -437,7 +441,7 @@ case "$1" in
   captures)
     shift; exec node "$RACINE/scripts/captures.js" "$@" ;;
   bilan)
-    exec node "$RACINE/scripts/bilan.js" ;;
+    shift; exec node "$RACINE/scripts/bilan.js" "$@" ;;
   verifier-brief)
     shift; exec node "$RACINE/scripts/verifier-brief.js" "$@" ;;
   verifier-spec)
@@ -473,6 +477,8 @@ case "$1" in
     shift; exec node "$RACINE/skills/ui/scripts/brandkit.js" "$@" ;;
   maquettes)
     shift; exec node "$RACINE/skills/ui/scripts/maquettes.js" "$@" ;;
+  ecran)
+    shift; exec node "$RACINE/skills/ui/scripts/ecran.js" "$@" ;;
   seo)
     # Git Bash (Windows) transforme « /compte » en « C:/Program Files/Git/compte » avant de lancer Node.
     # Les chemins passés (--chemins /compte) restent tels quels ; le script est donné sous sa forme Windows.

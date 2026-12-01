@@ -221,3 +221,58 @@ test("capturer : vitrine en gabarit relevée dans le rendu", { skip: !trouverNav
   ])
     assert.match(r.stdout, attendu);
 });
+
+// ---------------------------------------------------------------- Écran d'une application en marche (ecran.js)
+
+const ECRAN = path.join(__dirname, "..", "skills", "ui", "scripts", "ecran.js");
+const { lireOptions: optionsEcran } = require(ECRAN);
+
+test("ecran : usage (adresse http(s), largeurs en pixels)", () => {
+  assert.strictEqual(optionsEcran(["mesurer", "file:///c/a.html"]).usage, "");
+  assert.match(optionsEcran(["mesurer", "http://localhost:3000", "--largeurs", "1280,abc"]).usage, /largeurs attendues/);
+  const o = optionsEcran(["mesurer", "http://localhost:3000/factures", "--largeurs", "1280,375", "--prefixe", "aidd_docs/captures/US-003/T1-critere-2"]);
+  assert.deepStrictEqual([o.largeurs, o.prefixe, o.url.pathname], [[1280, 375], "aidd_docs/captures/US-003/T1-critere-2", "/factures"]);
+  const r = spawnSync(process.execPath, [ECRAN, "mesurer", "pas-une-adresse"], { encoding: "utf8" });
+  assert.strictEqual(r.status, 2);
+});
+
+test("ecran : sans navigateur (CHROME_PATH introuvable), « à vérifier » et code 3", () => {
+  const r = spawnSync(process.execPath, [ECRAN, "mesurer", "http://127.0.0.1:9/"], { encoding: "utf8", env: { ...process.env, CHROME_PATH: path.join(os.tmpdir(), "absent-pulse.exe") } });
+  assert.strictEqual(r.status, 3, r.stdout + r.stderr);
+  assert.match(r.stdout, /❓ à vérifier : aucun navigateur/);
+});
+
+test("ecran : débordement et erreur JavaScript relevés à la bonne largeur, page propre au vert, une capture par largeur", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 90000 }, async () => {
+  const http = require("http");
+  const PAGES = {
+    "/deborde": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><h1>Factures</h1><div class="tableau" style="width:600px">Tableau</div><script>null.x</script></body></html>`,
+    "/propre": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><h1>Factures</h1><p>Liste</p></body></html>`,
+  };
+  const serveur = http.createServer((q, r) => (r.writeHead(PAGES[q.url] ? 200 : 404, { "content-type": "text/html; charset=utf-8" }), r.end(PAGES[q.url] || "")));
+  await new Promise((ok) => serveur.listen(0, "127.0.0.1", ok));
+  const port = serveur.address().port;
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-ecran-"));
+  const lancerEcran = (chemin, nom) =>
+    new Promise((ok) => {
+      const { spawn } = require("child_process");
+      const p = spawn(process.execPath, [ECRAN, "mesurer", `http://127.0.0.1:${port}${chemin}`, "--largeurs", "1280,375", "--prefixe", path.join(d, nom)]);
+      let sortie = "";
+      p.stdout.on("data", (x) => (sortie += x));
+      p.on("close", (code) => ok({ code, sortie }));
+    });
+  try {
+    const rouge = await lancerEcran("/deborde", "deborde");
+    if (rouge.code === 3) return; // navigateur présent mais impossible à lancer ici
+    assert.strictEqual(rouge.code, 1, rouge.sortie);
+    assert.match(rouge.sortie, /- 375 px · 🔴[^\n]*\n(  [^\n]*\n)*  🔴 La page déborde en largeur \(600 px pour un écran de 375 px\)/);
+    assert.doesNotMatch(rouge.sortie.split("- 375 px")[0], /déborde/, "pas de débordement à 1 280 px");
+    assert.match(rouge.sortie, /🔴 Erreur JavaScript : TypeError/);
+    const vert = await lancerEcran("/propre", "propre");
+    assert.strictEqual(vert.code, 0, vert.sortie);
+    assert.match(vert.sortie, /- 1280 px · ✅/);
+    assert.doesNotMatch(vert.sortie, /favicon/);
+    assert.deepStrictEqual(fs.readdirSync(d).sort(), ["deborde-1280.png", "deborde-375.png", "propre-1280.png", "propre-375.png"]);
+  } finally {
+    serveur.close();
+  }
+});

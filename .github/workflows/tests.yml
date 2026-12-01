@@ -1,4 +1,5 @@
-# Tests des plugins (cœur et packs), à chaque envoi et sur chaque demande de fusion.
+# Tests des plugins (cœur et packs), à chaque envoi et sur chaque demande de fusion ; puis le paquet npm pulseia essayé
+# comme une personne l'installe (outils/verifier-paquet.js : contenu, installation, relais, garde-fous, désinstallation).
 name: Tests des plugins
 
 on:
@@ -24,3 +25,19 @@ jobs:
       - name: Tests
         shell: bash
         run: node --test plugins/*/tests/*.test.js cli/tests/*.test.js
+
+  paquet:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    name: Paquet pulseia (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: lts/*
+      - name: Essayer le paquet installé
+        shell: bash
+        run: node outils/verifier-paquet.js

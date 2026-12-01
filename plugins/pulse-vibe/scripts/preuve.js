@@ -29,6 +29,9 @@
 //     une fois réparée une cause hors des fichiers (service, variable, outil, délai). Chaque lancement cité rappelle le
 //     délai à donner à l'outil Bash (timeout 600000).
 //
+//   criteres <US-XXX> [--tache Tn] · capture <fichiers…>
+//     la preuve critère par critère, et la date des captures gardées : scripts/preuve-criteres.js.
+//
 // Empreinte, prise après le lancement (un fichier écrit par les tests ne la rend pas périmée aussitôt ; il est
 // signalé) : le contenu des fichiers suivis et non suivis non ignorés, hors docs/ et aidd_docs/ mais avec
 // docs/technical.md (ses commandes), par les blobs de `git ls-files -s` et `git hash-object` des fichiers modifiés et
@@ -70,7 +73,9 @@ const ABSENTE = {
 const USAGE =
   "Usage : pulse-aidd preuve lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire]\n" +
   "        pulse-aidd preuve construire\n" +
-  "        pulse-aidd preuve etat [--exiger suite] [--exiger construction]";
+  "        pulse-aidd preuve etat [--exiger suite] [--exiger construction]\n" +
+  "        pulse-aidd preuve criteres <US-XXX> [--tache Tn]\n" +
+  "        pulse-aidd preuve capture <fichiers…>";
 
 function git(racine, args, input) {
   const r = spawnSync("git", args, { cwd: racine, encoding: "utf8", input, maxBuffer: 512 * 1024 * 1024, windowsHide: true });
@@ -466,6 +471,7 @@ function lireOptions(args) {
       return { refus: `fichier de test refusé : ${refuse} (donnez un chemin relatif au projet, sans « .. », sans espace, sans lecteur, sans tiret au début)` };
     return { action, options };
   }
+  if (action === "criteres" || action === "capture") return { action, reste };
   if (action === "construire") return reste.length ? { usage: `Option inconnue : ${reste[0]}` } : { action };
   if (action === "etat") {
     const exigences = [];
@@ -495,6 +501,11 @@ function principal(args) {
   }
   if (lu.action === "lancer") return lancer(racine, lu.options);
   if (lu.action === "construire") return construire(racine);
+  if (lu.action === "criteres" || lu.action === "capture") {
+    const outils = { git, lirePreuve, etatFichiers, empreinte, fichiersDeTest };
+    const { criteres, capture } = require("./preuve-criteres");
+    return lu.action === "criteres" ? criteres(racine, lu.reste, outils) : capture(racine, lu.reste, outils);
+  }
   return etat(racine, lu.exigences);
 }
 

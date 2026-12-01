@@ -30,7 +30,7 @@ const ECRITURE = ["~/.npm", "~/.cache"];
 const LECTURE = [".env", ".env.local", ".env.development.local", ".env.production.local", ".env.test.local"];
 // Commandes lancées hors du bac à sable : elles ouvrent le navigateur du poste, qui y est refusé (sockets Unix bloquées sous
 // Linux et WSL2, essai du 2026-11-20) ; hors du bac à sable, le navigateur garde son propre bac à sable.
-const HORS_BAC = ["pulse-aidd maquettes capturer *", "pulse-aidd identite site *"];
+const HORS_BAC = ["pulse-aidd maquettes capturer *", "pulse-aidd ecran mesurer *", "pulse-aidd identite site *"];
 
 const actif = (env = process.env) => env.SANDBOX_RUNTIME === "1";
 

@@ -77,3 +77,86 @@ test("journal du plan : écarts, tests figés touchés, durée ; familles répé
   assert.strictEqual(r.trim(), "repete: clean-code § 5 · 2 relectures · US-001 T1, US-001 T2");
   assert.strictEqual(spawnSync(process.execPath, [SCRIPT, "--repetes"], { cwd: projet({}), encoding: "utf8" }).stdout.trim(), "repetes: aucun");
 });
+
+// ---------------------------------------------------------------- Résumé de fin d'une US (pulse-aidd bilan <US-XXX>)
+
+const { resumeUs, lireDernierRapport, premiereEtape } = require(SCRIPT);
+const RAPPORT_COMPLET = `# Revue – T1 – 2026-11-30
+
+**Verdict** : ⚠️ À corriger
+**Mode** : /pulse:spirc avec points de validation
+
+## Vérification
+
+- **Verdict** : ✅ Prouvé
+
+## Constats
+
+1. 🟠 Haute total faux après remise — src/facture.js:12 — Corriger
+2. 🔵 Basse nom de variable — src/facture.js:3 — Renommer
+3. 🟡 Moyenne message trop technique — src/page.js:8 — Corriger
+
+## Suite donnée aux constats
+
+| Constat | Décision | Raison |
+|---|---|---|
+| 1 | corrigé | |
+| 2 | écarté | lisible tel quel |
+
+## Test par la personne
+
+- **Date** : {{AAAA-MM-JJ}}
+- **Résultat** : ✅ concluant | ❌ non concluant | ⏳ reporté au test groupé de fin de plan (mode autonome)
+`;
+const FICHE = "# Fiche\n\n## Les étapes\n\n### Étape 1 – Créer une facture\n\n1. Cliquez sur **Nouvelle facture**, en haut à droite.\n2. Tapez `Dupont`.\n\n### Étape 2 – Autre\n\n1. …\n";
+
+test("résumé de fin : dernier rapport lu (verdicts, décisions, constats ouverts, test au modèle) et première étape d'une fiche", () => {
+  const r = lireDernierRapport(projet({ "r.md": RAPPORT_COMPLET }) + "/r.md");
+  assert.deepStrictEqual([r.verdict, r.verification, r.corriges, r.ecartes, r.test], ["⚠️ À corriger", "✅ Prouvé", 1, 1, "—"]);
+  assert.deepStrictEqual(r.ouverts, ["🟡 Moyenne message trop technique — src/page.js:8 — Corriger"]);
+  const clos = lireDernierRapport(projet({ "r.md": RAPPORT_COMPLET + "\n## Relecture de contrôle\n\n- **Points restants** : aucun\n" }) + "/r.md");
+  assert.deepStrictEqual(clos.ouverts, []);
+  assert.strictEqual(premiereEtape(FICHE), "Étape 1 – Créer une facture : Cliquez sur **Nouvelle facture**, en haut à droite.");
+  assert.strictEqual(premiereEtape("# Fiche sans étape\n"), null);
+});
+
+test("résumé de fin : tableau des tâches, critères, constats ouverts, fiche ; pièces absentes nommées ; même texte à chaque lancement", () => {
+  const d = projet({
+    "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": "# Plan – Facturer\n\n## Tâches\n\n- [x] **T1 – Total** · US-001\n- [ ] **T2 – Liste** · US-001\n",
+    [`${REVUES}/T1-2026-11-30.md`]: RAPPORT_COMPLET,
+    "aidd_docs/tasks/g/SMOKE-TEST-US-001-T1-total.md": FICHE,
+  });
+  const criteres = "criteres: US-001 · preuve à jour, verte\ncritere 1 (Cas nominal) · ✅ automatique · US-001-1 (2 tests)\n";
+  const texte = resumeUs(d, "US-001", criteres);
+  assert.strictEqual(texte, resumeUs(d, "US-1", criteres), "même texte, sans date");
+  assert.match(texte, /^## Bilan de US-001 – Facturer$/m);
+  assert.match(texte, /^Tâches terminées : 1\/2$/m);
+  assert.match(texte, /^\| T1 – Total \| ⚠️ À corriger \| ✅ Prouvé \| 1 \/ 1 \| — \| — \| \[T1-2026-11-30\.md\]\(aidd_docs\/tasks\/g\/revues\/PLAN-SPEC-US-001-a\/T1-2026-11-30\.md\) \|$/m);
+  assert.match(texte, /^\| T2 – Liste \| absent \| — \| — \| — \| — \| absent \|$/m);
+  assert.match(texte, /```\ncriteres: US-001 · preuve à jour, verte\ncritere 1 \(Cas nominal\) · ✅ automatique/);
+  assert.match(texte, /^- T1 : 🟡 Moyenne message trop technique .*\(\[rapport\]\(aidd_docs\/tasks\/g\/revues\/PLAN-SPEC-US-001-a\/T1-2026-11-30\.md\)\)$/m);
+  assert.match(texte, /^- \[SMOKE-TEST-US-001-T1-total\.md\]\(aidd_docs\/tasks\/g\/SMOKE-TEST-US-001-T1-total\.md\) · première étape : Étape 1 – Créer une facture/m);
+  assert.match(resumeUs(d, "US-009", ""), /aucun plan pour US-009/);
+  const sansFiche = projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": "# Plan\n\n## Tâches\n\n- [ ] **T1 – A** · US-001\n" });
+  assert.match(resumeUs(sansFiche, "US-001", ""), /^Fiche de test : absent$/m);
+  assert.match(resumeUs(sansFiche, "US-001", ""), /^Constats encore ouverts|^aucun$/m);
+});
+
+test("résumé de fin : le commit d'une tâche est retrouvé par « (Tn) » et « Réf. : US-XXX »", { skip: spawnSync("git", ["--version"]).error ? "git absent" : false }, () => {
+  const d = projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": "# Plan\n\n## Tâches\n\n- [x] **T1 – A** · US-001\n- [x] **T2 – B** · US-001\n", "a.txt": "a" });
+  const git = (...a) => spawnSync("git", a, { cwd: d, encoding: "utf8" });
+  git("init", "-q");
+  git("-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-q", "--allow-empty", "-m", "feat(T1): ajoute le total", "-m", "Réf. : US-001");
+  git("-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-q", "--allow-empty", "-m", "feat(T2): autre US", "-m", "Réf. : US-002");
+  const hash = git("log", "-1", "--skip=1", "--format=%h").stdout.trim();
+  const texte = resumeUs(d, "US-001", "");
+  assert.match(texte, new RegExp(`^\| T1 – A \| absent \| — \| — \| — \| ${hash} \| absent \|$`, "m"));
+  assert.match(texte, /^\| T2 – B \| absent \| — \| — \| — \| — \| absent \|$/m);
+});
+
+test("pulse-aidd bilan transmet ses arguments (--repetes, US-XXX)", { skip: spawnSync("bash", ["--version"]).error ? "bash absent" : false }, () => {
+  const outil = path.join(__dirname, "..", "bin", "pulse-aidd").split(path.sep).join("/");
+  const d = projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": PLAN });
+  assert.match(spawnSync("bash", [outil, "bilan", "--repetes"], { cwd: d, encoding: "utf8" }).stdout, /^repetes: aucun/);
+  assert.match(spawnSync("bash", [outil, "bilan", "US-001"], { cwd: d, encoding: "utf8" }).stdout, /^## Bilan de US-001/);
+});
