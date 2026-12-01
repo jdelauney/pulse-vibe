@@ -20,6 +20,7 @@ test("routage : la première commande /pulse:<nom> citée, ou « aucune » ; tex
   assert.strictEqual(commandeProposee("Lancez /pulse:get-help"), "get-help");
   const trace = [JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "/pulse:test" }] } }), JSON.stringify({ type: "result", result: "Je vous conseille /pulse:status." })].join("\n");
   assert.strictEqual(commandeProposee(texteFinal(trace)), "status");
+  assert.strictEqual(texteFinal(JSON.stringify({ type: "result", subtype: "error_max_turns" })), null, "pas de réponse : réponse manquante, pas « aucune »");
 });
 
 test("routage : rappel et précision par commande, confusions, réponses manquantes ; même note sur les mêmes réponses", { skip: !existe && "outils/ absent" }, () => {

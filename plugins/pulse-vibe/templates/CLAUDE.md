@@ -66,7 +66,7 @@ Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli auto
 
 Le carnet de route, tâche par tâche : [docs/guide/index.md](docs/guide/index.md) (créé avec le premier plan).
 
-- Quand la personne demande où elle en est ou quoi faire ensuite, proposez-lui de taper `/pulse:status`. Quand elle veut changer l'ordre ou le contenu d'un plan, proposez `/pulse:refine <US-XXX>`, qui garde intactes les tâches déjà faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
+- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
 
 ## Contraintes
 

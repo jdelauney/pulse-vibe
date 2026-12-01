@@ -3,8 +3,9 @@
 // Pulse. Les commandes du cœur se lancent seulement quand la personne les tape (disable-model-invocation) : le routage
 // réel est donc la commande que Claude conseille, d'après le CLAUDE.md du projet et la mémoire.
 //
-//   node outils/evals/routage.js lancer [--corpus <fichier.json>] [--partie mesure|reglage|tout] [--modele <alias>]
-//     chaque phrase envoyée à `claude -p` dans un projet Pulse neuf (nouveau-projet.js du cœur), plugin pulse chargé
+//   node outils/evals/routage.js lancer [--corpus <fichier.json>] [--projet <script.sh>] [--partie mesure|reglage|tout] [--modele <alias>]
+//     chaque phrase envoyée à `claude -p` dans le projet d'essai des évaluations (par défaut cas/fix-regression/projet.sh :
+//     une liste de courses, sa spec et son code, posée par bash dans un dossier temporaire), plugin pulse chargé
 //     par --plugin-dir ; la première commande /pulse:<nom> citée dans la réponse est la commande proposée (« aucune »
 //     sinon, « erreur » si l'appel échoue). Réponses gardées dans outils/evals/resultats/routage-<date>.json, puis notées.
 //     Chaque phrase est un vrai appel au modèle, facturé.
@@ -27,7 +28,7 @@ const { spawnSync } = require("child_process");
 
 const DEPOT = path.join(__dirname, "..", "..");
 const COEUR = path.join(DEPOT, "plugins", "pulse-vibe");
-const NOUVEAU = path.join(COEUR, "skills", "init", "scripts", "nouveau-projet.js");
+const PROJET = path.join(__dirname, "cas", "fix-regression", "projet.sh");
 const CORPUS = path.join(__dirname, "routage", "corpus.json");
 const RESULTATS = path.join(__dirname, "resultats");
 const DELAI_MS = 240000;
@@ -38,7 +39,7 @@ function commandeProposee(texte) {
   return m ? m[1] : "aucune";
 }
 
-/** Le texte final d'une trace stream-json (dernier message « result »), ou la sortie brute. */
+/** Le texte final d'une trace stream-json (dernier message « result »), ou null : pas de réponse (limite de tours atteinte, arrêt). */
 function texteFinal(sortie) {
   let dernier = null;
   for (const ligne of String(sortie || "").split(/\r?\n/)) {
@@ -49,7 +50,7 @@ function texteFinal(sortie) {
       // ligne non JSON
     }
   }
-  return dernier === null ? String(sortie || "") : dernier;
+  return dernier;
 }
 
 const empreinte = (texte) => crypto.createHash("sha256").update(texte).digest("hex").slice(0, 12);
@@ -94,12 +95,16 @@ function lireCorpus(fichier) {
   return { ...j, empreinte: empreinte(texte) };
 }
 
-/** Un projet Pulse neuf, dans un dossier temporaire. */
-function projetNeuf() {
+/**
+ * Le projet d'essai, dans un dossier temporaire : par défaut celui des évaluations (liste de courses avec son code,
+ * cas fix-regression), pour que les phrases parlent d'un projet où il y a de quoi corriger, relire et tester.
+ * Un projet neuf fausse la mesure : sans code, Claude propose à juste titre de commencer par l'idée ou la pile.
+ */
+function projetEssai(script) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-routage-"));
-  const r = spawnSync(process.execPath, [NOUVEAU, "Essai", "--oui"], { cwd: parent, encoding: "utf8", env: { ...process.env, PULSE_OUTIL: "" } });
+  const r = spawnSync("bash", [script.split(path.sep).join("/")], { cwd: parent, encoding: "utf8", windowsHide: true });
   if (r.status !== 0) throw new Error(`projet d'essai non créé : ${(r.stderr || r.stdout).trim().slice(0, 200)}`);
-  return { parent, dossier: path.join(parent, "essai") };
+  return { parent, dossier: parent };
 }
 
 function lancer(options) {
@@ -108,11 +113,11 @@ function lancer(options) {
   const version = JSON.parse(fs.readFileSync(path.join(COEUR, ".claude-plugin", "plugin.json"), "utf8")).version;
   const reponses = [];
   for (const [i, p] of phrases.entries()) {
-    const projet = projetNeuf();
+    const projet = projetEssai(options.projet);
     try {
-      const args = ["-p", p.phrase, "--plugin-dir", COEUR, "--max-turns", "3", "--output-format", "stream-json", "--verbose", "--allowedTools", "Read", "Glob", "Grep", ...(options.modele ? ["--model", options.modele] : [])];
+      const args = ["-p", p.phrase, "--plugin-dir", COEUR, "--max-turns", "10", "--output-format", "stream-json", "--verbose", "--allowedTools", "Read", "Glob", "Grep", ...(options.modele ? ["--model", options.modele] : [])];
       const r = spawnSync("claude", args, { cwd: projet.dossier, encoding: "utf8", timeout: DELAI_MS, maxBuffer: 1 << 28, windowsHide: true });
-      const texte = r.error || (r.status !== 0 && !r.stdout) ? null : texteFinal(r.stdout);
+      const texte = r.error ? null : texteFinal(r.stdout);
       const obtenue = texte === null ? "erreur" : commandeProposee(texte);
       reponses.push({ phrase: p.phrase, attendue: p.attendue, obtenue, reponse: texte === null ? String(r.error || r.stderr || "").slice(0, 300) : texte.slice(0, 600) });
       console.log(`${i + 1}/${phrases.length} · ${p.attendue} · ${obtenue}${obtenue === p.attendue ? "" : " · raté"} · ${p.phrase}`);
@@ -120,7 +125,7 @@ function lancer(options) {
       fs.rmSync(projet.parent, { recursive: true, force: true });
     }
   }
-  const entete = [`corpus: ${path.relative(DEPOT, options.corpus).split(path.sep).join("/")} · version ${corpus.version} · empreinte ${corpus.empreinte} · partie ${options.partie}`, `hote: claude -p (Claude Code) · modele: ${options.modele || "par défaut"} · pulse ${version}`];
+  const entete = [`projet: ${path.relative(DEPOT, options.projet).split(path.sep).join("/")}`, `corpus: ${path.relative(DEPOT, options.corpus).split(path.sep).join("/")} · version ${corpus.version} · empreinte ${corpus.empreinte} · partie ${options.partie}`, `hote: claude -p (Claude Code) · modele: ${options.modele || "par défaut"} · pulse ${version}`];
   fs.mkdirSync(RESULTATS, { recursive: true });
   const fichier = path.join(RESULTATS, `routage-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
   fs.writeFileSync(fichier, JSON.stringify({ entete, reponses }, null, 2) + "\n");
@@ -137,7 +142,7 @@ function main(args) {
     const lire = (nom, defaut) => (reste.indexOf(nom) >= 0 ? reste[reste.indexOf(nom) + 1] : defaut);
     const partie = lire("--partie", "mesure");
     if (!["mesure", "reglage", "tout"].includes(partie)) return console.log("--partie : mesure, reglage ou tout");
-    return lancer({ corpus: path.resolve(lire("--corpus", CORPUS)), partie, modele: lire("--modele") });
+    return lancer({ corpus: path.resolve(lire("--corpus", CORPUS)), projet: path.resolve(lire("--projet", PROJET)), partie, modele: lire("--modele") });
   }
   console.log("Usage : node outils/evals/routage.js lancer [--corpus <fichier.json>] [--partie mesure|reglage|tout] [--modele <alias>] | noter <reponses.json>");
 }

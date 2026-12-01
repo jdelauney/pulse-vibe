@@ -1,94 +1,94 @@
 {
-  "version": 1,
-  "note": "Phrases écrites pour le premier groupe de commandes voisines ; à compléter par des phrases entendues en formation. « reglage » : pour réécrire CLAUDE.md ou les descriptions ; « mesure » : réservées à la mesure.",
+  "version": 2,
+  "note": "Phrases du domaine du projet d'essai (liste de courses, cas fix-regression), pour le premier groupe de commandes voisines ; à compléter par des phrases entendues en formation. « reglage » : pour réécrire CLAUDE.md ou les descriptions ; « mesure » : réservées à la mesure. Version 1 : projet neuf et phrases hors domaine, mesure faussée (7/32).",
   "phrases": [
     {
-      "phrase": "Quand je clique sur Enregistrer, rien ne se passe.",
+      "phrase": "Quand je clique sur Ajouter, rien ne se passe.",
       "attendue": "fix",
       "partie": "reglage"
     },
     {
-      "phrase": "La page des factures affiche une erreur rouge depuis ce matin.",
+      "phrase": "La liste accepte un article sans nom, ce n'est pas normal.",
       "attendue": "fix",
       "partie": "reglage"
     },
     {
-      "phrase": "Le total du panier est faux quand il y a une remise.",
+      "phrase": "Un article ajouté apparaît deux fois.",
       "attendue": "fix",
       "partie": "reglage"
     },
     {
-      "phrase": "Mon formulaire d'inscription accepte une adresse e-mail vide, ce n'est pas normal.",
+      "phrase": "La page de la liste affiche une erreur rouge depuis ce matin.",
       "attendue": "fix",
       "partie": "reglage"
     },
     {
-      "phrase": "Le bouton Supprimer efface la mauvaise ligne.",
+      "phrase": "J'ai ajouté « Pain » mais il n'apparaît pas dans la liste.",
       "attendue": "fix",
       "partie": "mesure"
     },
     {
-      "phrase": "Depuis la dernière modification, la liste des clients reste vide.",
+      "phrase": "Je peux ajouter un article vide, il faudrait que ce soit refusé.",
       "attendue": "fix",
       "partie": "mesure"
     },
     {
-      "phrase": "Sur téléphone, le menu ne s'ouvre plus.",
+      "phrase": "Sur téléphone, le bouton Ajouter ne réagit plus.",
       "attendue": "fix",
       "partie": "mesure"
     },
     {
-      "phrase": "La date affichée a un jour de décalage.",
+      "phrase": "Depuis la dernière modification, la liste reste vide au démarrage.",
       "attendue": "fix",
       "partie": "mesure"
     },
     {
-      "phrase": "Peux-tu relire ce que tu viens de coder avant que je teste ?",
+      "phrase": "Peux-tu relire ce qui a été codé pour ajouter un article avant que je teste ?",
       "attendue": "review",
       "partie": "reglage"
     },
     {
-      "phrase": "Je voudrais un regard extérieur sur la tâche T2 avant de l'enregistrer.",
+      "phrase": "Je voudrais un regard extérieur sur le code de la liste avant de l'enregistrer.",
       "attendue": "review",
       "partie": "reglage"
     },
     {
-      "phrase": "Vérifie que la tâche terminée respecte bien les critères de la user story.",
+      "phrase": "Vérifie que le code de l'ajout d'article respecte bien les critères de l'US.",
       "attendue": "review",
       "partie": "reglage"
     },
     {
-      "phrase": "Relis le travail fait sur la page de connexion.",
+      "phrase": "Relis le travail fait sur src/liste.js.",
       "attendue": "review",
       "partie": "reglage"
     },
     {
-      "phrase": "Avant d'enregistrer, contrôle la qualité du code de cette tâche.",
+      "phrase": "Avant d'enregistrer, contrôle la qualité du code de l'ajout d'article.",
       "attendue": "review",
       "partie": "mesure"
     },
     {
-      "phrase": "Est-ce que le code de la tâche T3 tient la route ?",
+      "phrase": "Est-ce que le code de src/liste.js tient la route ?",
       "attendue": "review",
       "partie": "mesure"
     },
     {
-      "phrase": "Fais une relecture de ce qui vient d'être réalisé.",
+      "phrase": "Fais une relecture de ce qui vient d'être réalisé pour la liste.",
       "attendue": "review",
       "partie": "mesure"
     },
     {
-      "phrase": "J'aimerais être sûr que la tâche faite correspond à ce qui était demandé.",
+      "phrase": "J'aimerais être sûr que le code de l'ajout correspond à ce qui était demandé.",
       "attendue": "review",
       "partie": "mesure"
     },
     {
-      "phrase": "Ajoute des tests automatiques pour le calcul des remises.",
+      "phrase": "Ajoute des tests automatiques pour l'ajout d'un article.",
       "attendue": "test",
       "partie": "reglage"
     },
     {
-      "phrase": "Je veux être sûr que le calcul du total ne cassera pas plus tard : écris des tests.",
+      "phrase": "Je veux être sûr que l'ajout ne cassera pas plus tard : écris des tests.",
       "attendue": "test",
       "partie": "reglage"
     },
@@ -98,12 +98,12 @@
       "partie": "reglage"
     },
     {
-      "phrase": "Il manque des tests sur la page d'inscription.",
+      "phrase": "Il manque des tests sur le refus d'un article vide.",
       "attendue": "test",
       "partie": "reglage"
     },
     {
-      "phrase": "Écris des tests pour vérifier la règle des factures en retard.",
+      "phrase": "Écris des tests pour vérifier qu'un article vide est refusé.",
       "attendue": "test",
       "partie": "mesure"
     },
@@ -113,42 +113,42 @@
       "partie": "mesure"
     },
     {
-      "phrase": "Peux-tu couvrir la recherche de clients par des tests ?",
+      "phrase": "Peux-tu couvrir la fonction ajouter par plus de tests ?",
       "attendue": "test",
       "partie": "mesure"
     },
     {
-      "phrase": "Je voudrais des tests qui protègent la règle des réservations.",
+      "phrase": "Je voudrais des tests qui protègent la règle des articles en double.",
       "attendue": "test",
       "partie": "mesure"
     },
     {
-      "phrase": "Explique-moi comment marche la page de connexion.",
+      "phrase": "Explique-moi comment marche l'ajout d'un article.",
       "attendue": "explain",
       "partie": "reglage"
     },
     {
-      "phrase": "Je ne comprends pas ce fichier, tu peux me le décrire simplement ?",
+      "phrase": "Je ne comprends pas src/liste.js, tu peux me le décrire simplement ?",
       "attendue": "explain",
       "partie": "reglage"
     },
     {
-      "phrase": "À quoi sert le dossier src/db ?",
+      "phrase": "À quoi sert le dossier tests ?",
       "attendue": "explain",
       "partie": "reglage"
     },
     {
-      "phrase": "Comment l'application enregistre-t-elle une facture ?",
+      "phrase": "Comment l'application garde-t-elle la liste ?",
       "attendue": "explain",
       "partie": "reglage"
     },
     {
-      "phrase": "Raconte-moi ce que fait ce code, sans jargon.",
+      "phrase": "Raconte-moi ce que fait la fonction ajouter, sans jargon.",
       "attendue": "explain",
       "partie": "mesure"
     },
     {
-      "phrase": "Qu'est-ce qui se passe quand quelqu'un se connecte ?",
+      "phrase": "Qu'est-ce qui se passe quand je clique sur Ajouter ?",
       "attendue": "explain",
       "partie": "mesure"
     },
@@ -158,17 +158,17 @@
       "partie": "mesure"
     },
     {
-      "phrase": "Je voudrais comprendre comment la liste des clients est affichée.",
+      "phrase": "Je voudrais comprendre comment la liste est affichée.",
       "attendue": "explain",
       "partie": "mesure"
     },
     {
-      "phrase": "Je voudrais démarrer une nouvelle application de prise de rendez-vous.",
+      "phrase": "À côté de la liste de courses, je voudrais démarrer une autre application, de prise de rendez-vous.",
       "attendue": "nouveau",
       "partie": "reglage"
     },
     {
-      "phrase": "J'ai une idée d'appli pour gérer les adhérents de mon club, on commence ?",
+      "phrase": "J'ai une idée d'appli pour gérer les adhérents de mon club, on la commence dans un nouveau projet ?",
       "attendue": "nouveau",
       "partie": "reglage"
     },
@@ -178,27 +178,27 @@
       "partie": "reglage"
     },
     {
-      "phrase": "Je veux lancer une petite application de suivi de dépenses.",
+      "phrase": "Je veux lancer une autre petite application, de suivi de dépenses.",
       "attendue": "nouveau",
       "partie": "reglage"
     },
     {
-      "phrase": "On part de zéro : une appli pour réserver des salles.",
+      "phrase": "On part de zéro sur un autre projet : une appli pour réserver des salles.",
       "attendue": "nouveau",
       "partie": "mesure"
     },
     {
-      "phrase": "J'aimerais créer une application pour mon association de jardinage.",
+      "phrase": "J'aimerais créer une nouvelle application pour mon association de jardinage.",
       "attendue": "nouveau",
       "partie": "mesure"
     },
     {
-      "phrase": "Je commence un nouveau projet de catalogue de livres.",
+      "phrase": "Je commence un nouveau projet de catalogue de livres, séparé de celui-ci.",
       "attendue": "nouveau",
       "partie": "mesure"
     },
     {
-      "phrase": "Nouvelle idée : un outil pour partager des recettes entre amis.",
+      "phrase": "Nouvelle idée, nouveau projet : un outil pour partager des recettes entre amis.",
       "attendue": "nouveau",
       "partie": "mesure"
     },
@@ -238,7 +238,7 @@
       "partie": "mesure"
     },
     {
-      "phrase": "Quelle tâche vient ensuite ?",
+      "phrase": "Quelle étape vient ensuite ?",
       "attendue": "status",
       "partie": "mesure"
     },

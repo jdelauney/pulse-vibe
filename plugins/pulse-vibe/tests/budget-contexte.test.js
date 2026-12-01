@@ -292,7 +292,7 @@ module.exports = { PLAFONDS, PLAFONDS_ETAPES, BOUCLES, MODES, PLAFONDS_COMMANDE,
 // /pulse:init et les fichiers de mémoire qu'il importe, bloc rempli par memoire.js). Les guides SDLC d'Anthropic et de Google
 // demandent de le garder court (« under a page ») : chaque caractère y est payé à chaque message. La mémoire grandit ensuite
 // jusqu'à sa limite de lignes (memoire.js, LIMITE_MEMOIRE) ; le plafond porte sur le projet neuf, ce que Pulse écrit lui-même.
-const STATIQUE = { claude: 8300, total: 11000 }; // mesures 7 896 et 10 292 (pulse 0.67, lot 7 : premier plafond, mesure × 1,05)
+const STATIQUE = { claude: 8450, total: 11000 }; // CLAUDE.md : mesure 8 430 (pulse 0.72 : la consigne qui propose la bonne commande, routage de 8/32 à 28/32 sur outils/evals/routage) ; avant, mesures 7 896 et 10 292 (pulse 0.67, lot 7 : premier plafond, mesure × 1,05)
 test(`contexte statique d'un projet neuf : CLAUDE.md ≤ ${STATIQUE.claude}, avec la mémoire importée ≤ ${STATIQUE.total} caractères`, () => {
   const os = require("os");
   const { spawnSync: lancerNode } = require("child_process");
