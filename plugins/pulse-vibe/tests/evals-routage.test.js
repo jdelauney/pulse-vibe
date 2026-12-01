@@ -47,10 +47,32 @@ test("routage : rappel et précision par commande, confusions, réponses manquan
 
 test("routage : le corpus sépare réglage et mesure, pour chaque commande et pour « aucune »", { skip: !fs.existsSync(CORPUS) && "corpus absent" }, () => {
   const { phrases } = JSON.parse(fs.readFileSync(CORPUS, "utf8"));
-  const classes = [...new Set(phrases.map((p) => p.attendue))];
+  const premiere = (p) => p.attendue.split("|")[0];
+  const classes = [...new Set(phrases.map(premiere))];
   assert.ok(classes.includes("aucune"));
-  for (const c of classes) for (const partie of ["reglage", "mesure"]) assert.ok(phrases.some((p) => p.attendue === c && p.partie === partie), `${c} sans phrase « ${partie} »`);
+  for (const c of classes) for (const partie of ["reglage", "mesure"]) assert.ok(phrases.some((p) => premiere(p) === c && p.partie === partie), `${c} sans phrase « ${partie} »`);
   const commandes = fs.readdirSync(path.join(__dirname, "..", "skills"));
-  for (const c of classes.filter((x) => x !== "aucune")) assert.ok(commandes.includes(c), `commande inconnue : ${c}`);
+  for (const c of new Set(phrases.flatMap((p) => p.attendue.split("|")))) if (c !== "aucune") assert.ok(commandes.includes(c), `commande inconnue : ${c}`);
   assert.strictEqual(new Set(phrases.map((p) => p.phrase)).size, phrases.length, "phrases en double");
+});
+
+test("routage : formation.json s'ajoute au corpus, toujours mesuré, avec sa source", { skip: !existe && "outils/ absent" }, () => {
+  const os = require("os");
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-routage-corpus-"));
+  fs.writeFileSync(path.join(d, "corpus.json"), JSON.stringify({ version: 1, phrases: [{ phrase: "a", attendue: "fix", partie: "reglage" }] }));
+  const seul = outils.lireCorpus(path.join(d, "corpus.json"));
+  fs.writeFileSync(path.join(d, "formation.json"), JSON.stringify({ phrases: [{ phrase: "ça marche plus", attendue: "fix" }] }));
+  const avec = outils.lireCorpus(path.join(d, "corpus.json"));
+  assert.deepStrictEqual(avec.phrases.map((p) => [p.source, p.partie]), [["claude", "reglage"], ["formation", "mesure"]]);
+  assert.notStrictEqual(avec.empreinte, seul.empreinte, "l'empreinte change avec les phrases de formation");
+});
+
+test("routage : plusieurs réponses justes séparées par « | », selon l'état du projet", { skip: !existe && "outils/ absent" }, () => {
+  const note = outils.noter([
+    { phrase: "a", attendue: "spec|us", obtenue: "us" },
+    { phrase: "b", attendue: "commit|aucune", obtenue: "status" },
+  ]);
+  assert.strictEqual(note.justes, 1);
+  assert.deepStrictEqual(note.confusions, [["commit|aucune → status", 1]]);
+  assert.strictEqual(note.classes.find((c) => c.classe === "spec").attendues, 1, "la première attendue compte pour le rappel");
 });

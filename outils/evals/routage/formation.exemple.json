@@ -1,0 +1,6 @@
+{
+  "note": "Modèle : copier en formation.json. Des phrases réellement entendues en formation, telles quelles (fautes et flou compris), sans nom, adresse ni donnée personnelle. attendue : la commande Pulse qui aurait dû être proposée (fix, get-help, review, test, explain, nouveau, status, refine, spec, plan, ui, commit, deploy…) ou « aucune ». Toujours dans la partie « mesure » : ne pas s'en servir pour réécrire la consigne.",
+  "phrases": [
+    { "phrase": "ça marche plus depuis tout à l'heure", "attendue": "fix" }
+  ]
+}
