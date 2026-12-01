@@ -213,7 +213,16 @@ function capture(racine, fichiers, outils) {
     console.log("capture: donnez le chemin de chaque capture gardée (usage : pulse-aidd preuve capture <fichiers…>)");
     return 1;
   }
-  const relatifs = fichiers.map((f) => versSlash(path.relative(racine, path.resolve(f.replace(/\\/g, "/")))));
+  // Chemins réels des deux côtés : sous Windows, le dossier courant peut porter un nom court (RUNNER~1) que Git donne en long.
+  const reel = (p) => {
+    try {
+      return fs.realpathSync.native(p);
+    } catch {
+      return p;
+    }
+  };
+  const base = reel(racine);
+  const relatifs = fichiers.map((f) => versSlash(path.relative(base, reel(path.resolve(f.replace(/\\/g, "/"))))));
   const manquants = relatifs.filter((f) => !fs.existsSync(path.join(racine, f)) || f.startsWith(".."));
   if (manquants.length) {
     console.log(`capture: introuvable : ${manquants.join(", ")} ; rien n'est noté`);
