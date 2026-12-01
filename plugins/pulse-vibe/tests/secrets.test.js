@@ -52,7 +52,7 @@ entree="$(cat)"
 printf '%s' "$entree" > "$J/stdin-$n"
 case "$1 $2" in
   "secrets regles")
-    printf '%s' '{"variables":{"STRIPE_SECRET_KEY":{"secret":true,"fournisseur":"Stripe","prefixes":["sk_live_","sk_test_"],"modes":{"sk_live_":"mode live","sk_test_":"mode test"}},"DATABASE_URL":{"secret":true,"parEnvironnement":true,"groupe":["DATABASE_URL","DATABASE_URL_DIRECT"],"besoins":["DATABASE_URL_DIRECT"]},"APP_URL":{"secret":false},"CLE_API_TEST":{"secret":true,"besoins":["PROJET_TEST"],"suites":["REPERE_PUBLIC"]},"PROJET_TEST":{"secret":false},"REPERE_PUBLIC":{"secret":false}},"code":["CODE_SEUL_TOKEN"]}' ;;
+    printf '%s' '{"variables":{"STRIPE_SECRET_KEY":{"secret":true,"fournisseur":"Stripe","prefixes":["sk_live_","sk_test_"],"prefixesProduction":["sk_live_"],"modes":{"sk_live_":"mode live","sk_test_":"mode test"}},"CLE_PROD_SEULE":{"secret":true,"productionSeulement":true},"DATABASE_URL":{"secret":true,"parEnvironnement":true,"groupe":["DATABASE_URL","DATABASE_URL_DIRECT"],"besoins":["DATABASE_URL_DIRECT"]},"APP_URL":{"secret":false},"CLE_API_TEST":{"secret":true,"besoins":["PROJET_TEST"],"suites":["REPERE_PUBLIC"]},"PROJET_TEST":{"secret":false},"REPERE_PUBLIC":{"secret":false}},"code":["CODE_SEUL_TOKEN"]}' ;;
   "secrets tester")
     echo "sonde : $entree"
     echo "$FAUX_TEST_MESSAGE"
@@ -125,6 +125,26 @@ test("inventaire : noms, présence et type chez l'hébergeur, sans aucune valeur
   assert.match(r.sortie, /LOCAL_SEUL_SECRET : absente de \.env\.example/);
   assert.match(r.sortie, /❓ DATABASE_URL : présente en Production et en Preview/);
   assert.match(r.sortie, /règle deny/);
+});
+
+test("valeur de production dans .env (règles prefixesProduction, productionSeulement) : signalée par inventaire et verifier, sans la valeur", () => {
+  const p = projet();
+  const seule = "cle-" + hasard(10);
+  ecrire(p, ".env.example", "STRIPE_SECRET_KEY=\nCLE_PROD_SEULE=\n");
+  ecrire(p, ".env", `STRIPE_SECRET_KEY=${CLE_STRIPE}\nCLE_PROD_SEULE=${seule}\n`);
+  const inv = lancer(p, ["inventaire", "--sans-hebergeur"]);
+  sansValeur(inv.sortie, CLE_STRIPE, seule);
+  assert.match(inv.sortie, /⚠️ STRIPE_SECRET_KEY dans \.env : valeur de production \(« sk_live_ »\)\. Mettez dans \.env la valeur de test/);
+  assert.match(inv.sortie, /⚠️ CLE_PROD_SEULE dans \.env : clé réservée à la production\. Retirez la ligne/);
+  const ver = lancer(p, ["verifier", "STRIPE_SECRET_KEY", "--sans-test"]);
+  assert.match(ver.sortie, /⚠️ STRIPE_SECRET_KEY dans \.env : valeur de production/);
+  sansValeur(ver.sortie, CLE_STRIPE);
+  // Le fichier d'envoi porte justement la valeur de production : rien à signaler.
+  ecrire(p, ".env.envoi", `STRIPE_SECRET_KEY=${CLE_STRIPE}\n`);
+  assert.doesNotMatch(lancer(p, ["verifier", "STRIPE_SECRET_KEY", "--fichier", ".env.envoi", "--sans-test"]).sortie, /valeur de production/);
+  // Une clé de test reste sans alerte.
+  ecrire(p, ".env", `STRIPE_SECRET_KEY=sk_test_${hasard(8)}\n`);
+  assert.doesNotMatch(lancer(p, ["inventaire", "--sans-hebergeur"]).sortie, /STRIPE_SECRET_KEY dans \.env : valeur de production/);
 });
 
 test("inventaire --json : structure lisible, sans valeur ; règle deny reconnue ; .env suivi par Git signalé", () => {

@@ -15,7 +15,8 @@
 // du fichier .env à l'hébergeur par l'entrée standard d'un adaptateur fourni par le pack
 // de pile déclaré dans docs/technical.md (le cœur ne connaît aucun hébergeur).
 // Contrat du pack (outil pulse-pile-<id>) utilisé ici :
-//   secrets regles                       JSON : règles par variable (préfixes, groupes, tests, parEnvironnement) et noms lus dans le code
+//   secrets regles                       JSON : règles par variable (préfixes, groupes, tests, parEnvironnement,
+//                                        prefixesProduction, productionSeulement) et noms lus dans le code
 //   secrets tester <NOM>                 test réel ; reçoit sur l'entrée standard un JSON { NOM: valeur, … } ; code 0 bon, 1 mauvais, 3 sans test
 //   secrets suites <NOM>                 variables non secrètes déduites de NOM (règle « suites » : liste de noms) ; même entrée que tester ;
 //                                        JSON { variables: [{ nom, environnements, valeur }] } ; envoyées en type Config après l'envoi de NOM en production
@@ -285,6 +286,21 @@ function estSecret(nom) {
   return !PREFIXES_PUBLICS.test(nom) && NOM_SECRET.test(nom);
 }
 
+/**
+ * Valeur de production trouvée dans un fichier du poste (règles du pack : prefixesProduction, productionSeulement) :
+ * le conseil à donner, ou null. .env doit contenir des valeurs de test : s'il fuit (paquet malveillant, copie, sauvegarde),
+ * rien n'ouvre la production. Le fichier d'envoi (.env.envoi), vidé après l'envoi, n'est pas concerné.
+ */
+function alerteProduction(nom, valeur, fichier = ".env") {
+  const r = regles().variables[nom];
+  if (!r || !valeur || path.basename(fichier).toLowerCase() === ".env.envoi") return null;
+  const envoi = `elle part en production par .env.envoi (pulse-aidd secrets preparer ${nom} --fichier .env.envoi, puis envoyer … --depuis .env.envoi --vider)`;
+  if (r.productionSeulement) return `${nom} dans ${fichier} : clé réservée à la production. Retirez la ligne de ${fichier} ; ${envoi}.`;
+  const p = (r.prefixesProduction || []).find((x) => valeur.startsWith(x));
+  if (!p) return null;
+  return `${nom} dans ${fichier} : valeur de production (« ${p} »). Mettez dans ${fichier} la valeur de test ; ${envoi}. Si ${fichier} fuit, seule la valeur de test sort.`;
+}
+
 // ---------------------------------------------------------------- Journal (docs/secrets.md)
 
 const FICHIER_SECRETS = () => path.join(RACINE, "docs", "secrets.md");
@@ -369,6 +385,8 @@ function inventaire(options) {
     if (secret && !entree.exemple) alertes.push({ niveau: "⚠️", message: `${nom} : absente de .env.example (ajoutez le nom, sans valeur).` });
     if (entree.exemple && !entree.local.rempli) alertes.push({ niveau: "⚠️", message: `${nom} : à remplir dans .env (pulse-aidd secrets preparer ${nom}).` });
     if (v.anomalies.length) alertes.push({ niveau: "⚠️", message: `${nom} dans .env : ${v.anomalies.join(" ; ")}.` });
+    const production = alerteProduction(nom, v.valeur);
+    if (production) alertes.push({ niveau: "⚠️", message: production });
     if (PREFIXES_PUBLICS.test(nom) && NOM_SECRET.test(nom.replace(PREFIXES_PUBLICS, ""))) alertes.push({ niveau: "⚠️", message: `${nom} : nom exposé au navigateur pour une valeur qui semble secrète ; vérifiez qu'elle est prévue pour être publique.` });
     if (hebergeur && secret) {
       for (const env of ["production", "preview"]) {
@@ -563,6 +581,8 @@ function verifier(nom, options) {
       dire(`❌ trop courte : ${r.longueurMin} caractères au moins.`);
     }
     if (Array.isArray(r.groupe) && r.groupe.length > 1) dire(`ℹ️ à renouveler ensemble : ${r.groupe.join(", ")}`);
+    const production = alerteProduction(nom, v.valeur, fichier);
+    if (production) dire(`⚠️ ${production}`);
   }
   if (!options["--sans-test"]) {
     const sans = raisonSansPack();

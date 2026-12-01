@@ -153,7 +153,7 @@ test("fins de ligne LF et versions exactes : .gitattributes et .npmrc posés, co
   assert.strictEqual(lancer("--nom", "Essai", "--dossier", d).status, 0);
   const attendu = "*.png binary\n\n# Ajouté par Pulse Next.js\n* text=auto eol=lf\n*.woff2 binary\n";
   assert.strictEqual(lire(d, ".gitattributes"), attendu);
-  assert.strictEqual(lire(d, ".npmrc"), "save-exact=true\n");
+  assert.strictEqual(lire(d, ".npmrc"), "save-exact=true\nmin-release-age=3\n", "versions exactes, délai avant d'installer une version publiée");
   for (const modele of ["gitattributes.template", "npmrc.template"]) assert.ok(!fs.existsSync(path.join(d, modele)), modele);
   assert.strictEqual(lancer("--nom", "Essai", "--dossier", d).status, 0);
   assert.strictEqual(lire(d, ".gitattributes"), attendu, "deuxième passage : rien ne change");

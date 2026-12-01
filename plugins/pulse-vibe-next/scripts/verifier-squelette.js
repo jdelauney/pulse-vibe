@@ -15,7 +15,8 @@
 //                 serveur Node produit lancé et interrogé (page d'accueil, route de santé : 200 avec la base Docker
 //                 de --base postgres ou mariadb, 503 sans base)
 //   --dernieres   passe chaque dépendance à sa dernière version publiée (npm view) avant de vérifier,
-//                 sauf un changement de version majeure, signalé et laissé tel quel
+//                 sauf un changement de version majeure, signalé et laissé tel quel ; « dernière » = publiée depuis
+//                 au moins le délai du .npmrc du squelette (min-release-age), que npm install applique dans le projet
 //   --majeures    avec --dernieres : monte aussi les versions majeures (demande de fusion à part)
 //   --ecrire      si tout passe, reporte ces versions dans templates/squelette/package.json (et biome.json), et
 //                 celles propres à la variante de base dans son package.json (ex. mysql2 de mariadb)
@@ -502,10 +503,45 @@ function controlerReglesDeCouches(dossier) {
   console.log(`   ${fixtures.length} fichiers d'essai : chaque règle attendue signale le sien ; tests de composants et utils.ts épargnés.`);
 }
 
+// Délai du squelette avant d'installer une version publiée (min-release-age de son .npmrc, en jours) : le temps
+// qu'une version piégée soit repérée et retirée. Une version épinglée plus récente ferait échouer npm install.
+const NPMRC = path.join(__dirname, "..", "templates", "squelette", "npmrc.template");
+function delaiDePublication() {
+  const m = /^min-release-age\s*=\s*(\d+)\s*$/m.exec(fs.readFileSync(NPMRC, "utf8"));
+  return m ? Number(m[1]) : 0;
+}
+
+/** Ordre de deux versions x.y.z (négatif si a < b). */
+function comparerVersions(a, b) {
+  const [x, y] = [a, b].map((v) => v.split(".").map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+/**
+ * La version à épingler : la plus haute, sans préversion, publiée depuis au moins `jours` jours, sans dépasser
+ * la dernière (`latest`). `temps` : dates de publication par version (npm view <paquet> time). Null si aucune.
+ */
+function versionMure(temps, latest, jours, maintenant = Date.now()) {
+  const limite = maintenant - jours * 864e5;
+  const mures = Object.keys(temps)
+    .filter((v) => /^\d+\.\d+\.\d+$/.test(v) && Date.parse(temps[v]) <= limite && comparerVersions(v, latest) <= 0)
+    .sort(comparerVersions);
+  return mures.pop() || null;
+}
+
 function derniereVersion(paquet) {
-  const r = spawnSync(`npm view ${paquet} version`, { shell: true, encoding: "utf8" });
-  const v = (r.stdout || "").trim();
-  if (r.status !== 0 || !/^\d+\.\d+\.\d+/.test(v)) throw new Error(`Version introuvable pour ${paquet}`);
+  const r = spawnSync(`npm view ${paquet} time dist-tags --json`, { shell: true, encoding: "utf8" });
+  let infos = null;
+  try {
+    infos = JSON.parse(r.stdout || "");
+  } catch {
+    // réponse illisible : version introuvable
+  }
+  // npm 12 rend un tableau d'un élément, npm 11 l'objet.
+  if (Array.isArray(infos)) infos = infos[0];
+  const latest = infos?.["dist-tags"]?.latest;
+  const v = r.status === 0 && /^\d+\.\d+\.\d+$/.test(latest || "") ? versionMure(infos.time || {}, latest, delaiDePublication()) : null;
+  if (!v) throw new Error(`Version introuvable pour ${paquet}`);
   return v;
 }
 
@@ -628,4 +664,4 @@ async function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { poserPageDEssai, changementMajeur, monterLesVersions, lireArguments, portLibre, testsInstables, controlerInstables, rangerDossier, FICHIERS_DU_COEUR };
+module.exports = { poserPageDEssai, changementMajeur, versionMure, delaiDePublication, monterLesVersions, lireArguments, portLibre, testsInstables, controlerInstables, rangerDossier, FICHIERS_DU_COEUR };

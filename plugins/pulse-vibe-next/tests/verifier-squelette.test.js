@@ -10,7 +10,7 @@ const path = require("path");
 const net = require("net");
 const os = require("os");
 const SCRIPT = path.join(__dirname, "..", "scripts", "verifier-squelette.js");
-const { poserPageDEssai, changementMajeur, monterLesVersions, lireArguments, portLibre, testsInstables, controlerInstables, rangerDossier, FICHIERS_DU_COEUR } = require(SCRIPT);
+const { poserPageDEssai, changementMajeur, versionMure, delaiDePublication, monterLesVersions, lireArguments, portLibre, testsInstables, controlerInstables, rangerDossier, FICHIERS_DU_COEUR } = require(SCRIPT);
 const DEPOT = path.join(__dirname, "..", "..", "..");
 const CI_SQUELETTE = path.join(DEPOT, ".github", "workflows", "squelette-next.yml");
 
@@ -21,6 +21,19 @@ test("changement majeur au sens de npm : le premier nombre non nul", () => {
   assert.strictEqual(changementMajeur("0.45.3", "0.45.4"), false);
   assert.strictEqual(changementMajeur("0.0.1", "0.0.2"), true, "0.0.x : la troisième position compte");
   assert.strictEqual(changementMajeur("16.4.0", "16.4.0"), false);
+});
+
+test("--dernieres : la version retenue a au moins le délai du .npmrc du squelette (min-release-age)", () => {
+  const jour = 864e5;
+  const maintenant = Date.parse("2026-12-01T12:00:00Z");
+  const il_y_a = (j) => new Date(maintenant - j * jour).toISOString();
+  const temps = { created: il_y_a(400), modified: il_y_a(0), "1.8.0": il_y_a(20), "1.9.0": il_y_a(5), "1.9.1": il_y_a(1), "2.0.0-beta.1": il_y_a(10), "0.9.9": il_y_a(4) };
+  assert.strictEqual(versionMure(temps, "1.9.1", 3, maintenant), "1.9.0", "la dernière a 1 jour : la précédente, assez ancienne");
+  assert.strictEqual(versionMure(temps, "1.9.1", 0, maintenant), "1.9.1");
+  assert.strictEqual(versionMure(temps, "1.8.0", 3, maintenant), "1.8.0", "jamais au-delà de latest");
+  assert.strictEqual(versionMure(temps, "1.9.1", 30, maintenant), null);
+  assert.strictEqual(versionMure({ "10.0.0": il_y_a(9), "9.5.0": il_y_a(30) }, "10.0.0", 3, maintenant), "10.0.0", "ordre numérique, pas alphabétique");
+  assert.ok(delaiDePublication() >= 1, "le .npmrc du squelette fixe un délai");
 });
 
 test("--dernieres : les versions mineures montent, une version majeure reste en attente", () => {

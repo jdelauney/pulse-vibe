@@ -76,7 +76,7 @@ Projet créé avant cette organisation : il garde la sienne (« Organisation des
 
 ## 7. Bibliothèques
 
-33. **Ajouter une bibliothèque seulement quand une recette ou une tâche le demande**, avec l'accord de la personne, toujours à sa **dernière version** : `npm install <paquet>` (vérifier le nom exact et la version avec `npm view <paquet> version`). Une recette indique la version avec laquelle elle a été vérifiée ; si la dernière version publiée change de numéro majeur, lire ses notes de version avant d'écrire le code et signaler l'écart à la personne.
+33. **Ajouter une bibliothèque seulement quand une recette ou une tâche le demande**, avec l'accord de la personne, toujours à sa **dernière version** : `npm install <paquet>` (vérifier le nom exact et la version avec `npm view <paquet> version`). Une recette indique la version avec laquelle elle a été vérifiée ; si la dernière version publiée change de numéro majeur, lire ses notes de version avant d'écrire le code et signaler l'écart à la personne. `min-release-age=3` (`.npmrc`) fait attendre 3 jours une version neuve : gardez-le.
 
 ## 8. Pièges constatés sur ces versions
 
