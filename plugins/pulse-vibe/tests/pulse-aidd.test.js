@@ -94,6 +94,17 @@ test("contexte secrets : règles communes, saisie hors conversation, modèle des
   for (const titre of ["Réagir à une fuite de clé", "Modèle : journal d'incident"]) assert.ok(!r.stdout.includes(`===== ${titre}`), `sans ${titre}`);
 });
 
+test("reference : un nom sans dossier retrouve le seul fichier de ce nom ; un nom ambigu reste introuvable", () => {
+  const gherkin = lancer("reference", "gherkin.md");
+  assert.strictEqual(gherkin.status, 0, gherkin.stdout);
+  assert.strictEqual(gherkin.stdout, lancer("reference", "tests/gherkin.md").stdout);
+  assert.strictEqual(lancer("reference", "regles-us.md").stdout, lancer("reference", "us/regles-us.md").stdout);
+  const ambigu = lancer("reference", "regles.md");
+  assert.strictEqual(ambigu.status, 1);
+  assert.ok(ambigu.stdout.includes("Référence introuvable : regles.md."), ambigu.stdout);
+  assert.strictEqual(lancer("reference", "*.md").status, 1);
+});
+
 test("contexte deploy : les règles communes seules, chaque mode lance sa référence ; contexte security : le modèle de docs/securite.md seul", () => {
   const deploy = lancer("contexte", "deploy").stdout;
   assert.ok(deploy.includes("===== Règles communes Pulse ====="), "deploy : règles communes");

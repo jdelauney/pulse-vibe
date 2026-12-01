@@ -128,11 +128,15 @@ lister_modeles() { # partagés (templates/), puis propres à une skill : <skill>
   (cd "$SK" && find . -path '*/assets/*' -type f | sed 's|^\./\([^/]*\)/assets/|\1/|' | sort)
 }
 
-trouver() { # trouver <references|assets> <nom> : le chemin partagé, sinon celui de la skill (<skill>/<fichier>)
-  local partage="$REF"
+trouver() { # trouver <references|assets> <nom> : le chemin partagé, sinon celui de la skill (<skill>/<fichier>), sinon le seul fichier de ce nom (gherkin.md → tests/gherkin.md)
+  local partage="$REF" seul
   [ "$1" = "assets" ] && partage="$TPL"
   if [ -f "$partage/$2" ]; then echo "$partage/$2"
   elif [ -f "$SK/${2%%/*}/$1/${2#*/}" ]; then echo "$SK/${2%%/*}/$1/${2#*/}"
+  elif [ "$2" = "${2##*/}" ] && case "$2" in *[*?[]*) false ;; esac; then
+    # Nom sans dossier : retrouvé s'il ne désigne qu'un seul fichier, partagé ou propre à une skill.
+    seul="$( { find "$partage" -type f -name "$2"; find "$SK" -path "*/$1/*" -type f -name "$2"; } 2>/dev/null)"
+    [ -n "$seul" ] && [ "$(printf '%s\n' "$seul" | wc -l)" -eq 1 ] && echo "$seul"
   else return 1
   fi
 }
