@@ -1,6 +1,6 @@
 # Valeurs de `docs/technical.md` pour la pile Pulse Next.js
 
-À recopier dans `docs/technical.md` par `/pulse:tech` quand la personne choisit cette pile, en adaptant le texte au projet, avec la seule base de développement choisie. Les versions exactes sont celles du `package.json` posé par le squelette (dernières versions publiées, vérifiées par la construction et les tests du pack) : les relever avec `npm ls --depth=0` après `npm install`.
+À recopier dans `docs/technical.md` par `/pulse:tech` quand la personne choisit cette pile, en adaptant le texte au projet, avec la seule base de développement choisie. Les versions exactes sont celles du `package.json` posé par le squelette (dernières versions publiées depuis 3 jours, délai `min-release-age=3` du `.npmrc` : le temps qu'une version piégée soit retirée ; vérifiées par la construction et les tests du pack) : les relever avec `npm ls --depth=0` après `npm install`.
 
 ## Pile retenue
 
@@ -83,7 +83,7 @@ drizzle/                  migrations
 
 ## Mise en place
 
-1. Créer un compte **Neon** (https://console.neon.tech) et un projet en région **AWS Europe Central 1 (Frankfurt)**. Sa branche principale sert la **production**. Créer la branche de développement : **Branches** → **New branch** → nom `dev`, parent la branche principale, case « Automatically delete branch after » **décochée** (cochée par défaut : la branche disparaîtrait au bout d'un jour) → **Create**. Sur la branche `dev`, bouton **Connect** : copier l'adresse « pooled » dans `DATABASE_URL` et l'adresse directe (sans `-pooler`) dans `DATABASE_URL_DIRECT` de `.env`, que la personne crée elle-même à partir de `.env.example`. Les essais et `npm run db:migrate` touchent ainsi `dev`, jamais les données réelles.
+1. Créer un compte **Neon** (https://console.neon.tech) et un projet en région **AWS Europe Central 1 (Frankfurt)**. Sa branche principale sert la **production**. Créer la branche de développement : **Branches** → **New branch** → nom `dev`, parent la branche principale, case « Automatically delete branch after » **décochée** (cochée par défaut : la branche disparaîtrait au bout d'un jour) → **Create**. La branche `dev` reçoit une copie du rôle de la production, **avec le même mot de passe** : sur la branche `dev`, **Postgres database** → **Roles** → menu du rôle → **Reset password** → **Reset** (le nouveau mot de passe s'affiche : inutile de le noter, il est dans les adresses). Ainsi, les adresses de `.env` n'ouvrent jamais la production. Puis, sur la branche `dev`, bouton **Connect** : copier l'adresse « pooled » dans `DATABASE_URL` et l'adresse directe (sans `-pooler`) dans `DATABASE_URL_DIRECT` de `.env`, que la personne crée elle-même à partir de `.env.example`. Les essais et `npm run db:migrate` touchent ainsi `dev`, jamais les données réelles.
    PostgreSQL dans Docker en local : projet Neon pour la production seulement, sans branche `dev` ; installer Docker Desktop une fois (`pulse-aidd pile reference docker.md`).
 2. Créer un compte **Vercel** (https://vercel.com), relié au compte GitHub. Le projet Vercel se crée à la première mise en ligne.
 3. Poser le squelette : `pulse-aidd pile squelette --nom "<nom du projet>" --description "<la phrase du brief>"` (Docker en local : `--base postgres` ; serveur : `--hebergement docker|serveur`).

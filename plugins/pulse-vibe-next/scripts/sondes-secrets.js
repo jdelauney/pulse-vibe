@@ -19,6 +19,8 @@ const FICHE = path.join(__dirname, "..", "references", "contexte", "secrets-fich
 
 // Règles par variable : la fiche (references/contexte/secrets-fiches.md) en donne l'explication ; un test vérifie qu'elles restent alignées.
 // parEnvironnement : la valeur de .env (développement) diffère de celle de la production ; le cœur refuse de l'y envoyer telle quelle.
+// prefixesProduction : une valeur qui commence ainsi est une valeur de production ; productionSeulement : toute valeur en est une.
+// Le cœur signale une telle valeur trouvée dans .env : elle passe par .env.envoi, et .env garde une valeur de test.
 const NEON = ["DATABASE_URL", "DATABASE_URL_DIRECT"];
 const S3 = ["S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"];
 // Variables lues par le test d'une clé S3 (S3_FORCE_PATH_STYLE, facultative, en plus).
@@ -29,13 +31,13 @@ const VARIABLES = {
   // suites : après l'envoi de la clé en production, le cœur demande « secrets suites » et envoie ce qui est rendu (type Config).
   // Base PostgreSQL sur le serveur (hébergement docker) : vit seulement dans le .env du serveur.
   POSTGRES_PASSWORD: { secret: true, fournisseur: "serveur (valeur générée)", longueurMin: 32 },
-  NEON_API_KEY: { secret: true, fournisseur: "Neon", besoins: ["NEON_PROJECT_ID"], suites: ["NEON_ENDPOINT_PRODUCTION"] },
+  NEON_API_KEY: { secret: true, fournisseur: "Neon", besoins: ["NEON_PROJECT_ID"], suites: ["NEON_ENDPOINT_PRODUCTION"], productionSeulement: true },
   NEON_PROJECT_ID: { secret: false, fournisseur: "Neon" },
   NEON_ENDPOINT_PRODUCTION: { secret: false, fournisseur: "Neon (déduit par Pulse)" },
   BETTER_AUTH_SECRET: { secret: true, fournisseur: "projet (valeur générée)", longueurMin: 32, genere: { octets: 32 }, versionnee: "BETTER_AUTH_SECRETS" },
   BETTER_AUTH_SECRETS: { secret: true, fournisseur: "projet (valeur générée)", genere: { octets: 32 } },
   BETTER_AUTH_URL: { secret: false, fournisseur: "projet", prefixes: ["http://", "https://"], parEnvironnement: true },
-  STRIPE_SECRET_KEY: { secret: true, fournisseur: "Stripe", prefixes: ["sk_test_", "sk_live_", "rk_test_", "rk_live_"], parEnvironnement: true, modes: { sk_test_: "mode test", sk_live_: "mode live", rk_test_: "clé restreinte, mode test", rk_live_: "clé restreinte, mode live" } },
+  STRIPE_SECRET_KEY: { secret: true, fournisseur: "Stripe", prefixes: ["sk_test_", "sk_live_", "rk_test_", "rk_live_"], parEnvironnement: true, prefixesProduction: ["sk_live_", "rk_live_"], modes: { sk_test_: "mode test", sk_live_: "mode live", rk_test_: "clé restreinte, mode test", rk_live_: "clé restreinte, mode live" } },
   STRIPE_WEBHOOK_SECRET: { secret: true, fournisseur: "Stripe", prefixes: ["whsec_"], parEnvironnement: true },
   SMTP_HOST: { secret: false, fournisseur: "fournisseur d'e-mail" },
   SMTP_PORT: { secret: false, fournisseur: "fournisseur d'e-mail" },

@@ -82,6 +82,13 @@ test("regles : variables propres à chaque environnement et clé de sauvegarde N
   assert.strictEqual(VARIABLES.NEON_ENDPOINT_PRODUCTION.secret, false);
 });
 
+test("regles : valeurs de production reconnues, que le cœur signale dans .env", () => {
+  const production = Object.entries(VARIABLES).filter(([, r]) => r.productionSeulement).map(([nom]) => nom);
+  assert.deepStrictEqual(production, ["NEON_API_KEY"]);
+  assert.deepStrictEqual(VARIABLES.STRIPE_SECRET_KEY.prefixesProduction, ["sk_live_", "rk_live_"]);
+  for (const [nom, r] of Object.entries(VARIABLES)) for (const p of r.prefixesProduction || []) assert.ok((r.prefixes || []).includes(p), `${nom} : ${p} parmi les préfixes attendus`);
+});
+
 test("regles : lit src/config/env.ts (structure actuelle) avant src/lib/env.ts", async () => {
   const d = projet();
   fs.mkdirSync(path.join(d, "src", "config"), { recursive: true });
