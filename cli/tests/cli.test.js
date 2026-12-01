@@ -23,7 +23,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "pulseia-"));
 /** Lance pulseia ou le relais avec un dossier personnel temporaire, sans variables d'outil héritées. */
 function lancer(script, args, maison, { cwd, env = {} } = {}) {
   const base = { ...process.env, PULSEIA_MAISON: maison };
-  for (const v of ["PULSE_OUTIL", "PULSE_SORTIE_MAX", "CODEX_HOME", "COPILOT_HOME", "XDG_CONFIG_HOME"]) delete base[v];
+  for (const v of ["PULSE_OUTIL", "PULSE_SORTIE_MAX", "CODEX_HOME", "COPILOT_HOME", "XDG_CONFIG_HOME", "CLAUDECODE"]) delete base[v];
   // Les dossiers bin/ de plugins Pulse installés sur la machine (Claude Code) restent hors du PATH des essais.
   const cle = Object.keys(base).find((k) => k.toUpperCase() === "PATH");
   base[cle] = base[cle]
@@ -158,6 +158,24 @@ test("relais pulse-aidd : contexte réécrit, note des outils, sortie en parties
   const nouveau = lancer(RELAIS, ["nouveau", "Essai", "--oui", "--sans-git"], maison, { cwd: projet });
   assert.strictEqual(nouveau.status, 0, nouveau.stderr);
   assert.ok(fs.existsSync(path.join(projet, "essai", "AGENTS.md")), "AGENTS.md hors de Claude Code");
+});
+
+test("relais pulse-aidd : dans Claude Code, l'outil du plugin pulse répond, sans réécriture ; ailleurs, le relais", { skip: !trouverBash() && "bash introuvable" }, () => {
+  const maison = tmp();
+  assert.strictEqual(installer(maison, "--outil", "codex").status, 0);
+  const plugin = tmp();
+  fs.mkdirSync(path.join(plugin, "bin"));
+  fs.mkdirSync(path.join(plugin, ".claude-plugin"));
+  fs.writeFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "pulse" }));
+  fs.writeFileSync(path.join(plugin, "bin", "pulse-aidd"), 'echo "plugin $1 /pulse:spec"\n');
+  const cle = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH");
+  const chemin = [path.join(plugin, "bin"), process.env[cle]].join(path.delimiter);
+  const dansClaude = lancer(RELAIS, ["reference", "x.md"], maison, { env: { CLAUDECODE: "1", [cle]: chemin } });
+  assert.strictEqual(dansClaude.status, 0, dansClaude.stderr);
+  assert.strictEqual(dansClaude.stdout.trim(), "plugin reference /pulse:spec");
+  const ailleurs = lancer(RELAIS, ["reference", "tests/strategie.md"], maison, { env: { [cle]: chemin } });
+  assert.strictEqual(ailleurs.status, 0, ailleurs.stderr);
+  assert.match(ailleurs.stdout, /^# Stratégie de tests/);
 });
 
 test("relais pulse-aidd : sans pack choisi, aucun pack de pile visible", { skip: !trouverBash() && "bash introuvable" }, () => {

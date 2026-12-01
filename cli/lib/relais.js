@@ -1,4 +1,4 @@
-// Relais de pulse-aidd hors de Claude Code (bin/pulse-aidd.js, placé dans le PATH par npm) :
+// Relais de pulse-aidd (bin/pulse-aidd.js, placé dans le PATH par npm). Dans Claude Code, il passe la main à l'outil du plugin pulse (outilClaudeCode) ; ailleurs, il :
 //  - lance l'outil bash du plugin pulse (Git for Windows sous Windows), le bin/ des packs choisis en tête du PATH ;
 //  - réécrit les mentions propres à Claude Code dans la sortie (textes.reecrire) ;
 //  - contexte et etape : ajoute la note « Pulse dans votre outil d'IA » ;
@@ -147,6 +147,26 @@ function relayer(source, destination) {
   );
 }
 
+/**
+ * Dans Claude Code (CLAUDECODE=1), l'outil du plugin pulse installé, ou null.
+ * Claude Code place le bin/ de ses plugins après le dossier global de npm : sans ce renvoi, une ancienne version
+ * de pulseia répondrait à la place du plugin, avec son contenu et ses textes réécrits pour les autres outils.
+ */
+function outilClaudeCode(env = process.env) {
+  if (env.CLAUDECODE !== "1") return null;
+  const contenu = path.resolve(racineContenu());
+  for (const dossier of (env[clePath(env)] || "").split(path.delimiter).filter(Boolean)) {
+    const script = path.join(dossier, "pulse-aidd");
+    if (path.resolve(dossier).startsWith(contenu) || !fs.existsSync(script)) continue;
+    try {
+      if (JSON.parse(fs.readFileSync(path.join(dossier, "..", ".claude-plugin", "plugin.json"), "utf8")).name === "pulse") return script;
+    } catch {
+      // pas un plugin : un autre pulse-aidd (le relais de npm lui-même)
+    }
+  }
+  return null;
+}
+
 /** Lance pulse-aidd avec ses arguments ; résout le code de sortie. */
 async function lancer(args) {
   if (args[0] === "suite") return suite(args[1], args[2]);
@@ -156,6 +176,11 @@ async function lancer(args) {
       "pulse-aidd : le bash de Git for Windows est introuvable. Installez Git for Windows (https://git-scm.com/download/win), puis fermez et relancez votre outil d'IA."
     );
     return 127;
+  }
+  const plugin = outilClaudeCode();
+  if (plugin) {
+    const r = spawnSync(bash, [plugin, ...args], { stdio: "inherit" });
+    return r.error ? 1 : r.status ?? 1;
   }
   const script = path.join(racineContenu(), COEUR, "bin", "pulse-aidd");
   const env = environnement();
@@ -184,4 +209,4 @@ async function lancer(args) {
   return code;
 }
 
-module.exports = { lancer, decouper, suite, trouverBash, environnement, AFFICHAGE };
+module.exports = { lancer, decouper, suite, trouverBash, environnement, outilClaudeCode, AFFICHAGE };
