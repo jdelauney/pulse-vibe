@@ -38,7 +38,7 @@ Une liste de courses partagée dans le navigateur. Ce projet suit la **méthode 
 
 ## Commandes
 
-- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; bloqué, besoin d'une personne, `/pulse:get-help` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
+- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; bloqué, besoin d'une personne, `/pulse:get-help` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; détailler une fonction, `/pulse:spec` ; la découper en tâches, `/pulse:plan` ; enregistrer, `/pulse:commit` ; mettre en ligne, `/pulse:deploy` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
 EOF
 
 ecrire docs/brief.md <<'EOF'

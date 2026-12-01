@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "note": "Phrases du domaine du projet d'essai (liste de courses, cas fix-regression), pour le premier groupe de commandes voisines ; à compléter par des phrases entendues en formation. « reglage » : pour réécrire CLAUDE.md ou les descriptions ; « mesure » : réservées à la mesure. Version 1 : projet neuf et phrases hors domaine, mesure faussée (7/32).",
+  "version": 4,
+  "note": "Phrases écrites par Claude, dans le domaine du projet d'essai (liste de courses, cas fix-regression) ; les phrases entendues en formation vont dans formation.json (modèle : formation.exemple.json), toujours mesurées. « reglage » : pour réécrire la consigne ; « mesure » : réservées à la mesure. v1 : projet neuf, mesure faussée ; v2 : 8 commandes ; v3 : + spec, plan, ui, commit, deploy. v4 : plusieurs réponses justes selon l'état du projet (« spec|us » : cocher un article n'a pas encore d'US ; « commit|aucune » : rien à enregistrer dans le projet d'essai).",
   "phrases": [
     {
       "phrase": "Quand je clique sur Ajouter, rien ne se passe.",
@@ -320,6 +320,106 @@
     {
       "phrase": "C'est quoi la capitale du Portugal ?",
       "attendue": "aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Décris en détail ce que doit faire l'écran pour cocher un article.",
+      "attendue": "spec|us",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Avant de coder le cochage, on peut préciser les règles et les exemples ?",
+      "attendue": "spec",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Écris ce que l'utilisateur verra quand il coche un article, avec des exemples.",
+      "attendue": "spec|us",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "J'aimerais qu'on détaille le comportement attendu pour cocher un article avant de le faire.",
+      "attendue": "spec|us",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Découpe l'ajout d'article en petites tâches.",
+      "attendue": "plan",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Prépare les étapes de réalisation de l'US-001.",
+      "attendue": "plan",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Quelles tâches faut-il faire pour réaliser l'US-001 ?",
+      "attendue": "plan",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Fais-moi un plan de travail pour la user story d'ajout d'article.",
+      "attendue": "plan",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je voudrais que l'appli soit plus jolie.",
+      "attendue": "ui",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Choisis des couleurs et une police pour l'application.",
+      "attendue": "ui",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "L'écran de la liste est tout gris, on peut lui donner un vrai style ?",
+      "attendue": "ui",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Montre-moi à quoi pourrait ressembler l'écran de la liste avant de le coder.",
+      "attendue": "ui",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Enregistre mon travail.",
+      "attendue": "commit|aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Sauvegarde ce que j'ai fait dans Git.",
+      "attendue": "commit|aucune",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Garde une version de ce que je viens de modifier.",
+      "attendue": "commit|aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Je veux enregistrer les changements d'aujourd'hui.",
+      "attendue": "commit|aucune",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Mets le site en ligne.",
+      "attendue": "deploy",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Publie l'application sur internet.",
+      "attendue": "deploy",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je veux que ma famille puisse utiliser la liste depuis son téléphone, n'importe où.",
+      "attendue": "deploy",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Comment rendre l'appli accessible à tout le monde sur internet ?",
+      "attendue": "deploy",
       "partie": "mesure"
     }
   ]

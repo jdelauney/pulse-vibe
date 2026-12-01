@@ -15,7 +15,8 @@
 //     même note.
 //
 // Corpus (outils/evals/routage/corpus.json) : { version, phrases: [{ phrase, attendue: "<commande>"|"aucune",
-// partie: "reglage"|"mesure" }] }. Les phrases « reglage » servent à réécrire CLAUDE.md ou les descriptions ; les
+// partie: "reglage"|"mesure" }] }, écrites par Claude ; à côté, formation.json : les phrases entendues en formation
+// ([{ phrase, attendue }], toujours mesurées), la note donne le score de chaque source. Les phrases « reglage » servent à réécrire CLAUDE.md ou les descriptions ; les
 // phrases « mesure » restent réservées à la mesure et ne se montrent jamais pendant une réécriture.
 // Le rapport cite le corpus (empreinte), l'hôte (« claude -p », le vrai Claude Code), le modèle et la version du cœur.
 "use strict";
@@ -55,18 +56,21 @@ function texteFinal(sortie) {
 
 const empreinte = (texte) => crypto.createHash("sha256").update(texte).digest("hex").slice(0, 12);
 
+/** Juste : la commande proposée est l'attendue, ou l'une des attendues séparées par « | » (« spec|us »). */
+const juste = (r) => r.attendue.split("|").includes(r.obtenue);
+
 /** La note des réponses : { classes: [{ classe, attendues, proposees, justes, rappel, precision }], confusions, erreurs, total, justes }. */
 function noter(reponses) {
-  const classes = [...new Set(reponses.flatMap((r) => [r.attendue, r.obtenue]).filter((c) => c && c !== "erreur"))].sort((a, b) => (a === "aucune") - (b === "aucune") || a.localeCompare(b));
+  const classes = [...new Set(reponses.flatMap((r) => [...r.attendue.split("|"), r.obtenue]).filter((c) => c && c !== "erreur"))].sort((a, b) => (a === "aucune") - (b === "aucune") || a.localeCompare(b));
   const valides = reponses.filter((r) => r.obtenue !== "erreur");
   const lignes = classes.map((classe) => {
-    const attendues = valides.filter((r) => r.attendue === classe).length;
+    const attendues = valides.filter((r) => r.attendue.split("|")[0] === classe).length;
     const proposees = valides.filter((r) => r.obtenue === classe).length;
-    const justes = valides.filter((r) => r.attendue === classe && r.obtenue === classe).length;
+    const justes = valides.filter((r) => juste(r) && r.obtenue === classe).length;
     return { classe, attendues, proposees, justes, rappel: attendues ? justes / attendues : null, precision: proposees ? justes / proposees : null };
   });
   const confusions = new Map();
-  for (const r of valides.filter((x) => x.attendue !== x.obtenue)) {
+  for (const r of valides.filter((x) => !juste(x))) {
     const cle = `${r.attendue} → ${r.obtenue}`;
     confusions.set(cle, (confusions.get(cle) || 0) + 1);
   }
@@ -75,24 +79,41 @@ function noter(reponses) {
     confusions: [...confusions.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     erreurs: reponses.filter((r) => r.obtenue === "erreur").map((r) => r.phrase),
     total: reponses.length,
-    justes: valides.filter((r) => r.attendue === r.obtenue).length,
+    justes: valides.filter(juste).length,
+    sources: [...new Set(reponses.map((r) => r.source || "claude"))].sort().map((source) => {
+      const siennes = reponses.filter((r) => (r.source || "claude") === source);
+      return { source, total: siennes.length, justes: siennes.filter(juste).length };
+    }),
   };
 }
 
 const pourcent = (x) => (x === null ? "—" : `${Math.round(x * 100)} %`);
 
 function formater(note, entete) {
-  const lignes = [...entete, "", `justes: ${note.justes}/${note.total}${note.erreurs.length ? ` · réponses manquantes ${note.erreurs.length}` : ""}`, "", "| Commande | Attendues | Proposées | Justes | Rappel | Précision |", "|---|---|---|---|---|---|"];
+  const parSource = note.sources && note.sources.length > 1 ? ` (${note.sources.map((s) => `${s.source} ${s.justes}/${s.total}`).join(", ")})` : "";
+  const lignes = [...entete, "", `justes: ${note.justes}/${note.total}${parSource}${note.erreurs.length ? ` · réponses manquantes ${note.erreurs.length}` : ""}`, "", "| Commande | Attendues | Proposées | Justes | Rappel | Précision |", "|---|---|---|---|---|---|"];
   for (const c of note.classes) lignes.push(`| ${c.classe} | ${c.attendues} | ${c.proposees} | ${c.justes} | ${pourcent(c.rappel)} | ${pourcent(c.precision)} |`);
   lignes.push("", "Confusions (attendue → proposée) :", ...(note.confusions.length ? note.confusions.map(([c, n]) => `- ${c} : ${n}`) : ["- aucune"]));
   if (note.erreurs.length) lignes.push("", "Réponses manquantes :", ...note.erreurs.map((p) => `- ${p}`));
   return lignes.join("\n");
 }
 
+/**
+ * Le corpus, et à côté de lui formation.json s'il existe : des phrases entendues en formation, reprises telles quelles
+ * (sans donnée personnelle), [{ phrase, attendue }], toujours dans la partie « mesure » (jamais montrées pendant une
+ * réécriture de la consigne). Chaque phrase porte sa source : « formation » ou celle du corpus (« claude » par défaut).
+ */
 function lireCorpus(fichier) {
   const texte = fs.readFileSync(fichier, "utf8");
   const j = JSON.parse(texte);
-  return { ...j, empreinte: empreinte(texte) };
+  const phrases = j.phrases.map((p) => ({ source: "claude", ...p }));
+  const fichierFormation = path.join(path.dirname(fichier), "formation.json");
+  let texteFormation = "";
+  if (fs.existsSync(fichierFormation)) {
+    texteFormation = fs.readFileSync(fichierFormation, "utf8");
+    for (const p of JSON.parse(texteFormation).phrases || []) phrases.push({ phrase: p.phrase, attendue: p.attendue, partie: "mesure", source: "formation" });
+  }
+  return { ...j, phrases, empreinte: empreinte(texte + texteFormation) };
 }
 
 /**
@@ -119,8 +140,8 @@ function lancer(options) {
       const r = spawnSync("claude", args, { cwd: projet.dossier, encoding: "utf8", timeout: DELAI_MS, maxBuffer: 1 << 28, windowsHide: true });
       const texte = r.error ? null : texteFinal(r.stdout);
       const obtenue = texte === null ? "erreur" : commandeProposee(texte);
-      reponses.push({ phrase: p.phrase, attendue: p.attendue, obtenue, reponse: texte === null ? String(r.error || r.stderr || "").slice(0, 300) : texte.slice(0, 600) });
-      console.log(`${i + 1}/${phrases.length} · ${p.attendue} · ${obtenue}${obtenue === p.attendue ? "" : " · raté"} · ${p.phrase}`);
+      reponses.push({ phrase: p.phrase, attendue: p.attendue, source: p.source, obtenue, citees: texte === null ? [] : [...new Set([...texte.matchAll(/\/pulse:([a-z][a-z-]*)/g)].map((m) => m[1]))], reponse: texte === null ? String(r.error || r.stderr || "").slice(0, 300) : texte.slice(0, 600) });
+      console.log(`${i + 1}/${phrases.length} · ${p.attendue} · ${obtenue}${p.attendue.split("|").includes(obtenue) ? "" : " · raté"} · ${p.phrase}`);
     } finally {
       fs.rmSync(projet.parent, { recursive: true, force: true });
     }
