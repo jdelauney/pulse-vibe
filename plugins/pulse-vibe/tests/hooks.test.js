@@ -67,10 +67,14 @@ test("la description de hooks.json cite le contrôle de fin de tour", () => {
   assert.match(description, /contrôle de fin de tour/);
 });
 
-test("rappel après compactage et notification pendant une réalisation", () => {
-  const compact = (HOOKS.SessionStart || []).find((h) => h.matcher === "compact");
-  assert.ok(compact, "entrée SessionStart compact");
+test("rappel et relais après compactage ou /clear, résumé court, notification pendant une réalisation", () => {
+  const compact = (HOOKS.SessionStart || []).find((h) => h.matcher === "compact|clear");
+  assert.ok(compact, "entrée SessionStart compact|clear");
+  const relais = (e, option) => e.hooks.some((x) => x.args && /relais\.js$/.test(x.args[0]) && x.args.includes(option));
   assert.ok(compact.hooks.some((x) => x.args && /realisation\.js$/.test(x.args[0]) && x.args.includes("--rappel")));
+  assert.ok(relais(compact, "--debut"));
+  assert.ok(HOOKS.SessionEnd.some((e) => relais(e, "--fin")));
+  assert.ok(HOOKS.PreCompact.some((e) => relais(e, "--compaction")));
   const notif = (HOOKS.Notification || []).find((h) => h.matcher === "idle_prompt|permission_prompt");
   assert.ok(notif, "entrée Notification");
   assert.ok(notif.hooks.some((x) => x.args && /notifier\.js$/.test(x.args[0])));

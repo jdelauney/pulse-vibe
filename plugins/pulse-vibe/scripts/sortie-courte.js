@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Pulse – sortie courte des tests, contrôles et constructions lancés directement (hook PostToolUse, Bash et PowerShell).
+//
+// Une sortie longue reste dans le contexte et repasse par le modèle à chaque appel suivant. Après une commande de test, de
+// contrôle ou de construction réussie dont la sortie dépasse LIGNES_ENTIERES lignes ou OCTETS_ENTIERS caractères, ce
+// hook range la sortie complète dans le dossier Git (`git rev-parse --git-path pulse-sorties`, propre à chaque dossier
+// de travail, jamais dans un commit ; les GARDEES dernières) et la remplace pour Claude (updatedToolOutput) par une
+// vue courte : les lignes d'erreur et d'avertissement, les lignes de bilan, les dernières lignes, et le chemin du
+// fichier complet. La commande elle-même tourne comme toujours, avec les accords de la personne.
+// Laissées telles quelles : une commande en échec (Claude Code ne laisse pas remplacer sa sortie : les lancements
+// officiels passent par `pulse-aidd preuve`, qui résume déjà), les sorties de pulse-aidd (les règles se lisent en
+// entier), une sortie qui contient une clé secrète (motifs.js : rien n'est copié), et toute commande qui n'est ni un
+// outil de test, de contrôle ou de construction connu (CONTROLE) ni une commande de « Commandes du projet ».
+// Silencieux hors d'un projet Pulse et sur toute erreur.
+// Module : estControle(commande, racine), vueCourte(texte, chemin) → texte | null.
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const { spawnSync } = require("child_process");
+
+const LIGNES_ENTIERES = 40;
+const OCTETS_ENTIERS = 4000;
+const PROBLEMES = 20;
+const BILANS = 6;
+const DERNIERES = 6;
+const LIGNE_MAX = 200;
+const GARDEES = 20;
+
+const OUTIL = String.raw`(?:vitest|jest|mocha|playwright\s+test|tsc|eslint|prettier\s+--check|next\s+(?:build|lint)|biome\s+(?:check|lint|ci)|pytest|ruff\s+check|mypy|cargo\s+(?:test|build|check|clippy)|go\s+(?:test|build|vet))`;
+const CONTROLE = new RegExp(
+  String.raw`^(?:(?:npx|bunx)\s+(?:--yes\s+)?|pnpm\s+(?:exec\s+|dlx\s+)?|yarn\s+(?:dlx\s+)?|python3?\s+-m\s+)?${OUTIL}\b|^(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|build|lint|typecheck|type-check|check|e2e|test:[\w:-]+|lint:[\w:-]+)\b`,
+  "i",
+);
+const PROBLEME = /\b(error|erreur|errors|fail(?:ed|ure|s)?|warn(?:ing)?s?|exception|panic|assertion|cannot|unable)\b|[✗✖×⚠]/i;
+const BILAN = /\b(tests?|test files|suites?|passed|failed|skipped|pass|fail|compiled|route|first load|done in|duration|errors?|warnings?)\b.*\d|\d.*\b(passed|failed|errors?|warnings?)\b/i;
+
+/** Vrai pour un outil de test, de contrôle ou de construction connu, ou une commande de « Commandes du projet ». */
+function estControle(commande, racine) {
+  const c = String(commande || "").trim();
+  if (!c || /\bpulse-aidd\b/.test(c)) return false;
+  if (CONTROLE.test(c)) return true;
+  try {
+    return require("./autorisations")
+      .commandesDuProjet(racine)
+      .some((p) => c === p || c.startsWith(`${p} `));
+  } catch {
+    return false;
+  }
+}
+
+const couper = (ligne) => (ligne.length > LIGNE_MAX ? `${ligne.slice(0, LIGNE_MAX - 1)}…` : ligne);
+
+/** La vue courte d'une sortie, ou null quand elle est assez courte pour être lue telle quelle. */
+function vueCourte(texte, chemin) {
+  const t = String(texte).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/\s+$/, "");
+  const lignes = t.split(/\r?\n/);
+  if (lignes.length <= LIGNES_ENTIERES && t.length <= OCTETS_ENTIERS) return null;
+  const fin = lignes.slice(-DERNIERES);
+  const avant = lignes.slice(0, -DERNIERES);
+  const problemes = [...new Set(avant.filter((l) => PROBLEME.test(l)).map((l) => couper(l.trim())))];
+  const bilans = [...new Set(avant.filter((l) => !PROBLEME.test(l) && BILAN.test(l)).map((l) => couper(l.trim())))].slice(-BILANS);
+  const parties = [`[Sortie raccourcie par Pulse : ${lignes.length} lignes. La sortie complète est dans ${chemin} : cherchez-y avec Grep, ou lisez une plage avec Read (offset, limit).]`];
+  if (problemes.length) {
+    parties.push("Erreurs et avertissements :", ...problemes.slice(0, PROBLEMES));
+    if (problemes.length > PROBLEMES) parties.push(`… et ${problemes.length - PROBLEMES} autres lignes semblables`);
+  }
+  if (bilans.length) parties.push("Bilan :", ...bilans);
+  parties.push("Fin de la sortie :", ...fin.map(couper));
+  return parties.join("\n");
+}
+
+/** Range la sortie complète dans le dossier Git et rend son chemin ; garde les GARDEES dernières. */
+function ranger(racine, texte) {
+  const r = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-path", "pulse-sorties"], { cwd: racine, encoding: "utf8" });
+  if (r.status !== 0 || !r.stdout.trim()) return null;
+  const dossier = r.stdout.trim();
+  fs.mkdirSync(dossier, { recursive: true });
+  const fichier = path.join(dossier, `sortie-${Date.now()}-${process.pid}.txt`);
+  fs.writeFileSync(fichier, texte);
+  const anciennes = fs
+    .readdirSync(dossier)
+    .filter((f) => /^sortie-\d+-\d+\.txt$/.test(f))
+    .sort((a, b) => Number(a.split("-")[1]) - Number(b.split("-")[1]));
+  for (const f of anciennes.slice(0, Math.max(0, anciennes.length - GARDEES))) fs.rmSync(path.join(dossier, f), { force: true });
+  return fichier.replace(/\\/g, "/");
+}
+
+function principal() {
+  const entree = JSON.parse(fs.readFileSync(0, "utf8"));
+  const reponse = entree && entree.tool_response;
+  if (!reponse || typeof reponse !== "object" || typeof reponse.stdout !== "string" || reponse.interrupted || reponse.isImage) return;
+  const cwd = entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
+  if (!require("./garde").projetPulse(cwd)) return;
+  const racine = require("./tour").racineGit(cwd);
+  if (!racine || !estControle(entree.tool_input && entree.tool_input.command, racine)) return;
+  const complet = [reponse.stdout, typeof reponse.stderr === "string" ? reponse.stderr : ""].filter((s) => s.trim()).join("\n");
+  if (vueCourte(complet, "") === null) return;
+  if (require("./motifs").trouverSecrets(complet).length) return;
+  const chemin = ranger(racine, complet);
+  if (!chemin) return;
+  const court = vueCourte(complet, chemin);
+  fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", updatedToolOutput: { ...reponse, stdout: court, stderr: "" } } }));
+}
+
+if (require.main === module) {
+  try {
+    principal();
+  } catch {
+    // Une sortie qui ne se raccourcit pas reste telle quelle : la session continue comme sans ce hook.
+  }
+}
+
+module.exports = { estControle, vueCourte, CONTROLE };

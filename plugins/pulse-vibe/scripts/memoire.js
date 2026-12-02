@@ -266,11 +266,13 @@ try {
   }
 }
 
+// Le texte du hook SessionStart reste sous sa part (texte-hook.js) : au-delà, Claude Code le range dans un fichier.
+const sortieHook = [];
 if (!rapport) {
   try {
     const rappel = rappelTravailEnCours();
-    if (rappel !== null) process.stdout.write(`${rappel}\n`);
-    if (alerteHook !== null) process.stdout.write(`${alerteHook}\n`);
+    if (rappel !== null) sortieHook.push(rappel);
+    if (alerteHook !== null) sortieHook.push(alerteHook);
   } catch {
     // Même règle que la synchronisation : rien ne doit empêcher la session de démarrer.
   }
@@ -284,8 +286,13 @@ if (!rapport && process.env.CLAUDE_PLUGIN_ROOT) {
       dossierClaude: dossierClaudeParDefaut(),
       projet: process.env.CLAUDE_PROJECT_DIR || null,
     });
-    if (avis.length) process.stdout.write(`${avis.join("\n")}\n`);
+    sortieHook.push(...avis);
   } catch {
     // Même règle : rien ne doit empêcher la session de démarrer.
   }
+}
+
+if (sortieHook.length) {
+  const { borner, PART_MEMOIRE } = require("./texte-hook");
+  process.stdout.write(`${borner(sortieHook.join("\n"), PART_MEMOIRE)}\n`);
 }

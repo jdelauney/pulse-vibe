@@ -65,6 +65,8 @@ function constatsFichiers(racine, fichiers) {
       const secrets = trouverSecrets(contenu);
       if (secrets.length) constats.push(`${fichier} : contient une ${secrets.join(", ")} (une clé secrète se range dans .env, jamais dans le code).`);
     }
+    // Défauts « IA » sûrs (defauts.js) : les 🔴 seulement ; les 🟠 vont au reviewer.
+    for (const d of require("./defauts").constats(racine, fichier, contenu, { graves: true })) constats.push(d.message);
   }
   return constats;
 }
@@ -208,15 +210,34 @@ function lancerControles(racine, commandes, fichiers) {
     const lignesSortie = texte.replace(/\s+$/, "").split(/\r?\n/);
     if (r.status === 0 || r.status === 127 || r.status === 9009 || INTROUVABLE.test(lignesSortie.slice(-5).join("\n"))) continue;
     if (!nommeUnFichier(texte, racine, fichiers)) continue;
-    const lignes = lignesSortie.slice(-LIGNES_SORTIE).join("\n");
+    let lignes = lignesSortie.slice(-LIGNES_SORTIE).join("\n");
+    // Des lignes très longues : la fin seulement, où se trouvent les erreurs (CONSTAT_MAX pour tout le constat).
+    if (lignes.length > CONSTAT_MAX - 300) {
+      const debut = lignes.length - (CONSTAT_MAX - 300);
+      const i = lignes.indexOf("\n", debut);
+      lignes = "…" + lignes.slice(i >= 0 ? i : debut);
+    }
     constats.push(`Le contrôle automatique \`${commande}\` échoue :\n\`\`\`\n${lignes}\n\`\`\``);
   }
   return constats;
 }
 
+// La liste reste sous la place d'un hook (texte-hook.js), avec les phrases qui l'entourent : un texte plus long serait
+// rangé dans un fichier par Claude Code, à relire en une étape de plus.
+const { TEXTE_HOOK_MAX, borner } = require("./texte-hook");
+const PLACE_LISTE = TEXTE_HOOK_MAX - 600;
+const CONSTAT_MAX = 2500;
+
 const liste = (constats) => {
-  const vus = constats.slice(0, CONSTATS_MAX).map((c) => `- ${c}`);
-  if (constats.length > CONSTATS_MAX) vus.push("- …");
+  const vus = [];
+  let taille = 0;
+  for (const c of constats.slice(0, CONSTATS_MAX)) {
+    const ligne = `- ${borner(c, CONSTAT_MAX, c.includes("```") ? "\n…\n```" : "\n…")}`;
+    if (taille + ligne.length + 1 > PLACE_LISTE - 4) break;
+    vus.push(ligne);
+    taille += ligne.length + 1;
+  }
+  if (vus.length < constats.length) vus.push("- …");
   return vus.join("\n");
 };
 
