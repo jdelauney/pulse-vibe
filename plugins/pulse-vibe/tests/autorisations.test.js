@@ -61,6 +61,21 @@ test("chaque sous-commande citée par un agent est autorisée, sauf celles qui p
   assert.deepStrictEqual(oubliees, []);
 });
 
+test("réglages de sobriété : proposés puis écrits dans env, une valeur choisie par la personne gardée", () => {
+  const d = projet({ ".claude/settings.json": JSON.stringify({ env: { CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "on", AUTRE: "1" } }) });
+  const avant = lancer(d).stdout;
+  assert.match(avant, /^- env CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT=0$/m);
+  assert.doesNotMatch(avant, /TOTAL_TOKENS_REMINDER/, "déjà réglée par la personne");
+  lancer(d, "--ecrire");
+  const r = JSON.parse(fs.readFileSync(path.join(d, ".claude", "settings.json"), "utf8"));
+  assert.deepStrictEqual(r.env, { CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "on", AUTRE: "1", CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "0" });
+  assert.doesNotMatch(lancer(d).stdout, /^- env /m);
+  // Réglée dans settings.local.json : comptée comme présente.
+  const local = projet({ ".claude/settings.local.json": JSON.stringify({ env: { CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "1" } }) });
+  assert.doesNotMatch(lancer(local).stdout, /ATTRIBUTION_ANNOUNCEMENT/);
+  assert.match(lancer(local).stdout, /^- env CLAUDE_CODE_TOTAL_TOKENS_REMINDER=off$/m);
+});
+
 test("en ligne de commande : les manquantes, puis --ecrire les ajoute sans toucher aux règles existantes", () => {
   const d = projet({ "docs/technical.md": TECHNICAL, ".claude/settings.json": JSON.stringify({ permissions: { allow: ["Bash(ls)", "Bash(git status *)"] }, model: "x" }) });
   const avant = lancer(d).stdout;

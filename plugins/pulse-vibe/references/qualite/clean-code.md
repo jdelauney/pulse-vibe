@@ -133,6 +133,7 @@ Commentaires en français qui expliquent le *pourquoi* (intention, contrainte, p
 
 - Un commentaire en tête de chaque fichier : à quoi il sert, en une ou deux lignes.
 - Code commenté supprimé (l'historique de versions le garde) ; chaque « à faire » a une suite ; chaque commentaire reste à jour.
+- Chaque fichier écrit en entier, sans « … le reste ne change pas » à la place du code. Les fonctions et les fichiers séparent le code, plutôt que des bandeaux (`// =====`) ; l'historique des changements reste dans Git.
 
 ## 7. Typage et contrats de données
 

@@ -8,8 +8,9 @@
 //   allow : les commandes Git de lecture et d'enregistrement (jamais l'envoi), les sous-commandes de pulse-aidd qui
 //           lisent ou contrôlent (jamais celles qui touchent la production ou la configuration), et les contrôles de
 //           « Commandes du projet » de docs/technical.md (lancer en local, tester, contrôler, auditer, construire ;
-//           jamais installer, déployer ou migrer).
-// Sans option : affiche le fichier, le nombre de règles manquantes et chacune (« - allow Bash(npm test) »).
+//           jamais installer, déployer ou migrer) ;
+//   env   : deux réglages de sobriété (ENV), posés seulement si la variable n'est réglée nulle part dans le projet.
+// Sans option : affiche le fichier, le nombre de règles manquantes et chacune (« - allow Bash(npm test) », « - env NOM=valeur »).
 // --ecrire : ajoute les règles manquantes à .claude/settings.json (créé s'il manque ; règles existantes gardées).
 // Les règles déjà présentes dans .claude/settings.local.json comptent comme présentes.
 // --bac-a-sable [--ecrire] : le bac à sable de Claude Code (scripts/bac-a-sable.js) : état, puis réglage écrit.
@@ -31,9 +32,13 @@ const PULSE = [
   "qualite *", "tests *", "scenarios", "verifier", "verifier --index", "preuve *", "verifier-spec *", "bilan", "memoire", "guide", "travail-fini",
   "reference *", "modele *", "agent *", "contexte *", "etape *", "etat *", "revue *", "verifier-plan *", "sessions *", "copier-env *",
   "pile contexte *", "pile reference *", "pile recette *",
-  "maquettes verifier *", "maquettes capturer *", "ecran mesurer *", "textes verifier *", "contraste *", "brandkit *", "comparer *", "seo *", "sonder *",
+  "defauts", "defauts *", "maquettes verifier *", "maquettes capturer *", "ecran mesurer *", "textes verifier *", "contraste *", "brandkit *", "comparer *", "seo *", "sonder *",
   "secrets inventaire *", "secrets historique *", "secrets preparer *", "skill mesurer *", "skill verifier *", "paquets verifier *", "tests-figes *",
 ].map((s) => `Bash(pulse-aidd ${s})`);
+// Réglages qui retirent du texte relu à chaque étape, sans rien changer de ce que voit la personne (relevés par Fewer dans
+// Claude Code 2.1.287, présents en 2.1.326) : la note sur les lignes de signature des commits sort du texte de l'outil Bash
+// (environ 180 jetons par étape ; les lignes restent écrites), et le décompte de jetons après chaque étape disparaît.
+const ENV = { CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "0", CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "off" };
 // Lignes de « Commandes du projet » dont les commandes sont sans effet hors du projet.
 const LIGNES = /^(lancer en local|tester|contr[ôo]les automatiques|auditer les d[ée]pendances|construire)\b/i;
 const RISQUE = /\b(deploy|d[ée]ployer|migrat|migrer|push|install|publish|rm|del|reset|db:)\b/i;
@@ -156,12 +161,14 @@ function lireVersionClaude() {
   }
 }
 
-/** Les règles manquantes : [{ sorte: "allow" | "deny", regle }]. */
+/** Les règles manquantes : [{ sorte: "allow" | "deny" | "env", regle }] (env : « NOM=valeur »). */
 function manquantes(racine) {
   const presentes = [path.join(racine, ".claude", "settings.json"), path.join(racine, ".claude", "settings.local.json")].map(lireReglages);
   const a = attendues(racine);
   const deja = (sorte, regle) => presentes.some((r) => ((r.permissions || {})[sorte] || []).includes(regle));
-  return [...a.deny.map((regle) => ({ sorte: "deny", regle })), ...a.allow.map((regle) => ({ sorte: "allow", regle }))].filter((x) => !deja(x.sorte, x.regle));
+  const envDeja = (nom) => presentes.some((r) => r.env && Object.prototype.hasOwnProperty.call(r.env, nom));
+  const env = Object.entries(ENV).filter(([nom]) => !envDeja(nom)).map(([nom, valeur]) => ({ sorte: "env", regle: `${nom}=${valeur}` }));
+  return [...a.deny.map((regle) => ({ sorte: "deny", regle })), ...a.allow.map((regle) => ({ sorte: "allow", regle }))].filter((x) => !deja(x.sorte, x.regle)).concat(env);
 }
 
 function ecrire(racine) {
@@ -171,6 +178,12 @@ function ecrire(racine) {
   if (!manque.length) return 0;
   r.permissions = r.permissions || {};
   for (const { sorte, regle } of manque) {
+    if (sorte === "env") {
+      const i = regle.indexOf("=");
+      r.env = r.env || {};
+      r.env[regle.slice(0, i)] = regle.slice(i + 1);
+      continue;
+    }
     r.permissions[sorte] = r.permissions[sorte] || [];
     if (!r.permissions[sorte].includes(regle)) r.permissions[sorte].push(regle);
   }
@@ -200,4 +213,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { attendues, manquantes, ecrire, commandesDuProjet, lignesCommandes, celluleNue, raisonRefus, repriseAuto };
+module.exports = { ENV, attendues, manquantes, ecrire, commandesDuProjet, lignesCommandes, celluleNue, raisonRefus, repriseAuto };

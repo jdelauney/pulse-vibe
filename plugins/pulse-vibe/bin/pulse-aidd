@@ -62,6 +62,7 @@
 #   pulse-aidd identite extraire [dossier] [--json] | identite site <adresse> [--dossier <dossier>]   relève couleurs, polices et rayons déjà écrits dans le projet ; site : captures et valeurs affichées d'un site de référence, dans docs/design/references/ (/pulse:ui)
 #   pulse-aidd brandkit planche|verifier|css|resume [fichier|dossier]   le brandkit d'une identité (brandkit.json, couleurs en OKLCH) : vérifie, écrit la planche d'après le modèle commun, donne le CSS des maquettes ou les sections 6 à 8 de docs/design.md ; brandkit oklch <couleur> convertit #hex ou rgb() (/pulse:ui)
 #   pulse-aidd maquettes verifier|capturer <fichier|dossier>   contrôle les anti-patterns détectables dans les pages HTML ; capturer : captures d'écran et contrôles du rendu dans le navigateur du poste (/pulse:ui)
+#   pulse-aidd defauts [<fichier|dossier>…]   défauts « IA » sûrs dans le code de l'application (texte en dégradé, focus invisible, code remplacé par « … le reste ne change pas » en 🔴 ; halos, dégradé violet, texte de remplissage, bandeaux et commentaires d'historique en 🟠) ; sans chemin : les fichiers suivis par Git ; code 1 avec un 🔴
 #   pulse-aidd ecran mesurer <adresse> [--largeurs 1280,768,375] [--prefixe <chemin>]   l'écran d'une application en marche à chaque largeur : capture, débordement, champs sans étiquette, cibles tactiles, images, erreurs du navigateur (verifier) ; code 3 « à vérifier » sans navigateur
 #   pulse-aidd search-console <action>  Search Console en lecture seule : connecter, deconnecter, proprietes, lire, suivre, inspecter <adresse>
 #
@@ -481,6 +482,8 @@ case "$1" in
     shift; exec node "$RACINE/skills/ui/scripts/brandkit.js" "$@" ;;
   maquettes)
     shift; exec node "$RACINE/skills/ui/scripts/maquettes.js" "$@" ;;
+  defauts)
+    shift; exec node "$RACINE/scripts/defauts.js" "$@" ;;
   ecran)
     shift; exec node "$RACINE/skills/ui/scripts/ecran.js" "$@" ;;
   seo)

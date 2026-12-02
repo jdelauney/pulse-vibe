@@ -466,3 +466,36 @@ test("contrôles rapides : lus comme la preuve (cellule sans accents graves = la
     assert.ok(!r.lance, `${cellule} : rien n'est lancé`);
   }
 });
+
+test("textes longs : la raison reste sous la place d'un hook (texte-hook.js), chaque contrôle avec la fin de sa sortie", () => {
+  const { TEXTE_HOOK_MAX } = require("../scripts/texte-hook");
+  const d = projet();
+  const e = { session_id: session() };
+  const long = (n) => `\`node -e "Array.from({ length: ${n} }, function (_, i) { console.log('src/ok.js ligne ' + (i + 1) + ' ' + 'x'.repeat(400)) }), process.exit(1)"\``;
+  avecControles(d, [40, 41, 42, 43, 44].map(long).join(" "));
+  const fichiers = Array.from({ length: 5 }, (_, i) => `src/prix${i}.js`);
+  for (const f of fichiers) ecrire(d, f, "const b = parseFloat(x);\n");
+  ecrire(d, "src/ok.js", "const a = 1;\n");
+  noter(d, e, "src/ok.js", ...fichiers);
+  const s = lancer(d, e);
+  assert.strictEqual(s.decision, "block");
+  assert.ok(s.reason.length <= TEXTE_HOOK_MAX, String(s.reason.length));
+  assert.match(s.reason, /ligne 40 x/);
+  assert.match(s.reason, /ligne 41 x/);
+  assert.match(s.reason, /^- …$/m);
+});
+
+test("défaut « IA » bloquant (defauts.js) dans un fichier écrit : bloqué ; défaut 🟠 seul : pas de blocage", () => {
+  const d = projet({ regles: "" });
+  const e = { session_id: session() };
+  ecrire(d, "src/titre.tsx", 'export const T = () => <h1 className="bg-clip-text text-transparent">Titre</h1>;\n');
+  noter(d, e, "src/titre.tsx");
+  const s = lancer(d, e);
+  assert.strictEqual(s.decision, "block");
+  assert.match(s.reason, /src\/titre\.tsx, ligne 1 : Texte en dégradé de couleur/);
+  const d2 = projet({ regles: "" });
+  const e2 = { session_id: session() };
+  ecrire(d2, "src/page.tsx", "export const P = () => <p>Lorem ipsum</p>;\n");
+  noter(d2, e2, "src/page.tsx");
+  assert.strictEqual(lancer(d2, e2), null);
+});
