@@ -122,4 +122,4 @@ function estFichierEnv(chemin) {
 }
 // FIN-MOTIFS
 
-module.exports = { trouverSecrets, estFichierEnv, nomReel };
+module.exports = { trouverSecrets, estFichierEnv, nomReel, MOTIFS };

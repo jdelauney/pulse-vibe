@@ -11,7 +11,7 @@
 // fin-de-tour.js bloque sur les 🔴 des fichiers écrits pendant le tour ; les 🟠 vont au reviewer.
 // Laissés de côté : tests, docs/, aidd_docs/, dépendances et dossiers construits.
 // Codes de sortie : 0 aucun 🔴 ; 1 au moins un 🔴 ; 2 chemin introuvable.
-// Module : constats(racine, fichier, contenu, { graves }) → [{ gravite, ligne, message }], REGLES.
+// Module : constats(racine, fichier, contenu, { graves }) → [{ gravite, ligne, message }], REGLES, ECARTES.
 "use strict";
 
 const fs = require("fs");
@@ -213,4 +213,4 @@ function principal(args) {
 
 if (require.main === module) process.exitCode = principal(process.argv.slice(2));
 
-module.exports = { constats, REGLES, antiPatterns };
+module.exports = { constats, REGLES, ECARTES, antiPatterns };
