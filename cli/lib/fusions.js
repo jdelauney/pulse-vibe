@@ -66,6 +66,7 @@ const FUSIONS = {
     PreToolUse: { matcher: "^(Bash|apply_patch|Edit|Write)$", hooks: [{ type: "command", command: commande("codex", "PreToolUse"), timeout: 20, statusMessage: "Pulse vérifie…" }] },
     PostToolUse: { matcher: "^(apply_patch|Edit|Write)$", hooks: [{ type: "command", command: commande("codex", "PostToolUse"), timeout: 20 }] },
     Stop: { hooks: [{ type: "command", command: commande("codex", "Stop"), timeout: 90 }] },
+    SessionStart: { matcher: "startup|resume|clear|compact", hooks: [{ type: "command", command: commande("codex", "SessionStart"), timeout: 20 }] },
   })),
   "cursor-hooks": formatCursor("cursor-hooks", () => ({
     beforeShellExecution: { command: commande("cursor", "beforeShellExecution"), timeout: 20 },
@@ -73,6 +74,7 @@ const FUSIONS = {
     preToolUse: { command: commande("cursor", "preToolUse"), matcher: "Write|Grep", timeout: 20 },
     afterFileEdit: { command: commande("cursor", "afterFileEdit"), timeout: 20 },
     stop: { command: commande("cursor", "stop"), timeout: 90, loop_limit: 3 },
+    sessionStart: { command: commande("cursor", "sessionStart"), timeout: 20 },
   })),
 };
 

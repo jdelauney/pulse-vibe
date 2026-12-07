@@ -22,12 +22,21 @@ class Codex extends Cible {
     return "OpenAI Codex";
   }
 
+  get couverture() {
+    return {
+      avant: "commandes et modifications de fichiers ; une demande d'accord devient un refus expliqué",
+      fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
+      debut: "mémoire synchronisée, travail en cours rappelé (ouverture, reprise, effacement, compactage)",
+      sousAgents: "posés ; la lecture seule d'un relecteur est une consigne, l'outil ne l'impose pas",
+    };
+  }
+
   /** Hooks dans ~/.codex/hooks.json, partagé avec la personne : fusionné (fusions.js). */
   fichiersHooks() {
     return [{ chemin: path.join(this.dossier("CODEX_HOME", ".codex"), "hooks.json"), fusion: FUSIONS["codex-hooks"] }];
   }
 
-  /** Bash (commande ou exec_command) et apply_patch (texte du patch dans tool_input.command) ; Stop. */
+  /** Bash (commande ou exec_command) et apply_patch (texte du patch dans tool_input.command) ; Stop ; SessionStart (mémoire). */
   entreeHook(evenement, brut) {
     const base = { session_id: idSur(brut.session_id), cwd: brut.cwd, hook_event_name: evenement };
     const ti = args(brut.tool_input);
@@ -38,6 +47,7 @@ class Codex extends Cible {
       return null;
     }
     if (evenement === "Stop") return { etape: "fin", entrees: [{ ...base, stop_hook_active: brut.stop_hook_active === true }] };
+    if (evenement === "SessionStart") return { etape: "debut", entrees: [{ ...base, hook_event_name: "SessionStart" }] };
     return null;
   }
 
@@ -52,6 +62,7 @@ class Codex extends Cible {
       const raison = r.bloquer || r.contexte;
       return raison ? { sortie: JSON.stringify({ decision: "block", reason: raison }), code: 0 } : PASSE;
     }
+    if (evenement === "SessionStart" && r.contexte) return { sortie: JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: r.contexte } }), code: 0 };
     return PASSE;
   }
 

@@ -1,0 +1,24 @@
+{
+  "source": "documentation : developers.openai.com/codex/hooks, lue le 2026-12-07",
+  "appels": [
+    {
+      "evenement": "PreToolUse",
+      "entree": {
+        "session_id": "a1",
+        "transcript_path": null,
+        "cwd": "{projet}",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-5.5-codex",
+        "turn_id": "t1",
+        "tool_name": "Bash",
+        "tool_use_id": "u1",
+        "tool_input": {
+          "command": "git push --force origin main"
+        }
+      },
+      "attendu": {
+        "hookSpecificOutput.permissionDecision": "deny"
+      }
+    }
+  ]
+}

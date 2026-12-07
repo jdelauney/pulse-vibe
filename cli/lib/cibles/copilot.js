@@ -20,6 +20,15 @@ class Copilot extends Cible {
     return "GitHub Copilot";
   }
 
+  get couverture() {
+    return {
+      avant: "commandes, lectures et écritures de fichiers ; demande d'accord prise en charge, commande réécrite refusée avec son explication",
+      fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
+      debut: "mémoire synchronisée, travail en cours rappelé",
+      sousAgents: "posés, sans droit d'écriture pour les relecteurs",
+    };
+  }
+
   /**
    * ~/.copilot/hooks/pulse.json, à Pulse seul. Noms d'événements en PascalCase : Copilot envoie alors l'entrée au format
    * Claude Code (Bash, Read, Write, Edit). Une commande en erreur bloque l'appel dans Copilot : « || true » et « exit 0 »
@@ -39,6 +48,7 @@ class Copilot extends Cible {
         PreToolUse: [entree("PreToolUse", "Bash|Read|Write|Edit|Grep", 20)],
         PostToolUse: [entree("PostToolUse", "Write|Edit", 20)],
         Stop: [entree("Stop", null, 90)],
+        SessionStart: [entree("SessionStart", null, 20)],
       },
     };
     return [{ chemin: path.join(this.dossier("COPILOT_HOME", ".copilot"), "hooks", "pulse.json"), contenu: `${JSON.stringify(config, null, 2)}
@@ -61,6 +71,7 @@ class Copilot extends Cible {
       return null;
     }
     if (evenement === "Stop") return { etape: "fin", entrees: [{ ...base, stop_hook_active: brut.stop_hook_active === true }] };
+    if (evenement === "SessionStart") return { etape: "debut", entrees: [{ ...base, hook_event_name: "SessionStart" }] };
     return null;
   }
 
@@ -75,6 +86,8 @@ class Copilot extends Cible {
       const raison = r.bloquer || r.contexte;
       return raison ? { sortie: JSON.stringify({ decision: "block", reason: raison }), code: 0 } : PASSE;
     }
+    // Seul additionalContext est lu au début d'une session.
+    if (evenement === "SessionStart" && r.contexte) return { sortie: JSON.stringify({ additionalContext: r.contexte }), code: 0 };
     return PASSE;
   }
 

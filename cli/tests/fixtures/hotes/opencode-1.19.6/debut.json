@@ -1,0 +1,18 @@
+{
+  "source": "contrat du plugin pulse-garde-fous (lib/modeles/opencode-garde-fous.mjs) sur l'API des plugins d'OpenCode, lue le 2026-12-07",
+  "fichiers": {
+    "aidd_docs/tasks/in-progress.md": "Décision en attente : la couleur du bouton.\n"
+  },
+  "appels": [
+    {
+      "evenement": "session.created",
+      "entree": {
+        "sessionID": "d4",
+        "cwd": "{projet}"
+      },
+      "attendu": {
+        "contexte": "/couleur du bouton/"
+      }
+    }
+  ]
+}

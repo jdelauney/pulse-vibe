@@ -16,6 +16,15 @@ class Cursor extends Cible {
     return "Cursor";
   }
 
+  get couverture() {
+    return {
+      avant: "commandes, lectures et écritures de fichiers ; demande d'accord prise en charge pour les commandes, commande réécrite refusée avec son explication",
+      fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
+      debut: "mémoire synchronisée ; le rappel du travail en cours peut arriver après le premier message",
+      sousAgents: "posés, lecture seule imposée aux relecteurs",
+    };
+  }
+
   /** Hooks dans ~/.cursor/hooks.json, partagé avec la personne : fusionné (fusions.js). */
   fichiersHooks() {
     return [{ chemin: path.join(this.dossier(null, ".cursor"), "hooks.json"), fusion: FUSIONS["cursor-hooks"] }];
@@ -23,7 +32,8 @@ class Cursor extends Cible {
 
   /**
    * beforeShellExecution (commande, avec « ask »), beforeReadFile (lecture), preToolUse (Write et Grep),
-   * afterFileEdit (relevé du tour), stop (contrôle de fin de tour).
+   * afterFileEdit (relevé du tour), stop (contrôle de fin de tour), sessionStart (mémoire : sans attente de l'agent,
+   * le contexte peut arriver après le premier message ; la synchronisation de CLAUDE.md, elle, est faite).
    */
   entreeHook(evenement, brut) {
     const cwd = brut.cwd || (Array.isArray(brut.workspace_roots) && brut.workspace_roots[0]) || process.env.CURSOR_PROJECT_DIR;
@@ -46,6 +56,8 @@ class Cursor extends Cible {
       }
       case "stop":
         return { etape: "fin", entrees: [{ ...base, hook_event_name: "Stop", stop_hook_active: Number(brut.loop_count) > 0 }] };
+      case "sessionStart":
+        return { etape: "debut", entrees: [{ ...base, session_id: idSur(brut.session_id || brut.conversation_id), hook_event_name: "SessionStart" }] };
       default:
         return null;
     }
@@ -55,6 +67,7 @@ class Cursor extends Cible {
   sortieHook(evenement, r) {
     const json = (o) => ({ sortie: JSON.stringify(o), code: 0 });
     if (evenement === "afterFileEdit") return json({});
+    if (evenement === "sessionStart") return json(r.contexte ? { additional_context: r.contexte } : {});
     if (evenement === "stop") {
       const raison = r.bloquer || r.contexte;
       return json(raison ? { followup_message: raison } : {});

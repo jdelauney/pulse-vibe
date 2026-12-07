@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Synchronise le wiki (le site de docs/, publié par GitHub Pages) avec les commandes du cœur : la description et les
 // arguments de chaque commande sont lus dans son SKILL.md, puis écrits dans docs/js/donnees.js et dans les blocs marqués des pages
-// (<!-- auto:nom --> … <!-- /auto:nom -->). Un fait, un seul endroit : on modifie le SKILL.md, puis on relance.
+// (<!-- auto:nom --> … <!-- /auto:nom -->), et ce que Pulse couvre dans les autres outils (cli/lib/cibles/) dans
+// docs/prerequis.html. Un fait, un seul endroit : on modifie le SKILL.md ou la classe de l'outil, puis on relance.
 // Lancer : node outils/wiki/synchroniser.js [--creer] [--verifier]
 //   --creer     crée la page d'une commande qui n'en a pas encore, à partir de outils/wiki/modele-commande.html
 //   --verifier  n'écrit rien ; code de sortie 1 et liste des fichiers à mettre à jour si le wiki ne suit plus
@@ -140,6 +141,26 @@ function remplirBlocs(html, blocs) {
     nom in blocs ? `${debut}\n${blocs[nom]}\n${fin}` : tout);
 }
 
+// Tableau « Pulse dans les autres outils » (docs/prerequis.html) : ce que Pulse couvre dans chaque outil, lu dans les
+// classes du paquet pulseia (cli/lib/cibles/, couverture et essaye), avec la source de chaque ligne.
+function blocOutils() {
+  const { CIBLES } = require(path.join(DEPOT, "cli", "lib", "cibles"));
+  const cellule = (t) => `<td>${echapper(premiereLettre(t))}</td>`;
+  const lignes = CIBLES.map((c) => {
+    const v = c.couverture;
+    const source = c.essaye ? `essayé dans l'outil le ${c.essaye}` : "d'après la documentation de l'outil, rejouée chaque semaine ; pas encore essayé dans l'outil";
+    return `<tr><td>${echapper(c.libelle)}</td>${[v.avant, v.fin, v.debut, v.sousAgents, source].map(cellule).join("")}</tr>`;
+  });
+  return [
+    "<table>",
+    "<thead><tr><th>Outil</th><th>Avant une action</th><th>À la fin de chaque réponse</th><th>À l'ouverture d'une session</th><th>Assistants spécialisés</th><th>Source</th></tr></thead>",
+    "<tbody>",
+    ...lignes,
+    "</tbody>",
+    "</table>",
+  ].join("\n");
+}
+
 // --- Programme ------------------------------------------------------------------------------------------------
 
 function principal(arguments_) {
@@ -169,6 +190,8 @@ function principal(arguments_) {
 
   const index = path.join(WIKI, "commandes", "index.html");
   if (fs.existsSync(index)) ecrits.set(index, remplirBlocs(fs.readFileSync(index, "utf8"), { cartes: blocCartes(liste) }));
+  const prerequis = path.join(WIKI, "prerequis.html");
+  if (fs.existsSync(prerequis)) ecrits.set(prerequis, remplirBlocs(fs.readFileSync(prerequis, "utf8"), { outils: blocOutils() }));
 
   // Seuls les fichiers qui changent sont écrits (ou signalés avec --verifier).
   for (const [fichier, contenu] of ecrits) {

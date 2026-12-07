@@ -241,7 +241,7 @@ function etatNavigateur() {
 
 /**
  * Les garde-fous, outil par outil : fichiers de hooks présents (pour un fichier partagé, l'entrée de Pulse s'y trouve),
- * et ce que seul l'outil peut confirmer. Lecture seule.
+ * ce qu'ils couvrent (couverture de la cible) et ce que seul l'outil peut confirmer. Lecture seule.
  */
 function etatGardes(installation) {
   if (!installation.outils.length) return [];
@@ -265,6 +265,8 @@ function etatGardes(installation) {
         ? `À faire : garde-fous pour ${c.libelle} absents (${absents.map((f) => f.chemin).join(", ")}) : pulseia mettre-a-jour --gardes`
         : `Garde-fous pour ${c.libelle} : posés ; à vérifier dans l'outil : à la première commande, le message « Pulse vérifie… » ou un refus expliqué par Pulse montre qu'ils répondent.`,
     );
+    const couv = c.couverture;
+    if (!absents.length && couv) lignes.push(`  avant un appel d'outil : ${couv.avant}`, `  fin de tour : ${couv.fin}`, `  début de session : ${couv.debut}`);
   }
   return lignes;
 }

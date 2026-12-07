@@ -1,0 +1,35 @@
+{
+  "source": "documentation : docs.github.com (hooks de Copilot), lue le 2026-12-07",
+  "fichiers": {
+    "src/cle.js": "const k = \"{secret}\";\n"
+  },
+  "appels": [
+    {
+      "evenement": "PostToolUse",
+      "entree": {
+        "session_id": "f3",
+        "cwd": "{projet}",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "{projet}/src/cle.js",
+          "content": "const k = 1;"
+        }
+      },
+      "attendu": null
+    },
+    {
+      "evenement": "Stop",
+      "entree": {
+        "session_id": "f3",
+        "cwd": "{projet}",
+        "hook_event_name": "Stop",
+        "stop_hook_active": false
+      },
+      "attendu": {
+        "decision": "block",
+        "reason": "/clé secrète/"
+      }
+    }
+  ]
+}

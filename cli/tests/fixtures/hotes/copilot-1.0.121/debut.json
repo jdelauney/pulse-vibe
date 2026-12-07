@@ -1,0 +1,20 @@
+{
+  "source": "documentation : docs.github.com (hooks de Copilot), lue le 2026-12-07",
+  "fichiers": {
+    "aidd_docs/tasks/in-progress.md": "Décision en attente : la couleur du bouton.\n"
+  },
+  "appels": [
+    {
+      "evenement": "SessionStart",
+      "entree": {
+        "sessionId": "d3",
+        "cwd": "{projet}",
+        "source": "new",
+        "timestamp": 1765100000000
+      },
+      "attendu": {
+        "additionalContext": "/couleur du bouton/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Hooks des autres outils d'IA (Codex, Cursor, Copilot, OpenCode), chaque semaine et à la demande :
+# - les entrées enregistrées de chaque outil (cli/tests/fixtures/hotes/) rejouées par pulseia hook (cli/tests/hotes.test.js) ;
+# - la dernière version publiée de chaque outil comparée à la dernière couverte (outils/hotes.js) : une issue par
+#   version à enregistrer de nouveau.
+name: Hooks des outils
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  hotes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: lts/*
+      - run: node --test cli/tests/hotes.test.js
+      - run: node outils/hotes.js --issue
+        env:
+          GH_TOKEN: ${{ github.token }}

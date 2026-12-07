@@ -63,6 +63,19 @@ class Cible {
     return [];
   }
 
+  /**
+   * Ce que Pulse couvre dans l'outil, pour pulseia etat et le wiki (outils/wiki/synchroniser.js) : { avant, fin, debut,
+   * sousAgents }, une phrase chacun (avant un appel d'outil, fin de tour, début de session, sous-agents).
+   */
+  get couverture() {
+    return null;
+  }
+
+  /** Date du dernier essai de Pulse dans l'outil lui-même (AAAA-MM-JJ), ou null : couverture lue dans sa documentation. */
+  get essaye() {
+    return null;
+  }
+
   /** Fichiers propres à l'outil pour une commande, en plus du skill commun : [{ chemin, contenu }]. */
   fichiersCommande(_commande) {
     return [];
