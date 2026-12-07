@@ -8,9 +8,12 @@
 //  - par une commande qui nomme ce fichier et l'écrit, le déplace ou le supprime (redirection, tee, sed -i, perl -i,
 //    rm, mv, cp vers lui, Set-Content, Add-Content, Out-File, Clear-Content, Remove-Item, Move-Item, Rename-Item).
 // Une migration qui vient d'être générée (pas encore suivie par Git) reste modifiable ; `npm run db:generate` passe.
+// Il refuse aussi une écriture (Write, Edit, MultiEdit) de docs/technical.md qui pose une valeur inconnue sur la ligne
+// « **Hébergement** » ou « **Base** » (scripts/lignes-technique.js : liste fermée), avec les valeurs possibles ; une
+// valeur inconnue déjà présente avant l'écriture ne bloque pas les autres modifications du fichier.
 // Actif seulement dans un projet Pulse (CLAUDE.md du modèle) qui déclare ce pack (« **Pack de pile Pulse** : next »
 // dans docs/technical.md) ; ailleurs, l'outil passe sans contrôle.
-// Désactivation ponctuelle : PULSE_GARDE_MIGRATIONS_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
+// Désactivation ponctuelle : PULSE_GARDE_MIGRATIONS_OFF=1, PULSE_GARDE_TECHNIQUE_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
 "use strict";
 
 const fs = require("fs");
@@ -80,15 +83,69 @@ function migrationsTouchees(entree, racine, cwd) {
     .filter((rel) => rel && MIGRATION.test(rel) && suivi(racine, rel));
 }
 
+/** Le contenu de `fichier` après l'écriture décrite par l'entrée (Write, Edit, MultiEdit), ou null si on ne sait pas. */
+function contenuApres(entree, avant) {
+  const ti = entree.tool_input || {};
+  if (entree.tool_name === "Write") return typeof ti.content === "string" ? ti.content : null;
+  const edits = entree.tool_name === "MultiEdit" ? ti.edits : [ti];
+  if (!Array.isArray(edits)) return null;
+  let texte = avant;
+  for (const e of edits) {
+    if (!e || typeof e.old_string !== "string" || typeof e.new_string !== "string" || !texte.includes(e.old_string)) return null;
+    texte = e.replace_all ? texte.split(e.old_string).join(e.new_string) : texte.replace(e.old_string, () => e.new_string);
+  }
+  return texte;
+}
+
+/** Le refus d'une écriture de docs/technical.md qui pose une valeur inconnue, ou null. */
+function valeurInconnue(entree, racine, cwd) {
+  if (process.env.PULSE_GARDE_TECHNIQUE_OFF === "1" || !OUTILS_ECRITURE.has(entree.tool_name)) return null;
+  if (relatif(racine, entree.tool_input.file_path, cwd) !== "docs/technical.md") return null;
+  let avant = "";
+  try {
+    avant = fs.readFileSync(path.join(racine, "docs", "technical.md"), "utf8");
+  } catch (e) {
+    // fichier créé par cette écriture
+  }
+  const apres = contenuApres(entree, avant);
+  if (apres === null) return null;
+  const { alertes } = require("./lignes-technique");
+  const deja = new Set(alertes(avant));
+  const nouvelles = alertes(apres).filter((a) => !deja.has(a));
+  if (!nouvelles.length) return null;
+  return (
+    `🔒 Pulse a bloqué cette écriture de docs/technical.md. ${nouvelles.join(" ")} ` +
+    `Une autre valeur donnerait des consignes de mise en ligne ou de base fausses. À faire : écrivez l'une des valeurs possibles, ` +
+    `en minuscules, ou demandez à la personne laquelle correspond à son projet.`
+  );
+}
+
+/** La racine d'un projet Pulse dont docs/technical.md déclarera le pack next après cette écriture, ou null. */
+function projetNextApres(entree, cwd) {
+  const racine = projetNext(cwd);
+  if (racine) return racine;
+  if (entree.tool_name !== "Write" || !/^\*\*Pack de pile Pulse\*\*\s*:\s*next\b/m.test(String(entree.tool_input.content || ""))) return null;
+  for (let d = path.resolve(cwd); ; d = path.dirname(d)) {
+    try {
+      if (fs.readFileSync(path.join(d, "CLAUDE.md"), "utf8").includes("<!-- pulse_")) return d;
+    } catch (e) {
+      // pas de CLAUDE.md ici
+    }
+    if (fs.existsSync(path.join(d, ".git")) || path.dirname(d) === d) return null;
+  }
+}
+
 /** Décision pour une entrée de hook : { decision: "deny", raison }, ou null. */
 function evaluer(entree) {
-  if (process.env.PULSE_GARDE_MIGRATIONS_OFF === "1") return null;
   try {
     if (!entree || !entree.tool_input) return null;
     if (!OUTILS_ECRITURE.has(entree.tool_name) && entree.tool_name !== "Bash" && entree.tool_name !== "PowerShell") return null;
     const cwd = entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
-    const racine = projetNext(cwd);
+    const racine = projetNextApres(entree, cwd);
     if (!racine) return null;
+    const inconnue = valeurInconnue(entree, racine, cwd);
+    if (inconnue) return { decision: "deny", raison: inconnue };
+    if (process.env.PULSE_GARDE_MIGRATIONS_OFF === "1") return null;
     const touchees = migrationsTouchees(entree, racine, cwd);
     return touchees.length ? { decision: "deny", raison: message(touchees[0]) } : null;
   } catch (e) {
