@@ -2,8 +2,10 @@
 // Pulse – point d'entrée unique des garde-fous (hook PreToolUse) : un seul processus Node par appel d'outil.
 //
 // Lit l'entrée une fois et la passe au garde-fou des commandes (garde-commandes.js, Bash et PowerShell seulement),
-// au verrou des tests figés (tests-figes.js), au garde-fou anti-secrets (garde-secrets.js), puis au contrôle des paquets
-// installés (paquets.js : le seul qui interroge le réseau, en dernier, et seulement pour une commande d'installation). Retient la décision la plus stricte :
+// au verrou des tests figés (tests-figes.js), au garde-fou des specs validées (garde-spec.js : accord demandé), au
+// garde-fou anti-secrets (garde-secrets.js), puis au contrôle des paquets installés (paquets.js : le seul qui interroge
+// le réseau, et seulement pour une commande d'installation) ; enfin documents.js relève, sans rien décider, les constats
+// d'une spec ou d'un plan avant leur écriture, pour que fin-de-tour.js signale seulement les nouveaux. Retient la décision la plus stricte :
 // refus, puis demande d'accord ; les raisons d'un même niveau s'additionnent. Sans refus ni demande, une commande
 // réécrite par le garde-fou des commandes (sortie de règles coupée par un tube) passe, tube retiré (updatedInput).
 // Les garde-fous servent les projets Pulse seulement : ailleurs (un CLAUDE.md sans bloc « <!-- pulse_ » du modèle,
@@ -48,7 +50,8 @@ function principal() {
   if (!projetPulse(cwd)) return;
   const decisions = [];
   // Les commandes d'abord (rapide) : un refus est la décision la plus stricte, on s'arrête là.
-  for (const module of ["./garde-commandes", "./tests-figes", "./garde-secrets", "./paquets"]) {
+  // documents.noterAvant ne décide rien : il relève les constats d'une spec ou d'un plan avant leur écriture (fin-de-tour.js).
+  for (const module of ["./garde-commandes", "./tests-figes", "./garde-spec", "./garde-secrets", "./paquets", "./documents"]) {
     try {
       const d = require(module).evaluer(entree);
       decisions.push(d);
