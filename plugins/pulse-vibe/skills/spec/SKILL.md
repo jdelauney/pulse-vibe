@@ -20,7 +20,7 @@ Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans «
 1. **L'intention seulement.** La spec reste valable quelle que soit la solution technique : elle décrit des écrans, des informations, des règles et des résultats visibles, avec les mots du métier. Les fichiers, composants, routes, tables, bibliothèques, motifs de code et la manière de faire vont dans le plan (`/pulse:plan`). « Terminé quand » énonce des **résultats** observables par l'utilisateur, plutôt que des étapes de travail ; 2 à 4 suffisent.
 2. **Rien d'inventé.** Chaque information de la spec vient de l'US, du PRD, du brief, du glossaire, d'une spec déjà écrite ou d'une réponse de la personne. Un trou s'écrit à sa place `TBD: <question précise>` (« TBD: un rendez-vous annulé reste-t-il visible dans l'historique ? ») et se reprend dans « Questions en suspens ». Si la demande est trop vague pour écrire une spec utile (aucun acteur, aucune action ou aucun résultat identifiable), s'arrêter et demander une demande plus précise, avec un exemple de formulation.
 3. **Lisible d'un coup d'œil.** Des titres clairs, les critères en puces, et des **hors objectifs** explicites.
-4. **Verrouillée une fois validée.** La validation de la personne verrouille la spec (`Statut : verrouillée le AAAA-MM-JJ`). Une spec verrouillée se lit sans se réécrire ; un changement de besoin passe par une **nouvelle US** et sa spec (étape 0).
+4. **Verrouillée une fois validée.** La validation de la personne verrouille la spec (`Statut : verrouillée le AAAA-MM-JJ`). Une spec verrouillée se lit sans se réécrire (le garde-fou demande l'accord de la personne avant toute modification) ; un changement de besoin passe par une **nouvelle US** et sa spec (étape 0).
 
 ## Contexte
 
