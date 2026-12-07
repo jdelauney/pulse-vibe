@@ -99,7 +99,7 @@ Présenter chaque option en carte (« Présenter une option » de la démarche),
    - « Mise en place » : les étapes pas à pas avant la première tâche (comptes à créer, initialisation du squelette selon la documentation officielle, compléments à `.gitignore` et `.env.example`) ;
    - un schéma Mermaid simple de l'assemblage des pièces.
 2. **`CLAUDE.md`** (marqueurs absents : ajouter d'abord la section « Stack technique » du modèle, avec ses marqueurs (`pulse-aidd modele CLAUDE.md`, seulement à ce moment), le reste du fichier intact) : remplacer **uniquement** le contenu entre `<!-- pulse_pile:debut -->` et `<!-- pulse_pile:fin -->` (y compris la phrase « Pile non choisie… ») par : un résumé court de « Pile retenue » (5 lignes au plus), les commandes de « Commandes du projet » (une par ligne, « aucune » si absente), puis la ligne « Détails : `docs/technical.md` ».
-3. **`aidd_docs/memory/technical.md`** : une ligne datée par décision dans « Décisions techniques » (le choix et sa raison, en quelques mots ; les options écartées tiennent dans la même ligne). La pile reste dans `docs/technical.md` et le bloc « Stack technique ».
+3. **`aidd_docs/memory/technical.md`** : une ligne datée par décision dans « Décisions techniques » (le choix et sa raison après « Pourquoi : », options écartées comprises, puis la source : format des décisions des règles de la mémoire). La pile reste dans `docs/technical.md` et le bloc « Stack technique ».
 4. **Décisions difficiles à défaire** (langage ou framework, stockage des données, mécanisme de connexion, hébergement de données personnelles) : proposer un fichier de décision seulement si les 3 conditions des règles de la mémoire sont réunies. Montrer avant d'écrire.
 5. Lancer `pulse-aidd memoire`.
 

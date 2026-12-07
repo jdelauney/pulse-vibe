@@ -218,6 +218,61 @@ function marquerLus(entree, racine, lu) {
   fs.writeFileSync(relancesDe(racine, k), "0");
 }
 
+// Contrôles lancés pendant la session (sortie-courte.js : PostToolUse et PostToolUseFailure) : une ligne
+// « echec|reussite<TAB><commande> » par lancement, sous la clé de la session ; lus par fin-de-tour.js, qui y repère
+// une erreur corrigée (un échec puis une réussite de la même commande). `<clé>.rappel` : la tâche déjà rappelée.
+const controlesDe = (racine, k) => path.join(dossierEtat(racine), `${k}.controles`);
+const rappelDe = (racine, k) => path.join(dossierEtat(racine), `${k}.rappel`);
+
+/** Note un lancement de contrôle (`issue` : "echec" ou "reussite") sous la clé de la session. */
+function noterControle(entree, racine, issue, commande) {
+  const k = cle({ session_id: (entree || {}).session_id });
+  if (!k || !commande) return;
+  fs.mkdirSync(dossierEtat(racine), { recursive: true });
+  fs.appendFileSync(controlesDe(racine, k), `${issue}\t${String(commande).replace(/\s+/g, " ").trim()}\n`);
+}
+
+/** Les commandes passées d'un échec à une réussite dans le relevé de la session, dans l'ordre. */
+function erreursCorrigees(entree, racine) {
+  const k = cle({ session_id: (entree || {}).session_id });
+  if (!k) return [];
+  let lignes = [];
+  try {
+    lignes = fs.readFileSync(controlesDe(racine, k), "utf8").split("\n").filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+  const enEchec = new Set();
+  const corrigees = [];
+  for (const l of lignes) {
+    const [issue, commande] = l.split("\t");
+    if (issue === "echec") enEchec.add(commande);
+    else if (issue === "reussite" && enEchec.delete(commande) && !corrigees.includes(commande)) corrigees.push(commande);
+  }
+  return corrigees;
+}
+
+/** Vide le relevé des contrôles de la session. */
+function effacerControles(entree, racine) {
+  const k = cle({ session_id: (entree || {}).session_id });
+  if (k) fs.rmSync(controlesDe(racine, k), { force: true });
+}
+
+/** Vrai quand le rappel a déjà été fait pour cette tâche ; sinon retient la tâche et rend faux (un rappel par tâche). */
+function rappelFait(entree, racine, tache) {
+
+  const k = cle({ session_id: (entree || {}).session_id });
+  if (!k) return true;
+  try {
+    if (fs.readFileSync(rappelDe(racine, k), "utf8") === tache) return true;
+  } catch (e) {
+    // pas encore de rappel
+  }
+  fs.mkdirSync(dossierEtat(racine), { recursive: true });
+  fs.writeFileSync(rappelDe(racine, k), tache);
+  return false;
+}
+
 function effacerTour(entree, racine) {
   const k = cle(entree);
   if (!k) return;
@@ -240,4 +295,5 @@ function racineGit(cwd) {
   }
 }
 
-module.exports = { cle, dossierEtat, noter, parRacine, lireTour, ecrireTour, ecrireRelances, marquerLus, effacerTour, racineGit };
+module.exports = { cle, dossierEtat, noter, parRacine, lireTour, ecrireTour, ecrireRelances, marquerLus, effacerTour, racineGit, noterControle, erreursCorrigees, effacerControles, rappelFait };
+

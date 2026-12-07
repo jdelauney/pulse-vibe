@@ -499,3 +499,45 @@ test("défaut « IA » bloquant (defauts.js) dans un fichier écrit : bloqué ; 
   noter(d2, e2, "src/page.tsx");
   assert.strictEqual(lancer(d2, e2), null);
 });
+
+test("erreur corrigée pendant une réalisation : rappel d'inscrire le piège, une fois par tâche, sans bloquer", () => {
+  const d = projet();
+  const e = { session_id: session() };
+  const SORTIE = path.join(__dirname, "..", "scripts", "sortie-courte.js");
+  const lancement = (evenement, commande) => {
+    const r = spawnSync(process.execPath, [SORTIE], { cwd: d, input: JSON.stringify({ ...e, cwd: d, hook_event_name: evenement, tool_name: "Bash", tool_input: { command: commande }, tool_response: { stdout: "ok", stderr: "" } }), encoding: "utf8" });
+    assert.strictEqual(r.status, 0, r.stderr);
+  };
+  lancement("PostToolUseFailure", "npx vitest run");
+  lancement("PostToolUse", "npx vitest run");
+  assert.strictEqual(lancer(d, e), null, "sans réalisation en cours : pas de rappel");
+  marqueur(d);
+  lancement("PostToolUseFailure", "pulse-aidd preuve etat --exiger suite");
+  lancement("PostToolUse", "pulse-aidd preuve etat --exiger suite");
+  assert.strictEqual(lancer(d, e), null, "une preuve pas encore à jour relève de la démarche, pas d'un piège du projet");
+  lancement("PostToolUseFailure", "npx vitest run");
+  lancement("PostToolUse", "npx vitest run");
+  const sortie = lancer(d, e);
+  assert.ok(!sortie.decision, "le rappel ne bloque pas");
+  assert.match(sortie.hookSpecificOutput.additionalContext, /erreur vient d'être corrigée \(« npx vitest run »/);
+  assert.match(sortie.hookSpecificOutput.additionalContext, /Pièges et leçons/);
+  lancement("PostToolUseFailure", "npx tsc --noEmit");
+  lancement("PostToolUse", "npx tsc --noEmit");
+  assert.strictEqual(lancer(d, e), null, "même tâche : un seul rappel");
+});
+
+test("erreur corrigée et constat dans le même tour : le rappel rejoint la raison du blocage ; deux réussites seules : rien", () => {
+  const d = projet();
+  const e = { session_id: session() };
+  marqueur(d);
+  tour.noterControle(e, tour.racineGit(d), "reussite", "npm test");
+  tour.noterControle(e, tour.racineGit(d), "reussite", "npm test");
+  assert.deepStrictEqual(tour.erreursCorrigees(e, tour.racineGit(d)), []);
+  tour.noterControle(e, tour.racineGit(d), "echec", "npm test");
+  tour.noterControle(e, tour.racineGit(d), "reussite", "npm test");
+  ecrire(d, "src/a.js", "parseFloat(x)\n");
+  noter(d, e, "src/a.js");
+  const sortie = lancer(d, e);
+  assert.strictEqual(sortie.decision, "block");
+  assert.match(sortie.reason, /parseFloat[\s\S]*erreur vient d'être corrigée/);
+});

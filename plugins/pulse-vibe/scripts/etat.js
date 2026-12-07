@@ -12,6 +12,8 @@
 //   questions: 2                         questions ouvertes (« - [ ] Q<n> ») sous « ## Questions en attente » des plans (ligne absente à zéro)
 //   realisation: perimee                le marqueur aidd_docs/tasks/realisation.json n'a pas bougé depuis plus de 6 heures (ligne absente sinon)
 //   aussi: /pulse:… — …                  alternatives utiles (zéro, une ou plusieurs lignes)
+//                                        dont « /pulse:memory actualiser » quand des faits ancrés de la mémoire
+//                                        concernent des fichiers modifiés depuis (memoire-controle.js aRevoir)
 //   etapes: brief=fait prd=fait technique=a-faire design=facultatif us=a-faire spec=a-faire plan=a-faire realisation=a-faire en-ligne=non
 //   mvp: 2/6                             tâches terminées / tâches des plans des US Indispensables
 // Options : --sans-git (ne lit pas Git), --aujourdhui AAAA-MM-JJ (date de référence, pour les tests),
@@ -336,6 +338,14 @@ function retourArriere(texte, aujourdhui = Date.now()) {
   return aujourdhui - Date.parse(date) <= 183 * 86400000 ? "recent" : "ancien";
 }
 
+function memoireARevoir(racine) {
+  try {
+    return require("./memoire-controle").aRevoir(racine).length;
+  } catch (e) {
+    return 0;
+  }
+}
+
 function lireFaits(racine, { git = true, aujourdhui = Date.now() } = {}) {
   const p = (...x) => path.join(racine, ...x);
   const texteClaude = lireSi(p("CLAUDE.md"));
@@ -357,6 +367,8 @@ function lireFaits(racine, { git = true, aujourdhui = Date.now() } = {}) {
     modeleAncien: claude.etat === "pulse" && modeleAncien(racine, texteClaude),
     codeExistant: codeExistant(racine),
     conventionsVides: conventionsVides(lireSi(p("aidd_docs", "memory", "technical.md"))),
+    // Faits de la mémoire ancrés à des fichiers modifiés depuis (memoire-controle.js, un seul git log).
+    memoireARevoir: git ? memoireARevoir(racine) : 0,
     // Repère écrit par /pulse:tech, chemin A (projet existant) : un projet neuf compare des options, même avec un squelette posé.
     pileObservee: /Projet existant : pile observée/.test(lireSi(p("docs", "technical.md")) || ""),
     secretsProteges: (lireSi(p(".claude", "settings.json")) || "").includes("Read(./.env)"),
@@ -405,6 +417,7 @@ function decider(f) {
       else if (!f.controlesAutorises) aussi.push("/pulse:init — régler les autorisations : laisser les assistants lancer les contrôles du projet sans vous redemander à chaque fois");
     }
     if (f.modeleAncien) aussi.push("/pulse:init — remettre les contrôles du projet à jour");
+    if (f.memoireARevoir) aussi.push(`/pulse:memory actualiser — ${f.memoireARevoir} point(s) de la mémoire concernent des fichiers modifiés depuis : à relire`);
     if (pileChoisie && f.depotDistant === "a-decider") aussi.push("/pulse:init — relier le projet à un dépôt distant (facultatif)");
     // Site en ligne dont le retour arrière n'a jamais été essayé, ou pas depuis plus de 6 mois (deploy/production.md § 7).
     if (f.enLigne && f.retourArriere !== "recent") aussi.push("/pulse:deploy production — essayer une fois le retour arrière, au calme, pour savoir le faire le jour d'une panne");

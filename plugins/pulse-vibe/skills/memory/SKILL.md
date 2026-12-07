@@ -4,7 +4,7 @@ argument-hint: "[creer | actualiser | compacter | retenir \"leçon ou décision\
 disable-model-invocation: true
 model: haiku
 effort: low
-allowed-tools: Bash(pulse-aidd contexte memory) Bash(pulse-aidd agent memory-compactor) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd memoire) Bash(pulse-aidd pile reference *) Read Glob Grep Bash(git status *) Bash(git log *) Bash(git diff *) Bash(wc -l aidd_docs/memory/*) Write(aidd_docs/memory/**) Edit(aidd_docs/memory/**) Edit(./CLAUDE.md)
+allowed-tools: Bash(pulse-aidd contexte memory) Bash(pulse-aidd agent memory-compactor) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd memoire) Bash(pulse-aidd memoire --controle) Bash(pulse-aidd memoire --a-revoir) Bash(pulse-aidd pile reference *) Read Glob Grep Bash(git status *) Bash(git log *) Bash(git diff *) Bash(wc -l aidd_docs/memory/*) Write(aidd_docs/memory/**) Edit(aidd_docs/memory/**) Edit(./CLAUDE.md)
 ---
 
 # /pulse:memory – La mémoire du projet
@@ -56,35 +56,38 @@ La conversation principale lit le projet, montre chaque ajout ou correction et �
 
 Modifier seulement après l'accord de la personne.
 
-1. **Comparer** chaque fichier de `aidd_docs/memory/` avec le projet réel (`docs/`, code, `git log`). Relever :
+1. **Lancer les contrôles** : `pulse-aidd memoire --controle` et `pulse-aidd memoire --a-revoir` (ce qu'ils relèvent, ancrage et archive : `pulse-aidd reference memory/controle-archive.md`). Leurs constats ouvrent la liste, tels quels, faits à revoir en tête.
+2. **Comparer** ensuite chaque fichier de `aidd_docs/memory/` avec le projet réel (`docs/`, code, `git log`), pour ce que les contrôles ne voient pas. Relever :
    - une affirmation que le code ou les documents contredisent, ou devenue fausse ;
    - un fichier ou une commande cités mais introuvables ;
    - un fait présent à deux endroits (garder un seul endroit) ;
    - un choix, une convention ou un piège visibles dans le projet mais absents de la mémoire ;
    - un mot du métier employé dans `docs/` ou le code mais absent du glossaire, ou employé dans deux sens ;
    - un `{{…}}`, une section vide ou un commentaire de modèle restant ;
-   - un secret ou une donnée personnelle réelle (à retirer en priorité).
-2. **Présenter** les constats en liste numérotée courte : fichier, constat, correction proposée.
+   - un secret ou une donnée personnelle réelle (à retirer en priorité) ;
+   - deux faits qui se contredisent, dans la mémoire ou entre la mémoire et `docs/` (section « À trancher » : la personne choisit) ;
+   - une décision sans raison (cinq au plus par passage : proposer la raison d'après les documents et `git log`).
+3. **Présenter** les constats en liste numérotée courte : fichier, constat, correction proposée ; « À trancher » en premier, sous forme de question.
    Liste vide : dire que la mémoire est à jour, puis passer à « Brancher et synchroniser ».
-3. **Demander** (AskUserQuestion, choix multiples) quelles corrections appliquer. Appliquer uniquement celles-là, ligne par ligne.
+4. **Demander** (AskUserQuestion, choix multiples) quelles corrections appliquer. Appliquer uniquement celles-là, ligne par ligne ; un fait remplacé ou retiré descend dans l'archive (`controle-archive.md`).
 
 ### Action `retenir`
 
 1. **Comprendre** ce qui est à retenir (l'argument, ou à défaut la conversation en cours). Si c'est flou, poser **une** question.
 2. **Écarter** ce qui sort du rôle de la mémoire : une préférence passagère, une note de travail, une chose que le code montre déjà, un secret. L'expliquer en une phrase.
 3. **Choisir la destination** avec le tableau « Où va chaque information » des règles. Pour une décision, vérifier les **3 conditions** d'un fichier de décision : seulement si elles sont réunies, l'écrire d'après son modèle (`pulse-aidd modele aidd-memory-decision.md`) ; sinon, une ligne datée suffit.
-4. **Vérifier les doublons et contradictions** : si la mémoire dit déjà la même chose, la garder telle quelle ; si elle dit le contraire, proposer de **remplacer** l'ancienne ligne.
-5. **Montrer** la ligne exacte (ou le fichier de décision) et sa destination. Demander : « Ajouter (Recommandé) » / « Modifier » / « Abandonner ».
+4. **Vérifier les doublons et contradictions** : si la mémoire dit déjà la même chose, la garder telle quelle ; si elle dit le contraire, proposer de **remplacer** l'ancienne ligne, qui descend dans l'archive avec la date et la raison (`pulse-aidd reference memory/controle-archive.md`).
+5. **Montrer** la ligne exacte (ou le fichier de décision) et sa destination. Une décision suit le format des règles (date, « Pourquoi : », source) ; un fait qui vise un fichier précis porte son ancrage `(fichiers : … ; AAAA-MM-JJ)`. Demander : « Ajouter (Recommandé) » / « Modifier » / « Abandonner ».
 6. Écrire, puis « Brancher et synchroniser ».
 
 ### Action `compacter`
 
-La mémoire chargée à chaque session occupe le contexte de chaque conversation : limite de **200 lignes** au total pour `aidd_docs/memory/*.md`, compactage proposé à **95 %** (190 lignes), cible **140 lignes** pour garder de la place.
+La mémoire chargée à chaque session occupe le contexte de chaque conversation : limites de **200 lignes** et **14 000 caractères** au total pour `aidd_docs/memory/*.md`, compactage proposé à **95 %** de l'une des deux, cibles **140 lignes** et **9 800 caractères** pour garder de la place.
 
 1. **Mettre la version actuelle à l'abri** : `git status --short -- aidd_docs/memory/` doit être vide, pour pouvoir revenir en arrière. Sinon, dire en une phrase que des changements de la mémoire ne sont pas encore enregistrés, proposer de taper `/pulse:commit` d'abord, et s'arrêter.
-2. **Mesurer** : `wc -l aidd_docs/memory/*.md` (hors `README.md`).
-3. **Déléguer** au sous-agent **`pulse:memory-compactor`** : la limite et la cible (ci-dessus), le nombre de lignes de chaque fichier. S'il est indisponible, faire le travail soi-même en suivant **strictement** ses consignes (`pulse-aidd agent memory-compactor`), et le signaler.
-4. **Présenter** en langage simple : lignes avant → après, puis les changements regroupés (resserré, déplacé, corrigé, retiré), en commençant par les retraits et les corrections ; montrer `git diff --stat -- aidd_docs/memory/` et les fichiers créés. Signaler en premier un secret retiré ou une contradiction à trancher.
+2. **Mesurer** : `pulse-aidd memoire` (lignes et caractères au total) et `wc -l aidd_docs/memory/*.md` (hors `README.md`).
+3. **Déléguer** au sous-agent **`pulse:memory-compactor`** : les limites et les cibles (ci-dessus), le nombre de lignes de chaque fichier et le total de caractères. S'il est indisponible, faire le travail soi-même en suivant **strictement** ses consignes (`pulse-aidd agent memory-compactor`), et le signaler.
+4. **Présenter** en langage simple : lignes avant → après, puis les changements regroupés (resserré, déplacé, corrigé, archivé), en commençant par les retraits et les corrections ; montrer `git diff --stat -- aidd_docs/memory/` et les fichiers créés. Signaler en premier un secret retiré ou une contradiction à trancher (la personne choisit, AskUserQuestion).
 5. **Faire valider** (AskUserQuestion) : « Garder la mémoire compactée (Recommandé) » / « Voir le détail d'abord » / « Revenir à la version d'avant ». Pour revenir : `git restore -- aidd_docs/memory/`, puis supprimer les fichiers créés par l'agent (listés dans sa réponse) en le disant.
 6. « Brancher et synchroniser », puis prochaine étape : `/pulse:commit` (message `docs: mémoire compactée`).
 

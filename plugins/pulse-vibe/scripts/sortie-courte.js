@@ -11,6 +11,8 @@
 // officiels passent par `pulse-aidd preuve`, qui résume déjà), les sorties de pulse-aidd (les règles se lisent en
 // entier), une sortie qui contient une clé secrète (motifs.js : rien n'est copié), et toute commande qui n'est ni un
 // outil de test, de contrôle ou de construction connu (CONTROLE) ni une commande de « Commandes du projet ».
+// Chaque lancement d'un contrôle, réussi (PostToolUse) ou en échec (PostToolUseFailure), est aussi noté dans le relevé
+// de la session (tour.noterControle), `pulse-aidd preuve` compris : fin-de-tour.js y repère une erreur corrigée.
 // Silencieux hors d'un projet Pulse et sur toute erreur.
 // Module : estControle(commande, racine), vueCourte(texte, chemin) → texte | null.
 "use strict";
@@ -86,14 +88,28 @@ function ranger(racine, texte) {
   return fichier.replace(/\\/g, "/");
 }
 
+/** Note le lancement d'un contrôle (ou de `pulse-aidd preuve`) dans le relevé de la session. */
+function noterLancement(entree, racine) {
+  const commande = String((entree.tool_input && entree.tool_input.command) || "").trim();
+  // Seules les preuves qui lancent les tests ou la construction comptent : « preuve etat » contrôle la démarche, pas le projet.
+  if (!/^pulse-aidd\s+preuve\s+(lancer|construire)\b/.test(commande) && !estControle(commande, racine)) return;
+  // Une sortie interrompue ne dit rien de l'issue.
+  if (entree.tool_response && entree.tool_response.interrupted) return;
+  require("./tour").noterControle(entree, racine, entree.hook_event_name === "PostToolUseFailure" ? "echec" : "reussite", commande);
+}
+
 function principal() {
   const entree = JSON.parse(fs.readFileSync(0, "utf8"));
-  const reponse = entree && entree.tool_response;
-  if (!reponse || typeof reponse !== "object" || typeof reponse.stdout !== "string" || reponse.interrupted || reponse.isImage) return;
+  if (!entree || typeof entree !== "object") return;
   const cwd = entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
   if (!require("./garde").projetPulse(cwd)) return;
   const racine = require("./tour").racineGit(cwd);
-  if (!racine || !estControle(entree.tool_input && entree.tool_input.command, racine)) return;
+  if (!racine) return;
+  noterLancement(entree, racine);
+  if (entree.hook_event_name === "PostToolUseFailure") return; // une sortie en échec reste telle quelle
+  const reponse = entree.tool_response;
+  if (!reponse || typeof reponse !== "object" || typeof reponse.stdout !== "string" || reponse.interrupted || reponse.isImage) return;
+  if (!estControle(entree.tool_input && entree.tool_input.command, racine)) return;
   const complet = [reponse.stdout, typeof reponse.stderr === "string" ? reponse.stderr : ""].filter((s) => s.trim()).join("\n");
   if (vueCourte(complet, "") === null) return;
   if (require("./motifs").trouverSecrets(complet).length) return;

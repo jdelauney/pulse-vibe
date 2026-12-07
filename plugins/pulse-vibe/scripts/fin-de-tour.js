@@ -242,6 +242,29 @@ const liste = (constats) => {
   return vus.join("\n");
 };
 
+/** Ajoute un texte au contexte de l'agent, sans bloquer la fin du tour. */
+function informer(evenement, texte) {
+  fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: evenement, additionalContext: texte } }));
+}
+
+/**
+ * Le rappel d'inscrire une erreur corrigée, ou null : pendant une réalisation (marqueur vivant), un contrôle passé
+ * d'un échec à une réussite depuis le dernier rappel, et pas encore de rappel pour cette tâche.
+ */
+function rappelCorrection(cleEntree, racine) {
+  const tour = require("./tour");
+  const corrigees = tour.erreursCorrigees(cleEntree, racine);
+  if (!corrigees.length) return null;
+  tour.effacerControles(cleEntree, racine);
+  const m = require("./realisation").lire(racine);
+  if (!m || tour.rappelFait(cleEntree, racine, `${m.us || ""}-${m.tache || ""}`)) return null;
+  const commande = corrigees[0].length > 80 ? `${corrigees[0].slice(0, 79)}…` : corrigees[0];
+  return (
+    `Pulse – une erreur vient d'être corrigée (« ${commande} » échouait, puis a réussi). ` +
+    "Si elle peut revenir, proposez à la personne de l'inscrire dans « Pièges et leçons » de la mémoire, à l'étape Mémoire de la tâche (en mode autonome, avec les questions regroupées)."
+  );
+}
+
 function principal() {
   const entree = JSON.parse(fs.readFileSync(0, "utf8"));
   if (!entree || typeof entree !== "object") return;
@@ -258,8 +281,10 @@ function principal() {
   const racine = tour.racineGit(cwd);
   if (!racine) return;
 
+  // Erreur corrigée pendant une réalisation (relevé des contrôles de sortie-courte.js) : un rappel, une fois par tâche.
+  const rappel = evenement === "Stop" ? rappelCorrection(cleEntree, racine) : null;
   const etat = tour.lireTour(cleEntree, racine);
-  if (!etat.fichiers.length) return;
+  if (!etat.fichiers.length) return rappel && informer(evenement, rappel);
   const rapides = evenement === "Stop" || AGENTS_CONTROLES_RAPIDES.includes(agent);
   const constats = [];
   // Chaque fichier se contrôle avec les règles de sa propre racine Git (dépôt principal ou dossier à part).
@@ -270,7 +295,10 @@ function principal() {
     if (rapides && pendantUneTache(groupe, racine)) constats.push(...lancerControles(groupe.racine, controlesRapides(groupe.racine), groupe.fichiers));
   }
   // Le relevé n'est jamais réécrit (des écritures en parallèle s'y ajoutent) : seule la part lue est marquée contrôlée.
-  if (!constats.length) return tour.marquerLus(cleEntree, racine, etat.lu);
+  if (!constats.length) {
+    tour.marquerLus(cleEntree, racine, etat.lu);
+    return rappel && informer(evenement, rappel);
+  }
 
   // stop_hook_active : seulement un indice, quand le compteur a été perdu.
   const relances = Math.max(etat.relances, entree.stop_hook_active === true ? 1 : 0);
@@ -285,7 +313,8 @@ function principal() {
   tour.ecrireRelances(cleEntree, racine, relances + 1);
   const raison =
     `Pulse a contrôlé les fichiers écrits pendant ce tour et trouvé des points à corriger :\n${liste(constats)}\n` +
-    "Corrigez ces points, puis relancez le contrôle cité (ou `pulse-aidd verifier` pour une clé). Expliquez ensuite le blocage à la personne en une phrase simple.";
+    "Corrigez ces points, puis relancez le contrôle cité (ou `pulse-aidd verifier` pour une clé). Expliquez ensuite le blocage à la personne en une phrase simple." +
+    (rappel ? `\n${rappel}` : "");
   fs.writeSync(1, JSON.stringify({ decision: "block", reason: raison }));
 }
 
