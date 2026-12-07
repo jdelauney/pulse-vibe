@@ -1110,7 +1110,7 @@ function sortieHook(d, entree) {
   return JSON.stringify({ hookSpecificOutput: sortie });
 }
 
-module.exports = { evaluer, sortieHook };
+module.exports = { evaluer, sortieHook, MESSAGES };
 
 if (require.main === module) {
   let entree = null;

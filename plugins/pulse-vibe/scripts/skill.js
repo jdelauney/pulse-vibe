@@ -621,6 +621,19 @@ function constatsAgent(m, ajouter, convention) {
   if (!e.champs.model) ajouter("K11", convention, 1, "model absent : l'écrire (haiku, sonnet ou opus) pour un coût et une qualité prévisibles");
 }
 
+/** Les règles K que verifier() produit, avec leur raison ; à tenir à jour avec les appels à ajouter() ci-dessus.
+ *  Les autres (K1, K6, K10, K12 à K14) relèvent du jugement ou de `mesurer`. */
+const REGLES_VERIFIEES = {
+  K2: "sans description lisible, ou trop longue, Claude ne sait pas quand lancer la skill",
+  K3: "une skill à effets lancée par le modèle agit sans que la personne l'ait demandé",
+  K4: "un motif trop large autorise d'avance un envoi, une suppression ou un geste de production",
+  K5: "une compaction garde seulement le début d'une skill : le Processus doit y tenir",
+  K7: "au-delà de sa limite de lecture, un texte est coupé ou réduit à un aperçu",
+  K8: "un passage recopié dans deux skills finit par se contredire",
+  K9: "une consigne négative dit quoi éviter sans dire quoi faire",
+  K11: "un agent dont les consignes citent un outil indisponible ne peut pas les suivre",
+};
+
 /** Les constats d'une skill, d'un agent ou d'un dossier : [{ regle, gravite, fichier, ligne, message }]. */
 function verifier(chemin, options = {}) {
   const mesures = mesurer(chemin);
@@ -961,4 +974,4 @@ if (require.main === module) {
   else process.exitCode = main(args);
 }
 
-module.exports = { mesurer, verifier, usage, lireEntete, listeOutils, couvre, SENSIBLES, HORS_PROJET, estSensible, injectionLisible, main };
+module.exports = { mesurer, verifier, REGLES_VERIFIEES, usage, lireEntete, listeOutils, couvre, SENSIBLES, HORS_PROJET, estSensible, injectionLisible, main };

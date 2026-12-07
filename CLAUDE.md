@@ -37,10 +37,22 @@ Dans un plugin (chemins relatifs à son dossier) :
 - `allowed-tools` d'un skill : seulement des motifs précis (`Bash(pulse-aidd contexte *)`, `Bash(git status *)`). Les envois, suppressions, fusions, envois forcés, changements de configuration et les sous-commandes qui touchent la production (`pulse-aidd secrets generer|envoyer|elaguer|redeployer`) passent par la demande d'autorisation de Claude Code. Le test de couverture de `coherence.test.js` vérifie que chaque `pulse-aidd <sous-commande>` citée est autorisée.
 - Fins de ligne LF partout (`.gitattributes`).
 
+## Doctrine des hooks
+
+Chaque contrôle d'un hook (`garde.js`, `fin-de-tour.js` et ceux qu'ils appellent, `scripts/garde.js` d'un pack) a un niveau, cité dans l'en-tête de son script :
+
+- **silencieux** : relève sans rien dire (`documents.js` avant l'écriture d'une spec) ;
+- **informer** : ajoute un texte au contexte, sans bloquer (rappels, contrôle d'un sous-agent qui n'écrit pas) ;
+- **exiger** : rien ne passe sans action : fin de tour bloquée tant que le constat reste, ou accord de la personne demandé (« ask »). Seulement pour une règle sans faux positif mesuré (`tests/chaque-regle.test.js` : un exemple proche qui ne la déclenche pas) ;
+- **refuser** : l'appel est refusé (« deny »), avec son alternative. Seulement pour l'irréversible (envoi forcé, secret écrit ou lu, suppression totale) ou un fichier qui se déclare figé.
+
+Un contrôle de fin de tour juge les seuls fichiers du tour et ne signale que le nouveau (constats d'avant le tour écartés) ; 10 constats au plus par message. Le message pour la personne (« Expliquez simplement… ») reste séparé de ce que Claude doit corriger.
+
 ## Avant de rendre la main
 
-- `node --test plugins/*/tests/*.test.js cli/tests/*.test.js` passe (depuis la racine du dépôt). Il comprend :
+- `node --test plugins/*/tests/*.test.js cli/tests/*.test.js` passe (depuis la racine du dépôt). `node outils/temoin.js` la lance seulement si l'arbre a changé depuis sa dernière réussite (`--forcer` pour la relancer, `--bilan` pour le temps gagné sur 7 jours). Elle comprend :
   - `budget-contexte.test.js` : le contexte chargé par chaque commande reste sous son plafond, comme le contexte relu à chaque échange dans un projet neuf (son `CLAUDE.md` et la mémoire importée) ; un plafond se relève seulement avec la mesure et la raison ;
+  - `chaque-regle.test.js` : chaque règle d'un garde-fou ou d'un contrôle (familles de `plugins/pulse-vibe/tests/regles/`, liste lue dans le module qui l'applique) a un exemple qui la déclenche et un exemple proche qui ne la déclenche pas ;
   - `documentation.test.js` : README, mémo et ce fichier suivent le code ; une fonction ajoutée s'y documente dans le même commit ;
   - `skills-pulse.test.js` : chaque skill et chaque agent de la méthode et du pack (ceux de `pulse-skills` : `pulse-skills.test.js`) passe `pulse-aidd skill verifier` sans constat bloquant (règles de `plugins/pulse-skills/references/regles-skills.md`) ;
   - `wiki.test.js` : chaque commande a sa page dans le wiki, synchronisée avec son SKILL.md, dans la charte et sans jargon. Commande ajoutée, renommée ou décrite autrement : `node outils/wiki/synchroniser.js` (`--creer` pour la page d'une nouvelle commande), puis rédiger sa page. Page du wiki modifiée : `node outils/wiki/indexer.js`.

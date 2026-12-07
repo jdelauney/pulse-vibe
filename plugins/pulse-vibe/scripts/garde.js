@@ -11,6 +11,9 @@
 // Les garde-fous servent les projets Pulse seulement : ailleurs (un CLAUDE.md sans bloc « <!-- pulse_ » du modèle,
 // du dossier courant jusqu'à la racine du dépôt), l'outil passe sans contrôle.
 // Fail-open : en cas d'erreur, l'outil passe. Désactivation de chaque garde-fou : voir son en-tête.
+// Niveaux (doctrine des hooks, CLAUDE.md du dépôt) : refuser l'irréversible (envoi forcé, secret écrit ou lu, suppression
+// totale, test figé) ; exiger l'accord de la personne (spec validée, commande qui supprime, envoie ou publie, paquet
+// douteux) ; silencieux pour documents.js. Chaque règle a ses exemples dans tests/regles/ (chaque-regle.test.js).
 "use strict";
 
 const fs = require("fs");

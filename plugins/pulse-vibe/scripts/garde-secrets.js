@@ -33,18 +33,34 @@ function lireEntree() {
   }
 }
 
-// Décision rendue par un contrôle : refus ("deny") ou demande d'accord ("ask"). Levée, puis rendue par evaluer().
+// Les règles du garde-fou : un code court par décision, avec sa raison et sa correction (tests/regles/garde-secrets.js).
+const REGLES = {
+  ecritureSecret: { pourquoi: "Une clé secrète écrite dans le code finirait sur GitHub et sur Internet.", correction: "Placer la valeur dans .env, le nom seul dans .env.example, ou un texte comme VOTRE_CLE_ICI pour un exemple." },
+  ecritureControle: { pourquoi: "L'écriture modifie le contrôle des secrets avant commit.", correction: "Passer par `pulse-aidd installer-ci --forcer` puis `pulse-aidd installer-hook`." },
+  lectureEnv: { pourquoi: "Le fichier .env contient les secrets du projet : son contenu reste hors de la conversation.", correction: "Lister les variables avec `pulse-aidd secrets inventaire` ; lire les noms dans .env.example." },
+  filtreCouvreEnv: { pourquoi: "Le filtre de la recherche couvre un .env, même quand .gitignore l'écarte.", correction: "Un filtre qui nomme le type de fichier cherché (par exemple « *.ts »)." },
+  envNonIgnore: { pourquoi: "Un .env absent de .gitignore serait lu par la recherche.", correction: "Ajouter « .env* » au .gitignore." },
+  ajoutForceListeInconnue: { pourquoi: "Avec -f, un .env ignoré venu d'une liste illisible partirait dans Git.", correction: "Nommer les fichiers dans la commande, sans -f." },
+  envEnregistre: { pourquoi: "Le fichier .env contient les secrets et ne doit jamais être enregistré dans Git.", correction: "Vérifier .env dans .gitignore, puis « git restore --staged .env »." },
+  secretCommit: { pourquoi: "Un fichier enregistré par la commande contient une clé secrète.", correction: "Déplacer la valeur dans .env, ou la remplacer par VOTRE_CLE_ICI si c'est un exemple." },
+  envPousse: { pourquoi: "Un .env enregistré dans Git serait envoyé sur le dépôt distant.", correction: "Ajouter .env au .gitignore, « git rm --cached .env », nouveau commit ; révoquer une clé déjà envoyée." },
+  listeInconnue: { pourquoi: "La liste des fichiers est lue ailleurs : Pulse ne peut pas vérifier qu'elle ne contient ni .env ni secret.", correction: "Nommer les fichiers dans la commande." },
+};
+
+// Décision rendue par un contrôle : refus ("deny") ou demande d'accord ("ask"), avec les codes des règles en cause
+// (plusieurs quand un même refus réunit plusieurs problèmes). Levée, puis rendue par evaluer().
 class Decision {
-  constructor(decision, raison) {
+  constructor(decision, raison, regles) {
     this.decision = decision;
     this.raison = raison;
+    this.regles = [].concat(regles);
   }
 }
-function refuser(raison) {
-  throw new Decision("deny", raison);
+function refuser(raison, regles) {
+  throw new Decision("deny", raison, regles);
 }
-function demander(raison) {
-  throw new Decision("ask", raison);
+function demander(raison, regles) {
+  throw new Decision("ask", raison, regles);
 }
 
 function git(args, cwd) {
@@ -93,7 +109,7 @@ function verifierEcriture(ti) {
   if (Array.isArray(ti.edits)) for (const e of ti.edits) morceaux.push(e && e.new_string);
   const secrets = trouverSecrets(morceaux.filter((m) => typeof m === "string").join("\n"));
   if (!secrets.length) {
-    if (estControleAvantCommit(fichier)) demander(`🔒 ${MESSAGE_CONTROLE}`);
+    if (estControleAvantCommit(fichier)) demander(`🔒 ${MESSAGE_CONTROLE}`, "ecritureControle");
     return;
   }
 
@@ -104,7 +120,8 @@ function verifierEcriture(ti) {
       `et lisez la valeur côté serveur, comme l'indique « Secrets et variables d'environnement » de docs/technical.md. ` +
       `S'il s'agit d'un exemple, remplacez la valeur par un texte comme VOTRE_CLE_ICI. ` +
       `Si cette clé a déjà été montrée ou envoyée ailleurs (dépôt distant, conversation), proposez /pulse:secrets fuite.\n` +
-      `Expliquez cela simplement à la personne, puis corrigez.`
+      `Expliquez cela simplement à la personne, puis corrigez.`,
+    "ecritureSecret"
   );
 }
 
@@ -148,7 +165,8 @@ function verifierLecture(outil, ti, cwd) {
       : `🔒 Pulse garde le contenu de « ${nomReel(visee) || visee} » hors de la conversation : ce fichier contient les secrets du projet.\n`) +
       (nonIgnore ? `Cette recherche le lirait, car il ne figure pas dans .gitignore. À faire d'abord : ajouter « .env* » au .gitignore.\n` : "") +
       `À la place : \`pulse-aidd secrets inventaire\` liste les variables (noms, présence, sans aucune valeur) ; ` +
-      `.env.example donne les noms attendus. La personne modifie elle-même .env dans son éditeur.`
+      `.env.example donne les noms attendus. La personne modifie elle-même .env dans son éditeur.`,
+    parFiltre ? "filtreCouvreEnv" : nonIgnore ? "envNonIgnore" : "lectureEnv"
   );
 }
 
@@ -275,7 +293,7 @@ function lignesAjoutees(diff) {
 
 // Contrôle les appels git qui visent un même dépôt ; les constats s'ajoutent à `etat`.
 function controlerAppels(appels, dossier, racine, etat) {
-  const { problemes, fichiersEnv, secretsTrouves, listesInconnues } = etat;
+  const { problemes, codes, fichiersEnv, secretsTrouves, listesInconnues } = etat;
   const noter = (fichier, contenu) => {
     const s = trouverSecrets(contenu);
     if (s.length) secretsTrouves.set(fichier, s);
@@ -291,6 +309,7 @@ function controlerAppels(appels, dossier, racine, etat) {
         `Les fichiers de ce « git add -f » viennent d'une liste que Pulse ne peut pas lire (tube, entrée standard ou fichier écrit par la même commande) ; ` +
           `avec -f, un .env ignoré partirait dans Git.\nÀ faire : nommer les fichiers dans la commande (« git add <fichier> <fichier> »), sans -f.`
       );
+      codes.add("ajoutForceListeInconnue");
       continue;
     }
     if (depuis === null) listesInconnues.push("git add");
@@ -333,6 +352,7 @@ function controlerAppels(appels, dossier, racine, etat) {
           `À faire : ajouter .env au .gitignore, puis « git rm --cached ${envSuivis[0]} » et faire un nouveau commit. ` +
           `Si une vraie clé a déjà été envoyée, il faut la révoquer et en créer une nouvelle chez le fournisseur (/pulse:secrets fuite).`
       );
+      codes.add("envPousse");
     }
   }
 }
@@ -343,7 +363,7 @@ function verifierGit(commande, cwd, dialecte) {
   if (!appels.length) return;
 
   // Chaque appel vise son propre dépôt (option -C), à contrôler séparément.
-  const etat = { problemes: [], fichiersEnv: new Set(), secretsTrouves: new Map(), listesInconnues: [] };
+  const etat = { problemes: [], codes: new Set(), fichiersEnv: new Set(), secretsTrouves: new Map(), listesInconnues: [] };
   const parDossier = new Map();
   for (const a of appels) {
     const dossier = a.prefixe[0] === "-C" ? path.resolve(cwd, a.prefixe[1]) : cwd;
@@ -354,9 +374,10 @@ function verifierGit(commande, cwd, dialecte) {
     const racine = (git(["rev-parse", "--show-toplevel"], dossier) || "").trim();
     if (racine) controlerAppels(groupe, dossier, racine, etat); // sinon : pas un dépôt Git
   }
-  const { problemes, fichiersEnv, secretsTrouves } = etat;
+  const { problemes, codes, fichiersEnv, secretsTrouves } = etat;
 
   if (fichiersEnv.size) {
+    codes.add("envEnregistre");
     problemes.push(
       `Le fichier ${[...fichiersEnv].join(", ")} contient vos secrets et ne doit jamais être enregistré dans Git.\n` +
         `À faire : vérifier que « .env » figure dans .gitignore, retirer le fichier de l'index si besoin ` +
@@ -364,6 +385,7 @@ function verifierGit(commande, cwd, dialecte) {
     );
   }
   for (const [fichier, types] of secretsTrouves) {
+    codes.add("secretCommit");
     problemes.push(
       `« ${fichier} » semble contenir une ${types.join(", ")}.\n` +
         `À faire : déplacer la valeur dans .env et la lire côté serveur, ` +
@@ -375,13 +397,15 @@ function verifierGit(commande, cwd, dialecte) {
     refuser(
       `🔒 Pulse a bloqué cette commande Git pour protéger vos secrets.\n\n` +
         problemes.map((p, i) => `${i + 1}. ${p}`).join("\n\n") +
-        `\n\nExpliquez simplement le problème à la personne, corrigez-le, puis relancez la commande.`
+        `\n\nExpliquez simplement le problème à la personne, corrigez-le, puis relancez la commande.`,
+      [...codes]
     );
   }
   if (etat.listesInconnues.length) {
     demander(
       `🔒 Pulse demande votre accord : la liste des fichiers de ce « ${etat.listesInconnues[0]} » est lue ailleurs (entrée standard, fichier absent ou écrit par la même commande), ` +
-        `Pulse ne peut donc pas vérifier qu'elle ne contient ni .env ni secret. Préférez nommer les fichiers dans la commande.`
+        `Pulse ne peut donc pas vérifier qu'elle ne contient ni .env ni secret. Préférez nommer les fichiers dans la commande.`,
+      "listeInconnue"
     );
   }
 }
@@ -403,18 +427,18 @@ function verifier(entree) {
   }
 }
 
-/** Décision du garde-fou anti-secrets pour une entrée de hook : { decision, raison }, ou null pour laisser passer. */
+/** Décision du garde-fou anti-secrets pour une entrée de hook : { decision, raison, regles } (codes de REGLES), ou null pour laisser passer. */
 function evaluer(entree) {
   try {
     verifier(entree);
   } catch (e) {
-    if (e instanceof Decision) return { decision: e.decision, raison: e.raison };
+    if (e instanceof Decision) return { decision: e.decision, raison: e.raison, regles: e.regles };
     // Ne jamais bloquer une séance à cause d'une erreur du garde-fou lui-même.
   }
   return null;
 }
 
-module.exports = { evaluer };
+module.exports = { evaluer, REGLES };
 
 if (require.main === module) {
   const r = evaluer(lireEntree());

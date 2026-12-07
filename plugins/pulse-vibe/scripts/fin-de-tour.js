@@ -6,6 +6,8 @@
 // pendant une réalisation (pendantUneTache) ; un contrôle en échec bloque seulement si sa sortie nomme
 // un fichier du tour. Chaque fichier suit les règles de sa propre racine Git (tour.parRacine).
 // Bloque au plus deux fois de suite, puis demande de dire à la personne ce qui reste à corriger.
+// Niveaux (doctrine des hooks, CLAUDE.md du dépôt) : exiger pour un constat sur un fichier du tour (fin bloquée,
+// deux fois au plus) ; informer ensuite, et pour le rappel d'une erreur corrigée.
 // Silencieux en cas d'erreur interne.
 "use strict";
 
@@ -22,7 +24,7 @@ const typeAgent = (t) => (typeof t === "string" ? t.split(":").pop() : "");
 const RELANCES_MAX = 2;
 const DELAI_S = 60;
 const TAILLE_MAX = 512 * 1024;
-const CONSTATS_MAX = 20;
+const CONSTATS_MAX = 10; // doctrine des hooks (CLAUDE.md du dépôt)
 const LIGNES_SORTIE = 40;
 const DEPASSE = 124; // code du lanceur quand le délai est dépassé
 const INTROUVABLE = /Missing script|command not found|n'est pas reconnu|not recognized as an internal or external command/i;
