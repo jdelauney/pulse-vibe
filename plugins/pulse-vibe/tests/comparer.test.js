@@ -352,3 +352,35 @@ test("--retenir : un déplacement qui échoue en cours de route → code 3, éta
   for (const v of ["v1-liste", "v2-cartes", "v3-tableau"]) assert.ok(existe(d, v, "desktop.html"), v);
   assert.ok(!existe(d, "alternatives") && !existe(d, ".retenue-en-cours"));
 });
+
+test("vitrine des maquettes : avis par proposition et par format, réponse copiée en une phrase ; rien pour les planches", async () => {
+  const d = dossier({ "v1-liste": variante("Liste"), "v2-cartes": { "mobile.html": html, "note.md": "**Thèse** : Cartes\n" } });
+  assert.strictEqual(lancer(d).status, 0);
+  const p = page(d);
+  assert.strictEqual(p.split('<fieldset class="avis"').length - 1, 3, "v1 : téléphone et ordinateur ; v2 : téléphone seul");
+  assert.match(p, /Ça me va/);
+  assert.match(p, /À revoir/);
+  assert.match(p, /id="copier"/);
+  // Le script de la page, lancé sur un faux document : deux avis donnés, un laissé vide.
+  const script = p.slice(p.lastIndexOf("<script>") + 8, p.lastIndexOf("</script>"));
+  const champ = (variante, format, choix, remarque) => ({
+    dataset: { variante, format },
+    querySelector: (s) => (s === "input:checked" ? (choix ? { value: choix } : null) : { value: remarque }),
+  });
+  const elements = { reponse: { value: "", hidden: true, select() {} }, copie: { textContent: "" }, copier: {} };
+  let clic;
+  elements.copier.addEventListener = (_, f) => (clic = f);
+  let copie = "";
+  const document = {
+    querySelectorAll: () => [champ("v1-liste", "téléphone", "ça me va", ""), champ("v1-liste", "ordinateur", "", ""), champ("v2-cartes", "téléphone", "à revoir", "  boutons   trop petits ")],
+    getElementById: (id) => elements[id],
+  };
+  const navigator = { clipboard: { writeText: async (t) => (copie = t) } };
+  new Function("document", "navigator", script)(document, navigator);
+  await clic();
+  assert.strictEqual(copie, "Mon avis sur les maquettes : v1-liste (téléphone) : ça me va ; v2-cartes (téléphone) : à revoir, « boutons trop petits ».");
+  assert.match(elements.copie.textContent, /collez-le dans Claude Code/);
+  const planches = dossier({ "d1-sobre": { "planche.html": html, "note.md": "**Thèse** : Sobre\n" } });
+  lancer(planches);
+  assert.doesNotMatch(page(planches), /fieldset|id="copier"|<script>/, "identité : la comparaison seule");
+});

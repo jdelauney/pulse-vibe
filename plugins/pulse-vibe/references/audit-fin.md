@@ -40,7 +40,15 @@ Sa réponse s'écrit telle quelle dans `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-
 
 Écrire sa réponse, telle quelle, dans `aidd_docs/securite/<AAAA-MM-JJ>-<US-XXX>.md` (une série : les US à la suite, `2026-11-13-US-001-US-003.md` ; suffixe `-2` si le fichier existe), avec en tête le titre `# Audit de sécurité de fin – <US> – <date>` et la ligne `**Portée** : <départ>..<dernier commit>`.
 
-## 4. Corriger
+## 4. Trier, puis corriger
+
+Avant toute correction, chaque constat des relectures de fin (sécurité, expérience, simplicité) passe par trois questions, dans l'ordre :
+
+1. **Peut-il vraiment arriver à quelqu'un qui utilise l'application ?** Non : écarté, avec sa raison dans « Suite donnée aux constats » du rapport.
+2. **Empêche-t-il l'US de fonctionner, ou expose-t-il des données ?** Oui : corrigé sans demander, quel que soit le mode.
+3. **Demande-t-il un choix de la personne** (un ajout, un changement de ce qu'elle voit, un compromis) ? Oui : « à décider ». Sinon : « suggestion », traitée selon les règles de relecture (sa gravité).
+
+La personne voit **3 décisions et 3 suggestions au plus**, les plus graves d'abord ; les autres restent dans les rapports, citées par leur nombre (« et 4 autres points, dans le rapport »). Au-delà de trois, les décisions suivantes attendent dans « Questions en attente » du plan. Les limites des relecteurs (« Limites de la relecture ») ne se montrent pas.
 
 - Chaque ⛔ est un constat Critique, chaque ⚠️ un constat Moyenne : les trier et les confier à la réalisation comme les constats d'une relecture (règles de relecture ; `pulse:implementer`, une correction, avec la famille `securite`), puis un commit `fix(securite): …`.
 - Relancer ensuite l'auditeur, portée `realisation`, limité aux points corrigés ; ajouter son résultat à la fin du rapport, dans `## Contrôle après correction`. Deux cycles au plus ; un ⛔ qui persiste devient une question pour la personne (mode autonome : « Questions en attente » de `/pulse:spirc`).

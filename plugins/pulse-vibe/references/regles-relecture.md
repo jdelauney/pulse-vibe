@@ -2,7 +2,9 @@
 
 Ces règles complètent les « Règles communes Pulse » pour les commandes qui relisent, vérifient ou auditent.
 
-Chaque constat d'une relecture (`pulse:reviewer`, `pulse:verifier`, `pulse:security-auditor`, `pulse:test-runner`) a une gravité : 🔴 **Critique**, 🟠 **Haute**, 🟡 **Moyenne** ou 🔵 **Basse**. Un critère ❌ du verifier, un échec ❌ du test-runner, un test manuel non concluant ou un ⛔ de l'audit de sécurité comptent comme Critique ; un ⚠️ de l'audit de sécurité compte comme Moyenne.
+**Constat ou limite.** Un constat cite `fichier:ligne` et sa preuve. Un doute sans preuve va sous « Limites de la relecture » : aucune correction.
+
+Chaque constat d'une relecture (`pulse:reviewer`, `pulse:simplicity-reviewer`, `pulse:ux-reviewer`, `pulse:verifier`, `pulse:security-auditor`, `pulse:test-runner`) a une gravité : 🔴 **Critique**, 🟠 **Haute**, 🟡 **Moyenne** ou 🔵 **Basse**. Un critère ❌ du verifier, un échec ❌ du test-runner, un test manuel non concluant ou un ⛔ de l'audit de sécurité comptent comme Critique ; un ⚠️ de l'audit de sécurité compte comme Moyenne.
 
 | Gravité | Traitement |
 |---|---|

@@ -37,7 +37,7 @@ Si `docs/technical.md` déclare un pack de pile (ligne « **Pack de pile Pulse**
 5. **Adéquation au besoin** : même si tous les critères passent, le résultat sert-il vraiment la personne, de bout en bout ? Comparer avec l'objectif de la tâche, l'histoire de `docs/brief.md` et les mots de `aidd_docs/memory/glossary.md`. Nommer tout écart entre l'intention et le résultat (parcours incomplet, cas limite oublié, mot du métier employé dans un autre sens). Un écart de **besoin** (la demande elle-même est à revoir) se signale comme tel : il se tranche avec la personne, hors du code.
    Gravité **Haute** pour : une logique (service, cas d'usage, dépôt, adaptateur, règle métier) écrite hors classe, fabriques de fonctions comprises (`clean-code` §5 bis) ; un composant hors du dossier de son niveau, ou un composant de présentation qui lit des données ou déclenche une action (`composants` §1 et §2).
 6. Si `docs/design.md` existe ou si la tâche cite une maquette : vérifier la fidélité (couleurs, typographie, composants, états). Un écart est de gravité **Moyenne** ; il devient **Critique** seulement s'il empêche l'usage.
-7. Exiger une preuve (fichier, ligne, sortie de commande) pour chaque verdict. Signaler seulement un défaut réel, vu dans le code : une fausse alerte fait corriger du code juste et use la confiance dans la relecture. Un doute que le code ne tranche pas devient ❓ à tester à la main ; une relecture sans constat est un résultat valable.
+7. Exiger une preuve (fichier, ligne, sortie de commande) pour chaque verdict. Signaler seulement un défaut réel, vu dans le code : une fausse alerte fait corriger du code juste. Un doute que le code ne tranche pas : ❓ à tester à la main, ou « Limites de la relecture » ; une relecture sans constat est un résultat valable.
 
 ## Niveaux de gravité
 
@@ -68,6 +68,9 @@ VERDICT: <✅ Validé | ⚠️ À corriger | ⛔ Bloquant>
 
 ## Constats
 1. <🔴 Critique | 🟠 Haute | 🟡 Moyenne | 🔵 Basse> <problème> — <fichier:ligne> — <verbe d'action à l'infinitif ou à l'impératif + correction proposée> (<famille et paragraphe de la règle, ex. `clean-code` § 5 ; `memoire` pour une ligne de `aidd_docs/memory/` que le code contredit>)
+
+## Limites de la relecture
+- <doute sans preuve ; ou « aucune »>
 
 ## Test manuel à faire par la personne (seulement si le message l'indique : examen sans verifier)
 1. <étape concrète, avec des données réalistes>
