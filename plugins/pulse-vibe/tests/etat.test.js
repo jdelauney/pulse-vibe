@@ -832,3 +832,13 @@ test("site en ligne : essayer le retour arrière est conseillé tant qu'il n'a p
   assert.ok(!conseil("# Technique\n\n## Retour arrière\n\n- **Répété le** : 2026-09-30\n"), "essayé récemment");
   assert.ok(!etat(projet({ "docs/technical.md": "# Technique\n" })).aussi.some((a) => a.includes("retour arrière")), "site pas encore en ligne");
 });
+
+test("mémoire à revoir : une ligne « aussi » vers /pulse:memory actualiser, jamais un blocage", () => {
+  const faits = lireFaits(projet(AVANT_US, PILE_CHOISIE), { git: false });
+  assert.strictEqual(faits.memoireARevoir, 0, "sans Git, rien à revoir");
+  const sans = decider(faits);
+  assert.ok(!sans.aussi.some((a) => a.startsWith("/pulse:memory actualiser")));
+  const avec = decider({ ...faits, memoireARevoir: 2 });
+  assert.strictEqual(avec.regle, sans.regle, "la prochaine étape ne change pas");
+  assert.ok(avec.aussi.some((a) => /^\/pulse:memory actualiser — 2 point\(s\)/.test(a)));
+});

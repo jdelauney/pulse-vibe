@@ -9,6 +9,8 @@
 #   pulse-aidd modele <fichier>      affiche un modèle de templates/, ou d'une skill : <skill>/<fichier> (skills/<skill>/assets/)
 #   pulse-aidd agent <nom>           affiche les consignes d'un agent (reviewer, security-auditor, explorer, implementer, verifier, fixer, test-writer, test-runner, designer, ui-critic, redacteur, memory-compactor)
 #   pulse-aidd memoire               synchronise la mémoire projet (aidd_docs/memory/) dans CLAUDE.md
+#   pulse-aidd memoire --controle    contrôle automatique de la mémoire chargée (règles M1 à M8), sans rien modifier
+#   pulse-aidd memoire --a-revoir    les entrées ancrées à des fichiers qui ont changé depuis leur date
 #   pulse-aidd qualite <famille…> [--tout] [--checklists]  affiche les familles nommées des règles de qualité du code (clean-code, organisation, composants, experience, securite) ; sans nom : la règle de choix ; --tout : toutes ; --checklists : leurs checklists seules
 #   pulse-aidd tests <morceau…> [--tout] [--checklists]  affiche les morceaux nommés de la méthode de tests (strategie, ecrire, unitaire, integration, bout-en-bout, tdd, gherkin) ; sans nom : le sommaire ; --tout : toute ; --checklists : leurs listes de contrôle seules
 #   pulse-aidd reference <chemin>    affiche une référence de references/ (ex. qualite/code-concepts.md), ou d'une skill : <skill>/<fichier> (skills/<skill>/references/, ex. seo/regles.md)
@@ -397,7 +399,10 @@ case "$1" in
     if [ -z "$2" ]; then echo "Usage : pulse-aidd comparer <dossier de variantes> [--ranger | --retenir <variante> [--mobile <variante>]]"; exit 1; fi
     exec node "$RACINE/skills/ui/scripts/comparer.js" "${@:2}" ;;
   memoire)
-    exec node "$RACINE/scripts/memoire.js" --rapport ;;
+    case "${2:-}" in
+      --controle|--a-revoir) exec node "$RACINE/scripts/memoire-controle.js" "$2" ;;
+      *) exec node "$RACINE/scripts/memoire.js" --rapport ;;
+    esac ;;
   realisation)
     shift
     node "$RACINE/scripts/realisation.js" "$@"; code=$?

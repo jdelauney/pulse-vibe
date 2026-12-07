@@ -1,5 +1,5 @@
 {
-  "description": "Pulse – garde-fous réunis dans un seul processus (scripts/garde.js), actifs seulement dans un projet Pulse (CLAUDE.md du modèle) : anti-secrets (bloque l'écriture d'une clé dans le code, la lecture des fichiers .env par tout outil ou toute commande, et l'envoi de fichiers .env ou de clés dans Git, sous Bash comme sous PowerShell) et commandes (refuse l'envoi forcé, le contournement des contrôles, l'indexation globale, la suppression du disque ou du projet, la suppression ou la publication d'un dépôt, la coupure d'une sortie de règles Pulse suivie d'autre chose ; relance en entier, sans le tube, une sortie de règles Pulse coupée seule par un tube ; demande confirmation avant une commande qui jette du travail, supprime, écrase une base, publie en production, envoie un secret ou modifie le contrôle avant commit) contrôle des paquets installés (refuse un paquet absent du registre, demande l'accord pour un paquet récent, rare ou au nom proche d'un paquet connu) et tests figés (refuse de modifier, par un outil ou une commande, un test figé par « tests d'abord » ou par /pulse:fix tant qu'il n'est pas libéré), avertissement au démarrage (Node.js absent ou trop ancien, mise à jour disponible), synchronisation de la mémoire projet, registre des sessions ouvertes, relevé des fichiers écrits pendant le tour, sortie longue d'un test, d'un contrôle ou d'une construction réussis rangée dans le dossier Git et remplacée pour Claude par une vue courte (erreurs, bilan, fin), contrôle de fin de tour (quand l'agent ou un sous-agent qui écrit rend la main : règles du projet, clés secrètes et, pendant une tâche en cours, contrôles automatiques du projet, sur les seuls fichiers écrits ; deux relances au plus), régénération du guide de réalisation à chaque modification d'un plan de aidd_docs/tasks/, rappel de « où on en est » et passage de relais (derniers messages, fin de la dernière réponse, fichiers modifiés, dernières commandes) après un /clear ou un compactage, résumé de compactage demandé court et notification du bureau quand une réalisation attend la personne.",
+  "description": "Pulse – garde-fous réunis dans un seul processus (scripts/garde.js), actifs seulement dans un projet Pulse (CLAUDE.md du modèle) : anti-secrets (bloque l'écriture d'une clé dans le code, la lecture des fichiers .env par tout outil ou toute commande, et l'envoi de fichiers .env ou de clés dans Git, sous Bash comme sous PowerShell) et commandes (refuse l'envoi forcé, le contournement des contrôles, l'indexation globale, la suppression du disque ou du projet, la suppression ou la publication d'un dépôt, la coupure d'une sortie de règles Pulse suivie d'autre chose ; relance en entier, sans le tube, une sortie de règles Pulse coupée seule par un tube ; demande confirmation avant une commande qui jette du travail, supprime, écrase une base, publie en production, envoie un secret ou modifie le contrôle avant commit) contrôle des paquets installés (refuse un paquet absent du registre, demande l'accord pour un paquet récent, rare ou au nom proche d'un paquet connu) et tests figés (refuse de modifier, par un outil ou une commande, un test figé par « tests d'abord » ou par /pulse:fix tant qu'il n'est pas libéré), avertissement au démarrage (Node.js absent ou trop ancien, mise à jour disponible), synchronisation de la mémoire projet, registre des sessions ouvertes, relevé des fichiers écrits pendant le tour, sortie longue d'un test, d'un contrôle ou d'une construction réussis rangée dans le dossier Git et remplacée pour Claude par une vue courte (erreurs, bilan, fin), relevé des contrôles en échec puis réussis (rappel d'inscrire une erreur corrigée dans la mémoire), contrôle de fin de tour (quand l'agent ou un sous-agent qui écrit rend la main : règles du projet, clés secrètes et, pendant une tâche en cours, contrôles automatiques du projet, sur les seuls fichiers écrits ; deux relances au plus), régénération du guide de réalisation à chaque modification d'un plan de aidd_docs/tasks/, rappel de « où on en est » et passage de relais (derniers messages, fin de la dernière réponse, fichiers modifiés, dernières commandes) après un /clear ou un compactage, résumé de compactage demandé court et notification du bureau quand une réalisation attend la personne.",
   "hooks": {
     "SessionStart": [
       {
@@ -108,6 +108,19 @@
           }
         ]
       },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/sortie-courte.js"],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
       {
         "matcher": "Bash|PowerShell",
         "hooks": [

@@ -87,7 +87,7 @@ Demander (AskUserQuestion) : « Appliquer ces changements (Recommandé) » / « 
 
 - Appliquer **exactement** ce qui a été validé : le plan, puis les autres documents concernés, dans le format de chaque fichier.
 - Lancer `pulse-aidd verifier-plan US-XXX` : un constat « à corriger » né des changements se montre en une ligne, avec sa correction, validée comme à l'étape 3.
-- Une décision durable est apparue (ex. « pas de compte utilisateur dans la première version ») : proposer de la noter dans la mémoire (`aidd_docs/memory/project.md`, section « Décisions importantes »).
+- Une décision durable est apparue (ex. « pas de compte utilisateur dans la première version ») : proposer de la noter dans la mémoire (`aidd_docs/memory/project.md`, section « Décisions importantes », au format des décisions : `/pulse:memory retenir`).
 - Le guide de réalisation (`docs/guide/`) se met à jour automatiquement ; lancer `pulse-aidd guide` pour afficher la prochaine étape.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:spec "…"` si une nouvelle US a été proposée ; sinon la commande indiquée par `pulse-aidd guide` (en général `/pulse:spirc <US-XXX>`, ou `/pulse:implement <US-XXX> <tâche>` pour la faire pas à pas), ou `/pulse:tech` si un choix technique est remis en cause.

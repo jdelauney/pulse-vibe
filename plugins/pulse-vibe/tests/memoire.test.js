@@ -214,6 +214,13 @@ test("signale une mémoire chargée à 95 % de sa limite, au démarrage comme en
   assert.match(lancer(d, "--rapport").stdout, /\/pulse:memory compacter/);
 });
 
+test("signale une mémoire peu nombreuse en lignes mais longue en caractères ; le rapport donne les deux mesures", () => {
+  const longue = Array.from({ length: 120 }, (_, i) => `- point ${i} ${"x".repeat(140)}`).join("\n");
+  const d = projet({ ...BANQUE, "aidd_docs/memory/technical.md": longue, "CLAUDE.md": `${DEBUT}\n${FIN}\n` });
+  assert.match(lancer(d).stdout, /compte \d+ caractères, soit \d+ % de sa limite \(14000\)/);
+  assert.match(lancer(d, "--rapport").stdout, /Taille chargée à chaque session : \d+ lignes sur 200, \d+ caractères sur 14000/);
+});
+
 test("reste silencieux sur la taille d'une mémoire courte", () => {
   const d = projet({ ...BANQUE, "CLAUDE.md": `${DEBUT}\n${FIN}\n` });
   assert.doesNotMatch(lancer(d).stdout, /de sa limite/);

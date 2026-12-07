@@ -16,4 +16,4 @@ La pile et ses règles générales sont dans la section « Stack technique » de
 
 ## Décisions techniques
 
-<!-- Une ligne datée par décision ; renvoyer vers internal/decisions/NNNN-….md quand elle existe. Supprimer ce commentaire à la première entrée. -->
+<!-- Une ligne par décision : « - AAAA-MM-JJ · <la décision>. Pourquoi : <la raison>. (<source>) » ; renvoyer vers internal/decisions/NNNN-….md quand elle existe. Supprimer ce commentaire à la première entrée. -->

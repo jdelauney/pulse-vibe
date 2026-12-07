@@ -42,7 +42,9 @@ test("document() reconnaît la spec et le plan d'une US, rien d'autre", () => {
   assert.deepStrictEqual(documents.document(REL), { sorte: "spec", us: "US-001", controle: "verifier-spec" });
   assert.strictEqual(documents.document("aidd_docs/tasks/g/PLAN-SPEC-US-012-x.md").sorte, "plan");
   assert.strictEqual(documents.document("C:\\p\\aidd_docs\\tasks\\g\\SPEC-US-3-x.md").us, "US-3");
-  for (const autre of ["docs/brief.md", "aidd_docs/tasks/g/US-001-x.md", "aidd_docs/memory/technical.md", "src/SPEC-US-001-x.md"]) assert.strictEqual(documents.document(autre), null);
+  assert.strictEqual(documents.document("aidd_docs/memory/technical.md").sorte, "memoire");
+  for (const hors of ["aidd_docs/memory/README.md", "aidd_docs/memory/internal/archive.md"]) assert.strictEqual(documents.document(hors), null);
+  for (const autre of ["docs/brief.md", "aidd_docs/tasks/g/US-001-x.md", "src/SPEC-US-001-x.md"]) assert.strictEqual(documents.document(autre), null);
 });
 
 test("un nouveau constat « à corriger » est signalé une fois, avec le contrôle à relancer", () => {

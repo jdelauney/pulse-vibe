@@ -89,7 +89,7 @@ const PLAFONDS_COMMANDE = {
   implement: 50000, // mesure 47 517 (pulse 0.62 : deleguer.md transmet les cas limites de la tâche) ; avant, mesure 46 974 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 44 812 (pulse 0.51, étape C : une seule tâche, boucle.md supprimée, SKILL.md raccourci) ; avant, mesure 50 212 (pulse 0.51, étape A : tests-dabord.md et worktree-dossier.md chargés à la demande, deleguer.md ajouté) ; avant, mesure 60 136 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 60 878 (pulse 0.47 : la boucle sur tout le plan chargée seulement sans tâche, skills/implement/references/boucle.md)
   init: 31500, // mesure 29 661 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 29 663 (refactoring d'optimisation, tâche 6.1 : contexte réduit à la bannière, « Mettre à niveau » remplacé par controles.md chargé à la demande) ; avant, mesure 58 565 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 64 250 (pulse 0.50 : etape sans en-tête ni Exemples) ; avant, mesure 65 875 (pulse 0.40 : règle commune 19 et autorisations Git proposées)
   learn: 33000, // mesure 31 650 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 31 126 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 41 613 (refactoring d'optimisation, tâche 1.3 : une commande n'en lance plus une autre (règles communes § 4, règles 1, 6 et 11, étapes fix et auto-fix chaînées)) ; avant, mesure 39 206
-  memory: 29000, // mesure 27 716 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 27 407 (refactoring d'optimisation, tâche 6.7 : modèles affichés à l'action, creer après tech pour un projet existant) ; avant, mesure 30 804 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 41 265 (refactoring d'optimisation, tâche 1.3 : une commande n'en lance plus une autre (règles communes § 4, règles 1, 6 et 11, étapes fix et auto-fix chaînées)) ; avant, mesure 38 661
+  memory: 30500, // mesure 29 668 (pulse 0.76, lot B : contrôle de la mémoire, faits à revoir, archive, limite en caractères) ; avant, mesure 27 716 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 27 407 (refactoring d'optimisation, tâche 6.7 : modèles affichés à l'action, creer après tech pour un projet existant) ; avant, mesure 30 804 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 41 265 (refactoring d'optimisation, tâche 1.3 : une commande n'en lance plus une autre (règles communes § 4, règles 1, 6 et 11, étapes fix et auto-fix chaînées)) ; avant, mesure 38 661
   perf: 45000, // mesure 42 697 (refactoring d'optimisation, phases 7 et 8 : vérification de la vitesse en CI dans perf/ci-vitesse.md, clé Google dans perf/cle.md, règles communes allégées en phase 6) ; avant, mesure 44 322 (phase 8 : clé Google dans perf/cle.md, règles de la commande résumées) ; avant, mesure 46 160 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 57 522 (correction de la relecture finale de la phase 1 : étapes enchaînées nommées et autorisations de leurs commandes ajoutées à l'en-tête) ; avant, mesure 54 519
   plan: 64500, // mesure 61 313 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 61 333 (tâche 6.6 : règles de découpage en référence, squelette décrit dans « Mise en place », branche « spec plus ancienne » retirée) ; avant, mesure 61 574 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 66 048 (pulse 0.48 : sections « Questions en attente » et « Choix faits par Pulse » du modèle de plan)
   pr: 33000, // mesure 31 204 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 31 118 (refactoring d'optimisation, tâche 7.3 : modèle de description lancé au moment de rédiger, déplacement par pulse-aidd deplacer-commits) ; avant, mesure 33 643 (pulse 0.50 : règles communes en noyau et modules) ; avant, mesure 38 807
@@ -199,7 +199,7 @@ const PLAFONDS_FORMES = {
   "nouveau --sans-communes": 30500, // mesure 29 065 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 29 039 (tâche 6.4 : plafond relevé, règles des user stories chargées ; reste sous la limite de lecture) ; avant, 25 332
   "fix --sans-communes": 11000, // mesure 10 127 (phase 9 : cliquet, plafond abaissé à mesure × 1,05 après les phases 6 à 9) ; avant, mesure 10 479
   "fix --sans-noyau": 17500, // mesure 16 374 (phase 9 : cliquet, plafond abaissé à mesure × 1,05 après les phases 6 à 9) ; avant, mesure 16 746
-  "memory --sans-communes": 15000, // mesure 14 315 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 14 006 (tâche 6.7 : modèles affichés à l'action) ; avant, 17 463
+  "memory --sans-communes": 16500, // mesure 15 936 (pulse 0.76, lot B : contrôle de la mémoire, faits à revoir, archive, limite en caractères) ; avant, mesure 14 315 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 14 006 (tâche 6.7 : modèles affichés à l'action) ; avant, 17 463
   "plan --sans-communes": 44000, // mesure 41 683 (tâche 6.6 : règles de découpage dédoublonnées) ; avant, 42 033 : dépasse la limite
   "pr --sans-communes": 15000, // mesure 14 257 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 13 840 (tâche 7.3 : modèle de description lancé au moment de rédiger, déplacement par pulse-aidd deplacer-commits) ; avant, 16 829
   "pr --sans-noyau": 18500, // mesure 17 821 (phase 9 : mesure reprise après les phases 6 à 9) ; avant, mesure 17 404 (tâche 7.3 : modèle de description lancé au moment de rédiger, déplacement par pulse-aidd deplacer-commits) ; avant, 20 393
@@ -292,7 +292,7 @@ module.exports = { PLAFONDS, PLAFONDS_ETAPES, BOUCLES, MODES, PLAFONDS_COMMANDE,
 // /pulse:init et les fichiers de mémoire qu'il importe, bloc rempli par memoire.js). Les guides SDLC d'Anthropic et de Google
 // demandent de le garder court (« under a page ») : chaque caractère y est payé à chaque message. La mémoire grandit ensuite
 // jusqu'à sa limite de lignes (memoire.js, LIMITE_MEMOIRE) ; le plafond porte sur le projet neuf, ce que Pulse écrit lui-même.
-const STATIQUE = { claude: 8300, total: 11000 }; // CLAUDE.md : plafond ramené à 8 300 (pulse 0.72.1 : get-help ajouté à la consigne de routage, 31/32, et trois répétitions retirées) ; avant, mesure 8 430 (pulse 0.72 : la consigne qui propose la bonne commande, routage de 8/32 à 28/32 sur outils/evals/routage) ; avant, mesures 7 896 et 10 292 (pulse 0.67, lot 7 : premier plafond, mesure × 1,05)
+const STATIQUE = { claude: 8300, total: 11000, plein: 22300 }; // plein : CLAUDE.md (8 300) + la limite en caractères de la mémoire chargée (14 000), pulse 0.76, lot B ; CLAUDE.md : plafond ramené à 8 300 (pulse 0.72.1 : get-help ajouté à la consigne de routage, 31/32, et trois répétitions retirées) ; avant, mesure 8 430 (pulse 0.72 : la consigne qui propose la bonne commande, routage de 8/32 à 28/32 sur outils/evals/routage) ; avant, mesures 7 896 et 10 292 (pulse 0.67, lot 7 : premier plafond, mesure × 1,05)
 test(`contexte statique d'un projet neuf : CLAUDE.md ≤ ${STATIQUE.claude}, avec la mémoire importée ≤ ${STATIQUE.total} caractères`, () => {
   const os = require("os");
   const { spawnSync: lancerNode } = require("child_process");
@@ -308,6 +308,35 @@ test(`contexte statique d'un projet neuf : CLAUDE.md ≤ ${STATIQUE.claude}, ave
     const total = claude.length + imports.reduce((n, f) => n + fs.readFileSync(path.join(projet, f), "utf8").length, 0);
     assert.ok(claude.length <= STATIQUE.claude, `CLAUDE.md : ${claude.length} > ${STATIQUE.claude}`);
     assert.ok(total <= STATIQUE.total, `CLAUDE.md et mémoire : ${total} > ${STATIQUE.total}`);
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test(`contexte statique d'un projet à la mémoire pleine (juste sous l'alerte) : ≤ ${STATIQUE.plein} caractères`, () => {
+  const os = require("os");
+  const { spawnSync: lancerNode } = require("child_process");
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-plein-"));
+  try {
+    const r = lancerNode(process.execPath, [path.join(RACINE, "skills", "init", "scripts", "nouveau-projet.js"), "Essai", "--oui"], { cwd: d, encoding: "utf8", env: { ...process.env, PULSE_OUTIL: "" } });
+    assert.strictEqual(r.status, 0, r.stderr);
+    const projet = path.join(d, "essai");
+    const technique = path.join(projet, "aidd_docs", "memory", "technical.md");
+    const memoire = () => fs.readdirSync(path.join(projet, "aidd_docs", "memory")).filter((f) => f.endsWith(".md") && f !== "README.md")
+      .map((f) => fs.readFileSync(path.join(projet, "aidd_docs", "memory", f), "utf8")).join("");
+    // Lignes de 70 caractères (longueur médiane d'une entrée réelle) jusqu'au premier des deux seuils d'alerte (95 %) ; memoire.js compte une ligne de plus par fichier (3 fichiers).
+    for (let n = 1; ; n++) {
+      const ligne = `- Fait n°${String(n).padStart(3, "0")} : une convention du projet, en une phrase courte et claire.\n`;
+      const apres = memoire() + ligne;
+      if (apres.length >= 14000 * 0.95 || apres.split("\n").length - 1 + 3 >= 190) break;
+      fs.appendFileSync(technique, ligne);
+    }
+    const sortie = lancerNode(process.execPath, [path.join(RACINE, "scripts", "memoire.js")], { cwd: projet, input: "{}", encoding: "utf8" });
+    assert.doesNotMatch(sortie.stdout, /soit \d+ % de sa limite/, "juste sous les seuils : pas d'alerte");
+    const claude = fs.readFileSync(path.join(projet, "CLAUDE.md"), "utf8");
+    const imports = [...claude.matchAll(/^@(\S+)/gm)].map((m) => m[1]);
+    const total = claude.length + imports.reduce((n, f) => n + fs.readFileSync(path.join(projet, f), "utf8").length, 0);
+    assert.ok(total <= STATIQUE.plein, `CLAUDE.md et mémoire pleine : ${total} > ${STATIQUE.plein}`);
   } finally {
     fs.rmSync(d, { recursive: true, force: true });
   }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Pulse – contrôle des documents d'une US écrits pendant le tour : la spec (verifier-spec.js) et le plan
-// (verifier-plan.js), relancés en fin de tour (fin-de-tour.js) même quand la commande qui les écrit ne le fait pas
-// (reprise, réalisation, correction à la main).
+// Pulse – contrôle des documents écrits pendant le tour : la spec (verifier-spec.js), le plan (verifier-plan.js) et
+// les fichiers de mémoire chargés à chaque session (memoire-controle.js), relancés en fin de tour (fin-de-tour.js)
+// même quand la commande qui les écrit ne le fait pas (reprise, réalisation, correction à la main).
 //
 // Seuls les constats « à corriger » comptent, et seulement les nouveaux : avant la première écriture d'un document,
 // noterAvant (appelé par garde.js, hook PreToolUse) relève ses constats déjà présents ; en fin de tour, nouveaux()
@@ -9,6 +9,7 @@
 // exprès pour la décision de la personne (« Commencer quand même ») ne relance pas le tour.
 // Relevés rangés dans un dossier temporaire de la machine (PULSE_DOCUMENTS_DIR, sinon <tmp>/pulse-documents), un
 // fichier par document ; un relevé sans mouvement depuis PERIME_H heures est ignoré, puis remplacé.
+// Pour la mémoire, un constat se reconnaît sans son numéro de ligne.
 // Le brief et le PRD n'ont que des avertissements (verifier-brief.js ne bloque jamais) : ils restent hors de ce contrôle.
 //
 // Module : document(rel), constats(racine, rel), noterAvant(entree), nouveaux(racine, fichiers), evaluer(entree).
@@ -25,6 +26,7 @@ const OUTILS = new Set(["Write", "Edit", "MultiEdit"]);
 const SORTES = [
   { sorte: "spec", re: /(?:^|\/)aidd_docs\/tasks\/[^/]+\/SPEC-(US-\d+)-[^/]*\.md$/i, controle: "verifier-spec" },
   { sorte: "plan", re: /(?:^|\/)aidd_docs\/tasks\/[^/]+\/PLAN-SPEC-(US-\d+)-[^/]*\.md$/i, controle: "verifier-plan" },
+  { sorte: "memoire", re: /(?:^|\/)aidd_docs\/memory\/(?!README\.md$)([^/]+)\.md$/i, controle: "memoire --controle" },
 ];
 
 const posix = (p) => String(p).replace(/\\/g, "/");
@@ -38,21 +40,31 @@ function document(chemin) {
   const p = posix(chemin);
   for (const s of SORTES) {
     const m = s.re.exec(p);
-    if (m) return { sorte: s.sorte, us: m[1].toUpperCase(), controle: s.controle };
+    if (m) return { sorte: s.sorte, us: s.sorte === "memoire" ? "" : m[1].toUpperCase(), controle: s.controle };
   }
   return null;
 }
 
-/** Les constats « à corriger » du document `rel` (relatif à `racine`), en texte « où · message » ; [] s'il n'en a pas. */
+/**
+ * Les constats « à corriger » du document `rel` (relatif à `racine`) : [{ cle, texte }] ; [] s'il n'en a pas.
+ * La clé sert à reconnaître un constat déjà connu : sans numéro de ligne pour la mémoire (une ligne ajoutée plus haut
+ * ne rend pas nouveau un constat ancien).
+ */
 function constats(racine, rel) {
   const doc = document(rel);
   if (!doc) return [];
+  if (doc.sorte === "memoire") {
+    return require("./memoire-controle")
+      .constatsFichier(racine, rel)
+      .filter((c) => c.gravite === "à corriger")
+      .map((c) => ({ cle: c.message, texte: `${c.ou} · ${c.message}` }));
+  }
   const r =
     doc.sorte === "spec" ? require("./verifier-spec").verifierSpec(racine, doc.us) : require("./verifier-plan").verifierPlan(racine, doc.us);
   // Le contrôle trouve le document par le numéro de l'US : un autre fichier du même numéro n'est pas celui écrit.
   const trouve = r && (doc.sorte === "spec" ? r.spec : r.plan);
   if (!trouve || cleDe(path.join(racine, trouve)) !== cleDe(path.join(racine, rel))) return [];
-  return r.constats.filter((c) => c.gravite === "à corriger").map((c) => `${c.ou} · ${c.message}`);
+  return r.constats.filter((c) => c.gravite === "à corriger").map((c) => ({ cle: `${c.ou} · ${c.message}`, texte: `${c.ou} · ${c.message}` }));
 }
 
 function dossier() {
@@ -80,10 +92,10 @@ function ecrireReleve(abs, connus) {
   fs.renameSync(temporaire, cible);
 }
 
-/** La racine du projet d'un document : le dossier qui contient son aidd_docs/tasks/. */
+/** La racine du projet d'un document : le dossier qui contient son aidd_docs/. */
 function racineDe(abs) {
   const p = posix(abs);
-  const i = p.toLowerCase().lastIndexOf("/aidd_docs/tasks/");
+  const i = p.toLowerCase().lastIndexOf("/aidd_docs/");
   return i === -1 ? null : { racine: p.slice(0, i), rel: p.slice(i + 1) };
 }
 
@@ -98,7 +110,7 @@ function noterAvant(entree) {
     if (lireReleve(abs)) return;
     const p = racineDe(abs);
     if (!p) return;
-    ecrireReleve(abs, fs.existsSync(abs) ? constats(p.racine, p.rel) : []);
+    ecrireReleve(abs, fs.existsSync(abs) ? constats(p.racine, p.rel).map((c) => c.cle) : []);
   } catch (e) {
     // le relevé n'empêche jamais l'écriture
   }
@@ -124,9 +136,10 @@ function nouveaux(racine, fichiers) {
       if (!fs.existsSync(abs)) continue;
       const actuels = constats(racine, rel);
       const connus = new Set(lireReleve(abs) || []);
-      for (const c of actuels.filter((x) => !connus.has(x)))
-        lignes.push(`${rel} : ${c} (contrôle : pulse-aidd ${doc.controle} ${doc.us} ; un point qui attend la décision de la personne se dit en une phrase, tel quel).`);
-      ecrireReleve(abs, actuels);
+      const relance = `pulse-aidd ${doc.controle}${doc.us ? ` ${doc.us}` : ""}`;
+      for (const c of actuels.filter((x) => !connus.has(x.cle)))
+        lignes.push(`${rel} : ${c.texte} (contrôle : ${relance} ; un point qui attend la décision de la personne se dit en une phrase, tel quel).`);
+      ecrireReleve(abs, actuels.map((c) => c.cle));
     } catch (e) {
       // un document illisible n'empêche pas les autres
     }
