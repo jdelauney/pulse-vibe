@@ -6,7 +6,9 @@
 // (ligne « **Thèse** : … », sinon le premier titre, sinon le nom du dossier) et écrit
 // <dossier>/comparer.html : une ligne par proposition, avec l'aperçu téléphone puis ordinateur
 // (la planche d'identité, page adaptable, est montrée aux deux largeurs) et un lien pour
-// l'ouvrir en grand. Page autonome, chemins relatifs : elle s'ouvre par double-clic.
+// l'ouvrir en grand. Pour des maquettes, une vitrine en plus : « Ça me va » / « À revoir » et une remarque par
+// proposition et par format, et un bouton qui copie la réponse en une phrase, à coller dans la conversation.
+// Page autonome, chemins relatifs : elle s'ouvre par double-clic.
 //
 // Rangement, sans commande de déplacement à autoriser, de docs/design/identite ou docs/design/maquettes/<spec>
 // seulement (indiqué depuis la racine du projet, liens refusés ; comparer.html retiré seulement s'il vient de ce script) :
@@ -88,13 +90,65 @@ function cadre(variante, type, vue = CADRES[type]) {
   ].join("\n");
 }
 
+/** La vitrine d'une maquette : pour chaque format présent, « Ça me va » / « À revoir » et une remarque. */
+function avis(variante) {
+  return ["mobile", "desktop"]
+    .filter((type) => variante[type])
+    .map((type) => {
+      const libelle = CADRES[type].libelle;
+      const nom = echapper(`${variante.nom}-${type}`);
+      return [
+        `<fieldset class="avis" data-variante="${echapper(variante.nom)}" data-format="${libelle.toLowerCase()}">`,
+        `<legend>${libelle}</legend>`,
+        `<label><input type="radio" name="${nom}" value="ça me va"> Ça me va</label>`,
+        `<label><input type="radio" name="${nom}" value="à revoir"> À revoir</label>`,
+        `<textarea rows="2" placeholder="Une remarque (facultatif)" aria-label="Remarque, ${echapper(variante.nom)}, ${libelle}"></textarea>`,
+        `</fieldset>`,
+      ].join("\n");
+    })
+    .join("\n");
+}
+
+// Script de la vitrine : la réponse de la personne, en une phrase, copiée pour être recollée dans la conversation.
+const SCRIPT_VITRINE = String.raw`<script>
+function phrase() {
+  const parties = [];
+  for (const f of document.querySelectorAll("fieldset.avis")) {
+    const choix = f.querySelector("input:checked");
+    const remarque = f.querySelector("textarea").value.trim().replace(/\s+/g, " ");
+    if (!choix && !remarque) continue;
+    parties.push(f.dataset.variante + " (" + f.dataset.format + ") : " + (choix ? choix.value : "sans avis") + (remarque ? ", « " + remarque + " »" : ""));
+  }
+  return parties.length ? "Mon avis sur les maquettes : " + parties.join(" ; ") + "." : "";
+}
+document.getElementById("copier").addEventListener("click", async () => {
+  const texte = phrase();
+  const sortie = document.getElementById("reponse");
+  sortie.value = texte || "Donnez au moins un avis ou une remarque.";
+  sortie.hidden = false;
+  if (!texte) return;
+  try {
+    await navigator.clipboard.writeText(texte);
+    document.getElementById("copie").textContent = "Copié : collez-le dans Claude Code.";
+  } catch (e) {
+    sortie.select();
+    document.getElementById("copie").textContent = "Sélectionné : copiez-le (Ctrl+C), puis collez-le dans Claude Code.";
+  }
+});
+</script>`;
+
 function construirePage(titre, variantes) {
+  const vitrine = variantes.some((v) => !v.planche);
   const colonnes = variantes
     .map((v) => {
       const cadres = v.planche ? VUES_PLANCHE.map((vue) => cadre(v, "planche", vue)) : [cadre(v, "mobile"), cadre(v, "desktop")];
-      return `<section>\n<h2>${echapper(v.nom)}</h2>\n<p class="these">${echapper(v.these)}</p>\n<div class="vues">\n${cadres.join("\n")}\n</div>\n</section>`;
+      const notes = v.planche ? "" : `\n<div class="notes">\n${avis(v)}\n</div>`;
+      return `<section>\n<h2>${echapper(v.nom)}</h2>\n<p class="these">${echapper(v.these)}</p>\n<div class="vues">\n${cadres.join("\n")}\n</div>${notes}\n</section>`;
     })
     .join("\n");
+  const pied = vitrine
+    ? `<footer>\n<button type="button" id="copier">Copier ma réponse</button> <span id="copie" role="status"></span>\n<textarea id="reponse" rows="3" hidden aria-label="Votre réponse"></textarea>\n</footer>\n${SCRIPT_VITRINE}`
+    : "";
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -114,16 +168,22 @@ function construirePage(titre, variantes) {
   .ecran { overflow: hidden; border: 1px solid #c8c8c4; border-radius: 6px; }
   iframe { border: 0; transform-origin: 0 0; background: #fff; }
   .absent { padding: 24px; border: 1px dashed #c8c8c4; border-radius: 6px; font-size: .9rem; }
+  .notes { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+  .avis { border: 1px solid #c8c8c4; border-radius: 6px; padding: 8px 12px; display: grid; gap: 6px; min-width: 260px; }
+  .avis textarea, #reponse { font: inherit; width: 100%; box-sizing: border-box; }
+  footer { position: sticky; bottom: 0; background: #f4f4f2; padding: 12px 0; display: grid; gap: 8px; }
+  #copier { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; cursor: pointer; justify-self: start; }
 </style>
 </head>
 <body>
 <header>
 <h1>Comparer les propositions – ${echapper(titre)}</h1>
-<p>Chaque bloc est une proposition, vue sur téléphone puis sur ordinateur. Faites défiler chaque aperçu, ouvrez-les en grand pour les essayer, puis dites dans Claude Code laquelle vous préférez (ou ce que vous aimeriez mélanger).</p>
+<p>Chaque bloc est une proposition, vue sur téléphone puis sur ordinateur. Faites défiler chaque aperçu, ouvrez-les en grand pour les essayer, puis dites dans Claude Code laquelle vous préférez (ou ce que vous aimeriez mélanger).${vitrine ? " Vous pouvez aussi noter chaque proposition ci-dessous, puis copier votre réponse et la coller dans Claude Code." : ""}</p>
 </header>
 <main>
 ${colonnes}
 </main>
+${pied}
 </body>
 </html>
 `;

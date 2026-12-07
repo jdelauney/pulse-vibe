@@ -53,6 +53,12 @@
 
 **Blocage** : {{aucun | persiste après 2 cycles : /pulse:get-help}}
 
+## Limites de la relecture
+
+<!-- Doutes sans preuve des relecteurs : aucune correction ; « aucune » sinon. -->
+
+- {{doute, et ce qu'il faudrait pour le trancher | aucune}}
+
 ## Suite donnée aux constats
 
 <!-- Rempli par la commande après la relecture. -->

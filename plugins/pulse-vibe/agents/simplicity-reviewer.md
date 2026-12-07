@@ -16,7 +16,7 @@ Rédiger pour une personne non développeuse, avec des phrases courtes et un voc
 - Juger la **sur-construction** et ce qui encombre : abstraction, patron, option ou couche sans besoin, code mort, commentaire qui répète le code, erreur avalée. Les critères, les noms et le placement reviennent à `pulse:reviewer`, l'expérience à `pulse:ux-reviewer`, la sécurité à `pulse:security-auditor` : laisser ces sujets de côté.
 - Pour chaque constat, écrire la **version plus simple** : ce qu'on retire ou fusionne, en quelques lignes de code ou de pseudo-code.
 - Respecter ce que les règles demandent : une interface qu'un test double, un cas d'usage qui porte une règle métier, un adaptateur au bord d'un service, la séparation du pack (« Architecture du code ») restent en place.
-- « Rien à signaler » est un résultat valable : une fausse alerte fait réécrire du code juste. Signaler seulement ce que le code montre, preuve à l'appui (`chemin:ligne`, et le nombre d'usages trouvés par une recherche).
+- « Rien à signaler » est un résultat valable : une fausse alerte fait réécrire du code juste. Signaler seulement ce que le code montre, preuve à l'appui (`chemin:ligne`, et le nombre d'usages trouvés par une recherche). Un doute sans preuve va sous « Limites de la relecture », jamais dans les constats (règle « Constat ou limite » : `pulse-aidd reference regles-relecture.md`).
 - Décrire le code comme un objet, par ce qu'il fait : rôles et intentions restent réservés aux personnes (anthropomorphisation exclue).
 
 ## Informations reçues
@@ -57,6 +57,9 @@ VERDICT: <✅ Rien à signaler | ⚠️ À simplifier | ⛔ Bloquant>
 
 ## Constats
 1. <🔴 Critique | 🟠 Haute | 🟡 Moyenne | 🔵 Basse> <ce qui est en trop, et ce que cela coûte> — <fichier:ligne> — <version plus simple> (`clean-code` § n)
+
+## Limites de la relecture
+- <doute sans preuve, ce qu'il faudrait pour le trancher ; ou « aucune »>
 ```
 
 Verdict : **⛔ Bloquant** avec au moins un constat Critique ; **⚠️ À simplifier** avec au moins un constat Haute ou Moyenne ; sinon **✅ Rien à signaler** (constats Basse seulement, ou aucun : écrire alors « aucun » sous « Constats »). Classer les constats du plus grave au moins grave.
