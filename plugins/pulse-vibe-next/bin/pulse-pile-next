@@ -4,10 +4,12 @@
 #   - par pulse-aidd contexte <commande>, quand docs/technical.md déclare « **Pack de pile Pulse** : next » ;
 #   - par pulse-aidd pile <sous-commande>, qui relaie les autres sous-commandes.
 #
-#   pulse-pile-next info                  id, nom, resume, version, couvre (familles de qualité du cœur que le pack remplace)
+#   pulse-pile-next info                  id, nom, resume, version, couvre (familles de qualité du cœur que le pack remplace) ;
+#                                         « alerte: » pour une valeur inconnue des lignes Hébergement ou Base de docs/technical.md
 #   pulse-pile-next contexte <libellé>    consignes du pack : une commande (tech, implement…), une commande et son mode (`deploy-premiere`, `deploy-production`, `deploy-variables`, `fix-en-ligne`, `perf-code`), `piles` (avant le choix de la pile) ou `code` ; un libellé inconnu ne renvoie rien ;
 #                                         la mise en ligne (deploy*, fix-en-ligne, cicd, secrets) suit l'hébergement déclaré dans docs/technical.md
-#                                         (« **Hébergement** : vercel|docker|serveur » ; vercel sans cette ligne)
+#                                         (« **Hébergement** : vercel|docker|serveur », casse et accents indifférents ; vercel sans cette ligne ;
+#                                         une valeur inconnue est signalée en tête, sans consignes de mise en ligne)
 #   pulse-pile-next reference <chemin>    affiche une référence du pack (ex. fiche.md)
 #   pulse-pile-next recettes              liste les recettes
 #   pulse-pile-next recette <nom> [etape <id> | tests]   vue d'ensemble d'une recette (ex. connexion), une de ses étapes, ou le code de ses tests ;
@@ -51,21 +53,39 @@ afficher() { # afficher <titre> <chemin>
   fi
 }
 
-# Hébergement du projet, lu dans docs/technical.md du dossier courant : vercel (par défaut), docker ou serveur.
+# Lignes « **Hébergement** » et « **Base** » de docs/technical.md, lues une fois (scripts/lignes-technique.js : insensible
+# à la casse et aux accents ; une valeur inconnue est rendue « inconnu:<valeur> », jamais remplacée par le défaut).
+LIGNE_HEBERGEMENT=""; LIGNE_BASE=""
+if [ -f docs/technical.md ]; then
+  LIGNE_HEBERGEMENT="$(node "$RACINE/scripts/lignes-technique.js" hebergement 2>/dev/null)"
+  LIGNE_BASE="$(node "$RACINE/scripts/lignes-technique.js" base 2>/dev/null)"
+fi
+
+# Les phrases qui signalent une valeur inconnue de ces lignes, en tête de la sortie (rien si tout est connu).
+alertes_lignes() {
+  case "$LIGNE_HEBERGEMENT$LIGNE_BASE" in *inconnu:*) ;; *) return 0 ;; esac
+  node "$RACINE/scripts/lignes-technique.js" --alertes 2>/dev/null | sed 's/^/⚠️ /'
+}
+
+# Hébergement du projet : vercel (sans la ligne), docker, serveur, ou inconnu (valeur à corriger : aucune consigne
+# de mise en ligne n'est donnée, plutôt que celles d'un autre hébergement).
 hebergement() {
-  local h=""
-  if [ -f docs/technical.md ]; then h="$(sed -n 's/^\*\*Hébergement\*\* *: *\([a-z]*\).*$/\1/p' docs/technical.md | head -n 1)"; fi
-  case "$h" in docker|serveur) printf '%s' "$h" ;; *) printf 'vercel' ;; esac
+  case "$LIGNE_HEBERGEMENT" in
+    vercel|docker|serveur) printf '%s' "$LIGNE_HEBERGEMENT" ;;
+    inconnu:*) printf 'inconnu' ;;
+    *) printf 'vercel' ;;
+  esac
 }
 
 # Consignes de mise en ligne selon l'hébergement : la première pour Vercel, la seconde pour un serveur (docker ou
 # serveur : contexte/hors-vercel/, commun aux deux, puisque scripts/deployer.sh leur donne les mêmes commandes).
-selon_hebergement() { # selon_hebergement <chemin Vercel> <chemin serveur>
-  if [ "$(hebergement)" = vercel ]; then printf '%s' "$1"; else printf '%s' "$2"; fi
+selon_hebergement() { # selon_hebergement <chemin Vercel> <chemin serveur> ; rien pour un hébergement inconnu
+  case "$(hebergement)" in vercel) printf '%s' "$1" ;; inconnu) ;; *) printf '%s' "$2" ;; esac
 }
 
 # Variables d'environnement chez l'hébergeur : Vercel, ou le fichier .env du serveur.
 variables_hebergeur() {
+  [ "$(hebergement)" = inconnu ] && return 0
   if [ "$(hebergement)" = vercel ]; then afficher "Variables d'environnement chez Vercel" "$REF/contexte/variables-vercel.md"
   else afficher "Variables d'environnement sur le serveur" "$REF/contexte/hors-vercel/variables.md"; fi
 }
@@ -81,13 +101,13 @@ stockage() {
   case "$s" in s3) printf 's3' ;; *) printf 'dossier' ;; esac
 }
 
-# Base du projet, lue dans docs/technical.md (« **Base** : neon|postgres|mariadb ») : neon sans cette ligne.
+# Base du projet, lue dans docs/technical.md (« **Base** : neon|postgres|mariadb ») : neon sans cette ligne, inconnu
+# pour une valeur à corriger.
 base() {
-  local b=""
-  if [ -f docs/technical.md ]; then b="$(sed -n 's/^\*\*Base\*\* *: *\([a-z]*\).*$/\1/p' docs/technical.md | head -n 1)"; fi
+  local b="$LIGNE_BASE"
   # Sans la ligne : le dialecte de drizzle.config.ts (« mysql » : mariadb), comme le générateur d'entité.
   if [ -z "$b" ] && [ -f drizzle.config.ts ] && grep -q 'dialect: "mysql"' drizzle.config.ts; then b=mariadb; fi
-  case "$b" in postgres|mariadb) printf '%s' "$b" ;; *) printf 'neon' ;; esac
+  case "$b" in neon|postgres|mariadb) printf '%s' "$b" ;; inconnu:*) printf 'inconnu' ;; *) printf 'neon' ;; esac
 }
 
 # Une partie de recette, sans les blocs réservés à un autre projet (balises « … hebergement: <valeurs> », « … stockage: <valeurs> »,
@@ -129,6 +149,7 @@ consignes_de_la_base() { # consignes_de_la_base <libellé>
 }
 
 contexte() {
+  alertes_lignes
   case "$1" in
     piles)
       cat "$REF/contexte/piles.md" ;;
@@ -204,6 +225,7 @@ contexte() {
 case "$1" in
   info)
     printf 'id: next\nnom: Pulse Next.js\nresume: Next.js 16, Drizzle + Neon, better-auth, next-safe-action, shadcn/ui, Vercel : code de départ vérifié et recettes prêtes.\nversion: %s\ncouvre: organisation\ndomaines: vercel.com *.vercel.com *.vercel.app console.neon.tech *.neon.tech fonts.bunny.net cdn.playwright.dev storage.googleapis.com\n' "$(version)"
+    alertes_lignes | sed 's/^⚠️ /alerte: /'
     exit 0 ;;
   contexte)
     contexte "$2"; exit 0 ;;
@@ -221,7 +243,7 @@ case "$1" in
     dossier="$REF/recettes/$2"
     if [ ! -f "$dossier/index.md" ]; then echo "Recette introuvable : $2. Disponibles :"; recettes; exit 1; fi
     case "$3" in
-      "") lire_recette "$dossier/index.md" ;;
+      "") alertes_lignes; lire_recette "$dossier/index.md" ;;
       tests)
         if [ -f "$dossier/tests.md" ]; then lire_recette "$dossier/tests.md"; else echo "La recette $2 n'a pas de tests à copier : ses tests se trouvent dans ses étapes."; exit 1; fi ;;
       etape)
@@ -244,6 +266,7 @@ case "$1" in
     shift; exec node "$RACINE/scripts/sondes-secrets.js" "$@" ;;
   hebergeur)
     shift
+    if [ "$(hebergement)" = inconnu ]; then alertes_lignes; exit 1; fi
     if [ "$(hebergement)" = vercel ]; then exec node "$RACINE/scripts/secrets-vercel.js" "$@"; fi
     exec node "$RACINE/scripts/hebergeur-serveur.js" "$(hebergement)" "$@" ;;
   *)

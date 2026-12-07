@@ -72,3 +72,20 @@ test("hooks/hooks.json du pack lance scripts/garde.js avant les écritures et le
   for (const outil of ["Write", "Edit", "MultiEdit", "Bash", "PowerShell"]) assert.ok(avant.matcher.split("|").includes(outil), outil);
   assert.deepStrictEqual(avant.hooks[0].args, ["${CLAUDE_PLUGIN_ROOT}/scripts/garde.js"]);
 });
+
+test("docs/technical.md : une valeur inconnue posée sur Base ou Hébergement est refusée, avec les valeurs possibles (N1)", () => {
+  const d = projet("technique");
+  const tech = path.join(d, "docs", "technical.md");
+  const avant = fs.readFileSync(tech, "utf8");
+  const ajout = (ligne) => ({ tool_name: "Edit", tool_input: { file_path: tech, old_string: "**Pack de pile Pulse** : next\n", new_string: `**Pack de pile Pulse** : next\n${ligne}\n` }, cwd: d });
+  const refus = lancer(ajout("**Base** : mysql"));
+  assert.strictEqual(refus.permissionDecision, "deny");
+  assert.match(refus.permissionDecisionReason, /Valeur de base inconnue dans docs\/technical\.md : mysql\. Valeurs possibles : neon, postgres, mariadb\./);
+  assert.strictEqual(lancer({ tool_name: "Write", tool_input: { file_path: tech, content: `${avant}**Hébergement** : netlify\n` }, cwd: d }).permissionDecision, "deny");
+  for (const ligne of ["**Base** : MariaDB", "**Hébergement** : Docker", "**Hébergement** : serveur (VPS)"]) assert.strictEqual(lancer(ajout(ligne)), null, ligne);
+  // Une valeur inconnue déjà présente ne bloque pas une autre modification du fichier.
+  fs.writeFileSync(tech, `${avant}**Base** : mysql\n`);
+  assert.strictEqual(lancer({ tool_name: "Edit", tool_input: { file_path: tech, old_string: "# Technique", new_string: "# Technique du site" }, cwd: d }), null);
+  assert.strictEqual(lancer(ajout("**Base** : sqlite"), { PULSE_GARDE_TECHNIQUE_OFF: "1" }), null, "désactivation ponctuelle");
+  fs.writeFileSync(tech, avant);
+});

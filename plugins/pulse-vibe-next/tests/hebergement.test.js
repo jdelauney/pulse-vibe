@@ -45,7 +45,34 @@ test("contexte : la mise en ligne suit l'hébergement de docs/technical.md ; Ver
     }
   }
   assert.ok(lancer(projet("vercel"), ["contexte", "deploy"]).stdout.includes(lire(REF, "contexte", "deploy.md")), "vercel déclaré");
-  assert.ok(lancer(projet("netlify"), ["contexte", "deploy"]).stdout.includes(lire(REF, "contexte", "deploy.md")), "valeur inconnue : Vercel");
+  const inconnu = lancer(projet("netlify"), ["contexte", "deploy"]).stdout;
+  assert.match(inconnu, /^⚠️ Valeur d'hébergement inconnue dans docs\/technical\.md : netlify\. Valeurs possibles : vercel, docker, serveur\./);
+  assert.ok(!inconnu.includes(lire(REF, "contexte", "deploy.md")), "valeur inconnue : ni Vercel en silence…");
+  assert.ok(!inconnu.includes(lire(REF, "contexte", "hors-vercel", "deploy.md")), "… ni un serveur");
+});
+
+test("lecture stricte des lignes Hébergement et Base : casse, accents, synonyme, valeur inconnue signalée (N1)", () => {
+  const { lire: lireLignes } = require("../scripts/lignes-technique.js");
+  const h = (ligne) => lireLignes(ligne).hebergement;
+  const b = (ligne) => lireLignes(ligne).base;
+  assert.deepStrictEqual(h("**Hébergement** : Docker"), { brut: "Docker", valeur: "docker" });
+  assert.deepStrictEqual(h("**hebergement** : SERVEUR (VPS chez un hébergeur)"), { brut: "SERVEUR", valeur: "serveur" });
+  assert.deepStrictEqual(h("**HÉBERGEMENT**: vercel"), { brut: "vercel", valeur: "vercel" });
+  assert.deepStrictEqual(h("**Hébergement** : vercell"), { brut: "vercell", valeur: null });
+  assert.strictEqual(h("# Technique\n\n**Pile** : next"), null, "ligne absente");
+  assert.deepStrictEqual(b("**Base** : Neon"), { brut: "Neon", valeur: "neon" });
+  assert.deepStrictEqual(b("**base** : PostgreSQL"), { brut: "PostgreSQL", valeur: "postgres" });
+  assert.deepStrictEqual(b("**Base** : MariaDB partout"), { brut: "MariaDB", valeur: "mariadb" });
+  assert.deepStrictEqual(b("**Base** : mysql"), { brut: "mysql", valeur: null });
+  assert.strictEqual(b("**Hébergement** : docker"), null, "ligne absente");
+  const docker = projet("Docker");
+  assert.ok(lancer(docker, ["contexte", "deploy"]).stdout.includes(lire(REF, "contexte", "hors-vercel", "deploy.md")), "« Docker » se lit docker");
+  const faute = projet("vercell");
+  assert.match(lancer(faute, ["info"]).stdout, /^alerte: Valeur d'hébergement inconnue dans docs\/technical\.md : vercell\./m);
+  const hebergeur = lancer(faute, ["hebergeur", "ls"]);
+  assert.strictEqual(hebergeur.status, 1, "hébergeur inconnu : aucun adaptateur lancé");
+  assert.match(hebergeur.stdout, /Valeurs possibles : vercel, docker, serveur/);
+  assert.doesNotMatch(lancer(projet(null), ["info"]).stdout, /^alerte:/m, "ligne absente : rien à signaler");
 });
 
 test("contexte : variables chez Vercel ou sur le serveur, pour secrets et deploy-variables ; cicd complété par l'hébergement", () => {
