@@ -70,13 +70,33 @@ const deuxSkills = (lignes) => ({
   },
   chemin: "skills",
 });
+/** Une skill « resumer » écrite telle quelle (en-tête absent ou cassé). */
+const brut = (texte) => ({ fichiers: { "resumer/SKILL.md": texte }, chemin: "resumer" });
+/** Une description de n caractères, qui dit quand lancer la skill. */
+const longue = (n) => {
+  const debut = "Résume un fichier texte en cinq points. À utiliser quand la personne demande un résumé";
+  return `${debut}${" de ses notes".repeat(Math.ceil(n / 13))}`.slice(0, n - 1) + ".";
+};
 const negations = (n) => CORPS.replace("- Garder les mots de l'auteur.", ["- Ne jamais inventer.", "- Ne jamais couper.", "- Ne jamais traduire."].slice(0, n).join("\n"));
 
 const exemples = {
-  K2: {
-    declenche: skill({ entete: { description: "Résume un fichier texte en cinq points." } }),
-    passe: skill({ entete: { description: DESCRIPTION } }),
-  },
+  K2: [
+    { nom: "en-tête absent", declenche: brut(CORPS), passe: skill({}) },
+    { nom: "en-tête non fermé", declenche: brut(`---\nname: resumer\ndescription: ${DESCRIPTION}\n\n${CORPS}`), passe: skill({}) },
+    { nom: "description vide", declenche: skill({ entete: { description: '""' } }), passe: skill({}) },
+    {
+      nom: "description trop longue",
+      declenche: skill({ entete: { description: longue(1100), "disable-model-invocation": "true" } }),
+      passe: skill({ entete: { description: longue(1000), "disable-model-invocation": "true" } }),
+    },
+    { nom: "sans « À utiliser quand »", declenche: skill({ entete: { description: "Résume un fichier texte en cinq points." } }), passe: skill({}) },
+    { nom: "longue et chargée en permanence", declenche: skill({ entete: { description: longue(400) } }), passe: skill({ entete: { description: longue(280) } }) },
+    {
+      nom: "deux-points hors guillemets",
+      declenche: skill({ entete: { description: "Résume : un fichier texte. À utiliser quand la personne demande un résumé." } }),
+      passe: skill({ entete: { description: '"Résume : un fichier texte. À utiliser quand la personne demande un résumé."' } }),
+    },
+  ],
   K3: {
     declenche: skill({ entete: { "allowed-tools": "Read Write(docs/**)" } }),
     passe: skill({ entete: { "allowed-tools": "Read Write(docs/**)", "disable-model-invocation": "true" } }),
@@ -85,14 +105,38 @@ const exemples = {
     declenche: skill({ entete: { "allowed-tools": "Read Bash(git push *)" } }),
     passe: skill({ entete: { "allowed-tools": "Read Bash(git status *)" } }),
   },
-  K5: {
-    declenche: skill({ corps: CORPS.replace("## Processus", `${REMPLISSAGE}\n\n## Processus`) }),
-    passe: skill({ corps: CORPS.replace("## Exemples\n", `## Exemples\n\n${REMPLISSAGE}\n`) }),
-  },
-  K7: {
-    declenche: skill({}, { "references/gros.md": "é".repeat(31000) }),
-    passe: skill({}, { "references/gros.md": "é".repeat(29000) }),
-  },
+  K5: [
+    {
+      nom: "Processus au-delà des premiers jetons",
+      declenche: skill({ corps: CORPS.replace("## Processus", `${REMPLISSAGE}\n\n## Processus`) }),
+      passe: skill({ corps: CORPS.replace("## Exemples\n", `## Exemples\n\n${REMPLISSAGE}\n`) }),
+    },
+    {
+      nom: "injection avant la fin du Processus",
+      declenche: skill({ corps: CORPS.replace("2. Écrire cinq points.", "2. Écrire cinq points.\n\n!`echo regles`") }),
+      passe: skill({ corps: CORPS.replace("Aucune.", "!`echo regles`") }),
+    },
+    {
+      nom: "aucune section Processus dans une longue skill",
+      declenche: skill({ corps: CORPS.replace("## Processus", `## Déroulé\n\n${REMPLISSAGE}`) }),
+      passe: skill({ corps: CORPS.replace("## Exemples\n", `## Exemples\n\n${REMPLISSAGE}\n`) }),
+    },
+    { nom: "section de la trame absente", declenche: skill({ corps: CORPS.replace("## Exemples\n\n« Résume notes.txt » → cinq points.\n\n", "") }), passe: skill({}) },
+  ],
+  K7: [
+    { nom: "référence trop longue à lire", declenche: skill({}, { "references/gros.md": "é".repeat(31000) }), passe: skill({}, { "references/gros.md": "é".repeat(29000) }) },
+    {
+      nom: "référence au-delà de l'outil Read",
+      declenche: skill({}, { "references/gros.md": "ligne\n".repeat(2100) }),
+      passe: skill({}, { "references/gros.md": "ligne\n".repeat(1900) }),
+    },
+    { nom: "fichier de données trop long", declenche: skill({}, { "references/donnees.json": `"${"a".repeat(31000)}"` }), passe: skill({}, { "references/donnees.json": `"${"a".repeat(29000)}"` }) },
+    {
+      nom: "sortie coupée par head ou tail",
+      declenche: skill({ corps: CORPS.replace("1. Lire le fichier.", "1. Lire le fichier : `cat notes.txt | head -20`.") }),
+      passe: skill({ corps: CORPS.replace("1. Lire le fichier.", "1. Lire le fichier : `cat notes.txt`.") }),
+    },
+  ],
   K8: { declenche: deuxSkills(COMMUN), passe: deuxSkills(COMMUN.slice(0, 5)) },
   K9: { declenche: skill({ corps: negations(3) }), passe: skill({ corps: negations(2) }) },
   K11: {

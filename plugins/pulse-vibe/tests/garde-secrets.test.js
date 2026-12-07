@@ -555,7 +555,7 @@ test("Read d'un .env par un chemin déguisé : refusé", () => {
 test("secret en clair : camelCase, sans guillemets, DB_PASS ; adresse avec hôte sans point et vrai mot de passe", () => {
   const v = "Qz8x" + "K2mP9vL4" + "nR7tW1yB5cD3";
   for (const c of [`const apiKey = "${v}";`, `const config = { secret: "${v}" };`, `AUTH_SECRET=${v}`, `password: '${v}'`, `const DB_PASS = "${v}";`, `export CLIENT_SECRET=${v}`, `"apiKey": "${v}"`])
-    assert.deepStrictEqual(motifs(c), ["secret en clair"], c);
+    assert.deepStrictEqual(motifs(c), [/["']/.test(c) ? "secret en clair" : "secret en clair sur sa ligne"], c);
   assert.deepStrictEqual(motifs("postgres" + "://u:" + "Zx9Kq2" + "Lm8Np4" + "@db/app"), ["mot de passe dans une adresse de base de données"]);
 });
 

@@ -4,7 +4,8 @@
 //   declenchees(exemple, ctx) les codes qu'un exemple déclenche (synchrone ou promesse) ; ctx.dossier() donne un dossier
 //                             temporaire neuf ;
 //   exemples                  { code: { declenche, passe } } : un exemple qui déclenche la règle, un proche qui ne la
-//                             déclenche pas.
+//                             déclenche pas ; ou une liste de variantes { nom, declenche, passe }, une par contrôle
+//                             d'une règle qui en réunit plusieurs.
 // Une règle sans exemple, ou un exemple sans règle, fait échouer le test : une règle ajoutée naît avec ses exemples.
 // Lancer depuis la racine du dépôt : node --test plugins/pulse-vibe/tests/chaque-regle.test.js
 "use strict";
@@ -33,13 +34,17 @@ for (const fichier of familles) {
     assert.ok(codes.length, `${nom} : aucune règle lue`);
     assert.deepStrictEqual(codes.filter((c) => !(c in famille.exemples)), [], `${nom} : règles sans exemple`);
     assert.deepStrictEqual(Object.keys(famille.exemples).filter((c) => !codes.includes(c)), [], `${nom} : exemples sans règle`);
-    for (const [code, e] of Object.entries(famille.exemples)) assert.ok("declenche" in e && "passe" in e, `${nom} ${code} : declenche et passe`);
+    for (const [code, e] of Object.entries(famille.exemples))
+      for (const v of [].concat(e)) assert.ok("declenche" in v && "passe" in v && (!Array.isArray(e) || v.nom), `${nom} ${code} : declenche, passe (et nom d'une variante)`);
   });
 
   for (const [code, e] of Object.entries(famille.exemples)) {
-    test(`${nom} ${code} : se déclenche, et pas sur l'exemple proche`, async () => {
-      assert.ok((await famille.declenchees(e.declenche, ctx)).includes(code), `${nom} ${code} : exemple « declenche » muet`);
-      assert.ok(!(await famille.declenchees(e.passe, ctx)).includes(code), `${nom} ${code} : exemple « passe » déclenché`);
-    });
+    for (const v of [].concat(e)) {
+      const titre = v.nom ? `${code} (${v.nom})` : code;
+      test(`${nom} ${titre} : se déclenche, et pas sur l'exemple proche`, async () => {
+        assert.ok((await famille.declenchees(v.declenche, ctx)).includes(code), `${nom} ${titre} : exemple « declenche » muet`);
+        assert.ok(!(await famille.declenchees(v.passe, ctx)).includes(code), `${nom} ${titre} : exemple « passe » déclenché`);
+      });
+    }
   }
 }
