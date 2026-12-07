@@ -36,7 +36,7 @@ const MOTIFS = [
   { nom: "secret de webhook Stripe", re: /\bwhsec_[0-9a-zA-Z]{20,}/ },
   { nom: "clé secrète Supabase", re: /\bsb_secret_[0-9a-zA-Z_-]{16,}/ },
   { nom: "clé Anthropic", re: /\bsk-ant-[0-9a-zA-Z_-]{20,}/ },
-  { nom: "clé OpenAI", re: /\bsk-(?:proj-)?[0-9a-zA-Z_-]{32,}/g, garder: (m) => /\d/.test(m[0]) && /[A-Za-z]/.test(m[0].slice(3)) },
+  { nom: "clé OpenAI", re: /\bsk-(?!ant-)(?:proj-)?[0-9a-zA-Z_-]{32,}/g, garder: (m) => /\d/.test(m[0]) && /[A-Za-z]/.test(m[0].slice(3)) },
   { nom: "jeton GitHub", re: /\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[0-9a-zA-Z_.-]{20,}/ },
   { nom: "jeton GitLab", re: /\bglpat-[0-9A-Za-z_-]{20,}/ },
   { nom: "jeton npm", re: /\bnpm_[0-9A-Za-z]{36}\b/ },
@@ -60,15 +60,12 @@ const MOTIFS = [
   // Valeur entre guillemets : const apiKey = "…", { secret: "…" }, "password": "…".
   { nom: "secret en clair", re: /(?<![\w$.-])([A-Za-z_][\w-]*)["']?[ \t]*[:=][ \t]*["'`]([^"'`\s]{16,})["'`]/g, garder: (m) => nomSecret(m[1]) && valeurReelle(m[2], !NOM_MAJUSCULES_SNAKE.test(m[1])) },
   // Valeur sans guillemets, seule sur sa ligne : AUTH_SECRET=…, export CLIENT_SECRET=…, password: … (YAML).
-  { nom: "secret en clair", re: /^[ \t]*(?:export[ \t]+)?([A-Za-z_][\w-]*)[ \t]*[:=][ \t]*([A-Za-z0-9_+\/=.-]{16,})[ \t]*$/gm, garder: (m) => nomSecret(m[1]) && valeurReelle(m[2], true) && !CHAINE_IDENTIFIANTS.test(m[2]) },
+  { nom: "secret en clair sur sa ligne", re: /^[ \t]*(?:export[ \t]+)?([A-Za-z_][\w-]*)[ \t]*[:=][ \t]*([A-Za-z0-9_+\/=.-]{16,})[ \t]*$/gm, garder: (m) => nomSecret(m[1]) && valeurReelle(m[2], true) && !CHAINE_IDENTIFIANTS.test(m[2]) },
+  // Clé Resend : "re_" suivi d'un mélange de chiffres et de majuscules.
+  { nom: "clé Resend", re: /\bre_[0-9a-zA-Z]{6,}_[0-9a-zA-Z]{12,}\b/g, garder: (m) => /\d/.test(m[0]) && /[A-Z]/.test(m[0]) },
+  // Jeton JWT (ex. clés Supabase). Seul le rôle "service_role" est secret ; la clé "anon" est publique par conception.
+  { nom: "clé service_role Supabase", re: /\beyJ[0-9a-zA-Z_-]{10,}\.(eyJ[0-9a-zA-Z_-]{10,})\.[0-9a-zA-Z_-]{10,}/g, garder: (m) => roleJwt(m[1]) === "service_role" },
 ];
-
-// Clé Resend : "re_" suivi d'un mélange de chiffres et de majuscules.
-const RESEND = /\bre_[0-9a-zA-Z]{6,}_[0-9a-zA-Z]{12,}\b/g;
-
-// Jeton JWT (ex. clés Supabase). Seul le rôle "service_role" est secret ;
-// la clé "anon" est publique par conception.
-const JWT = /\beyJ[0-9a-zA-Z_-]{10,}\.(eyJ[0-9a-zA-Z_-]{10,})\.[0-9a-zA-Z_-]{10,}/g;
 
 function roleJwt(segment) {
   try {
@@ -93,14 +90,6 @@ function trouverSecrets(texte) {
         trouves.add(m.nom);
         break;
       }
-  }
-  for (const r of texte.match(RESEND) || []) {
-    if (/\d/.test(r) && /[A-Z]/.test(r)) trouves.add("clé Resend");
-  }
-  let j;
-  JWT.lastIndex = 0;
-  while ((j = JWT.exec(texte)) !== null) {
-    if (roleJwt(j[1]) === "service_role") trouves.add("clé service_role Supabase");
   }
   return [...trouves];
 }

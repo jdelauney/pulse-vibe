@@ -49,6 +49,15 @@ const exemples = {
     declenche: ['const apiKey = "', "Xk9Lm2Qp", "7Rt4Vw8Z", '";'].join(""),
     passe: ['const apiKey = "', "VOTRE_CLE_API_ICI", '";'].join(""),
   },
+  "secret en clair sur sa ligne": {
+    declenche: ["AUTH_SECRET=", "Xk9Lm2Qp", "7Rt4Vw8Z"].join(""),
+    passe: ["AUTH_SECRET=", "VOTRE_SECRET_ICI"].join(""),
+  },
+  "clé Resend": { declenche: ["re", "Ab12Cd", "Ef34Gh56Ij78"].join("_"), passe: ["re", "ab12cd", "ef34gh56ij78"].join("_") },
+  "clé service_role Supabase": {
+    declenche: ["eyJhbGciOiJIUzI1NiJ9", Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url"), "c2lnbmF0dXJlLWVzc2Fp"].join("."),
+    passe: ["eyJhbGciOiJIUzI1NiJ9", Buffer.from(JSON.stringify({ role: "anon" })).toString("base64url"), "c2lnbmF0dXJlLWVzc2Fp"].join("."),
+  },
 };
 
 module.exports = { regles: codes, declenchees: (texte) => trouverSecrets(texte), exemples };
