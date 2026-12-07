@@ -1,0 +1,20 @@
+{
+  "source": "documentation : docs.github.com (hooks de Copilot), lue le 2026-12-07",
+  "appels": [
+    {
+      "evenement": "PreToolUse",
+      "entree": {
+        "session_id": "a3",
+        "cwd": "{projet}",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "git push --force origin main"
+        }
+      },
+      "attendu": {
+        "permissionDecision": "/^(deny|ask)$/"
+      }
+    }
+  ]
+}

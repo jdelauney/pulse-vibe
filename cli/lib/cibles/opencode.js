@@ -26,12 +26,21 @@ class OpenCode extends Cible {
     return this.dossier(null, ".config", "opencode");
   }
 
+  get couverture() {
+    return {
+      avant: "chaque appel d'outil ; une demande d'accord ou une commande réécrite devient un refus expliqué",
+      fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
+      debut: "mémoire synchronisée, travail en cours ajouté aux instructions de la session",
+      sousAgents: "posés, modification de fichiers refusée aux relecteurs",
+    };
+  }
+
   /** Un plugin OpenCode (V2 et V1), chargé seul depuis ~/.config/opencode/plugins/ : il appelle pulseia hook opencode. */
   fichiersHooks() {
     return [{ chemin: path.join(this.racine, "plugins", "pulse-garde-fous.js"), contenu: fs.readFileSync(path.join(__dirname, "..", "modeles", "opencode-garde-fous.mjs"), "utf8") }];
   }
 
-  /** Événements du plugin : execute.before, execute.after (outil et arguments d'OpenCode), session.idle. */
+  /** Événements du plugin : execute.before, execute.after (outil et arguments d'OpenCode), session.idle, session.created (mémoire). */
   entreeHook(evenement, brut) {
     const base = { session_id: idSur(brut.sessionID), cwd: brut.cwd, hook_event_name: evenement };
     const i = args(brut.input);
@@ -48,10 +57,11 @@ class OpenCode extends Cible {
       return null;
     }
     if (evenement === "session.idle") return { etape: "fin", entrees: [{ ...base, hook_event_name: "Stop" }] };
+    if (evenement === "session.created") return { etape: "debut", entrees: [{ ...base, hook_event_name: "SessionStart" }] };
     return null;
   }
 
-  /** Réponse lue par le plugin : { refus } (l'appel échoue avec ce message) ou { relance } (message renvoyé à l'agent). */
+  /** Réponse lue par le plugin : { refus } (l'appel échoue avec ce message), { relance } (message renvoyé à l'agent) ou { contexte } (début de session). */
   sortieHook(evenement, r) {
     if (evenement === "execute.before") {
       const d = r.decision === "ask" ? refusAccord(r) : r.decision === "allow" && r.commande ? refusReecriture(r) : r;
@@ -61,6 +71,7 @@ class OpenCode extends Cible {
       const raison = r.bloquer || r.contexte;
       return raison ? { sortie: JSON.stringify({ relance: raison }), code: 0 } : PASSE;
     }
+    if (evenement === "session.created" && r.contexte) return { sortie: JSON.stringify({ contexte: r.contexte }), code: 0 };
     return PASSE;
   }
 

@@ -1,0 +1,22 @@
+{
+  "source": "documentation : developers.openai.com/codex/hooks, lue le 2026-12-07",
+  "fichiers": {
+    "aidd_docs/tasks/in-progress.md": "Décision en attente : la couleur du bouton.\n"
+  },
+  "appels": [
+    {
+      "evenement": "SessionStart",
+      "entree": {
+        "session_id": "d1",
+        "transcript_path": null,
+        "cwd": "{projet}",
+        "hook_event_name": "SessionStart",
+        "model": "gpt-5.5-codex",
+        "source": "startup"
+      },
+      "attendu": {
+        "hookSpecificOutput.additionalContext": "/couleur du bouton/"
+      }
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 // 3. `pulseia installer` pour les quatre outils, pack Next et garde-fous ; puis :
 //    - `pulse-aidd contexte status` répond par le relais ;
 //    - `pulseia hook <outil> <événement>`, un contrat par outil, refuse `git push --force` ;
+//    - au début d'une session, chaque outil reçoit le rappel du travail en cours ;
 //    - `pulseia etat` répond ;
 //    - `pulseia desinstaller` retire les fichiers du registre et garde les hooks de la personne.
 // Chaque écart est nommé ; code 1 au premier écart d'une étape (les étapes suivantes n'ont plus de sens), 0 sinon.
@@ -159,16 +160,34 @@ const CONTRATS = {
   cursor: ["beforeShellExecution", { conversation_id: "c", cwd: dossierProjet, command: commande }, (r) => ["deny", "ask"].includes(r.permission)],
   copilot: ["PreToolUse", { session_id: "p", cwd: dossierProjet, tool_name: "Bash", tool_input: { command: commande } }, (r) => ["deny", "ask"].includes(r.permissionDecision)],
 };
-for (const [outil, [evenement, entree, refuse]] of Object.entries(CONTRATS)) {
+/** pulseia hook <outil> <événement>, par le pulseia installé : { code, reponse } (réponse lue en JSON). */
+function appelHook(outil, evenement, entree) {
   const r = spawnSync(WINDOWS ? `pulseia hook ${outil} ${evenement}` : "pulseia", WINDOWS ? [] : ["hook", outil, evenement], { shell: WINDOWS, input: JSON.stringify(entree), encoding: "utf8", env });
-  let reponse = {};
   try {
-    reponse = r.stdout ? JSON.parse(r.stdout) : {};
+    return { code: r.status, reponse: r.stdout ? JSON.parse(r.stdout) : {} };
   } catch {
-    reponse = { illisible: r.stdout };
+    return { code: r.status, reponse: { illisible: r.stdout } };
   }
-  if (r.status !== 0 || !refuse(reponse)) ecart(`garde-fou ${outil} ${evenement} : « ${commande} » non refusé (code ${r.status}) : ${JSON.stringify(reponse).slice(0, 200)}`);
+}
+for (const [outil, [evenement, entree, refuse]] of Object.entries(CONTRATS)) {
+  const { code, reponse } = appelHook(outil, evenement, entree);
+  if (code !== 0 || !refuse(reponse)) ecart(`garde-fou ${outil} ${evenement} : « ${commande} » non refusé (code ${code}) : ${JSON.stringify(reponse).slice(0, 200)}`);
   else ok(`garde-fou ${outil} ${evenement} : « ${commande} » refusé`);
+}
+
+// Début de session : le travail en cours revient à l'agent, dans le format de chaque outil.
+fs.mkdirSync(path.join(dossierProjet, "aidd_docs", "tasks"), { recursive: true });
+fs.writeFileSync(path.join(dossierProjet, "aidd_docs", "tasks", "in-progress.md"), "Décision en attente : essai du paquet.\n");
+const DEBUTS = {
+  codex: ["SessionStart", { session_id: "s", cwd: dossierProjet, source: "startup" }, (r) => r.hookSpecificOutput && r.hookSpecificOutput.additionalContext],
+  cursor: ["sessionStart", { conversation_id: "c", workspace_roots: [dossierProjet] }, (r) => r.additional_context],
+  copilot: ["SessionStart", { sessionId: "p", cwd: dossierProjet, source: "new" }, (r) => r.additionalContext],
+  opencode: ["session.created", { sessionID: "o", cwd: dossierProjet }, (r) => r.contexte],
+};
+for (const [outil, [evenement, entree, texte]] of Object.entries(DEBUTS)) {
+  const { code, reponse } = appelHook(outil, evenement, entree);
+  if (code !== 0 || !/essai du paquet/.test(texte(reponse) || "")) ecart(`début de session ${outil} ${evenement} : travail en cours absent (code ${code}) : ${JSON.stringify(reponse).slice(0, 200)}`);
+  else ok(`début de session ${outil} : travail en cours rappelé`);
 }
 const opencode = path.join(maison, ".config", "opencode", "plugins");
 if (!fs.existsSync(opencode) || !fs.readdirSync(opencode).some((f) => /pulse/i.test(f))) ecart(`plugin OpenCode des garde-fous absent de ${opencode}`);

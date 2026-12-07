@@ -12,9 +12,10 @@ const { spawnSync } = require("child_process");
 const { racineContenu, COEUR, PACKS } = require("./chemins");
 const { reecrire } = require("./textes");
 
-const SCRIPTS = { avant: "garde.js", apres: "apres-ecriture.js", fin: "fin-de-tour.js" };
+// debut : synchronisation de la mémoire au début d'une session (son texte, brut, rejoint le contexte de l'agent).
+const SCRIPTS = { avant: "garde.js", apres: "apres-ecriture.js", fin: "fin-de-tour.js", debut: "memoire.js" };
 /** Délai d'un script du cœur : fin-de-tour lance les contrôles du projet (60 s au plus). */
-const DELAI_MS = { avant: 20000, apres: 20000, fin: 85000 };
+const DELAI_MS = { avant: 20000, apres: 20000, fin: 85000, debut: 20000 };
 
 /** Un identifiant de session sûr pour les relevés du cœur (lettres, chiffres, - et _), ou undefined. */
 function idSur(valeur) {
@@ -134,6 +135,30 @@ function entreesPatch(texte, base) {
 }
 
 /** `pulseia hook <outil> <événement>` : lit l'entrée de l'outil, écrit sa réponse, rend le code de sortie. */
+/**
+ * PULSEIA_ENREGISTRER=<dossier> : garde l'entrée brute de chaque hook dans <dossier>/<outil>/<événement>-<n>.json,
+ * au format des entrées rejouées par cli/tests/hotes.test.js. Le dossier du projet devient {projet} et le dossier
+ * personnel {maison} : aucun chemin du poste dans le fichier. Jamais d'erreur : l'appel continue.
+ */
+function enregistrer(dossier, outil, evenement, brut) {
+  try {
+    const projet = brut.cwd || (Array.isArray(brut.workspace_roots) && brut.workspace_roots[0]) || null;
+    let texte = JSON.stringify(brut, null, 2);
+    for (const [chemin, marque] of [[projet, "{projet}"], [require("os").homedir(), "{maison}"]]) {
+      if (!chemin) continue;
+      for (const forme of new Set([chemin, chemin.replace(/\\/g, "/")])) texte = texte.split(JSON.stringify(forme).slice(1, -1)).join(marque);
+    }
+    const cible = path.join(dossier, outil);
+    fs.mkdirSync(cible, { recursive: true });
+    const nom = (n) => path.join(cible, `${evenement}-${n}.json`);
+    let n = 1;
+    while (fs.existsSync(nom(n))) n++;
+    fs.writeFileSync(nom(n), `${JSON.stringify({ source: "enregistré", appels: [{ evenement, entree: JSON.parse(texte), attendu: "à compléter" }] }, null, 2)}\n`);
+  } catch {
+    // L'enregistrement sert aux essais : il ne gêne jamais l'outil.
+  }
+}
+
 function hook(outil, evenement, texte) {
   const c = require("./cibles").cible(outil); // chargé ici : les classes des outils utilisent ce module
   if (!c || typeof c.entreeHook !== "function") return { sortie: "", code: 0 };
@@ -143,10 +168,13 @@ function hook(outil, evenement, texte) {
   } catch {
     return { sortie: "", code: 0 };
   }
+  if (process.env.PULSEIA_ENREGISTRER) enregistrer(process.env.PULSEIA_ENREGISTRER, outil, evenement, brut);
   try {
     // entreeHook : { etape, entrees: [entrée Claude Code…] }, ou null quand l'événement ne concerne pas Pulse.
     const traduite = c.entreeHook(evenement, brut);
     if (!traduite || !traduite.entrees.length) return c.sortieHook(evenement, lireResultat(""), brut);
+    // Début de session : memoire.js écrit du texte (et non du JSON), à ajouter au contexte de l'agent.
+    if (traduite.etape === "debut") return c.sortieHook(evenement, { ...lireResultat(""), contexte: reecrire(lancerScript("debut", traduite.entrees[0], outil).trim()) }, brut);
     const resultats = traduite.entrees.flatMap((e) => [lancerScript(traduite.etape, e, outil), ...(traduite.etape === "avant" ? lancerPacks(e, outil) : [])].map(lireResultat));
     return c.sortieHook(evenement, combiner(resultats), brut);
   } catch {

@@ -210,6 +210,7 @@ test("etat : garde-fous non installés, posés, puis absents ; navigateur introu
   const avant = [hooks, registre].map((f) => fs.statSync(f).mtimeMs);
   r = lancer(PULSEIA, ["etat"], maison, { env: sansNavigateur });
   assert.match(r.stdout, /^Garde-fous pour OpenAI Codex : posés ; à vérifier dans l'outil/m);
+  assert.match(r.stdout, /^  début de session : mémoire synchronisée/m, "ce que couvrent les garde-fous, par outil");
   assert.deepStrictEqual([hooks, registre].map((f) => fs.statSync(f).mtimeMs), avant, "etat ne réécrit rien");
 
   fs.writeFileSync(hooks, JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: "command", command: "mon-script" }] }] } }));

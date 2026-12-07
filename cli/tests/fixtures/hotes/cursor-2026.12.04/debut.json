@@ -1,0 +1,29 @@
+{
+  "source": "documentation : cursor.com/docs/agent/hooks, lue le 2026-12-07",
+  "fichiers": {
+    "aidd_docs/tasks/in-progress.md": "Décision en attente : la couleur du bouton.\n"
+  },
+  "appels": [
+    {
+      "evenement": "sessionStart",
+      "entree": {
+        "session_id": "d2",
+        "conversation_id": "d2",
+        "generation_id": "g1",
+        "model": "auto",
+        "hook_event_name": "sessionStart",
+        "cursor_version": "2026.12.04",
+        "workspace_roots": [
+          "{projet}"
+        ],
+        "user_email": null,
+        "transcript_path": null,
+        "is_background_agent": false,
+        "composer_mode": "agent"
+      },
+      "attendu": {
+        "additional_context": "/couleur du bouton/"
+      }
+    }
+  ]
+}

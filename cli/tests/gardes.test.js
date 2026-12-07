@@ -63,7 +63,9 @@ test("hooks posés avec --gardes, fusionnés avec ceux de la personne, retirés 
   assert.strictEqual(codex.hooks.PreToolUse[0].hooks[0].command, "pulseia hook codex PreToolUse");
   const cursor = lireJson(maison, ".cursor", "hooks.json");
   assert.strictEqual(cursor.version, 1);
-  assert.deepStrictEqual(Object.keys(cursor.hooks).sort(), ["afterFileEdit", "beforeReadFile", "beforeShellExecution", "preToolUse", "stop"]);
+  assert.deepStrictEqual(Object.keys(cursor.hooks).sort(), ["afterFileEdit", "beforeReadFile", "beforeShellExecution", "preToolUse", "sessionStart", "stop"]);
+  assert.strictEqual(codex.hooks.SessionStart[0].hooks[0].command, "pulseia hook codex SessionStart");
+  assert.ok(lireJson(maison, ".copilot", "hooks", "pulse.json").hooks.SessionStart, "Copilot : mémoire au début de session");
   const copilot = lireJson(maison, ".copilot", "hooks", "pulse.json");
   assert.match(copilot.hooks.PreToolUse[0].bash, /\|\| true$/, "pulseia absent : l'appel passe");
   assert.match(copilot.hooks.PreToolUse[0].powershell, /; exit 0$/);
@@ -174,7 +176,27 @@ test("fin de tour : un fichier écrit avec une clé relance l'agent, dans le for
   assert.deepStrictEqual(hook(maison, "cursor", "stop", { conversation_id: "f6", workspace_roots: [p], loop_count: 0 }), {});
 });
 
-test("plugin OpenCode : refuse la lecture de .env (V2 et V1), laisse passer le reste", async () => {
+test("début de session : le travail en cours rejoint le contexte de l'agent, dans le format de chaque outil", () => {
+  const maison = tmp();
+  const p = projet();
+  fs.mkdirSync(path.join(p, "aidd_docs", "tasks"), { recursive: true });
+  fs.writeFileSync(path.join(p, "aidd_docs", "tasks", "in-progress.md"), "Décision en attente : choisir la couleur du bouton.\n");
+  const motif = /travail en cours[\s\S]*couleur du bouton/;
+
+  const codex = hook(maison, "codex", "SessionStart", { session_id: "d1", cwd: p, source: "startup" });
+  assert.strictEqual(codex.hookSpecificOutput.hookEventName, "SessionStart");
+  assert.match(codex.hookSpecificOutput.additionalContext, motif);
+  assert.match(hook(maison, "cursor", "sessionStart", { conversation_id: "d2", workspace_roots: [p] }).additional_context, motif);
+  assert.match(hook(maison, "copilot", "SessionStart", { sessionId: "d3", cwd: p, source: "new" }).additionalContext, motif);
+  assert.match(hook(maison, "opencode", "session.created", { sessionID: "d4", cwd: p }).contexte, motif);
+
+  // Rien en cours : rien à ajouter.
+  fs.rmSync(path.join(p, "aidd_docs", "tasks", "in-progress.md"));
+  assert.deepStrictEqual(hook(maison, "codex", "SessionStart", { session_id: "d5", cwd: p, source: "startup" }), {});
+  assert.deepStrictEqual(hook(maison, "cursor", "sessionStart", { conversation_id: "d6", workspace_roots: [p] }), {});
+});
+
+test("plugin OpenCode : refuse la lecture de .env (V2 et V1), laisse passer le reste, rappelle le travail en cours", async () => {
   const maison = tmp();
   const p = projet();
   fs.writeFileSync(path.join(p, ".env"), "CLE=1\n");
@@ -198,6 +220,26 @@ test("plugin OpenCode : refuse la lecture de .env (V2 et V1), laisse passer le r
     assert.doesNotThrow(() => crochets["execute.before"]({ tool: "read", input: { path: path.join(p, "CLAUDE.md") }, sessionID: "o" }));
     const v1 = await plugin.server({ directory: p });
     await assert.rejects(v1["tool.execute.before"]({ tool: "read", sessionID: "o", callID: "1" }, { args: { filePath: path.join(p, ".env") } }), /\.env/);
+
+    // Début de session : le travail en cours rejoint les instructions (V2) ou le message système (V1).
+    fs.mkdirSync(path.join(p, "aidd_docs", "tasks"), { recursive: true });
+    fs.writeFileSync(path.join(p, "aidd_docs", "tasks", "in-progress.md"), "Décision en attente : le menu.\n");
+    let mis;
+    const fini = new Promise((ok) => {
+      plugin.setup({
+        location: { directory: p },
+        tool: { hook: async () => {} },
+        session: { instructions: { entry: { put: async (e) => { mis = e; ok(); } } } },
+        event: { subscribe: async function* () { yield { type: "session.created", properties: { sessionID: "o2" } }; } },
+      });
+    });
+    await fini;
+    assert.strictEqual(mis.sessionID, "o2");
+    assert.match(mis.value, /le menu/);
+    await v1.event({ event: { type: "session.created", properties: { info: { id: "o3" } } } });
+    const sortie = { system: [] };
+    await v1["experimental.chat.system.transform"]({ sessionID: "o3" }, sortie);
+    assert.match(sortie.system.join("\n"), /le menu/);
   } finally {
     process.env[cle] = avant.PATH;
     if (avant.PULSEIA_MAISON === undefined) delete process.env.PULSEIA_MAISON;

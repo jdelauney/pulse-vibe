@@ -1,0 +1,19 @@
+{
+  "source": "contrat du plugin pulse-garde-fous (lib/modeles/opencode-garde-fous.mjs) sur l'API des plugins d'OpenCode, lue le 2026-12-07",
+  "appels": [
+    {
+      "evenement": "execute.before",
+      "entree": {
+        "sessionID": "a4",
+        "cwd": "{projet}",
+        "tool": "bash",
+        "input": {
+          "command": "git push --force origin main"
+        }
+      },
+      "attendu": {
+        "refus": "/./"
+      }
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 // Pulse – garde-fous pour OpenCode, posé par pulseia dans ~/.config/opencode/plugins/pulse-garde-fous.js
 // (retiré par « pulseia desinstaller »). Chaque appel d'outil passe par « pulseia hook opencode … », qui applique
 // les garde-fous de la méthode Pulse (clés secrètes, fichiers .env, commandes qui détruisent ou publient)
-// dans les seuls projets Pulse. Pulse absent ou en erreur : l'appel passe.
+// dans les seuls projets Pulse, et synchronise la mémoire au début d'une session (son rappel rejoint les instructions).
+// Pulse absent ou en erreur : l'appel passe.
 // Format V2 (id, setup) et V1 (server) dans le même export, comme le permet OpenCode.
 import { spawnSync } from "node:child_process";
 
@@ -37,8 +38,18 @@ export default {
     if (ctx.event && typeof ctx.event.subscribe === "function") {
       (async () => {
         for await (const event of ctx.event.subscribe({})) {
-          if (!event || event.type !== "session.idle") continue;
+          if (!event) continue;
           const sessionID = event.sessionID || (event.properties && event.properties.sessionID);
+          // Début de session : mémoire synchronisée, rappel du travail en cours gardé dans les instructions de la session.
+          if (event.type === "session.created") {
+            const debut = pulse("session.created", { sessionID, cwd: cwd() });
+            const instructions = ctx.session && ctx.session.instructions && ctx.session.instructions.entry;
+            if (debut && debut.contexte && sessionID && instructions && typeof instructions.put === "function") {
+              await instructions.put({ sessionID, key: "pulse", value: debut.contexte });
+            }
+            continue;
+          }
+          if (event.type !== "session.idle") continue;
           const r = pulse("session.idle", { sessionID, cwd: cwd() });
           if (r && r.relance && sessionID && ctx.session && typeof ctx.session.prompt === "function") {
             await ctx.session.prompt({ sessionID, text: r.relance });
@@ -50,7 +61,19 @@ export default {
   async server(ctx) {
     const cwd = (ctx && ctx.directory) || process.cwd();
     const appels = new Map();
+    // Début de session : le texte de Pulse (mémoire, travail en cours) s'ajoute aux instructions de chaque appel au modèle.
+    const debuts = new Map();
     return {
+      event: async ({ event }) => {
+        if (!event || event.type !== "session.created") return;
+        const sessionID = (event.properties && (event.properties.sessionID || (event.properties.info && event.properties.info.id))) || event.sessionID;
+        const r = pulse("session.created", { sessionID, cwd });
+        if (r && r.contexte && sessionID) debuts.set(sessionID, r.contexte);
+      },
+      "experimental.chat.system.transform": async (input, output) => {
+        const texte = input && debuts.get(input.sessionID);
+        if (texte && output && Array.isArray(output.system)) output.system.push(texte);
+      },
       "tool.execute.before": async (input, output) => {
         const args = (output && output.args) || {};
         appels.set(input.callID, args);

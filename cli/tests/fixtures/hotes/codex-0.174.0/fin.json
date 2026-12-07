@@ -1,0 +1,41 @@
+{
+  "source": "documentation : developers.openai.com/codex/hooks, lue le 2026-12-07",
+  "fichiers": {
+    "src/cle.js": "const k = \"{secret}\";\n"
+  },
+  "appels": [
+    {
+      "evenement": "PostToolUse",
+      "entree": {
+        "session_id": "f1",
+        "cwd": "{projet}",
+        "hook_event_name": "PostToolUse",
+        "model": "gpt-5.5-codex",
+        "turn_id": "t1",
+        "tool_name": "apply_patch",
+        "tool_use_id": "u2",
+        "tool_input": {
+          "command": "*** Begin Patch\n*** Add File: src/cle.js\n+const k = 1;\n*** End Patch"
+        },
+        "tool_response": "Success"
+      },
+      "attendu": null
+    },
+    {
+      "evenement": "Stop",
+      "entree": {
+        "session_id": "f1",
+        "cwd": "{projet}",
+        "hook_event_name": "Stop",
+        "model": "gpt-5.5-codex",
+        "turn_id": "t1",
+        "stop_hook_active": false,
+        "last_assistant_message": "Fait."
+      },
+      "attendu": {
+        "decision": "block",
+        "reason": "/clé secrète/"
+      }
+    }
+  ]
+}
