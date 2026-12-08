@@ -62,7 +62,7 @@ Projet créé avant cette organisation : il garde la sienne (« Organisation des
 
 23. **Les repositories reçoivent la base par leur constructeur** : `new DrizzleFactureRepository(db)`. L'application passe `getDb()` (Neon, ou Docker en local) ; les tests passent la base de `creerBaseDeTest()` (PGlite).
 24. **Deux adresses Neon** : `DATABASE_URL` (« pooled », avec `-pooler`) pour l'application, `DATABASE_URL_DIRECT` pour drizzle-kit.
-25. **Changer le schéma** : modifier `src/db/<domaine>/<sujet>.table.ts`, puis `npm run db:generate` (crée la migration dans `drizzle/`), la relire, puis `npm run db:migrate`. `drizzle-kit push` est réservé à une base jetable (le garde-fou de Pulse demande confirmation).
+25. **Changer le schéma, correction comprise** : modifier `src/db/<domaine>/<sujet>.table.ts`, puis `npm run db:generate` (sans base lancée ; il pose une question si le nom SQL d'une colonne change : le garder), la relire ; la personne lance `npm run db:migrate`. `drizzle-kit push` : base jetable, avec confirmation.
 26. **Types** : montants en centimes (`integer`), dates en `timestamp("…", { withTimezone: true })`, identifiants en `uuid` ou `text` selon la table, colonne `utilisateurId` sur chaque table qui appartient à une personne.
 
 ## 6. Interface
