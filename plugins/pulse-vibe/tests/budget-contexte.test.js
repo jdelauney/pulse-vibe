@@ -324,7 +324,7 @@ test(`contexte statique d'un projet à la mémoire pleine (juste sous l'alerte) 
     const technique = path.join(projet, "aidd_docs", "memory", "technical.md");
     const memoire = () => fs.readdirSync(path.join(projet, "aidd_docs", "memory")).filter((f) => f.endsWith(".md") && f !== "README.md")
       .map((f) => fs.readFileSync(path.join(projet, "aidd_docs", "memory", f), "utf8")).join("");
-    // Lignes de 70 caractères (longueur médiane d'une entrée réelle) jusqu'au premier des deux seuils d'alerte (95 %) ; memoire.js compte une ligne de plus par fichier (3 fichiers).
+    // Lignes de 70 caractères jusqu'au premier des deux seuils d'alerte (95 %) ; memoire.js compte une ligne de plus par fichier (3 fichiers). La limite en caractères borne le total quelle que soit la longueur des lignes : mesure 19 925 le 2026-12-07 (puces réelles des essais : médiane 191 caractères, 8 relevées).
     for (let n = 1; ; n++) {
       const ligne = `- Fait n°${String(n).padStart(3, "0")} : une convention du projet, en une phrase courte et claire.\n`;
       const apres = memoire() + ligne;
