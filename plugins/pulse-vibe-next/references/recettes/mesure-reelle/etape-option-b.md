@@ -330,6 +330,14 @@ export function POST(request: NextRequest) {
 }
 ```
 
+Appelée depuis d'autres sites, la route de mesure ne vérifie pas l'origine : `tests/securite.test.ts` l'accepte avec sa raison.
+
+<!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
+```ts
+  "app/api/vitesse/route.ts":
+    "origine vérifiée dans recevoir-mesure.webhook.ts",
+```
+
 #### 5. Le composant qui mesure
 
 `useReportWebVitals` donne les mesures du navigateur ; `navigator.sendBeacon` les envoie même quand le visiteur quitte la page. Rien n'est envoyé en développement. Le composant, sans donnée ni action, est un élément partagé.

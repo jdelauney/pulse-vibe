@@ -26,3 +26,11 @@ export async function POST(request: Request) {
 }
 ```
 
+Appelée depuis d'autres sites, la route de better-auth ne vérifie pas l'origine : `tests/securite.test.ts` l'accepte avec sa raison.
+
+<!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
+```ts
+  "app/api/auth/[...all]/route.ts":
+    "better-auth vérifie lui-même l'origine (trustedOrigins)",
+```
+

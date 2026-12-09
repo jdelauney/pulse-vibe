@@ -282,6 +282,14 @@ export async function PUT(requete: Request) {
 }
 ```
 
+Appelée depuis d'autres sites, la route d'envoi ne vérifie pas l'origine : `tests/securite.test.ts` l'accepte avec sa raison.
+
+<!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { stockage: dossier -->
+```ts
+  "app/api/fichiers/envoi/route.ts":
+    "jeton signé d'un seul usage dans l'adresse",
+```
+
 <!-- fichier: app/api/fichiers/lecture/route.ts stockage: dossier -->
 ```ts
 // app/api/fichiers/lecture/route.ts
