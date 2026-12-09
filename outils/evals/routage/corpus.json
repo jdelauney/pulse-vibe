@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "note": "Phrases écrites par Claude, dans le domaine du projet d'essai (liste de courses, cas fix-regression) ; les phrases entendues en formation vont dans formation.json (modèle : formation.exemple.json), toujours mesurées. « reglage » : pour réécrire la consigne ; « mesure » : réservées à la mesure. v1 : projet neuf, mesure faussée ; v2 : 8 commandes ; v3 : + spec, plan, ui, commit, deploy. v4 : plusieurs réponses justes selon l'état du projet (« spec|us » : cocher un article n'a pas encore d'US ; « commit|aucune » : rien à enregistrer dans le projet d'essai).",
+  "version": 5,
+  "note": "Phrases écrites par Claude, dans le domaine du projet d'essai (liste de courses, cas fix-regression) ; les phrases entendues en formation vont dans formation.json (modèle : formation.exemple.json), toujours mesurées. « reglage » : pour réécrire la consigne ; « mesure » : réservées à la mesure. v1 : projet neuf, mesure faussée ; v2 : 8 commandes ; v3 : + spec, plan, ui, commit, deploy. v4 : plusieurs réponses justes selon l'état du projet (« spec|us » : cocher un article n'a pas encore d'US ; « commit|aucune » : rien à enregistrer dans le projet d'essai). v5 : + overview (voir l'application d'ensemble).",
   "phrases": [
     {
       "phrase": "Quand je clique sur Ajouter, rien ne se passe.",
@@ -120,6 +120,26 @@
     {
       "phrase": "Je voudrais des tests qui protègent la règle des articles en double.",
       "attendue": "test",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Montre-moi mon application d'ensemble, avec tout ce qu'elle fait.",
+      "attendue": "overview",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je voudrais une vue générale du projet pour la présenter à mon associé.",
+      "attendue": "overview",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "J'aimerais voir toutes les fonctionnalités et ce qui est déjà vérifié.",
+      "attendue": "overview",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Fais-moi visiter l'appli, sans entrer dans le code.",
+      "attendue": "overview",
       "partie": "mesure"
     },
     {

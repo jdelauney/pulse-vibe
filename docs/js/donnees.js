@@ -83,6 +83,7 @@ window.PULSE_WIKI = {
       "couleur": 0,
       "commandes": [
         "status",
+        "overview",
         "explain",
         "learn",
         "fix",
@@ -248,6 +249,13 @@ window.PULSE_WIKI = {
       "description": "Optimiser une skill Claude Code (moins de texte chargé) en gardant sa qualité, avec un plan à valider et une relecture avant / après",
       "forme": "<chemin d'une skill>",
       "note": "vide : la question vous le demande"
+    },
+    {
+      "nom": "overview",
+      "etape": "toujours",
+      "description": "Ouvrir dans le navigateur la visite de votre application - ce qu'on peut y faire, comment ça se passe, quelles informations sont reliées, avec la source de chaque fait et les écarts entre documents et code",
+      "forme": "[US-XXX]",
+      "note": "facultatif : ouvrir la visite sur cette fonctionnalité"
     },
     {
       "nom": "perf",

@@ -25,6 +25,7 @@
 #   pulse-aidd preuve lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire]  lance les contrôles automatiques, les tests (toute la suite ou les fichiers donnés) et, avec --construire, la construction ; garde la preuve, liée au contenu des fichiers
 #   pulse-aidd preuve construire     ajoute la construction à la preuve à jour, sans relancer contrôles ni tests (code 2 sans preuve à jour : rien n'est lancé)
 #   pulse-aidd preuve etat [--exiger suite] [--exiger construction]  la preuve est à jour et verte (code 0), ou rouge, périmée, absente, de portée insuffisante (code 1) ; « Tester » à « aucune » (choix du projet) satisfait --exiger suite
+#   pulse-aidd overview [collecter | construire [--fini | --redaction]] [--us US-XXX]   la visite de l'application (/pulse:overview) : faits relevés, page dans le dossier Git
 #   pulse-aidd scenarios             état de couverture des scénarios des specs (testés, sans test, manuels)
 #   pulse-aidd etat [--sans-git] [--tableau]  état du projet et prochaine étape conseillée (lignes « clé: valeur », pour /pulse:init et /pulse:status) ; --tableau : le tableau de bord de /pulse:status (tâches, Git, dossiers à part, référencement, revue, mémoire)
 #   pulse-aidd copier-env <dossier>  copie les fichiers d'environnement locaux (.env, .env.local…) du dossier principal dans un worktree du projet, sans afficher leur contenu ; garde ceux déjà présents, refuse ceux que Git n'y ignore pas
@@ -366,6 +367,7 @@ contexte() { # contexte <commande> [--sans-communes | --sans-noyau]
     explain) lexique ;;
     test) lexique ;;
     guide) afficher "Le cycle Pulse" "$REF/cycle.md" ;; # les fichiers du projet : pulse-aidd reference fichiers-projet.md
+    overview) afficher "Ouvrir une page" "$REF/ouvrir-page.md" ;;
     status) ;; # le cycle Pulse : dans le contexte de /pulse:guide ; le tableau vient de pulse-aidd etat --tableau
     auto-fix) ;;
     *) ;; # commande du cœur sans référence propre : les règles communes suffisent
@@ -501,6 +503,8 @@ case "$1" in
     shift; exec node "$RACINE/skills/ui/scripts/maquettes.js" "$@" ;;
   defauts)
     shift; exec node "$RACINE/scripts/defauts.js" "$@" ;;
+  overview)
+    shift; exec node "$RACINE/scripts/overview/index.js" "$@" ;;
   ecran)
     shift; exec node "$RACINE/skills/ui/scripts/ecran.js" "$@" ;;
   seo)

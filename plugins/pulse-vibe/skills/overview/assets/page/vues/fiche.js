@@ -1,0 +1,82 @@
+// Pulse – fiche d'un élément : pour une fonctionnalité, le résultat attendu, la règle principale, les exemples de
+// parcours et les tests qui les citent ; pour les autres éléments, ce que l'on sait et ce qui y est relié.
+(function (PO) {
+  "use strict";
+
+  const resultatAttendu = (us) => {
+    const scenarios = PO.lies(us.id, "scenario");
+    const alors = scenarios.length && (scenarios[0].details || {}).etapes ? scenarios[0].details.etapes.find((e) => e.sorte === "resultat") : null;
+    if (alors) return alors.texte;
+    const criteres = PO.lies(us.id, "critere").sort((a, b) => ((a.details || {}).n || 0) - ((b.details || {}).n || 0));
+    return criteres.length && criteres[0].details ? criteres[0].details.resultat : "";
+  };
+
+  function ficheUs(main, us) {
+    const d = us.details || {};
+    const acteur = PO.lies(us.id, "acteur")[0];
+    const regles = PO.lies(us.id, "regle");
+    const scenarios = PO.lies(us.id, "scenario");
+    const criteres = PO.lies(us.id, "critere").sort((a, b) => ((a.details || {}).n || 0) - ((b.details || {}).n || 0));
+    const resultat = resultatAttendu(us);
+    PO.ajouter(main,
+      PO.el("p", { class: "fil" }, PO.lien("Fonctionnalités", "arborescence", us.id), " › " + us.id.slice(3)),
+      PO.el("div", { class: "titre-fiche", "data-id": us.id, tabindex: "0" }, PO.el("h1", { texte: us.titre }), PO.pastille(us.niveau, us.raison), PO.boutonSources(us.id)),
+      us.raison ? PO.el("p", { class: "raison", texte: us.raison }) : null,
+      d.action ? PO.el("p", { class: "recit" }, "« En tant que ", PO.el("strong", { texte: acteur ? acteur.titre.toLowerCase() : "utilisateur" }), ", je souhaite " + d.action + (d.objectif ? " afin de " + d.objectif : "") + ". »") : null,
+      PO.el("dl", { class: "faits" },
+        resultat ? [PO.el("dt", { texte: "Résultat attendu" }), PO.el("dd", { texte: resultat })] : null,
+        regles.length ? [PO.el("dt", { texte: "La règle qui compte le plus" }), PO.el("dd", { "data-id": regles[0].id, texte: regles[0].titre })] : null,
+        d.priorite ? [PO.el("dt", { texte: "Priorité" }), PO.el("dd", { texte: d.priorite })] : null,
+        d.plan ? [PO.el("dt", { texte: "Réalisation" }), PO.el("dd", { texte: d.plan.faites + " tâche" + (d.plan.faites > 1 ? "s" : "") + " sur " + d.plan.taches + " cochées dans le plan" })] : null),
+      PO.el("p", { class: "liens-vues" }, PO.lien("Voir comment ça se passe", "processus", us.id, "bouton")),
+    );
+    if (scenarios.length) {
+      PO.ajouter(main, PO.el("h2", { texte: "Exemples de parcours" }), PO.el("ul", { class: "liste-elements" }, scenarios.map((s) => {
+        const tests = PO.lies(s.id, "test");
+        return PO.el("li", { "data-id": s.id, tabindex: "0" },
+          PO.el("span", { class: "titre-element", texte: s.titre }), " ", PO.pastille(s.niveau, s.raison), PO.boutonSources(s.id),
+          tests.length ? PO.el("p", { class: "aide", texte: "Un test décrit cet exemple : " + tests.map((t) => t.sources[0].chemin).join(", ") }) : (s.details || {}).ecart === "non-repere" ? PO.el("p", { class: "aide", texte: "Prévu pour être testé automatiquement ; aucun test ne le cite encore." }) : null,
+          s.raison ? PO.el("p", { class: "raison", texte: s.raison }) : null);
+      })));
+    } else if (criteres.length) {
+      PO.ajouter(main, PO.el("h2", { texte: "Résultats attendus" }), PO.el("ol", { class: "liste-elements" }, criteres.map((c) => PO.el("li", { "data-id": c.id, tabindex: "0" },
+        PO.el("span", { class: "titre-element", texte: c.titre }), " ", PO.pastille(c.niveau, c.raison), PO.boutonSources(c.id),
+        PO.el("p", { texte: (c.details || {}).resultat ? "Alors " + c.details.resultat : (c.sources[0] || {}).extrait || "" })))));
+    }
+  }
+
+  function ficheGenerale(main, e) {
+    const d = e.details || {};
+    const infos = [
+      ["Définition", d.definition],
+      ["Qui est-ce ?", d.quiEst],
+      ["Ce qu'il veut", d.veut],
+      ["Rôle", d.role],
+      ["Objectif", d.objectif],
+      ["Priorité", d.priorite],
+    ].filter((x) => x[1]);
+    const lies = PO.lies(e.id).filter((x) => x.type !== "application");
+    PO.ajouter(main,
+      PO.el("p", { class: "fil", texte: PO.TYPES[e.type] || e.type }),
+      PO.el("div", { class: "titre-fiche", "data-id": e.id, tabindex: "0" }, PO.el("h1", { texte: e.titre || e.id }), PO.pastille(e.niveau, e.raison), PO.boutonSources(e.id)),
+      e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null,
+      infos.length ? PO.el("dl", { class: "faits" }, infos.map((x) => [PO.el("dt", { texte: x[0] }), PO.el("dd", { texte: x[1] })])) : null,
+      d.etapes ? PO.el("ol", { class: "etapes" }, d.etapes.map((s) => PO.el("li", {}, PO.el("strong", { texte: s.mot }), " " + s.texte))) : null,
+      lies.length ? [PO.el("h2", { texte: "Relié à" }), PO.el("ul", { class: "liste-elements" }, lies.map((x) => PO.el("li", {}, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null,
+    );
+  }
+
+  PO.enregistrer({
+    id: "fiche",
+    titre: "Fiche",
+    rendre(main, _po, id) {
+      const e = PO.element(id);
+      if (!e) {
+        PO.ajouter(main, PO.el("h1", { texte: "Élément introuvable" }), PO.el("p", { class: "vide", texte: "Cet élément n'existe plus dans le projet. Relancez /pulse:overview si vous venez de modifier le projet." }), PO.lien("Retour à l'accueil", "accueil"));
+        return;
+      }
+      if (e.type === "us") ficheUs(main, e);
+      else ficheGenerale(main, e);
+    },
+  });
+})(window.PulseOverview);
