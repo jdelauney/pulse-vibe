@@ -38,6 +38,8 @@ function confirmationDe(
     commandeId: session.client_reference_id,
     // Sans montant, aucune commande ne correspond : -1 laisse la commande en attente.
     montantCentimes: session.amount_total ?? -1,
+    // Comparée à celle de la commande : 1900 yens ne paient pas 19 €.
+    devise: session.currency ?? "",
   };
 }
 
@@ -124,6 +126,16 @@ export class StripePaiementAdapter implements PasserellePaiement {
       );
     }
     return { id: session.id, url: session.url };
+  }
+
+  async sessionOuverte(id: string): Promise<string | null> {
+    let session: Stripe.Checkout.Session;
+    try {
+      session = await this.obtenirClient().checkout.sessions.retrieve(id);
+    } catch (erreur) {
+      throw panneDePaiement(erreur);
+    }
+    return session.status === "open" && session.url ? session.url : null;
   }
 
   // La signature porte sur les octets exacts du corps : il arrive brut, jamais relu ni transformé.

@@ -121,6 +121,7 @@ import { getDb } from "@src/db/db-client";
 import { DrizzleLimiteurRepository } from "@src/db/limite/limite.repository";
 import { ErreurService } from "@src/lib/errors/erreur-service";
 import {
+  cleDAdresse,
   empreinteCourte,
   messageLimite,
 } from "@src/lib/helpers/limite/ip-et-message";
@@ -136,6 +137,10 @@ const MINUTE = 60_000;
 // ou, pour une personne connectée, par compte (exigerLimite(nom, ctx.utilisateur.id)).
 const REGLES = {
   connexion: { nombre: 5, fenetreMs: MINUTE },
+  // Par adresse e-mail, quelle que soit l'adresse IP : un même compte essayé depuis plusieurs machines.
+  connexionCompte: { nombre: 10, fenetreMs: 15 * MINUTE },
+  // E-mails envoyés à une même adresse (inscription, mot de passe oublié) : au plus 3 par heure.
+  emailParAdresse: { nombre: 3, fenetreMs: 60 * MINUTE },
   inscription: { nombre: 3, fenetreMs: 10 * MINUTE },
   motDePasseOublie: { nombre: 3, fenetreMs: 10 * MINUTE },
   formulairePublic: { nombre: 5, fenetreMs: MINUTE },
@@ -148,7 +153,11 @@ const REGLES = {
   // Recette double-authentification : le code (par IP), son renvoi (par IP), l'activation (par compte).
   codeDeConnexion: { nombre: 5, fenetreMs: MINUTE },
   renvoiDuCode: { nombre: 3, fenetreMs: 10 * MINUTE },
+  // Le code, par compte qui l'attend (compteEnAttenteDeCode) : chaque renvoi redonne 5 essais par code.
+  codeParCompte: { nombre: 10, fenetreMs: 15 * MINUTE },
   reglageDoubleAuthentification: { nombre: 5, fenetreMs: MINUTE },
+  // Recette paiement : chaque ouverture crée une session chez Stripe (par compte).
+  paiement: { nombre: 5, fenetreMs: 10 * MINUTE },
 } as const satisfies Record<string, RegleLimite>;
 
 export type NomLimite = keyof typeof REGLES;
@@ -250,6 +259,15 @@ export async function exigerLimite(
   if (!verdict.autorise) {
     returnServerError(verdict.message);
   }
+}
+
+// Par adresse e-mail saisie (connexion, inscription, mot de passe oublié) : compte en plus de la limite par IP,
+// pour qu'un même compte essayé depuis plusieurs adresses IP soit freiné. Les compteurs gardent une empreinte.
+export async function exigerLimiteParAdresse(
+  nom: NomLimite,
+  adresse: string,
+): Promise<void> {
+  await exigerLimite(nom, cleDAdresse(adresse));
 }
 ```
 

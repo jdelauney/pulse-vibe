@@ -114,7 +114,7 @@ export function creerAuth(db: Db, options: OptionsAuth) {
       sendVerificationEmail: async ({ user, url }) => {
         await options.envoyeur.envoyer({
           a: user.email,
-          ...emails.verificationAdresse({ nom: user.name, url }),
+          ...emails.verificationAdresse({ url }),
         });
       },
     },

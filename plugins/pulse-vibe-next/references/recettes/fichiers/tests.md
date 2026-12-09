@@ -430,7 +430,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ErreurService } from "@src/lib/errors/erreur-service";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { StockageDisqueAdapter } from "../storage.adapter";
 
 const DOSSIER = mkdtempSync(join(tmpdir(), "fichiers-"));
@@ -441,6 +441,9 @@ const stockage = new StockageDisqueAdapter(
   () => heure,
 );
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+/** Le corps envoyé, lu comme lireOctetsBornes : null au-delà de la taille permise. */
+const corps = (octets: Uint8Array) => async (max: number) =>
+  octets.byteLength > max ? null : octets;
 const jetonDe = (adresse: string) =>
   new URL(adresse, "http://site").searchParams.get("jeton") ?? "";
 
@@ -458,7 +461,7 @@ describe("Stockage des fichiers sur le disque", () => {
       await stockage.recevoir({
         jeton: jetonDe(adresse),
         typeMime: "image/png",
-        contenu: PNG,
+        lire: corps(PNG),
       }),
     ).toBe("enregistre");
     expect(await stockage.lireObjet("camille-id/f1.png")).toEqual({
@@ -486,26 +489,55 @@ describe("Stockage des fichiers sur le disque", () => {
       await stockage.recevoir({
         jeton,
         typeMime: "application/pdf",
-        contenu: PNG,
+        lire: corps(PNG),
       }),
     ).toBe("refuse");
     expect(
       await stockage.recevoir({
         jeton,
         typeMime: "image/png",
-        contenu: PNG.slice(1),
+        lire: corps(PNG.slice(1)),
       }),
     ).toBe("refuse");
-    const [corps] = jeton.split(".");
-    const fausse = `${corps}.${"A".repeat(43)}`;
+    const [charge] = jeton.split(".");
+    const fausse = `${charge}.${"A".repeat(43)}`;
     expect(
       await stockage.recevoir({
         jeton: fausse,
         typeMime: "image/png",
-        contenu: PNG,
+        lire: corps(PNG),
       }),
     ).toBe("refuse");
     expect(await stockage.lireObjet("camille-id/f2.png")).toBeNull();
+  });
+
+  it("US-XXX-8 – Avec un jeton faux, ou d'un autre type, le corps n'est jamais lu ; il est lu au plus jusqu'à la taille signée", async () => {
+    const jeton = jetonDe(
+      await stockage.adresseEnvoi({
+        cle: "camille-id/f3.png",
+        typeMime: "image/png",
+        taille: PNG.byteLength,
+      }),
+    );
+    const lire = vi.fn(corps(PNG));
+    await stockage.recevoir({
+      jeton: "faux.jeton",
+      typeMime: "image/png",
+      lire,
+    });
+    await stockage.recevoir({ jeton, typeMime: "application/pdf", lire });
+    expect(lire).not.toHaveBeenCalled();
+
+    const tropLong = new Uint8Array(PNG.byteLength + 1_000_000);
+    expect(
+      await stockage.recevoir({
+        jeton,
+        typeMime: "image/png",
+        lire: corps(tropLong),
+      }),
+    ).toBe("refuse");
+    await stockage.recevoir({ jeton, typeMime: "image/png", lire });
+    expect(lire).toHaveBeenCalledWith(PNG.byteLength);
   });
 
   it("US-XXX-8 – Les jetons durent 5 minutes et servent à un seul usage", async () => {

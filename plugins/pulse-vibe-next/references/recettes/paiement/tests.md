@@ -20,11 +20,24 @@ const OFFRE: Offre = {
 
 /** Doublures en mémoire des deux ports : des objets qui implémentent les interfaces. */
 function createSut() {
-  const commandes: { id: string; utilisateurId: string; sessionId?: string }[] =
-    [];
+  const commandes: {
+    id: string;
+    utilisateurId: string;
+    sessionId?: string;
+    payee?: boolean;
+  }[] = [];
   const sessionsCreees: { commandeId: string; urlSucces: string }[] = [];
+  const sessionsOuvertes = new Set<string>();
 
   const repository: CommandeRepository = {
+    async etatPourOffre(utilisateurId) {
+      const siennes = commandes.filter((c) => c.utilisateurId === utilisateurId);
+      return {
+        dejaPayee: siennes.some((c) => c.payee),
+        sessionEnAttente:
+          siennes.findLast((c) => !c.payee && c.sessionId)?.sessionId ?? null,
+      };
+    },
     async creer({ utilisateurId, offre }) {
       const id = `commande-${commandes.length + 1}`;
       commandes.push({ id, utilisateurId });
@@ -48,7 +61,12 @@ function createSut() {
   const paiement: PasserellePaiement = {
     async creerSession({ commandeId, urlSucces }) {
       sessionsCreees.push({ commandeId, urlSucces });
-      return { id: "cs_test_1", url: "https://paiement.exemple/cs_test_1" };
+      const id = `cs_test_${sessionsCreees.length}`;
+      sessionsOuvertes.add(id);
+      return { id, url: `https://paiement.exemple/${id}` };
+    },
+    async sessionOuverte(id) {
+      return sessionsOuvertes.has(id) ? `https://paiement.exemple/${id}` : null;
     },
     lireEvenement() {
       throw new Error("non utilisé dans ce test");
@@ -56,6 +74,13 @@ function createSut() {
   };
 
   return {
+    givenCommandePayee() {
+      for (const commande of commandes) commande.payee = true;
+    },
+    givenPageDePaiementExpiree() {
+      sessionsOuvertes.clear();
+    },
+    sessionsCreees: () => sessionsCreees.length,
     async whenCamilleOuvreLePaiement() {
       return new OuvrirPaiement(repository, paiement).executer({
         utilisateurId: "camille-id",
@@ -87,10 +112,48 @@ describe("Paiement", () => {
     it("US-XXX-6 – Camille ouvre le paiement : sa commande est reliée à la session Stripe", async () => {
       const sut = createSut();
 
-      const { url } = await sut.whenCamilleOuvreLePaiement();
+      const ouverture = await sut.whenCamilleOuvreLePaiement();
 
-      expect(url).toBe("https://paiement.exemple/cs_test_1");
+      expect(ouverture).toEqual({
+        ok: true,
+        valeur: { url: "https://paiement.exemple/cs_test_1" },
+      });
       sut.thenCommandeReliee();
+    });
+  });
+
+  describe("Une offre n'est jamais payée deux fois", () => {
+    it("US-XXX-10 – Deux onglets : la page de paiement encore ouverte est rendue, sans en ouvrir une seconde", async () => {
+      const sut = createSut();
+      const premiere = await sut.whenCamilleOuvreLePaiement();
+
+      const seconde = await sut.whenCamilleOuvreLePaiement();
+
+      expect(seconde).toEqual(premiere);
+      expect(sut.sessionsCreees()).toBe(1);
+    });
+
+    it("US-XXX-10 – Page de paiement expirée : une nouvelle s'ouvre", async () => {
+      const sut = createSut();
+      await sut.whenCamilleOuvreLePaiement();
+      sut.givenPageDePaiementExpiree();
+
+      const ouverture = await sut.whenCamilleOuvreLePaiement();
+
+      expect(ouverture.ok && ouverture.valeur.url).toBe(
+        "https://paiement.exemple/cs_test_2",
+      );
+    });
+
+    it("US-XXX-10 – Offre déjà payée : refusée, aucune page de paiement ouverte", async () => {
+      const sut = createSut();
+      await sut.whenCamilleOuvreLePaiement();
+      sut.givenCommandePayee();
+
+      const ouverture = await sut.whenCamilleOuvreLePaiement();
+
+      expect(ouverture).toEqual({ ok: false, raison: "deja-payee" });
+      expect(sut.sessionsCreees()).toBe(1);
     });
   });
 });
@@ -109,6 +172,9 @@ function createSut() {
   const confirmations: { evenementId: string; commandeId: string }[] = [];
 
   const commandes: CommandeRepository = {
+    async etatPourOffre() {
+      throw new Error("non utilisé dans ce test");
+    },
     async creer() {
       throw new Error("non utilisé dans ce test");
     },
@@ -127,7 +193,7 @@ function createSut() {
         id: "evt_001",
         type: "checkout.session.completed",
         confirmation: confirmation
-          ? { commandeId: "commande-1", montantCentimes: 1900 }
+          ? { commandeId: "commande-1", montantCentimes: 1900, devise: "eur" }
           : null,
       });
     },
@@ -174,14 +240,14 @@ import { StripePaiementAdapter } from "../payment.adapter";
 
 const SECRET_DE_TEST = "secret-de-test-du-webhook";
 
-const etat = vi.hoisted(() => ({ creerSession: vi.fn() }));
+const etat = vi.hoisted(() => ({ creerSession: vi.fn(), lireSession: vi.fn() }));
 
 // SDK doublé : la création de session répond par la valeur choisie par le test.
 vi.mock("stripe", async (importOriginal) => {
   const reel = await importOriginal<typeof import("stripe")>();
   class StripeDouble extends reel.default {
     override checkout = {
-      sessions: { create: etat.creerSession },
+      sessions: { create: etat.creerSession, retrieve: etat.lireSession },
     } as unknown as Stripe["checkout"];
   }
   return { ...reel, default: StripeDouble };
@@ -214,6 +280,7 @@ function paiement(
         payment_status: statut,
         client_reference_id: "commande-1",
         amount_total: 1900,
+        currency: "eur",
       },
     },
   };
@@ -222,6 +289,7 @@ function paiement(
 describe("Paiement", () => {
   beforeEach(() => {
     etat.creerSession.mockReset();
+    etat.lireSession.mockReset();
   });
 
   describe("Seuls les messages signés par Stripe sont acceptés", () => {
@@ -235,7 +303,11 @@ describe("Paiement", () => {
         valeur: {
           id: "evt_001",
           type: "checkout.session.completed",
-          confirmation: { commandeId: "commande-1", montantCentimes: 1900 },
+          confirmation: {
+            commandeId: "commande-1",
+            montantCentimes: 1900,
+            devise: "eur",
+          },
         },
       });
     });
@@ -282,6 +354,7 @@ describe("Paiement", () => {
       expect(lecture.ok && lecture.valeur.confirmation).toEqual({
         commandeId: "commande-1",
         montantCentimes: 1900,
+        devise: "eur",
       });
     });
 
@@ -389,6 +462,19 @@ describe("Paiement", () => {
         }),
       );
     });
+
+    it("US-XXX-10 – Seule une page de paiement encore ouverte est rendue", async () => {
+      etat.lireSession.mockResolvedValueOnce({
+        status: "open",
+        url: "https://checkout.stripe.com/c/pay/cs_test_1",
+      });
+      etat.lireSession.mockResolvedValueOnce({ status: "expired", url: null });
+
+      expect(await adapter.sessionOuverte("cs_test_1")).toBe(
+        "https://checkout.stripe.com/c/pay/cs_test_1",
+      );
+      expect(await adapter.sessionOuverte("cs_test_2")).toBeNull();
+    });
   });
 });
 ```
@@ -437,6 +523,7 @@ function createSut(db: Db) {
       evenementId: string,
       montantCentimes: number,
       nombreDeFois: number,
+      devise = "eur",
     ) {
       resultats = [];
       for (let i = 0; i < nombreDeFois; i++) {
@@ -446,6 +533,7 @@ function createSut(db: Db) {
             type: "checkout.session.completed",
             commandeId,
             montantCentimes,
+            devise,
           }),
         );
       }
@@ -470,6 +558,8 @@ function createSut(db: Db) {
         .where(eq(commande.id, commandeId));
       expect(ligne.stripeSessionId).toBe(attendue);
     },
+    etatPour: (utilisateurId: string) =>
+      commandes.etatPourOffre(utilisateurId, OFFRE.libelle),
     async thenCommandeVisiblePar(utilisateurId: string, visible: boolean) {
       const ligne = await commandes.trouverParSession(
         "cs_test_1",
@@ -510,6 +600,31 @@ describe("Paiement", () => {
     it("US-XXX-3 – Un montant différent de la commande laisse la commande en attente", async () => {
       await sut.whenStripeEnvoie("evt_003", 100, 1);
       await sut.thenStatutEst("en_attente");
+    });
+
+    it("US-XXX-3 – Le bon montant dans une autre devise laisse la commande en attente", async () => {
+      await sut.whenStripeEnvoie("evt_004", 1900, 1, "jpy");
+      await sut.thenStatutEst("en_attente");
+    });
+  });
+
+  describe("Une offre n'est jamais payée deux fois", () => {
+    it("US-XXX-10 – L'état de l'offre donne la page en attente, puis « déjà payée »", async () => {
+      expect(await sut.etatPour("camille-id")).toEqual({
+        dejaPayee: false,
+        sessionEnAttente: "cs_test_1",
+      });
+
+      await sut.whenStripeEnvoie("evt_005", 1900, 1);
+
+      expect(await sut.etatPour("camille-id")).toEqual({
+        dejaPayee: true,
+        sessionEnAttente: null,
+      });
+      expect(await sut.etatPour("leo-id")).toEqual({
+        dejaPayee: false,
+        sessionEnAttente: null,
+      });
     });
   });
 

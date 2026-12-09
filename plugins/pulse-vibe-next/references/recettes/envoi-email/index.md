@@ -82,7 +82,7 @@ Le chemin d'un e-mail une fois la recette en place :
 1. Une fonctionnalité (action, use-case, configuration de better-auth) reçoit un `EnvoyeurEmail` et appelle `envoyer({ a, sujet, texte, html })`.
 2. `ServiceEmail` ajoute l'expéditeur du site et, en développement, l'en-tête `X-Environment: development`, puis passe l'e-mail au transport.
 3. `NodemailerTransport` le confie au serveur SMTP : Mailpit en local, celui du fournisseur d'e-mail en ligne.
-4. Le journal du serveur note l'identifiant du message, son sujet et le nombre de destinataires, sans aucune adresse.
+4. Le journal du serveur note l'identifiant du message et le nombre de destinataires, sans adresse ni sujet.
 
 Conception : `TransportEmail` est le contrat d'un fournisseur (patron Adapter : `NodemailerTransport` adapte Nodemailer) ; `ServiceEmail` est la façade que le métier connaît (patron Façade), qui reçoit son transport par le constructeur (inversion de dépendance) ; `getEnvoyeurEmail()` est la racine de composition, comme `getAuth()` pour la connexion. Changer de fournisseur revient à écrire une autre classe qui implémente `TransportEmail`, sans toucher au reste.
 
@@ -127,9 +127,9 @@ Fonctionnalité: Envoi des e-mails
   Règle: Le journal du serveur ne contient aucune adresse de destinataire
 
     @US-XXX-3 @unitaire @securite
-    Exemple: L'envoi est journalisé sans l'adresse
+    Exemple: L'envoi est journalisé sans l'adresse ni le sujet
       Quand l'application envoie un e-mail à Camille
-      Alors le journal note l'envoi et son sujet
+      Alors le journal note l'envoi et son identifiant, sans l'adresse ni le sujet
       Et il ne contient pas l'adresse de Camille
 
   Règle: Un serveur d'e-mail lent n'immobilise pas le site
@@ -157,7 +157,7 @@ Fonctionnalité: Envoi des e-mails
   - Dépend de : —
   - Fichiers : à créer : `src/core/email/email.port.ts`, `src/adapters/email/nodemailer.adapter.ts`, `src/adapters/email/email.adapter.ts`, `src/adapters/email/__tests__/email.adapter.test.ts`, `src/adapters/email/__tests__/nodemailer.adapter.test.ts`, `e2e/aides/mailpit.ts` · à modifier : `src/config/env.ts`, `.env.example`, `tests/helpers/env-de-test.ts`
   - Vérification : US-XXX critères 1 à 5 – `npm test` passe
-  - Tests : « Un e-mail part avec l'expéditeur du site », « Un e-mail envoyé pendant le développement porte une marque », « L'envoi est journalisé sans l'adresse » (service) ; « La réponse à une notification va à la personne qui a écrit », « L'attente du serveur d'e-mail est bornée », « L'échec de l'envoi lève une erreur de service « email » sans l'adresse » (transport)
+  - Tests : « Un e-mail part avec l'expéditeur du site », « Un e-mail envoyé pendant le développement porte une marque », « L'envoi est journalisé sans l'adresse ni le sujet » (service) ; « La réponse à une notification va à la personne qui a écrit », « L'attente du serveur d'e-mail est bornée », « L'échec de l'envoi lève une erreur de service « email » sans l'adresse » (transport)
   - Action manuelle : installer et lancer Mailpit ; remplir les variables SMTP dans `.env`
 - [ ] **Tn+1 – Envoyer les e-mails du site en ligne** · US-XXX
   - Objectif : le site en ligne envoie de vrais e-mails
@@ -173,7 +173,7 @@ Le code des tests : `pulse-aidd pile recette envoi-email tests`
 - **S1 – Secrets hors du code** : `SMTP_PASSWORD` vit dans `.env` et dans Vercel ; la personne saisit le mot de passe elle-même, hors de la conversation.
 - **S2 – Clés côté client** : aucune variable `NEXT_PUBLIC_` ; `src/adapters/email/email.adapter.ts` et `nodemailer.adapter.ts` commencent par `import "server-only"`.
 - **S6 – Affichage sans injection** : le HTML d'un e-mail se compose dans `src/core/<domaine>/`, et chaque valeur saisie par quelqu'un (nom, message) y passe par une fonction d'échappement (`echapperHtml` de la recette `email`, par exemple).
-- **S9 – Données personnelles** : le journal note l'identifiant du message, le sujet et le nombre de destinataires, sans adresse ; un sujet reste sans donnée personnelle (pas de nom ni de lien). L'`ErreurService` ne garde, de l'erreur du serveur SMTP, que `code`, `command` et `responseCode` : ni son texte, ni l'adresse du destinataire.
+- **S9 – Données personnelles** : le journal note l'identifiant du message et le nombre de destinataires, sans adresse ni sujet (un sujet peut citer un nom ou un texte saisi). L'`ErreurService` ne garde, de l'erreur du serveur SMTP, que `code`, `command` et `responseCode` : ni son texte, ni l'adresse du destinataire.
 - **S10 – Abus et coûts** : un e-mail déclenché par un inconnu (formulaire de contact, réservation sans compte) passe par la recette `limite` avant l'ouverture au public. Chaque fournisseur limite le nombre d'e-mails par jour (chiffre à relever chez lui) : Mailpit pour tous les essais, le fournisseur seulement pour le site en ligne.
 - **Réponse et expéditeur** : l'expéditeur reste `MAIL_FROM` ; une adresse saisie par un visiteur va seulement dans `repondreA`, après validation par le schéma Zod de l'action.
 

@@ -17,11 +17,20 @@ describe("E-mails de compte", () => {
       const url =
         "http://localhost:3000/api/auth/verify-email?token=abc&callbackURL=%2Fcompte";
 
-      const contenu = emails.verificationAdresse({ nom: "Camille", url });
+      const contenu = emails.verificationAdresse({ url });
 
       expect(contenu.sujet).toBe("Confirmez votre adresse e-mail");
       expect(contenu.texte).toContain(url);
       expect(contenu.html).toContain("token=abc&amp;callbackURL=%2Fcompte");
+    });
+
+    it("US-XXX-4 – L'e-mail de confirmation ne reprend aucun texte saisi par la personne qui s'inscrit", () => {
+      const contenu = emails.verificationAdresse({
+        url: "http://localhost:3000/api/auth/verify-email?token=abc",
+      });
+
+      expect(contenu.texte.startsWith("Bonjour,")).toBe(true);
+      expect(contenu.html).not.toContain("Camille");
     });
   });
 

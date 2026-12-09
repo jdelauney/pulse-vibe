@@ -73,23 +73,20 @@ describe("Envoi des e-mails", () => {
   });
 
   describe("Le journal du serveur ne contient aucune adresse de destinataire", () => {
-    it("US-XXX-3 – L'envoi est journalisé sans l'adresse", async () => {
+    it("US-XXX-3 – L'envoi est journalisé sans l'adresse ni le sujet", async () => {
       const journal = vi.spyOn(logger, "info").mockImplementation(() => {});
       const { service } = createSut();
 
       await service.envoyer(MESSAGE);
 
       expect(journal).toHaveBeenCalledWith(
-        {
-          messageId: "<message-1@localhost>",
-          sujet: MESSAGE.sujet,
-          destinataires: 1,
-        },
+        { messageId: "<message-1@localhost>", destinataires: 1 },
         "E-mail envoyé",
       );
       expect(JSON.stringify(journal.mock.calls)).not.toContain(
         "camille@exemple.fr",
       );
+      expect(JSON.stringify(journal.mock.calls)).not.toContain(MESSAGE.sujet);
     });
   });
 });

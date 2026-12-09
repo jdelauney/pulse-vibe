@@ -36,10 +36,11 @@ export class ServiceEmail implements EnvoyeurEmail {
 
   async envoyer(message: MessageEmail): Promise<void> {
     const accuse = await this.transport.transmettre(this.preparer(message));
-    // Journal sans adresse (donnée personnelle) : l'identifiant, le sujet, le nombre de destinataires.
+    // Journal sans donnée personnelle : l'identifiant et le nombre de destinataires. Ni l'adresse,
+    // ni le sujet, qui peut citer un nom ou un texte saisi ; l'identifiant retrouve l'e-mail chez le fournisseur.
     const destinataires = typeof message.a === "string" ? 1 : message.a.length;
     logger.info(
-      { messageId: accuse.identifiant, sujet: message.sujet, destinataires },
+      { messageId: accuse.identifiant, destinataires },
       "E-mail envoyé",
     );
     if (accuse.refuses > 0) {

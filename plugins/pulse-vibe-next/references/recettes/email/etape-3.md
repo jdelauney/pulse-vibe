@@ -39,17 +39,13 @@ export class EmailsCompte {
     };
   }
 
-  verificationAdresse({
-    nom,
-    url,
-  }: {
-    nom: string;
-    url: string;
-  }): ContenuEmail {
+  // Sans le nom : cet e-mail part vers une adresse pas encore prouvée, avec un nom choisi par
+  // celui qui s'inscrit. Le reprendre ferait porter son texte par le domaine du site (hameçonnage).
+  verificationAdresse({ url }: { url: string }): ContenuEmail {
     return this.composer(
       "Confirmez votre adresse e-mail",
       [
-        `Bonjour ${nom},`,
+        "Bonjour,",
         "Cliquez sur le lien ci-dessous pour confirmer votre adresse. Le lien reste valable 1 heure.",
         "Si vous n'avez rien demandé, ignorez cet e-mail.",
       ],

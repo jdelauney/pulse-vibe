@@ -99,6 +99,20 @@ Fonctionnalité: Limite de requêtes
       Quand le compte B change le sien depuis la même adresse
       Alors le compte A est refusé et le compte B accepté
 
+  Règle: Un même compte essayé depuis plusieurs adresses IP est freiné
+
+    @US-XXX-6 @unitaire @securite
+    Exemple: Onzième essai sur le compte de Camille depuis une onzième adresse IP : refusé
+      Étant donné 10 essais de connexion sur « camille@exemple.fr » depuis 10 adresses IP en un quart d'heure
+      Quand un onzième essai arrive sur « Camille@Exemple.fr » depuis une autre adresse
+      Alors il est refusé, et les compteurs ne gardent pas l'adresse en clair
+
+    @US-XXX-6 @unitaire @securite
+    Exemple: Quatrième demande de mot de passe oublié vers la même adresse en une heure : refusée
+      Étant donné 3 demandes vers « camille@exemple.fr » depuis 3 adresses IP dans l'heure
+      Quand une quatrième demande arrive
+      Alors elle est refusée et aucun e-mail ne part
+
   Règle: Limiteur indisponible : le site reste utilisable
 
     @US-XXX-3 @integration
@@ -129,7 +143,7 @@ Fonctionnalité: Limite de requêtes
   - Dépend de : Tn
   - Fichiers : à modifier : `src/features/compte/actions/inscrire.action.ts`, `src/features/compte/actions/connecter.action.ts`, `src/features/compte/actions/changer-mot-de-passe.action.ts` (et les actions du tableau de l'étape 7 selon les recettes appliquées)
   - Vérification : US-XXX critère 1 – six mots de passe faux en moins d'une minute : le message s'affiche
-  - Tests : « Six mots de passe faux de suite sur le site… » (manuel)
+  - Tests : « Onzième essai sur le compte de Camille… », « Quatrième demande de mot de passe oublié… » (unitaires) ; « Six mots de passe faux de suite sur le site… » (manuel)
 - [ ] **Tn+2 (facultative) – Passer les compteurs sur Redis** · US-XXX
   - Objectif : les compteurs sont rangés dans Upstash pour tenir un fort trafic
   - Dépend de : Tn
@@ -142,8 +156,8 @@ Le code des tests : `pulse-aidd pile recette limite tests`
 ## Points de sécurité
 
 - **S1, S2 – Secrets** : avec l'option Redis, `UPSTASH_REDIS_REST_TOKEN` reste côté serveur (`server-only`, sans `NEXT_PUBLIC_`).
-- **S10 – Abus et coûts** : comptés par IP : connexion, nouveau mot de passe, code de connexion (5 par minute), inscription, mot de passe oublié, renvoi du code (3 par 10 minutes), formulaires publics (5 par minute) ; comptés par personne : changement de mot de passe et réglage de la double authentification (5 par minute), changement d'adresse et suppression du compte (3 par 10 minutes). Les e-mails déclenchés par un inconnu restent bornés.
-- **S9 – Données personnelles** : la table `limites` garde des adresses IP, au plus un jour (effacées au passage) ; avec Redis, elles sont effacées à la fin de chaque fenêtre. À citer dans la mention de confidentialité (hébergement Neon, ou Upstash, à Francfort). Le journal note chaque refus (la règle et une empreinte SHA-256 tronquée de l'identifiant) et chaque panne (la règle et des codes techniques), jamais l'adresse IP en clair ni le texte de l'erreur. L'empreinte relie les refus d'une même source ; elle reste une donnée pseudonyme.
+- **S10 – Abus et coûts** : comptés par IP : connexion, nouveau mot de passe, code de connexion (5 par minute), inscription, mot de passe oublié, renvoi du code (3 par 10 minutes), formulaires publics (5 par minute) ; comptés par personne : changement de mot de passe et réglage de la double authentification (5 par minute), changement d'adresse et suppression du compte (3 par 10 minutes), ouverture du paiement (5 par 10 minutes) ; comptés par adresse e-mail saisie, quelle que soit l'IP : connexion (10 par quart d'heure), inscription et mot de passe oublié (3 e-mails par heure vers une même adresse). Les e-mails déclenchés par un inconnu restent bornés. Avec la recette `double-authentification`, le code : 10 essais par quart d'heure et par compte qui l'attend.
+- **S9 – Données personnelles** : la table `limites` garde des adresses IP et des empreintes d'adresses e-mail (jamais l'adresse en clair), au plus un jour (effacées au passage) ; avec Redis, elles sont effacées à la fin de chaque fenêtre. À citer dans la mention de confidentialité (hébergement Neon, ou Upstash, à Francfort). Le journal note chaque refus (la règle et une empreinte SHA-256 tronquée de l'identifiant) et chaque panne (la règle et des codes techniques), jamais l'adresse IP en clair ni le texte de l'erreur. L'empreinte relie les refus d'une même source ; elle reste une donnée pseudonyme.
 - **S11 – Messages d'erreur** : le message dit seulement d'attendre, et pour combien de temps.
 - La limite s'ajoute aux autres protections : la session et le schéma Zod restent vérifiés dans chaque action.
 

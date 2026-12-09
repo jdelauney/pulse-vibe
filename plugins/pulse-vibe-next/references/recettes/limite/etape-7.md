@@ -4,24 +4,27 @@ Les formulaires du compte passent par des actions : la limite se place **dans l'
 
 <!-- ajout: src/features/compte/actions/inscrire.action.ts après: import { MOT_DE_PASSE_COMPROMIS } from "@src/adapters/auth/mot-de-passe-compromis"; -->
 ```ts
-import { exigerLimite } from "@src/lib/limite";
+import { exigerLimite, exigerLimiteParAdresse } from "@src/lib/limite";
 ```
 
 <!-- ajout: src/features/compte/actions/inscrire.action.ts après: .action(async ({ parsedInput }) => { -->
 ```ts
     await exigerLimite("inscription");
+    await exigerLimiteParAdresse("emailParAdresse", parsedInput.email);
 ```
 
-Pour la connexion (`connecter.action.ts`) :
+Pour la connexion (`connecter.action.ts`), deux lignes : par adresse IP, puis par compte essayé. La seconde freine les essais d'un même compte depuis plusieurs machines.
 
-<!-- ajout: src/features/compte/actions/connecter.action.ts après: import { getAuth } from "@src/adapters/auth/auth.adapter"; -->
+<!-- remplacer-ligne: src/features/compte/actions/connecter.action.ts début: import { logger } from "@src/lib/logger"; -->
 ```ts
-import { exigerLimite } from "@src/lib/limite";
+import { exigerLimite, exigerLimiteParAdresse } from "@src/lib/limite";
+import { logger } from "@src/lib/logger";
 ```
 
 <!-- ajout: src/features/compte/actions/connecter.action.ts après: .action(async ({ parsedInput, ctx }) => { -->
 ```ts
     await exigerLimite("connexion");
+    await exigerLimiteParAdresse("connexionCompte", parsedInput.email);
 ```
 
 Pour le changement de mot de passe (`changer-mot-de-passe.action.ts`), la limite compte par personne : la session donne l'identifiant.
@@ -37,18 +40,20 @@ import { exigerLimite } from "@src/lib/limite";
     await exigerLimite("changementMotDePasse", ctx.utilisateur.id);
 ```
 
-La ligne `await exigerLimite(…)` est la première de l'action, avant toute lecture.
+Les lignes `await exigerLimite…(…)` sont les premières de l'action, avant toute lecture.
 
-Avec la recette `email`, en tête de chaque action (import `exigerLimite` de `@src/lib/limite`) :
+Avec la recette `email`, en tête de chaque action (import `exigerLimite`, et `exigerLimiteParAdresse` au besoin, de `@src/lib/limite`) :
 
-| Action | Ligne |
+| Action | Lignes |
 |---|---|
-| `demanderNouveauMotDePasse` | `await exigerLimite("motDePasseOublie");` |
+| `demanderNouveauMotDePasse` | `await exigerLimite("motDePasseOublie");` puis `await exigerLimiteParAdresse("emailParAdresse", parsedInput.email);` |
 | `choisirNouveauMotDePasse` | `await exigerLimite("nouveauMotDePasse");` |
 | `changerAdresseEmail` | `await exigerLimite("changementAdresse", ctx.utilisateur.id);` |
 | `demanderSuppressionCompte` | `await exigerLimite("suppressionCompte", ctx.utilisateur.id);` |
 
-Avec la recette `double-authentification` : `await exigerLimite("codeDeConnexion");` dans `verifierCode`, `await exigerLimite("renvoiDuCode");` dans `renvoyerCode`, et `await exigerLimite("reglageDoubleAuthentification", ctx.utilisateur.id);` dans `activerDoubleAuthentification` et `desactiverDoubleAuthentification`.
+Avec la recette `double-authentification` : `await exigerLimite("codeDeConnexion");` puis `await exigerLimite("codeParCompte", await compteEnAttenteDeCode());` dans `verifierCode` (import `compteEnAttenteDeCode` de `@src/adapters/auth/auth.adapter` ; sans connexion en attente, la limite compte par adresse IP), `await exigerLimite("renvoiDuCode");` dans `renvoyerCode`, et `await exigerLimite("reglageDoubleAuthentification", ctx.utilisateur.id);` dans `activerDoubleAuthentification` et `desactiverDoubleAuthentification`.
+
+Avec la recette `paiement` : `await exigerLimite("paiement", ctx.utilisateur.id);` en tête de `payerAction`.
 
 Une action qui reçoit `ctx` le déclare dans ses paramètres : `.action(async ({ parsedInput, ctx }) => {`.
 
