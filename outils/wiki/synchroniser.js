@@ -13,10 +13,14 @@ const path = require("path");
 
 const DEPOT = path.join(__dirname, "..", "..");
 const WIKI = path.join(DEPOT, "docs");
-const SKILLS = path.join(DEPOT, "plugins", "pulse-vibe", "skills");
-// Les commandes du plugin à part pulse-skills, présentées avec leur propre préfixe.
-const SKILLS_EXT = path.join(DEPOT, "plugins", "pulse-skills", "skills");
-const prefixe = (nom) => (fs.existsSync(path.join(SKILLS_EXT, nom, "SKILL.md")) ? "pulse-skills" : "pulse");
+// Les commandes de chaque plugin, présentées avec son préfixe : le cœur, puis pulse-skills et le pack Next.js.
+const PLUGINS = [
+  { prefixe: "pulse", skills: path.join(DEPOT, "plugins", "pulse-vibe", "skills") },
+  { prefixe: "pulse-skills", skills: path.join(DEPOT, "plugins", "pulse-skills", "skills") },
+  { prefixe: "pulse-next", skills: path.join(DEPOT, "plugins", "pulse-vibe-next", "skills") },
+];
+const pluginDe = (nom) => PLUGINS.find((p) => fs.existsSync(path.join(p.skills, nom, "SKILL.md"))) || PLUGINS[0];
+const prefixe = (nom) => pluginDe(nom).prefixe;
 
 // Les étapes du parcours, dans l'ordre. `couleur` : pas de l'échelle de maturité (1 à 4), 0 hors parcours.
 const ETAPES = [
@@ -24,7 +28,7 @@ const ETAPES = [
   { id: "decrire", numero: 2, nom: "Décrire", couleur: 1, commandes: ["brainstorm", "prd", "tech", "ui", "us"] },
   { id: "preparer", numero: 3, nom: "Préparer", couleur: 2, commandes: ["spec", "plan", "refine", "guide"] },
   { id: "construire", numero: 4, nom: "Construire", couleur: 3, commandes: ["implement", "spirc", "review", "test", "auto-fix", "commit", "pr"] },
-  { id: "en-ligne", numero: 5, nom: "Mettre en ligne", couleur: 4, commandes: ["cicd", "deploy", "security", "secrets"] },
+  { id: "en-ligne", numero: 5, nom: "Mettre en ligne", couleur: 4, commandes: ["cicd", "deploy", "security", "securiser", "secrets"] },
   { id: "visible", numero: 6, nom: "Être trouvé", couleur: 4, commandes: ["seo", "rediger", "perf", "search-console"] },
   { id: "toujours", numero: 7, nom: "À tout moment", couleur: 0, commandes: ["status", "explain", "learn", "fix", "annuler", "get-help", "memory"] },
   { id: "skills", horsParcours: true, nom: "Vos propres skills", couleur: 0, commandes: ["skill-creator", "audit-skill", "optimize-skill"] },
@@ -44,7 +48,7 @@ const echapper = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/
 
 // Frontmatter d'un SKILL.md : description et argument-hint (guillemets et \" retirés).
 function lireSkill(nom) {
-  const texte = fs.readFileSync(path.join(prefixe(nom) === "pulse" ? SKILLS : SKILLS_EXT, nom, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+  const texte = fs.readFileSync(path.join(pluginDe(nom).skills, nom, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
   const entete = texte.split("\n---")[0];
   const valeur = (cle) => {
     const m = entete.match(new RegExp(`^${cle}: (.*)$`, "m"));
@@ -72,7 +76,7 @@ function decouperArguments(indice) {
 }
 
 function commandes() {
-  const noms = [SKILLS, SKILLS_EXT].flatMap((d) => fs.readdirSync(d).filter((n) => fs.existsSync(path.join(d, n, "SKILL.md")))).sort();
+  const noms = PLUGINS.map((p) => p.skills).flatMap((d) => fs.readdirSync(d).filter((n) => fs.existsSync(path.join(d, n, "SKILL.md")))).sort();
   return noms.map((nom) => {
     const etape = ETAPES.find((e) => e.commandes.includes(nom));
     const { description, arguments: indice } = lireSkill(nom);
@@ -183,7 +187,7 @@ function principal(arguments_) {
     const page = path.join(WIKI, "commandes", `${c.nom}.html`);
     let html;
     if (fs.existsSync(page)) html = fs.readFileSync(page, "utf8");
-    else if (creer) html = fs.readFileSync(modele, "utf8").replace(/\{\{commande\}\}/g, c.nom).replace(/\{\{description\}\}/g, echapper(phrase(c.description)));
+    else if (creer) html = fs.readFileSync(modele, "utf8").replace(/\/pulse:\{\{commande\}\}/g, `/${prefixe(c.nom)}:${c.nom}`).replace(/\{\{commande\}\}/g, c.nom).replace(/\{\{description\}\}/g, echapper(phrase(c.description)));
     else { problemes.push(`page manquante : commandes/${c.nom}.html (relancer avec --creer)`); continue; }
     ecrits.set(page, remplirBlocs(html, { chapo: blocChapo(c), forme: blocForme(c), etape: blocEtape(c), parcours: blocParcours(c) }));
   }

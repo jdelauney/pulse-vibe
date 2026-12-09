@@ -183,6 +183,12 @@ contexte() {
     security)
       afficher "Pour relire" "$REF/contexte/review.md"
       afficher "Pour la sécurité" "$REF/contexte/security.md" ;;
+    securiser)
+      # Commande du pack (/pulse-next:securiser) : les règles communes du cœur, puis les consignes de sécurité du pack.
+      printf '\n===== Règles communes Pulse =====\n\n'
+      if command -v pulse-aidd >/dev/null 2>&1; then pulse-aidd reference regles-communes.md
+      else printf "Le plugin pulse manque sur cette machine. Proposer à la personne de l'installer : /plugin install pulse@pulseia, puis de redémarrer Claude Code.\n"; fi
+      afficher "Pour la sécurité" "$REF/contexte/security.md" ;;
     test)
       afficher "Pour les tests" "$REF/contexte/test.md" ;;
     deploy)

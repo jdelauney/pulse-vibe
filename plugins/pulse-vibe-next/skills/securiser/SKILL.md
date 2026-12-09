@@ -2,7 +2,7 @@
 description: Mettre la sécurité d'une application Next.js existante au niveau du pack - relever, comparer, corriger avec votre accord, prouver sur une construction de production, puis rendre une fiche
 argument-hint: "[relever] (par défaut : tout le parcours ; relever = seulement l'état des lieux, sans rien modifier)"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte security) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd agent fixer) Bash(pulse-aidd agent implementer) Bash(pulse-aidd defauts*) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(npm run check) Bash(npm run typecheck) Bash(npm test) Bash(npm run build) Bash(npm run test:e2e) Bash(npm ci --dry-run *) Bash(npm audit *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(git grep -n *) Bash(git grep -l *) Read Glob Grep Write(docs/securite-next.md)
+allowed-tools: Bash(pulse-pile-next contexte securiser) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd reference gestes.md) Bash(pulse-aidd reference secrets/fuite.md) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd agent fixer) Bash(pulse-aidd agent implementer) Bash(pulse-aidd defauts*) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(npm run check) Bash(npm run typecheck) Bash(npm test) Bash(npm run build) Bash(npm run test:e2e) Bash(npm ci --dry-run *) Bash(npm audit *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(git grep -n *) Bash(git grep -l *) Read Glob Grep Write(docs/securite-next.md)
 ---
 
 # /pulse-next:securiser – Mettre la sécurité au niveau du pack
@@ -13,7 +13,7 @@ Amener une application Next.js déjà construite avec le pack (même une ancienn
 
 ## Règles
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte security` et lire sa sortie en entier) pendant toute la commande.
+Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
 - Rien ne se modifie avant l'accord de la personne sur la liste de l'étape 3. `relever` s'arrête après l'étape 3.
 - Chaque correction a son test, ou sa preuve par `sonder` ; une correction sans preuve reste « à vérifier » dans la fiche.
@@ -54,6 +54,6 @@ Le projet déclare le pack (« **Pack de pile Pulse** : next » dans `docs/techn
 
 ## Références de la commande
 
-!`pulse-aidd contexte security`
+!`pulse-pile-next contexte securiser`
 
-Ce contexte contient les règles communes et les consignes de sécurité du pack. S'il est absent, lancer `pulse-aidd contexte security` et lire sa sortie en entier.
+Ce contexte contient les règles communes et les consignes de sécurité du pack. Si ce contexte est absent, lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris.

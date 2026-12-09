@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: securiser-ancien-projet
+tags: [securite, pack-next]
+context:
+  scaffold_script: projet.sh
