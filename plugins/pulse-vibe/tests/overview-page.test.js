@@ -184,3 +184,59 @@ test("page : pendant la rédaction, la page relit ses données et garde la vue o
     await s.fermer();
   }
 });
+
+// Un faux module de pack : trois tables reliées, une table technique, une action et un écran rattachés à US-002.
+const MODULE_PACK = `
+const col = (nom, type, o = {}) => ({ nom, type, obligatoire: true, ...o });
+exports.collecter = () => ({
+  elements: [
+    { id: "table:creneaux", type: "table", titre: "creneaux", niveau: "repere", sources: [{ chemin: "src/db/ateliers/creneau.table.ts", ligne: 4 }], liens: ["objet:creneau"],
+      details: { colonnes: [col("id", "identifiant", { cle: true, technique: true }), col("places", "nombre entier")], liensTables: [] } },
+    { id: "table:reservations", type: "table", titre: "reservations", niveau: "repere", sources: [{ chemin: "src/db/ateliers/reservation.table.ts", ligne: 3 }],
+      details: { colonnes: [col("creneau_id", "identifiant", { vers: "creneaux" }), col("statut", "choix parmi une liste", { choix: ["en_attente", "confirmee"] }), col("note", "texte", { obligatoire: false })],
+        liensTables: [{ vers: "table:creneaux", colonnes: ["creneau_id"], multiplicite: "plusieurs-vers-un", obligatoire: true, suppression: "cascade" }] } },
+    { id: "table:profils", type: "table", titre: "profils", niveau: "a-confirmer", raison: "Table déclarée dans le code, absente du dernier instantané : lancez npm run db:generate pour mettre l'instantané à jour.", sources: [{ chemin: "src/db/compte/profil.table.ts" }],
+      details: { colonnes: [], liensTables: [{ vers: "table:reservations", colonnes: ["reservation_id"], multiplicite: "un-vers-un", obligatoire: false }] } },
+    { id: "table:session", type: "table", titre: "session", niveau: "repere", sources: [{ chemin: "src/db/compte/auth.table.ts" }], details: { technique: true, colonnes: [] } },
+    { id: "action:reserver", type: "action", titre: "Réserver", niveau: "repere", sources: [{ chemin: "src/features/ateliers/actions/reserver.action.ts", ligne: 5 }], details: { acces: "une personne connectée" },
+      relations: [{ vers: "table:reservations", nature: "ecrit" }] },
+  ],
+  fichiers: { "src/core/reservations/__tests__/reserver.test.ts": ["src/features/ateliers/actions/reserver.action.ts"] },
+});
+`;
+
+test("page : base de données du pack (schéma, multiplicités, lecture en texte, tables techniques), fiche d'une action", { skip: sansNavigateur, timeout: 90000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-pack-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK);
+  ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
+  const p = construire(d);
+  const { s, ev, aller, erreurs } = await session(p.page);
+  try {
+    await aller("#vue=donnees");
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 3, "la table technique est repliée");
+    assert.strictEqual(await ev("document.querySelectorAll('.cadre-diagramme').length"), 1);
+    assert.match(await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"] .titre-table').textContent"), /Créneau/, "nom pris dans le glossaire");
+    assert.deepStrictEqual(await ev("[...document.querySelectorAll('.multiplicite')].map((t) => t.textContent).sort()"), ["1", "plusieurs"]);
+    await ev("document.querySelector('.bouton-lecture').click()");
+    const lecture = await ev("document.querySelector('.lecture').innerText");
+    assert.match(lecture, /Chaque ligne de « reservations » renvoie à une seule ligne de « Créneau » ; une ligne de « Créneau » peut en avoir plusieurs dans « reservations »\. Supprimer la ligne de « Créneau » supprime aussi les siennes\./);
+    assert.match(lecture, /statut \(choix : en_attente, confirmee\)/);
+    assert.match(lecture, /note \(texte, facultatif\)/);
+    assert.match(await ev("document.querySelector('main').innerText"), /npm run db:generate/);
+    assert.match(await ev("document.querySelector('details.replie summary').textContent"), /Tables techniques \(1\)/);
+    await aller("#vue=fiche&element=action%3Areserver");
+    const fiche = await ev("document.querySelector('main').innerText");
+    assert.match(fiche, /Qui peut l'utiliser\s+une personne connectée/);
+    assert.match(fiche, /Écrit dans reservations/);
+    await aller("#vue=fiche&element=us%3AUS-002");
+    assert.match(await ev("document.querySelector('main').innerText"), /Dans le code[\s\S]*Réserver · Action/);
+    await aller("#vue=fiche&element=table%3Areservations");
+    assert.match(await ev("document.querySelector('table.colonnes').innerText"), /creneau_id\s+identifiant, renvoie à « creneaux »\s+oui/);
+    assert.deepStrictEqual(erreurs, []);
+  } finally {
+    await s.fermer();
+  }
+});

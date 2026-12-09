@@ -1,6 +1,7 @@
 // Pulse – format des données de la visite (/pulse:overview) : éléments, sources, niveaux, inventaire.
 //
-// Un élément : { id, type, titre, niveau, sources: [{ chemin, ligne?, extrait? }], liens: [id], raison?, details? }.
+// Un élément : { id, type, titre, niveau, sources: [{ chemin, ligne?, extrait? }], liens: [id], relations?, raison?, details? }.
+//   relations : [{ vers, nature, ligne? }], liens typés (nature dans NATURES) ; chaque relation figure aussi dans liens.
 //   niveau : « decrit » (lu dans un document), « repere » (une trace dans le code : un test qui cite le scénario, au
 //   lot A), « a-confirmer » (avec une raison : document et code se contredisent, fichier introuvable…).
 // Un inventaire : { meta, elements } ; meta = { etat, date, versionPulse, pack, perimetre: { lus, exclus, illisibles } }.
@@ -10,7 +11,13 @@
 // Module : Element, Inventaire, identifiant(type, cle), normaliser(texte), valider(donnees), TYPES, NIVEAUX.
 "use strict";
 
-const TYPES = new Set(["application", "acteur", "fonctionnalite", "groupe", "us", "critere", "regle", "scenario", "etape", "test", "objet", "service"]);
+const TYPES = new Set([
+  "application", "acteur", "fonctionnalite", "groupe", "us", "critere", "regle", "scenario", "etape", "test", "objet", "service",
+  // Relevés dans le code par le module d'un pack de pile (lot B) :
+  "partie", "ecran", "entree", "action", "lecture", "champ", "cas", "entite", "stockage", "adaptateur", "table", "colonne", "enumeration", "fichier",
+]);
+// Natures d'un lien typé (relations) : le lien simple (liens) reste, pour les vues qui ne regardent pas la nature.
+const NATURES = new Set(["importe", "ecrit", "lit", "appelle", "reference", "implemente", "contient"]);
 // Du plus faible au plus fort : une fusion garde le plus fort, un fait rédigé hérite du plus faible.
 const NIVEAUX = ["a-confirmer", "decrit", "repere"];
 const EXTRAIT_MAX = 200;
@@ -37,7 +44,7 @@ const extrait = (texte) => {
 };
 
 class Element {
-  constructor({ id, type, titre, niveau = "decrit", sources = [], liens = [], raison, details }) {
+  constructor({ id, type, titre, niveau = "decrit", sources = [], liens = [], relations = [], raison, details }) {
     this.id = id;
     this.type = type;
     this.titre = String(titre || "").trim();
@@ -46,6 +53,7 @@ class Element {
     this.liens = [];
     for (const s of sources) this.ajouterSource(s);
     for (const l of liens) this.relier(l);
+    for (const r of relations) this.relier(r.vers, r.nature, r.ligne);
     if (raison) this.raison = raison;
     if (details) this.details = { ...details };
   }
@@ -59,8 +67,14 @@ class Element {
     return this;
   }
 
-  relier(id) {
-    if (id && id !== this.id && !this.liens.includes(id)) this.liens.push(id);
+  /** Relie à un autre élément ; avec une nature (NATURES), le lien est aussi typé, une fois par nature. */
+  relier(id, nature, ligne) {
+    if (!id || id === this.id) return this;
+    if (!this.liens.includes(id)) this.liens.push(id);
+    if (nature && NATURES.has(nature)) {
+      if (!this.relations) this.relations = [];
+      if (!this.relations.some((r) => r.vers === id && r.nature === nature)) this.relations.push(Number.isInteger(ligne) && ligne > 0 ? { vers: id, nature, ligne } : { vers: id, nature });
+    }
     return this;
   }
 
@@ -79,6 +93,7 @@ class Element {
 
   toJSON() {
     const o = { id: this.id, type: this.type, titre: this.titre, niveau: this.niveau, sources: this.sources, liens: this.liens };
+    if (this.relations && this.relations.length) o.relations = this.relations;
     if (this.raison) o.raison = this.raison;
     if (this.details && Object.keys(this.details).length) o.details = this.details;
     return o;
@@ -101,6 +116,7 @@ class Inventaire {
     }
     for (const s of nouveau.sources) ancien.ajouterSource(s);
     for (const l of nouveau.liens) ancien.relier(l);
+    for (const r of nouveau.relations || []) ancien.relier(r.vers, r.nature, r.ligne);
     if (!ancien.titre) ancien.titre = nouveau.titre;
     if (nouveau.details) ancien.details = { ...nouveau.details, ...(ancien.details || {}) };
     if (nouveau.niveau === "a-confirmer") ancien.aConfirmer(nouveau.raison);
@@ -118,7 +134,10 @@ class Inventaire {
 
   /** Les liens vers un identifiant inconnu sont retirés (un fait sans cible ne s'affiche pas). */
   nettoyer() {
-    for (const e of this.elements.values()) e.liens = e.liens.filter((l) => this.elements.has(l));
+    for (const e of this.elements.values()) {
+      e.liens = e.liens.filter((l) => this.elements.has(l));
+      if (e.relations) e.relations = e.relations.filter((r) => this.elements.has(r.vers));
+    }
     return this;
   }
 
@@ -157,8 +176,9 @@ function valider(donnees) {
   }
   for (const e of donnees.elements) {
     for (const l of (e && e.liens) || []) if (!ids.has(l)) erreurs.push(`élément ${e.id} : lien vers un identifiant inconnu (${l})`);
+    for (const r of (e && e.relations) || []) if (!NATURES.has(r.nature)) erreurs.push(`élément ${e.id} : nature de lien inconnue « ${r.nature} »`);
   }
   return erreurs;
 }
 
-module.exports = { Element, Inventaire, identifiant, normaliser, valider, TYPES, NIVEAUX, EXTRAIT_MAX };
+module.exports = { Element, Inventaire, identifiant, normaliser, valider, TYPES, NATURES, NIVEAUX, EXTRAIT_MAX };

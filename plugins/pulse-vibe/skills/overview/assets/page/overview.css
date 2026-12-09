@@ -183,3 +183,14 @@ button:disabled { opacity: 0.55; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Base de données : cartes de tables, colonnes alignées à gauche, multiplicité au bout de chaque trait. */
+.noeud-table text { text-anchor: start; }
+.noeud-table .titre-table { font-weight: 700; }
+.noeud-table .colonne { font-size: 13px; fill: var(--texte-doux); }
+.lien-table .multiplicite { fill: var(--texte-doux); font-size: 12px; }
+.replie { margin: 1rem 0; }
+.replie > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+table.colonnes { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; }
+table.colonnes th, table.colonnes td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--bord); }
+table.colonnes tr.technique td { color: var(--texte-doux); }

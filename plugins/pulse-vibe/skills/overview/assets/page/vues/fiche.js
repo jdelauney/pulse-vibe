@@ -3,6 +3,9 @@
 (function (PO) {
   "use strict";
 
+  const NATURES = { ecrit: "Écrit dans", lit: "Lit", appelle: "Appelle", contient: "Demande", reference: "Renvoie à", importe: "Utilise", implemente: "Réalise" };
+  const DANS_LE_CODE = ["ecran", "action", "lecture", "cas", "stockage", "table", "adaptateur"];
+
   const resultatAttendu = (us) => {
     const scenarios = PO.lies(us.id, "scenario");
     const alors = scenarios.length && (scenarios[0].details || {}).etapes ? scenarios[0].details.etapes.find((e) => e.sorte === "resultat") : null;
@@ -30,6 +33,11 @@
         d.plan ? [PO.el("dt", { texte: "Réalisation" }), PO.el("dd", { texte: d.plan.faites + " tâche" + (d.plan.faites > 1 ? "s" : "") + " sur " + d.plan.taches + " cochées dans le plan" })] : null),
       PO.el("p", { class: "liens-vues" }, PO.lien("Voir comment ça se passe", "processus", us.id, "bouton")),
     );
+    const code = PO.lies(us.id).filter((x) => DANS_LE_CODE.includes(x.type)).sort((a, b) => DANS_LE_CODE.indexOf(a.type) - DANS_LE_CODE.indexOf(b.type) || (a.titre || "").localeCompare(b.titre || ""));
+    if (code.length) {
+      PO.ajouter(main, PO.el("h2", { texte: "Dans le code" }), PO.el("p", { class: "aide", texte: "Les écrans, actions et informations que les tests ou le plan de cette fonctionnalité relient à elle." }),
+        PO.el("ul", { class: "liste-elements" }, code.map((x) => PO.el("li", { "data-id": x.id, tabindex: "0" }, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type), " ", PO.pastille(x.niveau, x.raison), PO.boutonSources(x.id)))));
+    }
     if (scenarios.length) {
       PO.ajouter(main, PO.el("h2", { texte: "Exemples de parcours" }), PO.el("ul", { class: "liste-elements" }, scenarios.map((s) => {
         const tests = PO.lies(s.id, "test");
@@ -54,14 +62,32 @@
       ["Rôle", d.role],
       ["Objectif", d.objectif],
       ["Priorité", d.priorite],
+      ["Adresse", d.adresse],
+      ["Qui peut l'utiliser", d.acces],
+      ["Méthodes", d.methodes && d.methodes.join(", ")],
+      ["Ce qu'on y écrit", e.type === "champ" ? d.type : null],
+      ["Choix possibles", e.type === "champ" && d.choix ? d.choix.join(", ") : null],
+      ["À remplir", e.type === "champ" ? (d.obligatoire ? "obligatoirement" : d.facultatif ? "facultatif" : null) : null],
+      ["Valeurs possibles", d.valeurs && d.valeurs.join(", ")],
+      ["Relié par", d.rattachement === "plan" ? "le plan de la fonctionnalité (aucun test ne l'importe encore)" : null],
     ].filter((x) => x[1]);
-    const lies = PO.lies(e.id).filter((x) => x.type !== "application");
+    const typees = new Set((e.relations || []).map((r) => r.vers));
+    const lies = PO.lies(e.id).filter((x) => x.type !== "application" && !typees.has(x.id));
+    const relations = (e.relations || []).map((r) => ({ r, cible: PO.element(r.vers) })).filter((x) => x.cible);
     PO.ajouter(main,
       PO.el("p", { class: "fil", texte: PO.TYPES[e.type] || e.type }),
       PO.el("div", { class: "titre-fiche", "data-id": e.id, tabindex: "0" }, PO.el("h1", { texte: e.titre || e.id }), PO.pastille(e.niveau, e.raison), PO.boutonSources(e.id)),
       e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null,
       infos.length ? PO.el("dl", { class: "faits" }, infos.map((x) => [PO.el("dt", { texte: x[0] }), PO.el("dd", { texte: x[1] })])) : null,
       d.etapes ? PO.el("ol", { class: "etapes" }, d.etapes.map((s) => PO.el("li", {}, PO.el("strong", { texte: s.mot }), " " + s.texte))) : null,
+      e.type === "table" && (d.colonnes || []).length ? [PO.el("h2", { texte: "Colonnes" }), PO.el("table", { class: "colonnes" },
+        PO.el("thead", {}, PO.el("tr", {}, ["Colonne", "Ce qu'elle contient", "Obligatoire"].map((x) => PO.el("th", { scope: "col", texte: x })))),
+        PO.el("tbody", {}, d.colonnes.map((c) => PO.el("tr", { class: c.technique ? "technique" : null },
+          PO.el("td", { texte: c.nom + (c.cle ? " (identifiant)" : "") + (c.unique ? " (unique)" : "") }),
+          PO.el("td", { texte: (c.choix ? "choix : " + c.choix.join(", ") : c.type) + (c.vers ? ", renvoie à « " + c.vers + " »" : "") }),
+          PO.el("td", { texte: c.obligatoire ? "oui" : "non" })))))] : null,
+      relations.length ? [PO.el("h2", { texte: "Ce qu'il fait" }), PO.el("ul", { class: "liste-elements" }, relations.map((x) => PO.el("li", {},
+        (NATURES[x.r.nature] || "Relié à") + " ", PO.lien(x.cible.titre || x.cible.id, "fiche", x.cible.id), " · " + (PO.TYPES[x.cible.type] || x.cible.type))))] : null,
       lies.length ? [PO.el("h2", { texte: "Relié à" }), PO.el("ul", { class: "liste-elements" }, lies.map((x) => PO.el("li", {}, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null,
     );
   }

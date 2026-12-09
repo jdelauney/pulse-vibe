@@ -230,7 +230,7 @@ contexte() {
 
 case "$1" in
   info)
-    printf 'id: next\nnom: Pulse Next.js\nresume: Next.js 16, Drizzle + Neon, better-auth, next-safe-action, shadcn/ui, Vercel : code de départ vérifié et recettes prêtes.\nversion: %s\ncouvre: organisation\ndomaines: vercel.com *.vercel.com *.vercel.app console.neon.tech *.neon.tech fonts.bunny.net cdn.playwright.dev storage.googleapis.com\ncontroles: %s\n' "$(version)" "$(controles=$RACINE/scripts/controles-securite.js; command -v cygpath >/dev/null 2>&1 && controles="$(cygpath -m "$controles")"; printf '%s' "$controles")"
+    printf 'id: next\nnom: Pulse Next.js\nresume: Next.js 16, Drizzle + Neon, better-auth, next-safe-action, shadcn/ui, Vercel : code de départ vérifié et recettes prêtes.\nversion: %s\ncouvre: organisation\ndomaines: vercel.com *.vercel.com *.vercel.app console.neon.tech *.neon.tech fonts.bunny.net cdn.playwright.dev storage.googleapis.com\ncontroles: %s\noverview: %s\n' "$(version)" "$(controles=$RACINE/scripts/controles-securite.js; command -v cygpath >/dev/null 2>&1 && controles="$(cygpath -m "$controles")"; printf '%s' "$controles")" "$(ov=$RACINE/scripts/overview-pack/index.js; command -v cygpath >/dev/null 2>&1 && ov="$(cygpath -m "$ov")"; printf '%s' "$ov")"
     alertes_lignes | sed 's/^⚠️ /alerte: /'
     exit 0 ;;
   contexte)

@@ -686,6 +686,12 @@ test("info : controles: donne le chemin, lisible par Node, du module de contrôl
   assert.strictEqual(typeof require(chemin).constats, "function");
 });
 
+test("info : overview: donne le chemin, lisible par Node, du module de visite de /pulse:overview", () => {
+  const chemin = (/^overview: (.+)$/m.exec(lancer("info").stdout) || [])[1];
+  assert.ok(chemin && fs.existsSync(chemin), chemin);
+  assert.strictEqual(typeof require(chemin).collecter, "function");
+});
+
 test("info : le pack déclare les familles de qualité qu'il couvre (organisation)", () => {
   assert.match(lancer("info").stdout, /^couvre: organisation$/m);
 });

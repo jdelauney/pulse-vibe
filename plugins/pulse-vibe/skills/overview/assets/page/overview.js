@@ -21,6 +21,20 @@
     test: "Test automatique",
     objet: "Information",
     service: "Service extérieur",
+    partie: "Partie de l'application",
+    ecran: "Écran",
+    entree: "Point d'entrée",
+    action: "Action",
+    lecture: "Lecture d'informations",
+    champ: "Champ à remplir",
+    cas: "Traitement",
+    entite: "Objet du code",
+    stockage: "Accès aux informations",
+    adaptateur: "Branchement à un service",
+    table: "Table",
+    colonne: "Colonne",
+    enumeration: "Liste de choix",
+    fichier: "Fichier du code",
   };
   const RAFRAICHIR_MS = 3000;
   const RAFRAICHIR_MAX_MS = 15 * 60 * 1000;

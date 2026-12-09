@@ -7,6 +7,8 @@
 //                                           recopie la page et écrit donnees/donnees.js (« redaction » : la page se
 //                                           relit toutes les 3 secondes jusqu'à « fini »)
 //   --us US-XXX (avec ou sans action) : la page s'ouvre sur la fiche de cette fonctionnalité (meta.ouvrir).
+//   --pack <chemin> : le module de visite du pack de pile déclaré (ligne overview: de son info, passée par pulse-aidd) ;
+//                     ce qu'il relève dans le code rejoint la visite (pack.js).
 // Sortie : « Page de la visite : <chemin de index.html> », puis le compte par niveau et ce qui n'a pas pu être lu.
 // Code 0, même quand les documents manquent (la page le dit) ; 1 pour une erreur d'écriture, avec sa raison.
 "use strict";
@@ -18,6 +20,11 @@ const { dossierVisite, ecrireInventaire, construire } = require("./construire");
 const { normaliserUs } = require("../constats");
 
 const USAGE = "Usage : pulse-aidd overview [collecter | construire [--fini | --redaction]] [--us US-XXX]";
+
+const valeur = (args, option) => {
+  const i = args.indexOf(option);
+  return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : "";
+};
 
 function versionPulse() {
   try {
@@ -31,8 +38,8 @@ function pluriel(n, un, plusieurs) {
   return `${n} ${n > 1 ? plusieurs : un}`;
 }
 
-function collecter(racine) {
-  const inventaire = new Collecte(racine, { versionPulse: versionPulse() }).lancer();
+function collecter(racine, pack) {
+  const inventaire = new Collecte(racine, { versionPulse: versionPulse(), pack }).lancer();
   const { dossier } = dossierVisite(racine);
   ecrireInventaire(dossier, inventaire.toJSON());
   const n = inventaire.compter();
@@ -42,6 +49,7 @@ function collecter(racine) {
   const ecarts = [...inventaire.elements.values()].filter((e) => e.details && e.details.ecart).length;
   if (ecarts) lignes.push(`Écarts entre les documents et le code : ${ecarts}.`);
   if (!inventaire.get("application:application")) lignes.push("Aucun brief (docs/brief.md) : la visite reste vide tant que l'idée n'est pas décrite.");
+  if (inventaire.meta.code) lignes.push(`Code de l'application lu avec le pack ${inventaire.meta.code.pack || "de pile"} : ${pluriel(inventaire.meta.code.elements, "élément", "éléments")}.`);
   const p = inventaire.meta.perimetre;
   if (p.illisibles.length) lignes.push(`Non lus : ${p.illisibles.join(", ")}.`);
   return lignes;
@@ -54,7 +62,7 @@ function principal(args, racine = process.cwd()) {
     return 1;
   }
   const lignes = [];
-  if (!action || action === "collecter") lignes.push(...collecter(racine));
+  if (!action || action === "collecter") lignes.push(...collecter(racine, valeur(args, "--pack")));
   if (!action || action === "construire") {
     const i = args.indexOf("--us");
     const us = i >= 0 && /^US-\d+$/i.test(args[i + 1] || "") ? normaliserUs(args[i + 1]) : "";
