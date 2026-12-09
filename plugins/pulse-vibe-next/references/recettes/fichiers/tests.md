@@ -499,8 +499,8 @@ describe("Stockage des fichiers sur le disque", () => {
         lire: corps(PNG.slice(1)),
       }),
     ).toBe("refuse");
-    const [corps] = jeton.split(".");
-    const fausse = `${corps}.${"A".repeat(43)}`;
+    const [charge] = jeton.split(".");
+    const fausse = `${charge}.${"A".repeat(43)}`;
     expect(
       await stockage.recevoir({
         jeton: fausse,
