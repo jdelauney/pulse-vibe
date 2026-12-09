@@ -15,7 +15,7 @@ export const OFFRE: Offre = {
 };
 ```
 
-L'action assemble les objets (racine de composition) : elle crée `OuvrirPaiement` avec le repository et l'adapter, puis redirige vers la page de Stripe. `{SESSION_ID}` est remplacé par l'adapter avec l'identifiant de la session.
+L'action assemble les objets (racine de composition) : elle crée `OuvrirPaiement` avec le repository et l'adapter, puis redirige vers la page de Stripe. `{SESSION_ID}` est remplacé par l'adapter avec l'identifiant de la session. Les adresses de retour partent de `BETTER_AUTH_URL`, l'adresse publique déclarée, jamais d'un en-tête de la requête. Une offre déjà payée donne un message sous le bouton.
 
 <!-- fichier: src/features/paiement/actions/payer.action.ts -->
 ```ts
@@ -28,16 +28,15 @@ import { OuvrirPaiement } from "@src/core/paiement/use-cases/ouvrir-paiement.use
 import { getDb } from "@src/db/db-client";
 import { DrizzleCommandeRepository } from "@src/db/paiement/commande.repository";
 import { actionConnectee } from "@src/lib/safe-action";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { returnServerError } from "next-safe-action";
 import { OFFRE } from "../constants/offre";
 
 export const payerAction = actionConnectee
   .metadata({ nom: "payer" })
   .action(async ({ ctx }) => {
-    // Adresse du site qui appelle l'action (Next.js vérifie qu'elle est bien la sienne),
-    // sinon l'adresse publique déclarée pour better-auth.
-    const origine = (await headers()).get("origin") ?? env.BETTER_AUTH_URL;
+    // Adresse publique déclarée : les adresses de retour ne dépendent d'aucun en-tête de la requête.
+    const site = env.BETTER_AUTH_URL;
     const ouvrir = new OuvrirPaiement(
       new DrizzleCommandeRepository(getDb()),
       new StripePaiementAdapter({
@@ -45,12 +44,15 @@ export const payerAction = actionConnectee
         secretWebhook: env.STRIPE_WEBHOOK_SECRET,
       }),
     );
-    const { url } = await ouvrir.executer({
+    const ouverture = await ouvrir.executer({
       utilisateurId: ctx.utilisateur.id,
       offre: OFFRE,
-      urlSucces: `${origine}/paiement/merci?session_id={SESSION_ID}`,
-      urlAnnulation: `${origine}/paiement?annule=1`,
+      urlSucces: `${site}/paiement/merci?session_id={SESSION_ID}`,
+      urlAnnulation: `${site}/paiement?annule=1`,
     });
-    redirect(url);
+    if (!ouverture.ok) {
+      returnServerError("Vous avez déjà payé cette offre.");
+    }
+    redirect(ouverture.valeur.url);
   });
 ```

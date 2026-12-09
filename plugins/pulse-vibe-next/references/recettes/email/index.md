@@ -185,6 +185,12 @@ Fonctionnalité: E-mails du compte
       Quand l'e-mail de mot de passe oublié est préparé
       Alors le HTML de l'e-mail affiche ce nom comme du texte
 
+    @US-XXX-4 @unitaire @securite
+    Exemple: L'e-mail de confirmation ne reprend aucun texte saisi par la personne qui s'inscrit
+      Étant donné quelqu'un s'inscrit avec l'adresse d'une autre personne et un nom de son choix
+      Quand l'e-mail de confirmation est préparé
+      Alors il commence par « Bonjour, » sans ce nom
+
   Règle: Une panne du serveur d'e-mail est signalée comme une panne de service
 
     @US-XXX-5 @unitaire
@@ -245,7 +251,7 @@ Le code des tests : `pulse-aidd pile recette email tests`
 - **S1, S2 – Secrets et clés côté client** : ceux du serveur d'e-mail, réglés par la recette `envoi-email`.
 - **S5 – Validation des entrées** : chaque formulaire passe par un schéma Zod dans son action ; `disabledPaths` ferme toutes les adresses HTTP d'écriture de better-auth (lien, mot de passe, adresse, suppression) ; restent ouverts les deux liens reçus par e-mail.
 - **S6 – Affichage sans injection** : chaque valeur insérée dans le HTML d'un e-mail passe par `echapperHtml`, dans `EmailsCompte`.
-- **S9 – Données personnelles** : le journal de la recette `envoi-email` note l'identifiant du message, le sujet et le nombre de destinataires, sans adresse ni lien (le lien contient un jeton) ; les sujets des e-mails du compte restent fixes. L'`ErreurService` ne garde, de l'erreur du serveur SMTP, que `code`, `command` et `responseCode` : ni son texte, ni l'adresse du destinataire, ni le lien.
+- **S9 – Données personnelles** : le journal de la recette `envoi-email` note l'identifiant du message et le nombre de destinataires, sans adresse, sujet ni lien (le lien contient un jeton). L'e-mail de confirmation d'adresse, qui part vers une adresse pas encore prouvée, ne reprend pas le nom saisi : personne ne fait porter son texte par le domaine du site. L'`ErreurService` ne garde, de l'erreur du serveur SMTP, que `code`, `command` et `responseCode` : ni son texte, ni l'adresse du destinataire, ni le lien.
 - **S10 – Abus et coûts** : inscription et « mot de passe oublié » déclenchent des e-mails à la demande d'un inconnu ; changement d'adresse et suppression, à la demande d'une personne connectée. Appliquez la recette `limite` avant l'ouverture au public.
 - **S11 – Messages d'erreur** : inscription, « mot de passe oublié » et changement d'adresse répondent la même chose qu'un compte existe ou non ; l'envoi part après la réponse (`after()`). Une connexion refusée est journalisée avec son motif, sans l'adresse.
 - Liens courts : 1 heure pour la confirmation d'adresse, le mot de passe et la suppression ; ceux du mot de passe et de la suppression servent une seule fois. Le lien de confirmation n'ouvre pas de session : un lien volé ne donne pas accès au compte. Un nouveau mot de passe ferme les autres sessions.

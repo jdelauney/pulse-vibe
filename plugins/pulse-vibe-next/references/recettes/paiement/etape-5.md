@@ -9,18 +9,41 @@ import "server-only";
 import {
   Commande,
   type CommandeAffichee,
+  type EtatOffre,
   type Offre,
   type ResultatConfirmation,
 } from "@src/core/paiement/commande.entity";
 import type { CommandeRepository } from "@src/core/paiement/commande-repository.port";
 import type { Db } from "@src/db/db-client";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { commande } from "./commande.table";
 import { evenementStripe } from "./evenement-stripe.table";
 
 /** Le stockage des commandes dans la base (Drizzle) : implémente le port du métier. */
 export class DrizzleCommandeRepository implements CommandeRepository {
   constructor(private readonly db: Db) {}
+
+  async etatPourOffre(
+    utilisateurId: string,
+    libelle: string,
+  ): Promise<EtatOffre> {
+    const lignes = await this.db
+      .select({ statut: commande.statut, sessionId: commande.stripeSessionId })
+      .from(commande)
+      .where(
+        and(
+          eq(commande.utilisateurId, utilisateurId),
+          eq(commande.libelle, libelle),
+        ),
+      )
+      .orderBy(desc(commande.creeLe));
+    return {
+      dejaPayee: lignes.some((ligne) => ligne.statut === "payee"),
+      sessionEnAttente:
+        lignes.find((ligne) => ligne.statut === "en_attente" && ligne.sessionId)
+          ?.sessionId ?? null,
+    };
+  }
 
   async creer(donnees: {
     utilisateurId: string;
@@ -64,6 +87,7 @@ export class DrizzleCommandeRepository implements CommandeRepository {
     type: string;
     commandeId: string;
     montantCentimes: number;
+    devise: string;
   }): Promise<ResultatConfirmation> {
     return this.db.transaction(async (tx) => {
       const nouveau = await tx
@@ -74,7 +98,7 @@ export class DrizzleCommandeRepository implements CommandeRepository {
       if (nouveau.length === 0) {
         return "deja_traite";
       }
-      // Seule une commande « en_attente », au montant payé, passe « payee ».
+      // Seule une commande « en_attente », au montant et dans la devise payés, passe « payee ».
       const misesAJour = await tx
         .update(commande)
         .set({ statut: "payee", payeeLe: new Date() })
@@ -83,6 +107,7 @@ export class DrizzleCommandeRepository implements CommandeRepository {
             eq(commande.id, confirmation.commandeId),
             eq(commande.statut, "en_attente"),
             eq(commande.montantCentimes, confirmation.montantCentimes),
+            eq(commande.devise, confirmation.devise),
           ),
         )
         .returning({ id: commande.id });
@@ -152,6 +177,7 @@ Base MariaDB : une écriture ne rend pas ses lignes. `creer` tire l'identifiant,
     type: string;
     commandeId: string;
     montantCentimes: number;
+    devise: string;
   }): Promise<ResultatConfirmation> {
     return this.db.transaction(async (tx) => {
       const [nouveau] = await tx
@@ -161,7 +187,7 @@ Base MariaDB : une écriture ne rend pas ses lignes. `creer` tire l'identifiant,
       if (nouveau.affectedRows === 0) {
         return "deja_traite";
       }
-      // Seule une commande « en_attente », au montant payé, passe « payee ».
+      // Seule une commande « en_attente », au montant et dans la devise payés, passe « payee ».
       const [misesAJour] = await tx
         .update(commande)
         .set({ statut: "payee", payeeLe: new Date() })
@@ -170,6 +196,7 @@ Base MariaDB : une écriture ne rend pas ses lignes. `creer` tire l'identifiant,
             eq(commande.id, confirmation.commandeId),
             eq(commande.statut, "en_attente"),
             eq(commande.montantCentimes, confirmation.montantCentimes),
+            eq(commande.devise, confirmation.devise),
           ),
         );
       return misesAJour.affectedRows > 0 ? "payee" : "ignore";

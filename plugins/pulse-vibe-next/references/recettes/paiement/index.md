@@ -154,6 +154,12 @@ Fonctionnalité: Paiement
       Quand Stripe confirme un paiement de 1 €
       Alors la commande de Camille reste en attente
 
+    @US-XXX-3 @integration @securite
+    Exemple: Le bon montant dans une autre devise laisse la commande en attente
+      Étant donné Camille a une commande de 19 € en attente
+      Quand Stripe confirme un paiement de 1 900 yens
+      Alors la commande de Camille reste en attente
+
   Règle: Seuls les messages signés par Stripe sont acceptés
 
     @US-XXX-4 @unitaire @securite
@@ -266,6 +272,20 @@ Fonctionnalité: Paiement
       Quand Léo essaie de relier sa propre session à cette commande
       Alors la session de la commande de Camille reste la sienne
 
+  Règle: Une offre n'est jamais payée deux fois
+
+    @US-XXX-10 @unitaire @securite
+    Exemple: Deux onglets : la page de paiement encore ouverte est rendue
+      Étant donné Camille a ouvert la page de paiement dans un onglet
+      Quand Camille clique sur « Payer » dans un second onglet
+      Alors la même page de paiement s'ouvre, et une seule commande est en attente
+
+    @US-XXX-10 @unitaire @securite
+    Exemple: Offre déjà payée : refusée
+      Étant donné Camille a déjà payé « Accès complet »
+      Quand Camille clique de nouveau sur « Payer »
+      Alors Camille lit « Vous avez déjà payé cette offre. » et aucune page de paiement ne s'ouvre
+
   Règle: Une carte refusée ne débloque rien
 
     @US-XXX-5 @manuel
@@ -291,7 +311,7 @@ Fonctionnalité: Paiement
   - Dépend de : Tn
   - Fichiers : à créer : `src/core/paiement/passerelle-paiement.port.ts`, `src/core/paiement/use-cases/ouvrir-paiement.use-case.ts`, `src/adapters/payment/payment.adapter.ts`, `src/features/paiement/constants/offre.ts`, `actions/payer.action.ts`, `components/sections/bouton-payer.tsx`, `components/containers/bouton-payer.container.tsx`, `components/containers/offre-paiement.container.tsx`, `app/(connecte)/paiement/page.tsx`, `src/core/paiement/use-cases/__tests__/ouvrir-paiement.use-case.test.ts`, `src/adapters/payment/__tests__/payment.adapter.test.ts` · à modifier : `proxy.ts`
   - Vérification : US-XXX critère 6 – « Payer 19,00 € » ouvre la page Stripe avec « Accès complet » et 19,00 €
-  - Tests : « Camille ouvre le paiement… », « La session est ouverte avec le prix du serveur… », « Un refus de Stripe lève une erreur de service « paiement »… » (unitaires) ; le parcours Stripe se vérifie à la main (« Camille paie avec la carte de test 4242… »)
+  - Tests : « Camille ouvre le paiement… », « Deux onglets… », « Offre déjà payée… », « La session est ouverte avec le prix du serveur… », « Un refus de Stripe lève une erreur de service « paiement »… » (unitaires) ; le parcours Stripe se vérifie à la main (« Camille paie avec la carte de test 4242… »)
 - [ ] **Tn+2 – Confirmer le paiement par webhook** · US-XXX
   - Objectif : un paiement réussi passe la commande en « payée », une seule fois, et la page « Merci » l'affiche
   - Dépend de : Tn+1
@@ -313,8 +333,8 @@ Le code des tests : `pulse-aidd pile recette paiement tests`
 
 - **S1, S2 – Secrets** : `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` restent côté serveur (`server-only`, sans `NEXT_PUBLIC_`). Les pannes de Stripe sortent sans secret ni donnée personnelle (`ErreurService` à `cause` technique).
 - **S3, S4 – Accès** : `payerAction` est une action connectée ; la commande porte `utilisateurId` venu de la session ; le repository filtre par `utilisateurId` ; la page « Merci » lit seulement une commande de la personne connectée.
-- **S5 – Validation** : le prix vient de `OFFRE`, côté serveur ; le webhook compare le montant payé (`amount_total`) au montant de la commande.
-- **S10 – Doublons** : l'identifiant d'événement est la clé primaire de `evenement_stripe`, écrit dans la même transaction que la mise à jour ; seule une commande `en_attente` passe en `payee`.
+- **S5 – Validation** : le prix vient de `OFFRE`, côté serveur ; le webhook compare le montant payé (`amount_total`) et sa devise (`currency`) à ceux de la commande. Les adresses de retour de Stripe partent de `BETTER_AUTH_URL`, jamais d'un en-tête de la requête.
+- **S10 – Doublons et abus** : une offre déjà payée est refusée, et une page de paiement encore ouverte est rendue au lieu d'en ouvrir une seconde ; avec la recette `limite`, 5 ouvertures du paiement par 10 minutes et par compte (étape 7 de `limite`). L'identifiant d'événement est la clé primaire de `evenement_stripe`, écrit dans la même transaction que la mise à jour ; seule une commande `en_attente` passe en `payee`.
 - **S11 – Messages d'erreur** : un webhook mal signé reçoit « Signature invalide. », sans détail, et le journal ne reçoit ni le corps ni la signature, seulement l'identifiant de l'événement pour un message accepté (Stripe ne transmet pas les numéros de carte). Une panne répond par un message générique (`reponseErreur()`).
 - Le statut « payée » vient **seulement** du webhook signé, jamais de l'arrivée sur `/paiement/merci`.
 

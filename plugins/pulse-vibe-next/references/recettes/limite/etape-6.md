@@ -48,6 +48,8 @@ const REGLES = {
   // Le code, par compte qui l'attend (compteEnAttenteDeCode) : chaque renvoi redonne 5 essais par code.
   codeParCompte: { nombre: 10, fenetreMs: 15 * MINUTE },
   reglageDoubleAuthentification: { nombre: 5, fenetreMs: MINUTE },
+  // Recette paiement : chaque ouverture crée une session chez Stripe (par compte).
+  paiement: { nombre: 5, fenetreMs: 10 * MINUTE },
 } as const satisfies Record<string, RegleLimite>;
 
 export type NomLimite = keyof typeof REGLES;

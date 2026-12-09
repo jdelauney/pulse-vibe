@@ -55,6 +55,7 @@ const CHAINES = [
   ["connexion", "liste"],
   ["connexion", "fichiers"],
   ["connexion", "paiement"],
+  ["connexion", "limite", "paiement"],
   ["envoi-email"],
   ["connexion", "envoi-email", "email"],
   ["connexion", "envoi-email", "email", "double-authentification"],

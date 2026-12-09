@@ -59,7 +59,17 @@ export class Commande {
 export type EvenementPaiement = {
   id: string;
   type: string;
-  confirmation: { commandeId: string; montantCentimes: number } | null;
+  confirmation: {
+    commandeId: string;
+    montantCentimes: number;
+    devise: string;
+  } | null;
+};
+
+/** Ce que la personne a déjà fait pour une offre : payée, ou une page de paiement encore en attente. */
+export type EtatOffre = {
+  dejaPayee: boolean;
+  sessionEnAttente: string | null;
 };
 
 /** « payee » : la commande passe payée ; « deja_traite » : événement déjà reçu ; « ignore » : rien à faire. */
@@ -70,6 +80,9 @@ export type ResultatConfirmation = "payee" | "deja_traite" | "ignore";
 ```ts
 // src/core/paiement/paiement.errors.ts
 export type ErreurPaiement = "signature-invalide";
+
+/** Offre déjà payée par cette personne : un second paiement est refusé. */
+export type RefusPaiement = "deja-payee";
 ```
 
 <!-- fichier: src/core/paiement/commande-repository.port.ts -->
@@ -77,12 +90,15 @@ export type ErreurPaiement = "signature-invalide";
 // src/core/paiement/commande-repository.port.ts
 import type {
   Commande,
+  EtatOffre,
   Offre,
   ResultatConfirmation,
 } from "./commande.entity";
 
 /** Ce dont les use-cases ont besoin pour ranger les commandes en base (patron Repository). */
 export interface CommandeRepository {
+  /** Les commandes de cette personne pour cette offre : déjà payée, et la dernière session en attente. */
+  etatPourOffre(utilisateurId: string, libelle: string): Promise<EtatOffre>;
   /** Crée une commande « en_attente » pour cette personne. */
   creer(donnees: { utilisateurId: string; offre: Offre }): Promise<Commande>;
   /** Relie la commande de cette personne à la session de paiement. */
@@ -93,13 +109,14 @@ export interface CommandeRepository {
   ): Promise<void>;
   /**
    * Note l'événement (une seule fois) et passe la commande en « payee » si elle est
-   * « en_attente » et que le montant payé est le sien, le tout d'un seul bloc.
+   * « en_attente » et que le montant et la devise payés sont les siens, le tout d'un seul bloc.
    */
   enregistrerConfirmation(confirmation: {
     evenementId: string;
     type: string;
     commandeId: string;
     montantCentimes: number;
+    devise: string;
   }): Promise<ResultatConfirmation>;
 }
 ```
@@ -123,6 +140,8 @@ export interface PasserellePaiement {
     urlSucces: string;
     urlAnnulation: string;
   }): Promise<{ id: string; url: string }>;
+  /** L'adresse d'une page de paiement encore ouverte, ou null (payée, expirée, abandonnée). */
+  sessionOuverte(id: string): Promise<string | null>;
   /** Vérifie la signature du message reçu (corps brut) puis le décrit. */
   lireEvenement(
     corps: string,

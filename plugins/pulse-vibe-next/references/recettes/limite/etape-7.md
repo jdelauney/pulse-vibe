@@ -53,6 +53,8 @@ Avec la recette `email`, en tête de chaque action (import `exigerLimite`, et `e
 
 Avec la recette `double-authentification` : `await exigerLimite("codeDeConnexion");` puis `await exigerLimite("codeParCompte", await compteEnAttenteDeCode());` dans `verifierCode` (import `compteEnAttenteDeCode` de `@src/adapters/auth/auth.adapter` ; sans connexion en attente, la limite compte par adresse IP), `await exigerLimite("renvoiDuCode");` dans `renvoyerCode`, et `await exigerLimite("reglageDoubleAuthentification", ctx.utilisateur.id);` dans `activerDoubleAuthentification` et `desactiverDoubleAuthentification`.
 
+Avec la recette `paiement` : `await exigerLimite("paiement", ctx.utilisateur.id);` en tête de `payerAction`.
+
 Une action qui reçoit `ctx` le déclare dans ses paramètres : `.action(async ({ parsedInput, ctx }) => {`.
 
 Le message de refus arrive dans `result.serverError` : les containers le transmettent déjà aux formulaires, qui l'affichent. Chaque refus est journalisé (règle et empreinte courte de l'identifiant).
