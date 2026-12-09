@@ -1,6 +1,6 @@
 # Recette : connexion
 
-> Quand l'utiliser : l'application a des comptes : une personne crée son compte avec son e-mail et un mot de passe, se connecte, change son mot de passe et se déconnecte, et certaines pages lui sont réservées.
+> Quand l'utiliser : l'application a des comptes : inscription par e-mail et mot de passe, connexion, changement du mot de passe, déconnexion, pages réservées.
 
 ## Prérequis
 
