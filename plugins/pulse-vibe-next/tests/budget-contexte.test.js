@@ -51,9 +51,9 @@ for (const [commande, { plafond, architecture }] of Object.entries(PLAFONDS_PACK
 
 // Consignes de mise en ligne d'un projet hébergé sur un serveur (« **Hébergement** : docker|serveur ») : premiers plafonds,
 // mesure × 1,05 au 500 supérieur (axe Hébergement). Mesures docker : deploy 1 661, deploy-premiere 1 616 (le pas à pas est
-// dans la fiche, lue à la demande), deploy-production 2 742, deploy-variables 2 584, fix-en-ligne 2 437, cicd 885 (serveur : 867),
+// dans la fiche, lue à la demande), deploy-production 2 742, deploy-variables 2 584, fix-en-ligne 2 437, cicd 1 406, relevé à 1 500 par l'audit hebdomadaire des failles critiques et Dependabot (sécurité, lot 7 ; avant 885),
 // secrets 6 094. Chacune reste sous celle de Vercel, sauf deploy, fix-en-ligne et cicd (quelques centaines de caractères).
-const PLAFONDS_SERVEUR = { deploy: 2000, "deploy-premiere": 2000, "deploy-production": 3000, "deploy-variables": 3000, "fix-en-ligne": 3000, cicd: 1000, secrets: 6500 };
+const PLAFONDS_SERVEUR = { deploy: 2000, "deploy-premiere": 2000, "deploy-production": 3000, "deploy-variables": 3000, "fix-en-ligne": 3000, cicd: 1500, secrets: 6500 };
 for (const hebergement of ["docker", "serveur"]) {
   const projet = fs.mkdtempSync(path.join(os.tmpdir(), `pulse-budget-${hebergement}-`));
   fs.mkdirSync(path.join(projet, "docs"));

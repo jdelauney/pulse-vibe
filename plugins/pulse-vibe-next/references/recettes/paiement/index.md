@@ -318,7 +318,7 @@ Fonctionnalité: Paiement
   - Fichiers : à créer : `src/core/paiement/use-cases/confirmer-paiement.use-case.ts`, `src/features/paiement/webhooks/stripe-paiement.webhook.ts`, `queries/commande-par-session.query.ts`, `components/sections/statut-paiement.tsx`, `components/containers/statut-paiement.container.tsx`, `app/api/stripe/webhook/route.ts`, `app/(connecte)/paiement/merci/page.tsx`, `src/core/paiement/use-cases/__tests__/confirmer-paiement.use-case.test.ts`, `src/features/paiement/webhooks/__tests__/stripe-paiement.webhook.test.ts`
   - Vérification : US-XXX critères 1 à 5 – avec `stripe listen`, payer avec 4242 : « Paiement reçu » ; avec 4000 0000 0000 0002 : refus, commande en attente
   - Tests : « Un message correctement signé est accepté », « Un message à la signature fausse est refusé », « Un message refusé n'écrit ni son contenu ni sa signature dans le journal », « Une panne de la base répond 500… », « Un paiement encaissé est transmis aux commandes », « Un événement sans paiement encaissé est ignoré » (unitaires, doublures) ; « Un paiement différé (non payé) ne confirme rien » (unitaire)
-  - Attention : lire le corps avec `requete.text()` avant toute autre lecture ; un `JSON.parse` puis `JSON.stringify` casse la signature
+  - Attention : lire le corps avec `lireCorpsBorne` avant toute autre lecture ; un `JSON.parse` puis `JSON.stringify` casse la signature
   - Action manuelle : lancer `stripe listen` et copier le secret `whsec_…` dans `.env`
 - [ ] **Tn+3 – Recevoir les paiements de test sur le site en ligne** · US-XXX
   - Objectif : le site en ligne confirme les paiements de test
@@ -340,7 +340,7 @@ Le code des tests : `pulse-aidd pile recette paiement tests`
 
 ## Pièges connus
 
-- **Signature toujours invalide** : le corps a été lu deux fois ou transformé. Lire `await requete.text()` une fois et le passer tel quel à l'adapter.
+- **Signature toujours invalide** : le corps a été lu deux fois ou transformé. Lire le corps avec `lireCorpsBorne` une fois et le passer tel quel à l'adapter.
 - **Mauvais secret de webhook** : `stripe listen` donne le secret du poste ; la destination du site en ligne a le sien.
 - **« Paiement en cours de confirmation » qui reste affiché en local** : `stripe listen` doit tourner pendant le paiement.
 - **Événements en double ou dans le désordre** : Stripe peut renvoyer un événement (jusqu'à trois jours en mode réel, trois fois en quelques heures en bac à sable) et ne garantit pas l'ordre. La table `evenement_stripe` absorbe les doublons.

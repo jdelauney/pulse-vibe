@@ -19,6 +19,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { ObjetRecu } from "@src/core/fichiers/fichier.entity";
 import type { StockageFichiers } from "@src/core/fichiers/stockage-fichiers.port";
 import { ErreurService } from "@src/lib/errors/erreur-service";
+import { OCTETS_DE_SIGNATURE, typeReel } from "@src/lib/securite/type-reel";
 
 const DUREE_ADRESSE_SECONDES = 5 * 60;
 
@@ -121,15 +122,29 @@ export class StockageS3Adapter implements StockageFichiers {
     }
   }
 
-  // Ce que le service a réellement reçu (null si rien).
+  // Ce que le service a réellement reçu (null si rien), et son type lu dans ses premiers octets.
   async lireObjet(cle: string): Promise<ObjetRecu | null> {
     try {
       const reponse = await this.client.send(
         new HeadObjectCommand({ Bucket: this.config.S3_BUCKET, Key: cle }),
       );
+      const taille = reponse.ContentLength ?? 0;
+      let debut: Uint8Array = new Uint8Array();
+      if (taille > 0) {
+        // Requête partielle : seulement les premiers octets, quelle que soit la taille du fichier.
+        const partie = await this.client.send(
+          new GetObjectCommand({
+            Bucket: this.config.S3_BUCKET,
+            Key: cle,
+            Range: `bytes=0-${OCTETS_DE_SIGNATURE - 1}`,
+          }),
+        );
+        debut = (await partie.Body?.transformToByteArray()) ?? debut;
+      }
       return {
-        taille: reponse.ContentLength ?? 0,
+        taille,
         typeMime: reponse.ContentType ?? "",
+        typeReel: typeReel(debut),
       };
     } catch (erreur) {
       if (erreur instanceof Error && erreur.name === "NotFound") return null;

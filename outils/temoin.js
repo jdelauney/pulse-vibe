@@ -17,7 +17,8 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const DEPOT = path.join(__dirname, "..");
-const SUITE = ["--test", "plugins/*/tests/*.test.js", "cli/tests/*.test.js"];
+// 20 fichiers de tests en parallèle au plus : sans réglage, Node en lance un par cœur, et le poste de l'auteur plante.
+const SUITE = ["--test", "--test-concurrency=20", "plugins/*/tests/*.test.js", "cli/tests/*.test.js"];
 const SEMAINE_MS = 7 * 24 * 3600 * 1000;
 
 function git(args) {

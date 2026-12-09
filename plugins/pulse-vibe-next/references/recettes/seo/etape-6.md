@@ -1,6 +1,6 @@
 ### 6. Un vrai 404 pour un `slug` inconnu (facultatif)
 
-Avec Cache Components, une adresse inconnue de ce segment répond **200 avec `noindex`** à Googlebot et aux robots IA (la coquille prérendue part avant `notFound()`) ; Google l'écarte des résultats, mais la compte comme « soft 404 ». Pour un vrai 404, vérifier l'existence dans `proxy.ts` (à la racine), qui agit avant le rendu. Le proxy appelle `existePubliee` de `DrizzleRealisationRepository` : c'est la seule lecture de base permise dans le proxy, une requête légère (colonne indexée), jamais le contenu entier. Si la base est indisponible, le proxy journalise un message fixe (`logger.warn`, sans donnée de la requête) et laisse la page répondre : un « soft 404 » vaut mieux qu'une erreur 500 pour tout le segment.
+Avec Cache Components, une adresse inconnue de ce segment répond **200 avec `noindex`** à Googlebot et aux robots IA (la coquille prérendue part avant `notFound()`) ; Google l'écarte des résultats, mais la compte comme « soft 404 ». Pour un vrai 404, vérifier l'existence dans `proxy.ts` (à la racine), qui agit avant le rendu. Un `slug` hors du format (`^[a-z0-9-]{1,100}$`) répond 404 sans requête. Sinon, le proxy appelle `existePubliee` de `DrizzleRealisationRepository` : c'est la seule lecture de base permise dans le proxy, une requête légère (colonne indexée), jamais le contenu entier. Si la base est indisponible, le proxy journalise un message fixe (`logger.warn`, sans donnée de la requête) et laisse la page répondre : un « soft 404 » vaut mieux qu'une erreur 500 pour tout le segment.
 
 <!-- fichier: proxy.ts -->
 ```ts
@@ -17,6 +17,10 @@ export async function proxy(request: NextRequest) {
   // Page publique : un slug sans contenu publié répond 404 avant le rendu (vrai 404 pour les robots).
   if (pathname.startsWith("/realisations/")) {
     const slug = pathname.split("/")[2] ?? "";
+    // Un slug hors du format (lettres minuscules, chiffres, tirets) répond 404 sans toucher la base.
+    if (!/^[a-z0-9-]{1,100}$/.test(slug)) {
+      return NextResponse.rewrite(new URL("/introuvable", request.url));
+    }
     try {
       const realisations = new DrizzleRealisationRepository(getDb());
       if (!(await realisations.existePubliee(slug))) {

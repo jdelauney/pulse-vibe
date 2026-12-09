@@ -1,3 +1,5 @@
 # Pack Pulse Next.js – pour les contrôles automatiques
 
 **CI (GitHub Actions)**, pour `/pulse:cicd`, dans cet ordre : Node.js LTS récent, `npm ci`, `node scripts/verifier.js`, `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run typecheck`, `npm test`, `npm run build` avec `SKIP_ENV_VALIDATION=1` (la CI n'a pas les secrets ; t3 env saute alors la validation). Bout en bout en CI : `npx playwright install --with-deps chromium`, puis `npm run test:e2e` (avec `CI=true` et `SKIP_ENV_VALIDATION=1`).
+
+**Sécurité des dépendances** : un second flux, chaque semaine (`schedule`) et à la demande, lance `npm ci` puis `npm audit --omit=dev --audit-level=critical` : une faille critique publiée après le dernier envoi le fait échouer, à corriger dans la journée. `.github/dependabot.yml` (`package-ecosystem: npm`, chaque semaine) regroupe `next`, `react` et `react-dom` dans une seule demande (`groups`), pour qu'une correction de sécurité de Next arrive avec la version de React qu'elle attend.

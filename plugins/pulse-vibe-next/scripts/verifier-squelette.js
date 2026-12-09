@@ -34,6 +34,8 @@
 "use strict";
 
 const fs = require("fs");
+// Tests Vitest du projet : 20 en parallèle au plus (sans réglage, un par cœur ; le poste de l'auteur plante).
+const TESTS_EN_PARALLELE = 20;
 const os = require("os");
 const path = require("path");
 const net = require("net");
@@ -229,6 +231,26 @@ async function verifierHebergementServeur(dossier, base) {
 }
 
 /** Le script de déploiement d'une variante se lit sans erreur de syntaxe (bash -n). */
+/**
+ * Scripts d'installation des dépendances (npm 12 : champ allowScripts de package.json, refusés par défaut) :
+ * chaque paquet qui en a un doit y être examiné (true ou false). Avant npm 12, la commande n'existe pas.
+ */
+function controlerScriptsInstallation(dossier) {
+  const r = spawnSync("npm install-scripts ls --json", { cwd: dossier, shell: true, encoding: "utf8" });
+  let lu = null;
+  try {
+    lu = JSON.parse(r.stdout);
+  } catch {}
+  if (!lu || lu.error) {
+    console.log("Scripts d'installation non contrôlés : npm install-scripts arrive avec npm 12.");
+    return;
+  }
+  const enAttente = (lu.allowScripts ?? []).map((p) => p.name);
+  if (enAttente.length) {
+    throw new Error(`Scripts d'installation à examiner (allowScripts de templates/squelette/package.json, true ou false) : ${enAttente.join(", ")}`);
+  }
+}
+
 function controlerScriptDeDeploiement(dossier) {
   if (fs.existsSync(path.join(dossier, "scripts", "deployer.sh"))) lancer("bash -n scripts/deployer.sh", dossier);
 }
@@ -610,12 +632,13 @@ async function principal() {
   }
 
   lancer("npm install --no-audit --no-fund", dossier);
+  controlerScriptsInstallation(dossier);
   lancer("npm run check", dossier);
   lancer("npm run typecheck", dossier);
   controlerReglesDeCouches(dossier);
   // Base dans Docker (postgres, mariadb) : lancée avant les tests, qui s'en servent avec MariaDB.
   if (BASES_DOCKER[opts.base]) lancerBaseDocker(dossier);
-  lancer("npm test", dossier);
+  lancer(`npm test -- --maxWorkers=${TESTS_EN_PARALLELE}`, dossier);
   // drizzle-kit (et son esbuild) doit fonctionner après une installation neuve ; generate ne se connecte pas.
   // Le squelette n'a pas encore de table : une table d'essai, dans le dossier temporaire seulement,
   // vérifie que drizzle-kit trouve les tables par motif et génère une migration.

@@ -492,6 +492,16 @@ test.describe("Compte", () => {
     await expect(page).toHaveURL(/\/connexion$/);
   });
 
+  test("US-XXX-3 – « Mon compte » n'est gardé par aucun cache partagé", async ({
+    page,
+  }) => {
+    await connecterNouvelUtilisateur(page);
+    const reponse = await page.request.get("/compte");
+    const cache = reponse.headers()["cache-control"] ?? "";
+    expect(cache).toContain("no-store");
+    expect(cache).not.toContain("public");
+  });
+
   test("US-XXX-6 – inscription, connexion et « Mon compte » : accessibles", async ({
     page,
   }, testInfo) => {

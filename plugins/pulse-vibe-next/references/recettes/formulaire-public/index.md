@@ -69,7 +69,7 @@ FORMULAIRE_SECRET=
 Un formulaire public reçoit trois protections, contrôlées sur le serveur avant l'action, de la moins coûteuse à la plus coûteuse :
 
 1. **Le champ piège** : un champ invisible pour une personne. Un robot qui remplit tous les champs se trahit.
-2. **Le jeton de délai** : le navigateur reçoit, à l'ouverture du formulaire, un jeton signé par le serveur. Il prouve que le formulaire a été ouvert sur le site, et quand. Envoyé moins de 3 secondes après l'ouverture, c'est probablement un robot ; après 2 heures, la page se recharge.
+2. **Le jeton de délai** : le navigateur reçoit, à l'ouverture du formulaire, un jeton signé par le serveur. Il prouve que le formulaire a été ouvert sur le site, et quand. Envoyé moins de 3 secondes après l'ouverture, c'est probablement un robot ; après 2 heures, la page se recharge. Le jeton reste valable 2 heures et peut resservir : c'est un frein contre les robots simples, pas contre un robot qui ouvre la page. Si les envois indésirables continuent malgré la limite, passez à Turnstile.
 3. **La limite par adresse IP** de la recette `limite` (5 envois par minute).
 
 Turnstile, en option, ajoute une vérification de Cloudflare pour les formulaires visés par les robots.
@@ -244,6 +244,7 @@ Le code des tests : `pulse-aidd pile recette formulaire-public tests`
 
 ## Pièges connus
 
+- **Turnstile sur une prévisualisation Vercel** : le widget y tourne sous une autre adresse que `SITE_URL`, et la réponse est refusée. Sur les prévisualisations, utilisez les clés de test de Cloudflare.
 - **Nom de formulaire différent entre le container et l'action** : le jeton est refusé à chaque envoi. La constante du schéma (`FORMULAIRE_CONTACT`) sert aux deux.
 - **Vrai champ nommé `champ_verification`** : chaque envoi serait refusé. Ce nom reste réservé au champ piège.
 - **Tests de bout en bout trop rapides** : le délai se mesure avec l'horloge du serveur (`page.clock` ne la change pas) ; le test attend 3 secondes (`page.waitForTimeout(3_200)`).

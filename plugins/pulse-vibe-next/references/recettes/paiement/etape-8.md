@@ -1,6 +1,6 @@
 ### 8. Le webhook
 
-Dans un Route Handler de Next.js 16, le corps brut s'obtient avec `await requete.text()`, lu **une seule fois**, avant toute autre lecture. Le fichier du webhook assemble les objets : l'adapter vérifie la signature, puis le use-case `ConfirmerPaiement` traite l'événement. Une signature fausse répond 400, sans rien écrire du message dans le journal. Une panne (base, Stripe) répond avec `reponseErreur()` : Stripe renvoie alors le message plus tard.
+Dans un Route Handler de Next.js 16, le corps brut s'obtient avec `lireCorpsBorne(requete, TAILLE_MAX)` (texte tel quel, jamais au-delà de 512 Ko), lu **une seule fois**, avant toute autre lecture. Le fichier du webhook assemble les objets : l'adapter vérifie la signature, puis le use-case `ConfirmerPaiement` traite l'événement. Une signature fausse répond 400, sans rien écrire du message dans le journal. Une panne (base, Stripe) répond avec `reponseErreur()` : Stripe renvoie alors le message plus tard.
 
 <!-- fichier: src/features/paiement/webhooks/stripe-paiement.webhook.ts -->
 ```ts
@@ -12,6 +12,10 @@ import { getDb } from "@src/db/db-client";
 import { DrizzleCommandeRepository } from "@src/db/paiement/commande.repository";
 import { reponseErreur } from "@src/lib/errors/reponse-erreur";
 import { logger } from "@src/lib/logger";
+import { lireCorpsBorne } from "@src/lib/securite/corps-borne";
+
+// Un événement de Stripe pèse quelques kilo-octets : au-delà, ce n'est pas Stripe.
+const TAILLE_MAX = 512 * 1024;
 
 /** Reçoit un message de Stripe : signature vérifiée par l'adapter, puis traitement une seule fois par événement. */
 export async function recevoirWebhookStripe(
@@ -22,7 +26,10 @@ export async function recevoirWebhookStripe(
     return new Response("Signature absente.", { status: 400 });
   }
   // Corps brut, lu une seule fois et tel quel : la signature porte sur ces octets exacts.
-  const corps = await requete.text();
+  const corps = await lireCorpsBorne(requete, TAILLE_MAX);
+  if (corps === null) {
+    return new Response("Message trop long.", { status: 413 });
+  }
 
   try {
     const paiement = new StripePaiementAdapter({
@@ -60,4 +67,11 @@ import { recevoirWebhookStripe } from "@src/features/paiement/webhooks/stripe-pa
 export async function POST(requete: Request) {
   return recevoirWebhookStripe(requete);
 }
+```
+
+La route du webhook, appelée par Stripe et protégée par sa signature, s'inscrit dans `tests/securite.test.ts` :
+
+<!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
+```ts
+  "app/api/stripe/webhook/route.ts": "signature de Stripe vérifiée",
 ```

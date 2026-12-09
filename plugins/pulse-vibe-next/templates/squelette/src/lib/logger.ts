@@ -5,8 +5,15 @@ import pino, { type DestinationStream, type LoggerOptions } from "pino";
 // en-têtes de requête : req.headers.cookie est couvert par *.*.cookie).
 export const CLES_MASQUEES = [
   "password",
+  "newPassword",
+  "currentPassword",
   "motDePasse",
+  "motDePasseActuel",
+  "nouveauMotDePasse",
+  "otp",
+  "backupCodes",
   "token",
+  "jeton",
   "authorization",
   "Authorization",
   "cookie",

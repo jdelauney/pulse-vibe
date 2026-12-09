@@ -18,6 +18,23 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
+# Valeur d'une variable de .env (sa dernière définition), lue sans exécuter le fichier.
+lire_env() { grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | tr -d "\"'" || true; }
+
+# Base sur ce serveur : un mot de passe vide laisserait la base ouverte à tout conteneur.
+if [[ ",$(lire_env COMPOSE_PROFILES)," == *",base,"* ]] && [ -z "$(lire_env POSTGRES_PASSWORD)$(lire_env MARIADB_PASSWORD)" ]; then
+  echo "COMPOSE_PROFILES=base sans mot de passe de base dans .env : ajoutez POSTGRES_PASSWORD (ou MARIADB_PASSWORD avec MariaDB), une valeur générée (pulse-aidd secrets generer)." >&2
+  exit 1
+fi
+
+# Docker publie le port par-dessus le pare-feu ufw : avec 0.0.0.0, n'importe qui joint le site sans le proxy,
+# écrit lui-même X-Forwarded-For et contourne la limite par adresse IP.
+if [ "$(lire_env APP_ECOUTE)" = "0.0.0.0" ] && [ "$(lire_env PARE_FEU_DOCKER)" != "oui" ]; then
+  echo "APP_ECOUTE=0.0.0.0 ouvre le site à tout Internet sans passer par le proxy. Proxy sur ce serveur : APP_ECOUTE=127.0.0.1." >&2
+  echo "Proxy du fournisseur devant le site : posez la règle DOCKER-USER de la fiche (pulse-aidd pile reference hebergement-docker.md), puis PARE_FEU_DOCKER=oui dans .env." >&2
+  exit 1
+fi
+
 case "${1:-}" in
   "")
     git pull --ff-only

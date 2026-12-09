@@ -7,11 +7,20 @@ Stockage `dossier` (docker, serveur), à la place de l'étape 6 : la classe `Sto
 // src/adapters/storage/storage.adapter.ts
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  open,
+  readFile,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import type { ObjetRecu } from "@src/core/fichiers/fichier.entity";
 import type { StockageFichiers } from "@src/core/fichiers/stockage-fichiers.port";
 import { ErreurService } from "@src/lib/errors/erreur-service";
+import { OCTETS_DE_SIGNATURE, typeReel } from "@src/lib/securite/type-reel";
 
 const DUREE_ADRESSE_MS = 5 * 60 * 1000;
 // Clé construite par ReglesFichier : « <id utilisateur>/<id fichier>.<extension> ». Rien d'autre n'atteint le disque.
@@ -80,11 +89,12 @@ export class StockageDisqueAdapter implements StockageFichiers {
   async lireObjet(cle: string): Promise<ObjetRecu | null> {
     const chemin = this.chemin(cle);
     try {
-      const [infos, typeMime] = await Promise.all([
+      const [infos, typeMime, debut] = await Promise.all([
         stat(chemin),
         readFile(`${chemin}.type`, "utf8"),
+        this.premiersOctets(chemin),
       ]);
-      return { taille: infos.size, typeMime };
+      return { taille: infos.size, typeMime, typeReel: typeReel(debut) };
     } catch (erreur) {
       if (absent(erreur)) return null;
       throw panneDeStockage(erreur);
@@ -122,9 +132,38 @@ export class StockageDisqueAdapter implements StockageFichiers {
     return CLE_VALIDE.test(autorisation.cle) ? autorisation : null;
   }
 
+  /** Les premiers octets du fichier, pour reconnaître son type. */
+  private async premiersOctets(chemin: string): Promise<Uint8Array> {
+    const fichier = await open(chemin, "r");
+    try {
+      const debut = new Uint8Array(OCTETS_DE_SIGNATURE);
+      const { bytesRead } = await fichier.read(
+        debut,
+        0,
+        OCTETS_DE_SIGNATURE,
+        0,
+      );
+      return debut.subarray(0, bytesRead);
+    } finally {
+      await fichier.close();
+    }
+  }
+
+  /** Vrai si un fichier est déjà enregistré sous cette clé. */
+  private async existe(chemin: string): Promise<boolean> {
+    try {
+      await stat(chemin);
+      return true;
+    } catch (erreur) {
+      if (absent(erreur)) return false;
+      throw panneDeStockage(erreur);
+    }
+  }
+
   /**
    * Route d'envoi : le jeton est vérifié avant toute lecture du corps, puis le corps est lu au plus
-   * jusqu'à la taille signée. Le fichier est écrit s'il correspond exactement au jeton (type et taille).
+   * jusqu'à la taille signée. Le fichier est écrit s'il correspond exactement au jeton (type et taille),
+   * une seule fois : un fichier déjà enregistré sous cette clé n'est jamais remplacé.
    */
   async recevoir(params: {
     jeton: string;
@@ -139,9 +178,10 @@ export class StockageDisqueAdapter implements StockageFichiers {
     ) {
       return "refuse";
     }
+    const chemin = this.chemin(autorisation.cle);
+    if (await this.existe(chemin)) return "refuse";
     const contenu = await params.lire(autorisation.taille);
     if (contenu?.byteLength !== autorisation.taille) return "refuse";
-    const chemin = this.chemin(autorisation.cle);
     try {
       await mkdir(path.dirname(chemin), { recursive: true });
       // Écrit à côté puis renomme : jamais de fichier à moitié écrit sous son vrai nom.
@@ -240,6 +280,14 @@ export async function PUT(requete: Request) {
     return reponseErreur(erreur, "Envoi d'un fichier");
   }
 }
+```
+
+La route d'envoi, protégée par son jeton signé, s'inscrit dans `tests/securite.test.ts` :
+
+<!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { stockage: dossier -->
+```ts
+  "app/api/fichiers/envoi/route.ts":
+    "jeton signé d'un seul usage dans l'adresse",
 ```
 
 <!-- fichier: app/api/fichiers/lecture/route.ts stockage: dossier -->
