@@ -194,3 +194,38 @@ button:disabled { opacity: 0.55; cursor: default; }
 table.colonnes { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; }
 table.colonnes th, table.colonnes td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--bord); }
 table.colonnes tr.technique td { color: var(--texte-doux); }
+
+/* Vues rédigées par Pulse : carte, cycle de vie, séquence, trajet */
+.redige:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.noeud-carte.prevu, .noeud-carte.niveau-a-confirmer, .etape-trajet.prevu, .etape-trajet.niveau-a-confirmer { border-style: dashed; border-color: var(--confirmer-texte); }
+.mention-prevu { font-size: 0.78rem; font-style: italic; color: var(--confirmer-texte); }
+.doux { color: var(--texte-doux); }
+.a-revoir { padding: 0.75rem 1rem; border: 1px solid var(--confirmer-texte); background: var(--confirmer-fond); color: var(--confirmer-texte); border-radius: var(--rayon); }
+.carte { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.zone-carte { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.5rem 0.75rem; background: var(--fond-doux); }
+.zone-carte h2 { font-size: 1rem; margin: 0.25rem 0 0.5rem; }
+.zone-carte .liste-elements { padding-left: 0; list-style: none; }
+.noeud-carte { background: var(--fond); border: 1px solid var(--bord); padding: 0.4rem 0.6rem; }
+.liens-carte { list-style: none; padding-left: 0.25rem; margin: 0.3rem 0 0; font-size: 0.88rem; color: var(--texte-doux); }
+.vide-zone { color: var(--texte-doux); font-style: italic; }
+.diagramme .etiquette-trait { font-size: 12px; fill: var(--texte-doux); }
+.diagramme .prevu .trait { stroke-dasharray: 6 4; }
+.noeud-etat.prevu rect { stroke-dasharray: 6 4; }
+.sequence { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(7rem, 1fr)); gap: 0.4rem 0; margin: 1rem 0; overflow-x: auto; background: linear-gradient(var(--fond-doux), var(--fond-doux)); border-radius: var(--rayon); padding: 0.5rem; }
+.entete-sequence { grid-row: 1; text-align: center; font-weight: 600; font-size: 0.88rem; padding: 0.3rem; border-bottom: 2px solid var(--bord); }
+.fleche-sequence { position: relative; margin: 0 1.5rem; padding: 0.15rem 0.3rem 0.55rem; font-size: 0.85rem; text-align: center; border-bottom: 2px solid var(--texte-doux); }
+.fleche-sequence::after { content: ""; position: absolute; right: -2px; bottom: -6px; border: 5px solid transparent; border-left: 8px solid var(--texte-doux); }
+.fleche-sequence.retour::after { right: auto; left: -2px; border-left: 5px solid transparent; border-right: 8px solid var(--texte-doux); }
+.fleche-sequence.retour, .fleche-sequence.prevu, .fleche-sequence.niveau-a-confirmer { border-bottom-style: dashed; }
+.trajet { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; padding: 0; margin: 1rem 0; counter-reset: trajet; }
+.etape-trajet { position: relative; flex: 1 1 9rem; max-width: 14rem; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.5rem 0.7rem; background: var(--fond); }
+.etape-trajet:not(:last-child)::after { content: "→"; position: absolute; right: -1.4rem; top: 50%; transform: translateY(-50%); color: var(--texte-doux); }
+.role-trajet { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texte-doux); }
+@media (max-width: 720px) {
+  .carte { grid-template-columns: 1fr; }
+  .sequence { display: none; }
+  .trajet { flex-direction: column; }
+  .etape-trajet { max-width: none; }
+  .etape-trajet:not(:last-child)::after { content: "↓"; right: auto; left: 1rem; top: auto; bottom: -1.4rem; transform: none; }
+}
+.diagramme .trait-prevu { stroke-dasharray: 6 4; }

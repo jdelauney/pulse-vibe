@@ -1,0 +1,169 @@
+{
+  "vues": [
+    {
+      "type": "processus",
+      "id": "processus:US-002",
+      "us": "US-002",
+      "enchainements": [
+        {
+          "de": "scenario:US-002-2",
+          "vers": "scenario:US-002-1",
+          "libelle": "Si le créneau est plein, le client peut en choisir un autre",
+          "sources": [
+            "scenario:US-002-2"
+          ],
+          "prevu": true
+        }
+      ]
+    },
+    {
+      "type": "cycle",
+      "id": "cycle:reservation",
+      "objet": "objet:reservation",
+      "titre": "Une réservation",
+      "etats": [
+        {
+          "id": "demandee",
+          "libelle": "Demandée",
+          "sources": [
+            "objet:reservation"
+          ]
+        },
+        {
+          "id": "confirmee",
+          "libelle": "Confirmée",
+          "sources": [
+            "scenario:US-002-1",
+            "test:US-002-2@src/core/reservations/__tests__/reserver.test.ts"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "de": "demandee",
+          "vers": "confirmee",
+          "libelle": "Une place est libre",
+          "sources": [
+            "regle:US-002-R1",
+            {
+              "chemin": "src/core/reservations/__tests__/reserver.test.ts",
+              "ligne": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "carte",
+      "id": "carte",
+      "noeuds": [
+        {
+          "id": "client",
+          "zone": "personnes",
+          "libelle": "Les clients",
+          "sources": [
+            "acteur:client"
+          ]
+        },
+        {
+          "id": "mail",
+          "zone": "services",
+          "libelle": "Resend envoie les e-mails",
+          "sources": [
+            "service:resend"
+          ]
+        }
+      ],
+      "liens": [
+        {
+          "de": "client",
+          "vers": "mail",
+          "libelle": "reçoit sa confirmation par e-mail",
+          "sources": [
+            "service:resend"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "visite",
+      "id": "visite:US-002",
+      "titre": "Suivre une réservation",
+      "etapes": [
+        {
+          "vue": "arborescence",
+          "elements": [
+            "us:US-002"
+          ],
+          "texte": "Voici la fonctionnalité Réserver.",
+          "sources": [
+            "us:US-002"
+          ]
+        },
+        {
+          "vue": "processus",
+          "elements": [
+            "us:US-002"
+          ],
+          "texte": "Le client choisit un créneau ; s'il est plein, il en choisit un autre.",
+          "sources": [
+            "scenario:US-002-2"
+          ]
+        },
+        {
+          "vue": "fiche",
+          "elements": [
+            "regle:US-002-R1"
+          ],
+          "texte": "La règle qui compte : une place libre.",
+          "sources": [
+            "regle:US-002-R1"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fiche",
+      "id": "fiche:US-002",
+      "element": "us:US-002",
+      "regle": {
+        "libelle": "On ne réserve qu'un créneau qui a encore une place",
+        "sources": [
+          "regle:US-002-R1"
+        ]
+      }
+    },
+    {
+      "type": "sequence",
+      "id": "sequence:reserver",
+      "titre": "Réserver un créneau",
+      "messages": [
+        {
+          "de": "personne",
+          "vers": "ecran",
+          "libelle": "choisit un créneau",
+          "sources": [
+            "acteur:client"
+          ]
+        },
+        {
+          "de": "ecran",
+          "vers": "regles",
+          "libelle": "vérifie qu'il reste une place",
+          "sources": [
+            "regle:US-002-R1"
+          ]
+        },
+        {
+          "de": "regles",
+          "vers": "ecran",
+          "libelle": "créneau plein : propose un autre créneau",
+          "sources": [
+            "scenario:US-002-2"
+          ],
+          "prevu": true
+        }
+      ]
+    }
+  ]
+}

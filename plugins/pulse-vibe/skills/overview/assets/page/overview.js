@@ -146,8 +146,9 @@
   // ------------------------------------------------------------------ panneau des sources
   let retourFocus = null;
   PO.ouvrirSources = function (id) {
-    const e = PO.element(id);
-    if (!e) return;
+    const redige = String(id).startsWith("redige:") && rediges.has(id);
+    const e = redige ? null : PO.element(id);
+    if (!e && !redige) return;
     const panneau = document.getElementById("sources");
     retourFocus = document.activeElement;
     panneau.replaceChildren();
@@ -155,7 +156,15 @@
       panneau,
       PO.el("div", { class: "sources-entete" },
         PO.el("h2", { id: "sources-titre", tabindex: "-1", texte: "D'où vient cette information ?" }),
-        PO.el("button", { type: "button", class: "bouton-fermer", onclick: PO.fermerSources, texte: "Fermer" })),
+        PO.el("button", { type: "button", class: "bouton-fermer", onclick: PO.fermerSources, texte: "Fermer" })));
+    if (redige) {
+      PO.ajouter(panneau, sourcesRedigees(id));
+      panneau.hidden = false;
+      document.getElementById("sources-titre").focus();
+      return;
+    }
+    PO.ajouter(
+      panneau,
       PO.el("p", { class: "sources-sujet" }, PO.el("strong", { texte: e.titre || e.id }), " · ", TYPES[e.type] || e.type),
       PO.el("p", {}, PO.pastille(e.niveau, e.raison)),
       e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null,
@@ -195,6 +204,62 @@
     });
     return PO.el("div", { class: "bloc-lecture" }, bouton, bloc);
   };
+
+  // ------------------------------------------------------------------ vues rédigées par Pulse (voie hybride)
+  /** Les vues rédigées d'un type, dans l'ordre de vues.json. */
+  PO.vuesRedigees = (type) => (PO.donnees.vues || []).filter((v) => v.type === type);
+  PO.vueRedigee = (id) => (PO.donnees.vues || []).find((v) => v.id === id);
+  // Les éléments rédigés affichés par la vue en cours, retrouvés par leur clé « redige:n » (panneau des sources, touche i).
+  const rediges = new Map();
+  /** Enregistre un élément rédigé affiché ; rend sa clé, à poser en data-id. */
+  PO.cleRedigee = function (e) {
+    const cle = "redige:" + rediges.size;
+    rediges.set(cle, e);
+    return cle;
+  };
+  /** Les attributs communs d'un élément rédigé affiché en HTML : clé, focus, classes de niveau et de prévision. */
+  PO.attributsRediges = function (e, classe) {
+    return { "data-id": PO.cleRedigee(e), tabindex: "0", class: [classe, "redige", "niveau-" + (e.niveau || "decrit"), e.prevu ? "prevu" : ""].filter(Boolean).join(" ") };
+  };
+  /** Pastille, mention « prévu » et bouton des sources d'un élément rédigé déjà enregistré par cleRedigee. */
+  PO.marquesRedigees = function (cle) {
+    const e = rediges.get(cle);
+    return [" ", e.prevu ? PO.el("span", { class: "mention-prevu", texte: "prévu dans la spec" }) : null, " ", PO.pastille(e.niveau), PO.boutonSources(cle)];
+  };
+  /** Le bandeau d'une vue rédigée dont une source a changé depuis sa rédaction. */
+  PO.bandeauRevoir = function (vue) {
+    return vue && vue.aRevoir ? PO.el("p", { class: "a-revoir", role: "note", texte: "Le projet a changé depuis la rédaction de cette vue : certaines phrases ne sont peut-être plus exactes. Relancez /pulse:overview pour la mettre à jour." }) : null;
+  };
+  /** Le message d'une vue rédigée absente. */
+  PO.SANS_REDACTION = "Pulse rédige cette vue pendant /pulse:overview, à partir des documents et du code. Relancez la commande (sans le mode rapide) pour l'obtenir.";
+  /** Choix entre plusieurs vues rédigées d'un même type. */
+  PO.choixRediges = function (vue, liste, actuelle, libelle) {
+    if (liste.length < 2) return null;
+    return PO.el("nav", { class: "choix-us", "aria-label": libelle }, PO.el("ul", {}, liste.map((v) => PO.el("li", {}, PO.el("a", { href: PO.adresse(vue, v.id), "aria-current": v.id === actuelle.id ? "true" : null, texte: v.titre || v.id })))));
+  };
+  /** La vue rédigée visée par l'adresse (son id), ou la première. */
+  PO.redigeeVisee = function (type, cible) {
+    const liste = PO.vuesRedigees(type);
+    return { liste, vue: liste.find((v) => v.id === cible) || liste[0] };
+  };
+
+  function sourcesRedigees(cle) {
+    const e = rediges.get(cle);
+    return [
+      PO.el("p", { class: "sources-sujet" }, PO.el("strong", { texte: e.libelle || e.texte }), " · rédigé par Pulse"),
+      PO.el("p", {}, PO.pastille(e.niveau)),
+      e.prevu ? PO.el("p", { class: "raison", texte: "Prévu dans la spec : le code ne le montre pas encore." }) : null,
+      PO.el("p", { texte: "Pulse a écrit cette phrase à partir de :" }),
+      PO.el("ul", { class: "liste-sources" }, (e.sources || []).map((s) => {
+        if (s.id) {
+          const x = PO.element(s.id);
+          return PO.el("li", {}, x ? PO.lien(x.titre || x.id, "fiche", x.id) : PO.el("span", { texte: s.id + " (n'existe plus)" }), x ? " · " + (TYPES[x.type] || x.type) : null);
+        }
+        return PO.el("li", {}, PO.el("code", { texte: s.chemin + (s.ligne ? " · ligne " + s.ligne : "") }));
+      })),
+      PO.el("p", { class: "aide", texte: "Pulse a vérifié que chaque source existe. Une phrase sans source vérifiable n'est jamais affichée." }),
+    ];
+  }
 
   // ------------------------------------------------------------------ vues et adresse
   PO.enregistrer = function (vue) {
@@ -240,6 +305,7 @@
     main.dataset.vue = v.id;
     main.dataset.element = element;
     main.replaceChildren();
+    rediges.clear();
     const dispo = v.disponible ? v.disponible(PO) : true;
     if (dispo !== true) {
       PO.ajouter(main, PO.el("h1", { texte: v.titre }), PO.el("p", { class: "question", texte: v.question }), PO.el("p", { class: "vide", texte: dispo }));
@@ -272,7 +338,9 @@
     const p = m.perimetre || {};
     const lus = Object.values(p.lus || {}).reduce((a, b) => a + b, 0);
     const date = m.date ? new Date(m.date).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) : "";
-    document.getElementById("pied").replaceChildren(
+    const piedPage = document.getElementById("pied");
+    piedPage.replaceChildren();
+    PO.ajouter(piedPage,
       PO.el("p", { texte: "Visite préparée " + (date ? "le " + date + " " : "") + "à partir de " + lus + " fichier" + (lus > 1 ? "s" : "") + " du projet, lus sans rien modifier." + (p.exclus ? " Fichiers de réglages secrets laissés de côté : " + p.exclus + "." : "") }),
       (p.illisibles || []).length ? PO.el("p", { texte: "Non lus : " + p.illisibles.join(", ") + "." }) : null,
       PO.el("p", { texte: "Relancez /pulse:overview pour relire le projet." }),

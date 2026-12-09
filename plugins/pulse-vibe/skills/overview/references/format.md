@@ -28,7 +28,9 @@ La ligne `overview: <chemin>` de `pulse-pile-<id> info` désigne un module Node 
 
 ## Vues rédigées (`donnees/vues.json`)
 
-`{ "vues": [] }` : rempli à partir d'une prochaine version (vues rédigées par Claude, chaque fait cité par son identifiant).
+`{ "meta": { date, refuses }, "vues": [vue, …] }`, écrit par `pulse-aidd overview vues` à partir du brouillon de Claude (`aidd_docs/overview.brouillon.json`, effacé après lecture ; format et règles : `redaction.md`). Les refus du dernier passage vont dans `donnees/refus.json`.
+
+Une vue garde les champs du brouillon ; chaque élément rédigé reçoit son `niveau`, calculé (le plus faible de ses sources ; `repere` seulement avec une source dans le code), et ses `sources` deviennent `{ id, empreinte }` ou `{ chemin, ligne, empreinte }`. À chaque collecte, une vue dont une source a disparu ou changé reçoit `aRevoir: true` : elle reste affichée avec un bandeau, et le résumé la redemande. Un brouillon `{ "reprise": true }` complète les vues gardées au lieu de les remplacer.
 
 ## Page (`donnees/donnees.js`)
 

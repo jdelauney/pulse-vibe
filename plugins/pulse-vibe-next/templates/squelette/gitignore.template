@@ -29,3 +29,6 @@ client_secret*.json
 /versions/
 /courante
 /courante.nouvelle
+
+# Brouillon de /pulse:overview, effacé par Pulse après sa lecture
+aidd_docs/overview.brouillon.json

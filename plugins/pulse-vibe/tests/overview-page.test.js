@@ -16,6 +16,7 @@ const { trouverNavigateur, ouvrir } = require(path.join(RACINE, "scripts", "navi
 const { construire } = require(path.join(RACINE, "scripts", "overview", "construire.js"));
 const { Collecte } = require(path.join(RACINE, "scripts", "overview", "collecter.js"));
 const { ecrireInventaire, dossierVisite, texteDonnees } = require(path.join(RACINE, "scripts", "overview", "construire.js"));
+const { valider } = require(path.join(RACINE, "scripts", "overview", "vues.js"));
 
 const navigateur = trouverNavigateur();
 const sansNavigateur = navigateur ? false : "aucun navigateur (Chrome, Edge ou Chromium) sur ce poste";
@@ -72,7 +73,10 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
       assert.ok(await ev("Boolean(document.querySelector('main h1') && document.querySelector('main h1').textContent.trim())"), h);
       assert.doesNotMatch(await ev("document.querySelector('main').innerText"), /\bnull\b|undefined|\[object /, h);
     }
+    assert.doesNotMatch(await ev("document.getElementById('pied').innerText"), /\bnull\b|undefined/);
     await aller("#vue=carte");
+    assert.match(await ev("document.querySelector('main .vide').textContent"), /Pulse rédige cette vue pendant \/pulse:overview/);
+    await aller("#vue=classes");
     assert.match(await ev("document.querySelector('main .vide').textContent"), /prochaine version/);
     await aller("#vue=ecarts");
     assert.match(await ev("document.querySelector('main').innerText"), /Déjà inscrite/);
@@ -180,6 +184,75 @@ test("page : pendant la rédaction, la page relit ses données et garde la vue o
     assert.match(await ev("document.querySelector('.titre-fiche h2').textContent"), /Réserver une place/);
     assert.match(await ev("location.hash"), /vue=processus/);
     assert.strictEqual(await ev("document.getElementById('bandeau-redaction').hidden"), true);
+  } finally {
+    await s.fermer();
+  }
+});
+
+test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, processus, fiche, visites), sources, à revoir, petit écran", { skip: sansNavigateur, timeout: 90000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-vues-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  const inv = new Collecte(d).lancer().toJSON();
+  const dossier = dossierVisite(d).dossier;
+  ecrireInventaire(dossier, inv);
+  const brouillon = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "overview", "brouillon-reservation.json"), "utf8"));
+  const lireLignes = (x) => (fs.existsSync(path.join(d, x)) ? fs.readFileSync(path.join(d, x), "utf8").split(/\r?\n/) : null);
+  const r = valider(brouillon, { inventaire: new Map(inv.elements.map((e) => [e.id, e])), lireLignes });
+  assert.deepStrictEqual(r.refus, []);
+  const visite = r.vues.find((v) => v.type === "visite");
+  // Le trajet et la seconde visite sont posés tels quels : la page ne revalide pas (le fixture n'a pas de champ saisi).
+  const vues = r.vues.concat(
+    { type: "trajet", id: "trajet:reservation", titre: "Une réservation", champ: "objet:reservation", etapes: [
+      { role: "formulaire", libelle: "Le client choisit un créneau", niveau: "decrit", sources: [{ id: "acteur:client" }] },
+      { role: "regles", libelle: "Pulse vérifie qu'il reste une place", niveau: "decrit", prevu: true, sources: [{ id: "regle:US-002-R1" }] },
+      { role: "base", libelle: "La réservation est gardée", niveau: "decrit", sources: [{ id: "objet:reservation" }] }] },
+    { ...visite, id: "visite:carte", titre: "Voir les parties", etapes: [{ ...visite.etapes[0], vue: "carte" }, { ...visite.etapes[1], vue: "trajet" }, visite.etapes[2]] });
+  vues.find((v) => v.type === "carte").aRevoir = true;
+  fs.writeFileSync(path.join(dossier, "donnees", "vues.json"), JSON.stringify({ vues }));
+  const p = construire(d);
+  const { s, ev, aller, erreurs } = await session(p.page);
+  const texte = () => ev("document.querySelector('main').innerText");
+  try {
+    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances"]);
+    await aller("#vue=carte");
+    assert.strictEqual(await ev("document.querySelectorAll('.zone-carte').length"), 4);
+    assert.match(await texte(), /Les clients[\s\S]*reçoit sa confirmation par e-mail/);
+    assert.ok(await ev("Boolean(document.querySelector('.a-revoir'))"), "carte à revoir : bandeau");
+    await ev("document.querySelector('.noeud-carte').focus(), document.dispatchEvent(new KeyboardEvent('keydown', { key: 'i', bubbles: true }))");
+    assert.match(await ev("document.getElementById('sources').innerText"), /rédigé par Pulse[\s\S]*Pulse a écrit cette phrase à partir de/);
+    assert.ok(await ev("Boolean(document.querySelector('#sources a[href^=\"#vue=fiche&element=acteur\"]'))"), "une source de l'inventaire mène à sa fiche");
+    await aller("#vue=cycle");
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-etat').length"), 2);
+    assert.match(await ev("document.querySelector('.lecture').textContent"), /Demandée → Confirmée : Une place est libre/);
+    assert.ok(!(await ev("Boolean(document.querySelector('.a-revoir'))")));
+    await aller("#vue=sequence");
+    assert.strictEqual(await ev("document.querySelectorAll('.fleche-sequence').length"), 3);
+    assert.strictEqual(await ev("document.querySelectorAll('.fleche-sequence.retour.prevu').length"), 1);
+    assert.match(await texte(), /L'écran → Les règles : vérifie qu'il reste une place/);
+    await aller("#vue=trajet");
+    assert.strictEqual(await ev("document.querySelectorAll('.etape-trajet').length"), 3);
+    assert.strictEqual(await ev("document.querySelectorAll('.etape-trajet.prevu .mention-prevu').length"), 1);
+    await aller("#vue=processus&element=us:US-002");
+    assert.match(await texte(), /Ce qui s'enchaîne[\s\S]*Si le créneau est plein, le client peut en choisir un autre/);
+    assert.strictEqual(await ev("document.querySelectorAll('.trait-prevu').length"), 1);
+    await aller("#element=us:US-002");
+    assert.match(await texte(), /La règle qui compte le plus\s*On ne réserve qu'un créneau qui a encore une place/);
+    assert.match(await texte(), /Voir le cycle de vie : Une réservation/);
+    await aller("#vue=visite");
+    assert.match(await texte(), /Choisissez une visite[\s\S]*Suivre une réservation \(3 étapes\)[\s\S]*Voir les parties/);
+    await aller("#vue=visite&element=visite:carte");
+    await attendre(200);
+    assert.match(await ev("document.getElementById('visite').innerText"), /Étape 1 sur 3 · Voici la fonctionnalité Réserver/);
+    assert.match(await ev("location.hash"), /vue=carte/);
+    await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await aller("#vue=sequence");
+    assert.strictEqual(await ev("getComputedStyle(document.querySelector('.sequence')).display"), "none");
+    assert.strictEqual(await ev("document.querySelectorAll('.liste-sequence li').length"), 3);
+    assert.ok(await ev("document.documentElement.scrollWidth <= 390"), "aucun défilement horizontal sur la séquence");
+    await aller("#vue=carte");
+    assert.ok(await ev("document.documentElement.scrollWidth <= 390"), "aucun défilement horizontal sur la carte");
+    assert.deepStrictEqual(erreurs, []);
   } finally {
     await s.fermer();
   }

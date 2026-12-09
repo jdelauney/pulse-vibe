@@ -254,8 +254,8 @@ window.PULSE_WIKI = {
       "nom": "overview",
       "etape": "toujours",
       "description": "Ouvrir dans le navigateur la visite de votre application - ce qu'on peut y faire, comment ça se passe, quelles informations sont reliées, avec la source de chaque fait et les écarts entre documents et code",
-      "forme": "[US-XXX]",
-      "note": "facultatif : ouvrir la visite sur cette fonctionnalité"
+      "forme": "[US-XXX | rapide]",
+      "note": "facultatif : la visite sur cette fonctionnalité, ou sans les vues rédigées"
     },
     {
       "nom": "perf",
