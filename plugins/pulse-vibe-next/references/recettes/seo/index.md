@@ -1,6 +1,6 @@
 # Recette : seo
 
-> Quand l'utiliser : le site a des pages publiques à faire trouver sur Google et par les assistants IA (titres, sitemap, robots, carte de partage, vraie 404).
+> Quand l'utiliser : le site a des pages publiques à faire trouver sur Google et par les assistants IA (titres, sitemap, robots, partage, 404).
 
 ## Prérequis
 

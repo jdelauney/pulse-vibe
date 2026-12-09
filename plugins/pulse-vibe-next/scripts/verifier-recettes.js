@@ -69,6 +69,7 @@ const CHAINES = [
   ["mesure-reelle"],
   ["routes-de-service"],
   ["connexion", "adresse-externe"],
+  ["connexion", "csp-stricte"],
 ];
 // Chaînes vérifiées aussi avec l'hébergement serveur (--toutes, --depuis) : celles dont une recette a des blocs propres à
 // un serveur. Le code des hébergements docker et serveur est le même ; docker ajoute seulement des lignes à son image.

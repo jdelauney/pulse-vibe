@@ -1,6 +1,6 @@
 # Recette : connexion
 
-> Quand l'utiliser : l'application a des comptes : inscription par e-mail et mot de passe, connexion, changement du mot de passe, déconnexion, pages réservées.
+> Quand l'utiliser : l'application a des comptes : inscription par e-mail, connexion, mot de passe, déconnexion, pages réservées.
 
 ## Prérequis
 

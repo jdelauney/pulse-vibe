@@ -1,6 +1,6 @@
 # Recette : double-authentification
 
-> Quand l'utiliser : un code à 6 chiffres reçu par e-mail s'ajoute au mot de passe à chaque connexion ; chacun l'active dans « Mon compte ».
+> Quand l'utiliser : un code à 6 chiffres reçu par e-mail s'ajoute au mot de passe ; chacun l'active dans « Mon compte ».
 
 ## Prérequis
 
