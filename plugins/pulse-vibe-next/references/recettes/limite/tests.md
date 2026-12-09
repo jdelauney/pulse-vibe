@@ -131,7 +131,7 @@ describe("Limiteur en base", () => {
 // src/lib/helpers/limite/__tests__/ip-et-message.test.ts
 import { ipDuClient } from "@src/lib/securite/ip-du-client";
 import { describe, expect, it } from "vitest";
-import { messageLimite } from "../ip-et-message";
+import { cleDAdresse, messageLimite } from "../ip-et-message";
 
 describe("Limite de requêtes", () => {
   describe("Au-delà de la limite, la personne reçoit un message clair", () => {
@@ -159,6 +159,15 @@ describe("Limite de requêtes", () => {
       );
     });
   });
+
+  describe("Un même compte essayé depuis plusieurs adresses IP est freiné", () => {
+    it("US-XXX-6 – La clé d'une adresse e-mail ignore la casse et ne contient pas l'adresse", () => {
+      const cle = cleDAdresse("camille@exemple.fr");
+      expect(cleDAdresse(" Camille@Exemple.FR ")).toBe(cle);
+      expect(cle).toMatch(/^adresse:[0-9a-f]{12}$/);
+      expect(cleDAdresse("leo@exemple.fr")).not.toBe(cle);
+    });
+  });
 });
 ```
 
@@ -169,6 +178,7 @@ La garde : verdict, choix du limiteur, panne d'un limiteur et contenu du journal
 // src/lib/__tests__/limite.test.ts
 import type { Limiteur } from "@src/core/shared/limiteur.port";
 import { ErreurService } from "@src/lib/errors/erreur-service";
+import { cleDAdresse } from "@src/lib/helpers/limite/ip-et-message";
 import { LimiteurMemoire } from "@src/lib/helpers/limite/limiteur-memoire";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -253,6 +263,65 @@ describe("Limite de requêtes", () => {
 
       expect(verdictA.autorise).toBe(false);
       expect(verdictB.autorise).toBe(true);
+    });
+  });
+
+  describe("Un même compte essayé depuis plusieurs adresses IP est freiné", () => {
+    it("US-XXX-6 – Onzième essai sur le compte de Camille depuis une onzième adresse IP : refusé", async () => {
+      const limiteur = new LimiteurMemoire();
+      const cles: string[] = [];
+      const espion: Limiteur = {
+        verifier: (cle, regle, maintenant) => {
+          cles.push(cle);
+          return limiteur.verifier(cle, regle, maintenant);
+        },
+      };
+      for (let i = 1; i <= 10; i++) {
+        const parIp = await verifierLimite("connexion", `203.0.113.${i}`, espion);
+        const parCompte = await verifierLimite(
+          "connexionCompte",
+          cleDAdresse("camille@exemple.fr"),
+          espion,
+        );
+        expect(parIp.autorise && parCompte.autorise).toBe(true);
+      }
+
+      const verdict = await verifierLimite(
+        "connexionCompte",
+        cleDAdresse("Camille@Exemple.fr"),
+        espion,
+      );
+
+      expect(verdict.autorise).toBe(false);
+      expect(cles.join(" ")).not.toContain("camille");
+    });
+
+    it("US-XXX-6 – Quatrième demande de mot de passe oublié vers la même adresse en une heure : refusée", async () => {
+      const limiteur = new LimiteurMemoire();
+      for (let i = 0; i < 3; i++) {
+        await verifierLimite(
+          "emailParAdresse",
+          cleDAdresse("camille@exemple.fr"),
+          limiteur,
+        );
+      }
+
+      const vers = await verifierLimite(
+        "emailParAdresse",
+        cleDAdresse("camille@exemple.fr"),
+        limiteur,
+      );
+      const autre = await verifierLimite(
+        "emailParAdresse",
+        cleDAdresse("leo@exemple.fr"),
+        limiteur,
+      );
+
+      expect(vers).toMatchObject({
+        autorise: false,
+        message: "Trop de tentatives. Réessayez dans 60 minutes.",
+      });
+      expect(autre.autorise).toBe(true);
     });
   });
 

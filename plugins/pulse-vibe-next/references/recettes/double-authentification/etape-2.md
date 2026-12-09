@@ -77,3 +77,42 @@ Ce que font ces options (code de better-auth 1.7.25, `dist/plugins/two-factor/`)
 - `sendOTP` part par `advanced.backgroundTasks` (après la réponse, comme les autres e-mails) ; un échec d'envoi est journalisé par better-auth.
 - `allowedAttempts` : après 5 essais faux, le code ne vaut plus rien, même juste (`TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`) ; « Renvoyer le code » en donne un nouveau.
 - Activation (`method: "otp"`) et désactivation demandent le mot de passe ; elles remplacent la session en cours.
+- Le blocage du compte après 10 codes faux de better-auth (`accountLockout`) ne vaut que pour l'application d'authentification : avec un code par e-mail, il ne compte rien (code de better-auth 1.7.29, `otp/index.mjs` : il lit une ligne de la table `two_factor` que `method: "otp"` ne crée pas). Chaque « Renvoyer le code » redonne 5 essais : sans limite par compte, essayer les codes depuis plusieurs adresses IP n'a pas de fin.
+
+Pour compter les essais par compte (recette `limite`, règle `codeParCompte`), le compte qui attend son code se lit dans le cookie `two_factor`, à la fin du même fichier :
+
+<!-- ajout: src/adapters/auth/auth.adapter.ts -->
+```ts
+
+/**
+ * Le compte qui attend son code de connexion (mot de passe donné, cookie two_factor posé), lu dans
+ * l'en-tête cookie. Le cookie vaut « identifiant.signature » ; un identifiant inventé ne trouve aucune
+ * connexion en attente : undefined, et la limite compte alors par adresse IP.
+ */
+export async function compteEnAttenteDuCookie(
+  auth: Auth,
+  cookie: string | null,
+): Promise<string | undefined> {
+  const contexte = await auth.$context;
+  const nom = contexte.createAuthCookie("two_factor").name;
+  const brut = (cookie ?? "")
+    .split(";")
+    .map((morceau) => morceau.trim())
+    .find((morceau) => morceau.startsWith(`${nom}=`))
+    ?.slice(nom.length + 1);
+  if (!brut) return undefined;
+  const signe = decodeURIComponent(brut);
+  const identifiant = signe.slice(0, Math.max(0, signe.lastIndexOf(".")));
+  if (!identifiant) return undefined;
+  const attente =
+    await contexte.internalAdapter.findVerificationValue(identifiant);
+  return attente && new Date(attente.expiresAt).getTime() > Date.now()
+    ? attente.value
+    : undefined;
+}
+
+/** Le compte qui attend son code, pour la requête en cours. */
+export async function compteEnAttenteDeCode(): Promise<string | undefined> {
+  return compteEnAttenteDuCookie(getAuth(), (await headers()).get("cookie"));
+}
+```

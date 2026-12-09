@@ -1,6 +1,6 @@
 ### 2. Les fonctions pures et le limiteur en mémoire
 
-Les fonctions pures (écrire le message, l'empreinte courte d'un identifiant pour le journal ; l'adresse IP se lit avec `ipDuClient` du squelette) restent des fonctions : sans état ni règle métier, elles vivent dans `src/lib/helpers/limite/`. Le limiteur en mémoire est une classe qui garde ses compteurs ; elle sert aux tests et au développement local.
+Les fonctions pures (écrire le message, l'empreinte courte d'un identifiant pour le journal, la clé d'une adresse e-mail ; l'adresse IP se lit avec `ipDuClient` du squelette) restent des fonctions : sans état ni règle métier, elles vivent dans `src/lib/helpers/limite/`. Le limiteur en mémoire est une classe qui garde ses compteurs ; elle sert aux tests et au développement local.
 
 <!-- fichier: src/lib/helpers/limite/ip-et-message.ts -->
 ```ts
@@ -17,6 +17,11 @@ export function messageLimite(reset: number, maintenant: number): string {
 /** Empreinte courte d'un identifiant (adresse IP, compte) pour le journal : relie les refus d'une même source sans l'écrire en clair. */
 export function empreinteCourte(identifiant: string): string {
   return createHash("sha256").update(identifiant).digest("hex").slice(0, 12);
+}
+
+/** Clé d'une limite par adresse e-mail : son empreinte, la même quelle que soit la casse ; jamais l'adresse en clair dans les compteurs. */
+export function cleDAdresse(adresse: string): string {
+  return `adresse:${empreinteCourte(adresse.trim().toLowerCase())}`;
 }
 ```
 

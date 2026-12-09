@@ -33,7 +33,7 @@ import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { creerBaseDeTest } from "../../../../tests/helpers/base-de-test";
-import { creerAuth } from "../auth.adapter";
+import { compteEnAttenteDuCookie, creerAuth } from "../auth.adapter";
 
 class EnvoyeurEnMemoire implements EnvoyeurEmail {
   readonly envoyes: MessageEmail[] = [];
@@ -61,6 +61,7 @@ function createSut() {
   let erreur: unknown;
   let cookieDeSession = "";
   let cookieDuCode = "";
+  let idDuCompte = "";
 
   async function capturer<T>(promesse: Promise<T>): Promise<T | undefined> {
     erreur = undefined;
@@ -93,9 +94,10 @@ function createSut() {
         },
         envoyeur,
       });
-      await auth.api.signUpEmail({
+      const inscription = await auth.api.signUpEmail({
         body: { name: "Camille Martin", email: EMAIL, password: MOT_DE_PASSE },
       });
+      idDuCompte = inscription.user.id;
       await base.db
         .update(user)
         .set({ emailVerified: true })
@@ -174,6 +176,14 @@ function createSut() {
       return resultat ? cookiesDe(resultat.headers) : "";
     },
     dernierCode,
+    compteEnAttente(cookie = cookieDuCode) {
+      return compteEnAttenteDuCookie(auth, cookie);
+    },
+    /** Le cookie de la connexion en attente, avec une valeur inventée. */
+    cookieInvente() {
+      return cookieDuCode.replace(/(two_factor=)[^;]*/, "$1invente.signature");
+    },
+    idDuCompte: () => idDuCompte,
     async estActive() {
       const session = await auth.api.getSession({
         headers: new Headers({ cookie: cookieDeSession }),
@@ -234,6 +244,15 @@ describe("Double authentification par code envoyé par e-mail", () => {
       await sut.whenSaisitLeCode(bon);
 
       sut.thenRefuseAvecLeCode("TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE");
+    });
+
+    it("US-XXX-2 – Le compte qui attend son code se lit dans le cookie, pour compter ses essais", async () => {
+      await sut.givenDoubleAuthentificationActive();
+      await sut.whenSeConnecte();
+
+      expect(await sut.compteEnAttente()).toBe(sut.idDuCompte());
+      expect(await sut.compteEnAttente(sut.cookieInvente())).toBe(undefined);
+      expect(await sut.compteEnAttente("")).toBe(undefined);
     });
 
     it("US-XXX-1 – Sans double authentification, le mot de passe suffit", async () => {

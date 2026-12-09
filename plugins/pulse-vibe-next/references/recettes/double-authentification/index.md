@@ -84,6 +84,12 @@ Fonctionnalité: Double authentification
       Quand Camille saisit le bon code
       Alors le message « Trop d'essais. Demandez un nouveau code. » s'affiche
 
+    @US-XXX-2 @integration @securite
+    Exemple: Le compte qui attend son code se lit dans le cookie, pour compter ses essais
+      Étant donné Camille a donné son mot de passe et attend son code
+      Quand le cookie de sa connexion est lu
+      Alors il désigne le compte de Camille, et un cookie inventé ne désigne personne
+
   Règle: Activer et désactiver demandent le mot de passe
 
     @US-XXX-3 @integration @securite
@@ -103,7 +109,7 @@ Fonctionnalité: Double authentification
   - Dépend de : —
   - Fichiers : à modifier : `src/db/compte/auth.table.ts`, `src/adapters/auth/auth.adapter.ts`, `src/core/compte/emails-compte.rules.ts` · à créer : migration dans `drizzle/`, `src/core/compte/__tests__/code-de-connexion.rules.test.ts`, `src/adapters/auth/__tests__/auth-double-authentification.test.ts`
   - Vérification : US-XXX critères 1 à 3 – `npm test` passe ; `npm run db:migrate` ajoute la colonne et la table
-  - Tests : « Un code faux est refusé », « Après 5 codes faux… », « Mauvais mot de passe : rien ne change » (intégration) ; « Le code n'apparaît pas dans l'objet de l'e-mail » (unitaire)
+  - Tests : « Un code faux est refusé », « Après 5 codes faux… », « Le compte qui attend son code se lit dans le cookie… », « Mauvais mot de passe : rien ne change » (intégration) ; « Le code n'apparaît pas dans l'objet de l'e-mail » (unitaire)
 - [ ] **T2 – Les écrans** · US-XXX
   - Objectif : la personne active, désactive, et saisit son code depuis l'écran
   - Dépend de : T1
@@ -125,7 +131,7 @@ Le code des tests : `pulse-aidd pile recette double-authentification tests`
 - **S5 – Validation des entrées** : le code passe par `schemaCodeConnexion` (6 chiffres) dans l'action ; les chemins HTTP `/two-factor/…` sont fermés (`disabledPaths`), le test des chemins ouverts de la recette `connexion` le vérifie.
 - **Code** : 6 chiffres tirés au hasard, valable 5 minutes, 5 essais, gardé haché dans la base (`storeOTP: "hashed"`) ; dans le corps de l'e-mail seulement, jamais dans son objet (visible sur un écran verrouillé). Activer et désactiver demandent le mot de passe.
 - **S9 – Journaux** : un code refusé est journalisé avec son motif et l'identifiant de la requête, jamais le code ni l'adresse.
-- **S10 – Abus** : sans la recette `limite`, rien ne borne les renvois de code. Avec elle : 5 codes par minute et 3 renvois par 10 minutes par adresse IP, 5 réglages par minute par compte.
+- **S10 – Abus** : sans la recette `limite`, rien ne borne les renvois de code. Avec elle : 5 codes par minute et 3 renvois par 10 minutes par adresse IP, 5 réglages par minute par compte. Avec elle, 10 essais de code par quart d'heure et par compte, quelle que soit l'adresse IP : better-auth ne bloque pas le compte pour un code envoyé par e-mail, et chaque renvoi redonne 5 essais.
 - **Limite connue** : le code part à l'adresse du compte. Quelqu'un qui lit déjà la boîte e-mail de la personne peut aussi changer son mot de passe (« mot de passe oublié ») ; la double authentification protège d'abord contre un mot de passe deviné ou réutilisé ailleurs.
 
 ## Pièges connus
