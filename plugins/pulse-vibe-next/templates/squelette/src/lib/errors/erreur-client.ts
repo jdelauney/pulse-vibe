@@ -1,6 +1,9 @@
 import "server-only";
+import { env } from "@src/config/env";
 import { logger } from "@src/lib/logger";
 import { identifiantDeRequete } from "@src/lib/requete";
+import { lireCorpsBorne } from "@src/lib/securite/corps-borne";
+import { ipDuClient } from "@src/lib/securite/ip-du-client";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { cheminSansRequete } from "./erreur-de-requete";
@@ -73,25 +76,6 @@ export function sansDonneesDAdresse(texte: string): string {
   );
 }
 
-/** Corps de la requête, lu jusqu'à TAILLE_MAX octets ; undefined au-delà (lecture arrêtée). */
-async function lireCorps(requete: NextRequest): Promise<string | undefined> {
-  if (!requete.body) return "";
-  const lecteur = requete.body.getReader();
-  const decodeur = new TextDecoder();
-  let texte = "";
-  let taille = 0;
-  for (;;) {
-    const { done, value } = await lecteur.read();
-    if (done) return texte + decodeur.decode();
-    taille += value.byteLength;
-    if (taille > TAILLE_MAX) {
-      await lecteur.cancel();
-      return undefined;
-    }
-    texte += decodeur.decode(value, { stream: true });
-  }
-}
-
 /**
  * Reçoit une erreur du navigateur (app/error.tsx, app/global-error.tsx) et la journalise au niveau
  * « error », comme celles du serveur : Vercel → Logs → Level « Error ». Message coupé à 200
@@ -105,15 +89,12 @@ export async function recevoirErreurClient(
   if (requete.headers.get("origin") !== requete.nextUrl.origin) {
     return reponse(403);
   }
-  const ip =
-    requete.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "inconnue";
-  if (!accepter(ip)) return reponse(429);
-  // Taille annoncée contrôlée avant toute lecture ; la lecture s'arrête aussi à TAILLE_MAX.
-  if (Number(requete.headers.get("content-length") ?? 0) > TAILLE_MAX) {
-    return reponse(413);
+  if (!accepter(ipDuClient(requete.headers, env.PROXYS_DE_CONFIANCE))) {
+    return reponse(429);
   }
-  const texte = await lireCorps(requete);
-  if (texte === undefined) return reponse(413);
+  // Taille annoncée contrôlée avant toute lecture ; la lecture s'arrête aussi à TAILLE_MAX.
+  const texte = await lireCorpsBorne(requete, TAILLE_MAX);
+  if (texte === null) return reponse(413);
   let donnees: unknown;
   try {
     donnees = JSON.parse(texte);

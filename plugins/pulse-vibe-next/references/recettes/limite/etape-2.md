@@ -1,24 +1,13 @@
 ### 2. Les fonctions pures et le limiteur en mémoire
 
-Les fonctions pures (lire l'adresse, écrire le message, l'empreinte courte d'un identifiant pour le journal) restent des fonctions : sans état ni règle métier, elles vivent dans `src/lib/helpers/limite/`. Le limiteur en mémoire est une classe qui garde ses compteurs ; elle sert aux tests et au développement local.
+Les fonctions pures (écrire le message, l'empreinte courte d'un identifiant pour le journal ; l'adresse IP se lit avec `ipDuClient` du squelette) restent des fonctions : sans état ni règle métier, elles vivent dans `src/lib/helpers/limite/`. Le limiteur en mémoire est une classe qui garde ses compteurs ; elle sert aux tests et au développement local.
 
 <!-- fichier: src/lib/helpers/limite/ip-et-message.ts -->
 ```ts
 // src/lib/helpers/limite/ip-et-message.ts
 // Fonctions pures de la limite de requêtes, testées en unitaire.
+// L'adresse IP du visiteur se lit avec ipDuClient (src/lib/securite/ip-du-client.ts, squelette).
 import { createHash } from "node:crypto";
-
-// L'adresse du visiteur est celle qu'ajoute à x-forwarded-for le premier proxy de confiance, compté depuis la fin :
-// les adresses écrites avant lui viennent du navigateur et peuvent être fausses. Vercel, Caddy et le proxy d'un
-// fournisseur écrivent chacun l'adresse qu'ils voient : un proxy (PROXYS_DE_CONFIANCE=1, par défaut).
-export function ipDepuis(entetes: Headers, proxysDeConfiance = 1): string {
-  const adresses = (entetes.get("x-forwarded-for") ?? "")
-    .split(",")
-    .map((adresse) => adresse.trim())
-    .filter(Boolean);
-  const retenue = adresses[Math.max(0, adresses.length - proxysDeConfiance)];
-  return retenue || entetes.get("x-real-ip") || "inconnue";
-}
 
 export function messageLimite(reset: number, maintenant: number): string {
   const minutes = Math.max(1, Math.ceil((reset - maintenant) / 60_000));

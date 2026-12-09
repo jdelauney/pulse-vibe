@@ -16,7 +16,7 @@
 |---|---|
 | `LIMITE_STOCKAGE` | Facultative. Où ranger les compteurs : `base` (par défaut, la base Neon), `redis` (option Upstash) ou `memoire` (tests et développement local seulement) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Seulement avec `LIMITE_STOCKAGE=redis` (voir l'option Redis) |
-| `PROXYS_DE_CONFIANCE` | Facultative. Nombre de proxys devant le site, qui ajoutent chacun une adresse à `x-forwarded-for` : `1` par défaut (Vercel, Caddy, proxy du fournisseur) ; `2` pour deux proxys en chaîne |
+| `PROXYS_DE_CONFIANCE` | Facultative, déclarée par le squelette. Nombre de proxys devant le site, qui ajoutent chacun une adresse à `x-forwarded-for` : `1` par défaut (Vercel, Caddy, proxy du fournisseur) ; `2` pour deux proxys en chaîne |
 
 `LIMITE_STOCKAGE` reste absente de `.env.example` et de Vercel quand la base suffit : sa valeur par défaut est `base`.
 
@@ -25,7 +25,7 @@
 | Fichier | Rôle |
 |---|---|
 | `src/core/shared/limiteur.port.ts` | L'interface `Limiteur`, commune aux trois limiteurs (patron Strategy) |
-| `src/lib/helpers/limite/ip-et-message.ts` | Lecture de l'IP, message, empreinte courte pour le journal (fonctions pures) |
+| `src/lib/helpers/limite/ip-et-message.ts` | Message, empreinte courte pour le journal (fonctions pures) ; l'IP se lit avec `ipDuClient` du squelette |
 | `src/lib/helpers/limite/limiteur-memoire.ts` | Classe `LimiteurMemoire` (tests, développement local) |
 | `src/db/limite/limite.table.ts`, `drizzle/<numéro>_<nom>.sql` | Table `limites` et sa migration |
 | `src/db/limite/limite.repository.ts` | Classe `DrizzleLimiteurRepository`, le limiteur en base (par défaut) |

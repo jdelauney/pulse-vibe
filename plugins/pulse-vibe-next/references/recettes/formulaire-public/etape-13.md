@@ -16,10 +16,10 @@ import {
   estPiegeRempli,
 } from "@src/lib/helpers/formulaire-public/champs";
 import { JetonFormulaire } from "@src/lib/helpers/formulaire-public/jeton";
-import { ipDepuis } from "@src/lib/helpers/limite/ip-et-message";
 import { exigerLimite, type NomLimite } from "@src/lib/limite";
 import { logger } from "@src/lib/logger";
 import { actionPublique } from "@src/lib/safe-action";
+import { ipDuClient } from "@src/lib/securite/ip-du-client";
 import { headers } from "next/headers";
 import { returnServerError } from "next-safe-action";
 
@@ -37,7 +37,7 @@ async function exigerTurnstile(entree: unknown): Promise<void> {
   if (
     !(await verification.verifier(
       reponse,
-      ipDepuis(await headers(), env.PROXYS_DE_CONFIANCE),
+      ipDuClient(await headers(), env.PROXYS_DE_CONFIANCE),
     ))
   ) {
     returnServerError(

@@ -157,6 +157,24 @@ describe("Erreurs du navigateur", () => {
     expect(logger.error).not.toHaveBeenCalled();
   });
 
+  it("adresse comptée : celle ajoutée par le proxy, pas celle écrite par le navigateur", async () => {
+    const cles: string[] = [];
+    const noter = (cle: string) => {
+      cles.push(cle);
+      return true;
+    };
+    for (const ecrite of ["198.51.100.1", "198.51.100.2"]) {
+      await recevoirErreurClient(
+        envoi('{"chemin":"/"}', {
+          origin: SITE,
+          "x-forwarded-for": `${ecrite}, 203.0.113.7`,
+        }),
+        noter,
+      );
+    }
+    expect(cles).toEqual(["203.0.113.7", "203.0.113.7"]);
+  });
+
   it("trop d'envois depuis la même adresse : 429, rien n'est écrit", async () => {
     const r = await recevoirErreurClient(envoi('{"chemin":"/"}'), () => false);
     expect(r.status).toBe(429);

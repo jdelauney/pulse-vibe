@@ -14,11 +14,11 @@ import { DrizzleLimiteurRepository } from "@src/db/limite/limite.repository";
 import { ErreurService } from "@src/lib/errors/erreur-service";
 import {
   empreinteCourte,
-  ipDepuis,
   messageLimite,
 } from "@src/lib/helpers/limite/ip-et-message";
 import { LimiteurMemoire } from "@src/lib/helpers/limite/limiteur-memoire";
 import { logger } from "@src/lib/logger";
+import { ipDuClient } from "@src/lib/securite/ip-du-client";
 import { headers } from "next/headers";
 import { returnServerError } from "next-safe-action";
 
@@ -130,7 +130,7 @@ export async function exigerLimite(
 ): Promise<void> {
   const verdict = await verifierLimite(
     nom,
-    identifiant ?? ipDepuis(await headers(), env.PROXYS_DE_CONFIANCE),
+    identifiant ?? ipDuClient(await headers(), env.PROXYS_DE_CONFIANCE),
   );
   if (!verdict.autorise) {
     returnServerError(verdict.message);

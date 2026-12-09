@@ -542,7 +542,7 @@ test("fiche : règles numérotées de 1 à N sans trou, sans note de migration",
 test("renvois « fiche, règle N » : chaque numéro vise la règle annoncée", () => {
   const fiche = lire(REF, "fiche.md");
   const regle = (n) => (fiche.match(new RegExp(`^${n}\. (.*)$`, "m")) || [])[1] || "";
-  const sujets = { 5: "use cache", 25: "Changer le schéma", 26: "Types", 32: "Images", 41: "Métadonnées d'une page publique", 47: "Pages d'authentification" };
+  const sujets = { 5: "use cache", 22: "src/lib/securite/", 25: "Changer le schéma", 26: "Types", 32: "Images", 41: "Métadonnées d'une page publique", 47: "Pages d'authentification" };
   const textes = [];
   (function parcourir(dossier) {
     for (const e of fs.readdirSync(dossier, { withFileTypes: true })) {
