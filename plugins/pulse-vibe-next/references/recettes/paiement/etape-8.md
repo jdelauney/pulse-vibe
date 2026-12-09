@@ -69,7 +69,7 @@ export async function POST(requete: Request) {
 }
 ```
 
-Appelée depuis d'autres sites, la route du webhook ne vérifie pas l'origine : `tests/securite.test.ts` l'accepte avec sa raison.
+La route du webhook, appelée par Stripe et protégée par sa signature, s'inscrit dans `tests/securite.test.ts` :
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts

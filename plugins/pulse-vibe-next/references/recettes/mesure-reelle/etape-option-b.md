@@ -4,7 +4,7 @@ Dossiers du domaine `vitesse` : `src/core/vitesse/` (règles), `src/db/vitesse/`
 
 #### 1. Le métier : entité, règles, port et use-case
 
-Le métier est en classes (entité, règles, use-case) ; le port, une `interface`. Les adresses passent par `ReglesMesure.normaliserChemin` : un segment qui ressemble à un identifiant devient `[id]`. Les mesures se regroupent par gabarit ; aucune adresse enregistrée ne désigne une personne ou un document.
+Le métier est en classes (entité, règles, use-case) ; le port, une `interface`. Les adresses passent par `ReglesMesure.normaliserChemin` : un segment qui ressemble à un identifiant devient `[id]`.
 
 <!-- fichier: src/core/vitesse/mesure.entity.ts -->
 ```ts
@@ -91,7 +91,7 @@ export class ReglesMesure {
 }
 ```
 
-Enregistrer une mesure applique une règle métier (le chemin sans identifiant) : l'écriture passe donc par un use-case, une classe qui reçoit son repository par le constructeur (architecture.md §5, point 2). L'effacement horaire est un réglage d'exploitation ; la conservation de 90 jours, la seule promesse faite aux visiteurs. Le port décrit ce dont le use-case a besoin ; le repository de l'étape 3 l'implémente.
+Enregistrer une mesure applique une règle métier (le chemin sans identifiant) : l'écriture passe donc par un use-case, une classe qui reçoit son repository par le constructeur (architecture.md §5, point 2). Le port décrit ce dont le use-case a besoin ; le repository de l'étape 3 l'implémente.
 
 <!-- fichier: src/core/vitesse/mesure-repository.port.ts -->
 ```ts
@@ -186,7 +186,7 @@ npm run db:migrate
 
 #### 3. Le repository
 
-La classe `DrizzleMesureVitesseRepository` implémente le port ; la base arrive par le constructeur (`getDb()` dans l'application, la base de test dans les tests). `p75ParPage` (hors du port) servira une page d'administration. MariaDB : table et `p75ParPage` à l'étape suivante.
+La classe `DrizzleMesureVitesseRepository` implémente le port ; la base arrive par le constructeur (`getDb()` dans l'application, la base de test dans les tests). MariaDB : table et `p75ParPage` à l'étape suivante.
 
 <!-- fichier: src/db/vitesse/mesure-vitesse.repository.ts -->
 ```ts
@@ -330,7 +330,7 @@ export function POST(request: NextRequest) {
 }
 ```
 
-Appelée depuis d'autres sites, la route de mesure ne vérifie pas l'origine : `tests/securite.test.ts` l'accepte avec sa raison.
+Route inscrite dans `tests/securite.test.ts` (origine contrôlée par le webhook) :
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts
