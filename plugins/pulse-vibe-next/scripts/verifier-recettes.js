@@ -67,6 +67,7 @@ const CHAINES = [
   ["connexion", "langues"],
   ["connexion", "seo"],
   ["mesure-reelle"],
+  ["routes-de-service"],
 ];
 // Chaînes vérifiées aussi avec l'hébergement serveur (--toutes, --depuis) : celles dont une recette a des blocs propres à
 // un serveur. Le code des hébergements docker et serveur est le même ; docker ajoute seulement des lignes à son image.

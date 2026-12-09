@@ -54,6 +54,9 @@ const VARIABLES = {
   UPSTASH_REDIS_REST_TOKEN: { secret: true, fournisseur: "Upstash", groupe: ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"], besoins: ["UPSTASH_REDIS_REST_URL"] },
   FORMULAIRE_SECRET: { secret: true, fournisseur: "projet (valeur générée)", longueurMin: 32, genere: { octets: 32 } },
   TURNSTILE_SECRET_KEY: { secret: true, fournisseur: "Cloudflare Turnstile" },
+  CRON_SECRET: { secret: true, fournisseur: "projet (valeur générée)", longueurMin: 32, genere: { octets: 32 } },
+  REVALIDATION_SECRET: { secret: true, fournisseur: "projet (valeur générée)", longueurMin: 32, genere: { octets: 32 } },
+  WEBHOOK_SECRET: { secret: true, fournisseur: "projet (valeur générée)", longueurMin: 32, genere: { octets: 32 } },
 };
 
 // Serveurs auxquels un test envoie un mot de passe ou un jeton : fournisseurs connus, machine locale (Mailpit),
