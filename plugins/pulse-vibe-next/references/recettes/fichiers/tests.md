@@ -117,8 +117,16 @@ export function creerSut() {
     async givenEnvoiPrepare() {
       await preparer("camille-id");
     },
-    givenObjetRecu(taille: number, typeMime: string) {
-      stockage.objets.set(`camille-id/${ID}.png`, { taille, typeMime });
+    givenObjetRecu(
+      taille: number,
+      typeMime: string,
+      typeReel: string | null = typeMime,
+    ) {
+      stockage.objets.set(`camille-id/${ID}.png`, {
+        taille,
+        typeMime,
+        typeReel,
+      });
     },
     confirmer: (utilisateurId: string) =>
       confirmerEnvoi.executer({ id: ID, utilisateurId }),
@@ -174,12 +182,18 @@ describe("Fichiers", () => {
       ["rien n'a été reçu", null],
       ["la taille diffère", { taille: 999, typeMime: "image/png" }],
       ["le type diffère", { taille: 1000, typeMime: "application/pdf" }],
+      [
+        "le contenu n'est pas une image PNG",
+        { taille: 1000, typeMime: "image/png", typeReel: null },
+      ],
     ])(
       "US-XXX-6 – Un envoi différent de l'annonce est effacé avec sa ligne : %s",
       async (_cas, recu) => {
         const sut = creerSut();
         await sut.givenEnvoiPrepare();
-        if (recu) sut.givenObjetRecu(recu.taille, recu.typeMime);
+        if (recu) {
+          sut.givenObjetRecu(recu.taille, recu.typeMime, recu.typeReel);
+        }
 
         const resultat = await sut.confirmer("camille-id");
 
@@ -366,6 +380,28 @@ describe("Stockage des fichiers", () => {
     });
   });
 
+  describe("Le type du fichier reçu est lu dans son contenu", () => {
+    it("US-XXX-6 – Seuls les premiers octets sont lus, et donnent le type réel", async () => {
+      const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13]);
+      etat.envoi
+        .mockResolvedValueOnce({ ContentLength: 1000, ContentType: "image/png" })
+        .mockResolvedValueOnce({
+          Body: { transformToByteArray: async () => png },
+        });
+
+      const recu = await stockageFichiers.lireObjet("camille-id/f1.png");
+
+      expect(recu).toEqual({
+        taille: 1000,
+        typeMime: "image/png",
+        typeReel: "image/png",
+      });
+      expect(etat.envoi.mock.calls[1][0].input).toMatchObject({
+        Range: "bytes=0-11",
+      });
+    });
+  });
+
   describe("Les adresses signées durent 5 minutes et figent le type et la taille", () => {
     it("US-XXX-8 – L'adresse d'envoi signe le type et la taille exacts", async () => {
       const adresse = new URL(
@@ -467,7 +503,16 @@ describe("Stockage des fichiers sur le disque", () => {
     expect(await stockage.lireObjet("camille-id/f1.png")).toEqual({
       taille: PNG.byteLength,
       typeMime: "image/png",
+      typeReel: "image/png",
     });
+    // Le même jeton une seconde fois : le fichier enregistré n'est pas remplacé.
+    expect(
+      await stockage.recevoir({
+        jeton: jetonDe(adresse),
+        typeMime: "image/png",
+        lire: corps(PNG),
+      }),
+    ).toBe("refuse");
     const lecture = await stockage.adresseLecture({
       cle: "camille-id/f1.png",
       nom: "photo.png",
@@ -540,7 +585,7 @@ describe("Stockage des fichiers sur le disque", () => {
     expect(lire).toHaveBeenCalledWith(PNG.byteLength);
   });
 
-  it("US-XXX-8 – Les jetons durent 5 minutes et servent à un seul usage", async () => {
+  it("US-XXX-8 – Les jetons durent 5 minutes et servent à un seul usage (envoi ou lecture)", async () => {
     const lecture = jetonDe(
       await stockage.adresseLecture({
         cle: "camille-id/f1.png",

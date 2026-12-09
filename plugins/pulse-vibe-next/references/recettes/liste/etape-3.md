@@ -5,9 +5,13 @@ Pagination, affichage des montants et des dates, erreurs de formulaire : rien de
 <!-- fichier: src/lib/helpers/pagination/pagination.ts -->
 ```ts
 // src/lib/helpers/pagination/pagination.ts
-/** Une page reçue dans l'adresse : entier à partir de 1, sinon 1. */
+// Au-delà, le décalage demandé à la base n'a plus de sens (et finit en erreur) : la dernière page possible.
+const PAGE_MAX = 10_000;
+
+/** Une page reçue dans l'adresse : entier de 1 à PAGE_MAX, sinon 1 (ou PAGE_MAX au-delà). */
 export function pageValide(page: number): number {
-  return Number.isInteger(page) && page >= 1 ? page : 1;
+  if (!Number.isInteger(page) || page < 1) return 1;
+  return Math.min(page, PAGE_MAX);
 }
 
 export function decalagePourPage(page: number, taillePage: number): number {

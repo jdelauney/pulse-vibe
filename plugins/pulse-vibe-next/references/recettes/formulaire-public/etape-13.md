@@ -10,6 +10,7 @@
 import "server-only";
 import { TurnstileAdapter } from "@src/adapters/turnstile/turnstile.adapter";
 import { env } from "@src/config/env";
+import { adresseDuSite } from "@src/config/site";
 import {
   CHAMP_JETON,
   CHAMP_TURNSTILE,
@@ -33,7 +34,10 @@ async function exigerTurnstile(entree: unknown): Promise<void> {
   if (!secret) return;
   const reponse = (entree as Record<string, unknown> | null)?.[CHAMP_TURNSTILE];
   // Le service anti-robot se crée ici, au point d'assemblage : le reste du code ne voit que l'interface.
-  const verification = new TurnstileAdapter(secret);
+  const verification = new TurnstileAdapter(
+    secret,
+    new URL(adresseDuSite()).hostname,
+  );
   if (
     !(await verification.verifier(
       reponse,

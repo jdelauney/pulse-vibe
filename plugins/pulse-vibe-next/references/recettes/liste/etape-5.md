@@ -59,7 +59,8 @@ export class DrizzleFactureRepository implements FactureRepository {
     if (filtres.statut) {
       conditions.push(eq(factures.statut, filtres.statut));
     }
-    const recherche = filtres.recherche.trim();
+    // Coupée à 100 caractères : un motif LIKE démesuré ralentit la base pour rien.
+    const recherche = filtres.recherche.trim().slice(0, 100);
     if (recherche !== "") {
       conditions.push(
         ilike(factures.client, `%${echapperMotifLike(recherche)}%`),

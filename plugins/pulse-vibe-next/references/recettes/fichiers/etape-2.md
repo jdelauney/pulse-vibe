@@ -22,7 +22,15 @@ export const STATUTS_FICHIER = ["en_attente", "envoye"] as const;
 export type StatutFichier = (typeof STATUTS_FICHIER)[number];
 
 /** Ce que le stockage a réellement reçu pour un objet. */
-export type ObjetRecu = { taille: number; typeMime: string };
+/**
+ * Ce que le stockage a reçu. `typeReel` est lu dans les premiers octets du fichier (null : type
+ * inconnu) : le type annoncé par le navigateur se choisit librement, pas le contenu.
+ */
+export type ObjetRecu = {
+  taille: number;
+  typeMime: string;
+  typeReel: string | null;
+};
 
 /** Les données d'un fichier : la forme qui traverse les frontières (base, écran). */
 export type FichierVue = {
@@ -54,7 +62,8 @@ export class Fichier {
     return (
       recu !== null &&
       recu.taille === this.donnees.taille &&
-      recu.typeMime === this.donnees.typeMime
+      recu.typeMime === this.donnees.typeMime &&
+      recu.typeReel === this.donnees.typeMime
     );
   }
 

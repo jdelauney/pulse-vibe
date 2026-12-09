@@ -29,6 +29,7 @@ describe("Journal du serveur", () => {
         req: { headers: { cookie: "c", authorization: "Bearer d" } },
         appels: [{ token: "e" }],
         compte: { reglages: { securite: { token: "f" } } },
+        corps: { newPassword: "g", currentPassword: "h", otp: "i", jeton: "j" },
       },
       "essai",
     );
@@ -41,6 +42,10 @@ describe("Journal du serveur", () => {
       "Bearer d",
       '"e"',
       '"f"',
+      '"g"',
+      '"h"',
+      '"i"',
+      '"j"',
     ])
       expect(texte).not.toContain(valeur);
     expect(texte).toContain("[masqué]");

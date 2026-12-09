@@ -58,6 +58,9 @@
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
+  "allowScripts": {
+    "esbuild": false
+  },
   "overrides": {
     "playwright-core": "$@playwright/test"
   },

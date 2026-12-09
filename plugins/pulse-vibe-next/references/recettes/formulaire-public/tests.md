@@ -313,9 +313,12 @@ function repondant(corps: unknown) {
 
 describe("Vérification Turnstile", () => {
   it("US-XXX-5 – réponse acceptée par Cloudflare : la personne passe", async () => {
-    const { envoyer, appels } = repondant({ success: true });
+    const { envoyer, appels } = repondant({
+      success: true,
+      hostname: "mon-site.fr",
+    });
     expect(
-      await new TurnstileAdapter("secret", envoyer).verifier(
+      await new TurnstileAdapter("secret", "mon-site.fr", envoyer).verifier(
         "jeton-du-widget",
         "203.0.113.7",
       ),
@@ -331,23 +334,43 @@ describe("Vérification Turnstile", () => {
       "error-codes": ["invalid-input-response"],
     });
     expect(
-      await new TurnstileAdapter("secret", envoyer).verifier(
+      await new TurnstileAdapter("secret", "mon-site.fr", envoyer).verifier(
         "x",
         "203.0.113.7",
       ),
     ).toBe(false);
   });
 
+  it("US-XXX-5 – réponse obtenue sur un autre site : refusée ; example.com seulement avec une clé de test", async () => {
+    const ailleurs = repondant({ success: true, hostname: "autre-site.fr" });
+    const surCeSite = new TurnstileAdapter(
+      "secret",
+      "mon-site.fr",
+      ailleurs.envoyer,
+    );
+    expect(await surCeSite.verifier("x", "203.0.113.7")).toBe(false);
+    const test = repondant({ success: true, hostname: "example.com" });
+    const vraieCle = new TurnstileAdapter("secret", "mon-site.fr", test.envoyer);
+    expect(await vraieCle.verifier("x", "203.0.113.7")).toBe(false);
+    expect(
+      await new TurnstileAdapter(
+        "1x0000000000000000000000000000000AA",
+        "mon-site.fr",
+        test.envoyer,
+      ).verifier("x", "203.0.113.7"),
+    ).toBe(true);
+  });
+
   it("US-XXX-5 – réponse absente ou trop longue : refusée sans appeler Cloudflare", async () => {
     const { envoyer, appels } = repondant({ success: true });
     expect(
-      await new TurnstileAdapter("secret", envoyer).verifier(
+      await new TurnstileAdapter("secret", "mon-site.fr", envoyer).verifier(
         undefined,
         "inconnue",
       ),
     ).toBe(false);
     expect(
-      await new TurnstileAdapter("secret", envoyer).verifier(
+      await new TurnstileAdapter("secret", "mon-site.fr", envoyer).verifier(
         "x".repeat(2049),
         "inconnue",
       ),
@@ -360,7 +383,7 @@ describe("Vérification Turnstile", () => {
       throw new TypeError("fetch failed");
     }) as unknown as typeof fetch;
     expect(
-      await new TurnstileAdapter("secret", enPanne).verifier(
+      await new TurnstileAdapter("secret", "mon-site.fr", enPanne).verifier(
         "x",
         "203.0.113.7",
       ),
@@ -370,7 +393,10 @@ describe("Vérification Turnstile", () => {
 
   it("adresse IP inconnue : elle n'est pas transmise", async () => {
     const { envoyer, appels } = repondant({ success: true });
-    await new TurnstileAdapter("secret", envoyer).verifier("x", "inconnue");
+    await new TurnstileAdapter("secret", "mon-site.fr", envoyer).verifier(
+      "x",
+      "inconnue",
+    );
     expect((appels[0][1].body as URLSearchParams).has("remoteip")).toBe(false);
   });
 });

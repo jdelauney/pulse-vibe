@@ -313,7 +313,7 @@ Le code des tests : `pulse-aidd pile recette fichiers tests`
 - **S3 – Contrôle d'accès** : chaque requête du repository et chaque action filtrent par `utilisateurId` (venu de la session) ; la clé d'objet commence par l'identifiant de la propriétaire.
 - **S5, S7 – Fichiers** : type (liste blanche) et taille (5 Mo) contrôlés par le schéma Zod de l'action ; la signature PUT fige le type et la taille ; `ConfirmerEnvoi` compare ce que le stockage a reçu et efface tout écart.
 - **S6 – Affichage** : le nom du fichier s'affiche comme du texte ; il n'entre jamais dans la clé d'objet ; il est nettoyé avant l'en-tête de téléchargement.
-- **S7 – Stockage privé** : bucket privé, clé limitée à ce bucket ; le Route Handler vérifie la session et la propriétaire avant de signer une adresse GET de 5 minutes. Le fichier est téléchargé (`attachment`), jamais affiché sur le domaine du site. Stockage `dossier` : dossier hors de `public/`, lu et écrit seulement par les deux routes à jeton signé (5 minutes, un seul usage) ; clé contrôlée avant tout accès au disque.
+- **S7 – Stockage privé** : bucket privé, clé limitée à ce bucket ; le Route Handler vérifie la session et la propriétaire avant de signer une adresse GET de 5 minutes. Le fichier est téléchargé (`attachment`), jamais affiché sur le domaine du site. Stockage `dossier` : dossier hors de `public/`, lu et écrit par deux routes à jeton signé de 5 minutes (un envoi n'écrit qu'une fois) ; clé contrôlée avant l'accès au disque. Type réel lu dans le contenu avant confirmation.
 - **S9 – Données personnelles** : la suppression d'un compte efface ses lignes (`onDelete: "cascade"`) ; prévoyez aussi la suppression de ses fichiers (préfixe `<id utilisateur>/` du bucket, ou sous-dossier du même nom).
 
 ## Pièges connus

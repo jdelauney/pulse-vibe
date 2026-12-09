@@ -2,7 +2,7 @@
 
 La réponse du widget est vérifiée auprès de Cloudflare (`siteverify`). Une réponse ne sert qu'une fois et vaut 5 minutes. Si Cloudflare ne répond pas dans les 3 secondes, l'envoi est refusé : Turnstile ne sert qu'aux formulaires visés par les robots.
 
-L'interface `VerificationRobot` dit ce que le formulaire attend (une réponse du widget, une adresse IP, oui ou non) ; la classe `TurnstileAdapter`, patron Adapter, la remplit avec Cloudflare. Elle reçoit la clé secrète (et, pour les tests, la fonction d'envoi) par son constructeur.
+L'interface `VerificationRobot` dit ce que le formulaire attend (une réponse du widget, une adresse IP, oui ou non) ; la classe `TurnstileAdapter`, patron Adapter, la remplit avec Cloudflare. Elle reçoit la clé secrète, le nom de domaine du site (et, pour les tests, la fonction d'envoi) par son constructeur. Une réponse obtenue sur un autre site (`hostname` de Cloudflare) est refusée ; les clés de test de Cloudflare répondent toujours `example.com`, accepté pour elles seules.
 
 <!-- fichier: src/core/shared/verification-robot.port.ts -->
 ```ts
@@ -25,11 +25,14 @@ import { logger } from "@src/lib/logger";
 
 const ADRESSE = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const TAILLE_MAXIMALE = 2048;
+// Clés secrètes de test de Cloudflare : elles répondent toujours pour le domaine example.com.
+const CLE_DE_TEST = /^[123]x0+AA$/;
 
 /** Demande à Cloudflare si la réponse du widget est valable. Toute panne compte comme un refus. */
 export class TurnstileAdapter implements VerificationRobot {
   constructor(
     private readonly secret: string,
+    private readonly domaine: string,
     private readonly envoyer: typeof fetch = fetch,
   ) {}
 
@@ -52,8 +55,15 @@ export class TurnstileAdapter implements VerificationRobot {
         body: corps,
         signal: AbortSignal.timeout(3000),
       });
-      const donnees = (await resultat.json()) as { success?: boolean };
-      return donnees.success === true;
+      const donnees = (await resultat.json()) as {
+        success?: boolean;
+        hostname?: string;
+      };
+      // Une réponse obtenue sur un autre site ne vaut rien ici.
+      const domaineAttendu =
+        donnees.hostname === this.domaine ||
+        (CLE_DE_TEST.test(this.secret) && donnees.hostname === "example.com");
+      return donnees.success === true && domaineAttendu;
     } catch (erreur) {
       logger.error(
         {

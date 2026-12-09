@@ -127,6 +127,11 @@ describe("Pagination", () => {
     expect(decalagePourPage(-3, 10)).toBe(0);
     expect(decalagePourPage(2, 10)).toBe(10);
   });
+
+  it("US-XXX-4 – une page démesurée s'arrête à la page 10 000", () => {
+    expect(pageValide(1e15)).toBe(10_000);
+    expect(decalagePourPage(1e15, 10)).toBe(99_990);
+  });
 });
 ```
 

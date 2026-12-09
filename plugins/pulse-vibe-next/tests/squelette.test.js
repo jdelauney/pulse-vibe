@@ -344,6 +344,21 @@ test("--hebergement docker : image de production standalone, compose de producti
   assert.match(script, /^IMAGE="mon-site"$/m);
   for (const attendu of ["git pull --ff-only", "up -d --build --wait", "retour)", "journal)"]) assert.ok(script.includes(attendu), attendu);
   if (process.platform !== "win32") assert.ok(fs.statSync(path.join(d, "scripts", "deployer.sh")).mode & 0o100, "exécutable");
+  // Contrôles avant toute mise en ligne, lancés pour de vrai : rien de docker ni de git n'est appelé avant eux.
+  // Sous Windows, « bash » peut désigner celui de WSL : l'essai se fait sous Linux et macOS.
+  if (process.platform === "win32") return;
+  const essai = (env) => {
+    fs.writeFileSync(path.join(d, ".env"), env);
+    return spawnSync("bash", ["scripts/deployer.sh", "aide"], { cwd: d, encoding: "utf8" });
+  };
+  let r2 = essai("COMPOSE_PROFILES=base,caddy\nPOSTGRES_PASSWORD=\n");
+  assert.strictEqual(r2.status, 1);
+  assert.match(r2.stderr, /sans mot de passe de base/);
+  r2 = essai("COMPOSE_PROFILES=base\nPOSTGRES_PASSWORD=abc\nAPP_ECOUTE=0.0.0.0\n");
+  assert.match(r2.stderr, /APP_ECOUTE=0\.0\.0\.0 ouvre le site/);
+  r2 = essai("COMPOSE_PROFILES=base\nPOSTGRES_PASSWORD=abc\nAPP_ECOUTE=0.0.0.0\nPARE_FEU_DOCKER=oui\n");
+  assert.doesNotMatch(r2.stderr, /ouvre le site|mot de passe/);
+  assert.match(r2.stdout, /deployer\.sh retour/, "arrivé à l'aide : les contrôles sont passés");
 });
 
 test("--hebergement serveur : service systemd, Caddy au choix, Node.js par .nvmrc, construction sur le serveur", () => {
