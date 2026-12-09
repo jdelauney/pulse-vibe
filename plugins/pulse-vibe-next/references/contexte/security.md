@@ -10,6 +10,8 @@
 - **Sources ajoutées par les recettes** : `fichiers` (stockage `s3`) ajoute à `connect-src` l'hôte du service S3 et celui du bucket ; `mesure-reelle` (option A) ajoute `https://va.vercel-scripts.com` à `script-src`, en développement seulement ; `formulaire-public` (option Turnstile) ajoute `https://challenges.cloudflare.com` à `script-src` et à `frame-src`. Les autres recettes passent par le serveur et gardent la CSP telle quelle.
 - **Prévisualisations Vercel** : Vercel y ajoute sa barre d'outils, chargée depuis `https://vercel.live`. La CSP la bloque (violations dans la console) : les accepter sur une prévisualisation, ou couper la barre dans les réglages Vercel ; la CSP reste telle quelle.
 
+Audit : grille en 17 points du pack, avec preuves et choix assumés (`pulse-aidd pile reference grille-securite.md`).
+
 ## Outils du squelette (`src/lib/securite/`)
 
 Corps d'une requête : `lireCorpsBorne(requete, max)` (413 au-delà) ; adresse de retour : `cheminDeRetour` ; secret ou jeton : `secretEgal`, `porteurValide`, jamais `===` ; IP : `ipDuClient` ; adresse saisie : `adresseWeb` ; type d'un fichier : `typeReel`. Une route qui écrit sans contrôler l'origine (webhook signé, jeton) s'inscrit avec sa raison dans `ROUTES_SANS_ORIGINE` de `tests/securite.test.ts`, un appel payant dans `APPELS_COUTEUX` ; `npm test` vérifie ces règles ; la fin du tour, leurs 🔴.

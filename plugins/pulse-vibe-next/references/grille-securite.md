@@ -1,0 +1,31 @@
+# Pack Pulse Next.js – grille de sécurité
+
+Grille de l'audit d'une application du pack (Next.js, Drizzle, better-auth, next-safe-action), pour `/pulse:security`, `/pulse-next:securiser`, le relecteur et l'agent d'audit de sécurité. Chaque point donne la règle, sa preuve (commande, test, `sonder`) et l'outil du squelette (`src/lib/securite/`). `npm test` vérifie déjà les règles de `tests/securite.test.ts` dans tout le code : un point qu'il couvre se prouve par sa réussite.
+
+| # | Point | Règle | Preuve | Outil |
+|---|---|---|---|---|
+| 1 | Actions serveur | Chaque action passe par `actionPublique`, `actionConnectee` ou `actionFormulairePublic` : schéma, session et journal. Une action est un point d'entrée public, appelable sans la page. | `npm test` (action-sans-client) | `src/lib/safe-action.ts` |
+| 2 | Autorisation | Chaque lecture et chaque écriture vérifient côté serveur que la donnée appartient à la personne connectée (`utilisateurConnecte()`, id du propriétaire dans la requête). `proxy.ts` ne fait qu'un renvoi rapide. | `git grep -n "where(" src/db` : chaque requête d'une donnée personnelle filtre par propriétaire ; test d'intégration « un autre compte ne lit pas » | `actionConnectee`, `utilisateurConnecte()` |
+| 3 | Ce qui part au navigateur | Un composant client reçoit un objet réduit (ni empreinte de mot de passe, ni jeton, ni champ interne). Aucun secret en `NEXT_PUBLIC_`. Pas de source maps publiées. | `npm test` (secret-public, configuration-ouverte) ; relire les props des composants `"use client"` | `src/config/env.ts` |
+| 4 | Cache et données personnelles | Une page ou une donnée liée à la session n'entre dans aucun cache partagé : `"use cache"` seulement pour une donnée commune à tous ; `private, no-store` sur les adresses connectées. | `pulse-aidd sonder <adresse>/compte --entetes` : `no-store` ; `git grep -n '"use cache"'` hors données personnelles | `cheminsPrives` de `next.config.ts` |
+| 5 | Requêtes serveur vers l'extérieur | `remotePatterns` nomme chaque domaine ; un `fetch` côté serveur vers une adresse fournie de l'extérieur vérifie l'adresse avant l'appel. | `npm test` (configuration-ouverte) ; `pulse-aidd defauts` (adresse-variable) | `adresseWeb` |
+| 6 | Routes (Route Handlers) | Une route qui écrit vérifie l'origine, ou s'inscrit avec sa raison dans `ROUTES_SANS_ORIGINE` (signature, jeton). Un GET ne modifie rien. Le corps se lit avec une borne. | `npm test` (route-sans-origine, get-qui-ecrit, corps-sans-borne) | `lireCorpsBorne`, `lireOctetsBornes` |
+| 7 | Redirections | Une adresse de retour lue dans l'adresse de la page reste un chemin du site. | `npm test` (redirection-ouverte) | `cheminDeRetour` |
+| 8 | Injection dans la page | React affiche le texte tel quel ; `dangerouslySetInnerHTML` seulement dans `<JsonLd>`, ou après DOMPurify. | `pulse-aidd defauts` (html-brut) | `<JsonLd>` |
+| 9 | SQL | Les valeurs passent par Drizzle ou le gabarit `` sql`…` `` ; `sql.raw()` reçoit seulement un texte fixe. | `npm test` (sql-brut) ; `git grep -n "sql.raw\|execute(" src` | Drizzle |
+| 10 | Fichiers envoyés | Taille et type annoncés vérifiés, type réel lu dans les premiers octets, nom de stockage tiré au sort, téléchargement en pièce jointe. | tests de la recette `fichiers` | `typeReel` |
+| 11 | Session | Cookies `HttpOnly`, `Secure` en ligne, `SameSite=Lax` (better-auth) ; préfixe `__Secure-` posé par better-auth. | `pulse-aidd sonder <adresse>/connexion --entetes` après une connexion ; e2e de la recette `connexion` | better-auth |
+| 12 | Limites | Connexion, inscription, e-mails et paiement limités par adresse IP et par compte ; formulaire public par champ piège, jeton de délai et limite. | tests de la recette `limite` | `exigerLimite`, `ipDuClient` |
+| 13 | Erreurs et journaux | Le navigateur reçoit un message pour la personne et une référence, jamais le message technique ; le journal masque mots de passe, jetons et codes. | `pulse-aidd defauts` (erreur-exposee) ; test du logger (`CLES_MASQUEES`) | `reponseErreur()`, `logger` |
+| 14 | Routes de service | Cron, webhook, santé : secret comparé à temps constant, réponse publique minimale. | `npm test` (secret-compare) | `secretEgal`, `porteurValide` |
+| 15 | En-têtes | Les huit en-têtes sur toutes les réponses, `_next/static` et 404 comprises, sans `X-Powered-By` ; une seule ligne HSTS en ligne. | `pulse-aidd sonder <adresse> --entetes` sur `/`, un fichier de `_next/static`, `/favicon.ico`, `/robots.txt`, une adresse inconnue ; `e2e/securite.spec.ts` | `next.config.ts` |
+| 16 | Indexation | `robots.txt` et `sitemap.xml` sans page privée ; un contenu partagé par lien en `noindex` (`X-Robots-Tag`), hors sitemap, `private, no-store`. | `pulse-aidd sonder <adresse>/robots.txt` ; `cheminsNonIndexes` | `app/robots.ts`, `app/sitemap.ts` |
+| 17 | Dépendances | Lock enregistré, installation par `npm ci`, `allowScripts` aligné sur le lock, `npm audit --omit=dev` sans faille haute ; Next et React à jour, une faille critique corrigée dans la journée. | `npm ci --dry-run` ; `npm audit --omit=dev --audit-level=high` ; `npm install-scripts ls` vide | `.github/dependabot.yml` |
+
+## Choix assumés (à expliquer, pas à corriger)
+
+- **`'unsafe-inline'` dans `script-src` et `style-src`** : Next.js insère des scripts et des styles dans chaque page. Un nonce recalcule chaque page à chaque visite : plus de prérendu ni de cache. La CSP limite quand même les scripts au site et aux sources listées. Une application sensible qui accepte ce coût passe par la recette `csp-stricte`.
+- **Pas de COEP** : il bloquerait l'anti-robot, les contenus intégrés et les images d'autres sites, pour une protection qui ne sert qu'aux pages qui partagent la mémoire entre fenêtres.
+- **Cache `immutable` de `_next/static`** : chaque fichier porte une empreinte dans son nom ; une nouvelle version change le nom. Un scanner le signale en « information » seulement.
+- **HSTS sans `includeSubDomains` ni `preload`** : décidés à la mise en ligne, après vérification de chaque sous-domaine.
+- **Faux positifs des scanners** : traversée de répertoire sur `/_next/static` (le serveur répond 404 à `..`) ; injection SQL sur un champ piège ou un jeton de formulaire (valeur ignorée par conception, aucune requête construite à la main : point 9).
