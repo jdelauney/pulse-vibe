@@ -110,12 +110,13 @@ test("refuse un dossier qui contient déjà src/app/ et n'écrit rien", () => {
   assert.deepStrictEqual(fs.readdirSync(path.join(d, "src")), ["app"]);
 });
 
-test("next.config.ts du squelette déclare les sept en-têtes de sécurité, sans nonce", () => {
+test("next.config.ts du squelette déclare les huit en-têtes de sécurité, sans nonce ni X-Powered-By", () => {
   const config = fs.readFileSync(path.join(__dirname, "..", "templates", "squelette", "next.config.ts"), "utf8");
   for (const entete of [
     "Content-Security-Policy",
     "Strict-Transport-Security",
     "Cross-Origin-Opener-Policy",
+    "Cross-Origin-Resource-Policy",
     "Permissions-Policy",
     "X-Frame-Options",
     "X-Content-Type-Options",
@@ -123,10 +124,12 @@ test("next.config.ts du squelette déclare les sept en-têtes de sécurité, san
   ])
     assert.ok(config.includes(`key: "${entete}"`), entete);
   assert.match(config, /const sources: Record<string, string\[\]> = \{/);
-  assert.match(config, /"max-age=63072000; includeSubDomains"/);
-  assert.doesNotMatch(config, /preload/);
+  // Sous-domaines et inscription dans les navigateurs : décidés à la mise en ligne, avec la personne.
+  assert.match(config, /"max-age=63072000"/);
+  assert.doesNotMatch(config, /includeSubDomains"|preload/);
+  assert.match(config, /poweredByHeader: false/);
   assert.doesNotMatch(config, /'nonce-|x-nonce/);
-  assert.match(config, /browsing-topics=\(\)/);
+  assert.match(config, /"browsing-topics",/);
 });
 
 test("le squelette type ses variables avec t3 env et nomme son client Drizzle", () => {
