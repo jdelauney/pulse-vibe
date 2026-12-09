@@ -15,4 +15,5 @@ Contrôles propres à la pile, en plus des checklists de qualité Pulse :
 - Composants React : checklist de `react.md` (`pulse-aidd pile reference react.md`, § 7) pour chaque composant du diff.
 - Couleurs par rôle du thème, aucune couleur Tailwind brute dans les composants (hors `src/components/ui/`).
 - Migrations de `drizzle/` cohérentes avec les tables de `src/db/<domaine>/*.table.ts` (pas de `drizzle-kit push` sur la base partagée).
+- Sécurité : `pulse-aidd defauts` sur le diff ; outils de `src/lib/securite/` (`pulse-aidd pile contexte security`).
 - Architecture : chaque fichier à sa place (« Architecture du code ») ; `npm run check` (imports entre couches et niveaux de composants) et `npm test` (structure : 20 fichiers par dossier, tests dans `__tests__/`) passent.

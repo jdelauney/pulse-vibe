@@ -11,9 +11,11 @@
 // Il refuse aussi une écriture (Write, Edit, MultiEdit) de docs/technical.md qui pose une valeur inconnue sur la ligne
 // « **Hébergement** » ou « **Base** » (scripts/lignes-technique.js : liste fermée), avec les valeurs possibles ; une
 // valeur inconnue déjà présente avant l'écriture ne bloque pas les autres modifications du fichier.
+// Contrôles de sécurité d'une écriture (scripts/garde-securite.js, niveaux dans son en-tête) : `npm install` à la place
+// de `npm ci` dans la mise en ligne, HSTS élargi, 'unsafe-eval' en ligne (accord demandé) ; secret en NEXT_PUBLIC_ (refusé).
 // Actif seulement dans un projet Pulse (CLAUDE.md du modèle) qui déclare ce pack (« **Pack de pile Pulse** : next »
 // dans docs/technical.md) ; ailleurs, l'outil passe sans contrôle.
-// Désactivation ponctuelle : PULSE_GARDE_MIGRATIONS_OFF=1, PULSE_GARDE_TECHNIQUE_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
+// Désactivation ponctuelle : PULSE_GARDE_MIGRATIONS_OFF=1, PULSE_GARDE_TECHNIQUE_OFF=1, PULSE_GARDE_SECURITE_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
 "use strict";
 
 const fs = require("fs");
@@ -120,6 +122,21 @@ function valeurInconnue(entree, racine, cwd) {
   );
 }
 
+/** Les contrôles de sécurité d'une écriture (garde-securite.js) : { decision, raison }, ou null. */
+function securiteEcriture(entree, racine, cwd) {
+  if (!OUTILS_ECRITURE.has(entree.tool_name)) return null;
+  const rel = relatif(racine, entree.tool_input.file_path, cwd);
+  if (!rel) return null;
+  let avant = "";
+  try {
+    avant = fs.readFileSync(path.join(racine, rel), "utf8");
+  } catch (e) {
+    // fichier créé par cette écriture
+  }
+  const d = require("./garde-securite").controler(rel, avant, contenuApres(entree, avant));
+  return d ? { decision: d.decision, raison: d.raison } : null;
+}
+
 /** La racine d'un projet Pulse dont docs/technical.md déclarera le pack next après cette écriture, ou null. */
 function projetNextApres(entree, cwd) {
   const racine = projetNext(cwd);
@@ -135,7 +152,7 @@ function projetNextApres(entree, cwd) {
   }
 }
 
-/** Décision pour une entrée de hook : { decision: "deny", raison }, ou null. */
+/** Décision pour une entrée de hook : { decision: "deny" | "ask", raison }, ou null. */
 function evaluer(entree) {
   try {
     if (!entree || !entree.tool_input) return null;
@@ -145,6 +162,8 @@ function evaluer(entree) {
     if (!racine) return null;
     const inconnue = valeurInconnue(entree, racine, cwd);
     if (inconnue) return { decision: "deny", raison: inconnue };
+    const securite = securiteEcriture(entree, racine, cwd);
+    if (securite) return securite;
     if (process.env.PULSE_GARDE_MIGRATIONS_OFF === "1") return null;
     const touchees = migrationsTouchees(entree, racine, cwd);
     return touchees.length ? { decision: "deny", raison: message(touchees[0]) } : null;

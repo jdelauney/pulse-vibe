@@ -89,3 +89,28 @@ test("docs/technical.md : une valeur inconnue posée sur Base ou Hébergement es
   assert.strictEqual(lancer(ajout("**Base** : sqlite"), { PULSE_GARDE_TECHNIQUE_OFF: "1" }), null, "désactivation ponctuelle");
   fs.writeFileSync(tech, avant);
 });
+
+test("sécurité : HSTS élargi ou npm install en ligne → accord demandé ; secret en NEXT_PUBLIC_ → refusé ; PULSE_GARDE_SECURITE_OFF=1 → passe", () => {
+  const d = projet("securite");
+  fs.writeFileSync(path.join(d, "next.config.ts"), 'const hsts = "max-age=63072000";\n');
+  const hsts = { tool_name: "Edit", tool_input: { file_path: path.join(d, "next.config.ts"), old_string: '"max-age=63072000"', new_string: '"max-age=63072000; includeSubDomains; preload"' }, cwd: d };
+  const r = lancer(hsts);
+  assert.strictEqual(r.permissionDecision, "ask");
+  assert.match(r.permissionDecisionReason, /includeSubDomains/);
+  assert.strictEqual(lancer(hsts, { PULSE_GARDE_SECURITE_OFF: "1" }), null);
+
+  const docker = { tool_name: "Write", tool_input: { file_path: path.join(d, "Dockerfile"), content: "FROM node:22\nRUN npm install\n" }, cwd: d };
+  assert.strictEqual(lancer(docker).permissionDecision, "ask");
+
+  const env = { tool_name: "Write", tool_input: { file_path: path.join(d, "src", "config", "env-public.ts"), content: "NEXT_PUBLIC_API_TOKEN: z.string(),\n" }, cwd: d };
+  const refus = lancer(env);
+  assert.strictEqual(refus.permissionDecision, "deny");
+  assert.match(refus.permissionDecisionReason, /src\/config\/env\.ts/);
+});
+
+test("sécurité : un état déjà présent avant l'écriture ne bloque pas les autres modifications du fichier", () => {
+  const d = projet("securite-deja");
+  fs.writeFileSync(path.join(d, "next.config.ts"), 'const hsts = "max-age=63072000; includeSubDomains";\nconst a = 1;\n');
+  const edit = { tool_name: "Edit", tool_input: { file_path: path.join(d, "next.config.ts"), old_string: "const a = 1;", new_string: "const a = 2;" }, cwd: d };
+  assert.strictEqual(lancer(edit), null);
+});

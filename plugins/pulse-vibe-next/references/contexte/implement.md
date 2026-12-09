@@ -8,4 +8,5 @@
 - Recette réalisée qui demande un outil sur le poste (`envoi-email`, `paiement`) : ajouter sa ligne à « Tester en local » de `README.md` (`pulse-aidd pile reference readme.md`).
 - Composant d'interface écrit ou modifié : lancer `pulse-aidd pile reference react.md --checklists` et l'appliquer (la référence entière, `pulse-aidd pile reference react.md`, quand une ligne ne suffit pas à décider) ; `npx shadcn@latest add <composant>` s'il manque, puis rôles du thème uniquement. Animation, survol ou défilement à réaliser : `pulse-aidd pile reference mouvement.md`.
 - Une erreur de Next.js liée à Cache Components (route bloquante, donnée non mise en cache lue hors de `Suspense`, donnée de requête dans `"use cache"`) se corrige comme le message le propose : `[stream]` → envelopper dans `Suspense` ; `[cache]` → `"use cache"` pour une donnée commune à tous ; jamais `export const dynamic`.
+- Sécurité : les outils de `src/lib/securite/` dès la première écriture (`pulse-aidd pile contexte security`).
 - Avant de rendre la main : `npm run check`, `npm run typecheck`, `npm test` (et `npm run format` pour la mise en forme).

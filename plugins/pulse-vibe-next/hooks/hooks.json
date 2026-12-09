@@ -1,5 +1,5 @@
 {
-  "description": "Pulse Next.js – garde-fou du pack (scripts/garde.js), actif seulement dans un projet Pulse qui déclare ce pack : refuse de modifier, déplacer ou supprimer une migration de drizzle/ déjà enregistrée dans Git (une migration appliquée ne se rejoue pas : on en génère une nouvelle).",
+  "description": "Pulse Next.js – garde-fou du pack (scripts/garde.js), actif seulement dans un projet Pulse qui déclare ce pack : refuse de modifier, déplacer ou supprimer une migration de drizzle/ déjà enregistrée dans Git (une migration appliquée ne se rejoue pas : on en génère une nouvelle), et demande l'accord avant d'affaiblir la sécurité de la mise en ligne (npm install à la place de npm ci, HSTS élargi, 'unsafe-eval' en ligne) ; refuse un secret déclaré en NEXT_PUBLIC_.",
   "hooks": {
     "PreToolUse": [
       {
