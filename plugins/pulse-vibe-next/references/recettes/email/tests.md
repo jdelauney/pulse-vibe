@@ -226,6 +226,10 @@ function createSut() {
     thenReponseGenerique() {
       expect(reponse).toMatchObject({ status: true });
     },
+    async thenComptePresent(email: string) {
+      const comptes = await db.select().from(user).where(eq(user.email, email));
+      expect(comptes).toHaveLength(1);
+    },
     async thenCompteAbsent(email: string) {
       const comptes = await db.select().from(user).where(eq(user.email, email));
       expect(comptes).toHaveLength(0);
@@ -385,6 +389,20 @@ describe("E-mails de compte", () => {
       );
 
       sut.thenRefuseAvecLeCode("INVALID_TOKEN");
+    });
+
+    it("US-XXX-7 – Le lien reçu par Camille ne supprime pas le compte de Léo", async () => {
+      await sut.givenCompte("camille@exemple.fr", "motdepasse-solide", true);
+      await sut.givenCompte("leo@exemple.fr", "motdepasse-solide", true);
+      await sut.givenConnectee("camille@exemple.fr", "motdepasse-solide");
+      await sut.whenDemandeLaSuppression();
+      await sut.givenConnectee("leo@exemple.fr", "motdepasse-solide");
+
+      await sut.whenConfirmeLaSuppression("camille@exemple.fr");
+
+      sut.thenRefuseAvecLeCode("INVALID_TOKEN");
+      await sut.thenComptePresent("leo@exemple.fr");
+      await sut.thenComptePresent("camille@exemple.fr");
     });
   });
 });

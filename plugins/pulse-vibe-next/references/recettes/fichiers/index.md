@@ -341,7 +341,7 @@ Le code des tests : `pulse-aidd pile recette fichiers tests`
 ## Points à vérifier
 
 - Un envoi réel vers un service S3 (test de bout en bout et parcours manuel) : non exécuté lors de la rédaction (pas de compte).
-- Le refus d'un PUT dont la taille diffère du `content-length` signé : attendu d'après la signature SigV4, à constater une fois chez le service.
+- PUT d'une autre taille ou d'un autre type que signés : 403, rien de stocké (constaté sur RustFS le 2026-12-09) ; à constater chez le service choisi.
 - Le nom d'erreur `NotFound` d'un objet absent (`HeadObjectCommand`) : le test de l'adapter le double. Une clé sans le droit de lister le bucket reçoit souvent un refus (403) à la place : d'où ce droit dans les prérequis.
 - `refresh()` dans une action appelée depuis `startTransition` (hors `<form action>`) : la liste doit se mettre à jour ; sinon, appelez `router.refresh()` après `confirmerEnvoiAction`.
 - Essai réel du 2026-10-06 (ancienne organisation, base PGlite, stockage factice) : le test « L'envoi échoue en route » passait 3 fois sur 3, sur ordinateur et sur téléphone ; il a révélé qu'une coupure réseau faisait basculer la page sur l'écran d'erreur (corrigé : `try/catch` autour du `fetch`). Parcours Playwright à rejouer dans la nouvelle organisation.

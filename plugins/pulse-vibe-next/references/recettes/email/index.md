@@ -170,6 +170,13 @@ Fonctionnalité: E-mails du compte
       Quand quelqu'un confirme la suppression avec un jeton inventé
       Alors le compte reste en place
 
+    @US-XXX-7 @integration @securite
+    Exemple: Le lien reçu par Camille ne supprime pas le compte de Léo
+      Étant donné Camille a demandé la suppression de son compte
+      Quand Léo, connecté, confirme avec le lien reçu par Camille
+      Alors la confirmation est refusée
+      Et les comptes de Camille et de Léo restent en place
+
   Règle: Un nom saisi s'affiche comme du texte dans l'e-mail
 
     @US-XXX-4 @unitaire @securite
@@ -216,7 +223,7 @@ Fonctionnalité: E-mails du compte
   - Dépend de : Tn+2
   - Fichiers : à créer : `src/features/compte/actions/changer-adresse-email.action.ts`, `demander-suppression-compte.action.ts`, `confirmer-suppression-compte.action.ts`, `src/features/compte/components/sections/formulaire-adresse.tsx`, `suppression-compte.tsx`, `confirmation-suppression.tsx`, `src/features/compte/components/containers/changement-adresse.container.tsx`, `suppression-compte.container.tsx`, `confirmation-suppression.container.tsx`, `lien-suppression.container.tsx`, `app/(connecte)/compte/supprimer/page.tsx`, `app/(public)/compte-supprime/page.tsx` · à modifier : `src/features/compte/components/containers/compte.container.tsx`
   - Vérification : US-XXX critères 6 et 7 – les deux parcours à la main, avec Mailpit
-  - Tests : « Adresse déjà prise : même réponse… », « Un lien inventé ne supprime rien » (intégration)
+  - Tests : « Adresse déjà prise : même réponse… », « Un lien inventé ne supprime rien », « Le lien reçu par Camille ne supprime pas le compte de Léo » (intégration)
   - Attention : chaque table métier qui appartient à une personne référence `user.id` avec `onDelete: "cascade"` : ses lignes partent avec le compte
 - [ ] **Tn+4 – Parcours de bout en bout avec Mailpit** · US-XXX
   - Objectif : les parcours avec e-mail sont vérifiés automatiquement
@@ -243,7 +250,8 @@ Le code des tests : `pulse-aidd pile recette email tests`
 - **S11 – Messages d'erreur** : inscription, « mot de passe oublié » et changement d'adresse répondent la même chose qu'un compte existe ou non ; l'envoi part après la réponse (`after()`). Une connexion refusée est journalisée avec son motif, sans l'adresse.
 - Liens courts : 1 heure pour la confirmation d'adresse, le mot de passe et la suppression ; ceux du mot de passe et de la suppression servent une seule fois. Le lien de confirmation n'ouvre pas de session : un lien volé ne donne pas accès au compte. Un nouveau mot de passe ferme les autres sessions.
 - **Changement d'adresse** : l'adresse change seulement quand la nouvelle confirme ; l'ancienne reçoit une alerte, que la nouvelle soit libre ou non.
-- **Suppression du compte** : demandée connecté, confirmée par un lien reçu à l'adresse du compte, puis par un dernier clic. Sessions, comptes et chaque table métier liée à `user.id` en cascade partent avec lui.
+- **Suppression du compte** : demandée connecté, confirmée par un lien reçu à l'adresse du compte, puis par un dernier clic. Sessions, comptes et chaque table métier liée à `user.id` en cascade partent avec lui. Le jeton du lien est lié au compte qui l'a demandé : présenté par une autre session, il est refusé (`INVALID_TOKEN`, lu dans better-auth 1.7.29 et prouvé par un test).
+- **S5 – Adresses de retour des liens** : better-auth vérifie le `callbackURL` des liens de confirmation d'adresse et de mot de passe : un chemin du site, ou une adresse de `trustedOrigins` (`BETTER_AUTH_URL`) ; tout autre site est refusé (`INVALID_CALLBACK_URL`), et les chemins `//…` ou `/\…` aussi (lu dans better-auth 1.7.29).
 
 ## Pièges connus
 
