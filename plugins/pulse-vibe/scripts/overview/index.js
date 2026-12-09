@@ -3,23 +3,35 @@
 //
 //   pulse-aidd overview                     collecter puis construire (usage de la commande)
 //   pulse-aidd overview collecter           relève les faits du projet (dossier courant) dans donnees/inventaire.json
+//   pulse-aidd overview collecter --pour-claude [US-XXX]
+//                                           relève les faits, puis affiche le résumé à partir duquel Claude rédige les
+//                                           vues (resume.js) : 3 fonctionnalités au plus, ou celle-ci seule
+//   pulse-aidd overview vues                valide le brouillon de Claude (aidd_docs/overview.brouillon.json, vues.js),
+//                                           range les vues acceptées dans donnees/vues.json, les refus dans
+//                                           donnees/refus.json, et efface le brouillon dans tous les cas
 //   pulse-aidd overview construire [--fini | --redaction]
 //                                           recopie la page et écrit donnees/donnees.js (« redaction » : la page se
 //                                           relit toutes les 3 secondes jusqu'à « fini »)
 //   --us US-XXX (avec ou sans action) : la page s'ouvre sur la fiche de cette fonctionnalité (meta.ouvrir).
 //   --pack <chemin> : le module de visite du pack de pile déclaré (ligne overview: de son info, passée par pulse-aidd) ;
 //                     ce qu'il relève dans le code rejoint la visite (pack.js).
+// À chaque collecte, les vues déjà rédigées sont revérifiées (empreintes de leurs sources) : une vue dont une source a
+// changé passe « à revoir » ; un brouillon laissé par une commande interrompue est effacé.
 // Sortie : « Page de la visite : <chemin de index.html> », puis le compte par niveau et ce qui n'a pas pu être lu.
-// Code 0, même quand les documents manquent (la page le dit) ; 1 pour une erreur d'écriture, avec sa raison.
+// Codes : 0 ; 2 quand des éléments du brouillon sont refusés (Claude corrige et relance) ; 1 pour une erreur
+// d'écriture ou un brouillon illisible, avec sa raison.
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 const { Collecte } = require("./collecter");
-const { dossierVisite, ecrireInventaire, construire } = require("./construire");
+const { dossierVisite, ecrireInventaire, ecrireAtomique, lireJson, construire } = require("./construire");
+const { valider, verifierGardees } = require("./vues");
+const { resume } = require("./resume");
 const { normaliserUs } = require("../constats");
 
-const USAGE = "Usage : pulse-aidd overview [collecter | construire [--fini | --redaction]] [--us US-XXX]";
+const USAGE = "Usage : pulse-aidd overview [collecter [--pour-claude] | vues | construire [--fini | --redaction]] [--us US-XXX]";
+const BROUILLON = "aidd_docs/overview.brouillon.json";
 
 const valeur = (args, option) => {
   const i = args.indexOf(option);
@@ -38,34 +50,127 @@ function pluriel(n, un, plusieurs) {
   return `${n} ${n > 1 ? plusieurs : un}`;
 }
 
+/** Le contexte de validation des vues : l'inventaire, et la lecture des lignes des fichiers du projet. */
+function contexte(racine, inventaire) {
+  const cache = new Map();
+  return {
+    inventaire: new Map((inventaire.elements || []).map((e) => [e.id, e])),
+    lireLignes(chemin) {
+      if (!cache.has(chemin)) {
+        let lignes = null;
+        try {
+          const p = path.join(racine, chemin);
+          if (fs.statSync(p).size <= 1024 * 1024) lignes = fs.readFileSync(p, "utf8").split(/\r?\n/);
+        } catch {
+          lignes = null;
+        }
+        cache.set(chemin, lignes);
+      }
+      return cache.get(chemin);
+    },
+  };
+}
+
+function effacerBrouillon(racine) {
+  const f = path.join(racine, BROUILLON);
+  if (!fs.existsSync(f)) return false;
+  fs.rmSync(f, { force: true });
+  return true;
+}
+
 function collecter(racine, pack) {
+  const lignes = [];
+  if (effacerBrouillon(racine)) lignes.push(`Un brouillon laissé par une visite interrompue (${BROUILLON}) a été effacé.`);
   const inventaire = new Collecte(racine, { versionPulse: versionPulse(), pack }).lancer();
   const { dossier } = dossierVisite(racine);
-  ecrireInventaire(dossier, inventaire.toJSON());
+  const donnees = inventaire.toJSON();
+  ecrireInventaire(dossier, donnees);
+  // Les vues rédigées gardées sont revérifiées sur le projet tel qu'il est maintenant.
+  const fichierVues = path.join(dossier, "donnees", "vues.json");
+  const anciennes = lireJson(fichierVues, null);
+  if (anciennes && Array.isArray(anciennes.vues) && anciennes.vues.length) {
+    const vues = verifierGardees(anciennes.vues, contexte(racine, donnees));
+    ecrireAtomique(fichierVues, `${JSON.stringify({ ...anciennes, vues }, null, 1)}\n`);
+    const aRevoir = vues.filter((v) => v.aRevoir).length;
+    if (aRevoir) lignes.push(`Vues rédigées à revoir (le projet a changé depuis) : ${aRevoir} sur ${vues.length}.`);
+  }
   const n = inventaire.compter();
-  const lignes = [
-    `Faits relevés : ${pluriel(n.decrit, "décrit", "décrits")} dans les documents, ${pluriel(n.repere, "repéré", "repérés")} dans le code, ${n["a-confirmer"]} à confirmer.`,
-  ];
-  const ecarts = [...inventaire.elements.values()].filter((e) => e.details && e.details.ecart).length;
-  if (ecarts) lignes.push(`Écarts entre les documents et le code : ${ecarts}.`);
+  lignes.push(`Faits relevés : ${pluriel(n.decrit, "décrit", "décrits")} dans les documents, ${pluriel(n.repere, "repéré", "repérés")} dans le code, ${n["a-confirmer"]} à confirmer.`);
+  const ecarts = [...inventaire.elements.values()].filter((e) => e.details && e.details.ecart);
+  if (ecarts.length) {
+    lignes.push(`Écarts entre les documents et le code : ${ecarts.length}.`);
+    const dire = (e) => (e.details.ecart === "non-repere"
+      ? `« ${e.titre} » (${e.id}) : prévu pour un test automatique, aucun test ne le cite`
+      : e.type === "test"
+        ? `un test cite un exemple que les documents ne décrivent pas (${e.id.split("@")[0].replace(/^test:/, "")})`
+        : `« ${e.titre} » (${e.id}) : dans le code, relié à aucune fonctionnalité`);
+    lignes.push(...ecarts.slice(0, 5).map((e) => `- ${dire(e)}`));
+    if (ecarts.length > 5) lignes.push(`- et ${ecarts.length - 5} autres, dans la vue « Écarts ».`);
+  }
   if (!inventaire.get("application:application")) lignes.push("Aucun brief (docs/brief.md) : la visite reste vide tant que l'idée n'est pas décrite.");
   if (inventaire.meta.code) lignes.push(`Code de l'application lu avec le pack ${inventaire.meta.code.pack || "de pile"} : ${pluriel(inventaire.meta.code.elements, "élément", "éléments")}.`);
   const p = inventaire.meta.perimetre;
   if (p.illisibles.length) lignes.push(`Non lus : ${p.illisibles.join(", ")}.`);
-  return lignes;
+  return { lignes, donnees };
+}
+
+/** Valide le brouillon, range les vues acceptées (remplaçant celles du même id) et les refus ; efface le brouillon. */
+function rangerVues(racine) {
+  const fichier = path.join(racine, BROUILLON);
+  if (!fs.existsSync(fichier)) return { code: 1, lignes: [`Aucun brouillon à valider : écrivez d'abord ${BROUILLON}.`] };
+  const texte = fs.readFileSync(fichier, "utf8");
+  effacerBrouillon(racine);
+  let brouillon;
+  try {
+    brouillon = JSON.parse(texte);
+  } catch (e) {
+    const pos = Number((/position (\d+)/.exec(e.message) || [])[1]);
+    let ou = "";
+    if (Number.isInteger(pos)) {
+      const avant = texte.slice(0, pos).split("\n");
+      ou = ` (ligne ${avant.length}, colonne ${avant[avant.length - 1].length + 1})`;
+    }
+    return { code: 1, lignes: [`Brouillon illisible${ou} : ${e.message}. Réécrivez-le en JSON valide, puis relancez pulse-aidd overview vues.`] };
+  }
+  const { dossier } = dossierVisite(racine);
+  const inventaire = lireJson(path.join(dossier, "donnees", "inventaire.json"), null);
+  if (!inventaire) return { code: 1, lignes: ["Aucun inventaire : lancez d'abord pulse-aidd overview collecter."] };
+  const fichierVues = path.join(dossier, "donnees", "vues.json");
+  const existantes = lireJson(fichierVues, { vues: [] }).vues || [];
+  const r = valider(brouillon, { ...contexte(racine, inventaire), existantes: new Map(existantes.map((v) => [v.id, v])) });
+  const gardees = existantes.filter((v) => !r.vues.some((n) => n.id === v.id));
+  ecrireAtomique(fichierVues, `${JSON.stringify({ meta: { date: new Date().toISOString(), refuses: r.refus.length }, vues: [...gardees, ...r.vues] }, null, 1)}\n`);
+  ecrireAtomique(path.join(dossier, "donnees", "refus.json"), `${JSON.stringify({ refus: r.refus }, null, 1)}\n`);
+  const lignes = [`${pluriel(r.acceptes, "élément accepté", "éléments acceptés")} dans ${pluriel(r.vues.length, "vue", "vues")}, ${pluriel(r.refus.length, "refusé", "refusés")}.`];
+  if (r.refus.length) lignes.push("Refus (corrigez ces éléments seulement : réécrivez le brouillon avec eux seuls et « \"reprise\": true », puis relancez) :", ...r.refus.map((x) => `- ${x}`));
+  return { code: r.refus.length ? 2 : 0, lignes };
 }
 
 function principal(args, racine = process.cwd()) {
   const action = args[0] && !args[0].startsWith("--") ? args[0] : "";
-  if (action && !["collecter", "construire"].includes(action)) {
+  if (action && !["collecter", "construire", "vues"].includes(action)) {
     console.log(USAGE);
     return 1;
   }
+  const usBrut = valeur(args, "--us") || valeur(args, "--pour-claude");
+  const us = /^US-\d+$/i.test(usBrut) ? normaliserUs(usBrut) : "";
+  if (action === "vues") {
+    const r = rangerVues(racine);
+    console.log(r.lignes.join("\n"));
+    return r.code;
+  }
   const lignes = [];
-  if (!action || action === "collecter") lignes.push(...collecter(racine, valeur(args, "--pack")));
+  if (!action || action === "collecter") {
+    const c = collecter(racine, valeur(args, "--pack"));
+    if (args.includes("--pour-claude")) {
+      const { dossier } = dossierVisite(racine);
+      const vues = lireJson(path.join(dossier, "donnees", "vues.json"), { vues: [] }).vues || [];
+      console.log(resume(c.donnees, { us, vues }));
+      return 0;
+    }
+    lignes.push(...c.lignes);
+  }
   if (!action || action === "construire") {
-    const i = args.indexOf("--us");
-    const us = i >= 0 && /^US-\d+$/i.test(args[i + 1] || "") ? normaliserUs(args[i + 1]) : "";
     const r = construire(racine, { fini: !args.includes("--redaction"), ouvrir: us ? `us:${us}` : "" });
     lignes.unshift(`Page de la visite : ${r.page}`);
     if (!r.git) lignes.push("Ce dossier n'est pas un dépôt Git : la page est rangée dans le dossier temporaire de l'ordinateur.");
@@ -83,4 +188,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { principal };
+module.exports = { principal, BROUILLON };

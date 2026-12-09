@@ -8,6 +8,13 @@
   const premiere = (s, sorte) => ((s.details || {}).etapes || []).filter((e) => e.sorte === sorte).map((e) => e.texte);
   const phrase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+  /** Une branche « si … alors … » tirée d'un scénario (étapes) ou d'un critère (contexte, action, résultat). */
+  function brancheDe(el, depuis) {
+    if (el.type === "scenario") return { depuis, el, si: premiere(el, "contexte").concat(premiere(el, "action")).join(", puis ") || el.titre, alors: premiere(el, "resultat").join(", et ") || el.titre };
+    const d = el.details || {};
+    return { depuis, el, si: [d.contexte, d.action].filter(Boolean).join(", et ") || el.titre, alors: d.resultat || el.titre };
+  }
+
   /** Le graphe d'une fonctionnalité : { noeuds: [{ id, cle, sorte, libelle, niveau, raison }], liens: [{ de, vers }], independants: [élément] }. */
   PO.grapheProcessus = function (us) {
     const acteur = PO.lies(us.id, "acteur")[0];
@@ -32,7 +39,7 @@
         const id = "regle-" + ++k;
         noeuds.push({ id, cle: liste[0].id, sorte: "decision", libelle: regle, niveau: "decrit" });
         liens.push({ de: "debut", vers: id });
-        for (const s of liste) branches.push({ depuis: id, el: s, si: premiere(s, "contexte").concat(premiere(s, "action")).join(", puis "), alors: premiere(s, "resultat").join(", et ") || s.titre });
+        for (const s of liste) branches.push(brancheDe(s, id));
       }
     } else {
       const criteres = PO.lies(us.id, "critere").sort((a, b) => ((a.details || {}).n || 0) - ((b.details || {}).n || 0));
@@ -44,16 +51,32 @@
         liens.push({ de: "debut", vers: "selon" });
         depuis = "selon";
       }
-      for (const c of lisibles) branches.push({ depuis, el: c, si: [c.details.contexte, c.details.action].filter(Boolean).join(", et "), alors: c.details.resultat });
+      for (const c of lisibles) branches.push(brancheDe(c, depuis));
+    }
+    // Enchaînements rédigés par Pulse (vue processus:US-XXX) : un exemple qui en suit un autre. Un exemple indépendant
+    // qu'un enchaînement relie prend place dans le parcours.
+    const redigee = PO.vueRedigee("processus:" + us.id.slice(3));
+    const enchainements = [];
+    for (const e of (redigee && redigee.enchainements) || []) {
+      for (const id of [e.de, e.vers]) {
+        const i = independants.findIndex((x) => x.id === id);
+        if (i < 0) continue;
+        const [el] = independants.splice(i, 1);
+        branches.push(brancheDe(el, id === e.de ? "debut" : null));
+      }
+      if (branches.some((b) => b.el.id === e.de) && branches.some((b) => b.el.id === e.vers)) enchainements.push(e);
     }
     branches.forEach((b, i) => {
       const si = "si-" + i;
       const alors = "alors-" + i;
       noeuds.push({ id: si, cle: b.el.id, sorte: "etape", libelle: "Si " + b.si, niveau: b.el.niveau, raison: b.el.raison });
       noeuds.push({ id: alors, cle: b.el.id, sorte: "resultat", libelle: "Alors " + b.alors, niveau: b.el.niveau, raison: b.el.raison });
-      liens.push({ de: b.depuis, vers: si }, { de: si, vers: alors });
+      if (b.depuis) liens.push({ de: b.depuis, vers: si });
+      liens.push({ de: si, vers: alors });
     });
-    return { noeuds, liens, independants };
+    const rangDe = (id) => branches.findIndex((b) => b.el.id === id);
+    for (const e of enchainements) liens.push({ de: "alors-" + rangDe(e.de), vers: "si-" + rangDe(e.vers), redige: e });
+    return { noeuds, liens, independants, enchainements, vue: redigee };
   };
 
   function dessiner(graphe, titre) {
@@ -63,7 +86,7 @@
     const fleche = "fleche-" + Math.random().toString(36).slice(2, 8);
     const svg = PO.svg("svg", { class: "diagramme", width: dispo.largeur, height: dispo.hauteur, viewBox: "0 0 " + dispo.largeur + " " + dispo.hauteur, role: "group", "aria-label": "Diagramme : " + titre },
       PO.svg("defs", {}, PO.svg("marker", { id: fleche, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "8", markerHeight: "8", orient: "auto-start-reverse" }, PO.svg("path", { d: "M0,0 L10,5 L0,10 z", class: "pointe" }))),
-      dispo.traces.map((t) => PO.svg("polyline", { class: "trait", points: t.points.map((p) => p.join(",")).join(" "), "marker-end": "url(#" + fleche + ")" })),
+      dispo.traces.map((t) => PO.svg("polyline", { class: "trait" + (graphe.liens.some((l) => l.redige && l.redige.prevu && l.de === t.de && l.vers === t.vers) ? " trait-prevu" : ""), points: t.points.map((p) => p.join(",")).join(" "), "marker-end": "url(#" + fleche + ")" })),
       graphe.noeuds.map((n) => {
         const p = dispo.positions[n.id];
         const l = lignes.get(n.id);
@@ -79,12 +102,14 @@
   function lectureTexte(graphe) {
     const n = new Map(graphe.noeuds.map((x) => [x.id, x]));
     const suivants = (id) => graphe.liens.filter((l) => l.de === id).map((l) => n.get(l.vers));
-    const branche = (si) => PO.el("li", {}, si.libelle + " — " + suivants(si.id).map((a) => a.libelle).join(" ; "), si.niveau === "a-confirmer" ? " (à confirmer)" : "");
+    const branche = (si) => PO.el("li", {}, si.libelle + " — " + suivants(si.id).filter((a) => a.sorte === "resultat").map((a) => a.libelle).join(" ; "), si.niveau === "a-confirmer" ? " (à confirmer)" : "");
+    const vers = (id) => (n.get(id) || {}).libelle || id;
     return PO.el("ol", {},
       PO.el("li", { texte: "Départ : " + n.get("debut").libelle }),
       suivants("debut").map((x) => (x.sorte === "decision"
         ? PO.el("li", {}, (x.id === "selon" ? "" : "Règle : ") + x.libelle, PO.el("ul", {}, suivants(x.id).map(branche)))
-        : branche(x))));
+        : branche(x))),
+      graphe.liens.filter((l) => l.redige).map((l) => PO.el("li", { texte: "Ensuite : " + vers(l.de) + " → " + vers(l.vers) + " (" + l.redige.libelle + ")" })));
   }
 
   PO.enregistrer({
@@ -105,7 +130,14 @@
       );
       if (graphe.noeuds.length === 1) PO.ajouter(main, PO.el("p", { class: "vide", texte: "Les étapes de cette fonctionnalité ne sont pas encore écrites : elles viendront de ses résultats attendus (/pulse:us) ou de sa spec (/pulse:spec)." }));
       else {
-        PO.ajouter(main, PO.el("p", { class: "aide", texte: "Chaque branche vient d'un exemple écrit dans la spec ou d'un résultat attendu. Entrée ouvre sa fiche ; touche i : d'où vient l'information." }), dessiner(graphe, us.titre), PO.lecture("Comment ça se passe", lectureTexte(graphe)));
+        PO.ajouter(main, PO.bandeauRevoir(graphe.vue), PO.el("p", { class: "aide", texte: "Chaque branche vient d'un exemple écrit dans la spec ou d'un résultat attendu. Entrée ouvre sa fiche ; touche i : d'où vient l'information." }), dessiner(graphe, us.titre), PO.lecture("Comment ça se passe", lectureTexte(graphe)));
+        if (graphe.enchainements.length) {
+          PO.ajouter(main, PO.el("h3", { texte: "Ce qui s'enchaîne" }), PO.el("p", { class: "aide", texte: "Rédigé par Pulse : quel exemple en suit un autre." }),
+            PO.el("ul", { class: "liste-elements" }, graphe.enchainements.map((e) => {
+              const a = PO.attributsRediges(e);
+              return PO.el("li", a, e.libelle, PO.marquesRedigees(a["data-id"]));
+            })));
+        }
       }
       if (graphe.independants.length) {
         PO.ajouter(main, PO.el("h3", { texte: "Cas indépendants" }), PO.el("p", { class: "aide", texte: "Leur place dans le parcours n'est écrite nulle part." }),

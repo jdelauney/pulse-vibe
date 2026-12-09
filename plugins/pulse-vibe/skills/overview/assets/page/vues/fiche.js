@@ -14,6 +14,26 @@
     return criteres.length && criteres[0].details ? criteres[0].details.resultat : "";
   };
 
+  /** La règle principale réécrite par Pulse (vue fiche:US-XXX), avec ses sources. */
+  function regleRedigee(us) {
+    const v = PO.vueRedigee("fiche:" + us.id.slice(3));
+    if (!v || !v.regle) return null;
+    const a = PO.attributsRediges(v.regle);
+    return [PO.el("dt", { texte: "La règle qui compte le plus" }), PO.el("dd", a, v.regle.libelle, PO.marquesRedigees(a["data-id"]))];
+  }
+  /** Liens vers les vues rédigées qui citent cette fonctionnalité ou ses éléments. */
+  function liensRediges(us) {
+    const ids = new Set([us.id, ...PO.lies(us.id).map((x) => x.id)]);
+    const cite = (v) => JSON.stringify(v).split('"').some((s) => ids.has(s));
+    const liens = [];
+    const vues = { carte: "Voir la carte", cycle: "Voir le cycle de vie", sequence: "Voir la séquence", trajet: "Voir le trajet des données" };
+    for (const [type, texte] of Object.entries(vues)) {
+      const v = PO.vuesRedigees(type).find(cite);
+      if (v) liens.push(" ", PO.lien(texte + (type === "carte" ? "" : " : " + (v.titre || v.id)), type, type === "carte" ? null : v.id, "bouton"));
+    }
+    return liens;
+  }
+
   function ficheUs(main, us) {
     const d = us.details || {};
     const acteur = PO.lies(us.id, "acteur")[0];
@@ -28,10 +48,11 @@
       d.action ? PO.el("p", { class: "recit" }, "« En tant que ", PO.el("strong", { texte: acteur ? acteur.titre.toLowerCase() : "utilisateur" }), ", je souhaite " + d.action + (d.objectif ? " afin de " + d.objectif : "") + ". »") : null,
       PO.el("dl", { class: "faits" },
         resultat ? [PO.el("dt", { texte: "Résultat attendu" }), PO.el("dd", { texte: resultat })] : null,
-        regles.length ? [PO.el("dt", { texte: "La règle qui compte le plus" }), PO.el("dd", { "data-id": regles[0].id, texte: regles[0].titre })] : null,
+        regleRedigee(us) || (regles.length ? [PO.el("dt", { texte: "La règle qui compte le plus" }), PO.el("dd", { "data-id": regles[0].id, texte: regles[0].titre })] : null),
         d.priorite ? [PO.el("dt", { texte: "Priorité" }), PO.el("dd", { texte: d.priorite })] : null,
         d.plan ? [PO.el("dt", { texte: "Réalisation" }), PO.el("dd", { texte: d.plan.faites + " tâche" + (d.plan.faites > 1 ? "s" : "") + " sur " + d.plan.taches + " cochées dans le plan" })] : null),
-      PO.el("p", { class: "liens-vues" }, PO.lien("Voir comment ça se passe", "processus", us.id, "bouton")),
+      PO.el("p", { class: "liens-vues" }, PO.lien("Voir comment ça se passe", "processus", us.id, "bouton"), liensRediges(us)),
+      PO.bandeauRevoir(PO.vueRedigee("fiche:" + us.id.slice(3))),
     );
     const code = PO.lies(us.id).filter((x) => DANS_LE_CODE.includes(x.type)).sort((a, b) => DANS_LE_CODE.indexOf(a.type) - DANS_LE_CODE.indexOf(b.type) || (a.titre || "").localeCompare(b.titre || ""));
     if (code.length) {

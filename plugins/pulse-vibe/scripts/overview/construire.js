@@ -96,4 +96,4 @@ function construire(racine, { fini = true, ouvrir = "" } = {}) {
   return { dossier, page: path.join(dossier, "index.html"), git, inventaire };
 }
 
-module.exports = { dossierVisite, ecrireInventaire, construire, texteDonnees, PAGE };
+module.exports = { dossierVisite, ecrireInventaire, ecrireAtomique, lireJson, construire, texteDonnees, PAGE };

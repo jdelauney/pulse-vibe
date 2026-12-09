@@ -35,6 +35,7 @@
 <p>Vous voulez voir votre application d'un coup d'œil ? Pulse ouvre dans votre navigateur une page qui la fait visiter. Vous y trouvez les fonctionnalités, les user stories rangées dessous, et ce qui se passe pas à pas, tiré des scénarios de vos specs.</p>
 <p>Chaque information indique d'où elle vient : le brief, le PRD, une spec, un test. Une pastille dit aussi ce qu'on en sait : <strong>décrit</strong> dans un document, <strong>repéré</strong> parce qu'un test le vérifie, ou <strong>à confirmer</strong>, avec la raison.</p>
 <p>Pulse relève ces informations dans vos fichiers, sans rien inventer et sans rien modifier. La page s'ouvre en quelques secondes.</p>
+<p>Pendant que vous la parcourez, Pulse rédige les vues détaillées : la carte de l'application, le cycle de vie d'une information, qui parle à qui quand on clique, le chemin d'une donnée saisie et des visites guidées. Chaque phrase cite sa source ; Pulse vérifie que cette source existe avant de l'afficher. La page se complète toute seule, sans la recharger.</p>
 </section>
 
 <section id="pourquoi">
@@ -72,15 +73,17 @@
 <section id="arguments">
 <h2>Comment la lancer</h2>
 <!-- auto:forme -->
-<pre class="commande"><code>/pulse:overview [US-XXX]</code></pre>
-<p class="legende">Entre crochets <code>[ ]</code> : facultatif. Entre chevrons <code>&lt; &gt;</code> : à remplacer par votre valeur. La barre <code>|</code> sépare les choix possibles. Facultatif : ouvrir la visite sur cette fonctionnalité.</p>
+<pre class="commande"><code>/pulse:overview [US-XXX | rapide]</code></pre>
+<p class="legende">Entre crochets <code>[ ]</code> : facultatif. Entre chevrons <code>&lt; &gt;</code> : à remplacer par votre valeur. La barre <code>|</code> sépare les choix possibles. Facultatif : la visite sur cette fonctionnalité, ou sans les vues rédigées.</p>
 <!-- /auto:forme -->
 <ul>
 <li><strong>Rien</strong> : la page s'ouvre sur l'accueil, avec une visite guidée de quelques étapes.</li>
-<li><strong>Le numéro d'une user story</strong> : la page s'ouvre directement sur elle.</li>
+<li><strong>Le numéro d'une user story</strong> : la page s'ouvre directement sur elle, et Pulse rédige ses vues détaillées.</li>
+<li><strong><code>rapide</code></strong> : la page s'ouvre avec les faits relevés seulement, sans vues rédigées.</li>
 </ul>
 <pre class="commande"><code>/pulse:overview</code></pre>
 <pre class="commande"><code>/pulse:overview US-002</code></pre>
+<pre class="commande"><code>/pulse:overview rapide</code></pre>
 </section>
 
 <section id="produit">
@@ -90,10 +93,15 @@
 <thead><tr><th>Vue</th><th>Ce qu'elle montre</th></tr></thead>
 <tbody>
 <tr><td>Accueil</td><td>Votre application en quelques chiffres, et les documents trouvés.</td></tr>
+<tr><td>Carte de l'application</td><td>Les personnes, les parties de l'application, les informations gardées et les services extérieurs, et qui travaille avec qui.</td></tr>
 <tr><td>Arborescence</td><td>Les fonctionnalités, leurs user stories, leurs critères et leurs scénarios, chacun avec sa fiche.</td></tr>
-<tr><td>Processus</td><td>Le déroulé d'une user story, étape par étape, tiré de ses scénarios.</td></tr>
+<tr><td>Processus</td><td>Le déroulé d'une user story, étape par étape, tiré de ses scénarios ; Pulse y ajoute quel exemple en suit un autre.</td></tr>
+<tr><td>Cycle de vie</td><td>Les états d'une information (demandée, confirmée…) et ce qui la fait passer de l'un à l'autre.</td></tr>
+<tr><td>Séquence</td><td>Qui parle à qui, dans l'ordre, quand on lance une action : la personne, l'écran, l'application, la base, un service extérieur.</td></tr>
+<tr><td>Trajet des données</td><td>Le chemin d'une information saisie, du formulaire jusqu'à l'endroit où elle est gardée ou transmise.</td></tr>
 <tr><td>Base de données</td><td>Les informations enregistrées et leurs liens. Avec le pack Next.js : les tables de votre base, leurs colonnes en mots et un schéma ; sinon, les informations du glossaire.</td></tr>
 <tr><td>Écarts</td><td>Ce qui est décrit sans test, et les noms qui diffèrent d'un document à l'autre.</td></tr>
+<tr><td>Exploration guidée</td><td>Une visite pas à pas, d'une vue à l'autre, à partir d'une action concrète.</td></tr>
 </tbody>
 </table>
 <h3>Avec le pack Next.js</h3>
@@ -104,13 +112,16 @@
 <li><strong>Les tables de la base</strong>, lues dans le dernier état enregistré par <code>npm run db:generate</code>.</li>
 </ul>
 <p>Chaque fiche de fonctionnalité gagne une partie « Dans le code » : les écrans, les actions et les informations que ses tests ou son plan relient à elle. Un écran relié à aucune fonctionnalité apparaît dans « Écarts ».</p>
-<p>Les autres vues du menu (carte, cycle de vie, classes…) sont grisées tant que Pulse ne sait pas encore les remplir ; leur raison s'affiche.</p>
+<h3>Les vues rédigées par Pulse</h3>
+<p>Pulse rédige les vues détaillées de trois user stories au plus à chaque lancement, en commençant par le parcours principal. Il vous dit lesquelles attendent : relancez la commande avec leur numéro pour les obtenir. Une phrase tirée d'un scénario que le code ne montre pas encore est marquée « prévu dans la spec », en pointillés.</p>
+<p>Les vues Classes et Dépendances arrivent avec une prochaine version de Pulse : elles restent grisées au menu.</p>
 </section>
 
 <section id="risques">
 <h2>Risques et précautions</h2>
 <ul>
-<li><strong>Vos fichiers restent tels quels.</strong> La commande lit seulement.</li>
+<li><strong>Vos fichiers restent tels quels.</strong> La commande lit seulement. Le brouillon des vues rédigées est effacé dès que Pulse l'a vérifié.</li>
+<li><strong>Une phrase sans source vérifiable n'est jamais affichée.</strong> Touche <kbd>i</kbd> sur une phrase rédigée : vous voyez les documents ou les lignes de code dont elle vient.</li>
 <li><strong>Vos clés secrètes restent hors de la page.</strong> Les fichiers <code>.env</code> sont écartés avant toute lecture.</li>
 <li><strong>« Repéré » veut dire « vérifié par un test ».</strong> Une tâche cochée dans un plan ne suffit pas : sans test, l'élément reste « décrit ».</li>
 </ul>
@@ -121,6 +132,7 @@
 <details class="probleme"><summary>La page ne s'ouvre pas</summary><p>Pulse vous donne son adresse. Copiez-la dans la barre d'adresse de votre navigateur.</p></details>
 <details class="probleme"><summary>La page est presque vide</summary><p>Pulse ne montre que ce qui est écrit dans vos documents. Sans brief, il vous propose de commencer par <a href="brainstorm.html"><code>/pulse:brainstorm</code></a> ; sans user stories, par <a href="us.html"><code>/pulse:us</code></a>.</p></details>
 <details class="probleme"><summary>Une table est « à confirmer »</summary><p>Son fichier a changé depuis le dernier état enregistré de la base. Lancez <code>npm run db:generate</code>, puis relancez <code>/pulse:overview</code>.</p></details>
+<details class="probleme"><summary>Une vue est marquée « à revoir »</summary><p>Le projet a changé depuis sa rédaction : une de ses sources a bougé. Relancez <code>/pulse:overview</code> : Pulse la réécrit.</p></details>
 <details class="probleme"><summary>Tout est « décrit », rien n'est « repéré »</summary><p>Un élément devient « repéré » quand un test cite son scénario. Les tests écrits pendant <a href="spirc.html"><code>/pulse:spirc</code></a> le font d'eux-mêmes.</p></details>
 </section>
 
@@ -129,8 +141,8 @@
 <div class="conversation" data-titre="Exemple : visiter son application">
 <p data-role="vous">/pulse:overview</p>
 <p data-role="claude">La visite de votre application est ouverte dans votre navigateur.
-Elle montre 3 fonctionnalités et 7 user stories ; 12 éléments sont vérifiés par un test.
-La vue « Écarts » en signale 4 : commencez par elle.</p>
+Elle montre maintenant la carte de l'application, le cycle de vie d'une réservation et une visite guidée pour 3 user stories.
+La vue « Écarts » signale 4 points : commencez par elle. Les vues détaillées de US-005 viendront avec /pulse:overview US-005.</p>
 </div>
 </section>
 

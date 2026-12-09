@@ -29,3 +29,6 @@ Thumbs.db
 
 # Les fichiers générés propres à la pile retenue (dépendances installées, constructions…)
 # sont ajoutés par /pulse:tech lors de la mise en place.
+
+# Brouillon de /pulse:overview, effacé par Pulse après sa lecture
+aidd_docs/overview.brouillon.json
