@@ -11,3 +11,11 @@ Conservez les pages déjà listées par d'autres recettes (par exemple `/facture
 
 `/api/stripe/webhook` reste hors du `matcher` : Stripe n'a pas de cookie de session. Avec la recette `langues` : voir `connexion`, étape 12.
 
+Les réponses de ces pages dépendent de la session : dans `next.config.ts`, ajoutez leurs adresses à `cheminsPrives` (aucun cache ne les garde) :
+
+<!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
+```ts
+  // Recette paiement : pages connectées.
+  "/paiement/:path*",
+```
+

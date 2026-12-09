@@ -41,3 +41,11 @@ export const config = {
 };
 ```
 
+
+Les pages connectées ont aussi une adresse avec la langue (`/en/compte`) : dans `next.config.ts`, ajoutez à `cheminsPrives` chaque ligne de `PAGES_CONNECTEES` précédée de `/:langue` (aucun cache ne garde ces pages) :
+
+<!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
+```ts
+  // Recette langues : pages connectées avec le préfixe de langue.
+  "/:langue/compte/:path*",
+```

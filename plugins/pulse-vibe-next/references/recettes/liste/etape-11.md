@@ -98,5 +98,13 @@ export const config = {
 };
 ```
 
+Les réponses de cette page dépendent de la session : dans `next.config.ts`, ajoutez son adresse à `cheminsPrives` (aucun cache ne les garde) :
+
+<!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
+```ts
+  // Recette liste : page connectée.
+  "/factures/:path*",
+```
+
 Avec la recette `langues` : voir `connexion`, étape 12.
 
