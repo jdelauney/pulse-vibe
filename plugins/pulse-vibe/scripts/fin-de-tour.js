@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pulse – point d'entrée des hooks Stop et SubagentStop, actif seulement dans un projet Pulse :
 // quand l'agent rend la main, contrôle les seuls fichiers écrits pendant le tour (relevé de tour.js) :
-// règles contrôlées du projet, clés secrètes, défauts « IA » graves, nouveaux constats « à corriger » d'une spec ou
+// règles contrôlées du projet, clés secrètes, défauts « IA » graves, contrôles 🔴 du pack de pile (controles-pack.js), nouveaux constats « à corriger » d'une spec ou
 // d'un plan (documents.js), et contrôles automatiques de « Commandes du projet »
 // pendant une réalisation (pendantUneTache) ; un contrôle en échec bloque seulement si sa sortie nomme
 // un fichier du tour. Chaque fichier suit les règles de sa propre racine Git (tour.parRacine).
@@ -70,6 +70,8 @@ function constatsFichiers(racine, fichiers) {
     }
     // Défauts « IA » sûrs (defauts.js) : les 🔴 seulement ; les 🟠 vont au reviewer.
     for (const d of require("./defauts").constats(racine, fichier, contenu, { graves: true })) constats.push(d.message);
+    // Contrôles du pack de pile déclaré (controles-pack.js) : ses 🔴, seulement ceux que le tour a apportés.
+    for (const d of require("./controles-pack").constatsDuPack(racine, fichier, contenu, { graves: true, nouveaux: true })) constats.push(d.message);
   }
   return constats;
 }

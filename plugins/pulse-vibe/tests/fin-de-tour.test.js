@@ -500,6 +500,50 @@ test("défaut « IA » bloquant (defauts.js) dans un fichier écrit : bloqué ; 
   assert.strictEqual(lancer(d2, e2), null);
 });
 
+// Un pack de pile d'essai : son module signale « interditPack( » en 🔴 et « aRevoir( » en 🟠.
+const MODULE_PACK = `module.exports.constats = (racine, fichier, contenu, { graves }) => contenu.split("\\n").flatMap((l, i) => [
+  ...(l.includes("interditPack(") ? [{ gravite: "🔴", ligne: i + 1, code: "interdit", message: fichier + ", ligne " + (i + 1) + " : interditPack refusé (sécurité)." }] : []),
+  ...(!graves && l.includes("aRevoir(") ? [{ gravite: "🟠", ligne: i + 1, code: "revoir", message: "à revoir" }] : []),
+]);\n`;
+function avecPack(d) {
+  ecrire(d, "docs/technical.md", "# Technique\n\n**Pack de pile Pulse** : essai\n");
+  ecrire(d, "../pack-essai.js", MODULE_PACK);
+  require("../scripts/controles-pack").noter(tour.racineGit(d), path.join(d, "..", "pack-essai.js"));
+}
+const commiter = (d) => {
+  spawnSync("git", ["add", "-A"], { cwd: d });
+  spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"], { cwd: d });
+};
+
+test("contrôles du pack (ligne controles: de son info) : un 🔴 apporté par le tour bloque ; 🟠 seul, ou 🔴 déjà commité : pas de blocage", () => {
+  const d = projet({ regles: "" });
+  avecPack(d);
+  const e = { session_id: session() };
+  ecrire(d, "src/a.ts", "interditPack(x);\n");
+  noter(d, e, "src/a.ts");
+  const s = lancer(d, e);
+  assert.strictEqual(s.decision, "block");
+  assert.match(s.reason, /src\/a\.ts, ligne 1 : interditPack refusé/);
+
+  const d2 = projet({ regles: "" });
+  avecPack(d2);
+  ecrire(d2, "src/b.ts", "interditPack(ancien);\n");
+  commiter(d2);
+  const e2 = { session_id: session() };
+  ecrire(d2, "src/b.ts", "interditPack(ancien);\naRevoir(y);\nconst z = 1;\n");
+  noter(d2, e2, "src/b.ts");
+  assert.strictEqual(lancer(d2, e2), null);
+});
+
+test("pack déclaré dont le module est introuvable : aucun contrôle de pack, sans erreur", () => {
+  const d = projet({ regles: "" });
+  ecrire(d, "docs/technical.md", "# Technique\n\n**Pack de pile Pulse** : absent-ici\n");
+  const e = { session_id: session() };
+  ecrire(d, "src/a.ts", "interditPack(x);\n");
+  noter(d, e, "src/a.ts");
+  assert.strictEqual(lancer(d, e), null);
+});
+
 test("erreur corrigée pendant une réalisation : rappel d'inscrire le piège, une fois par tâche, sans bloquer", () => {
   const d = projet();
   const e = { session_id: session() };

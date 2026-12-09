@@ -7,6 +7,6 @@
   },
   "keywords": ["pulse", "pack-de-pile", "nextjs", "drizzle", "neon", "better-auth", "shadcn", "francais"],
   "dependencies": [
-    { "name": "pulse", "version": "^0.77" }
+    { "name": "pulse", "version": "^0.78" }
   ]
 }

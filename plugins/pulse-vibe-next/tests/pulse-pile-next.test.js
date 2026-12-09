@@ -680,6 +680,12 @@ test("deploy : relier Neon à Vercel pas à pas, chaque étape suivie de sa vér
   assert.match(relier, /réserver une variable à la construction/);
 });
 
+test("info : controles: donne le chemin, lisible par Node, du module de contrôles de fin de tour", () => {
+  const chemin = (/^controles: (.+)$/m.exec(lancer("info").stdout) || [])[1];
+  assert.ok(chemin && fs.existsSync(chemin), chemin);
+  assert.strictEqual(typeof require(chemin).constats, "function");
+});
+
 test("info : le pack déclare les familles de qualité qu'il couvre (organisation)", () => {
   assert.match(lancer("info").stdout, /^couvre: organisation$/m);
 });

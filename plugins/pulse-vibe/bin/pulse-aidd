@@ -148,6 +148,9 @@ trouver() { # trouver <references|assets> <nom> : le chemin partagé, sinon celu
 # Un pack de pile est un plugin qui fournit, dans son bin/, un outil pulse-pile-<id> :
 #   pulse-pile-<id> info                 id, nom, resume, version (une ligne « clé: valeur » chacun)
 #   pulse-pile-<id> contexte <libellé>   consignes du pack : une commande, `piles` ou `code` (un libellé inconnu ne renvoie rien)
+#   info peut ajouter « couvre: » (familles de qualité remplacées), « domaines: » (bac à sable) et « controles: <chemin
+#   d'un module Node> » : constats(racine, fichier, contenu, { graves }) → [{ gravite, ligne, code, message }], appliqué
+#   par fin-de-tour.js (🔴 du tour) et pulse-aidd defauts ; le chemin est noté à chaque contexte (scripts/controles-pack.js).
 # Le projet le déclare dans docs/technical.md : « **Pack de pile Pulse** : <id> ».
 
 pack_declare() {
@@ -157,6 +160,14 @@ pack_declare() {
 
 pack_info() { # pack_info <id> <clé>
   "pulse-pile-$1" info 2>/dev/null | sed -n "s/^$2: *//p" | head -n 1
+}
+
+noter_controles() { # le module de contrôles du pack déclaré, noté pour les hooks (qui ne voient pas le bin/ des plugins)
+  local id chemin; id="$(pack_declare)"
+  [ -n "$id" ] && command -v "pulse-pile-$id" >/dev/null 2>&1 || return 0
+  chemin="$(pack_info "$id" controles)"
+  [ -n "$chemin" ] && node "$RACINE/scripts/controles-pack.js" noter "$chemin" >/dev/null 2>&1
+  return 0
 }
 
 piles() {
@@ -257,6 +268,7 @@ contexte() { # contexte <commande> [--sans-communes | --sans-noyau]
     printf '\n(pulse-aidd : commande inconnue « %s ». Commandes : %s)\n' "$1" "$(ls "$RACINE/skills" | tr '\n' ' ')"
     return 0
   fi
+  noter_controles
   [ "$2" = "--sans-communes" ] || [ "$2" = "--sans-noyau" ] || afficher "Règles communes Pulse" "$REF/regles-communes.md"
   [ "$2" = "--sans-communes" ] || modules "$1"
   case "$1" in

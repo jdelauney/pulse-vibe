@@ -1,5 +1,5 @@
 // Chaque règle se déclenche : un contrôle muet passerait pour un contrôle qui réussit.
-// Une famille de règles = un fichier de tests/regles/ qui exporte :
+// Une famille de règles = un fichier de tests/regles/ (du cœur ou d'un pack : plugins/<pack>/tests/regles/) qui exporte :
 //   regles()                  la liste des codes de règles, lue dans le module qui les applique (jamais recopiée) ;
 //   declenchees(exemple, ctx) les codes qu'un exemple déclenche (synchrone ou promesse) ; ctx.dossier() donne un dossier
 //                             temporaire neuf ;
@@ -16,18 +16,21 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const DOSSIER = path.join(__dirname, "regles");
-const familles = fs.readdirSync(DOSSIER).filter((f) => f.endsWith(".js")).sort();
+// Les familles du cœur, puis celles des packs (plugins/<pack>/tests/regles/), nommées « <pack>/<famille> ».
+const PLUGINS = path.join(__dirname, "..", "..");
+const DOSSIERS = [path.join(__dirname, "regles"), ...fs.readdirSync(PLUGINS).filter((p) => p !== "pulse-vibe").map((p) => path.join(PLUGINS, p, "tests", "regles")).filter((d) => fs.existsSync(d))];
+const familles = DOSSIERS.flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith(".js")).sort().map((f) => path.join(d, f)));
 
 const ctx = { dossier: () => fs.mkdtempSync(path.join(os.tmpdir(), "pulse-regle-")) };
 
 test("des familles de règles sont déclarées", () => {
-  assert.ok(familles.length >= 6, familles.join(", "));
+  assert.ok(familles.length >= 6, familles.map((f) => path.basename(f)).join(", "));
 });
 
 for (const fichier of familles) {
-  const famille = require(path.join(DOSSIER, fichier));
-  const nom = fichier.replace(/\.js$/, "");
+  const famille = require(fichier);
+  const pack = path.basename(path.resolve(fichier, "..", "..", ".."));
+  const nom = (pack === "pulse-vibe" ? "" : `${pack}/`) + path.basename(fichier, ".js");
 
   test(`${nom} : chaque règle a ses deux exemples, et chaque exemple sa règle`, () => {
     const codes = famille.regles();

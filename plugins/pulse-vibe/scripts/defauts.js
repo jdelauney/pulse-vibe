@@ -9,6 +9,7 @@
 // que s'il ne peut pas viser du code légitime : « rien à signaler plutôt qu'une fausse alerte ». Un anti-pattern que
 // docs/design.md cite (le choix volontaire y est justifié, comme anti-patterns.md le prévoit) n'est pas signalé.
 // fin-de-tour.js bloque sur les 🔴 des fichiers écrits pendant le tour ; les 🟠 vont au reviewer.
+// `pulse-aidd defauts` ajoute les contrôles du pack de pile déclaré (controles-pack.js), 🔴 et 🟠.
 // Laissés de côté : tests, docs/, aidd_docs/, dépendances et dossiers construits.
 // Codes de sortie : 0 aucun 🔴 ; 1 au moins un 🔴 ; 2 chemin introuvable.
 // Module : constats(racine, fichier, contenu, { graves }) → [{ gravite, ligne, message }], REGLES, ECARTES.
@@ -202,6 +203,8 @@ function principal(args) {
       continue;
     }
     tous.push(...constats(racine, f, contenu));
+    // Contrôles du pack de pile déclaré (ligne « controles: » de son info), toutes gravités.
+    tous.push(...require("./controles-pack").constatsDuPack(racine, f, contenu));
   }
   if (!tous.length) {
     console.log("Aucun défaut détecté.");

@@ -100,3 +100,26 @@ test("chaque inscription dans ROUTES_SANS_ORIGINE vise une route de la recette, 
     }
   }
 });
+
+test("contrôles de fin de tour (controles-securite.js) : aucun constat sur les entités générées, chaque base", () => {
+  const { constats } = require("../scripts/controles-securite");
+  const { validerDescription } = require("../scripts/entite");
+  const { genererFichiers } = require("../scripts/entite-modeles");
+  const { EXEMPLES } = require("../scripts/verifier-entite");
+  const relevés = [];
+  for (const base of ["neon", "postgres", "mariadb"])
+    for (const { description } of EXEMPLES)
+      for (const f of genererFichiers(validerDescription(JSON.parse(JSON.stringify(description))).entite, { base }))
+        for (const c of constats(SQUELETTE, f.chemin, f.contenu)) relevés.push(`${base} ${c.message}`);
+  assert.deepStrictEqual(relevés, []);
+});
+
+test("contrôles de fin de tour : aucun 🔴 sur le squelette ni sur le code des recettes", () => {
+  const { constats } = require("../scripts/controles-securite");
+  const relevés = [];
+  for (const bloc of blocsDesRecettes()) {
+    if (bloc.ajout && /^next\.config\./.test(bloc.chemin)) continue;
+    for (const c of constats(SQUELETTE, bloc.chemin, bloc.contenu, { graves: true })) relevés.push(`${c.message} (${bloc.source})`);
+  }
+  assert.deepStrictEqual(relevés, []);
+});
