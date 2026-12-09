@@ -149,6 +149,7 @@ Le code des tests : `pulse-aidd pile recette routes-de-service tests`
 
 - Vercel, documentation « Cron Jobs » (« Managing Cron Jobs », « Usage and Pricing », `vercel.json` → `crons`) : en-tête `Authorization: Bearer <CRON_SECRET>`, une tâche par jour sur l'offre gratuite, production seulement.
 - Next.js 16.4, documentation embarquée : `01-app/03-api-reference/04-functions/revalidateTag.mdx` (profil `"max"`) ; `02-guides/migrating-to-cache-components.mdx` (`updateTag` réservé aux actions).
+- Essai du 2026-12-09 (chaîne construite, `next start`, base PGlite) : tâche sans secret, avec « Bearer undefined » ou avec un autre secret : 401 ; avec `CRON_SECRET` : 200. Webhook non signé, signé il y a 10 minutes : 401 ; signé : « traite », puis « deja-recu » au renvoi ; 70 Ko : 413. Rafraîchissement sans secret : 401, étiquette inconnue : 400, `contenus` : 200. Sans aucun secret réglé : 503 pour les trois. `scripts/tache.sh purge` (`.env` avec `APP_PORT` et `CRON_SECRET`) : `{"fait":true}` ; tâche `../x` refusée (code 2).
 - systemd : `systemd.timer` (`OnCalendar`, `Persistent`) ; curl : option `--config -` (lecture des options sur l'entrée).
 
 ## Points à vérifier

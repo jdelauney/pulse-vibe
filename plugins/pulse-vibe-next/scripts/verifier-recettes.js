@@ -75,6 +75,7 @@ const CHAINES_SERVEUR = [
   ["connexion", "fichiers"],
   ["connexion", "limite", "formulaire-public"],
   ["mesure-reelle"],
+  ["routes-de-service"],
 ];
 
 // Chemins (relatifs au dépôt) dont dépend chaque chaîne : un changement ici les fait toutes vérifier.
