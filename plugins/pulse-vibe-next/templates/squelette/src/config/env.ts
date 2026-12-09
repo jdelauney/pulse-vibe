@@ -21,6 +21,9 @@ const verificationsCroisees: VerificationCroisee[] = [];
 export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
+    // Nombre de proxys de confiance devant le site (Vercel, Caddy, proxy du fournisseur : 1) :
+    // l'adresse IP du visiteur est celle qu'ajoute le premier d'entre eux (src/lib/securite/ip-du-client.ts).
+    PROXYS_DE_CONFIANCE: z.coerce.number().int().min(1).max(5).default(1),
   },
   extends: [envPublic],
   experimental__runtimeEnv: {},

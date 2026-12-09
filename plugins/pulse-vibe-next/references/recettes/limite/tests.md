@@ -129,8 +129,9 @@ describe("Limiteur en base", () => {
 <!-- fichier: src/lib/helpers/limite/__tests__/ip-et-message.test.ts -->
 ```ts
 // src/lib/helpers/limite/__tests__/ip-et-message.test.ts
+import { ipDuClient } from "@src/lib/securite/ip-du-client";
 import { describe, expect, it } from "vitest";
-import { ipDepuis, messageLimite } from "../ip-et-message";
+import { messageLimite } from "../ip-et-message";
 
 describe("Limite de requêtes", () => {
   describe("Au-delà de la limite, la personne reçoit un message clair", () => {
@@ -147,13 +148,13 @@ describe("Limite de requêtes", () => {
       const unProxy = new Headers({
         "x-forwarded-for": "198.51.100.9, 203.0.113.7",
       });
-      expect(ipDepuis(unProxy)).toBe("203.0.113.7");
+      expect(ipDuClient(unProxy)).toBe("203.0.113.7");
       // Deux proxys en chaîne : l'avant-dernière adresse.
       const deuxProxys = new Headers({
         "x-forwarded-for": "198.51.100.9, 203.0.113.7, 10.0.0.1",
       });
-      expect(ipDepuis(deuxProxys, 2)).toBe("203.0.113.7");
-      expect(ipDepuis(new Headers({ "x-real-ip": "203.0.113.8" }))).toBe(
+      expect(ipDuClient(deuxProxys, 2)).toBe("203.0.113.7");
+      expect(ipDuClient(new Headers({ "x-real-ip": "203.0.113.8" }))).toBe(
         "203.0.113.8",
       );
     });

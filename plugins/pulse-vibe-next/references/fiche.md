@@ -56,7 +56,7 @@ Projet créé avant cette organisation : il garde la sienne (« Organisation des
 19. **`proxy.ts` sert au confort** : il lit la **présence** du cookie de session et redirige vers `/connexion`, avec un `matcher` qui exclut `api`, `_next/static`, `_next/image` et les fichiers publics. La protection réelle est dans `utilisateurConnecte()` et dans chaque action. Seule lecture en base permise dans le proxy : l'existence d'un contenu publié, pour un vrai 404 (recette `seo`).
 20. **HTML saisi par une personne** : l'afficher en texte simple ; si du HTML doit vraiment s'afficher, le nettoyer avec `isomorphic-dompurify` avant `dangerouslySetInnerHTML`.
 21. **Journaux** (`logger` de `src/lib/logger.ts`) : côté serveur, dans les actions et les Route Handlers ; jamais de mot de passe, de jeton, ni de donnée personnelle dans un message.
-22. **En-têtes de sécurité** : déjà envoyés par `next.config.ts` ; les compléter là si un service l'exige.
+22. **En-têtes de sécurité** : déjà envoyés par `next.config.ts` ; les compléter là si un service l'exige. **`src/lib/securite/`**, à la place d'un code fait main : `secretEgal`/`porteurValide` (secret), `cheminDeRetour` (adresse de retour reçue), `adresseWeb` (adresse saisie), `ipDuClient` (IP), `lireCorpsBorne` (corps d'un Route Handler public), `typeReel` (fichier envoyé).
 
 ## 5. Base de données (Drizzle + Neon)
 
