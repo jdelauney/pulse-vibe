@@ -28,7 +28,7 @@ Argument : `$ARGUMENTS` (vide : la visite entière ; `US-XXX` : ouvrir la visite
 1. **Relever** : lancer `pulse-aidd overview` (avec `US-XXX` : `pulse-aidd overview --us US-XXX`, la page s'ouvre alors sur la fiche de cette fonctionnalité). La sortie donne le chemin de la page (« Page de la visite : <chemin> »), le nombre de faits par niveau et les écarts.
 2. **Ouvrir** la page selon « Ouvrir une page » (dans le contexte de la commande).
 3. **Dire** en trois phrases au plus :
-   - ce que la visite montre (nombre de fonctionnalités, d'exemples de parcours, de faits repérés dans le code) ;
+   - ce que la visite montre (nombre de fonctionnalités, d'exemples de parcours, de faits repérés dans le code ; avec un pack de pile, la ligne « Code de l'application lu… » : écrans, actions et tables y figurent) ;
    - les écarts, s'il y en a, en une phrase (« 2 exemples prévus pour être testés ne le sont pas encore ») ;
    - la vue à regarder en premier : « Écarts » s'il y en a, sinon « Commencer la visite guidée ».
 4. **Sans brief** (ligne « Aucun brief » dans la sortie) : la page s'ouvre quand même, presque vide ; proposer `/pulse:brainstorm` pour raconter l'idée, ou `/pulse:nouveau` pour un projet neuf.

@@ -92,10 +92,19 @@
 <tr><td>Accueil</td><td>Votre application en quelques chiffres, et les documents trouvés.</td></tr>
 <tr><td>Arborescence</td><td>Les fonctionnalités, leurs user stories, leurs critères et leurs scénarios, chacun avec sa fiche.</td></tr>
 <tr><td>Processus</td><td>Le déroulé d'une user story, étape par étape, tiré de ses scénarios.</td></tr>
+<tr><td>Base de données</td><td>Les informations enregistrées et leurs liens. Avec le pack Next.js : les tables de votre base, leurs colonnes en mots et un schéma ; sinon, les informations du glossaire.</td></tr>
 <tr><td>Écarts</td><td>Ce qui est décrit sans test, et les noms qui diffèrent d'un document à l'autre.</td></tr>
 </tbody>
 </table>
-<p>Les autres vues du menu (carte, base de données, écrans…) sont grisées tant que Pulse ne sait pas encore les remplir ; leur raison s'affiche.</p>
+<h3>Avec le pack Next.js</h3>
+<p>Pulse lit aussi le code de votre application, sans le lancer :</p>
+<ul>
+<li><strong>Les écrans</strong>, avec leur adresse et qui peut les ouvrir.</li>
+<li><strong>Les actions</strong> (créer, modifier, supprimer), avec les champs à remplir.</li>
+<li><strong>Les tables de la base</strong>, lues dans le dernier état enregistré par <code>npm run db:generate</code>.</li>
+</ul>
+<p>Chaque fiche de fonctionnalité gagne une partie « Dans le code » : les écrans, les actions et les informations que ses tests ou son plan relient à elle. Un écran relié à aucune fonctionnalité apparaît dans « Écarts ».</p>
+<p>Les autres vues du menu (carte, cycle de vie, classes…) sont grisées tant que Pulse ne sait pas encore les remplir ; leur raison s'affiche.</p>
 </section>
 
 <section id="risques">
@@ -111,6 +120,7 @@
 <h2>Problèmes et solutions</h2>
 <details class="probleme"><summary>La page ne s'ouvre pas</summary><p>Pulse vous donne son adresse. Copiez-la dans la barre d'adresse de votre navigateur.</p></details>
 <details class="probleme"><summary>La page est presque vide</summary><p>Pulse ne montre que ce qui est écrit dans vos documents. Sans brief, il vous propose de commencer par <a href="brainstorm.html"><code>/pulse:brainstorm</code></a> ; sans user stories, par <a href="us.html"><code>/pulse:us</code></a>.</p></details>
+<details class="probleme"><summary>Une table est « à confirmer »</summary><p>Son fichier a changé depuis le dernier état enregistré de la base. Lancez <code>npm run db:generate</code>, puis relancez <code>/pulse:overview</code>.</p></details>
 <details class="probleme"><summary>Tout est « décrit », rien n'est « repéré »</summary><p>Un élément devient « repéré » quand un test cite son scénario. Les tests écrits pendant <a href="spirc.html"><code>/pulse:spirc</code></a> le font d'eux-mêmes.</p></details>
 </section>
 

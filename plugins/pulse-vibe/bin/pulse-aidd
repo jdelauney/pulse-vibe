@@ -151,7 +151,9 @@ trouver() { # trouver <references|assets> <nom> : le chemin partagé, sinon celu
 #   pulse-pile-<id> contexte <libellé>   consignes du pack : une commande, `piles` ou `code` (un libellé inconnu ne renvoie rien)
 #   info peut ajouter « couvre: » (familles de qualité remplacées), « domaines: » (bac à sable) et « controles: <chemin
 #   d'un module Node> » : constats(racine, fichier, contenu, { graves }) → [{ gravite, ligne, code, message }], appliqué
-#   par fin-de-tour.js (🔴 du tour) et pulse-aidd defauts ; le chemin est noté à chaque contexte (scripts/controles-pack.js).
+#   par fin-de-tour.js (🔴 du tour) et pulse-aidd defauts ; le chemin est noté à chaque contexte (scripts/controles-pack.js) ;
+#   « overview: <chemin d'un module Node> » : collecter({ racine, fichiers }) → { elements, fichiers, illisibles }, ce que
+#   le code dit pour /pulse:overview, lancé à part et borné dans le temps par pulse-aidd overview (scripts/overview/pack.js).
 # Le projet le déclare dans docs/technical.md : « **Pack de pile Pulse** : <id> ».
 
 pack_declare() {
@@ -504,7 +506,11 @@ case "$1" in
   defauts)
     shift; exec node "$RACINE/scripts/defauts.js" "$@" ;;
   overview)
-    shift; exec node "$RACINE/scripts/overview/index.js" "$@" ;;
+    # Le module de visite du pack déclaré (ligne overview: de son info) lit le code de l'application.
+    shift; pack_ov="$(pack_declare)"; chemin_ov=""
+    [ -n "$pack_ov" ] && command -v "pulse-pile-$pack_ov" >/dev/null 2>&1 && chemin_ov="$(pack_info "$pack_ov" overview)"
+    if [ -n "$chemin_ov" ]; then exec node "$RACINE/scripts/overview/index.js" "$@" --pack "$chemin_ov"; fi
+    exec node "$RACINE/scripts/overview/index.js" "$@" ;;
   ecran)
     shift; exec node "$RACINE/skills/ui/scripts/ecran.js" "$@" ;;
   seo)

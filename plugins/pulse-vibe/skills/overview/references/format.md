@@ -10,16 +10,21 @@ Un élément :
 
 | Champ | Contenu |
 |---|---|
-| `id` | `type:clé`, stable d'un lancement à l'autre : `us:US-012`, `critere:US-012-1`, `scenario:US-012-1`, `regle:US-012-R1`, `test:US-012-1@e2e/reserver.spec.ts`, `groupe:<dossier>`, `acteur:<nom>`, `objet:<nom>`, `service:<id>`, `fonctionnalite:<nom>`, `application:application` |
-| `type` | `application`, `acteur`, `fonctionnalite`, `groupe`, `us`, `critere`, `regle`, `scenario`, `etape`, `test`, `objet`, `service` |
+| `id` | `type:clé`, stable d'un lancement à l'autre : `us:US-012`, `critere:US-012-1`, `scenario:US-012-1`, `regle:US-012-R1`, `test:US-012-1@e2e/reserver.spec.ts`, `groupe:<dossier>`, `acteur:<nom>`, `objet:<nom>`, `service:<id>`, `fonctionnalite:<nom>`, `application:application` ; relevés dans le code par le pack : `ecran:/factures/:id`, `entree:/api/x`, `action:<nom>`, `lecture:<nom>`, `champ:<schéma>#<clé>`, `cas:<Classe>`, `entite:<Classe>`, `stockage:<Classe>`, `adaptateur:<Classe>`, `table:<nom>`, `enumeration:<nom>`, `fichier:<chemin>` |
+| `type` | `application`, `acteur`, `fonctionnalite`, `groupe`, `us`, `critere`, `regle`, `scenario`, `etape`, `test`, `objet`, `service` ; du code : `partie`, `ecran`, `entree`, `action`, `lecture`, `champ`, `cas`, `entite`, `stockage`, `adaptateur`, `table`, `colonne`, `enumeration`, `fichier` |
 | `titre` | le nom affiché, en mots de tous les jours |
 | `niveau` | `decrit` (lu dans un document), `repere` (une trace dans le code : un test qui cite l'exemple), `a-confirmer` |
 | `raison` | obligatoire avec `a-confirmer` : pourquoi, en une phrase |
 | `sources` | `[{ chemin, ligne?, extrait? }]` : chemin relatif au projet, extrait de 200 caractères au plus |
 | `liens` | identifiants des éléments reliés |
-| `details` | ce qui est propre au type (`etapes` d'un scénario, `plan` d'une US, `ecart`…) ; `ecart` vaut `non-repere` (exemple prévu pour un test automatique qu'aucun test ne cite) ou `non-decrit` (test qui cite un exemple inconnu) |
+| `relations` | facultatif, liens typés `[{ vers, nature, ligne? }]` (chacun aussi dans `liens`) ; `nature` : `importe`, `ecrit`, `lit`, `appelle`, `reference`, `implemente`, `contient` |
+| `details` | ce qui est propre au type (`etapes` d'un scénario, `plan` d'une US, `ecart`…) ; `ecart` vaut `non-repere` (exemple prévu pour un test automatique qu'aucun test ne cite) ou `non-decrit` (test qui cite un exemple inconnu ; écran, action ou traitement qu'aucun test étiqueté ni aucun plan ne relie à une US) ; `rattachement: "plan"` : relié à son US par le plan seulement |
 
-`meta` : `etat` (`redaction` ou `fini`), `date`, `versionPulse`, `pack`, `technique`, `parcours` et `ordre` (US dans l'ordre du parcours et de réalisation), `ouvrir` (élément sur lequel la page s'ouvre), `perimetre` (`lus` par dossier, `exclus` : fichiers de réglages secrets comptés sans être lus, `illisibles`).
+`meta` : `etat` (`redaction` ou `fini`), `date`, `versionPulse`, `pack`, `technique`, `parcours` et `ordre` (US dans l'ordre du parcours et de réalisation), `ouvrir` (élément sur lequel la page s'ouvre), `code` (`pack`, `elements` : ce que le module du pack a relevé), `perimetre` (`lus` par dossier, `exclus` : fichiers de réglages secrets comptés sans être lus, `illisibles`).
+
+## Module de visite d'un pack de pile
+
+La ligne `overview: <chemin>` de `pulse-pile-<id> info` désigne un module Node : `collecter({ racine, fichiers })` rend `{ elements, fichiers, illisibles }`. `fichiers` est le graphe des imports (`{ "<chemin>": ["<chemin importé>", …] }`) ; il sert à rattacher chaque élément du code à une US, par un test étiqueté qui l'importe (cinq fichiers au plus, liens vers les écrans compris), sinon par le plan qui nomme son fichier. Le module tourne dans un processus à part, arrêté au bout de 30 s ; un élément mal formé ou une source hors du projet sont écartés et comptés.
 
 ## Vues rédigées (`donnees/vues.json`)
 

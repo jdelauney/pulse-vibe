@@ -2,12 +2,16 @@
 // tests qui les citent, glossaire, dépendances. Aucune exécution du projet, aucune connexion à une base.
 //
 // Une classe par source (SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests,
-// SourceGlossaire, SourceTechnique, SourcePaquets), lancées par Collecte dans cet ordre ; puis les écarts :
+// SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack), lancées par Collecte dans cet ordre. SourcePack lance le
+// module de visite du pack de pile déclaré (option « pack » : son chemin, ligne overview: de son info ; pack.js) et
+// fusionne ce qu'il relève dans le code ; puis chaque élément du code est rattaché à une US : par un test étiqueté qui
+// l'importe (à cinq fichiers près, liens vers les écrans compris, puis deux pas le long des liens du pack ; un titre « US-XXX – … » sans numéro de scénario rattache aussi son
+// fichier), sinon par le plan de l'US qui nomme son fichier. Puis les écarts :
 //   - « à confirmer » (avec la raison) : US annoncée dont la fiche manque, fiche absente de la liste des US, critère
 //     illisible, scénario sans critère correspondant, test qui cite un scénario décrit nulle part, deux acteurs aux noms
 //     proches ;
 //   - details.ecart = "non-repere" : scénario automatisé (étiquette unitaire, integration ou bout-en-bout) qu'aucun test
-//     ne cite ; "non-decrit" : test qui cite un scénario inconnu.
+//     ne cite ; "non-decrit" : test qui cite un scénario inconnu, écran, action ou traitement rattaché à aucune US.
 // Repéré = cité par un test (étiquette US-XXX-n dans le fichier de test) ; une tâche cochée dans un plan ne suffit pas.
 // Jamais lus : fichiers d'environnement (.env*, .env.example compris), node_modules et dossiers de construction, .git,
 // fichiers de plus de 1 Mo. Chaque fichier lu ou écarté est compté dans meta.perimetre (sans nommer les écartés).
@@ -23,11 +27,20 @@ const { lireScenarios, lireCriteres } = require("./gherkin");
 const { servicesDe } = require("./services");
 const { DOSSIERS_IGNORES } = require("../chemins-sensibles");
 const { FICHIER_DE_TEST } = require("../preuve");
+const { lancerPack, filtrerElements } = require("./pack");
 const { normaliserUs } = require("../constats");
 
 const TAILLE_MAX = 1024 * 1024;
 const FICHIER_ENV = /(^|\/)\.env(\..*)?$|(^|\/)\.dev\.vars$|(^|\/)\.envrc$/i;
 const NIVEAUX_AUTOMATISES = ["unitaire", "integration", "bout-en-bout"];
+// Éléments du code rattachés à une US ; sans rattachement, les trois premiers sont « repérés sans être décrits ».
+const RATTACHABLES = ["ecran", "action", "cas", "lecture", "stockage", "adaptateur", "champ", "entree"];
+const SANS_US_EST_UN_ECART = ["ecran", "action", "cas"];
+// Un parcours de bout en bout atteint une action en cinq fichiers : page, liste, tableau, fenêtre de suppression, action.
+const PROFONDEUR_IMPORTS = 5;
+// Puis deux pas le long des liens du pack : une page ouverte par un lien mène à ses actions, une action à ses champs.
+const PAS_RELATIONS = 2;
+const NATURES_SUIVIES = ["appelle", "lit", "contient"];
 
 const versSlash = (f) => f.split(path.sep).join("/");
 const lignesDe = (texte) => String(texte || "").split(/\r?\n/);
@@ -64,8 +77,12 @@ function distance(a, b) {
 }
 
 class Collecte {
-  constructor(racine, { maintenant = new Date(), versionPulse = "" } = {}) {
+  constructor(racine, { maintenant = new Date(), versionPulse = "", pack = "" } = {}) {
     this.racine = path.resolve(racine);
+    this.cheminPack = pack;
+    this.imports = {};
+    this.fichiersPlan = new Map();
+    this.testsUs = new Map();
     this.inventaire = new Inventaire({ etat: "fini", date: maintenant.toISOString(), versionPulse, pack: null, perimetre: { lus: {}, exclus: 0, illisibles: [] } });
     this.fichiers = null;
   }
@@ -145,9 +162,83 @@ class Collecte {
 
   lancer() {
     for (const S of SOURCES) new S(this).lire();
+    this.rattacher();
     this.ecarts();
     this.inventaire.nettoyer();
     return this.inventaire;
+  }
+
+  /** Les fichiers atteints depuis un fichier en suivant ses imports (graphe du pack), lui compris. */
+  atteints(depart, profondeur = PROFONDEUR_IMPORTS) {
+    const vus = new Set([depart]);
+    let front = [depart];
+    for (let i = 0; i < profondeur && front.length; i++) {
+      const suivant = [];
+      for (const f of front) for (const g of this.imports[f] || []) if (!vus.has(g)) vus.add(g), suivant.push(g);
+      front = suivant;
+    }
+    return vus;
+  }
+
+  /** Chaque élément du code relié à son US : test étiqueté qui l'importe, sinon plan qui nomme son fichier. */
+  rattacher() {
+    const inv = this.inventaire;
+    const code = [...inv.elements.values()].filter((e) => RATTACHABLES.includes(e.type) && e.sources.length);
+    if (!code.length) return;
+    const parFichier = new Map();
+    for (const e of code) {
+      const f = e.sources[0].chemin;
+      if (!parFichier.has(f)) parFichier.set(f, []);
+      parFichier.get(f).push(e);
+    }
+    const rattache = new Set();
+    const parTest = new Map([...this.testsUs].map(([f, s]) => [f, new Set(s)]));
+    for (const t of inv.parType("test")) {
+      const us = t.liens.map((l) => inv.get(l)).filter((s) => s && s.type === "scenario").flatMap((s) => s.liens.filter((l) => l.startsWith("us:")));
+      const f = t.sources[0].chemin;
+      if (!parTest.has(f)) parTest.set(f, new Set());
+      for (const u of us) parTest.get(f).add(u);
+    }
+    for (const [fichierTest, ensemble] of parTest) {
+      const us = [...ensemble];
+      if (!us.length) continue;
+      // Les éléments atteints, puis ce qu'ils appellent, lisent ou demandent (liens du pack), deux pas au plus :
+      // une page atteinte par un lien mène à ses actions, une action à ses champs.
+      let front = [];
+      for (const f of this.atteints(fichierTest)) front.push(...(parFichier.get(f) || []));
+      const vus = new Set();
+      for (let pas = 0; pas <= PAS_RELATIONS && front.length; pas++) {
+        const suivant = [];
+        for (const e of front) {
+          if (vus.has(e.id)) continue;
+          vus.add(e.id);
+          for (const u of us) e.relier(u), inv.get(u) && inv.get(u).relier(e.id);
+          rattache.add(e.id);
+          for (const r of e.relations || []) {
+            const cible = NATURES_SUIVIES.includes(r.nature) && inv.get(r.vers);
+            if (cible && RATTACHABLES.includes(cible.type)) suivant.push(cible);
+          }
+        }
+        front = suivant;
+      }
+    }
+    for (const [usId, fichiers] of this.fichiersPlan) {
+      const u = inv.get(identifiant("us", usId));
+      if (!u) continue;
+      for (const f of fichiers) {
+        for (const e of parFichier.get(f) || []) {
+          if (rattache.has(e.id)) continue;
+          e.relier(u.id);
+          u.relier(e.id);
+          e.details = { ...(e.details || {}), rattachement: "plan" };
+        }
+      }
+    }
+    for (const e of code) {
+      if (!SANS_US_EST_UN_ECART.includes(e.type) || e.liens.some((l) => l.startsWith("us:"))) continue;
+      e.details = { ...(e.details || {}), ecart: "non-decrit" };
+      if (!e.raison) e.raison = "Repéré dans le code ; aucun test étiqueté ni aucun plan ne le relie à une fonctionnalité.";
+    }
   }
 
   ecarts() {
@@ -415,6 +506,9 @@ class SourcePlan extends Source {
       const faites = cases.filter((c) => /\[(x|X)\]/.test(c)).length;
       const us = this.c.inventaire.get(identifiant("us", id));
       if (us) us.details = { ...(us.details || {}), plan: { fichier: f.plan, taches: cases.length, faites } };
+      // Les fichiers du code nommés par le plan (`src/…`), pour rattacher ce qu'ils contiennent à l'US.
+      const nommes = new Set((texte.match(/`[^`\s]+\/[^`\s]+\.[a-z]{1,5}`/gi) || []).map((x) => x.slice(1, -1).replace(/^\.\//, "")));
+      if (nommes.size) this.c.fichiersPlan.set(id, nommes);
     }
   }
 }
@@ -427,6 +521,14 @@ class SourceTests extends Source {
       const texte = this.c.lire(f);
       if (texte === null) continue;
       lignesDe(texte).forEach((ligne, i) => {
+        // Titre de test qui cite une US sans numéro de scénario (« US-001 – … », tests générés) : le fichier reste
+        // rattaché à l'US, pour le code qu'il importe ; il ne repère aucun scénario.
+        for (const m of ligne.matchAll(/\b(US-\d+)(?![-\d])/gi)) {
+          const us = normaliserUs(m[1]);
+          if (!inv.get(identifiant("us", us))) continue;
+          if (!this.c.testsUs.has(f)) this.c.testsUs.set(f, new Set());
+          this.c.testsUs.get(f).add(identifiant("us", us));
+        }
         for (const m of ligne.matchAll(/\b(US-\d+)-(\d+)(?!\d)/gi)) {
           const sid = `${normaliserUs(m[1])}-${m[2]}`;
           const scenario = inv.get(identifiant("scenario", sid));
@@ -499,6 +601,24 @@ class SourcePaquets extends Source {
   }
 }
 
-const SOURCES = [SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests, SourceGlossaire, SourceTechnique, SourcePaquets];
+class SourcePack extends Source {
+  lire() {
+    if (!this.c.cheminPack) return;
+    const meta = this.c.inventaire.meta;
+    const r = lancerPack(this.c.cheminPack, { racine: this.c.racine, fichiers: this.c.listerFichiers() });
+    if (!r.ok) {
+      meta.perimetre.illisibles.push(`code de l'application (${r.raison})`);
+      return;
+    }
+    const { gardes, rejetes } = filtrerElements(r.sortie.elements);
+    for (const e of gardes) this.c.ajouter({ ...e, niveau: e.niveau || "repere" });
+    if (rejetes) meta.perimetre.illisibles.push(`${rejetes} élément${rejetes > 1 ? "s" : ""} du code mal formé${rejetes > 1 ? "s" : ""}, écarté${rejetes > 1 ? "s" : ""}`);
+    for (const x of r.sortie.illisibles || []) if (typeof x === "string") meta.perimetre.illisibles.push(x);
+    if (r.sortie.fichiers && typeof r.sortie.fichiers === "object") this.c.imports = r.sortie.fichiers;
+    meta.code = { pack: meta.pack, elements: gardes.length };
+  }
+}
+
+const SOURCES = [SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack];
 
 module.exports = { Collecte, SOURCES, cellules, cleNom };
