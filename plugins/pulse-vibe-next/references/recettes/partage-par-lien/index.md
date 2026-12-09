@@ -40,7 +40,7 @@ Aucune nouvelle variable. Le lien est construit sur `SITE_URL` (recette `seo`, o
 | `app/partage/[jeton]/page.tsx` | Page publique du lien (`noindex`, `no-referrer`) |
 | `app/(connecte)/factures/[id]/partage/page.tsx` | Page de gestion des liens d'une facture |
 | `next.config.ts` (modifié) | `/partage/:path*` dans `cheminsNonIndexes` et `cheminsPrives` |
-| `src/features/factures/components/sections/tableau-factures.tsx` (modifié) | Colonne « Partager » |
+| `src/features/factures/components/sections/tableau-factures.tsx` (modifié) | Lien « Partager » sous le nom du client |
 | `src/core/partages/__tests__/jeton-de-partage.test.ts` | Tests unitaires du jeton |
 | `src/core/partages/__tests__/creer-partage.use-case.test.ts` | Tests unitaires du use-case (doublure en mémoire) |
 | `src/db/partages/__tests__/partage.repository.test.ts` | Tests d'intégration (PGlite, ou MariaDB) |
@@ -140,4 +140,4 @@ Le code des tests : `pulse-aidd pile recette partage-par-lien tests`
 
 ## Points à vérifier
 
-- Le parcours `e2e/partage.spec.ts` : essayé à la main sur le projet d'essai de la chaîne, pas encore lancé par la CI.
+- Le parcours `e2e/partage.spec.ts` : essayé à la main le 2026-12-09 (projet de la chaîne, base PGlite, ordinateur et téléphone), pas encore lancé par la CI.

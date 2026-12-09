@@ -127,9 +127,16 @@ export function RevoquerPartageContainer({ partageId }: { partageId: string }) {
 // src/features/partages/components/sections/liens-ouverts.tsx
 import type { PartageVue } from "@src/core/partages/partage.entity";
 import { formaterDate } from "@src/lib/helpers/format/format";
-import { RevoquerPartageContainer } from "../containers/revoquer-partage.container";
+import type { ReactNode } from "react";
 
-export function LiensOuverts({ liens }: { liens: PartageVue[] }) {
+/** La section affiche ; le bouton de fermeture vient du container (`fermer`). */
+export function LiensOuverts({
+  liens,
+  fermer,
+}: {
+  liens: PartageVue[];
+  fermer: (partageId: string) => ReactNode;
+}) {
   if (liens.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -151,7 +158,7 @@ export function LiensOuverts({ liens }: { liens: PartageVue[] }) {
               ? `valable jusqu'au ${formaterDate(lien.expireLe)}`
               : "sans date de fin"}
           </span>
-          <RevoquerPartageContainer partageId={lien.id} />
+          {fermer(lien.id)}
         </li>
       ))}
     </ul>
@@ -167,6 +174,7 @@ import { notFound } from "next/navigation";
 import { partagesDeFacture } from "../../queries/partages-de-facture.query";
 import { LiensOuverts } from "../sections/liens-ouverts";
 import { CreationPartageContainer } from "./creation-partage.container";
+import { RevoquerPartageContainer } from "./revoquer-partage.container";
 
 export async function GestionPartageContainer({
   params,
@@ -194,7 +202,12 @@ export async function GestionPartageContainer({
         <h2 id="titre-liens-ouverts" className="text-lg font-medium">
           Liens ouverts
         </h2>
-        <LiensOuverts liens={donnees.liens} />
+        <LiensOuverts
+          liens={donnees.liens}
+          fermer={(partageId) => (
+            <RevoquerPartageContainer partageId={partageId} />
+          )}
+        />
       </section>
     </div>
   );
@@ -225,38 +238,12 @@ export default function PagePartageFacture(
 }
 ```
 
-Dans le tableau des factures, une colonne mène à cette page :
+Dans le tableau des factures, un lien « Partager » s'ajoute sous le nom du client : une colonne de plus déborderait de l'écran d'un téléphone.
 
-<!-- remplacer: src/features/factures/components/sections/tableau-factures.tsx -->
+<!-- remplacer-ligne: src/features/factures/components/sections/tableau-factures.tsx début: <TableCell className="font-medium">{facture.client}</TableCell> -->
 ```tsx
-        <TableHeader>
-          <TableRow>
-            <TableHead>Client</TableHead>
-            <TableHead>Statut</TableHead>
-            <TableHead>Créée le</TableHead>
-            <TableHead className="text-right">Montant</TableHead>
-            <TableHead>
-              <span className="sr-only">Partage</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-```
-
-<!-- remplacer: src/features/factures/components/sections/tableau-factures.tsx -->
-```tsx
-          {factures.map((facture) => (
-            <TableRow key={facture.id}>
-              <TableCell className="font-medium">{facture.client}</TableCell>
               <TableCell>
-                <Badge variant={VARIANTE_STATUT[facture.statut]}>
-                  {LIBELLES_STATUT[facture.statut]}
-                </Badge>
-              </TableCell>
-              <TableCell>{formaterDate(facture.creeLe)}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formaterMontant(facture.montantCentimes)}
-              </TableCell>
-              <TableCell className="text-right">
+                <span className="block font-medium">{facture.client}</span>
                 <Link
                   href={`/factures/${facture.id}/partage`}
                   className="text-sm underline underline-offset-4"
@@ -265,8 +252,6 @@ Dans le tableau des factures, une colonne mène à cette page :
                   <span className="sr-only"> la facture {facture.client}</span>
                 </Link>
               </TableCell>
-            </TableRow>
-          ))}
 ```
 
 <!-- remplacer-ligne: src/features/factures/components/sections/tableau-factures.tsx début: import { LIBELLES_STATUT } from "../../constants/factures"; -->
