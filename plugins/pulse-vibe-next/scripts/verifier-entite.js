@@ -18,6 +18,8 @@
 "use strict";
 
 const fs = require("fs");
+// Tests Vitest du projet : 20 en parallèle au plus (sans réglage, un par cœur ; le poste de l'auteur plante).
+const TESTS_EN_PARALLELE = 20;
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
@@ -195,7 +197,7 @@ async function principal() {
     lancer("npm", ["run", "check"], dossier);
     lancer("npm", ["run", "typecheck"], dossier);
     if (mariadb) retirerBase = lancerBaseDeTest(dossier);
-    lancer("npm", ["test"], dossier);
+    lancer("npm", ["test", "--", `--maxWorkers=${TESTS_EN_PARALLELE}`], dossier);
     lancer("npm", ["run", "build"], dossier, { SKIP_ENV_VALIDATION: "1" });
 
     if (opts.e2e) {

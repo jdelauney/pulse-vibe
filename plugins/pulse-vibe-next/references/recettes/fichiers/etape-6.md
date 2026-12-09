@@ -129,7 +129,7 @@ export class StockageS3Adapter implements StockageFichiers {
         new HeadObjectCommand({ Bucket: this.config.S3_BUCKET, Key: cle }),
       );
       const taille = reponse.ContentLength ?? 0;
-      let debut = new Uint8Array();
+      let debut: Uint8Array = new Uint8Array();
       if (taille > 0) {
         // Requête partielle : seulement les premiers octets, quelle que soit la taille du fichier.
         const partie = await this.client.send(

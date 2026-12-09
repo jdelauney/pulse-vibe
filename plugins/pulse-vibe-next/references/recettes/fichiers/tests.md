@@ -180,8 +180,18 @@ describe("Fichiers", () => {
 
     it.each([
       ["rien n'a été reçu", null],
-      ["la taille diffère", { taille: 999, typeMime: "image/png" }],
-      ["le type diffère", { taille: 1000, typeMime: "application/pdf" }],
+      [
+        "la taille diffère",
+        { taille: 999, typeMime: "image/png", typeReel: "image/png" },
+      ],
+      [
+        "le type diffère",
+        {
+          taille: 1000,
+          typeMime: "application/pdf",
+          typeReel: "application/pdf",
+        },
+      ],
       [
         "le contenu n'est pas une image PNG",
         { taille: 1000, typeMime: "image/png", typeReel: null },

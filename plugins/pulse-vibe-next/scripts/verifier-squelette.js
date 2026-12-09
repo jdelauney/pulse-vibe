@@ -34,6 +34,8 @@
 "use strict";
 
 const fs = require("fs");
+// Tests Vitest du projet : 20 en parallèle au plus (sans réglage, un par cœur ; le poste de l'auteur plante).
+const TESTS_EN_PARALLELE = 20;
 const os = require("os");
 const path = require("path");
 const net = require("net");
@@ -636,7 +638,7 @@ async function principal() {
   controlerReglesDeCouches(dossier);
   // Base dans Docker (postgres, mariadb) : lancée avant les tests, qui s'en servent avec MariaDB.
   if (BASES_DOCKER[opts.base]) lancerBaseDocker(dossier);
-  lancer("npm test", dossier);
+  lancer(`npm test -- --maxWorkers=${TESTS_EN_PARALLELE}`, dossier);
   // drizzle-kit (et son esbuild) doit fonctionner après une installation neuve ; generate ne se connecte pas.
   // Le squelette n'a pas encore de table : une table d'essai, dans le dossier temporaire seulement,
   // vérifie que drizzle-kit trouve les tables par motif et génère une migration.
