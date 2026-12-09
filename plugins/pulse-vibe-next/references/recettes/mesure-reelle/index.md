@@ -1,6 +1,6 @@
 # Recette : mesure-reelle
 
-> Quand l'utiliser : le site est en ligne et la personne veut la vitesse vécue par ses vrais visiteurs, page par page, sans attendre les données de Google.
+> Quand l'utiliser : le site est en ligne et la personne veut la vitesse vécue par ses vrais visiteurs, page par page.
 
 ## Prérequis
 
