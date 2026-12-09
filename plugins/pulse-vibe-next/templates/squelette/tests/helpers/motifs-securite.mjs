@@ -56,7 +56,8 @@ const estServeurPublic = (chemin) =>
   estRoute(chemin) || /\.webhook\.ts$/.test(chemin);
 const estAction = (texte) => /^\s*["']use server["'];?/.test(texte);
 const METHODES_QUI_ECRIVENT = ["POST", "PUT", "PATCH", "DELETE"];
-const CLIENTS_D_ACTION = /^(actionPublique|actionConnectee|actionFormulairePublic)\b/;
+const CLIENTS_D_ACTION =
+  /^(actionPublique|actionConnectee|actionFormulairePublic)\b/;
 
 /** @type {Verification[]} */
 export const VERIFICATIONS = [
@@ -108,7 +109,7 @@ export const VERIFICATIONS = [
   {
     code: "sql-brut",
     message:
-      "sql.raw() reçoit seulement un texte fixe : une valeur saisie y devient du SQL. Passez les valeurs par sql`…${valeur}` ou par Drizzle.",
+      "sql.raw() reçoit seulement un texte fixe : une valeur saisie y devient du SQL. Passez les valeurs par le gabarit sql`…` de Drizzle, qui les envoie à part.",
     concerne: estSource,
     trouver(texte) {
       return lignesDu(texte, /sql\.raw\(\s*(?!(["'])[^"'`$]*\1\s*\))/);

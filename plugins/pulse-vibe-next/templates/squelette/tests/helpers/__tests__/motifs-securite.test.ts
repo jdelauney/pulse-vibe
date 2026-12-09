@@ -38,7 +38,7 @@ const EXEMPLES: Record<
   },
   "sql-brut": {
     chemin: "src/db/notes.repository.ts",
-    declenche: "db.execute(sql.raw(`select * from note where id = ${id}`));",
+    declenche: "db.execute(sql.raw(`select * from note where id = ` + id));",
     proche: `db.execute(sql.raw("select 1"));`,
   },
   "corps-sans-borne": {
@@ -125,11 +125,7 @@ describe("motifs de sécurité", () => {
 
   it("ne lit pas les tests", () => {
     expect(
-      lignes(
-        "sql-brut",
-        "src/db/__tests__/notes.test.ts",
-        "sql.raw(`${x}`)",
-      ),
+      lignes("sql-brut", "src/db/__tests__/notes.test.ts", "sql.raw(filtre)"),
     ).toEqual([]);
   });
 });
