@@ -18,6 +18,7 @@ L'index des variables du squelette et des recettes, une ligne chacune : de quoi 
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | accès au bucket des fichiers (recette `fichiers`, stockage `s3`), avec `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` et `S3_FORCE_PATH_STYLE` (réglages) | service de stockage S3 choisi par la personne | chez le service : une nouvelle clé limitée au bucket |
 | `UPSTASH_REDIS_REST_TOKEN` | limite d'envois partagée (recette `limite`, option Redis), avec `UPSTASH_REDIS_REST_URL` (adresse) | Upstash | console Upstash → la base → Reset Credentials |
 | `FORMULAIRE_SECRET` | signe le délai des formulaires publics (recette `formulaire-public`) | projet (valeur générée) | aucune : `pulse-aidd secrets generer` |
+| `CRON_SECRET`, `REVALIDATION_SECRET`, `WEBHOOK_SECRET` | routes appelées par des services : tâche planifiée, rafraîchissement du cache, webhook entrant (recette `routes-de-service`) ; `WEBHOOK_SECRET` se saisit aussi chez le service | projet (valeur générée) | aucune : `pulse-aidd secrets generer` |
 | `TURNSTILE_SECRET_KEY` | contrôle anti-robot des formulaires (recette `formulaire-public`, option Turnstile), avec `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (publique) | Cloudflare Turnstile | Cloudflare → Turnstile → le widget → Settings → Rotate Secret Key |
 
 ## Comptes du poste

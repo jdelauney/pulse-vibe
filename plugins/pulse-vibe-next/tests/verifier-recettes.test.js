@@ -12,7 +12,7 @@ const { spawnSync } = require("child_process");
 const { extraireEtapes, appliquerAuTexte, analyserCommande, lireArguments, poserEtape, poserRecette, CHAINES, CHAINES_SERVEUR, chainesTouchees, chainesAVerifier, fichiersModifies } = require(path.join(__dirname, "..", "scripts", "verifier-recettes.js"));
 const DOSSIER_RECETTES = path.join(__dirname, "..", "references", "recettes");
 // Recettes qui créent une table : leur chaîne génère la migration.
-const AVEC_MIGRATION = ["connexion", "liste", "double-authentification", "fichiers", "paiement", "limite", "seo", "mesure-reelle", "partage-par-lien"];
+const AVEC_MIGRATION = ["connexion", "liste", "double-authentification", "fichiers", "paiement", "limite", "seo", "mesure-reelle", "partage-par-lien", "routes-de-service"];
 const F = "```";
 const { texteRecette, filtrerSelonHebergement, lireFiltre } = require("../scripts/decouper-recette.js");
 

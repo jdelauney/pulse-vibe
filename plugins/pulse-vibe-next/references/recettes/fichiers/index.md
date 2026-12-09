@@ -1,6 +1,6 @@
 # Recette : fichiers
 
-> Quand l'utiliser : les personnes connectées envoient des fichiers (photos, PDF) et les retrouvent ensuite ; les fichiers vont chez un service S3 ou sur le serveur.
+> Quand l'utiliser : les personnes connectées envoient des fichiers (photos, PDF) et les retrouvent ensuite, chez un service S3 ou sur le serveur.
 
 ## Prérequis
 
