@@ -15,7 +15,7 @@ Dites-le à la personne avec ces mots, et appliquez la recette seulement si elle
 
 ## Prérequis
 
-- Squelette du pack avec, dans `next.config.ts`, la CSP construite dans `const csp`.
+- Squelette du pack avec, dans `next.config.ts`, la CSP construite dans `const csp`, et `src/lib/securite/zod-sans-eval.ts` (pulse-next 0.70.0 ou plus : sinon, note de migration de cette version).
 - La recette `connexion` pour le `proxy.ts` de l'étape 1 ; sans elle, la version courte donnée à la même étape.
 - **Pas encore avec la recette `langues`** : son proxy passe la main à next-intl, qui ne transmet pas le nonce. Non essayé.
 - Aucun paquet de plus : Web Crypto pour le nonce, `CSPProvider` de Base UI (déjà dans le squelette).
@@ -31,7 +31,6 @@ Aucune.
 |---|---|
 | `src/lib/securite/csp-stricte.ts` | `nouveauNonce()`, `politiqueAvecNonce()`, `suiteAvecNonce()` : la seconde politique, servie par le proxy |
 | `src/lib/securite/style-nonce.ts` | Le nonce posé sur les `<style>` créés par les bibliothèques (sonner) |
-| `src/lib/securite/zod-sans-eval.ts` | zod sans `Function("")`, refusé par la CSP |
 | `proxy.ts` (remplacé) | Toutes les pages : nonce et deux politiques ; renvoi vers la connexion pour `PAGES_CONNECTEES` |
 | `next.config.ts` (modifié) | `csp` exportée pour le proxy |
 | `app/layout.tsx` (modifié) | Rendu à chaque visite (`instant = false`, `connection()`), nonce donné à Base UI (`CSPProvider`) |
@@ -43,7 +42,7 @@ Aucune.
 
 - Étape 1 – Une seconde politique, avec un nonce à chaque visite : `pulse-aidd pile recette csp-stricte etape 1`
 - Étape 2 – Chaque page rendue à la visite, avec le nonce : `pulse-aidd pile recette csp-stricte etape 2`
-- Étape 3 – Le nonce sur les `<style>` des bibliothèques, zod sans `eval` : `pulse-aidd pile recette csp-stricte etape 3`
+- Étape 3 – Le nonce sur les `<style>` des bibliothèques : `pulse-aidd pile recette csp-stricte etape 3`
 
 ## Scénarios Gherkin à ajouter à la spec
 
@@ -79,7 +78,7 @@ Fonctionnalité: Seuls les scripts du site s'exécutent
 - [ ] **Tn – Bloquer tout script injecté (CSP stricte)** · US-XXX
   - Objectif : seuls les scripts et les styles qui portent le nonce de la visite s'exécutent
   - Dépend de : recette `connexion` (pour `proxy.ts`), accord de la personne sur le prix
-  - Fichiers : à créer : `src/lib/securite/csp-stricte.ts`, `src/lib/securite/style-nonce.ts`, `src/lib/securite/zod-sans-eval.ts`, `e2e/csp-stricte.spec.ts` · à modifier : `proxy.ts`, `next.config.ts`, `app/layout.tsx`, `src/components/ui/sonner.tsx`
+  - Fichiers : à créer : `src/lib/securite/csp-stricte.ts`, `src/lib/securite/style-nonce.ts`, `e2e/csp-stricte.spec.ts` · à modifier : `proxy.ts`, `next.config.ts`, `app/layout.tsx`, `src/components/ui/sonner.tsx`
   - Vérification : US-XXX critères 1 à 3 – `npm test`, puis `npm run build` et le parcours sur le site construit
   - Tests : nonce et politique, nonce des styles (unitaires, `src/lib/securite/__tests__/`) ; pages sans blocage, contenu injecté bloqué (bout en bout, `e2e/csp-stricte.spec.ts`)
 
@@ -103,7 +102,7 @@ Le code des tests : `pulse-aidd pile recette csp-stricte tests`
 - **Bibliothèque qui écrit son `<style>` à son chargement** (sonner, vaul) : importée avant `style-nonce`, ses styles sont bloqués sans erreur visible ailleurs que dans la console.
 - **Composant qui affiche des messages en dehors du layout** (`global-error.tsx`) : il ne charge pas `style-nonce` ; ses `<style>` créés seraient bloqués.
 - **Navigateurs anciens** (Safari avant 15.4, Firefox avant 108) : ils ignorent `style-src-attr` et bloquent les attributs `style`. La mise en page s'y dégrade.
-- **Blocage « script-src eval » à chaque formulaire** : zod essaie `Function("")` ; `zod-sans-eval` manque ou se charge trop tard.
+- **Blocage « script-src eval » à chaque formulaire** : zod essaie `Function("")` ; `src/lib/securite/zod-sans-eval.ts` du squelette manque (note de migration de pulse-next 0.70.0).
 - **Développement** : la politique du nonce n'est pas servie (`npm run dev`). Vérifier sur le site construit.
 
 ## Sources

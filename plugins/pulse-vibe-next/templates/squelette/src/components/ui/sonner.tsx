@@ -1,5 +1,7 @@
 "use client"
 
+// Chargé sur chaque page (layout racine) : zod sans Function(""), refusé par la CSP.
+import "@src/lib/securite/zod-sans-eval"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 

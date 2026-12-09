@@ -1,4 +1,4 @@
-### 3. Le nonce sur les `<style>` des bibliothèques, zod sans `eval`
+### 3. Le nonce sur les `<style>` des bibliothèques
 
 sonner (les messages « toast ») écrit son `<style>` dès son chargement, par `document.createElement("style")`, sans moyen de lui donner un nonce. Bloqué, il laisse les messages sans mise en forme, et la console affiche « Refused to apply inline style ».
 
@@ -44,24 +44,6 @@ Le module doit se charger **avant** sonner : en premier import du composant qui 
 
 // Recette csp-stricte : avant sonner, qui écrit son <style> dès son chargement.
 import "@src/lib/securite/style-nonce"
-```
-
-zod, lui, essaie `Function("")` au premier contrôle d'un formulaire, pour aller plus vite : la CSP le refuse et le navigateur signale un blocage (« script-src eval »), sans autre effet. Ce module lui demande de s'en passer :
-
-<!-- fichier: src/lib/securite/zod-sans-eval.ts -->
-```ts
-// src/lib/securite/zod-sans-eval.ts
-// Recette csp-stricte : zod n'essaie plus Function(""), refusé par la CSP (blocage signalé à chaque formulaire).
-import { z } from "zod";
-
-z.config({ jitless: true });
-```
-
-Chargé avec `style-nonce`, dans le composant présent sur chaque page :
-
-<!-- ajout: src/components/ui/sonner.tsx après: import "@src/lib/securite/style-nonce" -->
-```tsx
-import "@src/lib/securite/zod-sans-eval"
 ```
 
 Une bibliothèque ajoutée plus tard qui écrit ses styles (vaul, input-otp, motion) : importez-la dans un composant qui charge ce module en premier, ou après lui. Pour repérer celles du projet :

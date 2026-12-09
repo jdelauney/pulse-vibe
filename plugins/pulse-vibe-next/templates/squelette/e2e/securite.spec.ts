@@ -18,6 +18,13 @@ const DIRECTIVES = [
   "base-uri 'self'",
   "form-action 'self'",
 ];
+// Pages ouvertes dans un navigateur, sans violation de la CSP. Une recette qui ajoute une page publique
+// avec un formulaire l'ajoute ici (zod, React Hook Form et les composants y chargent leur code).
+const PAGES_SANS_VIOLATION = [
+  // Les recettes ajoutent leurs pages sous cette ligne.
+  "/",
+  "/adresse-qui-n-existe-pas",
+];
 const ADRESSES = [
   "/",
   "/robots.txt",
@@ -44,7 +51,7 @@ test.describe("Sécurité", () => {
     });
   }
 
-  for (const chemin of ["/", "/adresse-qui-n-existe-pas"]) {
+  for (const chemin of PAGES_SANS_VIOLATION) {
     test(`${chemin} s'affiche sans violation de la CSP`, async ({ page }) => {
       const violations: string[] = [];
       page.on("console", (message) => {
