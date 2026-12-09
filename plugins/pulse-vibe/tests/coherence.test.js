@@ -1928,7 +1928,7 @@ test("chaque SKILL.md suit la trame : Objectif, Règles, Contexte, Rôle (facult
   const ecarts = [];
   for (const p of PLUGINS) for (const skill of lister(path.join(p, "skills"))) {
     const texte = lire(p, "skills", skill, "SKILL.md");
-    const outil = path.basename(p) === "pulse-skills" ? "pulse-skills" : "pulse-aidd"; // chaque plugin charge son contexte avec son outil
+    const outil = { "pulse-skills": "pulse-skills", "pulse-vibe-next": "pulse-pile-next" }[path.basename(p)] || "pulse-aidd"; // chaque plugin charge son contexte avec son outil
     const t = titres2(texte);
     const attendu = TRAME_SKILL.filter((x) => x !== "Rôle" || t.includes("Rôle"));
     if (JSON.stringify(t) !== JSON.stringify(attendu)) ecarts.push(`${skill} : ${t.join(", ")}`);
@@ -1940,7 +1940,7 @@ test("chaque SKILL.md suit la trame : Objectif, Règles, Contexte, Rôle (facult
     const references = texte.split(/^## Références de la commande\s*$/m)[1] || "";
     if (!references.includes(`Si ce contexte est absent, lancer \`${outil} contexte ${skill}\` et lire sa sortie en entier, fichier enregistré compris`)) ecarts.push(`${skill} : le repli de fin de fichier, lu en entier`);
     if (!references.includes(`!\`${outil} contexte ${skill}\``)) ecarts.push(`${skill} : contexte chargé dans « Références de la commande »`);
-    if ((texte.match(/!`pulse-(?:aidd|skills) contexte /g) || []).length !== 1) ecarts.push(`${skill} : une seule injection du contexte, en fin de fichier`);
+    if ((texte.match(/!`pulse-(?:aidd|skills|pile-next) contexte /g) || []).length !== 1) ecarts.push(`${skill} : une seule injection du contexte, en fin de fichier`);
     if (/dans « Contexte »/.test(texte)) ecarts.push(`${skill} : les règles sont « chargées en fin de fichier, dans « Références de la commande » »`);
   }
   assert.deepStrictEqual(ecarts, []);

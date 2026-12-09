@@ -60,6 +60,7 @@ window.PULSE_WIKI = {
         "cicd",
         "deploy",
         "security",
+        "securiser",
         "secrets"
       ]
     },
@@ -310,6 +311,13 @@ window.PULSE_WIKI = {
       "description": "Les secrets du projet - inventaire sans aucune valeur, renouvellement sans coupure, réaction à une fuite de clé (révoquer d'abord) ; la valeur ne passe jamais par la conversation",
       "forme": "[inventaire | renouveler <NOM> | fuite [<NOM>]]",
       "note": "par défaut : inventaire"
+    },
+    {
+      "nom": "securiser",
+      "etape": "en-ligne",
+      "description": "Mettre la sécurité d'une application Next.js existante au niveau du pack - relever, comparer, corriger avec votre accord, prouver sur une construction de production, puis rendre une fiche",
+      "forme": "[relever]",
+      "note": "par défaut : tout le parcours ; relever = seulement l'état des lieux, sans rien modifier"
     },
     {
       "nom": "security",

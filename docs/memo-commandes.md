@@ -67,6 +67,7 @@ Sans argument, chaque commande vous montre les specs ou les plans existants et v
 | `/pulse:explain app.js` | « Je ne comprends pas ce code » |
 | `/pulse:learn les fonctions` | « Je veux apprendre une notion de programmation » (aussi : `feynman <notion>`, `exercice <notion>`, `parcours "<objectif>"` ; sans argument : réviser) |
 | `/pulse:security` | « Mon appli est-elle bien protégée ? » (`rapide` pour un contrôle en 2 minutes) |
+| `/pulse-next:securiser` | Pack Next.js. « Mon appli date d'une ancienne version du pack » : la mettre au niveau de sécurité du pack, avec votre accord, prouvé sur une version de production (`relever` : l'état des lieux seul) |
 | `/pulse:secrets` | « Où sont mes clés ? » ; `renouveler <NOM>` pour changer une clé sans couper le site ; `fuite` dès qu'une clé a été vue (dépôt, conversation, écran) : on la révoque d'abord |
 | `/pulse:seo` | « Mon site est-il trouvable sur Google et par les assistants IA ? » (`bases`, `textes`, `ia`, `lancer`) |
 | `/pulse:rediger accueil` | « Je veux le texte de ma page, dans la voix du site, sans tics d'IA » (`--humaniser` : réécrire un texte existant) |

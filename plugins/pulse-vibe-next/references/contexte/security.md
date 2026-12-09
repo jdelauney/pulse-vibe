@@ -8,7 +8,9 @@
 - **HSTS** : `max-age=63072000` ; `includeSubDomains` se décide à la mise en ligne. Vercel envoie aussi cet en-tête ; la valeur du projet vaut chez tout hébergeur. L'option `preload` inscrit le domaine dans les navigateurs, pour tous ses sous-domaines, et se retire difficilement : l'ajouter seulement si la personne le décide, après lui avoir expliqué cette conséquence.
 - **`proxy.ts`** (ajouté par la recette `connexion`) fait seulement un renvoi rapide vers la connexion. L'autorisation se décide côté serveur : `actionConnectee` pour les actions, `utilisateurConnecte()` pour les pages.
 - **Sources ajoutées par les recettes** : `fichiers` (stockage `s3`) ajoute à `connect-src` l'hôte du service S3 et celui du bucket ; `mesure-reelle` (option A) ajoute `https://va.vercel-scripts.com` à `script-src`, en développement seulement ; `formulaire-public` (option Turnstile) ajoute `https://challenges.cloudflare.com` à `script-src` et à `frame-src`. Les autres recettes passent par le serveur et gardent la CSP telle quelle.
-- **Prévisualisations Vercel** : Vercel y ajoute sa barre d'outils, chargée depuis `https://vercel.live`. La CSP la bloque (violations dans la console) : les accepter sur une prévisualisation, ou couper la barre dans les réglages Vercel ; la CSP reste telle quelle.
+- **Prévisualisations Vercel** : la CSP bloque la barre d'outils de Vercel (`https://vercel.live`) : accepter ces violations, ou couper la barre dans les réglages Vercel.
+
+Audit : `pulse-aidd pile reference grille-securite.md` (17 points, preuves, choix assumés).
 
 ## Outils du squelette (`src/lib/securite/`)
 

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr" data-racine="../" data-commande="securiser">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/pulse-next:securiser – Wiki Pulse</title>
+<meta name="description" content="Mettre la sécurité d'une application Next.js existante au niveau du pack : relever, comparer, corriger avec votre accord, prouver sur une construction de production, puis rendre une fiche.">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/animations.css">
+<script src="../js/donnees.js" defer></script>
+<script src="../js/gabarit.js" defer></script>
+<script src="../js/animations.js" defer></script>
+<script src="../js/console.js" defer></script>
+</head>
+<body>
+<main id="contenu" class="conteneur-large">
+<div class="mise-en-page">
+<nav class="laterale" aria-label="Les commandes" data-laterale></nav>
+<article class="typographie">
+
+<header class="entete-page">
+<!-- auto:etape -->
+<p class="pastille pastille-etape" data-couleur="4">Étape 5 · Mettre en ligne</p>
+<!-- /auto:etape -->
+<h1><code>/pulse-next:securiser</code></h1>
+<!-- auto:chapo -->
+<p class="chapo">Mettre la sécurité d'une application Next.js existante au niveau du pack : relever, comparer, corriger avec votre accord, prouver sur une construction de production, puis rendre une fiche.</p>
+<!-- /auto:chapo -->
+</header>
+
+<ul class="sommaire" aria-label="Sur cette page" data-sommaire></ul>
+
+<section id="description">
+<h2>Description</h2>
+<p>Cette commande est celle du pack Next.js. Elle s'adresse à une appli déjà construite avec le pack, même il y a longtemps. Le pack a appris depuis : de nouvelles protections existent, d'autres ont été renforcées. La commande fait le point, puis met votre appli au même niveau que le pack d'aujourd'hui.</p>
+<p>Elle avance en six temps : relever ce que votre appli contient, comparer avec la grille de sécurité du pack (17 points), vous présenter le résultat en mots simples, corriger après votre accord, prouver chaque protection sur une version de production lancée sur votre ordinateur, puis vous rendre une fiche.</p>
+</section>
+
+<section id="pourquoi">
+<h2>Pourquoi l'utiliser</h2>
+<ul>
+<li><strong>Votre appli profite des progrès du pack.</strong> Une appli créée avec une ancienne version n'a pas les protections ajoutées depuis ; la commande les pose, une à une.</li>
+<li><strong>Rien ne change sans votre accord.</strong> Vous voyez d'abord la liste : ce qui est déjà protégé, ce qui sera corrigé, les choix qui vous reviennent.</li>
+<li><strong>Chaque protection est prouvée.</strong> Un test, ou une vérification des consignes envoyées au navigateur, sur une version de production : pas sur une promesse.</li>
+<li><strong>Vous gardez une trace claire.</strong> La fiche dit ce qui est protégé, ce qui a été décidé, et ce qu'il faut revérifier une fois le site en ligne.</li>
+</ul>
+</section>
+
+<section id="quand">
+<h2>Quand l'utiliser</h2>
+<!-- auto:parcours -->
+<ol class="parcours" aria-label="Le parcours Pulse, cette commande à l'étape mise en avant">
+  <li data-couleur="1"><span class="parcours-numero">1</span> Démarrer</li>
+  <li data-couleur="1"><span class="parcours-numero">2</span> Décrire</li>
+  <li data-couleur="2"><span class="parcours-numero">3</span> Préparer</li>
+  <li data-couleur="3"><span class="parcours-numero">4</span> Construire</li>
+  <li data-couleur="4" aria-current="step"><span class="parcours-numero">5</span> Mettre en ligne</li>
+  <li data-couleur="4"><span class="parcours-numero">6</span> Être trouvé</li>
+  <li data-couleur="0"><span class="parcours-numero">7</span> À tout moment</li>
+</ol>
+<!-- /auto:parcours -->
+<ul>
+<li><strong>Après une mise à jour du pack</strong>, pour une appli créée avec une version plus ancienne.</li>
+<li><strong>Avant une mise en ligne importante</strong>, ou quand un outil d'analyse en ligne vous a signalé des problèmes.</li>
+<li><strong>Pour un simple état des lieux</strong>, sans rien modifier : <code>/pulse-next:securiser relever</code>.</li>
+</ul>
+</section>
+
+<section id="arguments">
+<h2>Comment la lancer</h2>
+<!-- auto:forme -->
+<pre class="commande"><code>/pulse-next:securiser [relever]</code></pre>
+<p class="legende">Entre crochets <code>[ ]</code> : facultatif. Entre chevrons <code>&lt; &gt;</code> : à remplacer par votre valeur. La barre <code>|</code> sépare les choix possibles. Par défaut : tout le parcours ; relever = seulement l'état des lieux, sans rien modifier.</p>
+<!-- /auto:forme -->
+<ul>
+<li>Sans argument : tout le parcours, corrections comprises, après votre accord.</li>
+<li><code>relever</code> : seulement l'état des lieux et la liste des corrections proposées. Rien n'est modifié.</li>
+</ul>
+</section>
+
+<section id="produit">
+<h2>Ce qu'elle produit</h2>
+<ul>
+<li>Les corrections acceptées, chacune avec son test.</li>
+<li>Un test de sécurité dans votre projet (<code>tests/securite.test.ts</code>) s'il manquait : il échoue dès qu'un oubli revient, même des mois plus tard.</li>
+<li>La fiche <code>docs/securite-next.md</code> : ce qui est protégé, vos choix, les risques acceptés et pourquoi, les gestes à essayer vous-même, et la vérification à refaire une fois le site en ligne.</li>
+</ul>
+</section>
+
+<section id="risques">
+<h2>Risques et précautions</h2>
+<ul>
+<li><strong>Certains choix vous reviennent.</strong> Par exemple, étendre la protection HTTPS à tous les sous-domaines de votre adresse : si l'un d'eux n'a pas HTTPS (une boîte mail, un ancien site), les navigateurs le refuseront pendant deux ans. La commande vous explique chaque conséquence avant de vous demander.</li>
+<li><strong>La preuve se fait sur votre ordinateur.</strong> Le site est construit puis lancé en version de production le temps de la vérification, puis arrêté. Comptez quelques minutes.</li>
+</ul>
+</section>
+
+<section id="problemes">
+<h2>Problèmes et solutions</h2>
+<details class="probleme"><summary>« Ce projet ne déclare pas le pack Next.js »</summary><p>La commande ne vaut que pour une appli du pack. Pour une autre technologie, utilisez <a href="security.html"><code>/pulse:security</code></a>.</p></details>
+<details class="probleme"><summary>Un test échoue après une correction</summary><p>La correction n'est pas gardée telle quelle : Pulse cherche la cause et vous la présente. Une protection sans preuve reste marquée « à vérifier » dans la fiche.</p></details>
+</section>
+
+<section id="exemples">
+<h2>Exemples</h2>
+<pre class="commande"><code>/pulse-next:securiser relever</code></pre>
+<p class="legende">Un état des lieux d'une appli créée il y a six mois : 12 points en place, 4 corrections proposées, 1 choix à faire.</p>
+<pre class="commande"><code>/pulse-next:securiser</code></pre>
+<p class="legende">Le parcours complet : corrections après votre accord, preuve sur une version de production, puis la fiche.</p>
+</section>
+
+<section id="liees">
+<h2>Commandes liées</h2>
+<ul>
+<li><a href="security.html"><code>/pulse:security</code></a> : l'audit de sécurité de toute appli, quelle que soit sa technologie, avec le test du cambrioleur.</li>
+<li><a href="deploy.html"><code>/pulse:deploy</code></a> : la mise en ligne, après laquelle la fiche demande une dernière vérification.</li>
+</ul>
+</section>
+
+<nav class="suite" aria-label="Commande précédente et suivante" data-suite></nav>
+</article>
+</div>
+</main>
+</body>
+</html>
