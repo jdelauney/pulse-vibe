@@ -29,3 +29,14 @@ Si la recette `langues` est appliquée, ajoutez plutôt l'adresse à `PAGES_CONN
 
 Le test `request.method === "GET"` laisse passer les actions. Une Server Action envoie un POST à l'adresse de la page : redirigée par le proxy, elle s'arrêterait sans aucun message (essai fait : réponse 307, formulaire muet).
 
+Les réponses de ces pages et de l'adresse de better-auth dépendent de la session : dans `next.config.ts`, ajoutez leurs adresses à `cheminsPrives` (aucun cache ne les garde) :
+
+<!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
+```ts
+  // Recette connexion : pages connectées et session.
+  "/compte/:path*",
+  "/api/auth/:path*",
+```
+
+Chaque page connectée ajoutée ensuite y ajoute aussi son adresse.
+
