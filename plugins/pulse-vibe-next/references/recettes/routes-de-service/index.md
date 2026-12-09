@@ -1,6 +1,6 @@
 # Recette : routes-de-service
 
-> Quand l'utiliser : une tâche tourne à heure fixe, un service extérieur envoie des événements (webhook), ou le cache se rafraîchit depuis un autre outil.
+> Quand l'utiliser : une tâche à heure fixe, des événements envoyés par un service (webhook), ou le cache rafraîchi depuis un autre outil.
 
 ## Prérequis
 

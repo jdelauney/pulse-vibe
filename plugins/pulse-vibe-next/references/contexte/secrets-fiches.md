@@ -126,6 +126,33 @@ Une fiche par variable du squelette et des recettes, lue par `pulse-aidd pile se
 - **Délai de grâce** : aucun ; un formulaire se recharge.
 - **Test** : `pulse-aidd secrets verifier FORMULAIRE_SECRET` (longueur), puis l'envoi d'un formulaire public sur le site après le redéploiement.
 
+### `CRON_SECRET`
+
+- **Rôle** : ouvre les tâches planifiées (recette `routes-de-service`). Sur Vercel, ce nom est imposé : Vercel l'envoie lui-même dans l'en-tête `Authorization`.
+- **Longueur** : 32 caractères au moins, tirés au hasard : `pulse-aidd secrets generer CRON_SECRET` (rien n'est affiché). Une valeur différente par environnement.
+- **Où renouveler** : nulle part ailleurs que dans le projet : la valeur est générée.
+- **Effet** : sur Vercel, la tâche suivante utilise la nouvelle valeur après le redéploiement. Sur un serveur, `scripts/tache.sh` la relit dans `.env` à chaque appel.
+- **Délai de grâce** : aucun ; une tâche manquée tourne à son heure suivante.
+- **Test** : `pulse-aidd secrets verifier CRON_SECRET` (longueur), puis, en ligne, **Settings → Cron Jobs → Run** (Vercel) ou `bash scripts/tache.sh purge` (serveur) : réponse `{"fait":true}`.
+
+### `REVALIDATION_SECRET`
+
+- **Rôle** : ouvre le rafraîchissement du cache à la demande (recette `routes-de-service`), appelé par un outil d'édition ou un script.
+- **Longueur** : 32 caractères au moins : `pulse-aidd secrets generer REVALIDATION_SECRET`. Une valeur différente par environnement.
+- **Où renouveler** : dans le projet, puis dans chaque outil qui appelle la route.
+- **Effet** : l'outil qui garde l'ancienne valeur reçoit 401 jusqu'à sa mise à jour ; les pages restent servies, seulement moins fraîches.
+- **Délai de grâce** : aucun.
+- **Test** : `pulse-aidd secrets verifier REVALIDATION_SECRET` (longueur), puis l'appel de l'étape 5 de la recette : réponse `{"rafraichi":"contenus"}`.
+
+### `WEBHOOK_SECRET`
+
+- **Rôle** : vérifie la signature des événements envoyés par un service extérieur (recette `routes-de-service`). Pour Stripe, c'est `STRIPE_WEBHOOK_SECRET`.
+- **Longueur** : 32 caractères au moins : `pulse-aidd secrets generer WEBHOOK_SECRET`, puis la même valeur saisie chez le service. Si le service fournit lui-même son secret, c'est le sien qui va dans `WEBHOOK_SECRET`.
+- **Où renouveler** : dans le projet et chez le service, au même moment.
+- **Effet** : entre les deux changements, les événements sont refusés (401) ; le service les renvoie ensuite, aucun n'est perdu s'il réessaie (la plupart le font pendant plusieurs heures ou jours).
+- **Délai de grâce** : celui des renvois du service.
+- **Test** : `pulse-aidd secrets verifier WEBHOOK_SECRET` (longueur), puis un événement de test envoyé depuis le tableau de bord du service : réponse 200.
+
 ### `TURNSTILE_SECRET_KEY`
 
 - **Rôle** : la clé secrète du widget Cloudflare Turnstile (recette `formulaire-public`, option Turnstile), avec `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (clé de site, publique : elle apparaît dans la page).

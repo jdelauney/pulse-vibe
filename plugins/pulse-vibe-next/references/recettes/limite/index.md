@@ -1,6 +1,6 @@
 # Recette : limite
 
-> Quand l'utiliser : le site a une connexion, une inscription ou un formulaire public, et doit freiner les essais en rafale (devinette de mots de passe, spam, e-mails en boucle).
+> Quand l'utiliser : le site a une connexion, une inscription ou un formulaire public, à protéger des essais en rafale (mots de passe, spam).
 
 ## Prérequis
 

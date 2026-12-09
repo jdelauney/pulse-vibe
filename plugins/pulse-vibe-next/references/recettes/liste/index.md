@@ -1,6 +1,6 @@
 # Recette : liste
 
-> Quand l'utiliser : la personne connectée consulte ses propres éléments (ici ses factures) dans une liste filtrable, triable et paginée, et en ajoute de nouveaux depuis la même page.
+> Quand l'utiliser : la personne connectée consulte ses propres éléments (ici ses factures) en liste filtrable, triable, paginée, et en ajoute.
 
 ## Prérequis
 
