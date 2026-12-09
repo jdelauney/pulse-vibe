@@ -55,6 +55,7 @@ const CHAINE = ["connexion", "liste"];
 // dans l'une d'elles (tests/verifier-recettes.test.js).
 const CHAINES = [
   ["connexion", "liste"],
+  ["connexion", "liste", "partage-par-lien"],
   ["connexion", "fichiers"],
   ["connexion", "paiement"],
   ["connexion", "limite", "paiement"],
