@@ -1,0 +1,319 @@
+// Pulse – coquille de la visite : données, adresse (#vue=…&element=…), menu, panneau des sources, rafraîchissement.
+// Chaque vue s'inscrit par PulseOverview.enregistrer({ id, titre, question, menu, disponible(PO), rendre(conteneur, PO, element) }).
+// Aucune ressource réseau ; scripts classiques (les modules ES sont refusés quand la page est ouverte depuis le disque).
+(function () {
+  "use strict";
+
+  const NIVEAUX = {
+    decrit: { libelle: "Décrit dans le projet", court: "Décrit" },
+    repere: { libelle: "Repéré dans le code", court: "Repéré" },
+    "a-confirmer": { libelle: "À confirmer", court: "À confirmer" },
+  };
+  const TYPES = {
+    application: "Application",
+    acteur: "Personne",
+    fonctionnalite: "Fonctionnalité annoncée",
+    groupe: "Groupe de fonctionnalités",
+    us: "Fonctionnalité",
+    critere: "Résultat attendu",
+    regle: "Règle",
+    scenario: "Exemple de parcours",
+    test: "Test automatique",
+    objet: "Information",
+    service: "Service extérieur",
+  };
+  const RAFRAICHIR_MS = 3000;
+  const RAFRAICHIR_MAX_MS = 15 * 60 * 1000;
+
+  const PO = {
+    vues: [],
+    donnees: { meta: {}, inventaire: [], vues: [] },
+    index: new Map(),
+    entrants: new Map(),
+    NIVEAUX,
+    TYPES,
+  };
+  window.PulseOverview = PO;
+
+  // ------------------------------------------------------------------ outils DOM (textContent seulement : aucun HTML injecté)
+  PO.el = function (balise, attributs) {
+    const n = document.createElement(balise);
+    for (const [cle, valeur] of Object.entries(attributs || {})) {
+      if (valeur === undefined || valeur === null || valeur === false) continue;
+      if (cle === "texte") n.textContent = valeur;
+      else if (cle.startsWith("on")) n.addEventListener(cle.slice(2), valeur);
+      else n.setAttribute(cle, valeur === true ? "" : valeur);
+    }
+    for (let i = 2; i < arguments.length; i++) ajouter(n, arguments[i]);
+    return n;
+  };
+  function ajouter(parent, enfant) {
+    if (enfant === undefined || enfant === null || enfant === false) return;
+    if (Array.isArray(enfant)) enfant.forEach((e) => ajouter(parent, e));
+    else parent.appendChild(typeof enfant === "string" ? document.createTextNode(enfant) : enfant);
+  }
+  /** Ajoute des enfants (nœuds, textes, listes) en ignorant les valeurs vides. */
+  PO.ajouter = function (parent) {
+    for (let i = 1; i < arguments.length; i++) ajouter(parent, arguments[i]);
+    return parent;
+  };
+  PO.svg = function (balise, attributs) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", balise);
+    for (const [cle, valeur] of Object.entries(attributs || {})) {
+      if (valeur === undefined || valeur === null) continue;
+      if (cle === "texte") n.textContent = valeur;
+      else if (cle.startsWith("on")) n.addEventListener(cle.slice(2), valeur);
+      else n.setAttribute(cle, valeur);
+    }
+    for (let i = 2; i < arguments.length; i++) ajouter(n, arguments[i]);
+    return n;
+  };
+
+  // ------------------------------------------------------------------ données
+  PO.charger = function () {
+    const d = window.PULSE_OVERVIEW || {};
+    PO.donnees = { meta: d.meta || {}, inventaire: d.inventaire || [], vues: d.vues || [] };
+    PO.index = new Map(PO.donnees.inventaire.map((e) => [e.id, e]));
+    PO.entrants = new Map();
+    for (const e of PO.donnees.inventaire) {
+      for (const l of e.liens || []) {
+        if (!PO.entrants.has(l)) PO.entrants.set(l, []);
+        PO.entrants.get(l).push(e.id);
+      }
+    }
+  };
+  PO.element = (id) => PO.index.get(id);
+  PO.parType = (type) => PO.donnees.inventaire.filter((e) => e.type === type);
+  /** Les éléments reliés à id, dans un sens ou dans l'autre, d'un type donné (facultatif). */
+  PO.lies = function (id, type) {
+    const e = PO.element(id);
+    const ids = new Set([...((e && e.liens) || []), ...(PO.entrants.get(id) || [])]);
+    return [...ids].map(PO.element).filter((x) => x && (!type || x.type === type));
+  };
+  const numero = (id) => Number(String(id).replace(/\D/g, "")) || 0;
+  /** Les fonctionnalités (US) dans l'ordre du parcours, puis de réalisation, puis du numéro. */
+  PO.usOrdonnees = function () {
+    const ordre = [].concat(PO.donnees.meta.parcours || [], PO.donnees.meta.ordre || []);
+    const rang = (e) => {
+      const i = ordre.indexOf(e.id.slice(3));
+      return i < 0 ? ordre.length : i;
+    };
+    return PO.parType("us").sort((a, b) => rang(a) - rang(b) || numero(a.id) - numero(b.id));
+  };
+  PO.titreApplication = function () {
+    const a = PO.element("application:application");
+    return a && a.titre ? a.titre : "Votre application";
+  };
+
+  // ------------------------------------------------------------------ éléments communs
+  PO.pastille = function (niveau, raison) {
+    const n = NIVEAUX[niveau] || NIVEAUX.decrit;
+    return PO.el("span", { class: "pastille pastille-" + (niveau || "decrit"), title: raison || n.libelle, texte: n.libelle });
+  };
+  /** Un bouton qui ouvre le panneau « D'où vient cette information ? » de l'élément. */
+  PO.boutonSources = function (id) {
+    return PO.el("button", { type: "button", class: "bouton-sources", "aria-label": "D'où vient cette information ?", title: "D'où vient cette information ? (touche i)", onclick: () => PO.ouvrirSources(id), texte: "i" });
+  };
+  PO.lien = function (texte, vue, element, classe) {
+    return PO.el("a", { href: PO.adresse(vue, element), class: classe, texte });
+  };
+  PO.adresse = function (vue, element) {
+    const p = [];
+    if (vue) p.push("vue=" + encodeURIComponent(vue));
+    if (element) p.push("element=" + encodeURIComponent(element));
+    return "#" + p.join("&");
+  };
+  PO.annoncer = function (texte) {
+    const a = document.getElementById("annonce");
+    a.textContent = "";
+    setTimeout(() => (a.textContent = texte), 30);
+  };
+
+  // ------------------------------------------------------------------ panneau des sources
+  let retourFocus = null;
+  PO.ouvrirSources = function (id) {
+    const e = PO.element(id);
+    if (!e) return;
+    const panneau = document.getElementById("sources");
+    retourFocus = document.activeElement;
+    panneau.replaceChildren();
+    PO.ajouter(
+      panneau,
+      PO.el("div", { class: "sources-entete" },
+        PO.el("h2", { id: "sources-titre", tabindex: "-1", texte: "D'où vient cette information ?" }),
+        PO.el("button", { type: "button", class: "bouton-fermer", onclick: PO.fermerSources, texte: "Fermer" })),
+      PO.el("p", { class: "sources-sujet" }, PO.el("strong", { texte: e.titre || e.id }), " · ", TYPES[e.type] || e.type),
+      PO.el("p", {}, PO.pastille(e.niveau, e.raison)),
+      e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null,
+      (e.sources || []).length
+        ? PO.el("ul", { class: "liste-sources" }, e.sources.map((s) => PO.el("li", {},
+            PO.el("code", { texte: s.chemin + (s.ligne ? " · ligne " + s.ligne : "") }),
+            s.extrait ? PO.el("q", { texte: s.extrait }) : null)))
+        : PO.el("p", { texte: "Aucun fichier ne le dit." }),
+      PO.el("p", { class: "aide", texte: "Chemin relatif au dossier du projet. « Repéré dans le code » veut dire qu'un test cite cet exemple, pas que le test réussit." }),
+    );
+    panneau.hidden = false;
+    document.getElementById("sources-titre").focus();
+  };
+  PO.fermerSources = function () {
+    const panneau = document.getElementById("sources");
+    if (panneau.hidden) return;
+    panneau.hidden = true;
+    if (retourFocus && document.contains(retourFocus)) retourFocus.focus();
+  };
+
+  // ------------------------------------------------------------------ lecture textuelle d'un diagramme
+  /** Un bloc « Lire ce diagramme en texte » : affiché d'office sur un petit écran (CSS), à la demande ailleurs. */
+  PO.lecture = function (titre, contenu) {
+    const id = "lecture-" + Math.random().toString(36).slice(2, 8);
+    const bloc = PO.el("div", { class: "lecture", id, hidden: true }, contenu);
+    const bouton = PO.el("button", {
+      type: "button",
+      class: "bouton-lecture",
+      "aria-expanded": "false",
+      "aria-controls": id,
+      texte: "Lire « " + titre + " » en texte",
+      onclick: () => {
+        const ouvert = bouton.getAttribute("aria-expanded") === "true";
+        bouton.setAttribute("aria-expanded", String(!ouvert));
+        bloc.hidden = ouvert;
+      },
+    });
+    return PO.el("div", { class: "bloc-lecture" }, bouton, bloc);
+  };
+
+  // ------------------------------------------------------------------ vues et adresse
+  PO.enregistrer = function (vue) {
+    PO.vues.push(vue);
+  };
+  PO.vue = (id) => PO.vues.find((v) => v.id === id);
+
+  function lireAdresse() {
+    const p = new URLSearchParams(location.hash.replace(/^#/, ""));
+    let vue = p.get("vue") || "";
+    const element = p.get("element") || "";
+    if (!vue) vue = element ? "fiche" : "accueil";
+    return { vue, element };
+  }
+
+  function menu() {
+    const nav = document.getElementById("menu");
+    const actuelle = lireAdresse().vue;
+    const items = PO.vues.filter((v) => v.menu).sort((a, b) => a.menu - b.menu);
+    nav.replaceChildren(PO.el("ul", {}, items.map((v) => {
+      const dispo = v.disponible ? v.disponible(PO) : true;
+      return PO.el("li", {}, PO.el("a", {
+        href: PO.adresse(v.id),
+        class: "menu-lien" + (dispo === true ? "" : " indisponible"),
+        "aria-current": v.id === actuelle ? "page" : null,
+        title: dispo === true ? v.question : dispo,
+        texte: v.titre,
+      }));
+    })));
+  }
+
+  PO.afficher = function () {
+    const { vue, element } = lireAdresse();
+    const panneau = document.getElementById("sources");
+    if (!panneau.hidden) {
+      panneau.hidden = true;
+      retourFocus = null;
+    }
+    const v = PO.vue(vue) || PO.vue("accueil");
+    const main = document.getElementById("contenu");
+    const defilement = window.scrollY;
+    const memeVue = main.dataset.vue === v.id && main.dataset.element === element;
+    main.dataset.vue = v.id;
+    main.dataset.element = element;
+    main.replaceChildren();
+    const dispo = v.disponible ? v.disponible(PO) : true;
+    if (dispo !== true) {
+      PO.ajouter(main, PO.el("h1", { texte: v.titre }), PO.el("p", { class: "question", texte: v.question }), PO.el("p", { class: "vide", texte: dispo }));
+    } else v.rendre(main, PO, element);
+    document.getElementById("nom-application").textContent = PO.titreApplication();
+    document.title = (v.titre ? v.titre + " · " : "") + "Visite de " + PO.titreApplication();
+    menu();
+    pied();
+    if (element) {
+      const cible = main.querySelector('[data-id="' + CSS.escape(element) + '"]');
+      if (cible) {
+        cible.classList.add("surligne");
+        if (!memeVue) cible.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+    }
+    if (memeVue) window.scrollTo(0, defilement);
+    else {
+      const h1 = main.querySelector("h1");
+      if (h1) {
+        h1.setAttribute("tabindex", "-1");
+        h1.focus({ preventScroll: Boolean(element) });
+      }
+      PO.annoncer("Vue « " + v.titre + " » affichée");
+    }
+    if (PO.apresAffichage) PO.apresAffichage();
+  };
+
+  function pied() {
+    const m = PO.donnees.meta;
+    const p = m.perimetre || {};
+    const lus = Object.values(p.lus || {}).reduce((a, b) => a + b, 0);
+    const date = m.date ? new Date(m.date).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) : "";
+    document.getElementById("pied").replaceChildren(
+      PO.el("p", { texte: "Visite préparée " + (date ? "le " + date + " " : "") + "à partir de " + lus + " fichier" + (lus > 1 ? "s" : "") + " du projet, lus sans rien modifier." + (p.exclus ? " Fichiers de réglages secrets laissés de côté : " + p.exclus + "." : "") }),
+      (p.illisibles || []).length ? PO.el("p", { texte: "Non lus : " + p.illisibles.join(", ") + "." }) : null,
+      PO.el("p", { texte: "Relancez /pulse:overview pour relire le projet." }),
+    );
+  }
+
+  // ------------------------------------------------------------------ rafraîchissement pendant la rédaction
+  let debutRafraichir = 0;
+  let minuterie = null;
+  function rafraichir() {
+    const etat = PO.donnees.meta.etat;
+    document.getElementById("bandeau-redaction").hidden = etat !== "redaction";
+    if (etat !== "redaction" || Date.now() - debutRafraichir > RAFRAICHIR_MAX_MS) {
+      clearInterval(minuterie);
+      minuterie = null;
+      return;
+    }
+    if (!minuterie) minuterie = setInterval(relire, RAFRAICHIR_MS);
+  }
+  function relire() {
+    const avant = JSON.stringify(window.PULSE_OVERVIEW || null);
+    const s = document.createElement("script");
+    s.src = "donnees/donnees.js?t=" + Date.now();
+    s.onload = s.onerror = () => {
+      s.remove();
+      if (JSON.stringify(window.PULSE_OVERVIEW || null) !== avant) {
+        PO.charger();
+        PO.afficher();
+        PO.annoncer("La visite a été mise à jour");
+      }
+      rafraichir();
+    };
+    document.head.appendChild(s);
+  }
+  PO.relire = relire;
+
+  // ------------------------------------------------------------------ clavier
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") PO.fermerSources();
+    if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
+    if (ev.key === "i" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const porteur = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-id]");
+      if (porteur) {
+        ev.preventDefault();
+        PO.ouvrirSources(porteur.dataset.id);
+      }
+    }
+  });
+
+  PO.demarrer = function () {
+    PO.charger();
+    debutRafraichir = Date.now();
+    window.addEventListener("hashchange", PO.afficher);
+    if (!location.hash && PO.donnees.meta.ouvrir && PO.element(PO.donnees.meta.ouvrir)) history.replaceState(null, "", PO.adresse("fiche", PO.donnees.meta.ouvrir));
+    PO.afficher();
+    rafraichir();
+  };
+})();

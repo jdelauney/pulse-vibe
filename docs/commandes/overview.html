@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr" data-racine="../" data-commande="overview">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/pulse:overview – Wiki Pulse</title>
+<meta name="description" content="Ouvrir dans le navigateur la visite de votre application : ce qu'on peut y faire, comment ça se passe, quelles informations sont reliées, avec la source de chaque fait et les écarts entre documents et code.">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/animations.css">
+<script src="../js/donnees.js" defer></script>
+<script src="../js/gabarit.js" defer></script>
+<script src="../js/animations.js" defer></script>
+<script src="../js/console.js" defer></script>
+</head>
+<body>
+<main id="contenu" class="conteneur-large">
+<div class="mise-en-page">
+<nav class="laterale" aria-label="Les commandes" data-laterale></nav>
+<article class="typographie">
+
+<header class="entete-page">
+<!-- auto:etape -->
+<p class="pastille pastille-etape" data-couleur="0">Étape 7 · À tout moment</p>
+<!-- /auto:etape -->
+<h1><code>/pulse:overview</code></h1>
+<!-- auto:chapo -->
+<p class="chapo">Ouvrir dans le navigateur la visite de votre application : ce qu'on peut y faire, comment ça se passe, quelles informations sont reliées, avec la source de chaque fait et les écarts entre documents et code.</p>
+<!-- /auto:chapo -->
+</header>
+
+<ul class="sommaire" aria-label="Sur cette page" data-sommaire></ul>
+
+<section id="description">
+<h2>Description</h2>
+<p>Vous voulez voir votre application d'un coup d'œil ? Pulse ouvre dans votre navigateur une page qui la fait visiter. Vous y trouvez les fonctionnalités, les user stories rangées dessous, et ce qui se passe pas à pas, tiré des scénarios de vos specs.</p>
+<p>Chaque information indique d'où elle vient : le brief, le PRD, une spec, un test. Une pastille dit aussi ce qu'on en sait : <strong>décrit</strong> dans un document, <strong>repéré</strong> parce qu'un test le vérifie, ou <strong>à confirmer</strong>, avec la raison.</p>
+<p>Pulse relève ces informations dans vos fichiers, sans rien inventer et sans rien modifier. La page s'ouvre en quelques secondes.</p>
+</section>
+
+<section id="pourquoi">
+<h2>Pourquoi l'utiliser</h2>
+<ul>
+<li><strong>Vous voyez l'ensemble.</strong> Les fonctionnalités, leurs user stories et leurs scénarios sont rangés comme un sommaire, qu'on déplie.</li>
+<li><strong>Vous savez d'où vient chaque fait.</strong> Un clic sur « Sources » montre le fichier et la ligne qui le disent.</li>
+<li><strong>Vous repérez les trous.</strong> La vue « Écarts » liste ce qui est décrit sans test qui le vérifie, et les noms qui ne concordent pas d'un document à l'autre.</li>
+<li><strong>Vous pouvez la montrer.</strong> La page se lit au clavier, et chaque schéma a sa version en texte.</li>
+</ul>
+</section>
+
+<section id="quand">
+<h2>Quand l'utiliser</h2>
+<!-- auto:parcours -->
+<ol class="parcours" aria-label="Le parcours Pulse, cette commande à l'étape mise en avant">
+  <li data-couleur="1"><span class="parcours-numero">1</span> Démarrer</li>
+  <li data-couleur="1"><span class="parcours-numero">2</span> Décrire</li>
+  <li data-couleur="2"><span class="parcours-numero">3</span> Préparer</li>
+  <li data-couleur="3"><span class="parcours-numero">4</span> Construire</li>
+  <li data-couleur="4"><span class="parcours-numero">5</span> Mettre en ligne</li>
+  <li data-couleur="4"><span class="parcours-numero">6</span> Être trouvé</li>
+  <li data-couleur="0" aria-current="step"><span class="parcours-numero">7</span> À tout moment</li>
+</ol>
+<!-- /auto:parcours -->
+<ul>
+<li><strong>Vous reprenez un projet</strong> après quelques jours et voulez retrouver le fil.</li>
+<li><strong>Vous présentez votre application</strong> à quelqu'un, sans ouvrir le code.</li>
+<li><strong>Vous voulez savoir ce qui reste à vérifier</strong> avant une mise en ligne.</li>
+<li><strong>Vous vous demandez ce qui se passe dans un cas précis</strong>, par exemple quand un créneau est déjà plein.</li>
+</ul>
+<aside class="encadre encadre-conseil"><p><strong>Conseil :</strong> pour savoir quoi faire ensuite, c'est <a href="status.html"><code>/pulse:status</code></a>. Pour comprendre un morceau de code précis, c'est <a href="explain.html"><code>/pulse:explain</code></a>.</p></aside>
+</section>
+
+<section id="arguments">
+<h2>Comment la lancer</h2>
+<!-- auto:forme -->
+<pre class="commande"><code>/pulse:overview [US-XXX]</code></pre>
+<p class="legende">Entre crochets <code>[ ]</code> : facultatif. Entre chevrons <code>&lt; &gt;</code> : à remplacer par votre valeur. La barre <code>|</code> sépare les choix possibles. Facultatif : ouvrir la visite sur cette fonctionnalité.</p>
+<!-- /auto:forme -->
+<ul>
+<li><strong>Rien</strong> : la page s'ouvre sur l'accueil, avec une visite guidée de quelques étapes.</li>
+<li><strong>Le numéro d'une user story</strong> : la page s'ouvre directement sur elle.</li>
+</ul>
+<pre class="commande"><code>/pulse:overview</code></pre>
+<pre class="commande"><code>/pulse:overview US-002</code></pre>
+</section>
+
+<section id="produit">
+<h2>Ce qu'elle produit</h2>
+<p>Une page ouverte dans votre navigateur. Elle est rangée dans le dossier caché de Git de votre projet : elle n'apparaît pas dans vos fichiers et n'est jamais enregistrée avec eux.</p>
+<table>
+<thead><tr><th>Vue</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td>Accueil</td><td>Votre application en quelques chiffres, et les documents trouvés.</td></tr>
+<tr><td>Arborescence</td><td>Les fonctionnalités, leurs user stories, leurs critères et leurs scénarios, chacun avec sa fiche.</td></tr>
+<tr><td>Processus</td><td>Le déroulé d'une user story, étape par étape, tiré de ses scénarios.</td></tr>
+<tr><td>Écarts</td><td>Ce qui est décrit sans test, et les noms qui diffèrent d'un document à l'autre.</td></tr>
+</tbody>
+</table>
+<p>Les autres vues du menu (carte, base de données, écrans…) sont grisées tant que Pulse ne sait pas encore les remplir ; leur raison s'affiche.</p>
+</section>
+
+<section id="risques">
+<h2>Risques et précautions</h2>
+<ul>
+<li><strong>Vos fichiers restent tels quels.</strong> La commande lit seulement.</li>
+<li><strong>Vos clés secrètes restent hors de la page.</strong> Les fichiers <code>.env</code> sont écartés avant toute lecture.</li>
+<li><strong>« Repéré » veut dire « vérifié par un test ».</strong> Une tâche cochée dans un plan ne suffit pas : sans test, l'élément reste « décrit ».</li>
+</ul>
+</section>
+
+<section id="problemes">
+<h2>Problèmes et solutions</h2>
+<details class="probleme"><summary>La page ne s'ouvre pas</summary><p>Pulse vous donne son adresse. Copiez-la dans la barre d'adresse de votre navigateur.</p></details>
+<details class="probleme"><summary>La page est presque vide</summary><p>Pulse ne montre que ce qui est écrit dans vos documents. Sans brief, il vous propose de commencer par <a href="brainstorm.html"><code>/pulse:brainstorm</code></a> ; sans user stories, par <a href="us.html"><code>/pulse:us</code></a>.</p></details>
+<details class="probleme"><summary>Tout est « décrit », rien n'est « repéré »</summary><p>Un élément devient « repéré » quand un test cite son scénario. Les tests écrits pendant <a href="spirc.html"><code>/pulse:spirc</code></a> le font d'eux-mêmes.</p></details>
+</section>
+
+<section id="exemples">
+<h2>Exemples</h2>
+<div class="conversation" data-titre="Exemple : visiter son application">
+<p data-role="vous">/pulse:overview</p>
+<p data-role="claude">La visite de votre application est ouverte dans votre navigateur.
+Elle montre 3 fonctionnalités et 7 user stories ; 12 éléments sont vérifiés par un test.
+La vue « Écarts » en signale 4 : commencez par elle.</p>
+</div>
+</section>
+
+<section id="liees">
+<h2>Commandes liées</h2>
+<ul>
+<li><a href="status.html"><code>/pulse:status</code></a> : où en est le projet, et quoi faire ensuite.</li>
+<li><a href="explain.html"><code>/pulse:explain</code></a> : comprendre un morceau de code précis.</li>
+<li><a href="spec.html"><code>/pulse:spec</code></a> : écrire les scénarios que la visite affiche.</li>
+</ul>
+</section>
+
+<nav class="suite" aria-label="Commande précédente et suivante" data-suite></nav>
+</article>
+</div>
+</main>
+</body>
+</html>

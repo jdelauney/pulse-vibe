@@ -146,12 +146,7 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:commit`.
 
 ### Ouvrir une page
 
-Après `pulse-aidd comparer`, ouvrir le fichier affiché (« Page de comparaison : <chemin> ») avec la commande du système (avec l'outil Bash ; sous PowerShell : `Start-Process "<chemin>"`) :
-- Windows : `start "" "<chemin>"` ;
-- macOS : `open "<chemin>"` ;
-- Linux : `xdg-open "<chemin>"`.
-
-En cas d'échec, afficher le chemin complet et dire : « Double-cliquez sur ce fichier pour l'ouvrir dans votre navigateur. »
+Ouvrir le fichier affiché par `pulse-aidd comparer` (« Page de comparaison : <chemin> ») selon `pulse-aidd reference ouvrir-page.md`.
 
 ## Exemples
 

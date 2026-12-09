@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Visite de l'application</title>
+<link rel="stylesheet" href="overview.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="entete-haut">
+    <a class="marque" href="#vue=accueil" id="nom-application">Visite de l'application</a>
+    <p class="bandeau-redaction" id="bandeau-redaction" hidden>Pulse prépare les vues détaillées…</p>
+  </div>
+  <nav aria-label="Vues de la visite" id="menu"></nav>
+</header>
+<main id="contenu" tabindex="-1"></main>
+<aside id="sources" class="sources" aria-labelledby="sources-titre" hidden></aside>
+<div id="visite" class="barre-visite" role="region" aria-label="Visite guidée" hidden></div>
+<div id="annonce" class="invisible" aria-live="polite"></div>
+<footer class="pied" id="pied"></footer>
+<script src="donnees/donnees.js"></script>
+<script src="vues/disposition.js"></script>
+<script src="overview.js"></script>
+<script src="vues/accueil.js"></script>
+<script src="vues/fiche.js"></script>
+<script src="vues/ecarts.js"></script>
+<script src="vues/arborescence.js"></script>
+<script src="vues/processus.js"></script>
+<script src="vues/donnees.js"></script>
+<script src="vues/a-venir.js"></script>
+<script src="vues/visite.js"></script>
+<script>PulseOverview.demarrer();</script>
+</body>
+</html>
