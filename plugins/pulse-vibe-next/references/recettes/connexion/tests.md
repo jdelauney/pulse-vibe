@@ -515,6 +515,15 @@ test.describe("Compte", () => {
 });
 ```
 
+Les pages de connexion et d'inscription ont un formulaire : `e2e/securite.spec.ts` (squelette) les ouvre aussi, sans violation de la CSP.
+
+<!-- ajout: e2e/securite.spec.ts après: const PAGES_SANS_VIOLATION = [ -->
+```ts
+  // Recette connexion : pages publiques avec un formulaire.
+  "/connexion",
+  "/inscription",
+```
+
 Les tests de bout en bout tournent sur une base de développement (jamais la base de production) : chaque test crée son propre compte.
 
 Commandes : `npm test` (unitaires et intégration), `npm run test:e2e` (bout en bout).
