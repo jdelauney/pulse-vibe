@@ -253,7 +253,7 @@ export const mesureVitesseSchema = z.object({
 });
 ```
 
-Le fichier `.webhook.ts` reçoit la requête. Il accepte seulement les envois venant des pages du site (en-tête `Origin`), de petite taille, au format attendu ; le use-case efface au passage les mesures de plus de 90 jours, au plus une fois par heure et par instance du serveur : le webhook garde en mémoire la date du dernier effacement et la passe au use-case, qui décide (règle `purgeNecessaire` de `ReglesMesure`, testable sans horloge réelle). Une panne de la base répond avec `reponseErreur()` : message générique, détail au journal du serveur.
+Le fichier `.webhook.ts` reçoit la requête. Il accepte seulement les envois venant des pages du site (en-tête `Origin`, ou à défaut `Sec-Fetch-Site: same-origin` ; une requête qui n'a ni l'un ni l'autre est refusée), de petite taille (le corps est lu au plus jusqu'à 2 000 octets, après le contrôle de l'origine), au format attendu ; le use-case efface au passage les mesures de plus de 90 jours, au plus une fois par heure et par instance du serveur : le webhook garde en mémoire la date du dernier effacement et la passe au use-case, qui décide (règle `purgeNecessaire` de `ReglesMesure`, testable sans horloge réelle). Une panne de la base répond avec `reponseErreur()` : message générique, détail au journal du serveur.
 
 <!-- fichier: src/features/vitesse/webhooks/recevoir-mesure.webhook.ts -->
 ```ts
@@ -263,6 +263,7 @@ import { EnregistrerMesure } from "@src/core/vitesse/use-cases/enregistrer-mesur
 import { getDb } from "@src/db/db-client";
 import { DrizzleMesureVitesseRepository } from "@src/db/vitesse/mesure-vitesse.repository";
 import { reponseErreur } from "@src/lib/errors/reponse-erreur";
+import { lireCorpsBorne } from "@src/lib/securite/corps-borne";
 import type { NextRequest } from "next/server";
 import { mesureVitesseSchema } from "../schemas/mesure.schema";
 
@@ -274,14 +275,18 @@ let dernierePurge: Date | null = null;
 
 /** Reçoit une mesure envoyée par le navigateur d'un visiteur (navigator.sendBeacon). */
 export async function recevoirMesure(request: NextRequest): Promise<Response> {
-  // Seulement depuis les pages du site lui-même.
+  // Seulement depuis les pages du site lui-même : l'origine annoncée, ou à défaut l'avis du navigateur.
   const origine = request.headers.get("origin");
   const permises = [request.nextUrl.origin, new URL(adresseDuSite()).origin];
-  if (origine && !permises.includes(origine)) {
+  const duSite = origine
+    ? permises.includes(origine)
+    : request.headers.get("sec-fetch-site") === "same-origin";
+  if (!duSite) {
     return new Response(null, { status: 403 });
   }
-  const texte = await request.text();
-  if (texte.length > TAILLE_MAX) {
+  // Lu après le contrôle de l'origine, et jamais au-delà de TAILLE_MAX octets.
+  const texte = await lireCorpsBorne(request, TAILLE_MAX);
+  if (texte === null) {
     return new Response(null, { status: 413 });
   }
   let corps: unknown;

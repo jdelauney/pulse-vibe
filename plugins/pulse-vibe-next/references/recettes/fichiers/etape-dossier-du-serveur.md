@@ -122,25 +122,30 @@ export class StockageDisqueAdapter implements StockageFichiers {
     return CLE_VALIDE.test(autorisation.cle) ? autorisation : null;
   }
 
-  /** Route d'envoi : écrit le fichier s'il correspond exactement au jeton (type et taille). */
+  /**
+   * Route d'envoi : le jeton est vérifié avant toute lecture du corps, puis le corps est lu au plus
+   * jusqu'à la taille signée. Le fichier est écrit s'il correspond exactement au jeton (type et taille).
+   */
   async recevoir(params: {
     jeton: string;
     typeMime: string;
-    contenu: Uint8Array;
+    /** Lit le corps, au plus `max` octets (null au-delà) : appelée seulement pour un jeton valable. */
+    lire: (max: number) => Promise<Uint8Array | null>;
   }): Promise<"enregistre" | "refuse"> {
     const autorisation = this.verifier(params.jeton, "envoi");
     if (
       autorisation?.usage !== "envoi" ||
-      autorisation.typeMime !== params.typeMime ||
-      autorisation.taille !== params.contenu.byteLength
+      autorisation.typeMime !== params.typeMime
     ) {
       return "refuse";
     }
+    const contenu = await params.lire(autorisation.taille);
+    if (contenu?.byteLength !== autorisation.taille) return "refuse";
     const chemin = this.chemin(autorisation.cle);
     try {
       await mkdir(path.dirname(chemin), { recursive: true });
       // Écrit à côté puis renomme : jamais de fichier à moitié écrit sous son vrai nom.
-      await writeFile(`${chemin}.envoi`, params.contenu);
+      await writeFile(`${chemin}.envoi`, contenu);
       await writeFile(`${chemin}.type`, autorisation.typeMime);
       await rename(`${chemin}.envoi`, chemin);
       return "enregistre";
@@ -201,7 +206,7 @@ export function stockageFichiers(
 }
 ```
 
-Les deux routes ne font que présenter le jeton à l'adapter. La taille annoncée par le navigateur est contrôlée avant de lire le corps (5 Mo au plus) ; le téléchargement part toujours en pièce jointe, jamais affiché sur le domaine du site.
+Les deux routes ne font que présenter le jeton à l'adapter. La taille annoncée par le navigateur est exigée et contrôlée avant tout (5 Mo au plus) ; le corps est lu seulement pour un jeton valable, et jamais au-delà de la taille signée (`lireOctetsBornes` du squelette) : un envoi sans fin ne remplit pas la mémoire du serveur. Le téléchargement part toujours en pièce jointe, jamais affiché sur le domaine du site.
 
 <!-- fichier: app/api/fichiers/envoi/route.ts stockage: dossier -->
 ```ts
@@ -210,19 +215,23 @@ import { StockageDisqueAdapter } from "@src/adapters/storage/storage.adapter";
 import { env } from "@src/config/env";
 import { TAILLE_MAX } from "@src/core/fichiers/fichier.entity";
 import { reponseErreur } from "@src/lib/errors/reponse-erreur";
+import { lireOctetsBornes } from "@src/lib/securite/corps-borne";
 
 // Envoi d'un fichier (hébergement sur un serveur) : le jeton signé par preparerEnvoiAction fige la clé, le type et la taille.
 export async function PUT(requete: Request) {
   const jeton = new URL(requete.url).searchParams.get("jeton") ?? "";
-  const annoncee = Number(requete.headers.get("content-length"));
-  if (!Number.isInteger(annoncee) || annoncee > TAILLE_MAX) {
+  const annoncee = requete.headers.get("content-length");
+  if (annoncee === null) {
+    return new Response("Taille du fichier manquante.", { status: 411 });
+  }
+  if (!/^\d+$/.test(annoncee) || Number(annoncee) > TAILLE_MAX) {
     return new Response("Fichier trop lourd.", { status: 413 });
   }
   try {
     const resultat = await new StockageDisqueAdapter(env).recevoir({
       jeton,
       typeMime: requete.headers.get("content-type") ?? "",
-      contenu: new Uint8Array(await requete.arrayBuffer()),
+      lire: (max) => lireOctetsBornes(requete, max),
     });
     return resultat === "enregistre"
       ? new Response(null, { status: 204 })

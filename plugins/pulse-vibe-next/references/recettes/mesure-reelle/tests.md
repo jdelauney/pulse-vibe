@@ -185,12 +185,29 @@ async function chargerWebhook() {
   return (await import("../recevoir-mesure.webhook")).recevoirMesure;
 }
 
-function requete(corps: string, origine = "http://localhost:3000") {
+function requete(
+  corps: string | ReadableStream<Uint8Array>,
+  entetes: Record<string, string> = { origin: "http://localhost:3000" },
+) {
   return new NextRequest("http://localhost:3000/api/vitesse", {
     method: "POST",
     body: corps,
-    headers: { origin: origine, "content-type": "text/plain;charset=UTF-8" },
+    headers: { ...entetes, "content-type": "text/plain;charset=UTF-8" },
+    duplex: "half",
   });
+}
+
+/** Un corps envoyé morceau par morceau, sans taille annoncée, qui compte ce qui en a été lu. */
+function corpsSansFin(morceaux: number) {
+  const lu = { morceaux: 0 };
+  const flux = new ReadableStream<Uint8Array>({
+    pull(controleur) {
+      lu.morceaux += 1;
+      if (lu.morceaux > morceaux) controleur.close();
+      else controleur.enqueue(new Uint8Array(1_000).fill(120));
+    },
+  });
+  return { flux, lu };
 }
 
 const mesureValide = {
@@ -227,10 +244,45 @@ describe("Réception des mesures", () => {
     const corps = JSON.stringify(mesureValide);
 
     expect(
-      (await recevoirMesure(requete(corps, "https://autre.example"))).status,
+      (await recevoirMesure(requete(corps, { origin: "https://autre.example" })))
+        .status,
     ).toBe(403);
     expect((await recevoirMesure(requete("pas du json"))).status).toBe(400);
     expect((await recevoirMesure(requete("x".repeat(3000)))).status).toBe(413);
+    expect(enregistrees).toEqual([]);
+  });
+
+  it("US-XXX-2 – Sans Origin, seul un envoi que le navigateur dit du site est accepté", async () => {
+    const recevoirMesure = await chargerWebhook();
+    const corps = JSON.stringify(mesureValide);
+
+    expect((await recevoirMesure(requete(corps, {}))).status).toBe(403);
+    expect(
+      (await recevoirMesure(requete(corps, { "sec-fetch-site": "cross-site" })))
+        .status,
+    ).toBe(403);
+    expect(
+      (await recevoirMesure(requete(corps, { "sec-fetch-site": "same-origin" })))
+        .status,
+    ).toBe(204);
+  });
+
+  it("US-XXX-2 – Corps sans taille annoncée : lu jusqu'à 2 000 octets, jamais plus ; refusé avant lecture s'il vient d'ailleurs", async () => {
+    const recevoirMesure = await chargerWebhook();
+
+    const long = corpsSansFin(1_000);
+    expect((await recevoirMesure(requete(long.flux))).status).toBe(413);
+    expect(long.lu.morceaux).toBeLessThan(5);
+
+    const ailleurs = corpsSansFin(1_000);
+    expect(
+      (
+        await recevoirMesure(
+          requete(ailleurs.flux, { origin: "https://autre.example" }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(ailleurs.lu.morceaux).toBeLessThan(2);
     expect(enregistrees).toEqual([]);
   });
 
