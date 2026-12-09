@@ -35,6 +35,7 @@ Next.js 16 (App Router, Cache Components, React Compiler), React 19, TypeScript,
 | `formulaire-public` | Protection des formulaires ouverts à tous : champ piège, délai signé, limite, Turnstile en option |
 | `seo` | Référencement : adresse du site, métadonnées complètes par page, robots.txt selon la politique IA, sitemap aux vraies dates, image de partage, données structurées typées (`schema-dts`), pages connectées hors de Google, vrai 404 |
 | `partage-par-lien` | Contenu privé montré sans compte par un lien secret : jeton de 128 bits gardé sous forme d'empreinte, durée au choix, fermeture immédiate, hors des moteurs de recherche |
+| `adresse-externe` | Lire une adresse donnée par quelqu'un (aperçu de lien, import) sans jamais toucher le réseau interne du serveur : adresse jugée après résolution, connexion sur l'adresse jugée, redirections revérifiées, délai et taille bornés |
 | `routes-de-service` | Routes appelées par des services : tâche planifiée (Vercel ou minuterie du serveur), webhook entrant signé et traité une seule fois, rafraîchissement du cache à la demande ; un secret par route |
 | `mesure-reelle` | Vitesse vécue par les vrais visiteurs : Speed Insights de Vercel, ou mesures envoyées au site (table de la base, 75e centile par page ; seule option sur un serveur) |
 

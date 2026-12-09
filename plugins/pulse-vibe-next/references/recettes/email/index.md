@@ -1,6 +1,6 @@
 # Recette : email
 
-> Quand l'utiliser : l'application envoie des e-mails : confirmation d'adresse, mot de passe oublié, changement d'adresse, suppression du compte.
+> Quand l'utiliser : les e-mails du compte : adresse confirmée, mot de passe oublié, changement d'adresse, suppression du compte.
 
 ## Prérequis
 

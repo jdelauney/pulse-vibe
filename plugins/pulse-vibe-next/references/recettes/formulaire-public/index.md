@@ -1,6 +1,6 @@
 # Recette : formulaire-public
 
-> Quand l'utiliser : un formulaire accessible sans connexion (contact, demande de devis, inscription à une lettre, avis) doit freiner les robots et les envois en rafale.
+> Quand l'utiliser : un formulaire ouvert sans connexion (contact, devis, lettre d'information) doit freiner les robots et les envois en rafale.
 
 ## Prérequis
 
