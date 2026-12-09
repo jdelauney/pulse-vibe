@@ -125,7 +125,11 @@ const nextConfig: NextConfig = {
     // La règle générale d'abord : pour un même en-tête, la dernière règle qui vise l'adresse l'emporte.
     return [
       { source: "/:path*", headers: entetesDeSecurite },
-      ...regles(sourcesCrossOrigin, "Cross-Origin-Resource-Policy", "cross-origin"),
+      ...regles(
+        sourcesCrossOrigin,
+        "Cross-Origin-Resource-Policy",
+        "cross-origin",
+      ),
       ...regles(cheminsPrives, "Cache-Control", "private, no-store"),
       ...regles(cheminsNonIndexes, "X-Robots-Tag", "noindex"),
     ];
