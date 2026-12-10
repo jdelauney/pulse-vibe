@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: overview-base
+tags: [overview, pack-next]
+context:
+  scaffold_script: projet.sh

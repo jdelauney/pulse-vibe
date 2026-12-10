@@ -114,7 +114,12 @@ function resume(inv, { us = "", vues = [] } = {}) {
   }
   const cycles = parType("table").filter((t) => ((t.details || {}).colonnes || []).some((c) => c.choix && /statut|etat|état|status|state/i.test(c.nom)));
   for (const t of cycles) if (!aJour(`cycle:${t.titre}`)) attendues.push(`- cycle de vie de ${t.id} (id cycle:${t.titre})`);
-  const actions = retenues.flatMap((u) => lies(u.id, "action")).slice(0, 2);
+  // Séquences : d'abord une action qui écrit une information à statut (celle du cycle de vie), puis une action par
+  // fonctionnalité retenue (la création en premier), deux au plus.
+  // Écrit dans la table, directement ou par ce qu'elle appelle (le stockage), deux pas au plus.
+  const ecritCycle = (a, pas = 2) => (a.relations || []).some((r) => (r.nature === "ecrit" && cycles.some((t) => t.id === r.vers)) || (pas > 1 && r.nature === "appelle" && par.has(r.vers) && ecritCycle(par.get(r.vers), pas - 1)));
+  const parUsActions = retenues.map((u) => lies(u.id, "action").sort((a, b) => Number(ecritCycle(b)) - Number(ecritCycle(a)) || Number(/^action:creer/.test(b.id)) - Number(/^action:creer/.test(a.id)))).filter((l) => l.length);
+  const actions = [...new Set([...parUsActions.flat().filter((a) => ecritCycle(a)).slice(0, 1), ...parUsActions.map((l) => l[0])])].slice(0, 2);
   for (const a of actions) if (!aJour(`sequence:${a.id.slice(7)}`)) attendues.push(`- séquence de ${a.id} (id sequence:${a.id.slice(7)})`);
   for (const c of champs.slice(0, 2)) attendues.push(`- trajet de ${c.id} (id trajet:${(c.details || {}).cle})`);
   if (autres.length) {
