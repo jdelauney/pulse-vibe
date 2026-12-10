@@ -100,6 +100,8 @@
 <tr><td>Séquence</td><td>Qui parle à qui, dans l'ordre, quand on lance une action : la personne, l'écran, l'application, la base, un service extérieur.</td></tr>
 <tr><td>Trajet des données</td><td>Le chemin d'une information saisie, du formulaire jusqu'à l'endroit où elle est gardée ou transmise.</td></tr>
 <tr><td>Base de données</td><td>Les informations enregistrées et leurs liens. Avec le pack Next.js : les tables de votre base, leurs colonnes en mots et un schéma ; sinon, les informations du glossaire.</td></tr>
+<tr><td>Classes</td><td>Avec le pack Next.js : comment le code répartit les rôles. Les traitements, les contrats qu'ils attendent, et ce qui les réalise (la base, un service extérieur).</td></tr>
+<tr><td>Dépendances et complexité</td><td>Avec le pack Next.js : les parties du code et leurs liens, les boucles d'imports à suivre pas à pas, les liens à vérifier d'après l'architecture, et les fonctions aux chemins les plus nombreux.</td></tr>
 <tr><td>Écarts</td><td>Ce qui est décrit sans test, et les noms qui diffèrent d'un document à l'autre.</td></tr>
 <tr><td>Exploration guidée</td><td>Une visite pas à pas, d'une vue à l'autre, à partir d'une action concrète.</td></tr>
 </tbody>
@@ -114,7 +116,13 @@
 <p>Chaque fiche de fonctionnalité gagne une partie « Dans le code » : les écrans, les actions et les informations que ses tests ou son plan relient à elle. Un écran relié à aucune fonctionnalité apparaît dans « Écarts ».</p>
 <h3>Les vues rédigées par Pulse</h3>
 <p>Pulse rédige les vues détaillées de trois user stories au plus à chaque lancement, en commençant par le parcours principal. Il vous dit lesquelles attendent : relancez la commande avec leur numéro pour les obtenir. Une phrase tirée d'un scénario que le code ne montre pas encore est marquée « prévu dans la spec », en pointillés.</p>
-<p>Les vues Classes et Dépendances arrivent avec une prochaine version de Pulse : elles restent grisées au menu.</p>
+<h3>Classes et dépendances du code</h3>
+<p>Avec le pack Next.js, deux vues montrent comment le code est construit, sans rien juger :</p>
+<ul>
+<li><strong>Classes</strong> : chaque classe avec son rôle et ses liens (« réalise », « reçoit »). « Voir le code » montre son nom dans le code et ses méthodes.</li>
+<li><strong>Dépendances et complexité</strong> : un schéma des parties du code. Une boucle d'imports se suit pas à pas. Un lien que l'architecture laisse de côté est marqué « à vérifier » : ce n'est pas forcément une erreur. Les fonctions de plus de 10 chemins possibles sont listées, les 10 plus élevées seulement.</li>
+</ul>
+<p>Le code que Pulse a posé au départ et avec ses recettes est replié sous « Code fourni par Pulse » : vous voyez d'abord le code propre à votre application.</p>
 </section>
 
 <section id="risques">

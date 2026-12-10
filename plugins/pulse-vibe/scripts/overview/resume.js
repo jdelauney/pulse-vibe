@@ -12,7 +12,7 @@
 
 const PLAFOND = 48000;
 const US_MAX = 3;
-const NATURES = { appelle: "appelle", lit: "lit", ecrit: "écrit dans", contient: "demande", reference: "renvoie à", importe: "utilise", implemente: "réalise" };
+const NATURES = { appelle: "appelle", lit: "lit", ecrit: "écrit dans", contient: "demande", reference: "renvoie à", importe: "utilise", implemente: "réalise", herite: "hérite de", utilise: "reçoit" };
 const SENSIBLES = /e-?mail|courriel|telephone|téléphone|adresse|iban|naissance|mot.?de.?passe|password|carte/i;
 
 const court = (s) => (s ? `${s.chemin}${s.ligne ? `:${s.ligne}` : ""}` : "");

@@ -35,6 +35,9 @@
     colonne: "Colonne",
     enumeration: "Liste de choix",
     fichier: "Fichier du code",
+    port: "Contrat du code",
+    regles: "Règles du métier (code)",
+    classe: "Classe",
   };
   const RAFRAICHIR_MS = 3000;
   const RAFRAICHIR_MAX_MS = 15 * 60 * 1000;

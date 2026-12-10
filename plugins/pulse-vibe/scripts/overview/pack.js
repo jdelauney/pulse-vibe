@@ -5,6 +5,8 @@
 //   elements: [élément du format de la visite, types de format.js],
 //   fichiers: { "<chemin relatif>": ["<chemin relatif importé>", …] }   (graphe des imports, facultatif),
 //   illisibles: ["<chemin> (raison)", …]                                  (facultatif),
+//   dependances: { imports, paquets, groupes, fourni, sens }               (lot K, facultatif : scripts/overview/graphe.js),
+//   complexite: [{ chemin, nom, ligne, valeur }]                           (lot K, facultatif : au-dessus de 10),
 // }. Il lit le code du projet seulement ; les fichiers .env lui sont déjà retirés de « fichiers ».
 // Le module tourne dans un processus Node enfant, borné dans le temps (30 s ; PULSE_OVERVIEW_DELAI_PACK en ms) :
 // une erreur, un délai dépassé ou une sortie illisible donnent une raison, la visite continue sans lui.

@@ -77,7 +77,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
     await aller("#vue=carte");
     assert.match(await ev("document.querySelector('main .vide').textContent"), /Pulse rédige cette vue pendant \/pulse:overview/);
     await aller("#vue=classes");
-    assert.match(await ev("document.querySelector('main .vide').textContent"), /prochaine version/);
+    assert.match(await ev("document.querySelector('main .vide').textContent"), /Aucune classe repérée/);
     await aller("#vue=ecarts");
     assert.match(await ev("document.querySelector('main').innerText"), /Déjà inscrite/);
     assert.deepStrictEqual(erreurs, []);
@@ -308,6 +308,68 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
     assert.match(await ev("document.querySelector('main').innerText"), /Dans le code[\s\S]*Réserver · Action/);
     await aller("#vue=fiche&element=table%3Areservations");
     assert.match(await ev("document.querySelector('table.colonnes').innerText"), /creneau_id\s+identifiant, renvoie à « creneaux »\s+oui/);
+    assert.deepStrictEqual(erreurs, []);
+  } finally {
+    await s.fermer();
+  }
+});
+
+const MODULE_PACK_K = `
+const src = (chemin, ligne) => [{ chemin, ligne }];
+exports.collecter = () => ({
+  elements: [
+    { id: "port:ReservationRepository", type: "port", titre: "Reservation repository", sources: src("src/core/ateliers/reservation-repository.port.ts", 3), details: { interface: "ReservationRepository", methodes: ["inserer(donnees)"] } },
+    { id: "cas:Reserver", type: "cas", titre: "Réserver", sources: src("src/core/ateliers/use-cases/reserver.use-case.ts", 4), details: { classe: "Reserver", constructeur: ["depot: ReservationRepository"] }, relations: [{ vers: "port:ReservationRepository", nature: "utilise" }] },
+    { id: "stockage:DrizzleReservationRepository", type: "stockage", titre: "Reservation", sources: src("src/db/ateliers/reservation.repository.ts", 8), details: { classe: "DrizzleReservationRepository", implemente: ["ReservationRepository"] }, relations: [{ vers: "port:ReservationRepository", nature: "implemente" }] },
+    { id: "classe:ErreurService", type: "classe", titre: "Erreur service", sources: src("src/lib/errors/erreur-service.ts", 2), details: { classe: "ErreurService", fourni: true } },
+  ],
+  dependances: {
+    imports: {
+      "src/core/ateliers/a.ts": [{ vers: "src/core/ateliers/b.ts", ligne: 1 }],
+      "src/core/ateliers/b.ts": [{ vers: "src/core/ateliers/a.ts", ligne: 2 }],
+      "src/db/ateliers/reservation.repository.ts": [{ vers: "src/core/ateliers/reservation-repository.port.ts", ligne: 4, types: true }],
+      "src/features/ateliers/actions/reserver.action.ts": [{ vers: "src/core/ateliers/use-cases/reserver.use-case.ts", ligne: 3 }, { vers: "src/lib/errors/erreur-service.ts", ligne: 4 }],
+    },
+    paquets: { "src/core/ateliers/use-cases/reserver.use-case.ts": [{ nom: "drizzle-orm", ligne: 2 }], "src/features/ateliers/actions/reserver.action.ts": [{ nom: "next", ligne: 1 }] },
+    groupes: { "src/core/ateliers/a.ts": "src/core/ateliers", "src/core/ateliers/b.ts": "src/core/ateliers", "src/core/ateliers/reservation-repository.port.ts": "src/core/ateliers", "src/core/ateliers/use-cases/reserver.use-case.ts": "src/core/ateliers", "src/db/ateliers/reservation.repository.ts": "src/db/ateliers", "src/features/ateliers/actions/reserver.action.ts": "src/features/ateliers", "src/lib/errors/erreur-service.ts": "src/lib" },
+    fourni: ["src/lib/errors/erreur-service.ts"],
+    sens: [{ depuis: "src/core/", interdit: [{ paquets: ["drizzle-orm"], libelle: "Drizzle" }] }, { depuis: "src/features/", interdit: [{ dossier: "app/", libelle: "app/" }] }],
+  },
+  complexite: [{ chemin: "src/features/ateliers/actions/reserver.action.ts", nom: "verifierCreneau", ligne: 12, valeur: 14 }, { chemin: "src/lib/x.ts", nom: "petite", ligne: 1, valeur: 9 }],
+});
+`;
+
+test("page : classes (bandes, liens, code fourni replié) et dépendances (schéma, boucle pas à pas, sens, complexité)", { skip: sansNavigateur, timeout: 90000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-k-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK_K);
+  ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
+  const p = construire(d);
+  const { s, ev, aller, erreurs } = await session(p.page);
+  try {
+    await aller("#vue=classes");
+    assert.deepStrictEqual(await ev("[...document.querySelectorAll('.bande-classes h2')].map((h) => h.textContent)"), ["Traitements", "Contrats", "Réalisations"]);
+    const contrat = await ev("document.querySelector('.carte-classe[data-id=\"port:ReservationRepository\"]').innerText");
+    assert.match(contrat, /Réalisé par « Reservation » \(accès aux informations\)/);
+    assert.match(contrat, /Reçu par « Réserver »/);
+    assert.match(await ev("document.querySelector('main').innerText"), /Code fourni par Pulse \(1\)/);
+    assert.strictEqual(await ev("document.querySelectorAll('.bande-classes [data-id=\"classe:ErreurService\"]').length"), 0, "le code fourni reste replié");
+    await aller("#vue=dependances");
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-groupe').length"), 3, "src/lib, fourni, est replié");
+    assert.strictEqual(await ev("document.querySelectorAll('.cadre-diagramme').length"), await ev("document.querySelectorAll('.bloc-lecture').length"));
+    await ev("[...document.querySelectorAll('button')].find((b) => b.textContent === 'Suivre la boucle').click()");
+    assert.match(await ev("document.querySelector('.etat-boucle').textContent"), /Étape 1 sur 2 : a\.ts importe b\.ts, ligne 1\./);
+    await ev("[...document.querySelectorAll('button')].find((b) => b.textContent === 'Suivant').click()");
+    assert.match(await ev("document.querySelector('.etat-boucle').textContent"), /Étape 2 sur 2 : b\.ts importe a\.ts, ligne 2\. La boucle revient/);
+    assert.strictEqual(await ev("document.querySelectorAll('.etape-boucle.surligne').length"), 1);
+    const texte = await ev("document.querySelector('main').innerText");
+    assert.match(texte, /reserver\.use-case\.ts · ligne 2 utilise drizzle-orm ; d'après l'architecture, src\/core\/ laisse de côté Drizzle\. à vérifier/);
+    assert.doesNotMatch(texte, /reserver\.action\.ts · ligne 1 utilise next/, "next n'est pas laissé de côté par features");
+    assert.match(texte, /verifierCreneau : 14 chemins possibles/);
+    assert.doesNotMatch(texte, /petite/, "9 chemins : sous le seuil");
+    assert.doesNotMatch(texte, /\bnull\b|undefined|\[object /);
     assert.deepStrictEqual(erreurs, []);
   } finally {
     await s.fermer();

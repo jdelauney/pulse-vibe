@@ -3,7 +3,8 @@
 // Chemins relatifs résolus avec leurs extensions (.ts, .tsx, .js, .jsx, .mjs) et index ; un paquet (react, zod…) ou un
 // chemin introuvable est compté, sans erreur.
 //
-// Module : Resolveur (new Resolveur(fichiers, tsconfig).resoudre(depuis, source) → chemin ou null), lireTsconfig(texte).
+// Module : Resolveur (new Resolveur(fichiers, tsconfig).resoudre(depuis, source) → chemin ou null ; .paquet(source) → nom
+// du paquet ou null), lireTsconfig(texte).
 "use strict";
 
 const path = require("path");
@@ -69,6 +70,15 @@ class Resolveur {
       }
     }
     return null;
+  }
+
+  /** Le nom du paquet importé par « source » (« next/cache » → « next », « @x/y/z » → « @x/y »), ou null : chemin
+   * relatif ou alias du projet. */
+  paquet(source) {
+    if (!source || source.startsWith(".") || source.startsWith("/")) return null;
+    if (this.alias.some((a) => (a.joker ? source.startsWith(a.prefixe) : source === a.prefixe))) return null;
+    const parties = source.split("/");
+    return source.startsWith("@") ? parties.slice(0, 2).join("/") : parties[0];
   }
 }
 

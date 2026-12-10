@@ -12,16 +12,31 @@
 //   src/core/*/*.entity.ts                  objet du métier : classes exportées
 //   src/db/*/*.repository.ts                accès aux informations : classe, tables écrites et lues
 //   src/adapters/<service>/*.adapter.ts     branchement à un service : classe, service
+//   src/core/*/*.port.ts                    port : interfaces exportées et leurs méthodes (lot K)
+//   src/core/*/*.rules.ts                   règles du métier : fonctions exportées (lot K)
+//   autre classe exportée de src/           « classe » (lot K)
+// Pour chaque classe (lot K) : la classe qu'elle étend, ses méthodes publiques et les paramètres de son constructeur ;
+// liens « implemente » (port), « herite » (classe) et « utilise » (type d'un paramètre du constructeur), par leur nom.
+// Les dépendances (lot K) : imports entre fichiers du projet (ligne, types seulement), paquets importés, groupe de chaque
+// fichier, code fourni par Pulse ; et les fonctions dont la complexité dépasse 10 (complexite.js).
 // Le graphe suit les imports, et les adresses écrites dans le code (parcours de bout en bout, liens) vers leurs écrans.
 // Les liens entre éléments suivent ce graphe : écran → actions et lectures (trois fichiers au plus), action → traitements,
 // accès et branchements (deux fichiers au plus), lecture → accès. Un fichier d'un de ces dossiers sans rien de reconnu
 // donne un élément « fichier » à confirmer, avec la raison.
 //
-// Module : lireCode(fichiers, { lire, resolveur, tables }) → { elements, fichiers (graphe), illisibles } ; adresseDe(chemin).
+// Module : lireCode(fichiers, { lire, resolveur, tables, fourni }) → { elements, fichiers (graphe), illisibles, dependances,
+// complexite } ; adresseDe(chemin). fourni(chemin) → vrai pour le code fourni par Pulse.
 "use strict";
 
 const path = require("path");
 const L = require("./lexique");
+const { lireClasses, lireInterfaces } = require("./classes");
+const { complexites } = require("./complexite");
+const { groupeDe } = require("./sens");
+
+const SEUIL_COMPLEXITE = 10;
+const COMPLEXITES_MAX = 50;
+const estTest = (f) => /__tests__|\.(test|spec)\.[jt]sx?$/.test(f) || /^(e2e|tests?)\//.test(f);
 
 const CLIENTS = { actionPublique: "tout le monde", actionConnectee: "une personne connectée", actionAdmin: "un administrateur" };
 const ACCES_GROUPE = { "(public)": "tout le monde", "(connecte)": "une personne connectée", "(admin)": "un administrateur" };
@@ -130,9 +145,10 @@ class LecteurClasses extends Lecteur {
     return this.motif.test(f) && !/__tests__|\.test\./.test(f);
   }
   lire(f, j) {
-    const cls = L.classes(j).filter((c) => c.exportee);
+    const cls = lireClasses(j).filter((c) => c.exportee);
     for (const c of cls) {
-      const el = this.c.ajouter({ id: `${this.type}:${c.nom}`, type: this.type, titre: humaniser(c.nom.replace(/^Drizzle/, "").replace(/(Repository|Adapter)$/, "")), sources: [{ chemin: f, ligne: c.ligne }], details: { classe: c.nom, implemente: c.implemente.length ? c.implemente : undefined } });
+      const el = this.c.ajouter({ id: `${this.type}:${c.nom}`, type: this.type, titre: humaniser(c.nom.replace(/^Drizzle/, "").replace(/(Repository|Adapter)$/, "")), sources: [{ chemin: f, ligne: c.ligne }], details: detailsClasse(c) });
+      this.c.classes.push({ el, c });
       if (this.type === "stockage") this.c.tablesTouchees(el, j);
       if (this.type === "adaptateur") el.liens.push(`service:${f.split("/")[2]}`);
     }
@@ -140,8 +156,55 @@ class LecteurClasses extends Lecteur {
   }
 }
 
+/** Méthodes en mots courts : « inserer(utilisateurId, donnees) ». */
+const signature = (m) => `${m.nom}(${m.parametres.map((p) => p.nom).join(", ")})`;
+
+function detailsClasse(c) {
+  return {
+    classe: c.nom,
+    etend: c.etend || undefined,
+    implemente: c.implemente.length ? c.implemente : undefined,
+    methodes: c.methodes.length ? c.methodes.map(signature) : undefined,
+    constructeur: c.constructeur.length ? c.constructeur.map((p) => (p.type ? `${p.nom}: ${p.type}` : p.nom)) : undefined,
+  };
+}
+
+/** « FactureRepository » → « Stockage de facture » ; « PaiementPort » → « Paiement ». */
+function titrePort(nom) {
+  const base = humaniser(nom.replace(/(Repository|Port)$/, ""));
+  return /Repository$/.test(nom) ? `Stockage de ${base.toLowerCase()}` : base;
+}
+
+class LecteurPorts extends Lecteur {
+  accepte(f) {
+    return /^src\/core\/[^/]+\/[^/]+\.port\.(ts|js)$/.test(f);
+  }
+  lire(f, j) {
+    const ports = lireInterfaces(j).filter((i) => i.exportee);
+    for (const i of ports) this.c.ajouter({ id: `port:${i.nom}`, type: "port", titre: titrePort(i.nom), sources: [{ chemin: f, ligne: i.ligne }], details: { interface: i.nom, methodes: i.methodes.length ? i.methodes.map(signature) : undefined } });
+    return ports.length > 0;
+  }
+}
+
+class LecteurRegles extends Lecteur {
+  accepte(f) {
+    return /^src\/core\/[^/]+\/[^/]+\.rules\.(ts|js)$/.test(f);
+  }
+  lire(f, j) {
+    const fonctions = L.exportsNommes(j).filter((e) => e.sorte === "function" || e.sorte === "const").map((e) => e.nom);
+    const sujet = path.posix.basename(f).replace(/\.rules\.(ts|js)$/, "");
+    this.c.ajouter({ id: `regles:${f}`, type: "regles", titre: `Règles : ${humaniser(sujet).toLowerCase()}`, sources: [{ chemin: f, ligne: 1 }], details: { fonctions: fonctions.length ? fonctions : undefined } });
+    return true;
+  }
+}
+
 class Code {
-  constructor(fichiers, { lire, resolveur, tables }) {
+  constructor(fichiers, { lire, resolveur, tables, fourni }) {
+    this.fourni = fourni || (() => false);
+    this.classes = [];
+    this.imports = {};
+    this.paquets = {};
+    this.complexite = [];
     this.fichiers = fichiers;
     this.lireFichier = lire;
     this.resolveur = resolveur;
@@ -159,7 +222,11 @@ class Code {
       new LecteurClasses(this, "entite", /^src\/core\/[^/]+\/[^/]+\.entity\.(ts|js)$/),
       new LecteurClasses(this, "stockage", /^src\/db\/[^/]+\/[^/]+\.repository\.(ts|js)$/),
       new LecteurClasses(this, "adaptateur", /^src\/adapters\/[^/]+\/[^/]+\.adapter\.(ts|js)$/),
+      new LecteurPorts(this),
+      new LecteurRegles(this),
     ];
+    // Toute autre classe exportée de src/, après les lecteurs ci-dessus ; un fichier sans classe ne dit rien.
+    this.autres = new LecteurClasses(this, "classe", /^src\//);
   }
 
   ajouter(e) {
@@ -271,18 +338,48 @@ class Code {
     }
   }
 
+  /** Liens entre classes et ports par leur nom : implemente (port), herite (classe), utilise (paramètre du constructeur). */
+  relierClasses() {
+    const parNom = new Map();
+    for (const e of this.elements.values()) {
+      const nom = e.details && (e.details.classe || e.details.interface);
+      if (nom && !parNom.has(nom)) parNom.set(nom, e.id);
+    }
+    const lier = (el, nom, nature) => {
+      const vers = parNom.get(nom);
+      if (vers && vers !== el.id && !el.relations.some((r) => r.vers === vers && r.nature === nature)) el.relations.push({ vers, nature });
+    };
+    for (const { el, c } of this.classes) {
+      for (const i of c.implemente) lier(el, i, "implemente");
+      if (c.etend) lier(el, c.etend, "herite");
+      for (const p of c.constructeur) if (p.type) lier(el, p.type, "utilise");
+    }
+  }
+
   lancer() {
     const codeSource = this.fichiers.filter((f) => /\.(ts|tsx|js|jsx|mjs|mts)$/.test(f) && !/\.d\.ts$/.test(f) && /^(app|src|e2e|tests?)\//.test(f));
     for (const f of codeSource) {
       const j = this.jetons(f);
       if (!j) continue;
       const voisins = new Set();
+      const purs = [];
+      const paquets = new Set();
       for (const i of L.imports(j)) {
         const cible = this.resolveur.resoudre(f, i.source);
-        if (cible) voisins.add(cible);
+        if (cible) voisins.add(cible), purs.push(i.typeSeul ? { vers: cible, ligne: i.ligne, types: true } : { vers: cible, ligne: i.ligne });
+        else if (this.resolveur.paquet) {
+          const p = this.resolveur.paquet(i.source);
+          if (p) paquets.add(`${p}:${i.ligne}`);
+        }
       }
       if (voisins.size) this.graphe[f] = [...voisins];
+      if (!estTest(f)) {
+        if (purs.length) this.imports[f] = purs;
+        if (paquets.size) this.paquets[f] = [...paquets].map((x) => ({ nom: x.slice(0, x.lastIndexOf(":")), ligne: Number(x.slice(x.lastIndexOf(":") + 1)) }));
+        for (const c of complexites(j)) if (c.valeur > SEUIL_COMPLEXITE) this.complexite.push({ chemin: f, ...c });
+      }
       const lecteur = this.lecteurs.find((l) => l.accepte(f));
+      if (!lecteur && !estTest(f) && this.autres.accepte(f)) this.autres.lire(f, j);
       if (lecteur && !lecteur.lire(f, j)) {
         this.ajouter({ id: `fichier:${f}`, type: "fichier", titre: path.posix.basename(f), niveau: "a-confirmer", raison: "Ce fichier est rangé avec les écrans, les actions ou les traitements, mais rien de reconnu n'y a été trouvé.", sources: [{ chemin: f }] });
       }
@@ -304,7 +401,18 @@ class Code {
       if (vers.size) this.graphe[f] = [...new Set([...(this.graphe[f] || []), ...vers])];
     }
     this.relierParImports();
-    return { elements: [...this.elements.values()].map((e) => (e.relations.length ? e : { ...e, relations: undefined })), fichiers: this.graphe, illisibles: this.illisibles };
+    this.relierClasses();
+    for (const e of this.elements.values()) if (e.sources[0] && this.fourni(e.sources[0].chemin)) e.details = { ...(e.details || {}), fourni: true };
+    const lus = codeSource.filter((f) => this.cache.get(f) && !estTest(f) && /^(app|src)\//.test(f));
+    const groupes = {};
+    for (const f of lus) groupes[f] = groupeDe(f);
+    return {
+      elements: [...this.elements.values()].map((e) => (e.relations.length ? e : { ...e, relations: undefined })),
+      fichiers: this.graphe,
+      illisibles: this.illisibles,
+      dependances: { imports: this.imports, paquets: this.paquets, groupes, fourni: lus.filter((f) => this.fourni(f)) },
+      complexite: this.complexite.sort((a, b) => b.valeur - a.valeur || a.chemin.localeCompare(b.chemin)).slice(0, COMPLEXITES_MAX),
+    };
   }
 }
 

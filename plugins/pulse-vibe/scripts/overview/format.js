@@ -15,9 +15,11 @@ const TYPES = new Set([
   "application", "acteur", "fonctionnalite", "groupe", "us", "critere", "regle", "scenario", "etape", "test", "objet", "service",
   // Relevés dans le code par le module d'un pack de pile (lot B) :
   "partie", "ecran", "entree", "action", "lecture", "champ", "cas", "entite", "stockage", "adaptateur", "table", "colonne", "enumeration", "fichier",
+  // Lot K : les ports (interfaces), les fichiers de règles du métier et les autres classes.
+  "port", "regles", "classe",
 ]);
 // Natures d'un lien typé (relations) : le lien simple (liens) reste, pour les vues qui ne regardent pas la nature.
-const NATURES = new Set(["importe", "ecrit", "lit", "appelle", "reference", "implemente", "contient"]);
+const NATURES = new Set(["importe", "ecrit", "lit", "appelle", "reference", "implemente", "contient", "herite", "utilise"]);
 // Du plus faible au plus fort : une fusion garde le plus fort, un fait rédigé hérite du plus faible.
 const NIVEAUX = ["a-confirmer", "decrit", "repere"];
 const EXTRAIT_MAX = 200;
