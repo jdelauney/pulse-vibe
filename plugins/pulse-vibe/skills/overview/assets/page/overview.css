@@ -229,3 +229,23 @@ table.colonnes tr.technique td { color: var(--texte-doux); }
   .etape-trajet:not(:last-child)::after { content: "↓"; right: auto; left: 1rem; top: auto; bottom: -1.4rem; transform: none; }
 }
 .diagramme .trait-prevu { stroke-dasharray: 6 4; }
+
+/* Lot K : vues Classes et Dépendances */
+.bandes-classes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 1rem 0; }
+.bande-classes { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.75rem 1rem; background: var(--fond-doux); }
+.bande-classes h2 { margin-top: 0; }
+.liste-classes { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.carte-classe { background: var(--fond); }
+.type-classe { color: var(--texte-doux); font-size: 0.9rem; }
+.liens-classe { padding-left: 1.1rem; margin: 0.4rem 0; }
+.code-classe summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.code-classe code, .liste-fichiers code { overflow-wrap: anywhere; }
+.noeud-groupe text { text-anchor: start; }
+.noeud-groupe .titre-table { font-weight: 700; }
+.noeud-groupe .colonne { font-size: 13px; fill: var(--texte-doux); }
+table.tableau { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+table.tableau th, table.tableau td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--bord); }
+table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
+.liste-boucles > li { margin: 1rem 0; }
+.etapes-boucle li { margin: 0.3rem 0; padding: 0.15rem 0.3rem; border-radius: 6px; }
+.groupes .replie { margin: 0.25rem 0; }

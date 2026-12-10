@@ -3,7 +3,7 @@
 (function (PO) {
   "use strict";
 
-  const NATURES = { ecrit: "Écrit dans", lit: "Lit", appelle: "Appelle", contient: "Demande", reference: "Renvoie à", importe: "Utilise", implemente: "Réalise" };
+  const NATURES = { ecrit: "Écrit dans", lit: "Lit", appelle: "Appelle", contient: "Demande", reference: "Renvoie à", importe: "Utilise", implemente: "Réalise", herite: "Hérite de", utilise: "Reçoit" };
   const DANS_LE_CODE = ["ecran", "action", "lecture", "cas", "stockage", "table", "adaptateur"];
 
   const resultatAttendu = (us) => {

@@ -28,7 +28,11 @@ const { servicesDe } = require("./services");
 const { DOSSIERS_IGNORES } = require("../chemins-sensibles");
 const { FICHIER_DE_TEST } = require("../preuve");
 const { lancerPack, filtrerElements } = require("./pack");
+const { dependances } = require("./graphe");
 const { normaliserUs } = require("../constats");
+
+const SEUIL_COMPLEXITE = 10;
+const COMPLEXITES_VUES = 10;
 
 const TAILLE_MAX = 1024 * 1024;
 const FICHIER_ENV = /(^|\/)\.env(\..*)?$|(^|\/)\.dev\.vars$|(^|\/)\.envrc$/i;
@@ -616,6 +620,15 @@ class SourcePack extends Source {
     for (const x of r.sortie.illisibles || []) if (typeof x === "string") meta.perimetre.illisibles.push(x);
     if (r.sortie.fichiers && typeof r.sortie.fichiers === "object") this.c.imports = r.sortie.fichiers;
     meta.code = { pack: meta.pack, elements: gardes.length };
+    // Lot K : boucles d'imports et sens à vérifier (graphe.js), fonctions les plus complexes (10 au plus).
+    if (r.sortie.dependances && typeof r.sortie.dependances === "object") meta.code.dependances = dependances(r.sortie.dependances);
+    if (Array.isArray(r.sortie.complexite)) {
+      meta.code.complexite = r.sortie.complexite
+        .filter((c) => c && typeof c.chemin === "string" && typeof c.nom === "string" && Number.isInteger(c.valeur) && c.valeur > SEUIL_COMPLEXITE && !/^([a-zA-Z]:|[\\/])/.test(c.chemin))
+        .sort((a, b) => b.valeur - a.valeur)
+        .slice(0, COMPLEXITES_VUES)
+        .map(({ chemin, nom, ligne, valeur }) => ({ chemin, nom, ligne, valeur }));
+    }
   }
 }
 

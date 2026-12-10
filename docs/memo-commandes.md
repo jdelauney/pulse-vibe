@@ -65,7 +65,7 @@ Sans argument, chaque commande vous montre les specs ou les plans existants et v
 |---|---|
 | `/pulse:status` | « Où en suis-je ? Que faire maintenant ? » (même calcul que `/pulse:init`) ; `ligne` : l'avancement affiché en bas de l'écran ; « le bilan des user stories » : où le temps se perd |
 | `/pulse:explain app.js` | « Je ne comprends pas ce code » |
-| `/pulse:overview` | « Je veux voir mon application d'ensemble » : une page dans le navigateur, avec les fonctionnalités, les US, leurs scénarios et d'où vient chaque fait, puis la carte, les cycles de vie, les séquences et les trajets des données rédigés par Pulse, chaque phrase sourcée (`US-002` : ouverte sur cette US, ses vues rédigées ; `rapide` : sans rédaction) |
+| `/pulse:overview` | « Je veux voir mon application d'ensemble » : une page dans le navigateur, avec les fonctionnalités, les US, leurs scénarios et d'où vient chaque fait, puis la carte, les cycles de vie, les séquences et les trajets des données rédigés par Pulse, chaque phrase sourcée ; avec le pack Next.js, les classes et les dépendances du code (`US-002` : ouverte sur cette US, ses vues rédigées ; `rapide` : sans rédaction) |
 | `/pulse:learn les fonctions` | « Je veux apprendre une notion de programmation » (aussi : `feynman <notion>`, `exercice <notion>`, `parcours "<objectif>"` ; sans argument : réviser) |
 | `/pulse:security` | « Mon appli est-elle bien protégée ? » (`rapide` pour un contrôle en 2 minutes) |
 | `/pulse-next:securiser` | Pack Next.js. « Mon appli date d'une ancienne version du pack » : la mettre au niveau de sécurité du pack, avec votre accord, prouvé sur une version de production (`relever` : l'état des lieux seul) |
