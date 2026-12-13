@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { Database } from "bun:sqlite";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
@@ -14,8 +14,14 @@ const valueOf = (flag, fallback) => {
 const projectRoot = resolve(valueOf("--project", process.cwd()));
 const format = valueOf("--format", "markdown");
 const home = homedir();
-const globalRoot = join(home, ".agents", "skills");
-const localRoot = join(projectRoot, ".agents", "skills");
+// Claude Code reads `.claude/skills`, Codex reads `.agents/skills`. The
+// `.agents` roots come first: a `.claude` symlink to one is the same skill.
+const skillRoots = [
+  { root: join(home, ".agents", "skills"), scope: "global", codex: true },
+  { root: join(projectRoot, ".agents", "skills"), scope: "project", codex: true },
+  { root: join(home, ".claude", "skills"), scope: "global", codex: false },
+  { root: join(projectRoot, ".claude", "skills"), scope: "project", codex: false },
+];
 
 const walk = (root, accept) => {
   if (!existsSync(root)) return [];
@@ -65,7 +71,7 @@ const parseFrontmatter = (raw) => {
 // reference, e.g. "1. `$analyze`". Inline prose mentions are not calls.
 const STAGE_CALL = /^[ \t]*(?:\d+\.|[-*])[ \t]+`\$([a-z0-9][a-z0-9-]*)`/gm;
 
-const inventoryRoot = (root, scope) => {
+const inventoryRoot = ({ root, scope, codex }) => {
   if (!existsSync(root)) return [];
   return readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
@@ -78,7 +84,7 @@ const inventoryRoot = (root, scope) => {
       const openai = readText(join(directory, "agents", "openai.yaml"));
       const selfFiles = walk(directory, (path) => !/\.(png|jpe?g|gif|webp|mp4|mov|pdf|db|sqlite)$/i.test(path));
       const escapedName = (metadata.name || entry.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const invocationGuard = new RegExp(`(?:manual-only[^\\n]*|proceed only[^\\n]*)\\$${escapedName}(?![a-zA-Z0-9_-])`, "i");
+      const invocationGuard = new RegExp(`(?:manual-only[^\\n]*|proceed only[^\\n]*)[$/]${escapedName}(?![a-zA-Z0-9_-])`, "i");
       const projectReferences = selfFiles.filter((path) => readText(path).includes(projectRoot));
       return {
         name: metadata.name || entry.name,
@@ -87,6 +93,7 @@ const inventoryRoot = (root, scope) => {
         skill_path: skillPath,
         description: metadata.description || "",
         claude_explicit_only: metadata["disable-model-invocation"] === "true",
+        codex_visible: codex,
         codex_explicit_only: /allow_implicit_invocation:\s*false\b/.test(openai),
         direct_user_intent: invocationGuard.test(body.slice(0, 2500)),
         stage_calls: [...new Set([...body.matchAll(STAGE_CALL)].map((match) => match[1]))].filter((stage) => stage !== (metadata.name || entry.name)),
@@ -97,7 +104,15 @@ const inventoryRoot = (root, scope) => {
     .filter(Boolean);
 };
 
-const skills = [...inventoryRoot(globalRoot, "global"), ...inventoryRoot(localRoot, "project")];
+const seenDirectories = new Set();
+const skills = skillRoots.flatMap(inventoryRoot).filter((skill) => {
+  const directory = realpathSync(skill.directory);
+  if (seenDirectories.has(directory)) return false;
+  seenDirectories.add(directory);
+  return true;
+});
+// A skill Codex cannot see needs only the Claude Code control.
+const isExplicitOnly = (skill) => skill.claude_explicit_only && (skill.codex_explicit_only || !skill.codex_visible);
 const orchestratedStages = new Set(skills.flatMap((skill) => skill.stage_calls));
 const names = [...new Set(skills.map((skill) => skill.name))].sort((a, b) => b.length - a.length);
 const usage = new Map(names.map((name) => [name, {
@@ -116,11 +131,12 @@ const record = (name, kind, cwd, source) => {
   target.sources.add(source);
 };
 
+// `$name` (Codex, Cursor) or the `<command-name>/name` tag Claude Code records.
 const strictUserNames = (text) => {
   if (typeof text !== "string") return [];
   return names.filter((name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`\\$${escaped}(?![a-zA-Z0-9_-])`, "i").test(text);
+    return new RegExp(`(?:\\$|<command-name>/)${escaped}(?![a-zA-Z0-9_-])`, "i").test(text);
   });
 };
 
@@ -157,6 +173,7 @@ const transcriptFiles = transcriptRoots.flatMap((root) => walk(root, (path) => p
 const escapedNames = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const patterns = [
   `\\$(?:${escapedNames})(?:[^a-zA-Z0-9_-]|$)`,
+  `<command-name>/(?:${escapedNames})<`,
   `\\"name\\":\\"Skill\\"`,
   `skills/(?:${escapedNames})/SKILL\\.md`,
 ];
@@ -281,13 +298,13 @@ const rows = skills.map((skill) => {
     recommendations.push("drop-claude-explicit-only");
   } else if (orchestrated) {
     classifications.push("ORCHESTRATED_STAGE");
-  } else if (skill.claude_explicit_only && skill.codex_explicit_only) {
+  } else if (isExplicitOnly(skill)) {
     classifications.push("EXPLICIT_ONLY");
-  } else if (skill.claude_explicit_only !== skill.codex_explicit_only) {
+  } else if (skill.codex_visible && skill.claude_explicit_only !== skill.codex_explicit_only) {
     classifications.push("INVOCATION_MISMATCH");
     recommendations.push("mirror-explicit-only-control");
   }
-  if (!orchestrated && skill.direct_user_intent && !(skill.claude_explicit_only && skill.codex_explicit_only)) {
+  if (!orchestrated && skill.direct_user_intent && !isExplicitOnly(skill)) {
     recommendations.push("make-explicit-only");
   }
   if (duplicateNames.has(skill.name)) classifications.push("NAME_COLLISION");
@@ -363,9 +380,9 @@ for (const row of rows) {
     ? "blocked-stage"
     : row.classifications.includes("ORCHESTRATED_STAGE")
       ? "stage"
-      : row.claude_explicit_only && row.codex_explicit_only
+      : isExplicitOnly(row)
         ? "explicit-only"
-        : row.claude_explicit_only || row.codex_explicit_only
+        : row.codex_visible && (row.claude_explicit_only || row.codex_explicit_only)
           ? "mismatch"
           : "implicit";
   console.log(`| ${row.name} | ${row.scope} | ${row.usage.user_explicit} | ${row.usage.native_model} | ${row.usage.manifest_read_evidence} | ${invocation} | ${row.classifications.join(", ") || "-"} | ${row.recommendations.join(", ") || "-"} |`);

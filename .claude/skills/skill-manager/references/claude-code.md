@@ -38,8 +38,8 @@ Precedence on name collision: enterprise > personal > project. Nested `.claude/s
 
 **Execution control**
 
-- `allowed-tools: [Read, Edit, Bash]` - tools usable without permission prompts.
-- `model: claude-sonnet-4-6` - override active model.
+- `allowed-tools: [Read, Bash(git status *)]` - tools usable without permission prompts. Scope `Bash` to precise commands.
+- `model: sonnet` - override the active model. Prefer an alias to a pinned version.
 - `context: fork` - run in a forked subagent context (no conversation history).
 - `agent: Explore` - subagent type when `context: fork` is set.
 - `hooks` - lifecycle hooks scoped to this skill.
@@ -48,6 +48,7 @@ Precedence on name collision: enterprise > personal > project. Nested `.claude/s
 
 - `$ARGUMENTS` - args passed when invoking.
 - `${CLAUDE_SESSION_ID}` - current session ID.
+- `${CLAUDE_SKILL_DIR}` - directory of this skill; use it to run bundled scripts.
 
 **Dynamic context injection**: prefix a shell command with `!` and wrap in backticks; output replaces the placeholder before the body is sent to the model.
 
