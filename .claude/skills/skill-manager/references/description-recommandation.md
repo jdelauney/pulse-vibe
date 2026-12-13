@@ -2,7 +2,7 @@
 
 Load this when writing or refining a `description` field.
 
-Official docs: Codex https://developers.openai.com/codex/skills · Claude https://docs.anthropic.com/en/docs/claude-code/skills · Cursor https://cursor.com/docs/skills
+Official docs: Codex https://developers.openai.com/codex/skills · Claude https://code.claude.com/docs/en/skills · Cursor https://cursor.com/docs/skills
 
 ## Rules
 
@@ -24,4 +24,4 @@ Good: `Review GitHub pull request feedback and implement requested changes. Use 
 
 Bad: `Helps with skills.` / `I can help you write better skill descriptions.` / a catalog of every adjacent task.
 
-Then run `bun ~/.agents/skills/skill-manager/scripts/inspect-description.ts` on the skill root.
+Then run the description check from `SKILL.md` (Write, step 4) on the skill root.
