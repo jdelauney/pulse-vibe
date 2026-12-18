@@ -380,7 +380,7 @@ class Code {
         if (paquets.size) this.paquets[f] = [...paquets].map((x) => ({ nom: x.slice(0, x.lastIndexOf(":")), ligne: Number(x.slice(x.lastIndexOf(":") + 1)) }));
         const mesures = complexites(j);
         for (const c of mesures) if (c.valeur > SEUIL_COMPLEXITE) this.complexite.push({ chemin: f, ...c });
-        if (mesures.length) this.mesures[f] = mesures.map((c) => c.valeur);
+        if (mesures.length) this.mesures[f] = mesures.map((c) => [c.valeur, c.nom, c.ligne]);
       }
       const lecteur = this.lecteurs.find((l) => l.accepte(f));
       if (!lecteur && !estTest(f) && this.autres.accepte(f)) this.autres.lire(f, j);

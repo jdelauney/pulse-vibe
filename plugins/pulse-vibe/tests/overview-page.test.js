@@ -418,7 +418,7 @@ exports.collecter = () => ({
 });
 `;
 // Lot I : la complexité de chaque fonction, pour l'atlas.
-const MODULE_PACK_I = MODULE_PACK_K.replace('fourni: ["src/lib/errors/erreur-service.ts"],', 'fourni: ["src/lib/errors/erreur-service.ts"], mesures: { "src/features/ateliers/actions/reserver.action.ts": [14, 3], "src/core/ateliers/a.ts": [2] },');
+const MODULE_PACK_I = MODULE_PACK_K.replace('fourni: ["src/lib/errors/erreur-service.ts"],', 'fourni: ["src/lib/errors/erreur-service.ts"], mesures: { "src/features/ateliers/actions/reserver.action.ts": [[14, "verifierCreneau", 12], [3, "reserver", 30]], "src/core/ateliers/a.ts": [2] },');
 
 test("page : classes (bandes, liens, code fourni replié) et dépendances (schéma, boucle pas à pas, sens, complexité)", { skip: sansNavigateur, timeout: 90000 }, async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-k-"));
@@ -676,12 +676,16 @@ test("page : atlas du code (cercle, 3D) et ce qui en dépend", { skip: sansNavig
     for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.atlas-partie').length")); i++) await attendre(50);
     assert.strictEqual(await ev("document.querySelectorAll('.atlas-partie').length"), 4);
     assert.strictEqual(await ev("document.querySelectorAll('.atlas-courbe').length"), a.imports.length);
-    assert.strictEqual(await ev("document.querySelectorAll('circle.atlas-pointe').length"), 1, "une fonction au-dessus de 10");
-    await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('mouseenter'))");
+    assert.strictEqual(await ev("document.querySelectorAll('.atlas-pointe circle.atlas-haut').length"), 1, "une fonction au-dessus de 10");
+    // Légende et infobulle : chaque forme est expliquée, une fonction survolée donne son nom et sa ligne.
+    assert.match(await ev("document.querySelector('.atlas-legende').innerText"), /Arc[\s\S]*Courbe[\s\S]*Point orange[\s\S]*Métier/);
+    assert.match(await ev("(() => { const g = document.querySelector('.atlas-pointe circle.atlas-haut').closest('.atlas-pointe'); g.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 10, clientY: 10 })); return document.querySelector('.atlas-bulle').innerText; })()"), /verifierCreneau \(ligne 12\)[\s\S]*14 chemins/);
+    await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))");
     assert.ok(await ev("document.querySelector('.atlas-cercle').classList.contains('atlas-actif') && document.querySelectorAll('.atlas-courbe.allume').length >= 1"));
     await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Partie choisie[\s\S]*4 fichiers/);
     assert.match(await ev("document.querySelector('.atlas-panneau').innerText"), /Boucles d'imports/);
+    assert.strictEqual(await ev("document.querySelectorAll('.atlas-tableau tbody tr').length"), 4, "une ligne par partie");
     // R8 : atlas 3D dessiné, le glissé le fait tourner.
     await aller("#vue=atlas&element=3d");
     await attendre(300);

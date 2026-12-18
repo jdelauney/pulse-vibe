@@ -22,7 +22,8 @@ const ATLAS_FONCTIONS_PAR_FICHIER = 30;
 
 /**
  * Les données de l'atlas : fichiers rangés par partie, imports entre fichiers lus ([i, j]), complexité des fonctions
- * ([i, valeur], les plus élevées de chaque fichier). mesures = { chemin: [complexités] } (facultatif, donné par le pack).
+ * ([i, valeur, nom, ligne], les plus élevées de chaque fichier). mesures = { chemin: [valeur | [valeur, nom, ligne]] }
+ * (facultatif, donné par le pack).
  */
 function atlas(groupes, graphe, mesures) {
   const fichiers = groupes.flatMap((g) => g.fichiers).slice(0, ATLAS_FICHIERS_MAX);
@@ -42,7 +43,10 @@ function atlas(groupes, graphe, mesures) {
   const fonctions = [];
   for (const [f, valeurs] of Object.entries(mesures && typeof mesures === "object" ? mesures : {})) {
     if (!rang.has(f) || !Array.isArray(valeurs)) continue;
-    for (const v of valeurs.filter((x) => Number.isInteger(x) && x > 0).sort((a, b) => b - a).slice(0, ATLAS_FONCTIONS_PAR_FICHIER)) fonctions.push([rang.get(f), v]);
+    const lues = valeurs.map((x) => (Array.isArray(x) ? x : [x])).filter(([v]) => Number.isInteger(v) && v > 0);
+    for (const [v, nom, ligne] of lues.sort((a, b) => b[0] - a[0]).slice(0, ATLAS_FONCTIONS_PAR_FICHIER)) {
+      fonctions.push(typeof nom === "string" ? [rang.get(f), v, nom.slice(0, 80), Number.isInteger(ligne) ? ligne : null] : [rang.get(f), v]);
+    }
   }
   return tronque ? { fichiers, imports, fonctions, tronque } : { fichiers, imports, fonctions };
 }
