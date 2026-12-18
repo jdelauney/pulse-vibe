@@ -12,21 +12,24 @@
   "use strict";
 
   const SEUIL = 10;
-  // Rôles, dans l'ordre de l'architecture ; couleurs [thème sombre, thème clair], sans vert (charte).
+  // Rôles, dans l'ordre de l'architecture ; couleurs [thème sombre, thème clair] : une teinte par rôle (violet, rose,
+  // jaune, bleu, indigo), commun en clair et fourni en sombre, sans vert ni orange (réservé à l'accent, charte).
   const ROLES = [
     { id: "pages", libelle: "Pages", aide: "les adresses de l'application", test: (id) => id === "app" || id.startsWith("app/"), couleurs: ["#B96AFF", "#7B2FD0"] },
-    { id: "ecrans", libelle: "Écrans et actions", aide: "ce que la personne voit et lance", test: (id) => id.startsWith("src/features"), couleurs: ["#E068D8", "#B8329F"] },
-    { id: "metier", libelle: "Métier", aide: "les règles et les traitements", test: (id) => id.startsWith("src/core"), couleurs: ["#E8C07D", "#9A6A12"] },
-    { id: "stockage", libelle: "Stockage", aide: "la lecture et l'écriture dans la base", test: (id) => id.startsWith("src/db"), couleurs: ["#D0937A", "#8F4E2E"] },
-    { id: "services", libelle: "Services extérieurs", aide: "les branchements à d'autres services", test: (id) => id.startsWith("src/adapters"), couleurs: ["#D7B8F5", "#8C63B8"] },
-    { id: "commun", libelle: "Commun", aide: "composants, réglages et outils partagés", test: () => true, couleurs: ["#B3ACBD", "#6B6475"] },
+    { id: "ecrans", libelle: "Écrans et actions", aide: "ce que la personne voit et lance", test: (id) => id.startsWith("src/features"), couleurs: ["#FF6FB5", "#C2357E"] },
+    { id: "metier", libelle: "Métier", aide: "les règles et les traitements", test: (id) => id.startsWith("src/core"), couleurs: ["#F2C94C", "#9A7300"] },
+    { id: "stockage", libelle: "Stockage", aide: "la lecture et l'écriture dans la base", test: (id) => id.startsWith("src/db"), couleurs: ["#4FA3E0", "#1F6FB0"] },
+    { id: "services", libelle: "Services extérieurs", aide: "les branchements à d'autres services", test: (id) => id.startsWith("src/adapters"), couleurs: ["#8E93FF", "#454BC9"] },
+    { id: "commun", libelle: "Commun", aide: "composants, réglages et outils partagés", test: () => true, couleurs: ["#E6E1EA", "#3D3846"] },
   ];
-  const FOURNI = { id: "fourni", libelle: "Fourni par Pulse", aide: "le squelette et les recettes, repliés ailleurs", couleurs: ["#6E6878", "#A39DAA"] };
+  const FOURNI = { id: "fourni", libelle: "Fourni par Pulse", aide: "le squelette et les recettes, repliés ailleurs", couleurs: ["#6E6878", "#A9A3B0"] };
 
   const deps = () => ((PO.donnees.meta || {}).code || {}).dependances || null;
   const style = (nom) => getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
   const clair = () => document.documentElement.dataset.theme === "clair";
   const couleur = (role) => role.couleurs[clair() ? 1 : 0];
+  // Pastille d'un rôle : ses deux couleurs en variables, le thème choisit (sans redessiner).
+  const puce = (role) => PO.el("span", { class: "puce", style: "--puce-sombre:" + role.couleurs[0] + ";--puce-clair:" + role.couleurs[1] });
   const nom = (id) => (PO.nomGroupe ? PO.nomGroupe(id) : id);
   const nomFichier = (f) => f.split("/").pop();
   const pluriel = (n, un, plusieurs) => n + " " + (n > 1 ? plusieurs : un);
@@ -75,7 +78,7 @@
   };
   function legendeRoles(m) {
     return PO.el("ul", { class: "atlas-legende-roles" }, m.roles.map((r) => PO.el("li", {},
-      PO.el("span", { class: "puce", style: "background:" + couleur(r) }), PO.el("strong", { texte: r.libelle }), PO.el("span", { class: "doux", texte: " · " + r.aide }))));
+      puce(r), PO.el("strong", { texte: r.libelle }), PO.el("span", { class: "doux", texte: " · " + r.aide }))));
   }
   function legendeCercle(m) {
     const doux = style("--texte-doux");
@@ -513,7 +516,7 @@
       if (c && c.type === "partie" && m.parId.has(c.id)) {
         const p = m.parId.get(c.id);
         remplir(PO.el("p", { class: "titre-choix", texte: "Partie choisie" }), PO.el("p", { class: "atlas-nom", texte: nom(p.id) }),
-          PO.el("p", { class: "aide" }, PO.el("span", { class: "puce", style: "background:" + couleur(p.role) }), " " + p.role.libelle + " · " + pluriel(p.fichiers.length, "fichier", "fichiers") + " · ", PO.el("code", { texte: p.id })),
+          PO.el("p", { class: "aide" }, puce(p.role), " " + p.role.libelle + " · " + pluriel(p.fichiers.length, "fichier", "fichiers") + " · ", PO.el("code", { texte: p.id })),
           PO.el("p", { class: "fiche-rapide-sous", texte: "Utilisée par (" + p.utiliseePar.size + ")" }), PO.el("p", { class: "aide", texte: [...p.utiliseePar].map(nom).join(", ") || "aucune autre partie" }),
           PO.el("p", { class: "fiche-rapide-sous", texte: "Utilise (" + p.utilise.size + ")" }), PO.el("p", { class: "aide", texte: [...p.utilise].map(nom).join(", ") || "aucune autre partie" }),
           PO.el("button", { type: "button", class: "bouton-discret", texte: "Ne plus choisir", onclick: () => choisir(c) }));
@@ -550,7 +553,7 @@
         PO.el("colgroup", {}, PO.el("col", { class: "atlas-col-nom" }), PO.el("col", {}), PO.el("col", {}), PO.el("col", {})),
         PO.el("thead", {}, PO.el("tr", {}, PO.el("th", { scope: "col", texte: "Partie" }), PO.el("th", { scope: "col", texte: "Fichiers" }), PO.el("th", { scope: "col", texte: "Utilisée par" }), PO.el("th", { scope: "col", texte: "Utilise" }))),
         PO.el("tbody", {}, m.parties.slice().sort((a, b) => b.utiliseePar.size - a.utiliseePar.size || b.utilise.size - a.utilise.size).map((p) => PO.el("tr", {},
-          PO.el("th", { scope: "row" }, PO.el("button", { type: "button", "data-partie": p.id, onclick: () => choisir({ type: "partie", id: p.id }) }, PO.el("span", { class: "puce", style: "background:" + couleur(p.role) }), PO.el("span", { class: "atlas-nom-court", texte: nom(p.id) }))),
+          PO.el("th", { scope: "row" }, PO.el("button", { type: "button", "data-partie": p.id, onclick: () => choisir({ type: "partie", id: p.id }) }, puce(p.role), PO.el("span", { class: "atlas-nom-court", texte: nom(p.id) }))),
           PO.el("td", { texte: String(p.fichiers.length) }), PO.el("td", { texte: String(p.utiliseePar.size) }), PO.el("td", { texte: String(p.utilise.size) }))))),
       PO.el("p", { class: "aide", texte: "« Utilisée par » et « Utilise » comptent les autres parties. Une partie utilisée par beaucoup d'autres est délicate à modifier." }),
       boucles && (m.d.boucles || []).length ? [PO.el("p", { class: "titre-choix", texte: "Boucles d'imports" }),

@@ -629,7 +629,8 @@ li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
 .atlas-classement button { width: 100%; display: flex; align-items: center; gap: 0.5rem; border: 0; background: none; padding: 0.3rem 0.4rem; border-radius: 10px; font-size: 0.8125rem; text-align: left; }
 .atlas-classement button:hover, .atlas-classement button[aria-pressed="true"] { background: var(--fond-attenue); }
 .atlas-nom-court { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.puce { width: 0.6rem; height: 0.6rem; border-radius: 9999px; flex: none; }
+.puce { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 9999px; flex: none; background: var(--puce-sombre); }
+:root[data-theme="clair"] .puce { background: var(--puce-clair); }
 .atlas-3d { display: flex; flex-direction: column; overflow: hidden; }
 .atlas-3d .schema-outils { align-self: flex-end; margin: 0.5rem; }
 .atlas-scene { position: relative; }
