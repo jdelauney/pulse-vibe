@@ -585,6 +585,8 @@ test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre
     const sections = await ev("[...document.querySelectorAll('.section-livret')].map((x) => x.dataset.vue).join(',')");
     assert.match(sections, /^accueil,.*fiche,processus.*donnees/);
     assert.ok(await ev("document.querySelectorAll('.section-livret .schema-mermaid svg').length >= 2"));
+    // Le processus d'une US prend toute la largeur : son panneau de choix est retiré du livret.
+    assert.ok(await ev("[...document.querySelectorAll('.section-livret .schema-mermaid')].every((c) => c.getBoundingClientRect().width > 600)"), "schémas du livret pleine largeur");
   } finally {
     await s.fermer();
   }

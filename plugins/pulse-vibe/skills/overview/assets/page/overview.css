@@ -539,6 +539,7 @@ li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
 /* Livret : une section par vue, à la suite. */
 .section-livret { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--bord); }
 .section-livret h1 { font-size: 1.75rem; }
+.section-livret .mise-choix { grid-template-columns: minmax(0, 1fr); gap: 0; }
 
 /* Impression : le contenu seul, sur fond clair, schémas à leur taille ajustée. */
 @media print {
