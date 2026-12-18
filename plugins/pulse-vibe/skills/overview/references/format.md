@@ -35,3 +35,5 @@ Une vue garde les champs du brouillon ; chaque élément rédigé reçoit son `n
 ## Page (`donnees/donnees.js`)
 
 `window.PULSE_OVERVIEW = { meta, inventaire, vues }` : les deux fichiers ci-dessus réunis, chargés par une balise `<script>` (une page ouverte depuis le disque ne peut pas lire un fichier JSON voisin).
+
+La page dessine la séquence et la base de données avec Mermaid 12.4.1 (`assets/page/vendor/mermaid.min.js`, licence MIT, un seul fichier sans accès réseau), lu par les scripts de la page seulement.

@@ -1,10 +1,10 @@
 // Pulse – vue Base de données : les informations enregistrées et leurs liens. Les tables viennent du module de visite
 // du pack de pile (instantané de la base) ; sans elles, la vue montre les informations du glossaire, décrites dans les
-// documents. Tables techniques (connexion, sessions) repliées ; au-delà de 25 tables, un schéma par domaine.
+// documents. Le schéma est un diagramme entité-relation dessiné par Mermaid (PO.schema). Tables techniques (connexion,
+// sessions) repliées ; au-delà de 25 tables, un schéma par domaine.
 (function (PO) {
   "use strict";
 
-  const LARGEUR = 230;
   const COLONNES_MAX = 6;
   const PAR_SCHEMA = 25;
 
@@ -37,39 +37,60 @@
     }
   }
 
+  /** Un mot sûr pour Mermaid (lettres sans accents, chiffres, tirets bas) : types et noms de colonnes. */
+  const mot = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "x";
+
+  /** Le schéma des tables en diagramme entité-relation (Mermaid) : colonnes en mots, liens avec leur multiplicité. */
   function dessiner(tables, titre) {
-    const { disposer, couper } = window.PulseDisposition;
-    const ids = new Set(tables.map((t) => t.id));
-    const contenu = new Map(tables.map((t) => {
+    const ids = new Map(tables.map((t, i) => [t.id, "t" + i]));
+    const lignes = ["erDiagram"];
+    for (const t of tables) {
       const cols = visibles(t);
-      const lignes = cols.slice(0, COLONNES_MAX).map((c) => couper(c.nom + " · " + typeColonne(c), 34, 1)[0]);
-      if (cols.length > COLONNES_MAX) lignes.push("et " + (cols.length - COLONNES_MAX) + " autres");
-      return [t.id, { titre: couper(nomDe(t), 26, 1)[0], lignes }];
-    }));
-    // Du parent (table visée) vers l'enfant (table qui la cite) : les tables de base en haut.
-    const liens = [];
-    for (const t of tables) for (const l of (t.details || {}).liensTables || []) if (ids.has(l.vers) && l.vers !== t.id) liens.push({ de: l.vers, vers: t.id, un: l.multiplicite === "un-vers-un", texte: phrase(t, l) });
-    const dispo = disposer(tables.map((t) => ({ id: t.id, largeur: LARGEUR, hauteur: 40 + contenu.get(t.id).lignes.length * 18 })), liens, { ecartX: 32, ecartY: 56 });
-    const svg = PO.svg("svg", { class: "diagramme", width: dispo.largeur, height: dispo.hauteur, viewBox: "0 0 " + dispo.largeur + " " + dispo.hauteur, role: "group", "aria-label": "Schéma : " + titre },
-      dispo.traces.map((tr) => {
-        const lien = liens.find((l) => l.de === tr.de && l.vers === tr.vers);
-        const fin = tr.points[tr.points.length - 1];
-        return PO.svg("g", { class: "lien-table" },
-          lien ? PO.svg("title", { texte: lien.texte }) : null,
-          PO.svg("polyline", { class: "trait", points: tr.points.map((p) => p.join(",")).join(" ") }),
-          PO.svg("text", { class: "multiplicite", x: fin[0] + 6, y: fin[1] - 6, texte: lien && lien.un ? "1" : "plusieurs" }));
-      }),
-      tables.map((t) => {
-        const p = dispo.positions[t.id];
-        const c = contenu.get(t.id);
-        return PO.svg("g", { class: "noeud noeud-table niveau-" + t.niveau, tabindex: "0", role: "button", "data-id": t.id, "aria-label": "Table " + nomDe(t) + (t.niveau === "a-confirmer" ? " (à confirmer)" : ""), transform: "translate(" + p.x + "," + p.y + ")",
-          onclick: () => (location.hash = PO.adresse("fiche", t.id)),
-          onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); location.hash = PO.adresse("fiche", t.id); } } },
-          PO.svg("rect", { width: p.largeur, height: p.hauteur, rx: 8 }),
-          PO.svg("text", { class: "titre-table", x: 12, y: 24, texte: c.titre }),
-          c.lignes.map((l, i) => PO.svg("text", { class: "colonne", x: 12, y: 46 + i * 18, texte: l })));
-      }));
-    return PO.el("div", { class: "cadre-diagramme" }, svg);
+      lignes.push("  " + ids.get(t.id) + '["' + PO.texteMermaid(nomDe(t)) + '"] {');
+      for (const c of cols.slice(0, COLONNES_MAX)) {
+        const note = [c.choix ? c.choix.join(", ") : "", c.obligatoire ? "" : "facultatif"].filter(Boolean).join(" · ");
+        lignes.push("    " + mot(c.choix ? "choix" : c.type) + " " + mot(c.nom) + (note ? ' "' + PO.texteMermaid(note) + '"' : ""));
+      }
+      if (cols.length > COLONNES_MAX) lignes.push("    et " + mot((cols.length - COLONNES_MAX) + "_autres"));
+      lignes.push("  }");
+    }
+    // Le parent (table visée) à gauche : « un » de son côté, « un » ou « plusieurs » du côté de la table qui le cite.
+    for (const t of tables) {
+      for (const l of (t.details || {}).liensTables || []) {
+        if (!ids.has(l.vers) || l.vers === t.id) continue;
+        const gauche = l.obligatoire ? "||" : "|o";
+        const droite = l.multiplicite === "un-vers-un" ? "o|" : "o{";
+        lignes.push("  " + ids.get(l.vers) + " " + gauche + "--" + droite + " " + ids.get(t.id) + ' : "' + (l.multiplicite === "un-vers-un" ? "un seul" : "plusieurs") + '"');
+      }
+    }
+    return PO.schema(lignes.join("\n"), titre, (svg) => relier(svg, tables, ids));
+  }
+
+  /** Rend chaque table du dessin cliquable : Entrée ou clic ouvre sa fiche, touche i ses sources ; le survol dit ses liens. */
+  function relier(svg, tables, ids) {
+    if (!svg) return;
+    for (const t of tables) {
+      // Mermaid nomme chaque table « <schéma>-entity-<nom>-<n> ».
+      const motif = new RegExp("(^|-)entity-" + ids.get(t.id) + "-\\d+$");
+      const g = [...svg.querySelectorAll("g[id]")].find((x) => motif.test(x.id));
+      if (!g) continue;
+      const ouvrir = () => (location.hash = PO.adresse("fiche", t.id));
+      g.setAttribute("data-id", t.id);
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", "Table " + nomDe(t) + (t.niveau === "a-confirmer" ? " (à confirmer)" : ""));
+      g.classList.add("noeud-table", "niveau-" + t.niveau);
+      const titre = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      titre.textContent = [nomDe(t), ...phrases(t)].join("\n");
+      g.prepend(titre);
+      g.addEventListener("click", ouvrir);
+      g.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          ouvrir();
+        }
+      });
+    }
   }
 
   function lectureTexte(tables) {
@@ -82,7 +103,7 @@
   function rendreTables(main, tables) {
     const metier = tables.filter((t) => !(t.details || {}).technique);
     const techniques = tables.filter((t) => (t.details || {}).technique);
-    PO.ajouter(main, PO.el("p", { class: "aide", texte: "Chaque cadre est une table : une liste d'informations du même genre, une ligne par élément. Un trait relie deux tables quand l'une renvoie à l'autre. Entrée ouvre sa fiche ; touche i : d'où vient l'information." }));
+    PO.ajouter(main, PO.el("p", { class: "aide", texte: "Chaque cadre est une table : une liste d'informations du même genre, une ligne par élément. Un trait relie deux tables quand l'une renvoie à l'autre ; ses bouts disent combien : une barre, un seul ; trois branches, plusieurs ; un rond, ce n'est pas obligatoire. Entrée ou clic ouvre la fiche d'une table ; touche i : d'où vient l'information." }));
     const groupes = new Map();
     for (const t of metier) {
       const g = metier.length > PAR_SCHEMA ? domaine(t) : "";

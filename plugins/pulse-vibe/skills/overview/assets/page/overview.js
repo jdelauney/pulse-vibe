@@ -208,6 +208,64 @@
     return PO.el("div", { class: "bloc-lecture" }, bouton, bloc);
   };
 
+  // ------------------------------------------------------------------ schémas dessinés par Mermaid (séquence, base de données)
+  // Mermaid 12.4.1 (vendor/mermaid.min.js, licence MIT dans vendor/mermaid.LICENSE, un seul fichier sans chargement
+  // réseau) dessine à partir d'un texte ; ses couleurs suivent le thème de la page
+  // (en hexadécimal : Mermaid ne lit pas oklch). Un schéma se redessine quand le thème change ; s'il ne peut pas être
+  // dessiné, une phrase renvoie à sa lecture en texte.
+  const PALETTES = {
+    sombre: { fond: "#0d0c15", boite: "#1c1923", texte: "#f2f2f2", doux: "#a19baf", bord: "#7a4d84", trait: "#a19baf", note: "#2f1c19", impair: "#0d0c15", pair: "#15131f", numero: "#09090b" },
+    clair: { fond: "#faf9fc", boite: "#e9e6f1", texte: "#16151f", doux: "#585264", bord: "#785480", trait: "#585264", note: "#f8e9e2", impair: "#faf9fc", pair: "#f4f2f8", numero: "#faf9fc" },
+  };
+  let numeroSchema = 0;
+  function configurerMermaid() {
+    const p = PALETTES[document.documentElement.dataset.theme === "clair" ? "clair" : "sombre"];
+    window.mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif",
+      themeVariables: {
+        fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif",
+        fontSize: "15px",
+        background: p.fond, mainBkg: p.boite, primaryColor: p.boite, primaryTextColor: p.texte, primaryBorderColor: p.bord,
+        secondaryColor: p.note, tertiaryColor: p.fond, lineColor: p.trait, textColor: p.texte,
+        actorBkg: p.boite, actorBorder: p.bord, actorTextColor: p.texte, actorLineColor: p.bord,
+        signalColor: p.trait, signalTextColor: p.texte, sequenceNumberColor: p.numero,
+        noteBkgColor: p.note, noteTextColor: p.texte, noteBorderColor: p.bord,
+        attributeBackgroundColorOdd: p.impair, attributeBackgroundColorEven: p.pair, rowOdd: p.impair, rowEven: p.pair,
+      },
+      sequence: { useMaxWidth: false, mirrorActors: false, wrap: true, width: 170 },
+      er: { useMaxWidth: false },
+    });
+  }
+  /** Un texte prêt pour Mermaid : sur une ligne, « # », « ; » et « " » écrits en codes (ils ont un sens pour Mermaid). */
+  PO.texteMermaid = (t) => String(t || "").replace(/[\r\n]+/g, " ").replace(/[#;"]/g, (c) => ({ "#": "#35;", ";": "#59;", '"': "#quot;" })[c]);
+  async function dessinerSchema(cadre) {
+    const { source, apres } = cadre.schema;
+    const repli = () => cadre.replaceChildren(PO.el("p", { class: "vide", texte: "Ce schéma n'a pas pu être dessiné. Sa lecture en texte, juste dessous, dit la même chose." }));
+    if (!window.mermaid) return repli();
+    const id = "schema-" + ++numeroSchema;
+    try {
+      configurerMermaid();
+      const { svg } = await window.mermaid.render(id, source);
+      cadre.innerHTML = svg;
+      if (apres) apres(cadre.querySelector("svg"));
+    } catch (e) {
+      const reste = document.getElementById("d" + id);
+      if (reste) reste.remove();
+      repli();
+    }
+  }
+  /** Un schéma Mermaid dessiné dans un cadre ; apres(svg) reçoit le dessin (liens, touches). */
+  PO.schema = function (source, titre, apres) {
+    const cadre = PO.el("div", { class: "cadre-diagramme schema-mermaid", role: "group", "aria-label": "Schéma : " + titre });
+    cadre.schema = { source, apres };
+    dessinerSchema(cadre);
+    return cadre;
+  };
+  PO.redessinerSchemas = () => document.querySelectorAll(".schema-mermaid").forEach(dessinerSchema);
+
   // ------------------------------------------------------------------ vues rédigées par Pulse (voie hybride)
   /** Les vues rédigées d'un type, dans l'ordre de vues.json. */
   PO.vuesRedigees = (type) => (PO.donnees.vues || []).filter((v) => v.type === type);
@@ -470,6 +528,7 @@
       // Stockage refusé : le choix vaut pour cette page seulement.
     }
     libellerTheme();
+    PO.redessinerSchemas();
     PO.annoncer(clair ? "Thème clair" : "Thème sombre");
   };
 

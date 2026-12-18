@@ -374,12 +374,11 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .diagramme .etiquette-trait { font-size: 12px; fill: var(--texte-doux); }
 .diagramme .prevu .trait { stroke-dasharray: 6 4; }
 .noeud-etat.prevu rect { stroke-dasharray: 6 4; }
-.sequence { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(7rem, 1fr)); gap: 0.4rem 0; margin: 1rem 0; overflow-x: auto; background: var(--fond-doux); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.75rem; }
-.entete-sequence { grid-row: 1; text-align: center; font-weight: 600; font-size: 0.875rem; padding: 0.3rem; border-bottom: 2px solid var(--bord-fort); }
-.fleche-sequence { position: relative; margin: 0 1.5rem; padding: 0.15rem 0.3rem 0.55rem; font-size: 0.875rem; text-align: center; border-bottom: 2px solid var(--texte-doux); }
-.fleche-sequence::after { content: ""; position: absolute; right: -2px; bottom: -6px; border: 5px solid transparent; border-left: 8px solid var(--texte-doux); }
-.fleche-sequence.retour::after { right: auto; left: -2px; border-left: 5px solid transparent; border-right: 8px solid var(--texte-doux); }
-.fleche-sequence.retour, .fleche-sequence.prevu, .fleche-sequence.niveau-a-confirmer { border-bottom-style: dashed; }
+.sequence { margin: 1rem 0 0.5rem; }
+/* Schémas dessinés par Mermaid : défilement horizontal si le schéma est plus large que la page. */
+.schema-mermaid { overflow-x: auto; }
+.schema-mermaid svg { display: block; max-width: none; height: auto; }
+.schema-mermaid .vide { margin: 0; }
 .trajet { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; padding: 0; margin: 1rem 0; counter-reset: trajet; }
 .etape-trajet { position: relative; flex: 1 1 9rem; max-width: 14rem; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.6rem 0.8rem; background: var(--fond-doux); }
 .etape-trajet:not(:last-child)::after { content: "→"; position: absolute; right: -1.4rem; top: 50%; transform: translateY(-50%); color: var(--texte-doux); }
@@ -388,7 +387,7 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .role-trajet { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--texte-doux); }
 @media (max-width: 720px) {
   .carte { grid-template-columns: 1fr; }
-  .sequence { display: none; }
+  .sequence, .aide-sequence { display: none; }
   .trajet { flex-direction: column; }
   .etape-trajet { max-width: none; }
   .etape-trajet:not(:last-child)::after { content: "↓"; right: auto; left: 1rem; top: auto; bottom: -1.4rem; transform: none; }

@@ -52,13 +52,18 @@ async function session(fichier) {
   s.ecouter("Network.requestWillBeSent", (p) => requetes.push(p.request.url));
   const ev = async (expression) => (await s.envoyer("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
   const adresse = "file:///" + fichier.replace(/\\/g, "/").replace(/^\//, "");
+  // Les schémas Mermaid se dessinent après l'affichage de la vue : on attend chacun (dessin ou phrase de repli).
+  const schemasPrets = async () => {
+    for (let i = 0; i < 50 && !(await ev("[...document.querySelectorAll('.schema-mermaid')].every((c) => c.querySelector('svg, .vide'))")); i++) await attendre(100);
+  };
   const aller = async (hash) => {
     await ev(`location.hash = ${JSON.stringify(hash)}`);
     await attendre(150);
+    await schemasPrets();
   };
   await s.envoyer("Page.navigate", { url: adresse });
   await attendre(800);
-  return { s, ev, aller, erreurs, requetes, adresse };
+  return { s, ev, aller, erreurs, requetes, adresse, schemasPrets };
 }
 
 test("page : réservation, aucune erreur ni ressource réseau, chaque vue du menu s'affiche", { skip: sansNavigateur, timeout: 90000 }, async () => {
@@ -235,8 +240,8 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
     assert.match(await ev("document.querySelector('.lecture').textContent"), /Demandée → Confirmée : Une place est libre/);
     assert.ok(!(await ev("Boolean(document.querySelector('.a-revoir'))")));
     await aller("#vue=sequence");
-    assert.strictEqual(await ev("document.querySelectorAll('.fleche-sequence').length"), 3);
-    assert.strictEqual(await ev("document.querySelectorAll('.fleche-sequence.retour.prevu').length"), 1);
+    assert.strictEqual(await ev("document.querySelectorAll('.sequence .schema-mermaid svg .messageLine0, .sequence .schema-mermaid svg .messageLine1').length"), 3, "trois messages dessinés par Mermaid");
+    assert.strictEqual(await ev("document.querySelector('.sequence .schema-mermaid').schema.source.split('-->>').length - 1"), 1, "un message prévu, en pointillés");
     assert.match(await texte(), /L'écran → Les règles : vérifie qu'il reste une place/);
     assert.strictEqual(await ev("document.querySelector('.liste-sequence li a.lien-etape').getAttribute('href')"), "#vue=fiche&element=action%3Areserver");
     await aller("#vue=trajet");
@@ -296,13 +301,26 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
   fs.writeFileSync(mod, MODULE_PACK);
   ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
   const p = construire(d);
-  const { s, ev, aller, erreurs } = await session(p.page);
+  const { s, ev, aller, erreurs, schemasPrets } = await session(p.page);
   try {
     await aller("#vue=donnees");
     assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 3, "la table technique est repliée");
     assert.strictEqual(await ev("document.querySelectorAll('.cadre-diagramme').length"), 1);
-    assert.match(await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"] .titre-table').textContent"), /Créneau/, "nom pris dans le glossaire");
-    assert.deepStrictEqual(await ev("[...document.querySelectorAll('.multiplicite')].map((t) => t.textContent).sort()"), ["1", "plusieurs"]);
+    assert.match(await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"]').textContent"), /Créneau/, "nom pris dans le glossaire");
+    const source = await ev("document.querySelector('.schema-mermaid').schema.source");
+    assert.match(source, /^erDiagram/);
+    assert.match(source, / \|\|--o\{ /, "plusieurs vers un, obligatoire");
+    assert.match(source, / \|o--o\| /, "un vers un, facultatif");
+    assert.match(await ev("document.querySelector('.noeud-table[data-id=\"table:reservations\"] title').textContent"), /peut en avoir plusieurs/, "la multiplicité en mots au survol");
+    await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))");
+    assert.match(await ev("location.hash"), /vue=fiche&element=table%3Acreneaux|element=table:creneaux/, "Entrée sur une table ouvre sa fiche");
+    await aller("#vue=donnees");
+    await ev("document.getElementById('bouton-theme').click()");
+    await attendre(150);
+    await schemasPrets();
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 3, "le schéma redessiné au changement de thème garde ses tables cliquables");
+    await ev("document.getElementById('bouton-theme').click()");
+    await schemasPrets();
     await ev("document.querySelector('.bouton-lecture').click()");
     const lecture = await ev("document.querySelector('.lecture').innerText");
     assert.match(lecture, /Chaque ligne de « reservations » renvoie à une seule ligne de « Créneau » ; une ligne de « Créneau » peut en avoir plusieurs dans « reservations »\. Supprimer la ligne de « Créneau » supprime aussi les siennes\./);

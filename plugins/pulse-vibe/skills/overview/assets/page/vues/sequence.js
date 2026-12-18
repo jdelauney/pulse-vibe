@@ -1,6 +1,7 @@
-// Pulse – vue Séquence (rédigée par Pulse) : qui parle à qui, dans quel ordre, sur six colonnes (personne, écran,
-// application, règles, base, service). Chaque message est une ligne de la grille, sa flèche couvre les colonnes
-// traversées ; sur un petit écran, la liste numérotée suffit (CSS). Chaque message cite ses sources.
+// Pulse – vue Séquence (rédigée par Pulse) : qui parle à qui, dans quel ordre, sur six colonnes au plus (personne,
+// écran, application, règles, base, service), en diagramme de séquence dessiné par Mermaid (PO.schema) ; un message
+// prévu dans la spec est en pointillés. Sur un petit écran, la liste numérotée suffit (CSS). Chaque message cite ses
+// sources dans la liste.
 (function (PO) {
   "use strict";
 
@@ -23,21 +24,16 @@
     rendre(main, _po, cible) {
       const { liste, vue } = PO.redigeeVisee("sequence", cible);
       const utilisees = COLONNES.filter((c) => vue.messages.some((m) => m.de === c.id || m.vers === c.id));
-      const col = (id) => utilisees.findIndex((c) => c.id === id) + 1;
+      const source = ["sequenceDiagram", "  autonumber",
+        ...utilisees.map((c) => "  participant " + c.id + " as " + PO.texteMermaid(c.titre)),
+        ...vue.messages.map((m) => "  " + m.de + (m.prevu ? "-->>" : "->>") + m.vers + ": " + PO.texteMermaid(m.libelle))].join("\n");
       PO.ajouter(main,
         PO.el("h1", { texte: "Séquence" }),
         PO.choixRediges("sequence", liste, vue, "Choisir une action"),
         PO.el("h2", { texte: vue.titre || vue.id }),
         PO.bandeauRevoir(vue),
-        PO.el("div", { class: "sequence", style: "--colonnes:" + utilisees.length, "aria-hidden": "true" },
-          utilisees.map((c, i) => PO.el("div", { class: "entete-sequence", style: "grid-column:" + (i + 1), texte: c.titre })),
-          vue.messages.map((m, i) => {
-            const a = col(m.de);
-            const b = col(m.vers);
-            const retour = rang(m.vers) < rang(m.de);
-            return PO.el("div", { class: "fleche-sequence" + (retour ? " retour" : "") + (m.prevu ? " prevu" : "") + " niveau-" + (m.niveau || "decrit"), style: "grid-row:" + (i + 2) + ";grid-column:" + Math.min(a, b) + " / " + (Math.max(a, b) + 1) },
-              PO.el("span", { texte: (i + 1) + ". " + m.libelle }));
-          })),
+        PO.el("div", { class: "sequence" }, PO.schema(source, vue.titre || vue.id)),
+        PO.el("p", { class: "aide aide-sequence", texte: "Lisez de haut en bas : chaque flèche est un message, numéroté. En pointillés : prévu dans la spec, pas encore vu dans le code." }),
         PO.el("h3", { class: "titre-liste-sequence", texte: "Dans l'ordre" }),
         PO.el("ol", { class: "liste-elements liste-sequence" }, vue.messages.map((m) => {
           const a = PO.attributsRediges(m);
