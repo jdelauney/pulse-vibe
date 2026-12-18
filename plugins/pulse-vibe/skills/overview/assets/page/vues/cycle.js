@@ -22,7 +22,7 @@
     id: "cycle",
     titre: "Cycle de vie",
     question: "Quels états une information peut-elle prendre, et qu'est-ce qui les fait changer ?",
-    menu: 4,
+    menu: 5,
     disponible: () => (PO.vuesRedigees("cycle").length ? true : PO.SANS_REDACTION),
     rendre(main, _po, cible) {
       const { liste, vue } = PO.redigeeVisee("cycle", cible);

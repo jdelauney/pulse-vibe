@@ -1,11 +1,12 @@
 // Pulse – vue Base de données : les informations enregistrées et leurs liens. Les tables viennent du module de visite
 // du pack de pile (instantané de la base) ; sans elles, la vue montre les informations du glossaire, décrites dans les
-// documents. Le schéma est un diagramme entité-relation dessiné par Mermaid (PO.schema). Tables techniques (connexion,
-// sessions) repliées ; au-delà de 25 tables, un schéma par domaine.
+// documents. Le schéma est un diagramme entité-relation dessiné par Mermaid (PO.schema) : toutes les tables, techniques
+// (connexion, sessions) comprises et en pointillés, pour que chaque lien ait ses deux bouts ; clés (PK identifiant, FK
+// renvoi, UK unique) et index notés sur leurs colonnes. Au-delà de 25 tables, un schéma par domaine.
 (function (PO) {
   "use strict";
 
-  const COLONNES_MAX = 6;
+  const COLONNES_MAX = 8;
   const PAR_SCHEMA = 25;
 
   const nomDe = (t) => {
@@ -13,8 +14,14 @@
     return objet ? objet.titre : t.titre;
   };
   const visibles = (t) => ((t.details || {}).colonnes || []).filter((c) => !c.technique);
+  /** Les colonnes dessinées : l'identifiant d'abord, puis celles qui parlent de la table (dates techniques à part). */
+  const dessinees = (t) => ((t.details || {}).colonnes || []).filter((c) => c.cle || !c.technique).sort((a, b) => (b.cle ? 1 : 0) - (a.cle ? 1 : 0));
+  const index = (t) => (t.details || {}).index || [];
+  /** Une phrase par index : les colonnes, et ce qu'il garantit. */
+  const phraseIndex = (i) => (i.unique ? "Jamais deux fois la même valeur pour " : "Recherche rapide par ") + i.colonnes.join(" + ") + ".";
   const typeColonne = (c) => (c.choix ? "choix : " + c.choix.join(", ") : c.type) + (c.obligatoire ? "" : ", facultatif");
   const domaine = (t) => {
+    if ((t.details || {}).technique) return "connexion";
     const s = (t.sources || []).find((x) => /^src\/db\/[^/]+\//.test(x.chemin));
     return s ? s.chemin.split("/")[2] : "autres";
   };
@@ -45,13 +52,17 @@
     const ids = new Map(tables.map((t, i) => [t.id, "t" + i]));
     const lignes = ["erDiagram"];
     for (const t of tables) {
-      const cols = visibles(t);
+      const cols = dessinees(t);
+      const renvois = new Set(((t.details || {}).liensTables || []).flatMap((l) => l.colonnes || []));
       lignes.push("  " + ids.get(t.id) + '["' + PO.texteMermaid(nomDe(t)) + '"] {');
       for (const c of cols.slice(0, COLONNES_MAX)) {
-        const note = [c.choix ? c.choix.join(", ") : "", c.obligatoire ? "" : "facultatif"].filter(Boolean).join(" · ");
-        lignes.push("    " + mot(c.choix ? "choix" : c.type) + " " + mot(c.nom) + (note ? ' "' + PO.texteMermaid(note) + '"' : ""));
+        const cles = [c.cle ? "PK" : "", c.vers || renvois.has(c.nom) ? "FK" : "", c.unique ? "UK" : ""].filter(Boolean).join(", ");
+        const idx = index(t).filter((i) => i.colonnes.includes(c.nom) && !(i.unique && i.colonnes.length === 1));
+        const note = [c.choix ? c.choix.join(", ") : "", c.obligatoire || c.cle ? "" : "facultatif",
+          ...idx.map((i) => (i.unique ? "unique avec " : "index") + (i.colonnes.length > 1 ? (i.unique ? "" : " avec ") + i.colonnes.filter((x) => x !== c.nom).join(" + ") : ""))].filter(Boolean).join(" · ");
+        lignes.push("    " + mot(c.choix ? "choix" : c.type) + " " + mot(c.nom) + (cles ? " " + cles : "") + (note ? ' "' + PO.texteMermaid(note) + '"' : ""));
       }
-      if (cols.length > COLONNES_MAX) lignes.push("    et " + mot((cols.length - COLONNES_MAX) + "_autres"));
+      if (cols.length > COLONNES_MAX) lignes.push('    et autres "' + (cols.length - COLONNES_MAX) + ' colonnes de plus, dans sa fiche"');
       lignes.push("  }");
     }
     // Le parent (table visée) à gauche : « un » de son côté, « un » ou « plusieurs » du côté de la table qui le cite.
@@ -80,6 +91,7 @@
       g.setAttribute("role", "button");
       g.setAttribute("aria-label", "Table " + nomDe(t) + (t.niveau === "a-confirmer" ? " (à confirmer)" : ""));
       g.classList.add("noeud-table", "niveau-" + t.niveau);
+      if ((t.details || {}).technique) g.classList.add("table-technique");
       const titre = document.createElementNS("http://www.w3.org/2000/svg", "title");
       titre.textContent = [nomDe(t), ...phrases(t)].join("\n");
       g.prepend(titre);
@@ -96,14 +108,15 @@
   function lectureTexte(tables) {
     return PO.el("ul", {}, tables.map((t) => PO.el("li", {},
       PO.el("strong", { texte: nomDe(t) }), " : " + (visibles(t).map((c) => c.nom + " (" + typeColonne(c) + ")").join(", ") || "aucune colonne relevée") + ".",
+      (t.details || {}).technique ? " Table technique, posée par la connexion." : "",
       t.niveau === "a-confirmer" ? " À confirmer : " + t.raison : "",
-      phrases(t).length ? PO.el("ul", {}, phrases(t).map((x) => PO.el("li", { texte: x }))) : null)));
+      phrases(t).length || index(t).length ? PO.el("ul", {}, [...phrases(t), ...index(t).map(phraseIndex)].map((x) => PO.el("li", { texte: x }))) : null)));
   }
 
   function rendreTables(main, tables) {
-    const metier = tables.filter((t) => !(t.details || {}).technique);
-    const techniques = tables.filter((t) => (t.details || {}).technique);
-    PO.ajouter(main, PO.el("p", { class: "aide", texte: "Chaque cadre est une table : une liste d'informations du même genre, une ligne par élément. Un trait relie deux tables quand l'une renvoie à l'autre ; ses bouts disent combien : une barre, un seul ; trois branches, plusieurs ; un rond, ce n'est pas obligatoire. Entrée ou clic ouvre la fiche d'une table ; touche i : d'où vient l'information." }));
+    // Les tables de l'application d'abord, les tables techniques (en pointillés) ensuite.
+    const metier = [...tables.filter((t) => !(t.details || {}).technique), ...tables.filter((t) => (t.details || {}).technique)];
+    PO.ajouter(main, PO.el("p", { class: "aide", texte: "Chaque cadre est une table : une liste d'informations du même genre, une ligne par élément. Un trait relie deux tables quand l'une renvoie à l'autre ; ses bouts disent combien : une barre, un seul ; trois branches, plusieurs ; un rond, ce n'est pas obligatoire. Dans une table, PK marque l'identifiant de chaque ligne, FK la colonne qui renvoie à une autre table, UK une valeur qui ne revient jamais deux fois ; « index » : une recherche rapide sur cette colonne. En pointillés : les tables techniques de la connexion. Entrée ou clic ouvre la fiche d'une table ; touche i : d'où vient l'information." }));
     const groupes = new Map();
     for (const t of metier) {
       const g = metier.length > PAR_SCHEMA ? domaine(t) : "";
@@ -116,18 +129,13 @@
     }
     const aConfirmer = metier.filter((t) => t.niveau === "a-confirmer");
     if (aConfirmer.length) PO.ajouter(main, PO.el("p", { class: "raison", texte: aConfirmer[0].raison }));
-    if (techniques.length) {
-      PO.ajouter(main, PO.el("details", { class: "replie" },
-        PO.el("summary", { texte: "Tables techniques (" + techniques.length + ") : connexion, sessions" }),
-        PO.el("ul", { class: "liste-elements" }, techniques.map((t) => PO.el("li", { "data-id": t.id, tabindex: "0" }, PO.lien(t.titre, "fiche", t.id), PO.boutonSources(t.id))))));
-    }
   }
 
   PO.enregistrer({
     id: "donnees",
     titre: "Base de données",
     question: "Comment les informations enregistrées sont-elles reliées ?",
-    menu: 7,
+    menu: 8,
     disponible: () => (PO.parType("objet").length || PO.parType("table").length ? true : "Aucun schéma de données repéré dans les fichiers lus, et aucune information décrite dans le glossaire."),
     rendre(main) {
       PO.ajouter(main, PO.el("h1", { texte: "Les informations" }), PO.el("p", { class: "question", texte: this.question }));

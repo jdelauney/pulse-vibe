@@ -84,7 +84,7 @@
     id: "visite",
     titre: "Exploration guidée",
     question: "Comment lire ces vues à partir d'une action concrète ?",
-    menu: 10,
+    menu: 2,
     disponible: () => (PO.etapesVisite().length ? true : "La visite guidée part des fonctionnalités détaillées : il n'y en a pas encore."),
     rendre(main, _po, cible) {
       const redigees = PO.vuesRedigees("visite").filter((v) => (v.etapes || []).length);

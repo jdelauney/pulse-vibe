@@ -107,6 +107,8 @@
           PO.el("td", { texte: c.nom + (c.cle ? " (identifiant)" : "") + (c.unique ? " (unique)" : "") }),
           PO.el("td", { texte: (c.choix ? "choix : " + c.choix.join(", ") : c.type) + (c.vers ? ", renvoie à « " + c.vers + " »" : "") }),
           PO.el("td", { texte: c.obligatoire ? "oui" : "non" })))))] : null,
+      e.type === "table" && (d.index || []).length ? [PO.el("h2", { texte: "Index" }), PO.el("ul", { class: "liste-elements" }, d.index.map((i) =>
+        PO.el("li", { texte: (i.unique ? "Jamais deux fois la même valeur pour " : "Recherche rapide par ") + i.colonnes.join(" + ") + " (" + i.nom + ")" })))] : null,
       relations.length ? [PO.el("h2", { texte: "Ce qu'il fait" }), PO.el("ul", { class: "liste-elements" }, relations.map((x) => PO.el("li", {},
         (NATURES[x.r.nature] || "Relié à") + " ", PO.lien(x.cible.titre || x.cible.id, "fiche", x.cible.id), " · " + (PO.TYPES[x.cible.type] || x.cible.type))))] : null,
       lies.length ? [PO.el("h2", { texte: "Relié à" }), PO.el("ul", { class: "liste-elements" }, lies.map((x) => PO.el("li", {}, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null,

@@ -115,7 +115,7 @@
     id: "processus",
     titre: "Processus",
     question: "Quelles étapes et quelles décisions mènent au résultat ?",
-    menu: 3,
+    menu: 4,
     disponible: () => (PO.parType("us").length ? true : "Aucune fonctionnalité n'est encore détaillée : les parcours apparaîtront avec /pulse:us et /pulse:spec."),
     rendre(main, _po, cible) {
       const liste = PO.usOrdonnees();

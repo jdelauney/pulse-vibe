@@ -57,7 +57,7 @@
     id: "classes",
     titre: "Classes",
     question: "Comment le code répartit-il les rôles ?",
-    menu: 8,
+    menu: 9,
     disponible: () => (classesDe(TOUS).length ? true : "Aucune classe repérée dans le code lu : cette vue s'appuie sur le module de votre pile, qui lit le code de l'application."),
     rendre(main) {
       PO.ajouter(main, PO.el("h1", { texte: "Les rôles dans le code" }), PO.el("p", { class: "question", texte: this.question }),

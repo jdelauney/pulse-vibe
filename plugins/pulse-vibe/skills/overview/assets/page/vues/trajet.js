@@ -9,7 +9,7 @@
     id: "trajet",
     titre: "Trajet des données",
     question: "Où passe une information, où est-elle gardée, à qui est-elle transmise ?",
-    menu: 6,
+    menu: 7,
     disponible: () => (PO.vuesRedigees("trajet").length ? true : PO.SANS_REDACTION),
     rendre(main, _po, cible) {
       const { liste, vue } = PO.redigeeVisee("trajet", cible);

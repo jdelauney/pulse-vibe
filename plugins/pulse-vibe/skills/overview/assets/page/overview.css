@@ -154,7 +154,7 @@ body.menu-replie .barre-visite { left: 0; }
 .voile { position: fixed; inset: 0; z-index: 25; background: rgb(0 0 0 / 0.55); }
 .voile[hidden] { display: none; }
 
-main { width: 100%; max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 7rem; flex: 1; }
+main { width: 100%; max-width: 88rem; margin: 0 auto; padding: 2rem 1.5rem 7rem; flex: 1; }
 main:focus, [tabindex="-1"]:focus { outline: none; }
 h1 { font-size: 1.875rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; margin: 0.25rem 0 0.5rem; }
 h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.35; margin: 2rem 0 0.75rem; }
@@ -274,7 +274,7 @@ a.bouton-principal:active { transform: translateY(2px); }
 .choix-us a:hover { background: var(--fond-attenue); }
 .choix-us a[aria-current="true"] { background: var(--braise-sourde); color: var(--texte-actif); border-color: var(--accent); }
 /* Choix dans un panneau à gauche (Processus) : il reste en place pendant le défilement ; au-dessus du contenu sur un petit écran. */
-.mise-choix { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+.mise-choix { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3.5rem; align-items: start; }
 .choix-lateral { position: sticky; top: calc(var(--hauteur-barre) + 1rem); max-height: calc(100vh - var(--hauteur-barre) - 2rem); overflow-y: auto; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); padding: 0.75rem; }
 .titre-choix { margin: 0 0 0.5rem; padding: 0 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--texte-doux); }
 .choix-lateral ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
@@ -336,7 +336,7 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
 .visite-boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .pied { border-top: 1px solid var(--bord); color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.6; padding: 1rem 1.5rem 6rem; }
-.pied p { max-width: 72rem; margin: 0.25rem auto; }
+.pied p { max-width: 88rem; margin: 0.25rem auto; }
 
 /* Petit écran : le menu devient un tiroir ; la lecture en texte est affichée d'office, à côté du diagramme. */
 @media (max-width: 960px) {
@@ -449,3 +449,6 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .liste-boucles > li { margin: 1rem 0; }
 .etapes-boucle li { margin: 0.3rem 0; padding: 0.15rem 0.4rem; border-radius: 6px; }
 .groupes .replie { margin: 0.5rem 0; }
+/* Base de données : tables techniques (connexion, sessions) en pointillés. */
+.schema-mermaid .table-technique :is(rect, path, polygon) { stroke-dasharray: 5 4; }
+.schema-mermaid .table-technique { opacity: 0.85; }

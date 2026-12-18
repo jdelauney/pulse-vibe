@@ -19,7 +19,7 @@
     id: "sequence",
     titre: "Séquence",
     question: "Qui communique avec qui, et dans quel ordre ?",
-    menu: 5,
+    menu: 6,
     disponible: () => (PO.vuesRedigees("sequence").length ? true : PO.SANS_REDACTION),
     rendre(main, _po, cible) {
       const { liste, vue } = PO.redigeeVisee("sequence", cible);

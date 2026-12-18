@@ -55,6 +55,8 @@ for (const nom of ["pg", "mysql"]) {
     assert.strictEqual(res.details.colonnes.find((c) => c.nom === "id").cle, true);
     assert.strictEqual(e.get("table:clients").details.colonnes.find((c) => c.nom === "email").unique, true);
     assert.ok(res.relations.some((x) => x.vers === "table:creneaux" && x.nature === "reference"));
+    assert.deepStrictEqual(res.details.index, [{ nom: "res_unique", colonnes: ["creneau_id", "client_id"], unique: true }], "index lus, colonnes dans l'ordre");
+    assert.ok(e.get("table:clients").details.index.some((i) => i.unique && i.colonnes.join() === "email"), "contrainte d'unicité comptée comme index unique");
     assert.ok(res.liens.includes("objet:reservation"));
     if (nom === "pg") assert.deepStrictEqual(e.get("enumeration:statut_reservation").details.valeurs, ["en_attente", "confirmee", "annulee"]);
   });

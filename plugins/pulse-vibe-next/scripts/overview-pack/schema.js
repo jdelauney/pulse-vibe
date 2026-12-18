@@ -8,7 +8,9 @@
 // contrainte ou un index unique.
 // Concordance avec le code : chaque table est reliée à son fichier (pgTable("<nom>" / mysqlTable("<nom>"), ligne
 // comprise) ; un fichier de tables modifié après l'instantané, ou une table du code absente de l'instantané, rend la
-// table « à confirmer » (lancer npm run db:generate). Tables de Better Auth et colonnes id, cree_le, modifie_le
+// table « à confirmer » (lancer npm run db:generate).
+// Index : ceux de l'instantané (nom, colonnes dans l'ordre, unique ou non), contraintes d'unicité comprises ; une
+// colonne calculée garde son expression. Tables de Better Auth et colonnes id, cree_le, modifie_le
 // (created_at, updated_at) marquées techniques : la page les replie.
 //
 // Module : lireSchema(racine, fichiers, { lire, dateDe }) → { elements, illisibles } ; motsDuType(type) ; TABLES_TECHNIQUES.
@@ -143,6 +145,11 @@ function lireSchema(racine, fichiers, { lire, dateDe }) {
       ...Object.values(t.uniqueConstraints || {}).map((u) => u.columns || []),
       ...Object.values(t.indexes || {}).filter((i) => i.isUnique).map((i) => (i.columns || []).map((c) => (typeof c === "string" ? c : c.expression))),
     ];
+    const colonnesIndex = (i) => (i.columns || []).map((c) => (typeof c === "string" ? c : c.expression));
+    const index = [
+      ...Object.values(t.indexes || {}).map((i) => ({ nom: i.name, colonnes: colonnesIndex(i), unique: !!i.isUnique || undefined })),
+      ...Object.values(t.uniqueConstraints || {}).map((u) => ({ nom: u.name, colonnes: u.columns || [], unique: true })),
+    ];
     const primaires = new Set(Object.values(t.compositePrimaryKeys || {}).flatMap((p) => (p.columns && p.columns.length === 1 ? p.columns : [])));
     const etrangeres = Object.values(t.foreignKeys || {});
     const colonnes = Object.values(t.columns || {}).map((c) => {
@@ -175,7 +182,7 @@ function lireSchema(racine, fichiers, { lire, dateDe }) {
       sources: [...sourceCode(nom), { chemin: instantane }],
       liens: objetsCandidats(nom),
       relations: [...relations, ...(pg ? colonnes.filter((c) => c.choix).map((c) => ({ vers: `enumeration:${(Object.values(t.columns).find((x) => x.name === c.nom) || {}).type}`, nature: "reference" })) : [])],
-      details: { colonnes, liensTables, technique: TABLES_TECHNIQUES.has(nom) || undefined },
+      details: { colonnes, liensTables, index, technique: TABLES_TECHNIQUES.has(nom) || undefined },
     };
     if (perime(nom)) {
       e.niveau = "a-confirmer";

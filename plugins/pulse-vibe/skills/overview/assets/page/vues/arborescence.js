@@ -42,7 +42,7 @@
     id: "arborescence",
     titre: "Arborescence",
     question: "Où retrouver une action, et ce qu'elle doit donner ?",
-    menu: 2,
+    menu: 3,
     disponible: () => (PO.parType("us").length ? true : "Aucune fonctionnalité n'est encore détaillée : elles le seront avec /pulse:us."),
     rendre(main, _po, cible) {
       const ouverte = cible ? PO.element(cible) : null;

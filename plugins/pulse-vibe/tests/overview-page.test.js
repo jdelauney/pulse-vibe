@@ -110,7 +110,7 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
     await ev("document.querySelector('.bouton-schema[aria-label=\"Zoom avant\"]').click()");
     assert.notStrictEqual(await zoom(), avant, "zoom avant");
     await ev("document.querySelector('.bouton-schema[aria-label^=\"Ajuster\"]').click()");
-    assert.strictEqual(await zoom(), avant, "ajuster revient à la place");
+    assert.ok(Math.abs(parseInt(await zoom()) - parseInt(avant)) <= 2, "ajuster revient à la place (une barre de défilement peut changer la largeur d'un point)");
     // La page peut encore défiler vers le schéma : attendre que sa place ne bouge plus avant de viser.
     const place = () => ev("JSON.stringify(document.querySelector('.schema-vue').getBoundingClientRect())");
     let zone = await place();
@@ -313,7 +313,8 @@ exports.collecter = () => ({
       details: { colonnes: [col("id", "identifiant", { cle: true, technique: true }), col("places", "nombre entier")], liensTables: [] } },
     { id: "table:reservations", type: "table", titre: "reservations", niveau: "repere", sources: [{ chemin: "src/db/ateliers/reservation.table.ts", ligne: 3 }],
       details: { colonnes: [col("creneau_id", "identifiant", { vers: "creneaux" }), col("statut", "choix parmi une liste", { choix: ["en_attente", "confirmee"] }), col("note", "texte", { obligatoire: false })],
-        liensTables: [{ vers: "table:creneaux", colonnes: ["creneau_id"], multiplicite: "plusieurs-vers-un", obligatoire: true, suppression: "cascade" }] } },
+        liensTables: [{ vers: "table:creneaux", colonnes: ["creneau_id"], multiplicite: "plusieurs-vers-un", obligatoire: true, suppression: "cascade" }],
+        index: [{ nom: "reservations_creneau_statut_idx", colonnes: ["creneau_id", "statut"] }] } },
     { id: "table:profils", type: "table", titre: "profils", niveau: "a-confirmer", raison: "Table déclarée dans le code, absente du dernier instantané : lancez npm run db:generate pour mettre l'instantané à jour.", sources: [{ chemin: "src/db/compte/profil.table.ts" }],
       details: { colonnes: [], liensTables: [{ vers: "table:reservations", colonnes: ["reservation_id"], multiplicite: "un-vers-un", obligatoire: false }] } },
     { id: "table:session", type: "table", titre: "session", niveau: "repere", sources: [{ chemin: "src/db/compte/auth.table.ts" }], details: { technique: true, colonnes: [] } },
@@ -335,13 +336,16 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
   const { s, ev, aller, erreurs, schemasPrets } = await session(p.page);
   try {
     await aller("#vue=donnees");
-    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 3, "la table technique est repliée");
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 4, "toutes les tables dessinées");
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table.table-technique').length"), 1, "la table technique en pointillés");
     assert.strictEqual(await ev("document.querySelectorAll('.cadre-diagramme').length"), 1);
     assert.match(await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"]').textContent"), /Créneau/, "nom pris dans le glossaire");
     const source = await ev("document.querySelector('.schema-mermaid').schema.source");
     assert.match(source, /^erDiagram/);
     assert.match(source, / \|\|--o\{ /, "plusieurs vers un, obligatoire");
     assert.match(source, / \|o--o\| /, "un vers un, facultatif");
+    assert.match(source, /creneau_id FK "index avec statut"/, "clé de renvoi et index notés sur la colonne");
+    assert.match(source, /id PK/, "identifiant noté");
     assert.match(await ev("document.querySelector('.noeud-table[data-id=\"table:reservations\"] title').textContent"), /peut en avoir plusieurs/, "la multiplicité en mots au survol");
     await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))");
     assert.match(await ev("location.hash"), /vue=fiche&element=table%3Acreneaux|element=table:creneaux/, "Entrée sur une table ouvre sa fiche");
@@ -349,7 +353,7 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
     await ev("document.getElementById('bouton-theme').click()");
     await attendre(150);
     await schemasPrets();
-    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 3, "le schéma redessiné au changement de thème garde ses tables cliquables");
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 4, "le schéma redessiné au changement de thème garde ses tables cliquables");
     await ev("document.getElementById('bouton-theme').click()");
     await schemasPrets();
     await ev("document.querySelector('.bouton-lecture').click()");
@@ -358,7 +362,10 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
     assert.match(lecture, /statut \(choix : en_attente, confirmee\)/);
     assert.match(lecture, /note \(texte, facultatif\)/);
     assert.match(await ev("document.querySelector('main').innerText"), /npm run db:generate/);
-    assert.match(await ev("document.querySelector('details.replie summary').textContent"), /Tables techniques \(1\)/);
+    assert.match(lecture, /Recherche rapide par creneau_id \+ statut\./, "index en mots");
+    assert.match(lecture, /session : .*Table technique, posée par la connexion\./);
+    await aller("#vue=fiche&element=table%3Areservations");
+    assert.match(await ev("document.querySelector('main').innerText"), /Index\s+Recherche rapide par creneau_id \+ statut \(reservations_creneau_statut_idx\)/);
     await aller("#vue=fiche&element=action%3Areserver");
     const fiche = await ev("document.querySelector('main').innerText");
     assert.match(fiche, /Qui peut l'utiliser\s+une personne connectée/);
