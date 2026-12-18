@@ -34,7 +34,7 @@
     id: "verifie",
     titre: "Ce qui est vérifié",
     question: "Comment sait-on que chaque fonctionnalité marche ?",
-    menu: 16,
+    menu: 18,
     disponible: () => (PO.parType("scenario").length ? true : "Aucun exemple de parcours écrit : ils viennent des specs (/pulse:spec)."),
     rendre(main) {
       const usListe = PO.usOrdonnees();

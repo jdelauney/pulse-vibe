@@ -560,6 +560,7 @@
     }
   };
   PO.redessinerSchemas = () => Promise.all([...document.querySelectorAll(".schema-mermaid")].map(dessinerSchema));
+  PO.redessinerSchema = (cadre) => dessinerSchema(cadre);
 
   // ------------------------------------------------------------------ vues rédigées par Pulse (voie hybride)
   /** Les vues rédigées d'un type, dans l'ordre de vues.json. */

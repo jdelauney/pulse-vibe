@@ -58,7 +58,7 @@
     id: "notes",
     titre: "Mes notes",
     question: "Qu'avez-vous noté pendant la visite ?",
-    menu: 18,
+    menu: 20,
     rendre(main) {
       const notes = Object.entries(PO.notes()).map(([id, n]) => ({ id, e: PO.element(id), ...n })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
       PO.ajouter(main, PO.el("h1", { texte: "Mes notes" }), PO.el("p", { class: "question", texte: this.question }));
@@ -101,7 +101,7 @@
     id: "livret",
     titre: "Version imprimable",
     question: "Toute la visite à la suite, pour l'imprimer ou l'enregistrer en PDF.",
-    menu: 19,
+    menu: 21,
     rendre(main) {
       PO.ajouter(main, PO.el("h1", { texte: "Visite de " + PO.titreApplication() }),
         PO.el("p", { class: "question", texte: this.question }),

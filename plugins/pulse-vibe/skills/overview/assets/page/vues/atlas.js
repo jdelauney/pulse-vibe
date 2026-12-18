@@ -1,12 +1,13 @@
 // Pulse – vue Atlas du code (lot I, idée reprise d'Archify, code écrit pour Pulse) : tout le code lu d'un coup d'œil,
 // avec sa légende. Couleur = rôle de la partie dans l'architecture (pages, écrans et actions, métier, stockage,
 // services, commun ; gris : fourni par Pulse).
-//   Cercle (SVG, dans le cadre des schémas) : les parties en arcs, rangées de l'adresse (pages) jusqu'au stockage ;
-//   leurs fichiers en traits juste dedans ; chaque import entre fichiers en courbe, de la couleur de la partie qui
-//   importe ; chaque fonction en pointe dehors (longueur selon sa complexité, point orange au-dessus de 10).
-//   Infobulle sur tout élément ; clic sur une partie ou un fichier : son détail dans le panneau.
+//   Plan en couches (SVG, dans le cadre des schémas) : une bande par rôle, de l'adresse (en haut) jusqu'au stockage ;
+//   une carte par partie (largeur selon ses fichiers, point orange : fonctions à plus de 10 chemins) ; une flèche par
+//   paire de parties (épaisseur selon les imports, orange quand elle remonte) ; contour pointillé : boucle d'imports.
+//   Clic sur une carte : ses fichiers en tuiles (taille selon leur complexité) ; clic sur une tuile : son détail.
 //   3D (canvas, sans bibliothèque) : un immeuble. Étage 0 : les parties qui ne s'appuient sur aucune autre ; chaque
 //   étage s'appuie sur ceux du dessous. Sphère = partie (taille selon ses fichiers), trait fléché = imports.
+// PO.atlas partage le modèle, le choix et le panneau avec les vues Matrice des dépendances et Carte en tuiles.
 // Données : meta.code.dependances (groupes, liens, boucles, atlas) calculées par scripts/overview/graphe.js.
 (function (PO) {
   "use strict";
@@ -58,7 +59,18 @@
     const histogramme = new Array(20).fill(0);
     for (const [, v] of a.fonctions) histogramme[Math.min(20, v) - 1]++;
     const roles = [...ROLES, FOURNI].filter((r) => parties.some((p) => p.role === r));
-    return { d, a, parties, parId, partieDe, fichiers, histogramme, roles };
+    // Sens à vérifier : les imports que les règles d'architecture du projet laissent de côté (lus par le pack),
+    // regroupés par paire de parties « de|vers », avec la règle en cause.
+    const aVerifier = new Map();
+    for (const s of d.sens || []) {
+      const de = partieDe.get(s.de);
+      const vers = partieDe.get(s.vers);
+      if (!de || !vers || de === vers) continue;
+      const k = de + "|" + vers;
+      if (!aVerifier.has(k)) aVerifier.set(k, new Set());
+      aVerifier.get(k).add(s.regle);
+    }
+    return { d, a, parties, parId, partieDe, fichiers, histogramme, roles, aVerifier };
   }
 
   // ------------------------------------------------------------------ choix (partie ou fichier), commun aux deux atlas
@@ -80,17 +92,21 @@
     return PO.el("ul", { class: "atlas-legende-roles" }, m.roles.map((r) => PO.el("li", {},
       puce(r), PO.el("strong", { texte: r.libelle }), PO.el("span", { class: "doux", texte: " · " + r.aide }))));
   }
-  function legendeCercle(m) {
+  function legendePlan(m) {
     const doux = style("--texte-doux");
     const accent = style("--accent");
+    const c0 = couleur(ROLES[1]);
+    const fleche = (coul) => [PO.svg("line", { x1: 3, y1: 8, x2: 20, y2: 8, stroke: coul, "stroke-width": 2 }), PO.svg("path", { d: "M19 4 L26 8 L19 12 z", fill: coul })];
     const formes = [
-      [icone([PO.svg("path", { d: "M2 13 A16 16 0 0 1 26 13", stroke: couleur(ROLES[0]), "stroke-width": 4, fill: "none" })]), "Arc", "une partie du code (un dossier), de la couleur de son rôle"],
-      [icone([PO.svg("line", { x1: 14, y1: 3, x2: 14, y2: 13, stroke: couleur(ROLES[1]), "stroke-width": 2 })]), "Trait juste dedans", "un fichier"],
-      [icone([PO.svg("path", { d: "M2 13 C8 2 20 2 26 13", stroke: couleur(ROLES[0]), "stroke-width": 1.5, fill: "none" })]), "Courbe", "un fichier en utilise un autre (import), de la couleur de celui qui l'utilise"],
-      [icone([PO.svg("line", { x1: 4, y1: 8, x2: 24, y2: 8, stroke: doux, "stroke-width": 1.5 })]), "Pointe dehors", "une fonction ; plus elle est longue, plus elle a de chemins possibles"],
-      [icone([PO.svg("line", { x1: 4, y1: 8, x2: 20, y2: 8, stroke: accent, "stroke-width": 1.5 }), PO.svg("circle", { cx: 21, cy: 8, r: 3, fill: accent })]), "Point orange", "une fonction à plus de " + SEUIL + " chemins : à tester davantage, ou à découper"],
+      [icone([PO.svg("rect", { x: 1, y: 2, width: 26, height: 12, rx: 2, fill: c0, "fill-opacity": 0.15 })]), "Bande", "un rôle dans l'architecture, de l'adresse (en haut) jusqu'au stockage (en bas)"],
+      [icone([PO.svg("rect", { x: 2, y: 2, width: 24, height: 12, rx: 4, fill: c0, "fill-opacity": 0.2, stroke: c0, "stroke-width": 1.5 })]), "Carte", "une partie du code (un dossier) ; plus elle est large, plus elle a de fichiers"],
+      [icone(fleche(doux)), "Flèche", "une partie en utilise une autre ; plus elle est épaisse, plus il y a d'imports"],
+      [icone(fleche(accent)), "Flèche orange", "un import dans un sens que les règles d'architecture du projet laissent de côté : à vérifier"],
+      [icone([PO.svg("rect", { x: 2, y: 2, width: 24, height: 12, rx: 4, fill: "none", stroke: accent, "stroke-width": 1.5, "stroke-dasharray": "3 2" })]), "Contour pointillé orange", "une boucle d'imports : des fichiers qui dépendent l'un de l'autre"],
+      [icone([PO.svg("circle", { cx: 14, cy: 8, r: 4, fill: accent })]), "Point orange", "des fonctions à plus de " + SEUIL + " chemins : à tester davantage, ou à découper"],
+      [icone([PO.svg("rect", { x: 2, y: 3, width: 10, height: 10, rx: 2, fill: c0, "fill-opacity": 0.6 }), PO.svg("rect", { x: 14, y: 6, width: 7, height: 7, rx: 2, fill: c0, "fill-opacity": 0.4 }), PO.svg("rect", { x: 23, y: 8, width: 5, height: 5, rx: 1, fill: c0, "fill-opacity": 0.3 })]), "Tuiles", "cliquez une carte : ses fichiers apparaissent, plus grands quand ils sont plus compliqués"],
     ];
-    return PO.el("div", { class: "atlas-legende", role: "group", "aria-label": "Légende de l'atlas" },
+    return PO.el("div", { class: "atlas-legende", role: "group", "aria-label": "Légende du plan en couches" },
       PO.el("ul", { class: "atlas-legende-formes" }, formes.map(([i, t, a]) => PO.el("li", {}, i, PO.el("strong", { texte: t }), PO.el("span", { class: "doux", texte: " · " + a })))),
       legendeRoles(m));
   }
@@ -107,10 +123,10 @@
   const aRegarder = () => PO.el("details", { class: "atlas-regarder", open: true },
     PO.el("summary", { texte: "Ce qu'il faut regarder" }),
     PO.el("ul", {},
-      PO.el("li", { texte: "Une partie où arrivent beaucoup de courbes est utilisée partout : la modifier touche beaucoup d'endroits." }),
-      PO.el("li", { texte: "Une courbe qui part du stockage ou du métier vers les écrans va à contre-sens de l'architecture : à vérifier." }),
+      PO.el("li", { texte: "Une partie où arrivent beaucoup de flèches est utilisée partout : la modifier touche beaucoup d'endroits." }),
+      PO.el("li", { texte: "Une flèche orange : un import dans un sens que les règles d'architecture du projet laissent de côté (le métier qui utilise la base, par exemple). À vérifier." }),
       PO.el("li", { texte: "Les points orange : des fonctions compliquées, à tester davantage ou à découper." }),
-      PO.el("li", { texte: "Une boucle d'imports (panneau de droite) : des fichiers qui dépendent l'un de l'autre." })));
+      PO.el("li", { texte: "Une boucle d'imports (contour pointillé, panneau de droite) : des fichiers qui dépendent l'un de l'autre." })));
 
   // ------------------------------------------------------------------ infobulle
   function bulle(conteneur) {
@@ -131,128 +147,235 @@
   const texteFichier = (f) => f.chemin + "\nutilise " + pluriel(f.importe.length, "fichier", "fichiers") + " · utilisé par " + f.importePar.length + (f.fonctions.length ? " · " + pluriel(f.fonctions.length, "fonction", "fonctions") : "");
   const textePartie = (p) => nom(p.id) + " · " + p.role.libelle + "\n" + pluriel(p.fichiers.length, "fichier", "fichiers") + " · utilisée par " + pluriel(p.utiliseePar.size, "partie", "parties") + " · en utilise " + p.utilise.size;
 
-  // ------------------------------------------------------------------ atlas circulaire
-  function dessinCercle(m) {
-    const R = 300;
-    const marge = 330;
-    const T = 2 * (R + marge);
-    const C = T / 2;
-    const total = m.parties.reduce((n, p) => n + Math.max(1, p.fichiers.length), 0);
-    const ecart = 0.03;
-    const libre = 2 * Math.PI - ecart * m.parties.length;
-    const angleFichier = new Map();
-    const angles = new Map();
-    let a0 = -Math.PI / 2;
-    for (const p of m.parties) {
-      const span = (libre * Math.max(1, p.fichiers.length)) / total;
-      angles.set(p.id, [a0, a0 + span]);
-      p.fichiers.forEach((f, i) => angleFichier.set(f, a0 + (span * (i + 0.5)) / p.fichiers.length));
-      a0 += span + ecart;
+  // ------------------------------------------------------------------ plan en couches (SVG, dans le cadre des schémas)
+  // Une bande par rôle, de l'adresse (en haut) jusqu'au stockage ; une carte par partie ; une flèche par paire de parties,
+  // orange quand l'un de ses imports va dans un sens que les règles d'architecture du projet laissent de côté.
+  // Le code fourni par Pulse forme une bande à part, repliée en une carte tant qu'on ne la déplie pas.
+  let fourniOuvert = false;
+  let numeroPlan = 0;
+  const valeurFichier = (f) => f.fonctions.reduce((n, x) => n + x.valeur, 0);
+  const compliquees = (f) => f.fonctions.filter((x) => x.valeur > SEUIL).length;
+  const couper = (t, n) => (t.length > n ? t.slice(0, Math.max(1, n - 1)) + "…" : t);
+  function partieChoisie(m) {
+    if (!choix) return null;
+    if (choix.type === "partie") return m.parId.has(choix.id) ? choix.id : null;
+    return m.fichiers[choix.id] ? m.fichiers[choix.id].partie : null;
+  }
+  function planModele(m) {
+    const ouverte = partieChoisie(m);
+    const voirFourni = fourniOuvert || !!(ouverte && m.parId.get(ouverte).fourni);
+    const bandes = [];
+    for (const r of ROLES) {
+      const ps = m.parties.filter((p) => !p.fourni && p.role === r);
+      if (ps.length) bandes.push({ role: r, parties: ps });
     }
-    const pt = (ang, r) => [C + r * Math.cos(ang), C + r * Math.sin(ang)];
-    const f2 = (n) => Math.round(n * 10) / 10;
-    const texte = style("--texte") || "#eee";
-    const doux = style("--texte-doux") || "#aaa";
-    const accent = style("--accent") || "#f60";
-    const svg = PO.svg("svg", { class: "atlas-cercle", viewBox: "0 0 " + T + " " + T, width: T, height: T, role: "group", "aria-label": "Atlas du code : " + m.parties.length + " parties, " + m.a.fichiers.length + " fichiers, " + m.a.imports.length + " imports" });
-    const couches = { courbes: PO.svg("g", { class: "atlas-courbes", fill: "none" }), pointes: PO.svg("g", { class: "atlas-pointes" }), fichiers: PO.svg("g", { class: "atlas-fichiers" }), arcs: PO.svg("g", { class: "atlas-arcs" }), marques: PO.svg("g", { class: "atlas-marques" }), boucle: PO.svg("g", { class: "atlas-boucle", fill: "none" }) };
-    const mil = (id) => (angles.get(id)[0] + angles.get(id)[1]) / 2;
-    m.a.imports.forEach(([i, j]) => {
-      const fa = m.fichiers[i];
-      const fb = m.fichiers[j];
-      const [x0, y0] = pt(angleFichier.get(fa.chemin), R - 14);
-      const [x3, y3] = pt(angleFichier.get(fb.chemin), R - 14);
-      const rc = fa.partie === fb.partie ? R * 0.72 : R * 0.4;
-      const [x1, y1] = pt(mil(fa.partie), rc);
-      const [x2, y2] = pt(mil(fb.partie), rc);
-      couches.courbes.appendChild(PO.svg("path", { class: "atlas-courbe", "data-de": fa.partie, "data-vers": fb.partie, "data-i": i, "data-j": j, stroke: couleur(m.parId.get(fa.partie).role), "stroke-opacity": 0.4, "stroke-width": 1.1,
-        d: "M" + f2(x0) + "," + f2(y0) + " C" + f2(x1) + "," + f2(y1) + " " + f2(x2) + "," + f2(y2) + " " + f2(x3) + "," + f2(y3) }));
+    const fournies = m.parties.filter((p) => p.fourni);
+    if (fournies.length) bandes.push({ role: FOURNI, fourni: true, parties: voirFourni ? fournies : [{ id: "@fourni", resume: true, role: FOURNI, fichiers: fournies.flatMap((p) => p.fichiers), nombre: fournies.length }] });
+    const carteDe = (id) => (m.parId.has(id) && m.parId.get(id).fourni && !voirFourni ? "@fourni" : id);
+    return { ouverte, voirFourni, bandes, carteDe };
+  }
+  const lignesAide = (texte, n) => texte.split(" ").reduce((l, mot) => ((l.length && (l[l.length - 1] + " " + mot).length <= n ? (l[l.length - 1] += " " + mot) : l.push(mot)), l), []);
+
+  function dessinPlan(m) {
+    const W = 1400;
+    const G = 210;
+    const MARGE = 28;
+    const ECART = 22;
+    const H = 72;
+    const pm = planModele(m);
+    const texte = style("--texte");
+    const doux = style("--texte-doux");
+    const accent = style("--accent");
+    const fond = style("--fond-doux");
+    const cartes = new Map();
+    const bandes = [];
+    let y = 12;
+    pm.bandes.forEach((b, rang) => {
+      const y0 = y;
+      let x = G + MARGE;
+      let ligneH = 0;
+      y += 22;
+      for (const p of b.parties) {
+        const ouverte = p.id === pm.ouverte;
+        let w;
+        let h = H;
+        let tuiles = null;
+        if (ouverte) {
+          w = Math.min(W - G - 2 * MARGE, 680);
+          const liste = p.fichiers.map((c) => m.a.fichiers.indexOf(c)).filter((i) => i >= 0).map((i) => ({ i, f: m.fichiers[i], v: valeurFichier(m.fichiers[i]) })).sort((a, b) => b.v - a.v);
+          tuiles = [];
+          let tx = 14;
+          let ty = 60;
+          let rangH = 0;
+          for (const t of liste) {
+            const s = Math.round(Math.min(84, 30 + 7 * Math.sqrt(t.v)));
+            if (tx + s > w - 14 && tx > 14) {
+              tx = 14;
+              ty += rangH + 6;
+              rangH = 0;
+            }
+            tuiles.push(Object.assign(t, { x: tx, y: ty, s }));
+            tx += s + 6;
+            rangH = Math.max(rangH, s);
+          }
+          h = ty + rangH + 14;
+        } else w = Math.min(360, Math.max(170, 90 + 12 * p.fichiers.length));
+        if (x + w > W - MARGE && x > G + MARGE) {
+          x = G + MARGE;
+          y += ligneH + ECART;
+          ligneH = 0;
+        }
+        cartes.set(p.id, { p, x, y, w, h, rang, ouverte, tuiles });
+        x += w + ECART;
+        ligneH = Math.max(ligneH, h);
+      }
+      y += ligneH + 26;
+      bandes.push({ b, y0, y1: y, rang });
     });
-    m.fichiers.forEach((f, i) => {
-      if (!f.fonctions.length) return;
-      const p = m.parId.get(f.partie);
-      const largeur = (angles.get(p.id)[1] - angles.get(p.id)[0]) / Math.max(1, p.fichiers.length);
-      f.fonctions.forEach((x, k) => {
-        const ang = angleFichier.get(f.chemin) + (f.fonctions.length > 1 ? (k / (f.fonctions.length - 1) - 0.5) * largeur * 0.8 : 0);
-        const long = 6 + 7 * Math.sqrt(x.valeur);
-        const [x0, y0] = pt(ang, R + 14);
-        const [x1, y1] = pt(ang, R + 14 + long);
-        const g = PO.svg("g", { class: "atlas-pointe", "data-partie": p.id, "data-fichier": i, "data-fonction": k });
-        g.appendChild(PO.svg("line", { x1: f2(x0), y1: f2(y0), x2: f2(x1), y2: f2(y1), stroke: x.valeur > SEUIL ? accent : doux, "stroke-opacity": x.valeur > SEUIL ? 0.95 : 0.55, "stroke-width": 1.2 }));
-        if (x.valeur > SEUIL) g.appendChild(PO.svg("circle", { class: "atlas-haut", cx: f2(x1), cy: f2(y1), r: 3, fill: accent }));
-        g.appendChild(PO.svg("line", { class: "atlas-prise", x1: f2(x0), y1: f2(y0), x2: f2(x1), y2: f2(y1), stroke: "transparent", "stroke-width": 6 }));
-        couches.pointes.appendChild(g);
-      });
-    });
-    for (const p of m.parties) {
-      const [d0, d1] = angles.get(p.id);
-      const arc = (r) => {
-        const [ax, ay] = pt(d0, r);
-        const [bx, by] = pt(d1, r);
-        return "M" + f2(ax) + "," + f2(ay) + " A" + r + "," + r + " 0 " + (d1 - d0 > Math.PI ? 1 : 0) + " 1 " + f2(bx) + "," + f2(by);
-      };
-      const g = PO.svg("g", { class: "atlas-partie", "data-partie": p.id, tabindex: "0", role: "button", "aria-label": textePartie(p).replace("\n", " : ") });
-      g.appendChild(PO.svg("path", { d: arc(R), stroke: couleur(p.role), "stroke-width": 8, fill: "none" }));
-      g.appendChild(PO.svg("path", { class: "atlas-prise", d: arc(R), stroke: "transparent", "stroke-width": 26, fill: "none" }));
-      const milieu = (d0 + d1) / 2;
-      const [lx, ly] = pt(milieu, R + 82);
-      const deg = (milieu * 180) / Math.PI;
-      const retourne = deg > 90 && deg < 270;
-      const libelle = (nom(p.id).length > 30 ? nom(p.id).slice(0, 29) + "…" : nom(p.id)) + " · " + p.fichiers.length;
-      g.appendChild(PO.svg("text", { x: f2(lx), y: f2(ly), fill: p.fourni ? doux : texte, "font-size": 17, "font-weight": 500, "text-anchor": retourne ? "end" : "start", "dominant-baseline": "middle",
-        transform: "rotate(" + f2(retourne ? deg + 180 : deg) + " " + f2(lx) + " " + f2(ly) + ")", texte: libelle }));
-      couches.arcs.appendChild(g);
-      for (const f of p.fichiers) {
-        const i = m.a.fichiers.indexOf(f);
-        const [x0, y0] = pt(angleFichier.get(f), R - 11);
-        const [x1, y1] = pt(angleFichier.get(f), R - 4);
-        const t = PO.svg("g", { class: "atlas-fichier", "data-partie": p.id, "data-fichier": i });
-        t.appendChild(PO.svg("line", { x1: f2(x0), y1: f2(y0), x2: f2(x1), y2: f2(y1), stroke: couleur(p.role), "stroke-width": 1.6 }));
-        t.appendChild(PO.svg("line", { class: "atlas-prise", x1: f2(x0), y1: f2(y0), x2: f2(x1), y2: f2(y1), stroke: "transparent", "stroke-width": 7 }));
-        couches.fichiers.appendChild(t);
+    const T = y + 6;
+    // Largeur réelle : jusqu'à la carte la plus à droite, pour que le plan remplisse son cadre.
+    const L = Math.max(900, Math.ceil(Math.max(...[...cartes.values()].map((c) => c.x + c.w)) + MARGE));
+    const no = ++numeroPlan;
+    const svg = PO.svg("svg", { class: "atlas-plan", viewBox: "0 0 " + L + " " + T, width: L, height: T, role: "group", "aria-label": "Plan du code en couches : " + m.parties.length + " parties, " + m.a.fichiers.length + " fichiers" });
+    const defs = PO.svg("defs", {});
+    for (const [id, c] of [["n", doux], ["c", accent]]) {
+      const mk = PO.svg("marker", { id: "plan-" + no + "-" + id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" });
+      mk.appendChild(PO.svg("path", { d: "M0,0 L10,5 L0,10 z", fill: c }));
+      defs.appendChild(mk);
+    }
+    svg.appendChild(defs);
+    // Bandes : fond léger de la couleur du rôle, nom et rôle à gauche.
+    const gBandes = PO.svg("g", { class: "plan-bandes" });
+    for (const { b, y0, y1, rang } of bandes) {
+      const c = couleur(b.role);
+      gBandes.appendChild(PO.svg("rect", { x: 0, y: y0, width: L, height: y1 - y0 - 8, rx: 14, fill: c, "fill-opacity": rang % 2 ? 0.05 : 0.08 }));
+      const lab = PO.svg("text", { x: 22, y: y0 + 34, fill: texte, "font-size": 17, "font-weight": 600, texte: b.role.libelle });
+      gBandes.appendChild(PO.svg("rect", { x: 22, y: y0 + 44, width: 30, height: 4, rx: 2, fill: c }));
+      gBandes.appendChild(lab);
+      lignesAide(b.role.aide, 24).forEach((l, k) => gBandes.appendChild(PO.svg("text", { x: 22, y: y0 + 68 + k * 18, fill: doux, "font-size": 13, texte: l })));
+      if (b.fourni && pm.voirFourni && !(pm.ouverte && m.parId.get(pm.ouverte).fourni)) {
+        const bas = PO.svg("g", { class: "plan-bascule", tabindex: "0", role: "button", "aria-label": "Replier le code fourni par Pulse" });
+        bas.appendChild(PO.svg("text", { x: 22, y: y0 + 72 + lignesAide(b.role.aide, 24).length * 18, fill: style("--lien"), "font-size": 14, "font-weight": 500, texte: "▾ Replier" }));
+        gBandes.appendChild(bas);
       }
     }
-    svg.append(couches.courbes, couches.boucle, couches.pointes, couches.fichiers, couches.marques, couches.arcs);
-    svg.atlas = { m, pt, angleFichier, R, couches };
+    svg.appendChild(gBandes);
+    // Flèches : une par paire de parties, épaisseur selon les imports, orange quand elle remonte.
+    const paires = new Map();
+    for (const l of m.d.liens || []) {
+      const de = pm.carteDe(l.de);
+      const vers = pm.carteDe(l.vers);
+      if (de === vers || !cartes.has(de) || !cartes.has(vers)) continue;
+      const k = de + "|" + vers;
+      const avant = paires.get(k);
+      paires.set(k, { de, vers, nombre: (avant ? avant.nombre : 0) + l.nombre, contre: !!(avant && avant.contre) || m.aVerifier.has(l.de + "|" + l.vers) });
+    }
+    const liste = [...paires.values()].map((l) => Object.assign(l, { a: cartes.get(l.de), b: cartes.get(l.vers) }));
+    const ports = new Map();
+    const port = (c, cote, l, bout, autreX) => {
+      const k = c.p.id + "|" + cote;
+      if (!ports.has(k)) ports.set(k, { c, cote, liste: [] });
+      ports.get(k).liste.push({ l, bout, autreX });
+    };
+    const cx = (c) => c.x + c.w / 2;
+    for (const l of liste) {
+      if (l.b.y >= l.a.y + l.a.h) port(l.a, "bas", l, "a", cx(l.b)), port(l.b, "haut", l, "b", cx(l.a));
+      else if (l.b.y + l.b.h <= l.a.y) port(l.a, "haut", l, "a", cx(l.b)), port(l.b, "bas", l, "b", cx(l.a));
+      else port(l.a, "haut", l, "a", cx(l.b)), port(l.b, "haut", l, "b", cx(l.a));
+    }
+    for (const { c, cote, liste: ls } of ports.values()) {
+      ls.sort((u, v) => u.autreX - v.autreX);
+      ls.forEach((e, i) => (e.l[e.bout === "a" ? "pa" : "pb"] = [c.x + 14 + ((c.w - 28) * (i + 1)) / (ls.length + 1), cote === "bas" ? c.y + c.h : c.y, cote === "bas" ? 1 : -1]));
+    }
+    const max = Math.max(1, ...liste.map((l) => l.nombre));
+    const gFleches = PO.svg("g", { class: "plan-fleches", fill: "none" });
+    for (const l of liste) {
+      const [x0, y0, d0] = l.pa;
+      const [x1, y1b, d1] = l.pb;
+      const y1 = y1b + d1 * 2;
+      const k = Math.max(36, Math.abs(y1 - y0) / 2);
+      const d = "M" + x0.toFixed(1) + "," + y0 + " C" + x0.toFixed(1) + "," + (y0 + d0 * k).toFixed(1) + " " + x1.toFixed(1) + "," + (y1 + d1 * k).toFixed(1) + " " + x1.toFixed(1) + "," + y1;
+      const g = PO.svg("g", { class: "plan-fleche" + (l.contre ? " contre" : ""), "data-de": l.de, "data-vers": l.vers, "data-nombre": l.nombre });
+      g.appendChild(PO.svg("path", { d, stroke: l.contre ? accent : doux, "stroke-opacity": l.contre ? 0.9 : 0.5, "stroke-width": (1.2 + (3.5 * l.nombre) / max).toFixed(2), "marker-end": "url(#plan-" + no + "-" + (l.contre ? "c" : "n") + ")" }));
+      g.appendChild(PO.svg("path", { class: "plan-prise", d, stroke: "transparent", "stroke-width": 12 }));
+      gFleches.appendChild(g);
+    }
+    svg.appendChild(gFleches);
+    // Boucles d'imports : contour pointillé orange autour des cartes concernées.
+    const enBoucle = new Map();
+    (m.d.boucles || []).forEach((b, i) => {
+      for (const f of b.fichiers) {
+        const id = pm.carteDe(m.partieDe.get(f));
+        if (cartes.has(id)) enBoucle.set(id, [...(enBoucle.get(id) || []), i]);
+      }
+    });
+    // Cartes.
+    const gCartes = PO.svg("g", { class: "plan-cartes" });
+    for (const c of cartes.values()) {
+      const p = c.p;
+      const col = couleur(p.role);
+      const fichiers = p.fichiers.map((f) => m.fichiers[m.a.fichiers.indexOf(f)]).filter(Boolean);
+      const chaudes = fichiers.reduce((n, f) => n + compliquees(f), 0);
+      const titre = p.resume ? "Code fourni par Pulse" : nom(p.id);
+      const g = PO.svg("g", { class: "plan-carte" + (p.resume ? " plan-resume" : "") + (c.ouverte ? " ouverte" : ""), "data-partie": p.id, tabindex: "0", role: "button",
+        "aria-label": p.resume ? "Déplier le code fourni par Pulse : " + pluriel(p.nombre, "partie", "parties") : textePartie(p).replace("\n", " : ") });
+      g.appendChild(PO.svg("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 12, fill: fond }));
+      g.appendChild(PO.svg("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 12, fill: col, "fill-opacity": 0.16, stroke: col, "stroke-width": c.ouverte ? 2.5 : 1.5, "stroke-dasharray": p.resume ? "6 4" : null }));
+      g.appendChild(PO.svg("text", { x: c.x + 14, y: c.y + 27, fill: texte, "font-size": 15, "font-weight": 600, texte: couper(titre, Math.floor((c.w - (chaudes ? 70 : 28)) / 8.3)) }));
+      const sous = p.resume ? pluriel(p.nombre, "partie", "parties") + " · " + pluriel(p.fichiers.length, "fichier", "fichiers") + " · cliquez pour déplier"
+        : pluriel(p.fichiers.length, "fichier", "fichiers") + (c.ouverte ? " · cliquez une tuile pour le détail d'un fichier" : "");
+      g.appendChild(PO.svg("text", { x: c.x + 14, y: c.y + 49, fill: doux, "font-size": 13, texte: sous }));
+      if (chaudes && !p.resume) {
+        g.appendChild(PO.svg("circle", { cx: c.x + c.w - 18, cy: c.y + 22, r: 5, fill: accent }));
+        g.appendChild(PO.svg("text", { x: c.x + c.w - 29, y: c.y + 27, fill: accent, "font-size": 13, "font-weight": 600, "text-anchor": "end", texte: String(chaudes) }));
+      }
+      for (const t of c.tuiles || []) {
+        const chaud = compliquees(t.f) > 0;
+        const tg = PO.svg("g", { class: "plan-tuile", "data-fichier": t.i, "data-partie": p.id });
+        tg.appendChild(PO.svg("rect", { x: c.x + t.x, y: c.y + t.y, width: t.s, height: t.s, rx: 6, fill: col, "fill-opacity": (0.25 + 0.5 * Math.min(1, t.v / 30)).toFixed(2), stroke: chaud ? accent : col, "stroke-width": chaud ? 2 : 1 }));
+        if (t.s >= 44) tg.appendChild(PO.svg("text", { x: c.x + t.x + 5, y: c.y + t.y + 15, fill: texte, "font-size": 10, texte: couper(nomFichier(t.f.chemin).replace(/\.[^.]+$/, ""), Math.floor(t.s / 6.2)) }));
+        if (chaud) tg.appendChild(PO.svg("circle", { cx: c.x + t.x + t.s - 8, cy: c.y + t.y + t.s - 8, r: 3.5, fill: accent }));
+        g.appendChild(tg);
+      }
+      if (enBoucle.has(p.id)) g.appendChild(PO.svg("rect", { class: "plan-boucle", x: c.x - 5, y: c.y - 5, width: c.w + 10, height: c.h + 10, rx: 15, fill: "none", stroke: accent, "stroke-width": 1.8, "stroke-dasharray": "6 4", "data-boucles": enBoucle.get(p.id).join(" ") }));
+      gCartes.appendChild(g);
+    }
+    svg.appendChild(gCartes);
+    svg.plan = { m, pm, liste };
     return svg;
   }
 
-  /** L'atlas circulaire à l'état du choix (ou du survol) : partie ou fichier allumé, boucle dessinée. */
-  function etatCercle(svg, c, boucle) {
-    if (!svg || !svg.atlas) return;
-    const { m, pt, angleFichier, R, couches } = svg.atlas;
-    svg.classList.toggle("atlas-actif", !!c || !!boucle);
-    const fichier = c && c.type === "fichier" ? Number(c.id) : null;
-    const partie = c && (c.type === "partie" ? c.id : m.fichiers[fichier] && m.fichiers[fichier].partie);
-    for (const x of couches.courbes.children) {
-      const sort = fichier !== null ? Number(x.dataset.i) === fichier : !!partie && x.dataset.de === partie;
-      const entre = fichier !== null ? Number(x.dataset.j) === fichier : !!partie && x.dataset.vers === partie && x.dataset.de !== partie;
-      x.classList.toggle("allume", sort || entre);
-      x.classList.toggle("entrant", entre && !sort);
-    }
-    for (const n of svg.querySelectorAll(".atlas-partie, .atlas-fichier, .atlas-pointe")) {
-      const ok = fichier !== null ? n.dataset.fichier === String(fichier) || (n.classList.contains("atlas-partie") && n.dataset.partie === partie) : !!partie && n.dataset.partie === partie;
-      n.classList.toggle("allume", ok);
-    }
-    // Les fichiers de la partie utilisés par d'autres parties : marque juste dedans (sa surface utilisée).
-    couches.marques.replaceChildren();
-    if (partie && fichier === null) {
-      for (const f of m.fichiers) {
-        if (f.partie !== partie) continue;
-        const venues = new Set(f.importePar.map((i) => m.fichiers[i].partie).filter((x) => x !== partie));
-        if (!venues.size) continue;
-        const [x0, y0] = pt(angleFichier.get(f.chemin), R - 17);
-        const [x1, y1] = pt(angleFichier.get(f.chemin), R - 17 - 6 * venues.size);
-        couches.marques.appendChild(PO.svg("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: style("--accent"), "stroke-width": 2.4, "stroke-linecap": "round" }));
-      }
-    }
-    couches.boucle.replaceChildren();
+  /** Le plan à l'état du choix (ou du survol) : parties et flèches liées allumées, fichier et fichiers liés marqués. */
+  function etatPlan(svg, c, boucle) {
+    if (!svg || !svg.plan) return;
+    const { m, pm, liste } = svg.plan;
+    const allumees = new Set();
+    const fleches = new Set();
+    let fichier = null;
+    let lies = new Set();
     if (boucle) {
-      const rang = new Map(m.a.fichiers.map((f, i) => [f, i]));
-      for (const e of boucle.etapes) {
-        const x = [...couches.courbes.children].find((y) => Number(y.dataset.i) === rang.get(e.de) && Number(y.dataset.j) === rang.get(e.vers));
-        if (x) couches.boucle.appendChild(PO.svg("path", { d: x.getAttribute("d"), stroke: style("--accent"), "stroke-width": 2.6 }));
-      }
+      for (const f of boucle.fichiers) allumees.add(pm.carteDe(m.partieDe.get(f)));
+      for (const l of liste) if (allumees.has(l.de) && allumees.has(l.vers)) fleches.add(l);
+    } else if (c && c.type === "partie" && m.parId.has(c.id)) {
+      const id = pm.carteDe(c.id);
+      allumees.add(id);
+      for (const l of liste) if (l.de === id || l.vers === id) fleches.add(l), allumees.add(l.de), allumees.add(l.vers);
+    } else if (c && c.type === "fichier" && m.fichiers[c.id]) {
+      fichier = Number(c.id);
+      const f = m.fichiers[fichier];
+      lies = new Set([...f.importe, ...f.importePar]);
+      const id = pm.carteDe(f.partie);
+      allumees.add(id);
+      const autres = new Set([...lies].map((j) => pm.carteDe(m.fichiers[j].partie)));
+      for (const a of autres) allumees.add(a);
+      for (const l of liste) if ((l.de === id && autres.has(l.vers)) || (l.vers === id && autres.has(l.de))) fleches.add(l);
+    }
+    svg.classList.toggle("atlas-actif", allumees.size > 0);
+    for (const g of svg.querySelectorAll(".plan-carte")) g.classList.toggle("allume", allumees.has(g.dataset.partie));
+    for (const g of svg.querySelectorAll(".plan-fleche")) g.classList.toggle("allume", [...fleches].some((l) => l.de === g.dataset.de && l.vers === g.dataset.vers));
+    for (const g of svg.querySelectorAll(".plan-tuile")) {
+      g.classList.toggle("choisi", Number(g.dataset.fichier) === fichier);
+      g.classList.toggle("lie", lies.has(Number(g.dataset.fichier)));
     }
   }
 
@@ -519,7 +642,7 @@
           PO.el("p", { class: "aide" }, puce(p.role), " " + p.role.libelle + " · " + pluriel(p.fichiers.length, "fichier", "fichiers") + " · ", PO.el("code", { texte: p.id })),
           PO.el("p", { class: "fiche-rapide-sous", texte: "Utilisée par (" + p.utiliseePar.size + ")" }), PO.el("p", { class: "aide", texte: [...p.utiliseePar].map(nom).join(", ") || "aucune autre partie" }),
           PO.el("p", { class: "fiche-rapide-sous", texte: "Utilise (" + p.utilise.size + ")" }), PO.el("p", { class: "aide", texte: [...p.utilise].map(nom).join(", ") || "aucune autre partie" }),
-          PO.el("button", { type: "button", class: "bouton-discret", texte: "Ne plus choisir", onclick: () => choisir(c) }));
+          PO.el("button", { type: "button", class: "bouton-discret", texte: "Tout réafficher", onclick: () => choisir(c) }));
       } else if (c && c.type === "fichier" && m.fichiers[c.id]) {
         const f = m.fichiers[c.id];
         const racine = ((PO.donnees.meta || {}).racine || "").replace(/\/$/, "");
@@ -529,7 +652,7 @@
           f.fonctions.length ? [PO.el("p", { class: "fiche-rapide-sous", texte: "Fonctions mesurées" }), PO.el("ul", { class: "atlas-liste" }, f.fonctions.map((x) => PO.el("li", { class: x.valeur > SEUIL ? "haut" : null, texte: (x.nom || "sans nom") + (x.ligne ? ", ligne " + x.ligne : "") + " : " + pluriel(x.valeur, "chemin", "chemins") })))] : null,
           PO.el("p", { class: "fiche-rapide-sous", texte: "Utilise (" + f.importe.length + ")" }), f.importe.length ? PO.el("ul", { class: "atlas-liste" }, f.importe.map(lienFichier)) : PO.el("p", { class: "aide", texte: "aucun autre fichier lu" }),
           PO.el("p", { class: "fiche-rapide-sous", texte: "Utilisé par (" + f.importePar.length + ")" }), f.importePar.length ? PO.el("ul", { class: "atlas-liste" }, f.importePar.map(lienFichier)) : PO.el("p", { class: "aide", texte: "aucun autre fichier lu" }),
-          PO.el("button", { type: "button", class: "bouton-discret", texte: "Ne plus choisir", onclick: () => choisir(c) }));
+          PO.el("button", { type: "button", class: "bouton-discret", texte: "Tout réafficher", onclick: () => choisir(c) }));
       } else remplir(PO.el("p", { class: "aide", texte: "Survolez un élément pour son nom ; cliquez une partie ou un fichier pour son détail ici." }));
     };
     majDetail(choix);
@@ -560,25 +683,37 @@
         PO.el("ul", { class: "atlas-classement" }, m.d.boucles.map((b, i) => PO.el("li", {}, PO.el("button", { type: "button", "aria-pressed": String(boucles.courante === i), onclick: () => boucles.choisir(boucles.courante === i ? null : i), texte: "Boucle " + (i + 1) + " : " + b.fichiers.map(nomFichier).join(" → ") }))))] : null);
   }
 
+  // ------------------------------------------------------------------ partagé avec la matrice et la carte en tuiles
+  PO.atlas = {
+    SEUIL, ROLES, FOURNI, deps, modele, couleur, puce, nom, nomFichier, pluriel, bulle, panneau, legendeRoles, icone,
+    textePartie, texteFichier, texteFonction, valeurFichier, compliquees, couper, choisir,
+    choix: () => choix,
+    ecouter: (f) => ecouteurs.add(f),
+    disponible: () => (deps() && deps().atlas && deps().atlas.fichiers.length ? true : "Cette vue s'appuie sur le module de votre pile, qui lit le code de l'application."),
+    preparer(m) {
+      ecouteurs.clear();
+      if (choix && ((choix.type === "partie" && !m.parId.has(choix.id)) || (choix.type === "fichier" && !m.fichiers[choix.id]))) choix = null;
+    },
+  };
+
   // ------------------------------------------------------------------ la vue
   PO.enregistrer({
     id: "atlas",
     titre: "Atlas du code",
     question: "Comment le code est-il construit, d'un coup d'œil ?",
     menu: 13,
-    disponible: () => (deps() && deps().atlas && deps().atlas.fichiers.length ? true : "L'atlas s'appuie sur le module de votre pile, qui lit le code de l'application."),
+    disponible: () => PO.atlas.disponible(),
     rendre(main, _po, cible) {
       const m = modele();
       const en3d = cible === "3d";
-      ecouteurs.clear();
-      if (choix && ((choix.type === "partie" && !m.parId.has(choix.id)) || (choix.type === "fichier" && !m.fichiers[choix.id]))) choix = null;
+      PO.atlas.preparer(m);
       PO.ajouter(main,
         PO.el("h1", { texte: "Atlas du code" }),
         PO.el("p", { class: "question", texte: this.question }),
         PO.el("div", { class: "bascule-atlas", role: "group", "aria-label": "Forme de l'atlas" },
-          PO.el("a", { class: "bouton", href: PO.adresse("atlas"), "aria-current": en3d ? null : "true", texte: "Cercle" }),
+          PO.el("a", { class: "bouton", href: PO.adresse("atlas"), "aria-current": en3d ? null : "true", texte: "Plan en couches" }),
           PO.el("a", { class: "bouton", href: PO.adresse("atlas", "3d"), "aria-current": en3d ? "true" : null, texte: "Étages en 3D" })),
-        en3d ? legende3d(m) : legendeCercle(m),
+        en3d ? legende3d(m) : legendePlan(m),
         aRegarder());
       const zone = PO.el("div", { class: "atlas-mise" });
       main.appendChild(zone);
@@ -588,50 +723,50 @@
         let boucle = null;
         let survol = null;
         let info = null;
-        const maj = () => etatCercle(svg, survol || choix, boucle);
-        const sous = (cible) => cible && cible.closest && cible.closest(".atlas-partie, .atlas-fichier, .atlas-pointe, .atlas-courbe");
-        const cadre = PO.schema(() => (svg = dessinCercle(m)), "Atlas du code", () => {
+        const maj = () => etatPlan(svg, survol || choix, boucle);
+        const redessiner = () => PO.redessinerSchema(cadre);
+        const sous = (cible) => cible && cible.closest && cible.closest(".plan-tuile, .plan-carte, .plan-fleche, .plan-bascule");
+        const activer = (n) => {
+          if (n.classList.contains("plan-bascule")) return ((fourniOuvert = false), redessiner());
+          if (n.classList.contains("plan-tuile")) return choisir({ type: "fichier", id: Number(n.dataset.fichier) });
+          if (n.classList.contains("plan-resume")) return ((fourniOuvert = true), redessiner());
+          if (n.classList.contains("plan-carte")) choisir({ type: "partie", id: n.dataset.partie });
+        };
+        const cadre = PO.schema(() => (svg = dessinPlan(m)), "Plan du code en couches", () => {
           // Le dessin maison arrive avant le retour de PO.schema : le cadre se retrouve par le dessin.
           if (!info) info = bulle(svg.closest(".schema-mermaid"));
           svg.addEventListener("mouseover", (ev) => {
             const n = sous(ev.target);
-            if (!n) return;
-            if (n.classList.contains("atlas-partie")) survol = { type: "partie", id: n.dataset.partie };
-            else if (n.classList.contains("atlas-fichier") || n.classList.contains("atlas-pointe")) survol = { type: "fichier", id: Number(n.dataset.fichier) };
-            else return;
-            maj();
+            const avant = survol;
+            if (n && n.classList.contains("plan-tuile")) survol = { type: "fichier", id: Number(n.dataset.fichier) };
+            else if (n && n.classList.contains("plan-carte") && !n.classList.contains("plan-resume")) survol = { type: "partie", id: n.dataset.partie };
+            else survol = null;
+            if (JSON.stringify(avant) !== JSON.stringify(survol)) maj();
           });
           svg.addEventListener("mousemove", (ev) => {
             const n = sous(ev.target);
-            if (!n) return info.cacher();
-            if (n.classList.contains("atlas-partie")) info.montrer(textePartie(m.parId.get(n.dataset.partie)), ev);
-            else if (n.classList.contains("atlas-fichier")) info.montrer(texteFichier(m.fichiers[n.dataset.fichier]), ev);
-            else if (n.classList.contains("atlas-pointe")) {
+            if (!n || n.classList.contains("plan-bascule")) return info.cacher();
+            if (n.classList.contains("plan-tuile")) {
               const f = m.fichiers[n.dataset.fichier];
-              info.montrer(texteFonction(f, f.fonctions[n.dataset.fonction]), ev);
-            } else info.montrer(nomFichier(m.fichiers[n.dataset.i].chemin) + " utilise " + nomFichier(m.fichiers[n.dataset.j].chemin) + "\n" + nom(n.dataset.de) + " → " + nom(n.dataset.vers), ev);
-          });
-          svg.addEventListener("mouseout", (ev) => {
-            if (sous(ev.target) && !sous(ev.relatedTarget)) {
-              survol = null;
-              maj();
-              info.cacher();
+              const fortes = f.fonctions.slice(0, 3).map((x) => (x.nom || "sans nom") + " : " + pluriel(x.valeur, "chemin", "chemins"));
+              info.montrer([texteFichier(f), ...fortes].join("\n"), ev);
+            } else if (n.classList.contains("plan-resume")) info.montrer("Code fourni par Pulse\nle squelette et les recettes · cliquez pour déplier", ev);
+            else if (n.classList.contains("plan-carte")) info.montrer(textePartie(m.parId.get(n.dataset.partie)), ev);
+            else {
+              const nomCarte = (id) => (id === "@fourni" ? "le code fourni par Pulse" : nom(id));
+              info.montrer(nomCarte(n.dataset.de) + " utilise " + nomCarte(n.dataset.vers) + "\n" + pluriel(Number(n.dataset.nombre), "import", "imports") + (n.classList.contains("contre") ? "\nun import dans un sens que les règles d'architecture laissent de côté : à vérifier" : ""), ev);
             }
           });
+          svg.addEventListener("mouseleave", () => ((survol = null), maj(), info.cacher()));
           svg.addEventListener("click", (ev) => {
             const n = sous(ev.target);
-            if (!n) return;
-            if (n.classList.contains("atlas-partie")) choisir({ type: "partie", id: n.dataset.partie });
-            else if (n.classList.contains("atlas-fichier") || n.classList.contains("atlas-pointe")) choisir({ type: "fichier", id: Number(n.dataset.fichier) });
+            if (n) activer(n);
           });
-          for (const g of svg.querySelectorAll(".atlas-partie")) {
-            g.addEventListener("focus", () => ((survol = { type: "partie", id: g.dataset.partie }), maj()));
-            g.addEventListener("blur", () => ((survol = null), maj()));
-            g.addEventListener("keydown", (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), choisir({ type: "partie", id: g.dataset.partie })));
-          }
+          for (const g of svg.querySelectorAll(".plan-carte, .plan-bascule")) g.addEventListener("keydown", (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), activer(g)));
           maj();
         });
-        ecouteurs.add(maj);
+        // Un autre choix de partie déplie une autre carte : le plan se redessine ; sinon, seul l'éclairage change.
+        ecouteurs.add(() => (svg && svg.plan && partieChoisie(m) !== svg.plan.pm.ouverte ? redessiner() : maj()));
         const choixBoucle = (i) => {
           boucle = i === null ? null : m.d.boucles[i];
           maj();

@@ -25,7 +25,7 @@
     id: "glossaire",
     titre: "Glossaire",
     question: "Que veut dire chaque mot du métier, et où apparaît-il ?",
-    menu: 15,
+    menu: 17,
     disponible: () => (PO.parType("objet").length ? true : "Aucun mot dans le glossaire du projet : la mémoire du projet le tient (/pulse:memory)."),
     rendre(main) {
       const mots = PO.parType("objet").sort((a, b) => a.titre.localeCompare(b.titre));

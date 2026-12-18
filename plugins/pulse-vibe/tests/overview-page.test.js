@@ -72,7 +72,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
   try {
     assert.strictEqual(await ev("document.querySelector('main h1').textContent"), "Atelier Terre");
     const vues = await ev("[...document.querySelectorAll('#menu a')].map((a) => a.getAttribute('href'))");
-    assert.strictEqual(vues.length, 19, "dix-neuf vues au menu");
+    assert.strictEqual(vues.length, 21, "vingt et une vues au menu");
     for (const h of vues) {
       await aller(h);
       assert.ok(await ev("Boolean(document.querySelector('main h1') && document.querySelector('main h1').textContent.trim())"), h);
@@ -269,7 +269,7 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
   const { s, ev, aller, erreurs } = await session(p.page);
   const texte = () => ev("document.querySelector('main').innerText");
   try {
-    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances", "#vue=atlas"]);
+    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances", "#vue=atlas", "#vue=matrice", "#vue=tuiles"]);
     await aller("#vue=carte");
     assert.strictEqual(await ev("document.querySelectorAll('.zone-carte').length"), 4);
     assert.match(await texte(), /Les clients[\s\S]*reçoit sa confirmation par e-mail/);
@@ -650,8 +650,8 @@ test("page : interactions du lot I sur les schémas (fiche rapide, aval, chemin,
   }
 });
 
-// Lot I : atlas du code (cercle, 3D) et « Ce qui en dépend ».
-test("page : atlas du code (cercle, 3D) et ce qui en dépend", { skip: sansNavigateur, timeout: 120000 }, async () => {
+// Lot I : atlas du code (plan en couches, 3D), matrice des dépendances, carte en tuiles et « Ce qui en dépend ».
+test("page : atlas du code (plan en couches, 3D), matrice, tuiles et ce qui en dépend", { skip: sansNavigateur, timeout: 120000 }, async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-atlas-"));
   fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
   spawnSync("git", ["init", "-q"], { cwd: d });
@@ -671,21 +671,43 @@ test("page : atlas du code (cercle, 3D) et ce qui en dépend", { skip: sansNavig
     // R5 : ce qui dépend d'un contrat.
     await aller("#vue=fiche&element=port%3AReservationRepository");
     assert.match(await ev("document.querySelector('main').innerText"), /Ce qui en dépend[\s\S]*Réserver · Traitement/);
-    // R7 : atlas circulaire.
+    // R7 : plan en couches (une carte par partie, le code fourni replié en une carte).
     await aller("#vue=atlas");
-    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.atlas-partie').length")); i++) await attendre(50);
-    assert.strictEqual(await ev("document.querySelectorAll('.atlas-partie').length"), 4);
-    assert.strictEqual(await ev("document.querySelectorAll('.atlas-courbe').length"), a.imports.length);
-    assert.strictEqual(await ev("document.querySelectorAll('.atlas-pointe circle.atlas-haut').length"), 1, "une fonction au-dessus de 10");
-    // Légende et infobulle : chaque forme est expliquée, une fonction survolée donne son nom et sa ligne.
-    assert.match(await ev("document.querySelector('.atlas-legende').innerText"), /Arc[\s\S]*Courbe[\s\S]*Point orange[\s\S]*Métier/);
-    assert.match(await ev("(() => { const g = document.querySelector('.atlas-pointe circle.atlas-haut').closest('.atlas-pointe'); g.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 10, clientY: 10 })); return document.querySelector('.atlas-bulle').innerText; })()"), /verifierCreneau \(ligne 12\)[\s\S]*14 chemins/);
-    await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))");
-    assert.ok(await ev("document.querySelector('.atlas-cercle').classList.contains('atlas-actif') && document.querySelectorAll('.atlas-courbe.allume').length >= 1"));
-    await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Partie choisie[\s\S]*4 fichiers/);
+    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.plan-carte').length")); i++) await attendre(50);
+    assert.strictEqual(await ev("document.querySelectorAll('.plan-carte').length"), 4, "trois parties et le code fourni replié");
+    assert.strictEqual(await ev("document.querySelectorAll('.plan-resume').length"), 1);
+    assert.ok(await ev("document.querySelectorAll('.plan-fleche').length") >= 1, "une flèche par paire de parties");
+    assert.match(await ev("document.querySelector('.atlas-legende').innerText"), /Bande[\s\S]*Carte[\s\S]*Flèche orange[\s\S]*Tuiles[\s\S]*Métier/);
+    await ev("document.querySelector('.plan-carte[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))");
+    assert.ok(await ev("document.querySelector('.atlas-plan').classList.contains('atlas-actif') && document.querySelectorAll('.plan-fleche.allume').length >= 1"), "le survol allume les flèches de la partie");
+    await ev("document.querySelector('.plan-carte[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Partie choisie[\s\S]*4 fichiers[\s\S]*Tout réafficher/);
+    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.plan-tuile').length")); i++) await attendre(50);
+    assert.strictEqual(await ev("document.querySelectorAll('.plan-tuile').length"), 4, "la carte choisie montre ses fichiers en tuiles");
+    // Une tuile de fichier compliqué : son infobulle donne la fonction, son nom et ses chemins.
+    await ev("document.querySelector('.plan-carte[data-partie=\"src/features/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.plan-tuile[data-partie=\"src/features/ateliers\"]').length")); i++) await attendre(50);
+    assert.match(await ev("(() => { const t = [...document.querySelectorAll('.plan-tuile')].find((g) => g.querySelector('circle')); t.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 10, clientY: 10 })); return document.querySelector('.atlas-bulle').innerText; })()"), /verifierCreneau : 14 chemins/);
     assert.match(await ev("document.querySelector('.atlas-panneau').innerText"), /Boucles d'imports/);
     assert.strictEqual(await ev("document.querySelectorAll('.atlas-tableau tbody tr').length"), 4, "une ligne par partie");
+    // Le code fourni se déplie.
+    await ev("[...document.querySelectorAll('.atlas-detail button')].find((b) => b.textContent === 'Tout réafficher').click()");
+    await attendre(200);
+    await ev("document.querySelector('.plan-resume').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    for (let i = 0; i < 40 && (await ev("document.querySelectorAll('.plan-resume').length")); i++) await attendre(50);
+    assert.ok(await ev("!!document.querySelector('.plan-carte[data-partie=\"src/lib\"]')"), "le code fourni déplié montre ses parties");
+    // Matrice des dépendances : une ligne par partie, une case cliquée liste ses fichiers.
+    await aller("#vue=matrice");
+    assert.strictEqual(await ev("document.querySelectorAll('.matrice tbody tr').length"), 4);
+    await ev("document.querySelector('.matrice td:not(.diagonale) button').click()");
+    assert.match(await ev("document.querySelector('.matrice-detail').innerText"), /utilise[\s\S]*import[\s\S]*→/);
+    // Carte en tuiles : une tuile par fichier, bord orange pour le fichier compliqué, clic : son détail.
+    await aller("#vue=tuiles");
+    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.tuile').length")); i++) await attendre(50);
+    assert.strictEqual(await ev("document.querySelectorAll('.tuile').length"), a.fichiers.length);
+    assert.strictEqual(await ev("document.querySelectorAll('.tuile circle').length"), 1, "un fichier avec une fonction à plus de 10 chemins");
+    await ev("document.querySelector('.tuile').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Fichier choisi/);
     // R8 : atlas 3D dessiné, le glissé le fait tourner.
     await aller("#vue=atlas&element=3d");
     await attendre(300);

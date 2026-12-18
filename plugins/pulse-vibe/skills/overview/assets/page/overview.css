@@ -606,13 +606,6 @@ li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
 .atlas-mise > .cadre-diagramme { margin: 0.75rem 0; }
 .atlas-mise > .cadre-diagramme:not(.plein-ecran):not(:fullscreen) { height: var(--hauteur-atlas); box-sizing: border-box; }
 .atlas-mise .schema-mermaid:not(.plein-ecran) .schema-vue { flex: 1; height: auto; min-height: 0; }
-.atlas-cercle .atlas-partie { cursor: pointer; outline: none; }
-.atlas-cercle .atlas-partie:focus-visible path:first-child { stroke-width: 11; }
-.atlas-cercle.atlas-actif .atlas-courbe:not(.allume) { stroke-opacity: 0.04; }
-.atlas-cercle.atlas-actif .atlas-courbe.allume { stroke-opacity: 0.85; stroke-width: 1.6; }
-.atlas-cercle.atlas-actif .atlas-courbe.entrant { stroke: var(--texte-doux); stroke-opacity: 0.6; }
-.atlas-cercle.atlas-actif :is(.atlas-pointe, .atlas-fichier):not(.allume) { opacity: 0.25; }
-.atlas-cercle.atlas-actif .atlas-partie:not(.allume) { opacity: 0.45; }
 .atlas-panneau { margin: 0.75rem 0; padding: 0.9rem; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); font-size: 0.875rem; position: sticky; top: calc(var(--hauteur-barre) + 1rem); height: var(--hauteur-atlas); box-sizing: border-box; overflow-y: auto; }
 .atlas-panneau .titre-choix { margin: 1rem 0 0.4rem; }
 .atlas-detail .titre-choix { margin-top: 0; }
@@ -651,8 +644,6 @@ li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
 .atlas-bulle { display: flex; flex-direction: column; gap: 0.1rem; z-index: 6; max-width: 26rem; white-space: normal; }
 .atlas-bulle[hidden] { display: none; }
 .atlas-bulle span { color: var(--texte-doux); }
-.atlas-cercle .atlas-fichier, .atlas-cercle .atlas-pointe { cursor: pointer; }
-.atlas-cercle .atlas-courbe { pointer-events: stroke; }
 .atlas-liste { list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; display: flex; flex-direction: column; gap: 0.15rem; }
 .atlas-liste li.haut { color: var(--accent); font-weight: 500; }
 .atlas-tableau { width: 100%; border-collapse: collapse; font-size: 0.8125rem; table-layout: fixed; }
@@ -664,3 +655,43 @@ li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
 .atlas-tableau .atlas-nom-court { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .atlas-tableau thead th { font-size: 0.75rem; line-height: 1.2; vertical-align: bottom; }
 .atlas-tableau th[scope="row"] button:hover { background: var(--fond-attenue); }
+
+/* Plan en couches de l'atlas. */
+.atlas-plan .plan-carte, .atlas-plan .plan-tuile, .atlas-plan .plan-bascule { cursor: pointer; outline: none; }
+.atlas-plan .plan-carte:focus-visible > rect:nth-child(2), .atlas-plan .plan-bascule:focus-visible text { stroke: var(--focus); stroke-width: 3; }
+.atlas-plan .plan-fleche path { pointer-events: stroke; }
+.atlas-plan .plan-carte, .atlas-plan .plan-fleche { transition: opacity 0.15s; }
+.atlas-plan.atlas-actif .plan-carte:not(.allume) { opacity: 0.3; }
+.atlas-plan.atlas-actif .plan-fleche:not(.allume) { opacity: 0.07; }
+.atlas-plan.atlas-actif .plan-fleche.allume path:first-child { stroke-opacity: 1; }
+.atlas-plan .plan-tuile.choisi rect { stroke: var(--texte); stroke-width: 3; }
+.atlas-plan .plan-tuile.lie rect { stroke: var(--texte); stroke-width: 2; stroke-dasharray: 4 3; }
+.atlas-plan .plan-tuile:hover rect { stroke: var(--texte); }
+@media (prefers-reduced-motion: reduce) { .atlas-plan .plan-carte, .atlas-plan .plan-fleche { transition: none; } }
+/* Matrice des dépendances. */
+.matrice-defile { overflow: auto; max-height: calc(100vh - var(--hauteur-barre) - 2rem); border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); }
+.matrice { border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; }
+.matrice th { font-weight: 500; color: var(--texte); background: var(--fond-doux); }
+.matrice thead th { position: sticky; top: 0; z-index: 2; vertical-align: bottom; padding: 0.5rem 0.15rem; border-bottom: 1px solid var(--bord-fort); }
+.matrice-col > span { display: inline-flex; align-items: center; gap: 0.35rem; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; max-height: 13rem; }
+.matrice-coin { position: sticky; left: 0; z-index: 3 !important; text-align: left; padding: 0.5rem 0.75rem !important; color: var(--texte-doux) !important; font-size: 0.75rem; }
+.matrice-coin span { display: block; }
+.matrice tbody th { position: sticky; left: 0; z-index: 1; text-align: left; white-space: nowrap; padding: 0 0.75rem; border-right: 1px solid var(--bord-fort); }
+.matrice tbody th .puce { margin-right: 0.45rem; vertical-align: middle; }
+.matrice td { width: 2.4rem; min-width: 2.4rem; height: 2.2rem; padding: 0; text-align: center; border-right: 1px solid var(--bord); border-bottom: 1px solid var(--bord); background: color-mix(in oklab, var(--mauve-remanence) calc(var(--force, 0) * 75%), transparent); }
+.matrice td.diagonale { background: repeating-linear-gradient(45deg, var(--fond-attenue) 0 4px, transparent 4px 8px); }
+.matrice td.contre { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.matrice td button { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; color: var(--texte); font: inherit; font-weight: 600; cursor: pointer; }
+.matrice td button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.matrice .ligne-active th, .matrice th.colonne-active { color: var(--accent); }
+.matrice .ligne-active td, .matrice td.colonne-active { filter: brightness(1.25); }
+:root[data-theme="clair"] .matrice .ligne-active td, :root[data-theme="clair"] .matrice td.colonne-active { filter: brightness(0.92); }
+.matrice-detail { margin: 1rem 0; }
+.matrice-detail h2 { font-size: 1.125rem; }
+.matrice-alerte { color: var(--accent); }
+/* Carte en tuiles. */
+.carte-tuiles .tuile { cursor: pointer; outline: none; }
+.carte-tuiles .tuile:hover rect, .carte-tuiles .tuile:focus-visible rect { stroke: var(--texte); stroke-width: 2; }
+.carte-tuiles.atlas-actif .tuile:not(.allume) { opacity: 0.3; }
+.carte-tuiles .tuile.choisi rect { stroke: var(--texte); stroke-width: 3.5; }
+.carte-tuiles .tuile.lie rect { stroke: var(--texte); stroke-width: 2; stroke-dasharray: 4 3; }
