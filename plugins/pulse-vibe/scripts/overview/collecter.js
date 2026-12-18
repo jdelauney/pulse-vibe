@@ -2,7 +2,9 @@
 // tests qui les citent, glossaire, dépendances. Aucune exécution du projet, aucune connexion à une base.
 //
 // Une classe par source (SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests,
-// SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack), lancées par Collecte dans cet ordre. SourcePack lance le
+// SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack), lancées par Collecte
+// dans cet ordre. SourceHistorique lit les 200 derniers enregistrements Git (lecture seule) : un « feat(T3): … » va à
+// l'US dont le plan contient T3. SourceTechnique relève aussi la mise en ligne (site du CLAUDE.md, contrôles automatiques). SourcePack lance le
 // module de visite du pack de pile déclaré (option « pack » : son chemin, ligne overview: de son info ; pack.js) et
 // fusionne ce qu'il relève dans le code ; puis chaque élément du code est rattaché à une US : par un test étiqueté qui
 // l'importe (à cinq fichiers près, liens vers les écrans compris, puis deux pas le long des liens du pack ; un titre « US-XXX – … » sans numéro de scénario rattache aussi son
@@ -87,6 +89,7 @@ class Collecte {
     this.imports = {};
     this.fichiersPlan = new Map();
     this.testsUs = new Map();
+    this.tachesUs = new Map();
     this.inventaire = new Inventaire({ etat: "fini", date: maintenant.toISOString(), versionPulse, pack: null, perimetre: { lus: {}, exclus: 0, illisibles: [] } });
     this.fichiers = null;
   }
@@ -507,6 +510,7 @@ class SourcePlan extends Source {
       const texte = this.c.lire(f.plan);
       if (texte === null) continue;
       const cases = texte.match(/^\s*-\s*\[( |x|X)\]\s*\*{0,2}T\d+/gm) || [];
+      for (const c of cases) this.c.tachesUs.set(/T\d+/.exec(c)[0], identifiant("us", id));
       const faites = cases.filter((c) => /\[(x|X)\]/.test(c)).length;
       const us = this.c.inventaire.get(identifiant("us", id));
       if (us) us.details = { ...(us.details || {}), plan: { fichier: f.plan, taches: cases.length, faites } };
@@ -553,6 +557,44 @@ class SourceTests extends Source {
   }
 }
 
+/** Les fiches de test à la main (SMOKE-TEST-US-XXX-*.md), reliées à leur US. */
+class SourceFichesTest extends Source {
+  lire() {
+    for (const f of this.c.listerFichiers()) {
+      const m = /^aidd_docs\/tasks\/[^/]+\/(SMOKE-TEST-(US-\d+)[^/]*)\.md$/i.exec(f);
+      if (!m) continue;
+      const us = this.c.inventaire.get(identifiant("us", normaliserUs(m[2])));
+      if (!us) continue;
+      const texte = this.c.lire(f);
+      if (texte === null) continue;
+      const titre = nettoyer((/^#\s+(.+)$/m.exec(texte) || [])[1]) || m[1];
+      const e = this.c.ajouter({ id: identifiant("fiche-test", m[1]), type: "fiche-test", titre, niveau: "decrit", sources: [{ chemin: f, ligne: 1 }], liens: [us.id] });
+      us.relier(e.id);
+    }
+  }
+}
+
+/** Les enregistrements Git rattachés aux US par leurs tâches (« feat(T3): … »), et la date du dernier. */
+class SourceHistorique extends Source {
+  lire() {
+    const r = spawnSync("git", ["log", "-n", "200", "--format=%cs%x09%s"], { cwd: this.c.racine, encoding: "utf8", windowsHide: true });
+    if (r.error || r.status !== 0) return;
+    const lignes = r.stdout.split("\n").filter(Boolean);
+    if (lignes.length) this.c.dernierEnregistrement = lignes[0].split("\t")[0];
+    for (const l of lignes) {
+      const [date, ...reste] = l.split("\t");
+      const message = reste.join("\t");
+      const taches = ((/^[a-z]+\(([^)]*)\)/i.exec(message) || [])[1] || "").match(/T\d+/g) || [];
+      for (const usId of new Set(taches.map((t) => this.c.tachesUs.get(t)).filter(Boolean))) {
+        const us = this.c.inventaire.get(usId);
+        if (!us) continue;
+        const h = ((us.details = us.details || {}).historique = us.details.historique || []);
+        if (h.length < 20) h.push({ date, message: message.slice(0, 160) });
+      }
+    }
+  }
+}
+
 class SourceGlossaire extends Source {
   lire() {
     const rel = "aidd_docs/memory/glossary.md";
@@ -576,12 +618,16 @@ class SourceGlossaire extends Source {
 
 class SourceTechnique extends Source {
   lire() {
-    const texte = this.c.lire("docs/technical.md");
-    if (texte === null) return;
+    const texte = this.c.lire("docs/technical.md") || "";
     const ligne = (cle) => nettoyer((new RegExp(`^\\*\\*${cle}\\*\\*\\s*:\\s*(.+)$`, "im").exec(texte) || [])[1]);
     const meta = this.c.inventaire.meta;
     meta.pack = (/^[a-z0-9-]+/.exec(ligne("Pack de pile Pulse")) || [])[0] || null;
     meta.technique = { base: ligne("Base") || undefined, hebergement: ligne("H[ée]bergement") || undefined };
+    // Mise en ligne : l'adresse notée dans le CLAUDE.md du projet, les contrôles automatiques, le dernier enregistrement.
+    const claude = this.c.lire("CLAUDE.md") || "";
+    const site = (/Site en ligne\s*:\s*<?(https?:\/\/[^\s>)`*,]+)/i.exec(claude) || [])[1];
+    const controles = this.c.listerFichiers().filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/i.test(f) || f === ".gitlab-ci.yml");
+    meta.miseEnLigne = { site: site || undefined, hebergement: meta.technique.hebergement, controles, dernier: this.c.dernierEnregistrement || undefined };
   }
 }
 
@@ -632,6 +678,6 @@ class SourcePack extends Source {
   }
 }
 
-const SOURCES = [SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack];
+const SOURCES = [SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests, SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack];
 
 module.exports = { Collecte, SOURCES, cellules, cleNom };

@@ -458,3 +458,42 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .schema-mermaid.plein-ecran .schema-vue { flex: 1; height: auto; }
 .schema-plein-ecran body { overflow: hidden; }
 .bouton-plein-ecran[aria-pressed="true"] { color: var(--accent); }
+
+/* Depuis votre dernière visite : pastilles et contours (jamais de vert : mauve pour nouveau, orange éteint pour modifié). */
+.pastille-change { display: inline-block; margin-left: 0.35rem; padding: 0 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; line-height: 1.5; vertical-align: middle; }
+.pastille-change-nouveau { color: var(--decrit-texte); background: var(--decrit-fond); border: 1px solid oklch(0.65 0.22 310 / 40%); }
+.pastille-change-modifie { color: var(--repere-texte); background: var(--repere-fond); border: 1px solid oklch(0.68 0.2 30 / 35%); }
+.schema-mermaid g.change-nouveau :is(rect, path, polygon) { stroke: var(--mauve-remanence) !important; stroke-width: 2.5px !important; }
+.schema-mermaid g.change-modifie :is(rect, path, polygon) { stroke: var(--repere-texte) !important; stroke-width: 2.5px !important; }
+li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
+.chiffres-ecarts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; padding: 0; list-style: none; }
+.chiffres-ecarts li { max-width: none; padding: 0.9rem 1rem; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); }
+.chiffres-ecarts strong { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+.liste-historique { padding-left: 0; list-style: none; }
+.liste-historique time { display: inline-block; min-width: 6.5rem; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+
+/* Ce qui est vérifié : quatre états, toujours doublés d'un nom et d'un nombre. */
+.barre-verif { display: flex; height: 0.75rem; margin: 0.75rem 0 0.5rem; overflow: hidden; border-radius: 9999px; background: var(--fond-attenue); }
+.segment-verif { min-width: 4px; }
+.etat-verifie { background: var(--mauve-remanence); }
+.etat-prevu { background: var(--repere-texte); opacity: 0.5; }
+.etat-main { background: var(--gris-de-veille); }
+.etat-sans { background: transparent; background-image: repeating-linear-gradient(45deg, var(--bord-fort) 0 3px, transparent 3px 7px); }
+.legende-verif { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; padding: 0; margin: 0 0 1rem; list-style: none; color: var(--texte-doux); font-size: 0.875rem; }
+.legende-verif li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.puce-verif { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 9999px; vertical-align: middle; }
+.ligne-verif > .puce-verif { margin-right: 0.5rem; }
+
+/* Qui a droit à quoi. */
+.tableau-defilant { overflow-x: auto; }
+.tableau-droits td.case-droit { text-align: center; font-weight: 700; color: var(--decrit-texte); }
+.tableau-droits tr.groupe-droits th { padding-top: 1rem; text-align: left; color: var(--texte-doux); font-weight: 600; }
+.tableau-droits tr.acces-inconnu th { color: var(--texte-doux); }
+
+/* Glossaire. */
+.liste-glossaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.liste-glossaire > li { max-width: none; padding: 1rem 1.25rem; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); }
+.mot-glossaire { font-weight: 600; }
+.liste-reglages { padding-left: 0; list-style: none; }
+.liste-reglages > li { max-width: none; padding: 0.2rem 0; }
+.liste-reglages code { font-size: 0.85rem; }

@@ -72,6 +72,14 @@
         PO.el("span", { class: "titre-element", texte: c.titre }), " ", PO.pastille(c.niveau, c.raison), PO.boutonSources(c.id),
         PO.el("p", { texte: (c.details || {}).resultat ? "Alors " + c.details.resultat : (c.sources[0] || {}).extrait || "" })))));
     }
+    const fiches = PO.lies(us.id, "fiche-test");
+    if (fiches.length) {
+      PO.ajouter(main, PO.el("h2", { texte: "Test à la main" }), PO.el("ul", { class: "liste-elements" }, fiches.map((f) => PO.el("li", { "data-id": f.id, tabindex: "0" }, PO.lien(f.titre, "fiche", f.id), PO.boutonSources(f.id)))));
+    }
+    if ((d.historique || []).length) {
+      PO.ajouter(main, PO.el("h2", { texte: "Enregistrements" }), PO.el("p", { class: "aide", texte: "Les enregistrements (commits) des tâches de cette fonctionnalité, le plus récent en premier." }),
+        PO.el("ul", { class: "liste-historique" }, d.historique.map((h) => PO.el("li", {}, PO.el("time", { datetime: h.date, texte: h.date }), " " + h.message))));
+    }
   }
 
   function ficheGenerale(main, e) {
@@ -111,7 +119,11 @@
         PO.el("li", { texte: (i.unique ? "Jamais deux fois la même valeur pour " : "Recherche rapide par ") + i.colonnes.join(" + ") + " (" + i.nom + ")" })))] : null,
       relations.length ? [PO.el("h2", { texte: "Ce qu'il fait" }), PO.el("ul", { class: "liste-elements" }, relations.map((x) => PO.el("li", {},
         (NATURES[x.r.nature] || "Relié à") + " ", PO.lien(x.cible.titre || x.cible.id, "fiche", x.cible.id), " · " + (PO.TYPES[x.cible.type] || x.cible.type))))] : null,
-      lies.length ? [PO.el("h2", { texte: "Relié à" }), PO.el("ul", { class: "liste-elements" }, lies.map((x) => PO.el("li", {}, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null,
+      lies.length && e.type !== "objet" ? [PO.el("h2", { texte: "Relié à" }), PO.el("ul", { class: "liste-elements" }, lies.map((x) => PO.el("li", {}, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null,
+      e.type === "objet" && PO.apparitions ? (() => {
+        const ap = PO.apparitions(e);
+        return [PO.el("h2", { texte: "Où ce mot apparaît" }), ap.length ? PO.el("ul", { class: "liste-elements" }, ap.map((x) => PO.el("li", { "data-id": x.id }, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type)))) : PO.el("p", { class: "vide", texte: "Ce mot n'apparaît encore nulle part dans l'application." })];
+      })() : null,
     );
   }
 

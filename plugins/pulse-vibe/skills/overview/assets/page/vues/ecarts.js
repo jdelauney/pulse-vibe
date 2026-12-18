@@ -18,7 +18,7 @@
     id: "ecarts",
     titre: "Écarts",
     question: "Où les documents et le code ne disent-ils pas la même chose ?",
-    menu: 11,
+    menu: 15,
     rendre(main) {
       const e = PO.ecarts();
       PO.ajouter(main, PO.el("h1", { texte: "Écarts" }), PO.el("p", { class: "question", texte: this.question }));
@@ -26,6 +26,16 @@
         PO.ajouter(main, PO.el("p", { class: "vide", texte: "Aucun écart repéré : ce qui est décrit et ce que les tests citent concordent." }));
         return;
       }
+      const avant = (PO.donnees.meta.changements || {}).ecartsAvant;
+      const diff = (n, cle) => {
+        if (!avant) return "";
+        const d = n - (avant[cle] || 0);
+        return d === 0 ? " · pareil qu'à la visite précédente" : d < 0 ? " · " + -d + " de moins qu'à la visite précédente" : " · " + d + " de plus qu'à la visite précédente";
+      };
+      PO.ajouter(main, PO.el("ul", { class: "chiffres-ecarts" },
+        PO.el("li", {}, PO.el("strong", { texte: String(e.nonRepere.length) }), " décrits, pas encore repérés dans le code" + diff(e.nonRepere.length, "nonRepere")),
+        PO.el("li", {}, PO.el("strong", { texte: String(e.nonDecrit.length) }), " repérés sans être décrits" + diff(e.nonDecrit.length, "nonDecrit")),
+        PO.el("li", {}, PO.el("strong", { texte: String(e.aConfirmer.length) }), " à confirmer" + diff(e.aConfirmer.length, "aConfirmer"))));
       const bloc = (titre, aide, liste) => (liste.length ? [PO.el("h2", { texte: titre + " (" + liste.length + ")" }), PO.el("p", { class: "aide", texte: aide }), PO.el("ul", { class: "liste-elements" }, liste.map(ligne))] : null);
       PO.ajouter(main,
         bloc("Décrit, pas encore repéré dans le code", "Ces exemples sont prévus pour être testés automatiquement, mais aucun test ne les cite.", e.nonRepere),

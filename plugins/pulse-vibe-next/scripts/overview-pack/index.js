@@ -4,7 +4,8 @@
 // collecter({ racine, fichiers }) → { elements, fichiers, illisibles, dependances, complexite } : la base de données lue
 // dans le dernier instantané de Drizzle (schema.js), puis ce que le code dit (code.js) et le graphe de ses imports
 // (imports.js) ; au lot K, les dépendances (imports, paquets, groupes, code fourni par Pulse, règles du sens tirées de
-// references/architecture.md par sens.js) et les fonctions les plus complexes.
+// references/architecture.md par sens.js) et les fonctions les plus complexes ; les réglages (noms des variables
+// d'environnement déclarées ou lues, jamais leurs valeurs : reglages.js).
 // Lecture seule ; aucun fichier exécuté, aucune connexion. Plafonds : 2 000 fichiers de code lus, 200 Ko par fichier ;
 // au-delà, le fichier est compté dans « illisibles » sans être lu. Chemins rendus relatifs au projet.
 "use strict";
@@ -16,6 +17,7 @@ const { lireSchema, tablesDuCode } = require("./schema");
 const { lireCode } = require("./code");
 const { Resolveur, lireTsconfig } = require("./imports");
 const { estFourni, reglesDuPack } = require("./sens");
+const { lireReglages } = require("./reglages");
 
 const RECETTES = path.join(__dirname, "..", "..", "references", "recettes");
 const SQUELETTES = [path.join(__dirname, "..", "..", "templates", "squelette"), path.join(__dirname, "..", "..", "templates", "squelette-variantes")];
@@ -92,7 +94,14 @@ function datesGit(racine) {
 function collecter({ racine, fichiers = [] }) {
   const illisibles = [];
   let lus = 0;
+  const deja = new Map();
   const lire = (f) => {
+    if (deja.has(f)) return deja.get(f);
+    const texte = lireFichier(f);
+    deja.set(f, texte);
+    return texte;
+  };
+  const lireFichier = (f) => {
     const p = path.join(racine, f);
     try {
       const taille = fs.statSync(p).size;
@@ -115,7 +124,7 @@ function collecter({ racine, fichiers = [] }) {
   const fourni = (f) => estFourni(f) || duSquelette(f, lire(f)) || deRecette(f, lire(f));
   const code = lireCode(fichiers, { lire, resolveur, tables: variables, fourni });
   return {
-    elements: [...schema.elements, ...code.elements],
+    elements: [...schema.elements, ...code.elements, ...lireReglages(fichiers, { lire })],
     fichiers: code.fichiers,
     illisibles: [...new Set([...schema.illisibles, ...illisibles, ...code.illisibles])],
     dependances: { ...code.dependances, sens: reglesDuPack() },

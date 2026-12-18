@@ -72,7 +72,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
   try {
     assert.strictEqual(await ev("document.querySelector('main h1').textContent"), "Atelier Terre");
     const vues = await ev("[...document.querySelectorAll('#menu a')].map((a) => a.getAttribute('href'))");
-    assert.strictEqual(vues.length, 11, "dix vues et les écarts");
+    assert.strictEqual(vues.length, 15, "quatorze vues et les écarts");
     for (const h of vues) {
       await aller(h);
       assert.ok(await ev("Boolean(document.querySelector('main h1') && document.querySelector('main h1').textContent.trim())"), h);
@@ -450,6 +450,62 @@ test("page : classes (bandes, liens, code fourni replié) et dépendances (sché
     assert.doesNotMatch(texte, /petite/, "9 chemins : sous le seuil");
     assert.doesNotMatch(texte, /\bnull\b|undefined|\[object /);
     assert.deepStrictEqual(erreurs, []);
+  } finally {
+    await s.fermer();
+  }
+});
+
+// Lot E (spec du 2026-12-18) : Ce qui est vérifié, Qui a droit à quoi, Services et réglages, Glossaire, accueil
+// (depuis la dernière visite, mise en ligne), pastilles « nouveau ».
+const MODULE_PACK_E = `
+exports.collecter = () => ({
+  elements: [
+    { id: "ecran:/creneaux", type: "ecran", titre: "Les créneaux", niveau: "repere", sources: [{ chemin: "src/app/creneaux/page.tsx", ligne: 1 }], details: { adresse: "/creneaux", acces: "tout le monde" } },
+    { id: "action:reserver", type: "action", titre: "Réserver", niveau: "repere", sources: [{ chemin: "src/features/ateliers/actions/reserver.action.ts", ligne: 5 }], details: { acces: "une personne connectée" } },
+    { id: "reglage:RESEND_API_KEY", type: "reglage", titre: "RESEND_API_KEY", niveau: "repere", sources: [{ chemin: "src/config/env.ts", ligne: 3 }], details: { secret: true, service: "resend" } },
+    { id: "reglage:LIMITE", type: "reglage", titre: "LIMITE", niveau: "repere", sources: [{ chemin: "src/config/env.ts", ligne: 4 }], details: { facultatif: true } },
+  ],
+  fichiers: { "src/core/reservations/__tests__/reserver.test.ts": ["src/features/ateliers/actions/reserver.action.ts"] },
+});
+`;
+
+test("page : vues du lot E (vérifié, droits, services, glossaire) et accueil (changements, mise en ligne)", { skip: sansNavigateur, timeout: 90000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-e-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  fs.writeFileSync(path.join(d, "aidd_docs", "tasks", "ateliers", "SMOKE-TEST-US-002-reserver.md"), "# Tester la réservation\n");
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-e-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK_E);
+  const { dossier } = dossierVisite(d);
+  const premier = new Collecte(d).lancer().toJSON();
+  ecrireInventaire(dossier, premier);
+  ecrireInventaire(dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
+  const p = construire(d);
+  const { s, ev, aller } = await session(p.page);
+  try {
+    await aller("#vue=accueil");
+    const accueil = await ev("document.querySelector('main').innerText");
+    assert.match(accueil, /Depuis votre dernière visite/);
+    assert.match(accueil, /Nouveau : .*action/i, "l'action ajoutée par le pack est nouvelle");
+    assert.match(accueil, /Mise en ligne[\s\S]*Site en ligne\s+pas encore/);
+    await aller("#vue=verifie");
+    const verif = await ev("document.querySelector('main').innerText");
+    assert.match(verif, /Vérifié par un test : 2/, "deux scénarios automatisés cités par un test");
+    assert.match(verif, /Test prévu, pas encore écrit : 1/);
+    assert.match(verif, /Fiche de test à la main : Tester la réservation/);
+    await aller("#vue=droits");
+    assert.strictEqual(await ev("document.querySelector('tr[data-id=\"action:reserver\"] td[aria-label]').getAttribute('aria-label')"), "autorisé : une personne connectée");
+    assert.strictEqual(await ev("document.querySelectorAll('.tableau-droits thead th').length"), 4, "écran ou action, tout le monde, une personne connectée, non relevé");
+    assert.match(await ev("document.querySelector('tr[data-id=\"action:reserver\"]').innerText"), /nouveau/, "pastille « nouveau »");
+    await aller("#vue=services");
+    const services = await ev("document.querySelector('main').innerText");
+    assert.match(services, /Autres réglages[\s\S]*LIMITE · facultatif/);
+    assert.match(services, /RESEND_API_KEY · secret/);
+    assert.ok(!/re_/.test(await ev("JSON.stringify(window.PULSE_OVERVIEW.inventaire.filter(e => e.type === 'reglage').map(e => e.details))")));
+    await aller("#vue=glossaire");
+    assert.match(await ev("document.querySelector('main').innerText"), /Créneau[\s\S]*Apparaît à \d+ endroit/);
+    await aller("#vue=fiche&element=us%3AUS-002");
+    assert.match(await ev("document.querySelector('main').innerText"), /Test à la main\s+Tester la réservation/);
   } finally {
     await s.fermer();
   }

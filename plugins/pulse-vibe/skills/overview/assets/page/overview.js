@@ -38,6 +38,8 @@
     port: "Contrat du code",
     regles: "Règles du métier (code)",
     classe: "Classe",
+    "fiche-test": "Fiche de test à la main",
+    reglage: "Réglage",
   };
   const RAFRAICHIR_MS = 3000;
   const RAFRAICHIR_MAX_MS = 15 * 60 * 1000;
@@ -257,6 +259,7 @@
       cadre.vue.innerHTML = svg;
       cadre.outils.hidden = false;
       if (apres) apres(cadre.vue.querySelector("svg"));
+      PO.marquer(cadre.vue);
       naviguer(cadre);
       // L'élément visé par l'adresse est surligné une fois le schéma dessiné (le dessin arrive après l'affichage).
       const vise = document.getElementById("contenu").dataset.element;
@@ -540,6 +543,19 @@
     ];
   }
 
+  // ------------------------------------------------------------------ marques posées après chaque affichage et chaque dessin
+  // Chaque marqueur reçoit le nœud rendu (la vue, ou la zone d'un schéma) : changements, filtre, notes.
+  PO.marqueurs = [];
+  PO.marquer = function (racine) {
+    for (const m of PO.marqueurs) {
+      try {
+        m(racine);
+      } catch (e) {
+        // Une marque qui échoue laisse la vue lisible.
+      }
+    }
+  };
+
   // ------------------------------------------------------------------ vues et adresse
   PO.enregistrer = function (vue) {
     PO.vues.push(vue);
@@ -590,6 +606,7 @@
       PO.ajouter(main, PO.el("h1", { texte: v.titre }), PO.el("p", { class: "question", texte: v.question }), PO.el("p", { class: "vide", texte: dispo }));
     } else v.rendre(main, PO, element);
     panneaux(main, v.id);
+    PO.marquer(main);
     document.getElementById("nom-application").textContent = PO.titreApplication();
     document.title = (v.titre ? v.titre + " · " : "") + "Visite de " + PO.titreApplication();
     menu();

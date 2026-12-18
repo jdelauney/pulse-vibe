@@ -17,6 +17,8 @@ const TYPES = new Set([
   "partie", "ecran", "entree", "action", "lecture", "champ", "cas", "entite", "stockage", "adaptateur", "table", "colonne", "enumeration", "fichier",
   // Lot K : les ports (interfaces), les fichiers de règles du métier et les autres classes.
   "port", "regles", "classe",
+  // Améliorations du 2026-12-18 : fiche de test à la main (SMOKE-TEST), réglage lu dans le code (nom seulement).
+  "fiche-test", "reglage",
 ]);
 // Natures d'un lien typé (relations) : le lien simple (liens) reste, pour les vues qui ne regardent pas la nature.
 const NATURES = new Set(["importe", "ecrit", "lit", "appelle", "reference", "implemente", "contient", "herite", "utilise"]);

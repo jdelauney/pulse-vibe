@@ -4,11 +4,14 @@
 // visible dans le projet) ; hors dépôt Git, <dossier temporaire>/pulse-overview-<empreinte du chemin du projet>.
 //   index.html, overview.css, overview.js, vues/*.js   recopiés depuis skills/overview/assets/page/ (fichiers obsolètes retirés)
 //   donnees/inventaire.json   faits relevés (collecter.js)
+//   donnees/inventaire.precedent.json   l'inventaire d'avant, gardé quand le contenu a changé (changements.js)
 //   donnees/vues.json         vues rédigées (lot C ; { "vues": [] } en attendant)
 //   donnees/donnees.js        window.PULSE_OVERVIEW = { meta, inventaire, vues } : chargé par <script>, car un fetch
 //                             de fichier JSON est refusé quand la page est ouverte depuis le disque (file://).
 // Écritures atomiques (fichier temporaire puis renommage) : la page qui relit donnees.js ne lit jamais un fichier à moitié écrit.
 //
+// meta.changements : ce qui a changé depuis la visite précédente ; meta.racine : le chemin du projet, pour les liens
+// « Ouvrir dans VS Code » (dans le dossier Git local seulement, jamais dans une sortie de commande).
 // meta.ouvrir (facultatif) : l'élément sur lequel la page s'ouvre quand son adresse ne dit rien (/pulse:overview US-XXX).
 // Module : dossierVisite(racine), ecrireInventaire(dossier, inventaire), construire(racine, { fini, ouvrir }), PAGE.
 "use strict";
@@ -18,6 +21,7 @@ const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
+const { empreintes, comparer } = require("./changements");
 
 const PAGE = path.join(__dirname, "..", "..", "skills", "overview", "assets", "page");
 
@@ -61,8 +65,16 @@ function copierPage(dossier) {
   nettoyer(dossier, "");
 }
 
-/** Écrit donnees/inventaire.json. */
+/** Écrit donnees/inventaire.json ; l'ancien devient inventaire.precedent.json quand son contenu diffère. */
 function ecrireInventaire(dossier, inventaire) {
+  const fichier = path.join(dossier, "donnees", "inventaire.json");
+  const ancien = lireJson(fichier, null);
+  if (ancien && Array.isArray(ancien.elements)) {
+    const a = empreintes(ancien);
+    const b = empreintes(inventaire);
+    const pareil = a.size === b.size && [...a].every(([id, x]) => b.get(id) === x);
+    if (!pareil) ecrireAtomique(path.join(dossier, "donnees", "inventaire.precedent.json"), `${JSON.stringify(ancien)}\n`);
+  }
   ecrireAtomique(path.join(dossier, "donnees", "inventaire.json"), `${JSON.stringify(inventaire, null, 1)}\n`);
 }
 
@@ -89,7 +101,10 @@ function construire(racine, { fini = true, ouvrir = "" } = {}) {
   const fichierVues = path.join(dossier, "donnees", "vues.json");
   if (!fs.existsSync(fichierVues)) ecrireAtomique(fichierVues, '{ "vues": [] }\n');
   const vues = lireJson(fichierVues, { vues: [] });
-  inventaire.meta = { ...(inventaire.meta || {}), etat: fini ? "fini" : "redaction" };
+  inventaire.meta = { ...(inventaire.meta || {}), etat: fini ? "fini" : "redaction", racine: path.resolve(racine).replace(/\\/g, "/") };
+  const changements = comparer(lireJson(path.join(dossier, "donnees", "inventaire.precedent.json"), null), inventaire);
+  if (changements) inventaire.meta.changements = changements;
+  else delete inventaire.meta.changements;
   if (ouvrir) inventaire.meta.ouvrir = ouvrir;
   else delete inventaire.meta.ouvrir;
   ecrireAtomique(path.join(dossier, "donnees", "donnees.js"), texteDonnees({ meta: inventaire.meta, inventaire: inventaire.elements || [], vues: vues.vues || [] }));
