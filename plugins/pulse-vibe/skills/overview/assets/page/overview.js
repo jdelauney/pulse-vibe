@@ -237,32 +237,195 @@
       },
       sequence: { useMaxWidth: false, mirrorActors: false, wrap: true, width: 170 },
       er: { useMaxWidth: false },
+      flowchart: { useMaxWidth: false, wrappingWidth: 280, nodeSpacing: 32, rankSpacing: 44, padding: 12 },
     });
   }
   /** Un texte prêt pour Mermaid : sur une ligne, « # », « ; » et « " » écrits en codes (ils ont un sens pour Mermaid). */
   PO.texteMermaid = (t) => String(t || "").replace(/[\r\n]+/g, " ").replace(/[#;"]/g, (c) => ({ "#": "#35;", ";": "#59;", '"': "#quot;" })[c]);
   async function dessinerSchema(cadre) {
     const { source, apres } = cadre.schema;
-    const repli = () => cadre.replaceChildren(PO.el("p", { class: "vide", texte: "Ce schéma n'a pas pu être dessiné. Sa lecture en texte, juste dessous, dit la même chose." }));
+    const repli = () => {
+      cadre.outils.hidden = true;
+      cadre.vue.replaceChildren(PO.el("p", { class: "vide", texte: "Ce schéma n'a pas pu être dessiné. Sa lecture en texte, juste dessous, dit la même chose." }));
+      cadre.vue.style.removeProperty("--hauteur-schema");
+    };
     if (!window.mermaid) return repli();
     const id = "schema-" + ++numeroSchema;
     try {
       configurerMermaid();
       const { svg } = await window.mermaid.render(id, source);
-      cadre.innerHTML = svg;
-      if (apres) apres(cadre.querySelector("svg"));
+      cadre.vue.innerHTML = svg;
+      cadre.outils.hidden = false;
+      if (apres) apres(cadre.vue.querySelector("svg"));
+      naviguer(cadre);
+      // L'élément visé par l'adresse est surligné une fois le schéma dessiné (le dessin arrive après l'affichage).
+      const vise = document.getElementById("contenu").dataset.element;
+      const cible = vise && !document.querySelector("#contenu .surligne") ? cadre.querySelector('[data-id="' + CSS.escape(vise) + '"]') : null;
+      if (cible) {
+        cible.classList.add("surligne");
+        cadre.scrollIntoView({ block: "center" });
+      }
     } catch (e) {
       const reste = document.getElementById("d" + id);
       if (reste) reste.remove();
       repli();
     }
   }
-  /** Un schéma Mermaid dessiné dans un cadre ; apres(svg) reçoit le dessin (liens, touches). */
+
+  // Navigation dans un schéma : glisser avec la souris pour le déplacer, molette pour zoomer (autour du pointeur),
+  // boutons et touches (flèches, + et −, 0 pour ajuster). Le schéma s'ajuste à sa place tant qu'on n'a pas bougé.
+  const ZOOM_MIN = 0.2;
+  const ZOOM_MAX = 4;
+  const PAS_DEPLACEMENT = 80;
+  const borne = (s) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, s));
+  function naviguer(cadre) {
+    const vue = cadre.vue;
+    const svg = vue.querySelector("svg");
+    if (!svg) return;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const w = (vb && vb.width) || svg.getBBox().width || 1;
+    const h = (vb && vb.height) || svg.getBBox().height || 1;
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    svg.style.maxWidth = "none";
+    // Hauteur de la zone : celle du schéma, entre 20 % et 50 % de la hauteur de la fenêtre (CSS).
+    vue.style.setProperty("--hauteur-schema", Math.ceil(h + 32) + "px");
+    const e = cadre.etat;
+    const appliquer = () => {
+      svg.style.transform = "translate(" + e.x + "px, " + e.y + "px) scale(" + e.s + ")";
+      cadre.niveauZoom.textContent = Math.round(e.s * 100) + " %";
+    };
+    const ajuster = () => {
+      const W = vue.clientWidth;
+      const H = vue.clientHeight;
+      if (!W || !H) return;
+      e.s = borne(Math.min((W - 24) / w, (H - 24) / h, 1.25));
+      e.x = (W - w * e.s) / 2;
+      e.y = (H - h * e.s) / 2;
+      e.manuel = false;
+      appliquer();
+    };
+    const zoomer = (facteur, px = vue.clientWidth / 2, py = vue.clientHeight / 2) => {
+      const s = borne(e.s * facteur);
+      e.x = px - ((px - e.x) * s) / e.s;
+      e.y = py - ((py - e.y) * s) / e.s;
+      e.s = s;
+      e.manuel = true;
+      appliquer();
+    };
+    const deplacer = (dx, dy) => {
+      e.x += dx;
+      e.y += dy;
+      e.manuel = true;
+      appliquer();
+    };
+    cadre.nav = { zoomer, deplacer, ajuster };
+    if (e.manuel) appliquer();
+    else ajuster();
+  }
+
+  /** Les écouteurs de la zone d'un schéma, posés une fois (le dessin, lui, change avec le thème). */
+  function ecouterNavigation(cadre) {
+    const vue = cadre.vue;
+    const nav = () => cadre.nav;
+    vue.addEventListener("wheel", (ev) => {
+      if (!nav()) return;
+      ev.preventDefault();
+      const r = vue.getBoundingClientRect();
+      nav().zoomer(Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
+    }, { passive: false });
+    let prise = null;
+    vue.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || !nav()) return;
+      prise = { x: ev.clientX, y: ev.clientY, bouge: false, id: ev.pointerId };
+    });
+    vue.addEventListener("pointermove", (ev) => {
+      if (!prise || ev.pointerId !== prise.id) return;
+      const dx = ev.clientX - prise.x;
+      const dy = ev.clientY - prise.y;
+      if (!prise.bouge && Math.hypot(dx, dy) < 4) return;
+      if (!prise.bouge) {
+        prise.bouge = true;
+        vue.setPointerCapture(ev.pointerId);
+        vue.classList.add("glisse");
+      }
+      prise.x = ev.clientX;
+      prise.y = ev.clientY;
+      nav().deplacer(dx, dy);
+    });
+    const lacher = () => {
+      if (prise && prise.bouge) {
+        // Le clic qui suit un glissé n'ouvre pas le nœud lâché.
+        vue.dataset.glisse = "1";
+        setTimeout(() => delete vue.dataset.glisse, 0);
+      }
+      prise = null;
+      vue.classList.remove("glisse");
+    };
+    vue.addEventListener("pointerup", lacher);
+    vue.addEventListener("pointercancel", lacher);
+    vue.addEventListener("click", (ev) => {
+      if (vue.dataset.glisse) {
+        ev.stopPropagation();
+        ev.preventDefault();
+      }
+    }, true);
+    vue.addEventListener("keydown", (ev) => {
+      if (ev.target !== vue || !nav()) return;
+      const actions = { ArrowLeft: () => nav().deplacer(PAS_DEPLACEMENT, 0), ArrowRight: () => nav().deplacer(-PAS_DEPLACEMENT, 0), ArrowUp: () => nav().deplacer(0, PAS_DEPLACEMENT), ArrowDown: () => nav().deplacer(0, -PAS_DEPLACEMENT), "+": () => nav().zoomer(1.25), "=": () => nav().zoomer(1.25), "-": () => nav().zoomer(0.8), "0": () => nav().ajuster() };
+      if (!actions[ev.key]) return;
+      ev.preventDefault();
+      actions[ev.key]();
+    });
+    if (window.ResizeObserver) new ResizeObserver(() => cadre.nav && !cadre.etat.manuel && cadre.nav.ajuster()).observe(vue);
+  }
+
+  /** Un schéma Mermaid dessiné dans un cadre, avec ses boutons de navigation ; apres(svg) reçoit le dessin (liens, touches). */
   PO.schema = function (source, titre, apres) {
-    const cadre = PO.el("div", { class: "cadre-diagramme schema-mermaid", role: "group", "aria-label": "Schéma : " + titre });
-    cadre.schema = { source, apres };
+    const bouton = (texte, aide, action) => PO.el("button", { type: "button", class: "bouton-schema", "aria-label": aide, title: aide, texte, onclick: () => cadre.nav && action(cadre.nav) });
+    const niveauZoom = PO.el("span", { class: "niveau-zoom", "aria-live": "polite", texte: "100 %" });
+    const outils = PO.el("div", { class: "schema-outils", role: "toolbar", "aria-label": "Se déplacer dans le schéma", hidden: true },
+      bouton("←", "Déplacer vers la gauche", (n) => n.deplacer(PAS_DEPLACEMENT, 0)),
+      bouton("↑", "Déplacer vers le haut", (n) => n.deplacer(0, PAS_DEPLACEMENT)),
+      bouton("↓", "Déplacer vers le bas", (n) => n.deplacer(0, -PAS_DEPLACEMENT)),
+      bouton("→", "Déplacer vers la droite", (n) => n.deplacer(-PAS_DEPLACEMENT, 0)),
+      PO.el("span", { class: "separateur-outils", "aria-hidden": "true" }),
+      bouton("−", "Zoom arrière", (n) => n.zoomer(0.8)),
+      niveauZoom,
+      bouton("+", "Zoom avant", (n) => n.zoomer(1.25)),
+      bouton("Ajuster", "Ajuster le schéma à sa place", (n) => n.ajuster()));
+    const vue = PO.el("div", { class: "schema-vue", tabindex: "0", "aria-label": "Schéma : " + titre + ". Glissez pour le déplacer, molette pour zoomer ; au clavier : flèches, + et −, 0 pour ajuster." });
+    const cadre = PO.el("div", { class: "cadre-diagramme schema-mermaid", role: "group", "aria-label": "Schéma : " + titre }, outils, vue);
+    Object.assign(cadre, { schema: { source, apres }, outils, vue, niveauZoom, etat: { s: 1, x: 0, y: 0, manuel: false } });
+    ecouterNavigation(cadre);
     dessinerSchema(cadre);
     return cadre;
+  };
+  /**
+   * Rend cliquables les nœuds d'un organigramme Mermaid : noeuds = [{ id (nom dans le texte Mermaid), cle (élément de
+   * l'inventaire ou rédigé), classes, etiquette }]. Entrée ou clic ouvre la fiche (ou ouvrir(n)) ; touche i : sources.
+   */
+  PO.noeudsCliquables = function (svg, noeuds, ouvrir) {
+    if (!svg) return;
+    const groupes = [...svg.querySelectorAll("g[id]")];
+    for (const n of noeuds) {
+      const motif = new RegExp("(^|-)flowchart-" + n.id + "-\\d+$");
+      const g = groupes.find((x) => motif.test(x.id));
+      if (!g) continue;
+      const aller = () => (ouvrir ? ouvrir(n) : (location.hash = PO.adresse("fiche", n.cle)));
+      g.setAttribute("data-id", n.cle);
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", n.etiquette);
+      g.classList.add("schema-noeud", ...(n.classes || []));
+      g.addEventListener("click", aller);
+      g.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          aller();
+        }
+      });
+    }
   };
   PO.redessinerSchemas = () => document.querySelectorAll(".schema-mermaid").forEach(dessinerSchema);
 

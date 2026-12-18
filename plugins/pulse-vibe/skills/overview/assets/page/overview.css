@@ -123,7 +123,6 @@ kbd { font-family: inherit; font-weight: 500; font-size: 0.8125rem; padding: 0 0
 .menu-lien[aria-current="page"] { background: var(--braise-sourde); color: var(--texte-actif); box-shadow: inset 3px 0 0 var(--accent); }
 .menu-lien.indisponible { color: var(--texte-doux); }
 .menu-lien.indisponible::after { content: "bientôt"; font-size: 0.75rem; font-weight: 500; padding: 0 0.5rem; border-radius: 9999px; background: var(--fond-attenue); }
-.laterale-aide { margin: auto 0 0; padding: 0.75rem 0.5rem 0; border-top: 1px solid var(--bord); font-size: 0.8125rem; line-height: 1.5; color: var(--texte-doux); }
 
 .colonne { margin-left: var(--largeur-laterale); min-height: 100vh; display: flex; flex-direction: column; transition: margin-left 0.25s ease; }
 .barre-haute {
@@ -274,6 +273,20 @@ a.bouton-principal:active { transform: translateY(2px); }
 .choix-us a { display: inline-block; padding: 0.3rem 0.85rem; border: 1px solid var(--bord-fort); border-radius: 9999px; text-decoration: none; color: var(--texte); font-weight: 500; font-size: 0.875rem; }
 .choix-us a:hover { background: var(--fond-attenue); }
 .choix-us a[aria-current="true"] { background: var(--braise-sourde); color: var(--texte-actif); border-color: var(--accent); }
+/* Choix dans un panneau à gauche (Processus) : il reste en place pendant le défilement ; au-dessus du contenu sur un petit écran. */
+.mise-choix { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+.choix-lateral { position: sticky; top: calc(var(--hauteur-barre) + 1rem); max-height: calc(100vh - var(--hauteur-barre) - 2rem); overflow-y: auto; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); padding: 0.75rem; }
+.titre-choix { margin: 0 0 0.5rem; padding: 0 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--texte-doux); }
+.choix-lateral ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.choix-lateral a { display: block; padding: 0.45rem 0.85rem; border-radius: 9999px; text-decoration: none; color: var(--texte); font-weight: 500; font-size: 0.875rem; line-height: 1.4; }
+.choix-lateral a:hover { background: var(--fond-attenue); }
+.choix-lateral a[aria-current="true"] { background: var(--braise-sourde); color: var(--texte-actif); box-shadow: inset 0 0 0 1px var(--accent); }
+.choix-contenu > .titre-fiche:first-child h2 { margin-top: 0; }
+@media (max-width: 960px) {
+  .mise-choix { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .choix-lateral { position: static; max-height: none; }
+  .choix-lateral ul { flex-direction: row; flex-wrap: wrap; }
+}
 .cadre-diagramme { overflow-x: auto; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-doux); margin: 0.75rem 0; box-shadow: var(--ombre-surface); }
 .diagramme { display: block; max-width: none; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; }
 .diagramme .trait { fill: none; stroke: var(--texte-doux); stroke-width: 1.5; }
@@ -375,10 +388,33 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .diagramme .prevu .trait { stroke-dasharray: 6 4; }
 .noeud-etat.prevu rect { stroke-dasharray: 6 4; }
 .sequence { margin: 1rem 0 0.5rem; }
-/* Schémas dessinés par Mermaid : défilement horizontal si le schéma est plus large que la page. */
-.schema-mermaid { overflow-x: auto; }
-.schema-mermaid svg { display: block; max-width: none; height: auto; }
+/* Schémas dessinés par Mermaid : une zone de 20 % à 50 % de la hauteur de la fenêtre, où l'on glisse pour déplacer
+   et zoome à la molette ; barre de boutons au-dessus, à droite. */
+.schema-mermaid { display: flex; flex-direction: column; overflow: hidden; }
+.schema-vue { position: relative; overflow: hidden; height: clamp(20vh, var(--hauteur-schema, 20vh), 50vh); cursor: grab; touch-action: none; user-select: none; }
+.schema-vue:focus-visible { outline: 3px solid oklch(0.68 0.2 30 / 70%); outline-offset: -3px; }
+.schema-vue.glisse { cursor: grabbing; }
+.schema-vue svg { position: absolute; top: 0; left: 0; display: block; max-width: none; transform-origin: 0 0; }
+.schema-outils { align-self: flex-end; display: flex; align-items: center; gap: 0.25rem; margin: 0.5rem 0.5rem 0; padding: 0.25rem; border: 1px solid var(--bord); border-radius: 9999px; background: var(--fond); }
+.schema-outils[hidden] { display: none; }
+.bouton-schema { min-width: 2rem; height: 2rem; min-height: 0; padding: 0 0.5rem; border: 0; border-radius: 9999px; background: transparent; color: var(--texte); font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1; cursor: pointer; }
+.bouton-schema:hover { background: var(--fond-attenue); }
+.bouton-schema:focus-visible { outline: 3px solid oklch(0.68 0.2 30 / 70%); outline-offset: 1px; }
+.niveau-zoom { min-width: 3.25rem; text-align: center; font-size: 0.8125rem; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.separateur-outils { width: 1px; height: 1.25rem; background: var(--bord); margin: 0 0.25rem; }
+@media (max-width: 720px) { .schema-outils .bouton-schema[aria-label^="Déplacer"], .schema-outils .separateur-outils { display: none; } }
 .schema-mermaid .vide { margin: 0; }
+/* Nœuds d'un organigramme Mermaid rendus cliquables (PO.noeudsCliquables) : couleurs de la page, par-dessus celles de Mermaid. */
+.schema-mermaid .schema-noeud { cursor: pointer; }
+.schema-mermaid .schema-noeud:focus { outline: none; }
+.schema-mermaid .schema-noeud :is(rect, polygon, path) { transition: stroke 0.15s; }
+.schema-mermaid .schema-noeud:hover :is(rect, polygon, path) { stroke: var(--mauve-remanence) !important; }
+.schema-mermaid .sorte-debut :is(rect, polygon, path) { fill: var(--braise-sourde) !important; stroke: var(--accent) !important; }
+.schema-mermaid .sorte-decision :is(rect, polygon, path) { fill: var(--decrit-fond) !important; stroke: var(--mauve-remanence) !important; }
+.schema-mermaid .sorte-resultat :is(rect, polygon, path) { fill: var(--fond-attenue) !important; }
+.schema-mermaid .niveau-a-confirmer :is(rect, polygon, path), .schema-mermaid .prevu :is(rect, polygon, path) { stroke-dasharray: 6 4; }
+.schema-mermaid .schema-noeud:focus :is(rect, polygon, path), .schema-mermaid .surligne :is(rect, polygon, path) { stroke: var(--accent) !important; stroke-width: 3px !important; }
+.schema-mermaid .surligne { background: none; box-shadow: none; }
 .trajet { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; padding: 0; margin: 1rem 0; counter-reset: trajet; }
 .etape-trajet { position: relative; flex: 1 1 9rem; max-width: 14rem; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.6rem 0.8rem; background: var(--fond-doux); }
 .etape-trajet:not(:last-child)::after { content: "→"; position: absolute; right: -1.4rem; top: 50%; transform: translateY(-50%); color: var(--texte-doux); }

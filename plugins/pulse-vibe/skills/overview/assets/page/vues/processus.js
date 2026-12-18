@@ -1,10 +1,10 @@
 // Pulse – vue Processus : pour une fonctionnalité, les étapes et décisions qui mènent au résultat, tirées des exemples
 // de la spec (une règle = une décision, un exemple = une branche) ou, sans spec, des résultats attendus de l'US.
-// Les exemples dont l'enchaînement n'est pas établi (sans règle, ou critère illisible) sont listés à part.
+// Les exemples dont l'enchaînement n'est pas établi (sans règle, ou critère illisible) sont listés à part. Organigramme
+// dessiné par Mermaid (PO.schema) ; le choix de la fonctionnalité reste dans un panneau à gauche.
 (function (PO) {
   "use strict";
 
-  const LARGEUR = 232;
   const premiere = (s, sorte) => ((s.details || {}).etapes || []).filter((e) => e.sorte === sorte).map((e) => e.texte);
   const phrase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -79,24 +79,23 @@
     return { noeuds, liens, independants, enchainements, vue: redigee };
   };
 
+  // Formes Mermaid : départ en pilule, règle en hexagone, exemple en rectangle, résultat aux bords arrondis.
+  const FORMES = { debut: ["([", "])"], decision: ["{{", "}}"], etape: ["[", "]"], resultat: ["(", ")"] };
+
+  /** L'organigramme d'une fonctionnalité, dessiné par Mermaid ; chaque nœud ouvre sa fiche. */
   function dessiner(graphe, titre) {
-    const { disposer, couper } = window.PulseDisposition;
-    const lignes = new Map(graphe.noeuds.map((n) => [n.id, couper(n.libelle, 32, 4)]));
-    const dispo = disposer(graphe.noeuds.map((n) => ({ id: n.id, largeur: LARGEUR, hauteur: 26 + lignes.get(n.id).length * 18 })), graphe.liens, { ecartX: 28, ecartY: 44 });
-    const fleche = "fleche-" + Math.random().toString(36).slice(2, 8);
-    const svg = PO.svg("svg", { class: "diagramme", width: dispo.largeur, height: dispo.hauteur, viewBox: "0 0 " + dispo.largeur + " " + dispo.hauteur, role: "group", "aria-label": "Diagramme : " + titre },
-      PO.svg("defs", {}, PO.svg("marker", { id: fleche, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "8", markerHeight: "8", orient: "auto-start-reverse" }, PO.svg("path", { d: "M0,0 L10,5 L0,10 z", class: "pointe" }))),
-      dispo.traces.map((t) => PO.svg("polyline", { class: "trait" + (graphe.liens.some((l) => l.redige && l.redige.prevu && l.de === t.de && l.vers === t.vers) ? " trait-prevu" : ""), points: t.points.map((p) => p.join(",")).join(" "), "marker-end": "url(#" + fleche + ")" })),
-      graphe.noeuds.map((n) => {
-        const p = dispo.positions[n.id];
-        const l = lignes.get(n.id);
-        return PO.svg("g", { class: "noeud noeud-" + n.sorte + " niveau-" + (n.niveau || "decrit"), tabindex: "0", role: "button", "data-id": n.cle, "aria-label": n.libelle + (n.niveau === "a-confirmer" ? " (à confirmer)" : ""), transform: "translate(" + p.x + "," + p.y + ")",
-          onclick: () => (location.hash = PO.adresse("fiche", n.cle)),
-          onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); location.hash = PO.adresse("fiche", n.cle); } } },
-          PO.svg("rect", { width: p.largeur, height: p.hauteur, rx: n.sorte === "debut" ? p.hauteur / 2 : n.sorte === "decision" ? 4 : 10 }),
-          PO.svg("text", { x: p.largeur / 2, y: 13 + 18 }, l.map((t, i) => PO.svg("tspan", { x: p.largeur / 2, dy: i ? "18" : "0", texte: t }))));
-      }));
-    return PO.el("div", { class: "cadre-diagramme" }, svg);
+    const ids = new Map(graphe.noeuds.map((n, i) => [n.id, "n" + i]));
+    const lignes = ["flowchart TD"];
+    for (const n of graphe.noeuds) {
+      const [o, f] = FORMES[n.sorte] || FORMES.etape;
+      lignes.push("  " + ids.get(n.id) + o + '"' + PO.texteMermaid(n.libelle) + '"' + f);
+    }
+    for (const l of graphe.liens) {
+      const fleche = l.redige ? (l.redige.prevu ? "-.->" : "-->") + '|"' + PO.texteMermaid(l.redige.libelle) + '"|' : "-->";
+      lignes.push("  " + ids.get(l.de) + " " + fleche + " " + ids.get(l.vers));
+    }
+    const noeuds = graphe.noeuds.map((n) => ({ id: ids.get(n.id), cle: n.cle, classes: ["sorte-" + n.sorte, "niveau-" + (n.niveau || "decrit")], etiquette: n.libelle + (n.niveau === "a-confirmer" ? " (à confirmer)" : "") }));
+    return PO.schema(lignes.join("\n"), titre, (svg) => PO.noeudsCliquables(svg, noeuds));
   }
 
   function lectureTexte(graphe) {
@@ -123,16 +122,21 @@
       const viseUs = cible ? (PO.element(cible) || {}).type === "us" ? PO.element(cible) : PO.lies(cible, "us")[0] : null;
       const us = viseUs || liste[0];
       const graphe = PO.grapheProcessus(us);
+      // Le choix de la fonctionnalité dans un panneau à gauche, qui reste en place pendant le défilement.
+      const zone = PO.el("div", { class: "choix-contenu" });
       PO.ajouter(main,
         PO.el("h1", { texte: "Comment ça se passe" }),
-        PO.el("nav", { class: "choix-us", "aria-label": "Choisir une fonctionnalité" }, PO.el("ul", {}, liste.map((u) => PO.el("li", {}, PO.el("a", { href: PO.adresse("processus", u.id), "aria-current": u.id === us.id ? "true" : null, texte: u.titre }))))),
-        PO.el("div", { class: "titre-fiche", "data-id": us.id, tabindex: "0" }, PO.el("h2", { texte: us.titre }), PO.pastille(us.niveau, us.raison), PO.boutonSources(us.id)),
-      );
-      if (graphe.noeuds.length === 1) PO.ajouter(main, PO.el("p", { class: "vide", texte: "Les étapes de cette fonctionnalité ne sont pas encore écrites : elles viendront de ses résultats attendus (/pulse:us) ou de sa spec (/pulse:spec)." }));
+        PO.el("div", { class: "mise-choix" },
+          PO.el("nav", { class: "choix-lateral", "aria-label": "Choisir une fonctionnalité" },
+            PO.el("p", { class: "titre-choix", texte: "Fonctionnalités" }),
+            PO.el("ul", {}, liste.map((u) => PO.el("li", {}, PO.el("a", { href: PO.adresse("processus", u.id), "aria-current": u.id === us.id ? "true" : null, texte: u.titre }))))),
+          zone));
+      PO.ajouter(zone, PO.el("div", { class: "titre-fiche", "data-id": us.id, tabindex: "0" }, PO.el("h2", { texte: us.titre }), PO.pastille(us.niveau, us.raison), PO.boutonSources(us.id)));
+      if (graphe.noeuds.length === 1) PO.ajouter(zone, PO.el("p", { class: "vide", texte: "Les étapes de cette fonctionnalité ne sont pas encore écrites : elles viendront de ses résultats attendus (/pulse:us) ou de sa spec (/pulse:spec)." }));
       else {
-        PO.ajouter(main, PO.bandeauRevoir(graphe.vue), PO.el("p", { class: "aide", texte: "Chaque branche vient d'un exemple écrit dans la spec ou d'un résultat attendu. Entrée ouvre sa fiche ; touche i : d'où vient l'information." }), dessiner(graphe, us.titre), PO.lecture("Comment ça se passe", lectureTexte(graphe)));
+        PO.ajouter(zone, PO.bandeauRevoir(graphe.vue), PO.el("p", { class: "aide", texte: "Chaque branche vient d'un exemple écrit dans la spec ou d'un résultat attendu. Entrée ouvre sa fiche ; touche i : d'où vient l'information." }), dessiner(graphe, us.titre), PO.lecture("Comment ça se passe", lectureTexte(graphe)));
         if (graphe.enchainements.length) {
-          PO.ajouter(main, PO.el("h3", { texte: "Ce qui s'enchaîne" }), PO.el("p", { class: "aide", texte: "Rédigé par Pulse : quel exemple en suit un autre." }),
+          PO.ajouter(zone, PO.el("h3", { texte: "Ce qui s'enchaîne" }), PO.el("p", { class: "aide", texte: "Rédigé par Pulse : quel exemple en suit un autre." }),
             PO.el("ul", { class: "liste-elements" }, graphe.enchainements.map((e) => {
               const a = PO.attributsRediges(e);
               return PO.el("li", a, e.libelle, PO.marquesRedigees(a["data-id"]));
@@ -140,7 +144,7 @@
         }
       }
       if (graphe.independants.length) {
-        PO.ajouter(main, PO.el("h3", { texte: "Cas indépendants" }), PO.el("p", { class: "aide", texte: "Leur place dans le parcours n'est écrite nulle part." }),
+        PO.ajouter(zone, PO.el("h3", { texte: "Cas indépendants" }), PO.el("p", { class: "aide", texte: "Leur place dans le parcours n'est écrite nulle part." }),
           PO.el("ul", { class: "liste-elements" }, graphe.independants.map((e) => PO.el("li", { "data-id": e.id, tabindex: "0" }, PO.lien(phrase(e.titre || e.id), "fiche", e.id), " ", PO.pastille(e.niveau, e.raison), PO.boutonSources(e.id)))));
       }
     },

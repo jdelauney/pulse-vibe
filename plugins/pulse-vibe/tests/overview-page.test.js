@@ -96,12 +96,43 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
   const p = page("reservation");
   const { s, ev, aller } = await session(p.page);
   try {
+    await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await aller("#vue=processus&element=us:US-002");
     assert.strictEqual(await ev("document.querySelectorAll('.cadre-diagramme').length"), await ev("document.querySelectorAll('.bloc-lecture').length"));
-    assert.strictEqual(await ev("document.querySelectorAll('.noeud').length"), 9);
+    assert.strictEqual(await ev("document.querySelectorAll('.schema-noeud').length"), 9, "chaque nœud de l'organigramme Mermaid est cliquable");
+    assert.strictEqual(await ev("getComputedStyle(document.querySelector('.choix-lateral')).position"), "sticky", "le choix de la fonctionnalité reste à gauche");
+    assert.ok(!(await ev("Boolean(document.querySelector('.laterale-aide'))")), "plus d'aide en bas du menu");
+    // Navigation : hauteur entre 20 % et 50 % de la fenêtre, boutons, molette, glisser sans ouvrir de fiche.
+    const hauteur = await ev("document.querySelector('.schema-vue').clientHeight / innerHeight");
+    assert.ok(hauteur >= 0.2 - 0.01 && hauteur <= 0.5 + 0.01, "hauteur du schéma : " + hauteur);
+    const zoom = () => ev("document.querySelector('.niveau-zoom').textContent");
+    const avant = await zoom();
+    await ev("document.querySelector('.bouton-schema[aria-label=\"Zoom avant\"]').click()");
+    assert.notStrictEqual(await zoom(), avant, "zoom avant");
+    await ev("document.querySelector('.bouton-schema[aria-label^=\"Ajuster\"]').click()");
+    assert.strictEqual(await zoom(), avant, "ajuster revient à la place");
+    // La page peut encore défiler vers le schéma : attendre que sa place ne bouge plus avant de viser.
+    const place = () => ev("JSON.stringify(document.querySelector('.schema-vue').getBoundingClientRect())");
+    let zone = await place();
+    for (let i = 0; i < 40; i++) { await attendre(50); const z = await place(); if (z === zone) break; zone = z; }
+    zone = JSON.parse(zone);
+    await s.envoyer("Input.dispatchMouseEvent", { type: "mouseWheel", x: zone.x + zone.width / 2, y: zone.y + zone.height / 2, deltaX: 0, deltaY: -300 });
+    const changer = async (lire, ancien) => { for (let i = 0; i < 40 && (await lire()) === ancien; i++) await attendre(50); return lire(); };
+    assert.notStrictEqual(await changer(zoom, avant), avant, "la molette zoome");
+    const position = () => ev("document.querySelector('.schema-vue svg').style.transform");
+    const depart = await position();
+    const centre = JSON.parse(await ev("JSON.stringify(document.querySelector('.schema-vue').getBoundingClientRect())"));
+    const [x, y] = [centre.x + centre.width / 2, centre.y + centre.height / 2];
+    await s.envoyer("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+    await s.envoyer("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 10, y: y + 5, button: "left", buttons: 1 });
+    await s.envoyer("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 60, y: y + 30, button: "left", buttons: 1 });
+    await s.envoyer("Input.dispatchMouseEvent", { type: "mouseReleased", x: x + 60, y: y + 30, button: "left", clickCount: 1 });
+    assert.notStrictEqual(await changer(position, depart), depart, "glisser déplace le schéma");
+    assert.match(await ev("location.hash"), /vue=processus/, "un glissé n'ouvre aucune fiche");
+    await ev("document.querySelector('.bouton-schema[aria-label^=\"Ajuster\"]').click()");
     assert.match(await ev("document.querySelector('.lecture').textContent"), /Règle : Une réservation demande une place libre/);
     assert.strictEqual(await ev("document.querySelector('.surligne').dataset.id"), "us:US-002");
-    await ev("document.querySelector('.noeud-resultat').focus(), document.dispatchEvent(new KeyboardEvent('keydown', { key: 'i', bubbles: true }))");
+    await ev("document.querySelector('.sorte-resultat').focus(), document.dispatchEvent(new KeyboardEvent('keydown', { key: 'i', bubbles: true }))");
     assert.strictEqual(await ev("document.getElementById('sources').hidden"), false);
     assert.match(await ev("document.getElementById('sources').innerText"), /SPEC-US-002-reserver\.md · ligne/);
     await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
@@ -250,7 +281,7 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
     assert.strictEqual(await ev("document.querySelector('.etape-trajet:last-child .lien-etape a').getAttribute('href')"), "#vue=donnees&element=table%3Areservations");
     await aller("#vue=processus&element=us:US-002");
     assert.match(await texte(), /Ce qui s'enchaîne[\s\S]*Si le créneau est plein, le client peut en choisir un autre/);
-    assert.strictEqual(await ev("document.querySelectorAll('.trait-prevu').length"), 1);
+    assert.strictEqual(await ev("document.querySelector('.schema-mermaid').schema.source.split('-.->').length - 1"), 1, "l'enchaînement prévu en pointillés");
     await aller("#element=us:US-002");
     assert.match(await texte(), /La règle qui compte le plus\s*On ne réserve qu'un créneau qui a encore une place/);
     assert.match(await texte(), /Voir le cycle de vie : Une réservation/);

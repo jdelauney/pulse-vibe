@@ -1,33 +1,21 @@
 // Pulse – vue Cycle de vie (rédigée par Pulse) : les états qu'une information peut prendre et ce qui la fait changer
-// d'état, en diagramme (mise en couches de disposition.js), avec sa lecture en texte. Chaque état et chaque passage
+// d'état, en organigramme dessiné par Mermaid (PO.schema), avec sa lecture en texte. Chaque état et chaque passage
 // citent leurs sources (touche i sur un état ou dans la lecture).
 (function (PO) {
   "use strict";
 
-  const LARGEUR = 200;
-
+  /** Le cycle de vie en organigramme Mermaid, de gauche à droite : états en pilules, passages en flèches légendées
+   * (en pointillés : prévu dans la spec). Un état ouvre ses sources au clic ou à la touche i. */
   function dessiner(vue, cles) {
-    const { disposer, couper } = window.PulseDisposition;
-    const lignes = new Map(vue.etats.map((e) => [e.id, couper(e.libelle, 26, 3)]));
-    const dispo = disposer(vue.etats.map((e) => ({ id: e.id, largeur: LARGEUR, hauteur: 26 + lignes.get(e.id).length * 18 })), vue.transitions.map((t) => ({ de: t.de, vers: t.vers })), { ecartX: 40, ecartY: 64 });
-    const fleche = "fleche-" + Math.random().toString(36).slice(2, 8);
-    const titre = vue.titre || vue.id;
-    return PO.el("div", { class: "cadre-diagramme" }, PO.svg("svg", { class: "diagramme", width: dispo.largeur, height: dispo.hauteur, viewBox: "0 0 " + dispo.largeur + " " + dispo.hauteur, role: "group", "aria-label": "Diagramme : " + titre },
-      PO.svg("defs", {}, PO.svg("marker", { id: fleche, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "8", markerHeight: "8", orient: "auto-start-reverse" }, PO.svg("path", { d: "M0,0 L10,5 L0,10 z", class: "pointe" }))),
-      dispo.traces.map((t, i) => {
-        const tr = vue.transitions[i];
-        const milieu = t.points[Math.floor(t.points.length / 2)];
-        return PO.svg("g", { class: tr.prevu ? "prevu" : null },
-          PO.svg("polyline", { class: "trait", points: t.points.map((p) => p.join(",")).join(" "), "marker-end": "url(#" + fleche + ")" }),
-          PO.svg("text", { class: "etiquette-trait", x: milieu[0] + 6, y: milieu[1] - 4, texte: couper(tr.libelle, 30, 1)[0] }));
-      }),
-      vue.etats.map((e) => {
-        const p = dispo.positions[e.id];
-        const l = lignes.get(e.id);
-        return PO.svg("g", { class: "noeud noeud-etat niveau-" + (e.niveau || "decrit") + (e.prevu ? " prevu" : ""), tabindex: "0", "data-id": cles.get(e), "aria-label": "État : " + e.libelle + (e.prevu ? " (prévu dans la spec)" : ""), transform: "translate(" + p.x + "," + p.y + ")" },
-          PO.svg("rect", { width: p.largeur, height: p.hauteur, rx: p.hauteur / 2 }),
-          PO.svg("text", { x: p.largeur / 2, y: 13 + 18 }, l.map((t, i) => PO.svg("tspan", { x: p.largeur / 2, dy: i ? "18" : "0", texte: t }))));
-      })));
+    const ids = new Map(vue.etats.map((e, i) => [e.id, "e" + i]));
+    const lignes = ["flowchart LR"];
+    for (const e of vue.etats) lignes.push("  " + ids.get(e.id) + '(["' + PO.texteMermaid(e.libelle) + '"])');
+    for (const tr of vue.transitions) {
+      if (!ids.has(tr.de) || !ids.has(tr.vers)) continue;
+      lignes.push("  " + ids.get(tr.de) + " " + (tr.prevu ? "-.->" : "-->") + '|"' + PO.texteMermaid(tr.libelle) + '"| ' + ids.get(tr.vers));
+    }
+    const noeuds = vue.etats.map((e) => ({ id: ids.get(e.id), cle: cles.get(e), classes: ["noeud-etat", "niveau-" + (e.niveau || "decrit"), ...(e.prevu ? ["prevu"] : [])], etiquette: "État : " + e.libelle + (e.prevu ? " (prévu dans la spec)" : "") }));
+    return PO.schema(lignes.join("\n"), vue.titre || vue.id, (svg) => PO.noeudsCliquables(svg, noeuds, (n) => PO.ouvrirSources(n.cle)));
   }
 
   PO.enregistrer({
