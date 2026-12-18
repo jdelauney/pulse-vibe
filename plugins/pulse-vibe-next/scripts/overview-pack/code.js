@@ -5,6 +5,7 @@
 // par son seul chemin, et une classe lit chaque rôle. Aucun fichier n'est exécuté.
 //   app/**/page.tsx                         écran : adresse tirée du chemin (groupes retirés, [id] = « :id »), titre de metadata
 //   app/**/route.ts                         point d'entrée : adresse et méthodes (GET, POST…)
+//   proxy.ts                                lu pour le graphe des imports seulement (renvoi vers la connexion)
 //   src/features/*/actions/*.action.ts      action : .metadata({ nom }), client (qui peut l'utiliser), schéma de .inputSchema()
 //   src/features/*/schemas/*.schema.ts      champs du schéma Zod d'une action (premier niveau, type en mots)
 //   src/features/*/queries/*.query.ts       lecture : fonctions exportées
@@ -357,7 +358,7 @@ class Code {
   }
 
   lancer() {
-    const codeSource = this.fichiers.filter((f) => /\.(ts|tsx|js|jsx|mjs|mts)$/.test(f) && !/\.d\.ts$/.test(f) && /^(app|src|e2e|tests?)\//.test(f));
+    const codeSource = this.fichiers.filter((f) => /\.(ts|tsx|js|jsx|mjs|mts)$/.test(f) && !/\.d\.ts$/.test(f) && (/^(app|src|e2e|tests?)\//.test(f) || f === "proxy.ts"));
     for (const f of codeSource) {
       const j = this.jetons(f);
       if (!j) continue;
@@ -403,7 +404,7 @@ class Code {
     this.relierParImports();
     this.relierClasses();
     for (const e of this.elements.values()) if (e.sources[0] && this.fourni(e.sources[0].chemin)) e.details = { ...(e.details || {}), fourni: true };
-    const lus = codeSource.filter((f) => this.cache.get(f) && !estTest(f) && /^(app|src)\//.test(f));
+    const lus = codeSource.filter((f) => this.cache.get(f) && !estTest(f) && (/^(app|src)\//.test(f) || f === "proxy.ts"));
     const groupes = {};
     for (const f of lus) groupes[f] = groupeDe(f);
     return {

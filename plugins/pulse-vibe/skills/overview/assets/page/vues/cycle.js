@@ -41,6 +41,8 @@
       const objet = PO.element(vue.objet);
       const cles = new Map(vue.etats.map((e) => [e, PO.cleRedigee(e)]));
       const nom = (id) => (vue.etats.find((e) => e.id === id) || {}).libelle || id;
+      const sansTransition = (e) => !vue.transitions.some((t) => t.de === e.id || t.vers === e.id);
+      const isoles = vue.etats.filter(sansTransition);
       PO.ajouter(main,
         PO.el("h1", { texte: "Cycle de vie" }),
         PO.choixRediges("cycle", liste, vue, "Choisir une information"),
@@ -49,9 +51,11 @@
         PO.bandeauRevoir(vue),
         PO.el("p", { class: "aide", texte: "Un trait plein : écrit dans les documents ou le code ; en pointillés : prévu ou à confirmer. Touche i : d'où vient chaque état." }),
         dessiner(vue, cles),
+        isoles.length ? PO.el("p", { class: "aide", role: "note", texte: (isoles.length === 1 ? "L'état « " + isoles[0].libelle + " » n'a" : "Les états " + isoles.map((e) => "« " + e.libelle + " »").join(", ") + " n'ont") + " aucun passage décrit : on ne sait pas encore ce qui fait entrer dans " + (isoles.length === 1 ? "cet état" : "ces états") + " ni en sortir." }) : null,
         PO.lecture("Cycle de vie", [
           PO.el("h3", { texte: "États" }),
-          PO.el("ul", { class: "liste-elements" }, vue.etats.map((e) => PO.el("li", {}, e.libelle, PO.marquesRedigees(cles.get(e))))),
+          PO.el("ul", { class: "liste-elements" }, vue.etats.map((e) => PO.el("li", {}, e.libelle, PO.marquesRedigees(cles.get(e)),
+            sansTransition(e) ? PO.el("span", { class: "doux etat-inconnu", texte: " On ne sait pas encore ce qui fait entrer dans cet état ni en sortir." }) : null))),
           PO.el("h3", { texte: "Ce qui le fait changer" }),
           PO.el("ul", { class: "liste-elements" }, vue.transitions.map((t) => {
             const a = PO.attributsRediges(t);

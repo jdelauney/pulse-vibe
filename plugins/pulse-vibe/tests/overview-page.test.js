@@ -194,6 +194,10 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
   fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
   spawnSync("git", ["init", "-q"], { cwd: d });
   const inv = new Collecte(d).lancer().toJSON();
+  // Une table et une action, comme les relèverait le module d'un pack : le trajet et la séquence y renvoient.
+  inv.elements.push(
+    { id: "table:reservations", type: "table", titre: "reservations", niveau: "repere", sources: [{ chemin: "src/db/reservations.table.ts", ligne: 3 }], details: { colonnes: [] } },
+    { id: "action:reserver", type: "action", titre: "Réserver", niveau: "repere", sources: [{ chemin: "src/features/reservations/actions/reserver.action.ts", ligne: 5 }] });
   const dossier = dossierVisite(d).dossier;
   ecrireInventaire(dossier, inv);
   const brouillon = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "overview", "brouillon-reservation.json"), "utf8"));
@@ -206,9 +210,11 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
     { type: "trajet", id: "trajet:reservation", titre: "Une réservation", champ: "objet:reservation", etapes: [
       { role: "formulaire", libelle: "Le client choisit un créneau", niveau: "decrit", sources: [{ id: "acteur:client" }] },
       { role: "regles", libelle: "Pulse vérifie qu'il reste une place", niveau: "decrit", prevu: true, sources: [{ id: "regle:US-002-R1" }] },
-      { role: "base", libelle: "La réservation est gardée", niveau: "decrit", sources: [{ id: "objet:reservation" }] }] },
+      { role: "base", libelle: "La réservation est gardée", niveau: "decrit", sources: [{ id: "objet:reservation" }, { id: "table:reservations" }] }] },
     { ...visite, id: "visite:carte", titre: "Voir les parties", etapes: [{ ...visite.etapes[0], vue: "carte" }, { ...visite.etapes[1], vue: "trajet" }, visite.etapes[2]] });
   vues.find((v) => v.type === "carte").aRevoir = true;
+  vues.find((v) => v.type === "cycle").etats.push({ id: "annulee", libelle: "Annulée", niveau: "decrit", sources: [{ id: "objet:reservation" }] });
+  vues.find((v) => v.type === "sequence").messages[0].sources.push({ id: "action:reserver" });
   fs.writeFileSync(path.join(dossier, "donnees", "vues.json"), JSON.stringify({ vues }));
   const p = construire(d);
   const { s, ev, aller, erreurs } = await session(p.page);
@@ -223,16 +229,20 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
     assert.match(await ev("document.getElementById('sources').innerText"), /rédigé par Pulse[\s\S]*Pulse a écrit cette phrase à partir de/);
     assert.ok(await ev("Boolean(document.querySelector('#sources a[href^=\"#vue=fiche&element=acteur\"]'))"), "une source de l'inventaire mène à sa fiche");
     await aller("#vue=cycle");
-    assert.strictEqual(await ev("document.querySelectorAll('.noeud-etat').length"), 2);
+    assert.strictEqual(await ev("document.querySelectorAll('.noeud-etat').length"), 3);
+    assert.match(await texte(), /L'état « Annulée » n'a aucun passage décrit/);
+    assert.match(await ev("document.querySelector('.lecture').textContent"), /Annulée[\s\S]*On ne sait pas encore ce qui fait entrer dans cet état ni en sortir/);
     assert.match(await ev("document.querySelector('.lecture').textContent"), /Demandée → Confirmée : Une place est libre/);
     assert.ok(!(await ev("Boolean(document.querySelector('.a-revoir'))")));
     await aller("#vue=sequence");
     assert.strictEqual(await ev("document.querySelectorAll('.fleche-sequence').length"), 3);
     assert.strictEqual(await ev("document.querySelectorAll('.fleche-sequence.retour.prevu').length"), 1);
     assert.match(await texte(), /L'écran → Les règles : vérifie qu'il reste une place/);
+    assert.strictEqual(await ev("document.querySelector('.liste-sequence li a.lien-etape').getAttribute('href')"), "#vue=fiche&element=action%3Areserver");
     await aller("#vue=trajet");
     assert.strictEqual(await ev("document.querySelectorAll('.etape-trajet').length"), 3);
     assert.strictEqual(await ev("document.querySelectorAll('.etape-trajet.prevu .mention-prevu').length"), 1);
+    assert.strictEqual(await ev("document.querySelector('.etape-trajet:last-child .lien-etape a').getAttribute('href')"), "#vue=donnees&element=table%3Areservations");
     await aller("#vue=processus&element=us:US-002");
     assert.match(await texte(), /Ce qui s'enchaîne[\s\S]*Si le créneau est plein, le client peut en choisir un autre/);
     assert.strictEqual(await ev("document.querySelectorAll('.trait-prevu').length"), 1);

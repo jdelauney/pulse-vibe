@@ -16,6 +16,7 @@
   const ENTRANTS = { implemente: "Réalisé par", utilise: "Reçu par", herite: "Hérité par" };
 
   const fourni = (e) => Boolean((e.details || {}).fourni);
+  const nomDe = (e) => PO.nomMetier(e);
   const classesDe = (types) => PO.donnees.inventaire.filter((e) => types.includes(e.type));
 
   /** Les phrases des liens d'une classe : ce qu'elle réalise, reçoit, étend ; qui la réalise ou la reçoit. */
@@ -40,16 +41,16 @@
     ].filter(Boolean);
     const nom = d.classe || d.interface;
     return PO.el("li", { class: "carte-vue carte-classe niveau-" + e.niveau, "data-id": e.id, tabindex: "0" },
-      PO.el("div", { class: "titre-carte" }, PO.lien(e.titre, "fiche", e.id, "carte-vue-titre"), PO.boutonSources(e.id)),
+      PO.el("div", { class: "titre-carte" }, PO.lien(nomDe(e), "fiche", e.id, "carte-vue-titre"), PO.boutonSources(e.id)),
       PO.el("p", { class: "type-classe", texte: PO.TYPES[e.type] || e.type }),
-      liens(e).length ? PO.el("ul", { class: "liens-classe" }, liens(e).map(([verbe, x]) => PO.el("li", {}, verbe + " ", PO.lien("« " + x.titre + " »", "fiche", x.id), " (" + (PO.TYPES[x.type] || x.type).toLowerCase() + ")"))) : null,
-      nom || code.length ? PO.el("details", { class: "code-classe" }, PO.el("summary", { texte: "Voir le code" }), nom ? PO.el("p", {}, "Nom dans le code : ", PO.el("code", { texte: nom })) : null, code) : null);
+      liens(e).length ? PO.el("ul", { class: "liens-classe" }, liens(e).map(([verbe, x]) => PO.el("li", {}, verbe + " ", PO.lien("« " + nomDe(x) + " »", "fiche", x.id), " (" + (PO.TYPES[x.type] || x.type).toLowerCase() + ")"))) : null,
+      nom || code.length ? PO.el("details", { class: "code-classe" }, PO.el("summary", { texte: "Voir le code" }), nom ? PO.el("p", {}, "Nom dans le code : ", PO.el("code", { texte: nom })) : null, nomDe(e) !== e.titre ? PO.el("p", { class: "doux", texte: "Nom du métier rédigé par Pulse." }) : null, code) : null);
   }
 
   function lecture(listes) {
     return PO.el("ul", {}, listes.filter((l) => l.elements.length).map((l) => PO.el("li", {},
       PO.el("strong", { texte: l.titre }), " : ",
-      l.elements.map((e) => e.titre + (liens(e).length ? " (" + liens(e).map(([v, x]) => v.toLowerCase() + " " + x.titre).join(" ; ") + ")" : "")).join(", ") + ".")));
+      l.elements.map((e) => nomDe(e) + (liens(e).length ? " (" + liens(e).map(([v, x]) => v.toLowerCase() + " " + nomDe(x)).join(" ; ") + ")" : "")).join(", ") + ".")));
   }
 
   PO.enregistrer({
@@ -61,7 +62,7 @@
     rendre(main) {
       PO.ajouter(main, PO.el("h1", { texte: "Les rôles dans le code" }), PO.el("p", { class: "question", texte: this.question }),
         PO.el("p", { class: "aide", texte: "Le code range chaque rôle dans sa propre classe : un traitement attend un contrat, et une réalisation remplit ce contrat. On peut ainsi changer de base de données ou de service sans toucher aux traitements. Entrée ouvre la fiche ; touche i : d'où vient l'information." }));
-      const propres = (types) => classesDe(types).filter((e) => !fourni(e)).sort((a, b) => a.titre.localeCompare(b.titre));
+      const propres = (types) => classesDe(types).filter((e) => !fourni(e)).sort((a, b) => nomDe(a).localeCompare(nomDe(b)));
       const listes = BANDES.map((b) => ({ titre: b.titre, aide: b.aide, elements: propres(b.types) }));
       if (listes.some((l) => l.elements.length)) {
         PO.ajouter(main, PO.el("div", { class: "bandes-classes" }, listes.map((l) => PO.el("section", { class: "bande-classes", "aria-labelledby": "bande-" + l.titre },

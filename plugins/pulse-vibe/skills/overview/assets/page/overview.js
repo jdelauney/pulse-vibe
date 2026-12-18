@@ -212,6 +212,11 @@
   /** Les vues rédigées d'un type, dans l'ordre de vues.json. */
   PO.vuesRedigees = (type) => (PO.donnees.vues || []).filter((v) => v.type === type);
   PO.vueRedigee = (id) => (PO.donnees.vues || []).find((v) => v.id === id);
+  /** Le nom d'un élément : le nom du métier rédigé par Pulse pour une classe (vue noms), sinon son titre. */
+  PO.nomMetier = function (e) {
+    const n = ((PO.vueRedigee("noms") || {}).noms || []).find((x) => x.element === e.id);
+    return n ? n.libelle : e.titre || e.id;
+  };
   // Les éléments rédigés affichés par la vue en cours, retrouvés par leur clé « redige:n » (panneau des sources, touche i).
   const rediges = new Map();
   /** Enregistre un élément rédigé affiché ; rend sa clé, à poser en data-id. */
@@ -223,6 +228,19 @@
   /** Les attributs communs d'un élément rédigé affiché en HTML : clé, focus, classes de niveau et de prévision. */
   PO.attributsRediges = function (e, classe) {
     return { "data-id": PO.cleRedigee(e), tabindex: "0", class: [classe, "redige", "niveau-" + (e.niveau || "decrit"), e.prevu ? "prevu" : ""].filter(Boolean).join(" ") };
+  };
+  /** Le premier élément de l'inventaire cité par un élément rédigé, parmi les types donnés (une colonne mène à sa table). */
+  PO.sourceDeType = function (e, types) {
+    for (const s of (e && e.sources) || []) {
+      const x = PO.element(typeof s === "string" ? s : s && s.id);
+      if (!x) continue;
+      if (types.includes(x.type)) return x;
+      if (x.type === "colonne" && types.includes("table")) {
+        const t = PO.lies(x.id, "table")[0];
+        if (t) return t;
+      }
+    }
+    return null;
   };
   /** Pastille, mention « prévu » et bouton des sources d'un élément rédigé déjà enregistré par cleRedigee. */
   PO.marquesRedigees = function (cle) {

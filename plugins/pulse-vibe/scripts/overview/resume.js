@@ -12,6 +12,7 @@
 
 const PLAFOND = 48000;
 const US_MAX = 3;
+const CLASSES_MAX = 40;
 const NATURES = { appelle: "appelle", lit: "lit", ecrit: "écrit dans", contient: "demande", reference: "renvoie à", importe: "utilise", implemente: "réalise", herite: "hérite de", utilise: "reçoit" };
 const SENSIBLES = /e-?mail|courriel|telephone|téléphone|adresse|iban|naissance|mot.?de.?passe|password|carte/i;
 
@@ -102,7 +103,12 @@ function resume(inv, { us = "", vues = [] } = {}) {
       if (r) transversal.push(r);
     }
   }
-  const champs = parType("champ").filter((c) => SENSIBLES.test(`${c.titre} ${(c.details || {}).cle}`));
+  // Classes propres à l'application (le code fourni par Pulse garde son nom), à nommer en mots du métier.
+  const classes = inv.elements.filter((e) => ["cas", "port", "stockage", "adaptateur", "entite", "regles", "classe"].includes(e.type) && !(e.details || {}).fourni);
+  if (classes.length) transversal.push("# Classes à nommer (vue noms)", ...classes.slice(0, CLASSES_MAX).map(ligne));
+  // Les champs propres à l'application d'abord : ceux du code fourni par Pulse (connexion…) passent après.
+  const fourniC = (c) => ((c.details || {}).fourni ? 1 : 0);
+  const champs = parType("champ").filter((c) => SENSIBLES.test(`${c.titre} ${(c.details || {}).cle}`)).sort((a, b) => fourniC(a) - fourniC(b));
   if (champs.length) transversal.push("# Champs qui sortent de l'application ou sont sensibles (trajet à proposer en premier)", ...champs.map(ligne));
 
   const attendues = ["", "# Vues attendues dans le brouillon"];
@@ -121,7 +127,12 @@ function resume(inv, { us = "", vues = [] } = {}) {
   const parUsActions = retenues.map((u) => lies(u.id, "action").sort((a, b) => Number(ecritCycle(b)) - Number(ecritCycle(a)) || Number(/^action:creer/.test(b.id)) - Number(/^action:creer/.test(a.id)))).filter((l) => l.length);
   const actions = [...new Set([...parUsActions.flat().filter((a) => ecritCycle(a)).slice(0, 1), ...parUsActions.map((l) => l[0])])].slice(0, 2);
   for (const a of actions) if (!aJour(`sequence:${a.id.slice(7)}`)) attendues.push(`- séquence de ${a.id} (id sequence:${a.id.slice(7)})`);
-  for (const c of champs.slice(0, 2)) attendues.push(`- trajet de ${c.id} (id trajet:${(c.details || {}).cle})`);
+  if (classes.length && !aJour("noms")) attendues.push("- noms des classes : une seule, id « noms », un nom du métier par classe de « Classes à nommer »");
+  // Trajets : les champs sensibles propres à l'application, puis ceux des fonctionnalités retenues, puis les champs
+  // sensibles du code fourni par Pulse.
+  const desRetenues = parType("champ").filter((c) => !fourniC(c) && !champs.includes(c) && retenues.some((u) => lies(c.id, "us").some((x) => x.id === u.id)));
+  const trajets = [...champs.filter((c) => !fourniC(c)), ...desRetenues, ...champs.filter(fourniC)];
+  for (const c of trajets.slice(0, 2)) attendues.push(`- trajet de ${c.id} (id trajet:${(c.details || {}).cle})`);
   if (autres.length) {
     attendues.push("", `# Non retenues cette fois : ${autres.map((u) => u.id.slice(3)).join(", ")}`, `À dire à la personne : « Les vues détaillées de ${autres.map((u) => u.id.slice(3)).join(", ")} viendront en relançant /pulse:overview avec leur numéro, par exemple /pulse:overview ${autres[0].id.slice(3)}. »`);
   }

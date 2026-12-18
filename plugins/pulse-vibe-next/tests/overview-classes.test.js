@@ -146,3 +146,16 @@ test("collecter : ports, stockages qui les réalisent, imports et paquets, règl
   assert.deepStrictEqual(r.complexite.map((c) => [c.chemin, c.nom, c.valeur]), [["src/core/factures/complexe.ts", "trier", 13]]);
   assert.ok(!JSON.stringify(r).includes(dossier.split(path.sep).join("/")), "aucun chemin absolu");
 });
+
+test("code fourni : un fichier posé tel quel par une recette l'est ; modifié ensuite, ou à un autre chemin, il ne l'est plus", () => {
+  const { deRecette } = require(path.join(PACK, "index.js"));
+  const md = fs.readFileSync(path.join(RACINE, "references", "recettes", "connexion", "etape-10.md"), "utf8").replace(/\r\n/g, "\n");
+  const m = /<!--\s*fichier:\s*(\S+)[^\n]*-->\s*\n(`{3,})[^\n]*\n([\s\S]*?)\n\2/.exec(md);
+  assert.ok(m, "la recette de connexion pose un fichier entier");
+  const [, chemin, , contenu] = m;
+  assert.ok(deRecette(chemin, `${contenu}\n`));
+  assert.ok(deRecette(chemin, `${contenu.replace(/\n/g, "\r\n")}\r\n`), "fins de ligne Windows");
+  assert.ok(!deRecette(chemin, `${contenu}\n// modifié\n`), "modifié après la recette : propre à l'application");
+  assert.ok(!deRecette(chemin.replace("compte", "factures"), `${contenu}\n`), "même contenu, autre chemin");
+  assert.ok(!deRecette(chemin, null));
+});

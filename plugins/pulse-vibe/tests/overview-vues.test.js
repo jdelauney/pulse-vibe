@@ -220,3 +220,42 @@ test("pulse-aidd overview : chaque écart dit en mots dans la sortie (projet div
   const r = lancer(projet("divergent"), "collecter");
   assert.match(r.stdout, /Écarts entre les documents et le code : 2\.\n- « .+ » \(scenario:US-001-1\) : prévu pour un test automatique, aucun test ne le cite\n- un test cite un exemple que les documents ne décrivent pas \(US-009-1\)/);
 });
+
+test("vues : noms du métier des classes ; classe inconnue, nommée deux fois ou d'un autre type refusée", () => {
+  const d = projet();
+  const { c, inv } = ctx(d);
+  const cas = { id: "cas:ReserverCreneau", type: "cas", titre: "Reserver creneau", niveau: "repere", sources: [{ chemin: "src/core/reservations/reserver.ts", ligne: 1 }] };
+  c.inventaire.set(cas.id, cas);
+  const nom = (element, libelle = "Réserver un créneau") => ({ element, libelle, sources: [cas.id] });
+  const bon = valider({ vues: [{ type: "noms", id: "noms", noms: [nom(cas.id)] }] }, c);
+  assert.deepStrictEqual(bon.refus, []);
+  assert.strictEqual(bon.vues[0].noms[0].libelle, "Réserver un créneau");
+  const inconnue = valider({ vues: [{ type: "noms", id: "noms", noms: [nom("cas:Inventee")] }] }, c);
+  assert.match(inconnue.refus[0], /classe « cas:Inventee » inconnue/);
+  const autreType = valider({ vues: [{ type: "noms", id: "noms", noms: [nom("us:US-002")] }] }, c);
+  assert.match(autreType.refus[0], /classe « us:US-002 » inconnue/);
+  const double = valider({ vues: [{ type: "noms", id: "noms", noms: [nom(cas.id), nom(cas.id, "Prendre une place")] }] }, c);
+  assert.strictEqual(double.vues[0].noms.length, 1);
+  assert.match(double.refus[0], /nommée deux fois/);
+  // Le résumé propose les classes propres à l'application, pas le code fourni par Pulse.
+  const fourni = { ...cas, id: "classe:Mailer", type: "classe", titre: "Mailer", details: { fourni: true } };
+  const texte = resume({ ...inv, elements: [...inv.elements, cas, fourni] });
+  assert.match(texte, /# Classes à nommer[^\n]*\ncas:ReserverCreneau \|/);
+  assert.ok(!texte.includes("classe:Mailer"));
+  assert.match(texte, /- noms des classes : une seule, id « noms »/);
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test("résumé pour Claude : trajets proposés, champs sensibles de l'application, puis des fonctionnalités retenues, puis du code fourni", () => {
+  const d = projet();
+  const { inv } = ctx(d);
+  const champ = (cle, titre, extra = {}) => ({ id: `champ:s#${cle}`, type: "champ", titre, niveau: "repere", sources: [{ chemin: "src/s.ts", ligne: 1 }], details: { cle, ...(extra.details || {}) }, liens: extra.liens || [] });
+  const fourni = champ("motDePasse", "Mot de passe", { details: { fourni: true } });
+  const places = champ("places", "Places", { liens: ["us:US-002"] });
+  const email = champ("email", "E-mail");
+  const sans = resume({ ...inv, elements: [...inv.elements, fourni, places] }, { us: "US-002" });
+  assert.match(sans, /- trajet de champ:s#places[^\n]*\n- trajet de champ:s#motDePasse/, "un champ de la fonctionnalité passe avant le code fourni");
+  const avec = resume({ ...inv, elements: [...inv.elements, fourni, places, email] }, { us: "US-002" });
+  assert.match(avec, /- trajet de champ:s#email[^\n]*\n- trajet de champ:s#places/, "un champ sensible de l'application d'abord");
+  fs.rmSync(d, { recursive: true, force: true });
+});

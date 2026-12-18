@@ -97,7 +97,7 @@
     const relations = (e.relations || []).map((r) => ({ r, cible: PO.element(r.vers) })).filter((x) => x.cible);
     PO.ajouter(main,
       PO.el("p", { class: "fil", texte: PO.TYPES[e.type] || e.type }),
-      PO.el("div", { class: "titre-fiche", "data-id": e.id, tabindex: "0" }, PO.el("h1", { texte: e.titre || e.id }), PO.pastille(e.niveau, e.raison), PO.boutonSources(e.id)),
+      PO.el("div", { class: "titre-fiche", "data-id": e.id, tabindex: "0" }, PO.el("h1", { texte: PO.nomMetier(e) }), PO.pastille(e.niveau, e.raison), PO.boutonSources(e.id)),
       e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null,
       infos.length ? PO.el("dl", { class: "faits" }, infos.map((x) => [PO.el("dt", { texte: x[0] }), PO.el("dd", { texte: x[1] })])) : null,
       d.etapes ? PO.el("ol", { class: "etapes" }, d.etapes.map((s) => PO.el("li", {}, PO.el("strong", { texte: s.mot }), " " + s.texte))) : null,

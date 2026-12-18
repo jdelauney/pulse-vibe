@@ -23,6 +23,7 @@ Vous écrivez le brouillon `aidd_docs/overview.brouillon.json` à partir du rés
 | Cycle de vie (`cycle:<table>`) | `objet` (identifiant de la table ou de l'information), `titre` ; `etats` : `{ id, libelle, sources }` ; `transitions` : `{ de, vers, libelle, sources }` | un `id` d'état court, la valeur dans le code (`confirmee`) ; `de`/`vers` = `id` de deux états |
 | Séquence (`sequence:<action>`) | `titre` ; `messages` : `{ de, vers, libelle, sources }`, dans l'ordre | `de`/`vers` : `personne`, `ecran`, `application`, `regles`, `base`, `service` |
 | Trajet (`trajet:<clé>`) | `champ` (identifiant `champ:…`), `titre` ; `etapes` : `{ role, libelle, sources }`, dans l'ordre | `role` : `formulaire`, `action`, `regles`, `base`, `service` |
+| Noms des classes (`"type": "noms"`, `"id": "noms"`) | `noms` : `{ element, libelle, sources }` | `element` : identifiant de « Classes à nommer » ; `libelle` : ce que fait la classe, en mots du métier |
 
 ## Exemples
 
@@ -40,6 +41,9 @@ Bon (cycle) : états `demandee` « Demandée », `confirmee` « Confirmée », t
 À reprendre : un état « Archivée » que ni le code ni les documents ne citent.
 
 Bon (séquence) : `personne → ecran` « choisit un créneau », `ecran → application` « envoie la réservation », `application → regles` « vérifie qu'il reste une place », `application → base` « garde la réservation », `application → service` « demande l'envoi de l'e-mail » ; chaque message sourcé par sa ligne dans l'action ou le cas d'usage.
+
+Bon (noms) : `{ "element": "cas:ReserverCreneau", "libelle": "Réserver un créneau", "sources": ["cas:ReserverCreneau", "us:US-002"] }`
+À reprendre : `{ "element": "stockage:DrizzleReservationRepository", "libelle": "Repository Drizzle des réservations" }` (mots du code, pas du métier : « Garder les réservations dans la base »).
 
 Bon (trajet) : `formulaire` « Le client saisit son e-mail », `action` « L'adresse part avec la demande de réservation », `base` « Elle est gardée avec la réservation », `service` « Resend la reçoit pour envoyer la confirmation ».
 

@@ -17,6 +17,7 @@ const { lireCode } = require("./code");
 const { Resolveur, lireTsconfig } = require("./imports");
 const { estFourni, reglesDuPack } = require("./sens");
 
+const RECETTES = path.join(__dirname, "..", "..", "references", "recettes");
 const SQUELETTES = [path.join(__dirname, "..", "..", "templates", "squelette"), path.join(__dirname, "..", "..", "templates", "squelette-variantes")];
 
 /** Vrai si le fichier vient du squelette du pack sans changement (même chemin, même contenu, fins de ligne mises à part). */
@@ -33,6 +34,32 @@ function duSquelette(f, texte) {
     } catch {}
   }
   return false;
+}
+
+let parRecette = null;
+/** Les fichiers entiers des recettes (balise « <!-- fichier: <chemin> … --> » suivie d'un bloc), toutes variantes : chemin → contenus. */
+function fichiersDesRecettes() {
+  if (parRecette) return parRecette;
+  parRecette = new Map();
+  let dossiers = [];
+  try {
+    dossiers = fs.readdirSync(RECETTES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  } catch {}
+  const motif = /<!--\s*fichier:\s*(\S+)[^\n]*-->\s*\n(`{3,})[^\n]*\n([\s\S]*?)\n\2[ \t]*(?:\n|$)/g;
+  for (const d of dossiers) {
+    for (const md of fs.readdirSync(path.join(RECETTES, d)).filter((x) => x.endsWith(".md"))) {
+      const texte = fs.readFileSync(path.join(RECETTES, d, md), "utf8").replace(/\r\n/g, "\n");
+      for (const m of texte.matchAll(motif)) parRecette.set(m[1], [...(parRecette.get(m[1]) || []), m[3].trim()]);
+    }
+  }
+  return parRecette;
+}
+
+/** Vrai si le fichier a été posé tel quel par une recette du pack (même chemin, même contenu, fins de ligne mises à part). */
+function deRecette(f, texte) {
+  if (texte === null) return false;
+  const net = texte.replace(/\r\n/g, "\n").trim();
+  return (fichiersDesRecettes().get(f) || []).includes(net);
 }
 
 const FICHIERS_MAX = 2000;
@@ -85,7 +112,7 @@ function collecter({ racine, fichiers = [] }) {
   const schema = lireSchema(racine, fichiers, { lire, dateDe: datesGit(racine) });
   const variables = new Map([...tablesDuCode(fichiers, lire)].filter(([, t]) => t.variable).map(([nom, t]) => [t.variable, nom]));
   const resolveur = new Resolveur(fichiers, lireTsconfig(fichiers.includes("tsconfig.json") ? lire("tsconfig.json") : null));
-  const fourni = (f) => estFourni(f) || duSquelette(f, lire(f));
+  const fourni = (f) => estFourni(f) || duSquelette(f, lire(f)) || deRecette(f, lire(f));
   const code = lireCode(fichiers, { lire, resolveur, tables: variables, fourni });
   return {
     elements: [...schema.elements, ...code.elements],
@@ -96,4 +123,4 @@ function collecter({ racine, fichiers = [] }) {
   };
 }
 
-module.exports = { collecter };
+module.exports = { collecter, deRecette };

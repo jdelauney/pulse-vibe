@@ -21,7 +21,12 @@
 
   /** Les phrases des liens d'une table vers les autres. */
   function phrases(t) {
-    return ((t.details || {}).liensTables || []).map((l) => {
+    return ((t.details || {}).liensTables || []).map((l) => phrase(t, l));
+  }
+
+  /** La phrase d'un lien de la table t vers une autre, multiplicité en mots (lecture en texte et survol du trait). */
+  function phrase(t, l) {
+    {
       const cible = PO.element(l.vers);
       const a = "« " + nomDe(t) + " »";
       const b = "« " + (cible ? nomDe(cible) : l.vers.slice(6)) + " »";
@@ -29,7 +34,7 @@
         ? "Chaque ligne de " + a + " correspond à une seule ligne de " + b + ", et inversement."
         : "Chaque ligne de " + a + " renvoie à une seule ligne de " + b + " ; une ligne de " + b + " peut en avoir plusieurs dans " + a + ".";
       return texte + (l.obligatoire ? "" : " Ce lien est facultatif.") + (l.suppression === "cascade" ? " Supprimer la ligne de " + b + " supprime aussi les siennes." : "");
-    });
+    }
   }
 
   function dessiner(tables, titre) {
@@ -43,13 +48,14 @@
     }));
     // Du parent (table visée) vers l'enfant (table qui la cite) : les tables de base en haut.
     const liens = [];
-    for (const t of tables) for (const l of (t.details || {}).liensTables || []) if (ids.has(l.vers) && l.vers !== t.id) liens.push({ de: l.vers, vers: t.id, un: l.multiplicite === "un-vers-un" });
+    for (const t of tables) for (const l of (t.details || {}).liensTables || []) if (ids.has(l.vers) && l.vers !== t.id) liens.push({ de: l.vers, vers: t.id, un: l.multiplicite === "un-vers-un", texte: phrase(t, l) });
     const dispo = disposer(tables.map((t) => ({ id: t.id, largeur: LARGEUR, hauteur: 40 + contenu.get(t.id).lignes.length * 18 })), liens, { ecartX: 32, ecartY: 56 });
     const svg = PO.svg("svg", { class: "diagramme", width: dispo.largeur, height: dispo.hauteur, viewBox: "0 0 " + dispo.largeur + " " + dispo.hauteur, role: "group", "aria-label": "Schéma : " + titre },
       dispo.traces.map((tr) => {
         const lien = liens.find((l) => l.de === tr.de && l.vers === tr.vers);
         const fin = tr.points[tr.points.length - 1];
         return PO.svg("g", { class: "lien-table" },
+          lien ? PO.svg("title", { texte: lien.texte }) : null,
           PO.svg("polyline", { class: "trait", points: tr.points.map((p) => p.join(",")).join(" ") }),
           PO.svg("text", { class: "multiplicite", x: fin[0] + 6, y: fin[1] - 6, texte: lien && lien.un ? "1" : "plusieurs" }));
       }),

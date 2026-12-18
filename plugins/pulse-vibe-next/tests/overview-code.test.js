@@ -116,3 +116,23 @@ test("imports : alias, extensions, index, paquet et introuvable sans erreur ; ts
   assert.strictEqual(adresseDe("app/page.tsx"), "/");
   assert.strictEqual(adresseDe("app/blog/[...slug]/page.tsx"), "/blog/:slug");
 });
+
+test("imports : proxy.ts, à côté d'app/, entre dans le graphe ; un autre fichier de la racine reste hors du graphe", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-proxy-"));
+  const ecrire = (f, t) => {
+    fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true });
+    fs.writeFileSync(path.join(d, f), t);
+  };
+  try {
+    fs.copyFileSync(path.join(RACINE, "templates", "squelette", "tsconfig.json"), path.join(d, "tsconfig.json"));
+    ecrire("proxy.ts", 'import { session } from "@src/lib/session";\nexport function proxy() { return session(); }\n');
+    ecrire("next.config.ts", 'import { session } from "@src/lib/session";\nexport default {};\n');
+    ecrire("src/lib/session.ts", "export function session() { return null; }\n");
+    const r = collecter({ racine: d, fichiers: lister(d) });
+    assert.deepStrictEqual(r.fichiers["proxy.ts"], ["src/lib/session.ts"]);
+    assert.strictEqual(r.dependances.groupes["proxy.ts"], "(racine)");
+    assert.strictEqual(r.fichiers["next.config.ts"], undefined);
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+});

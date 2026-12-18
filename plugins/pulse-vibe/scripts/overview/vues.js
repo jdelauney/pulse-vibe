@@ -9,7 +9,7 @@
 // (identifiant : son titre et ses sources ; ligne : la ligne citée et ses deux voisines), pour revérifier la vue au
 // lancement suivant (verifierGardees).
 //
-// Types (une classe chacun) : carte, processus, cycle, sequence, trajet, visite, fiche.
+// Types (une classe chacun) : carte, processus, cycle, sequence, trajet, visite, fiche, noms (noms du métier des classes).
 // Module : valider(brouillon, contexte) → { vues, refus, acceptes } ; verifierGardees(vues, contexte) → vues ;
 // contexte = { inventaire (Map id → élément), lireLignes(chemin) → [lignes] | null, existantes? (Map id → vue gardée,
 // complétée par un brouillon { reprise: true }) } ; controlerFichier(vues.json) → [problème] ; LIBELLE_MAX, TEXTE_VISITE_MAX.
@@ -26,7 +26,8 @@ const TEXTE_VISITE_MAX = 200;
 const ZONES = ["personnes", "parties", "donnees", "services"];
 const COLONNES_SEQUENCE = ["personne", "ecran", "application", "regles", "base", "service"];
 const ROLES_TRAJET = ["formulaire", "action", "regles", "base", "service"];
-const VUES_VISITABLES = ["accueil", "arborescence", "processus", "carte", "cycle", "sequence", "trajet", "donnees", "fiche", "ecarts"];
+const TYPES_CLASSES = ["cas", "port", "stockage", "adaptateur", "entite", "regles", "classe"];
+const VUES_VISITABLES = ["accueil", "arborescence", "processus", "carte", "cycle", "sequence", "trajet", "donnees", "fiche", "ecarts", "classes", "dependances"];
 
 const hash = (texte) => crypto.createHash("sha256").update(texte).digest("hex").slice(0, 16);
 const estCode = (chemin) => !/^(docs|aidd_docs)\//.test(chemin) && !/\.(md|txt)$/i.test(chemin) && !/^package(-lock)?\.json$/.test(chemin);
@@ -182,10 +183,22 @@ class FicheRedigee extends Vue {
   }
 }
 
-const TYPES_VUES = { carte: VueCarte, processus: VueProcessus, cycle: VueCycle, sequence: VueSequence, trajet: VueTrajet, visite: Visite, fiche: FicheRedigee };
+class NomsClasses extends Vue {
+  listes() {
+    return [{ cle: "noms" }];
+  }
+  controlerElement(cle, e, vue, ctx) {
+    const x = ctx.inventaire.get(e.element);
+    if (!x || !TYPES_CLASSES.includes(x.type)) return `classe « ${e.element} » inconnue ; « element » cite un identifiant de la section « Classes à nommer » du résumé`;
+    if ((vue.noms || []).some((n) => n !== e && n.element === e.element)) return `classe « ${e.element} » nommée deux fois ; gardez un seul nom`;
+    return "";
+  }
+}
+
+const TYPES_VUES = { carte: VueCarte, processus: VueProcessus, cycle: VueCycle, sequence: VueSequence, trajet: VueTrajet, visite: Visite, fiche: FicheRedigee, noms: NomsClasses };
 
 /** La clé d'un élément rédigé dans sa liste (une reprise remplace l'élément de même clé) : id, ou de → vers. */
-const cleElement = (e) => (e.id ? `id:${e.id}` : e.de && e.vers ? `${e.de}>${e.vers}` : "");
+const cleElement = (e) => (e.id ? `id:${e.id}` : e.element ? `element:${e.element}` : e.de && e.vers ? `${e.de}>${e.vers}` : "");
 
 /**
  * Valide un brouillon { vues: [...], reprise? } : rend les vues acceptées (éléments sourcés seulement), les refus et le
@@ -311,7 +324,7 @@ function controlerFichier(fichierVues) {
   return problemes;
 }
 
-module.exports = { valider, verifierGardees, lireSource, controlerFichier, TYPES_VUES, LIBELLE_MAX, TEXTE_VISITE_MAX, ZONES, COLONNES_SEQUENCE, ROLES_TRAJET };
+module.exports = { valider, verifierGardees, lireSource, controlerFichier, TYPES_VUES, TYPES_CLASSES, LIBELLE_MAX, TEXTE_VISITE_MAX, ZONES, COLONNES_SEQUENCE, ROLES_TRAJET };
 
 // node vues.js --verifier <vues.json> : code 0 si le fichier est conforme, 1 sinon (problèmes listés).
 if (require.main === module) {

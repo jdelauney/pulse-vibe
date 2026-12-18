@@ -43,7 +43,9 @@
           const a = PO.attributsRediges(m);
           const de = COLONNES[rang(m.de)];
           const vers = COLONNES[rang(m.vers)];
-          return PO.el("li", a, PO.el("span", { class: "doux", texte: (de ? de.titre : m.de) + " → " + (vers ? vers.titre : m.vers) + " : " }), m.libelle, PO.marquesRedigees(a["data-id"]));
+          const action = PO.sourceDeType(m, ["action"]);
+          return PO.el("li", a, PO.el("span", { class: "doux", texte: (de ? de.titre : m.de) + " → " + (vers ? vers.titre : m.vers) + " : " }), m.libelle, PO.marquesRedigees(a["data-id"]),
+            action ? [" ", PO.lien("Voir l'action", "fiche", action.id, "lien-etape")] : null);
         })),
       );
     },

@@ -22,7 +22,11 @@
         PO.bandeauRevoir(vue),
         PO.el("ol", { class: "trajet" }, vue.etapes.map((e) => {
           const a = PO.attributsRediges(e, "etape-trajet");
-          return PO.el("li", a, PO.el("span", { class: "role-trajet", texte: ROLES[e.role] || e.role }), PO.el("span", { class: "titre-element", texte: e.libelle }), PO.marquesRedigees(a["data-id"]));
+          const table = PO.sourceDeType(e, ["table"]);
+          const action = table ? null : PO.sourceDeType(e, ["action"]);
+          return PO.el("li", a, PO.el("span", { class: "role-trajet", texte: ROLES[e.role] || e.role }), PO.el("span", { class: "titre-element", texte: e.libelle }), PO.marquesRedigees(a["data-id"]),
+            table ? PO.el("span", { class: "lien-etape" }, PO.lien("Voir dans la base de données", "donnees", table.id)) : null,
+            action ? PO.el("span", { class: "lien-etape" }, PO.lien("Voir l'action", "fiche", action.id)) : null);
         })),
         PO.el("p", { class: "aide", texte: "Lisez de gauche à droite (de haut en bas sur un petit écran). Touche i : d'où vient chaque étape." }),
       );

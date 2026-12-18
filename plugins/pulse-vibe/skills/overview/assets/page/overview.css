@@ -383,6 +383,8 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .trajet { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; padding: 0; margin: 1rem 0; counter-reset: trajet; }
 .etape-trajet { position: relative; flex: 1 1 9rem; max-width: 14rem; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.6rem 0.8rem; background: var(--fond-doux); }
 .etape-trajet:not(:last-child)::after { content: "→"; position: absolute; right: -1.4rem; top: 50%; transform: translateY(-50%); color: var(--texte-doux); }
+.etape-trajet .lien-etape { display: block; margin-top: 0.35rem; font-size: 0.875rem; }
+.liste-sequence .lien-etape { font-size: 0.875rem; }
 .role-trajet { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--texte-doux); }
 @media (max-width: 720px) {
   .carte { grid-template-columns: 1fr; }
