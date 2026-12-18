@@ -81,7 +81,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
     await aller("#vue=ecarts");
     assert.match(await ev("document.querySelector('main').innerText"), /Déjà inscrite/);
     assert.deepStrictEqual(erreurs, []);
-    assert.deepStrictEqual(requetes.filter((u) => !u.startsWith("file:")), []);
+    assert.deepStrictEqual(requetes.filter((u) => !/^(file|data):/.test(u)), []);
   } finally {
     await s.fermer();
   }

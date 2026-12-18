@@ -2,7 +2,7 @@
 "use strict";
 
 const path = require("path");
-const { Cible, shellClaude, args } = require("./cible");
+const { Cible, shellClaude, args, PAGES } = require("./cible");
 const { idSur, refusAccord, refusReecriture } = require("../gardes");
 const FUSIONS = require("../fusions");
 const { yaml } = require("../textes");
@@ -22,6 +22,7 @@ class Cursor extends Cible {
       fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
       debut: "mémoire synchronisée ; le rappel du travail en cours peut arriver après le premier message",
       sousAgents: "posés, lecture seule imposée aux relecteurs",
+      pages: PAGES,
     };
   }
 

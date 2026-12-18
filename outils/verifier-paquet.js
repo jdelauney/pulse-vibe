@@ -12,6 +12,7 @@
 //    - `pulseia hook <outil> <événement>`, un contrat par outil, refuse `git push --force` ;
 //    - au début d'une session, chaque outil reçoit le rappel du travail en cours ;
 //    - `pulseia etat` répond ;
+//    - `pulse-aidd overview` range la visite d'un projet d'essai dans son dossier Git, sans chemin du poste dans sa sortie ;
 //    - `pulseia desinstaller` retire les fichiers du registre et garde les hooks de la personne.
 // Chaque écart est nommé ; code 1 au premier écart d'une étape (les étapes suivantes n'ont plus de sens), 0 sinon.
 // Le dossier temporaire est retiré, sauf --garder ou échec.
@@ -65,7 +66,7 @@ function finir() {
   }
   if (!garder) fs.rmSync(base, { recursive: true, force: true });
   else console.log(`\nDossier gardé : ${base}`);
-  console.log("\n✅ Paquet vérifié : contenu, installation, relais, garde-fous, désinstallation.");
+  console.log("\n✅ Paquet vérifié : contenu, installation, relais, garde-fous, visite, désinstallation.");
   process.exit(0);
 }
 const arreterSiEcart = () => ecarts.length && finir();
@@ -197,7 +198,28 @@ if (!/Installé pour : .*Codex/.test(etat.sortie) || !/Garde-fous pour OpenAI Co
 else ok("pulseia etat : outils équipés et garde-fous posés");
 arreterSiEcart();
 
-// ---------------------------------------------------------------- 4. Désinstallation
+// ---------------------------------------------------------------- 4. Visite de l'application (/pulse-overview)
+
+etape("Visite de l'application (pulse-aidd overview)");
+const projetVisite = path.join(base, "visite");
+fs.cpSync(path.join(DEPOT, "plugins", "pulse-vibe", "tests", "fixtures", "overview", "documente-sans-code"), projetVisite, { recursive: true });
+lancer("git", ["init", "-q"], { cwd: projetVisite });
+const visite = lancer("pulse-aidd", ["overview"], { env, cwd: projetVisite });
+const lignePage = /^Page de la visite : (.+)$/m.exec(visite.sortie);
+const pageVisite = lignePage && lignePage[1].trim();
+if (visite.code !== 0 || !pageVisite) ecart(`pulse-aidd overview ne répond pas (code ${visite.code}) : ${visite.sortie.trim().split("\n").slice(-3).join(" | ")}`);
+else {
+  const dossierVisite = path.dirname(pageVisite);
+  const manquants = ["index.html", path.join("donnees", "donnees.js")].filter((f) => !fs.existsSync(path.join(dossierVisite, f)));
+  if (manquants.length) ecart(`visite incomplète, absents : ${manquants.join(", ")}`);
+  if (!path.resolve(dossierVisite).startsWith(path.resolve(projetVisite, ".git"))) ecart(`visite rangée hors du dossier Git : ${dossierVisite}`);
+  const autres = visite.sortie.split("\n").filter((l) => !l.startsWith("Page de la visite : ") && (l.includes(base) || /[A-Za-z]:\\|\/home\/|\/Users\//.test(l)));
+  if (autres.length) ecart(`chemin du poste dans la sortie de pulse-aidd overview : ${autres[0]}`);
+  if (!manquants.length && !autres.length) ok("pulse-aidd overview : page et données rangées dans le dossier Git, sortie sans chemin du poste");
+}
+arreterSiEcart();
+
+// ---------------------------------------------------------------- 5. Désinstallation
 
 etape("Désinstallation");
 const registre = path.join(maison, ".pulseia", "installation.json");

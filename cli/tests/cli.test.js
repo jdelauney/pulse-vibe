@@ -196,6 +196,15 @@ test("contenu du paquet : tests des plugins retirés, tests/ du squelette gardé
   assert.strictEqual(garder(path.join("pulse-vibe", "skills", "ui", "SKILL.md")), true);
 });
 
+test("couverture : chaque outil dit comment s'ouvrent les pages de Pulse (visite de l'application, choix d'interface)", () => {
+  const { CIBLES } = require("../lib/cibles");
+  for (const c of CIBLES) {
+    const v = c.couverture;
+    assert.ok(v && v.pages && /visite de l'application/.test(v.pages), `${c.libelle} : couverture.pages`);
+    for (const cle of ["avant", "fin", "debut", "sousAgents"]) assert.ok(v[cle], `${c.libelle} : couverture.${cle}`);
+  }
+});
+
 test("etat : garde-fous non installés, posés, puis absents ; navigateur introuvable conseillé ; rien n'est écrit", () => {
   const maison = tmp();
   const sansNavigateur = { CHROME_PATH: path.join(maison, "aucun-navigateur.exe") };
@@ -211,6 +220,7 @@ test("etat : garde-fous non installés, posés, puis absents ; navigateur introu
   r = lancer(PULSEIA, ["etat"], maison, { env: sansNavigateur });
   assert.match(r.stdout, /^Garde-fous pour OpenAI Codex : posés ; à vérifier dans l'outil/m);
   assert.match(r.stdout, /^  début de session : mémoire synchronisée/m, "ce que couvrent les garde-fous, par outil");
+  assert.match(r.stdout, /^  pages dans le navigateur : la visite de l'application/m, "ouverture des pages de Pulse (visite, choix d'interface)");
   assert.deepStrictEqual([hooks, registre].map((f) => fs.statSync(f).mtimeMs), avant, "etat ne réécrit rien");
 
   fs.writeFileSync(hooks, JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: "command", command: "mon-script" }] }] } }));

@@ -2,7 +2,7 @@
 "use strict";
 
 const path = require("path");
-const { Cible, shellClaude, PASSE, args } = require("./cible");
+const { Cible, shellClaude, PASSE, args, PAGES } = require("./cible");
 const { idSur, entreesPatch, refusAccord, refusReecriture } = require("../gardes");
 const FUSIONS = require("../fusions");
 const { Agent } = require("../agents");
@@ -28,6 +28,7 @@ class Codex extends Cible {
       fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
       debut: "mémoire synchronisée, travail en cours rappelé (ouverture, reprise, effacement, compactage)",
       sousAgents: "posés ; la lecture seule d'un relecteur est une consigne, l'outil ne l'impose pas",
+      pages: PAGES,
     };
   }
 

@@ -65,7 +65,8 @@ class Cible {
 
   /**
    * Ce que Pulse couvre dans l'outil, pour pulseia etat et le wiki (outils/wiki/synchroniser.js) : { avant, fin, debut,
-   * sousAgents }, une phrase chacun (avant un appel d'outil, fin de tour, début de session, sous-agents).
+   * sousAgents, pages }, une phrase chacun (avant un appel d'outil, fin de tour, début de session, sous-agents, pages
+   * ouvertes dans le navigateur : visite de l'application, choix d'interface).
    */
   get couverture() {
     return null;
@@ -83,6 +84,9 @@ class Cible {
 }
 
 /** Le nom Claude Code de l'outil shell : PowerShell sous Windows (shell des outils d'IA), Bash ailleurs. */
+/** Les pages de Pulse (visite de /pulse-overview, choix de /pulse-ui) : même ouverture dans chaque outil. */
+const PAGES = "la visite de l'application et le choix d'interface s'ouvrent dans votre navigateur ; sinon le chemin du fichier s'affiche, à ouvrir d'un double-clic";
+
 const shellClaude = () => (process.platform === "win32" ? "PowerShell" : "Bash");
 
 /** Réponse vide d'un hook : l'appel passe. */
@@ -102,4 +106,4 @@ function args(valeur) {
   return {};
 }
 
-module.exports = { Cible, surPath, shellClaude, PASSE, args };
+module.exports = { Cible, surPath, shellClaude, PASSE, PAGES, args };

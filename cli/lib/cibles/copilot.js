@@ -3,7 +3,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { Cible, shellClaude, PASSE, args } = require("./cible");
+const { Cible, shellClaude, PASSE, args, PAGES } = require("./cible");
 const { idSur, entreesPatch, refusReecriture } = require("../gardes");
 const { maison } = require("../chemins");
 const { yaml } = require("../textes");
@@ -26,6 +26,7 @@ class Copilot extends Cible {
       fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
       debut: "mémoire synchronisée, travail en cours rappelé",
       sousAgents: "posés, sans droit d'écriture pour les relecteurs",
+      pages: PAGES,
     };
   }
 

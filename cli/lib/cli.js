@@ -266,7 +266,7 @@ function etatGardes(installation) {
         : `Garde-fous pour ${c.libelle} : posés ; à vérifier dans l'outil : à la première commande, le message « Pulse vérifie… » ou un refus expliqué par Pulse montre qu'ils répondent.`,
     );
     const couv = c.couverture;
-    if (!absents.length && couv) lignes.push(`  avant un appel d'outil : ${couv.avant}`, `  fin de tour : ${couv.fin}`, `  début de session : ${couv.debut}`);
+    if (!absents.length && couv) lignes.push(`  avant un appel d'outil : ${couv.avant}`, `  fin de tour : ${couv.fin}`, `  début de session : ${couv.debut}`, `  pages dans le navigateur : ${couv.pages}`);
   }
   return lignes;
 }

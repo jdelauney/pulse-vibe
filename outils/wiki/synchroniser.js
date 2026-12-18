@@ -153,11 +153,11 @@ function blocOutils() {
   const lignes = CIBLES.map((c) => {
     const v = c.couverture;
     const source = c.essaye ? `essayé dans l'outil le ${c.essaye}` : "d'après la documentation de l'outil, rejouée chaque semaine ; pas encore essayé dans l'outil";
-    return `<tr><td>${echapper(c.libelle)}</td>${[v.avant, v.fin, v.debut, v.sousAgents, source].map(cellule).join("")}</tr>`;
+    return `<tr><td>${echapper(c.libelle)}</td>${[v.avant, v.fin, v.debut, v.sousAgents, v.pages, source].map(cellule).join("")}</tr>`;
   });
   return [
     "<table>",
-    "<thead><tr><th>Outil</th><th>Avant une action</th><th>À la fin de chaque réponse</th><th>À l'ouverture d'une session</th><th>Assistants spécialisés</th><th>Source</th></tr></thead>",
+    "<thead><tr><th>Outil</th><th>Avant une action</th><th>À la fin de chaque réponse</th><th>À l'ouverture d'une session</th><th>Assistants spécialisés</th><th>Pages dans le navigateur</th><th>Source</th></tr></thead>",
     "<tbody>",
     ...lignes,
     "</tbody>",

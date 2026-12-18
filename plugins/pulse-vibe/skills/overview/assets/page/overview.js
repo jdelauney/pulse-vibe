@@ -1,4 +1,4 @@
-// Pulse – coquille de la visite : données, adresse (#vue=…&element=…), menu, panneau des sources, rafraîchissement.
+// Pulse – coquille de la visite : données, adresse (#vue=…&element=…), menu latéral repliable, thème sombre ou clair, sections repliables, panneau des sources, rafraîchissement.
 // Chaque vue s'inscrit par PulseOverview.enregistrer({ id, titre, question, menu, disponible(PO), rendre(conteneur, PO, element) }).
 // Aucune ressource réseau ; scripts classiques (les modules ES sont refusés quand la page est ouverte depuis le disque).
 (function () {
@@ -313,6 +313,7 @@
     if (dispo !== true) {
       PO.ajouter(main, PO.el("h1", { texte: v.titre }), PO.el("p", { class: "question", texte: v.question }), PO.el("p", { class: "vide", texte: dispo }));
     } else v.rendre(main, PO, element);
+    panneaux(main, v.id);
     document.getElementById("nom-application").textContent = PO.titreApplication();
     document.title = (v.titre ? v.titre + " · " : "") + "Visite de " + PO.titreApplication();
     menu();
@@ -320,6 +321,8 @@
     if (element) {
       const cible = main.querySelector('[data-id="' + CSS.escape(element) + '"]');
       if (cible) {
+        const corps = cible.closest(".panneau-corps");
+        if (corps && corps.hidden) basculerPanneau(corps.previousElementSibling.querySelector(".panneau-bouton"), true);
         cible.classList.add("surligne");
         if (!memeVue) cible.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
@@ -334,6 +337,122 @@
       PO.annoncer("Vue « " + v.titre + " » affichée");
     }
     if (PO.apresAffichage) PO.apresAffichage();
+  };
+
+  // ------------------------------------------------------------------ sections repliables
+  // Chaque titre h2 posé directement dans la vue devient l'en-tête d'un panneau repliable (bouton dans le titre,
+  // aria-expanded) ; le contenu jusqu'au titre suivant passe dans le corps. L'état est gardé pour la session du navigateur.
+  const MEMOIRE_PANNEAUX = "pulse-overview-panneaux";
+  const lireMemoire = (cle) => {
+    try {
+      return JSON.parse(sessionStorage.getItem(cle) || "{}");
+    } catch {
+      return {};
+    }
+  };
+  const ecrireMemoire = (cle, valeur) => {
+    try {
+      sessionStorage.setItem(cle, JSON.stringify(valeur));
+    } catch {
+      // Stockage refusé (navigation privée stricte) : l'état n'est simplement pas gardé.
+    }
+  };
+  function basculerPanneau(bouton, ouvrir) {
+    const corps = document.getElementById(bouton.getAttribute("aria-controls"));
+    bouton.setAttribute("aria-expanded", String(ouvrir));
+    corps.hidden = !ouvrir;
+    const memoire = lireMemoire(MEMOIRE_PANNEAUX);
+    if (ouvrir) delete memoire[bouton.dataset.cle];
+    else memoire[bouton.dataset.cle] = 1;
+    ecrireMemoire(MEMOIRE_PANNEAUX, memoire);
+  }
+  function panneaux(main, vue) {
+    const titres = [...main.children].filter((n) => n.tagName === "H2");
+    if (!titres.length) return;
+    const memoire = lireMemoire(MEMOIRE_PANNEAUX);
+    const boutons = titres.map((h2, i) => {
+      const section = PO.el("section", { class: "panneau" });
+      const corps = PO.el("div", { class: "panneau-corps", id: "panneau-" + vue + "-" + i });
+      h2.before(section);
+      let suivant = section.nextSibling.nextSibling;
+      while (suivant && !(suivant.nodeType === 1 && /^H[12]$/.test(suivant.tagName))) {
+        const n = suivant;
+        suivant = suivant.nextSibling;
+        corps.appendChild(n);
+      }
+      const cle = vue + "|" + h2.textContent;
+      const ouvert = !memoire[cle];
+      const bouton = PO.el("button", { type: "button", class: "panneau-bouton", "aria-expanded": String(ouvert), "aria-controls": corps.id, "data-cle": cle });
+      bouton.append(...h2.childNodes);
+      bouton.addEventListener("click", () => basculerPanneau(bouton, bouton.getAttribute("aria-expanded") !== "true"));
+      h2.appendChild(bouton);
+      corps.hidden = !ouvert;
+      section.append(h2, corps);
+      return bouton;
+    });
+    if (boutons.length < 3) return;
+    const tout = PO.el("button", { type: "button", class: "bouton-discret" });
+    const libeller = () => (tout.textContent = boutons.some((b) => b.getAttribute("aria-expanded") === "true") ? "Tout replier" : "Tout déplier");
+    tout.addEventListener("click", () => {
+      const ouvrir = tout.textContent === "Tout déplier";
+      boutons.forEach((b) => basculerPanneau(b, ouvrir));
+      libeller();
+    });
+    boutons.forEach((b) => b.addEventListener("click", libeller));
+    libeller();
+    boutons[0].closest(".panneau").before(PO.el("div", { class: "outils-panneaux" }, tout));
+  }
+
+  // ------------------------------------------------------------------ menu latéral : fixe, repliable (grand écran), tiroir (petit écran)
+  const MEMOIRE_MENU = "pulse-overview-menu";
+  const petitEcran = () => matchMedia("(max-width: 960px)").matches;
+  function poserMenu(ouvert, garder) {
+    document.body.classList.toggle("menu-replie", !ouvert);
+    document.getElementById("bouton-menu").setAttribute("aria-expanded", String(ouvert));
+    document.getElementById("voile").hidden = !(ouvert && petitEcran());
+    document.getElementById("laterale").inert = !ouvert;
+    if (garder && !petitEcran()) {
+      try {
+        localStorage.setItem(MEMOIRE_MENU, ouvert ? "ouvert" : "replie");
+      } catch {
+        // Stockage refusé : le choix vaut pour cette page seulement.
+      }
+    }
+  }
+  PO.basculerMenu = (ouvrir) => {
+    const ouvert = !document.body.classList.contains("menu-replie");
+    poserMenu(ouvrir === undefined ? !ouvert : ouvrir, true);
+  };
+  function menuInitial() {
+    let garde = null;
+    try {
+      garde = localStorage.getItem(MEMOIRE_MENU);
+    } catch {
+      garde = null;
+    }
+    poserMenu(petitEcran() ? false : garde !== "replie", false);
+  }
+
+  // ------------------------------------------------------------------ thème sombre (charte, par défaut) ou clair, gardé dans le navigateur
+  const MEMOIRE_THEME = "pulse-overview-theme";
+  function libellerTheme() {
+    const clair = document.documentElement.dataset.theme === "clair";
+    const texte = clair ? "Passer au thème sombre" : "Passer au thème clair";
+    const bouton = document.getElementById("bouton-theme");
+    bouton.setAttribute("aria-label", texte);
+    bouton.title = texte;
+  }
+  PO.basculerTheme = function () {
+    const clair = document.documentElement.dataset.theme !== "clair";
+    if (clair) document.documentElement.dataset.theme = "clair";
+    else delete document.documentElement.dataset.theme;
+    try {
+      localStorage.setItem(MEMOIRE_THEME, clair ? "clair" : "sombre");
+    } catch {
+      // Stockage refusé : le choix vaut pour cette page seulement.
+    }
+    libellerTheme();
+    PO.annoncer(clair ? "Thème clair" : "Thème sombre");
   };
 
   function pied() {
@@ -382,8 +501,12 @@
 
   // ------------------------------------------------------------------ clavier
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") PO.fermerSources();
+    if (ev.key === "Escape") {
+      if (!document.getElementById("sources").hidden) PO.fermerSources();
+      else if (petitEcran() && !document.body.classList.contains("menu-replie")) PO.basculerMenu(false);
+    }
     if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
+    if (ev.key === "m" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) PO.basculerMenu();
     if (ev.key === "i" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
       const porteur = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-id]");
       if (porteur) {
@@ -396,6 +519,15 @@
   PO.demarrer = function () {
     PO.charger();
     debutRafraichir = Date.now();
+    menuInitial();
+    libellerTheme();
+    document.getElementById("bouton-theme").addEventListener("click", PO.basculerTheme);
+    document.getElementById("bouton-menu").addEventListener("click", () => PO.basculerMenu());
+    document.getElementById("voile").addEventListener("click", () => PO.basculerMenu(false));
+    document.getElementById("menu").addEventListener("click", (ev) => {
+      if (ev.target.closest("a") && petitEcran()) PO.basculerMenu(false);
+    });
+    matchMedia("(max-width: 960px)").addEventListener("change", menuInitial);
     window.addEventListener("hashchange", PO.afficher);
     if (!location.hash && PO.donnees.meta.ouvrir && PO.element(PO.donnees.meta.ouvrir)) history.replaceState(null, "", PO.adresse("fiche", PO.donnees.meta.ouvrir));
     PO.afficher();

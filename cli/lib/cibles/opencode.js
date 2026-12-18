@@ -4,7 +4,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { Cible, PASSE, args } = require("./cible");
+const { Cible, PASSE, args, PAGES } = require("./cible");
 const { idSur, entreesPatch, refusAccord, refusReecriture } = require("../gardes");
 const { lireFrontmatter, valeur, reecrire, yaml } = require("../textes");
 
@@ -32,6 +32,7 @@ class OpenCode extends Cible {
       fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
       debut: "mémoire synchronisée, travail en cours ajouté aux instructions de la session",
       sousAgents: "posés, modification de fichiers refusée aux relecteurs",
+      pages: PAGES,
     };
   }
 
