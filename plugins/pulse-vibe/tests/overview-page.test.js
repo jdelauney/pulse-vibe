@@ -72,7 +72,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
   try {
     assert.strictEqual(await ev("document.querySelector('main h1').textContent"), "Atelier Terre");
     const vues = await ev("[...document.querySelectorAll('#menu a')].map((a) => a.getAttribute('href'))");
-    assert.strictEqual(vues.length, 15, "quatorze vues et les écarts");
+    assert.strictEqual(vues.length, 18, "dix-huit vues au menu");
     for (const h of vues) {
       await aller(h);
       assert.ok(await ev("Boolean(document.querySelector('main h1') && document.querySelector('main h1').textContent.trim())"), h);
@@ -506,6 +506,85 @@ test("page : vues du lot E (vérifié, droits, services, glossaire) et accueil (
     assert.match(await ev("document.querySelector('main').innerText"), /Créneau[\s\S]*Apparaît à \d+ endroit/);
     await aller("#vue=fiche&element=us%3AUS-002");
     assert.match(await ev("document.querySelector('main').innerText"), /Test à la main\s+Tester la réservation/);
+  } finally {
+    await s.fermer();
+  }
+});
+
+// Lot U (spec du 2026-12-18) : lien VS Code, recherche, filtre par fonctionnalité, export, survol de la base de
+// données, suivre une action, notes personnelles, version imprimable.
+test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre, notes, livret)", { skip: sansNavigateur, timeout: 120000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-u-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-u-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK);
+  ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
+  const p = construire(d);
+  const { s, ev, aller, schemasPrets } = await session(p.page);
+  const attendreQue = async (expr) => {
+    for (let i = 0; i < 40 && !(await ev(expr)); i++) await attendre(50);
+    return ev(expr);
+  };
+  try {
+    await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    // VS Code : chemin absolu du projet, puis la ligne.
+    await aller("#vue=fiche&element=table%3Acreneaux");
+    await ev("document.querySelector('.titre-fiche .bouton-sources').click()");
+    const href = await ev("document.querySelector('#sources .lien-editeur').getAttribute('href')");
+    assert.match(href, /^vscode:\/\/file\/.+\/src\/db\/ateliers\/creneau\.table\.ts:4$/);
+    await ev("PulseOverview.fermerSources()");
+    // Recherche : Ctrl+K, « reserv », Entrée ouvre la fiche.
+    await s.envoyer("Input.dispatchKeyEvent", { type: "keyDown", key: "k", code: "KeyK", modifiers: 2, windowsVirtualKeyCode: 75 });
+    assert.ok(await attendreQue("!document.getElementById('recherche').hidden"), "Ctrl+K ouvre la recherche");
+    await s.envoyer("Input.insertText", { text: "reserv" });
+    assert.ok(await attendreQue("document.querySelectorAll('#recherche-liste [role=option]').length > 0"));
+    const trouves = await ev("[...document.querySelectorAll('#recherche-liste [role=option] strong')].map((x) => x.textContent).join('|')");
+    assert.match(trouves, /Réserver/, "l'action trouvée");
+    assert.match(trouves, /reservations/i, "la table trouvée");
+    await s.envoyer("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    assert.ok(await attendreQue("/vue=fiche/.test(location.hash)"), "Entrée ouvre une fiche");
+    assert.ok(await ev("document.getElementById('recherche').hidden"));
+    // Filtre : US-002 met en avant ses éléments, atténue les autres.
+    await aller("#vue=arborescence");
+    await ev("PulseOverview.choisirFiltre('us:US-002')");
+    assert.ok(await ev("document.querySelectorAll('#contenu .hors-filtre').length > 0"), "des éléments atténués");
+    assert.ok(!(await ev("document.querySelector('#contenu [data-id=\"us:US-002\"]').classList.contains('hors-filtre')")), "l'US filtrée reste pleine");
+    assert.strictEqual(await ev("document.getElementById('filtre-us').value"), "us:US-002");
+    await ev("PulseOverview.choisirFiltre('')");
+    assert.strictEqual(await ev("document.querySelectorAll('#contenu .hors-filtre').length"), 0);
+    // Export : le SVG d'un schéma, avec son fond.
+    await aller("#vue=donnees");
+    await schemasPrets();
+    const svg = await ev("PulseOverview.texteSvg(document.querySelector('.schema-mermaid'))");
+    assert.match(svg, /^<\?xml[\s\S]*<svg[\s\S]*<rect /);
+    // Survol : la table sans lien s'atténue quand on survole « reservations ».
+    await ev("document.querySelector('.noeud-table[data-id=\"table:reservations\"]').dispatchEvent(new MouseEvent('mouseenter'))");
+    assert.ok(await ev("document.querySelector('.noeud-table[data-id=\"table:session\"]').classList.contains('attenue')"), "table non reliée atténuée");
+    assert.ok(!(await ev("document.querySelector('.noeud-table[data-id=\"table:creneaux\"]').classList.contains('attenue')")), "table reliée pleine");
+    await ev("document.querySelector('.noeud-table[data-id=\"table:reservations\"]').dispatchEvent(new MouseEvent('mouseleave'))");
+    assert.strictEqual(await ev("document.querySelectorAll('.schema-mermaid .attenue').length"), 0);
+    // Suivre une action : l'action et la table qu'elle écrit, nœuds cliquables.
+    await aller("#vue=suivre&element=action%3Areserver");
+    await schemasPrets();
+    assert.match(await ev("document.querySelector('.schema-mermaid').schema.source"), /Réserver[\s\S]*-->\|"écrit"\|/);
+    assert.ok(await ev("Boolean(document.querySelector('.schema-noeud[data-id=\"table:reservations\"]'))"));
+    // Notes : gardées dans le navigateur, retrouvées après rechargement, copiables.
+    await aller("#vue=fiche&element=table%3Acreneaux");
+    await ev("document.querySelector('.bouton-note').click()");
+    await ev("(() => { const z = document.querySelector('.zone-note'); z.value = 'Pourquoi des places ?'; z.dispatchEvent(new Event('input')); })()");
+    await s.envoyer("Page.reload");
+    await attendre(800);
+    await aller("#vue=fiche&element=table%3Acreneaux");
+    assert.strictEqual(await ev("document.querySelector('.zone-note').value"), "Pourquoi des places ?");
+    await aller("#vue=notes");
+    assert.match(await ev("document.querySelector('.texte-notes').value"), /creneaux \(Table\) : Pourquoi des places \?/);
+    // Livret : ses sections, schémas dessinés.
+    await aller("#vue=livret");
+    await schemasPrets();
+    const sections = await ev("[...document.querySelectorAll('.section-livret')].map((x) => x.dataset.vue).join(',')");
+    assert.match(sections, /^accueil,.*fiche,processus.*donnees/);
+    assert.ok(await ev("document.querySelectorAll('.section-livret .schema-mermaid svg').length >= 2"));
   } finally {
     await s.fermer();
   }

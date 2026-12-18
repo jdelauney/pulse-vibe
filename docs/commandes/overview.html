@@ -92,7 +92,7 @@
 <table>
 <thead><tr><th>Vue</th><th>Ce qu'elle montre</th></tr></thead>
 <tbody>
-<tr><td>Accueil</td><td>Votre application en quelques chiffres, et les documents trouvés.</td></tr>
+<tr><td>Accueil</td><td>Votre application en quelques chiffres, ce qui a changé depuis votre dernière visite, et où en est la mise en ligne.</td></tr>
 <tr><td>Carte de l'application</td><td>Les personnes, les parties de l'application, les informations gardées et les services extérieurs, et qui travaille avec qui.</td></tr>
 <tr><td>Arborescence</td><td>Les fonctionnalités, leurs user stories, leurs critères et leurs scénarios, chacun avec sa fiche.</td></tr>
 <tr><td>Processus</td><td>Le déroulé d'une user story, étape par étape, tiré de ses scénarios ; Pulse y ajoute quel exemple en suit un autre.</td></tr>
@@ -102,8 +102,15 @@
 <tr><td>Base de données</td><td>Les informations enregistrées et leurs liens. Avec le pack Next.js : les tables de votre base, leurs colonnes en mots et un schéma ; sinon, les informations du glossaire.</td></tr>
 <tr><td>Classes</td><td>Avec le pack Next.js : comment le code répartit les rôles. Les traitements, les contrats qu'ils attendent, et ce qui les réalise (la base, un service extérieur).</td></tr>
 <tr><td>Dépendances et complexité</td><td>Avec le pack Next.js : les parties du code et leurs liens, les boucles d'imports à suivre pas à pas, les liens à vérifier d'après l'architecture, et les fonctions aux chemins les plus nombreux.</td></tr>
-<tr><td>Écarts</td><td>Ce qui est décrit sans test, et les noms qui diffèrent d'un document à l'autre.</td></tr>
+<tr><td>Suivre une action</td><td>Une action de bout en bout : l'écran qui la lance, les champs remplis, les règles appliquées, l'endroit où l'information est gardée.</td></tr>
+<tr><td>Qui a droit à quoi</td><td>Avec le pack Next.js : pour chaque écran et chaque action, qui peut l'ouvrir ou la lancer.</td></tr>
+<tr><td>Services et réglages</td><td>Avec le pack Next.js : les services extérieurs et les réglages dont l'application a besoin. Leur nom seulement : les valeurs restent hors de la page.</td></tr>
+<tr><td>Glossaire</td><td>Les mots de votre métier, et les écrans, tables et classes où chacun apparaît.</td></tr>
+<tr><td>Ce qui est vérifié</td><td>Pour chaque fonctionnalité, ses résultats attendus : vérifiés par un test, prévus, à tester à la main, ou sans vérification.</td></tr>
+<tr><td>Écarts</td><td>Ce qui est décrit sans test, et les noms qui diffèrent d'un document à l'autre, avec l'évolution depuis votre dernière visite.</td></tr>
 <tr><td>Exploration guidée</td><td>Une visite pas à pas, d'une vue à l'autre, à partir d'une action concrète.</td></tr>
+<tr><td>Mes notes</td><td>Les notes que vous avez écrites sur les fiches, gardées dans votre navigateur, à copier d'un clic.</td></tr>
+<tr><td>Version imprimable</td><td>Toute la visite à la suite, pour l'imprimer ou l'enregistrer en PDF, comme support de formation.</td></tr>
 </tbody>
 </table>
 <figure class="capture"><img src="../assets/captures/overview-carte.png" alt="la carte d'une application de réservation d'ateliers : les personnes, les parties de l'application, les informations gardées et les services extérieurs, chaque phrase avec son niveau." loading="lazy" width="1440" height="900"><figcaption>La carte de l'application, rédigée par Pulse : chaque phrase dit d'où elle vient.</figcaption></figure>
@@ -127,6 +134,15 @@
 </ul>
 <figure class="capture"><img src="../assets/captures/overview-dependances.png" alt="la vue Dépendances : les pages, puis pour les créneaux et les réservations les écrans et actions, le stockage et le métier, reliés par des traits." loading="lazy" width="1440" height="900"><figcaption>Les parties du code et leurs liens : les pages utilisent les écrans et actions, qui utilisent le stockage, puis le métier.</figcaption></figure>
 <p>Le code que Pulse a posé au départ et avec ses recettes est replié sous « Code fourni par Pulse » : vous voyez d'abord le code propre à votre application.</p>
+<h3>Se déplacer dans la visite</h3>
+<ul>
+<li><strong>Chercher</strong> : <kbd>Ctrl</kbd> <kbd>K</kbd> ou <kbd>/</kbd> ouvre la recherche, sur tous les écrans, tables, fonctionnalités et mots de la visite.</li>
+<li><strong>Une fonctionnalité à la fois</strong> : le choix en haut de la page atténue tout ce qui ne la concerne pas, dans chaque vue.</li>
+<li><strong>Ouvrir dans VS Code</strong> : dans le panneau des sources, chaque fichier s'ouvre à la bonne ligne.</li>
+<li><strong>Les schémas</strong> : déplacez-les à la souris, zoomez à la molette, passez en plein écran, ou enregistrez-les en image (SVG ou PNG).</li>
+<li><strong>Ce qui a changé</strong> : depuis votre dernière visite, les éléments nouveaux ou modifiés portent une marque.</li>
+<li><strong>Thème</strong> : le bouton en haut à droite passe du thème sombre au clair.</li>
+</ul>
 </section>
 
 <section id="risques">

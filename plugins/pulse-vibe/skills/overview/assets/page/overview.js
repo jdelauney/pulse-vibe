@@ -176,12 +176,20 @@
       (e.sources || []).length
         ? PO.el("ul", { class: "liste-sources" }, e.sources.map((s) => PO.el("li", {},
             PO.el("code", { texte: s.chemin + (s.ligne ? " · ligne " + s.ligne : "") }),
-            s.extrait ? PO.el("q", { texte: s.extrait }) : null)))
+            s.extrait ? PO.el("q", { texte: s.extrait }) : null,
+            PO.lienEditeur(s))))
         : PO.el("p", { texte: "Aucun fichier ne le dit." }),
       PO.el("p", { class: "aide", texte: "Chemin relatif au dossier du projet. « Repéré dans le code » veut dire qu'un test cite cet exemple, pas que le test réussit." }),
     );
     panneau.hidden = false;
     document.getElementById("sources-titre").focus();
+  };
+  /** Le lien « Ouvrir dans VS Code » d'une source (chemin du projet connu : meta.racine), ou null. */
+  PO.lienEditeur = function (s) {
+    const racine = PO.donnees.meta.racine;
+    if (!racine || !s || !s.chemin) return null;
+    const href = "vscode://file/" + encodeURI(racine.replace(/\/+$/, "") + "/" + s.chemin) + (s.ligne ? ":" + s.ligne : "");
+    return PO.el("a", { class: "lien-editeur", href, texte: "Ouvrir dans VS Code" });
   };
   PO.fermerSources = function () {
     const panneau = document.getElementById("sources");
@@ -417,6 +425,76 @@
     }
   }, true);
 
+  // Export d'un schéma : le SVG tel que dessiné (styles de Mermaid compris, fond du thème, à sa taille réelle), ou une
+  // image PNG deux fois plus grande. Si le navigateur refuse l'image PNG (étiquettes HTML dans le dessin), le dire.
+  PO.texteSvg = function (cadre) {
+    const svg = cadre.vue.querySelector("svg");
+    if (!svg) return "";
+    const copie = svg.cloneNode(true);
+    const vb = svg.viewBox.baseVal;
+    copie.removeAttribute("style");
+    copie.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    copie.setAttribute("width", vb.width);
+    copie.setAttribute("height", vb.height);
+    const fond = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    for (const [k, v] of Object.entries({ x: vb.x, y: vb.y, width: vb.width, height: vb.height, fill: getComputedStyle(document.body).backgroundColor })) fond.setAttribute(k, v);
+    copie.insertBefore(fond, copie.firstChild);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(copie);
+  };
+  const nomFichier = (cadre, ext) => "schema-" + String(cadre.getAttribute("aria-label") || "visite").replace(/^Schéma : /, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "." + ext;
+  function telecharger(blob, nom) {
+    const a = PO.el("a", { href: URL.createObjectURL(blob), download: nom });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
+  }
+  PO.exporterSchema = function (cadre, format) {
+    const texte = PO.texteSvg(cadre);
+    if (!texte) return Promise.resolve(false);
+    if (format === "svg") {
+      telecharger(new Blob([texte], { type: "image/svg+xml" }), nomFichier(cadre, "svg"));
+      return Promise.resolve(true);
+    }
+    return new Promise((ok) => {
+      const vb = cadre.vue.querySelector("svg").viewBox.baseVal;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = Math.ceil(vb.width * 2);
+          c.height = Math.ceil(vb.height * 2);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob((b) => (b ? (telecharger(b, nomFichier(cadre, "png")), ok(true)) : (refusPng(cadre), ok(false))), "image/png");
+        } catch (e) {
+          refusPng(cadre);
+          ok(false);
+        }
+      };
+      img.onerror = () => (refusPng(cadre), ok(false));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(texte);
+    });
+  };
+  function refusPng(cadre) {
+    PO.annoncer("Le navigateur refuse l'image PNG de ce schéma : téléchargez le SVG, qui s'ouvre dans tout navigateur.");
+    const p = cadre.querySelector(".refus-export") || cadre.insertBefore(PO.el("p", { class: "aide refus-export" }), cadre.vue);
+    p.textContent = "Le navigateur refuse l'image PNG de ce schéma : téléchargez le SVG, qui s'ouvre dans tout navigateur.";
+  }
+  function menuExport(cadre, bouton) {
+    const ouvert = cadre.querySelector(".menu-export");
+    if (ouvert) {
+      ouvert.remove();
+      bouton.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const fermer = () => (menu.remove(), bouton.setAttribute("aria-expanded", "false"), bouton.focus());
+    const choix = (texte, format) => PO.el("button", { type: "button", role: "menuitem", class: "bouton-schema", texte, onclick: () => (PO.exporterSchema(cadre, format), fermer()) });
+    const menu = PO.el("div", { class: "menu-export", role: "menu", "aria-label": "Format du schéma",
+      onkeydown: (ev) => ev.key === "Escape" && (ev.stopPropagation(), fermer()) }, choix("Image SVG", "svg"), choix("Image PNG", "png"));
+    cadre.outils.after(menu);
+    bouton.setAttribute("aria-expanded", "true");
+    menu.querySelector("button").focus();
+  }
+
   /** Un schéma Mermaid dessiné dans un cadre, avec ses boutons de navigation ; apres(svg) reçoit le dessin (liens, touches). */
   PO.schema = function (source, titre, apres) {
     const bouton = (texte, aide, action) => PO.el("button", { type: "button", class: "bouton-schema", "aria-label": aide, title: aide, texte, onclick: () => cadre.nav && action(cadre.nav) });
@@ -432,6 +510,9 @@
       bouton("+", "Zoom avant", (n) => n.zoomer(1.25)),
       bouton("Ajuster", "Ajuster le schéma à sa place", (n) => n.ajuster()),
       PO.el("span", { class: "separateur-outils", "aria-hidden": "true" }));
+    const exporter = PO.el("button", { type: "button", class: "bouton-schema", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Télécharger le schéma", title: "Télécharger le schéma (SVG ou PNG)", texte: "⤓",
+      onclick: (ev) => menuExport(cadre, ev.currentTarget) });
+    outils.append(exporter);
     const pleinEcran = PO.el("button", { type: "button", class: "bouton-schema bouton-plein-ecran", "aria-pressed": "false", "aria-label": "Voir le schéma en plein écran", title: "Voir le schéma en plein écran (touche f)", texte: "⛶", onclick: () => basculerPleinEcran(cadre) });
     outils.append(pleinEcran);
     const vue = PO.el("div", { class: "schema-vue", tabindex: "0", "aria-label": "Schéma : " + titre + ". Glissez pour le déplacer, molette pour zoomer ; au clavier : flèches, + et −, 0 pour ajuster, f pour le plein écran." });
@@ -467,7 +548,7 @@
       });
     }
   };
-  PO.redessinerSchemas = () => document.querySelectorAll(".schema-mermaid").forEach(dessinerSchema);
+  PO.redessinerSchemas = () => Promise.all([...document.querySelectorAll(".schema-mermaid")].map(dessinerSchema));
 
   // ------------------------------------------------------------------ vues rédigées par Pulse (voie hybride)
   /** Les vues rédigées d'un type, dans l'ordre de vues.json. */
@@ -745,8 +826,8 @@
       // Stockage refusé : le choix vaut pour cette page seulement.
     }
     libellerTheme();
-    PO.redessinerSchemas();
     PO.annoncer(clair ? "Thème clair" : "Thème sombre");
+    return PO.redessinerSchemas();
   };
 
   function pied() {

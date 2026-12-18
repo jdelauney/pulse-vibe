@@ -27,7 +27,7 @@
     id: "services",
     titre: "Services et réglages",
     question: "De quoi l'application dépend-elle pour fonctionner ?",
-    menu: 12,
+    menu: 13,
     disponible: () => (PO.parType("service").length || PO.parType("reglage").length ? true : "Aucun service extérieur ni réglage relevés dans le projet."),
     rendre(main) {
       const services = PO.parType("service");

@@ -11,7 +11,7 @@
     id: "droits",
     titre: "Qui a droit à quoi",
     question: "Qui peut voir chaque écran et lancer chaque action ?",
-    menu: 9,
+    menu: 10,
     disponible: () => (PO.parType("ecran").length || PO.parType("action").length ? true : "Aucun écran ni action relevés dans le code : la vue demande un pack de pile."),
     rendre(main) {
       const elements = SORTES.flatMap((t) => PO.parType(t));

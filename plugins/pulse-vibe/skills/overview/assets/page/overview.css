@@ -135,7 +135,7 @@ kbd { font-family: inherit; font-weight: 500; font-size: 0.8125rem; padding: 0 0
 .icone-menu { position: relative; }
 .icone-menu::before { position: absolute; top: -6px; }
 .icone-menu::after { position: absolute; top: 6px; }
-.bouton-theme { min-height: 0; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 9999px; display: inline-grid; place-items: center; flex: none; margin-left: auto; }
+.bouton-theme { min-height: 0; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 9999px; display: inline-grid; place-items: center; flex: none; }
 .bouton-theme svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bouton-theme .icone-soleil, :root[data-theme="clair"] .bouton-theme .icone-lune { display: none; }
 :root[data-theme="clair"] .bouton-theme .icone-soleil { display: block; }
@@ -497,3 +497,61 @@ li.change-retire { color: var(--texte-doux); text-decoration: line-through; }
 .liste-reglages { padding-left: 0; list-style: none; }
 .liste-reglages > li { max-width: none; padding: 0.2rem 0; }
 .liste-reglages code { font-size: 0.85rem; }
+
+/* Barre du haut : filtre par fonctionnalité et recherche. */
+.outils-haut { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; min-width: 0; }
+.filtre-us select { max-width: 16rem; height: 2.5rem; padding: 0 2rem 0 0.9rem; border: 1px solid var(--bord); border-radius: 9999px; background: var(--fond-doux); color: var(--texte); font: inherit; font-size: 0.875rem; }
+.filtre-actif .filtre-us select { border-color: var(--mauve-remanence); color: var(--decrit-texte); }
+.bouton-recherche { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 0; height: 2.5rem; padding: 0 0.9rem; border-radius: 9999px; font-size: 0.875rem; color: var(--texte-doux); }
+.bouton-recherche svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bouton-recherche kbd { padding: 0 0.35rem; border: 1px solid var(--bord); border-radius: 6px; font: inherit; font-size: 0.75rem; }
+@media (max-width: 720px) { .bouton-recherche span, .bouton-recherche kbd { display: none; } .filtre-us select { max-width: 9rem; } }
+.hors-filtre { opacity: 0.35; transition: opacity 150ms; }
+.hors-filtre:hover, .hors-filtre:focus-within { opacity: 0.8; }
+.lien-editeur { display: inline-block; margin-top: 0.35rem; font-size: 0.875rem; }
+
+/* Recherche. */
+.recherche { position: fixed; inset: 0; z-index: 70; display: grid; align-items: start; justify-items: center; padding-top: 12vh; background: rgb(0 0 0 / 0.55); }
+.recherche[hidden] { display: none; }
+.recherche-boite { width: min(40rem, 92vw); border: 1px solid var(--bord-fort); border-radius: var(--rayon); background: var(--fond-doux); box-shadow: var(--ombre-panneau); overflow: hidden; }
+.recherche-champ { width: 100%; height: 3.25rem; padding: 0 1.25rem; border: 0; border-bottom: 1px solid var(--bord); background: transparent; color: var(--texte); font: inherit; font-size: 1.05rem; }
+.recherche-champ:focus { outline: none; }
+.recherche-resultats { max-height: 55vh; margin: 0; padding: 0.4rem; overflow-y: auto; list-style: none; }
+.recherche-resultats li { max-width: none; display: flex; align-items: baseline; gap: 0.6rem; padding: 0.5rem 0.75rem; border-radius: var(--rayon-controle); cursor: pointer; }
+.recherche-resultats li[aria-selected="true"] { background: var(--fond-attenue); box-shadow: inset 3px 0 0 var(--accent); }
+.recherche-resultats .type-resultat { margin-left: auto; color: var(--texte-doux); font-size: 0.8rem; white-space: nowrap; }
+.recherche-resultats .detail-resultat { color: var(--texte-doux); font-size: 0.8rem; }
+.recherche-vide { padding: 1rem 1.25rem; color: var(--texte-doux); }
+.menu-export { align-self: flex-end; display: flex; gap: 0.25rem; margin: 0.35rem 0.5rem 0; padding: 0.25rem; border: 1px solid var(--bord); border-radius: var(--rayon-controle); background: var(--fond); }
+.refus-export { margin: 0.35rem 0.75rem 0; }
+.schema-mermaid .attenue { opacity: 0.2; transition: opacity 150ms; }
+
+/* Notes personnelles. */
+.bloc-note { margin: 0.75rem 0 1rem; }
+.bouton-note { min-height: 0; padding: 0.35rem 0.9rem; border-radius: 9999px; font-size: 0.875rem; }
+.corps-note { margin-top: 0.6rem; }
+.corps-note label { display: block; margin-bottom: 0.35rem; color: var(--texte-doux); font-size: 0.875rem; }
+.zone-note, .texte-notes { width: 100%; max-width: 60ch; padding: 0.6rem 0.75rem; border: 1px solid oklch(61.479% 0.04075 320.305 / 0.8); border-radius: var(--rayon-controle); background: var(--fond); color: var(--texte); font: inherit; resize: vertical; }
+.zone-note:focus, .texte-notes:focus { outline: 2px solid oklch(0.68 0.2 30 / 50%); outline-offset: 1px; }
+.pastille-note { margin-left: 0.3rem; color: var(--decrit-texte); font-size: 0.9rem; }
+.texte-note { margin: 0.25rem 0 0; white-space: pre-wrap; }
+
+/* Livret : une section par vue, à la suite. */
+.section-livret { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--bord); }
+.section-livret h1 { font-size: 1.75rem; }
+
+/* Impression : le contenu seul, sur fond clair, schémas à leur taille ajustée. */
+@media print {
+  :root { color-scheme: light; --fond: #fff; --fond-doux: #fff; --fond-attenue: #f3f1f6; --texte: #16151f; --texte-doux: #4a4552; --bord: #d9d3e0; --lien: #5b2a73; }
+  body { background: #fff !important; color: #16151f; }
+  .laterale, .barre-haute, .pied, .voile, .sources, .barre-visite, .recherche, .schema-outils, .menu-export, .bouton-sources, .bouton-lecture, .bloc-note, .actions-livret, .panneau-bouton, .outils-panneaux, .choix-lateral, .actions-accueil { display: none !important; }
+  .colonne { margin: 0 !important; }
+  main { max-width: none; padding: 0; }
+  .panneau-corps[hidden], .lecture[hidden] { display: block !important; }
+  .panneau, .cadre-diagramme, .section-livret { break-inside: avoid; box-shadow: none; }
+  .mise-choix { display: block; }
+  .schema-vue { height: auto !important; overflow: visible; }
+  .schema-vue svg { position: static; transform: none !important; max-width: 100%; height: auto; margin: 0 auto; }
+  .section-livret { break-before: page; border-top: 0; }
+  a { color: inherit; text-decoration: none; }
+}

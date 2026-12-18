@@ -66,20 +66,32 @@
       lignes.push("  }");
     }
     // Le parent (table visée) à gauche : « un » de son côté, « un » ou « plusieurs » du côté de la table qui le cite.
+    // Les paires gardent l'ordre des traits dessinés, pour le survol (relier).
+    const paires = [];
     for (const t of tables) {
       for (const l of (t.details || {}).liensTables || []) {
         if (!ids.has(l.vers) || l.vers === t.id) continue;
         const gauche = l.obligatoire ? "||" : "|o";
         const droite = l.multiplicite === "un-vers-un" ? "o|" : "o{";
+        paires.push([l.vers, t.id]);
         lignes.push("  " + ids.get(l.vers) + " " + gauche + "--" + droite + " " + ids.get(t.id) + ' : "' + (l.multiplicite === "un-vers-un" ? "un seul" : "plusieurs") + '"');
       }
     }
-    return PO.schema(lignes.join("\n"), titre, (svg) => relier(svg, tables, ids));
+    return PO.schema(lignes.join("\n"), titre, (svg) => relier(svg, tables, ids, paires));
   }
 
   /** Rend chaque table du dessin cliquable : Entrée ou clic ouvre sa fiche, touche i ses sources ; le survol dit ses liens. */
-  function relier(svg, tables, ids) {
+  function relier(svg, tables, ids, paires) {
     if (!svg) return;
+    // Survol (ou focus) d'une table : elle, ses traits et les tables reliées restent pleins ; le reste s'atténue.
+    const traits = [...svg.querySelectorAll(".relationshipLine")];
+    const groupes = new Map();
+    const eclairer = (id) => {
+      const voisins = new Set([id]);
+      paires.forEach(([a, b]) => (a === id || b === id) && (voisins.add(a), voisins.add(b)));
+      for (const [tid, g] of groupes) g.classList.toggle("attenue", Boolean(id) && !voisins.has(tid));
+      traits.forEach((p, i) => p.classList.toggle("attenue", Boolean(id) && !(paires[i] && (paires[i][0] === id || paires[i][1] === id))));
+    };
     for (const t of tables) {
       // Mermaid nomme chaque table « <schéma>-entity-<nom>-<n> ».
       const motif = new RegExp("(^|-)entity-" + ids.get(t.id) + "-\\d+$");
@@ -95,6 +107,11 @@
       const titre = document.createElementNS("http://www.w3.org/2000/svg", "title");
       titre.textContent = [nomDe(t), ...phrases(t)].join("\n");
       g.prepend(titre);
+      groupes.set(t.id, g);
+      g.addEventListener("mouseenter", () => eclairer(t.id));
+      g.addEventListener("mouseleave", () => eclairer(null));
+      g.addEventListener("focus", () => eclairer(t.id));
+      g.addEventListener("blur", () => eclairer(null));
       g.addEventListener("click", ouvrir);
       g.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -135,7 +152,7 @@
     id: "donnees",
     titre: "Base de données",
     question: "Comment les informations enregistrées sont-elles reliées ?",
-    menu: 8,
+    menu: 9,
     disponible: () => (PO.parType("objet").length || PO.parType("table").length ? true : "Aucun schéma de données repéré dans les fichiers lus, et aucune information décrite dans le glossaire."),
     rendre(main) {
       PO.ajouter(main, PO.el("h1", { texte: "Les informations" }), PO.el("p", { class: "question", texte: this.question }));
