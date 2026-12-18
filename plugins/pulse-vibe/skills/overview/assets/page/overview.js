@@ -273,7 +273,7 @@
   }
 
   // Navigation dans un schéma : glisser avec la souris pour le déplacer, molette pour zoomer (autour du pointeur),
-  // boutons et touches (flèches, + et −, 0 pour ajuster). Le schéma s'ajuste à sa place tant qu'on n'a pas bougé.
+  // boutons et touches (flèches, + et −, 0 pour ajuster, f pour le plein écran). Le schéma s'ajuste à sa place tant qu'on n'a pas bougé.
   const ZOOM_MIN = 0.2;
   const ZOOM_MAX = 4;
   const PAS_DEPLACEMENT = 80;
@@ -372,13 +372,47 @@
     }, true);
     vue.addEventListener("keydown", (ev) => {
       if (ev.target !== vue || !nav()) return;
-      const actions = { ArrowLeft: () => nav().deplacer(PAS_DEPLACEMENT, 0), ArrowRight: () => nav().deplacer(-PAS_DEPLACEMENT, 0), ArrowUp: () => nav().deplacer(0, PAS_DEPLACEMENT), ArrowDown: () => nav().deplacer(0, -PAS_DEPLACEMENT), "+": () => nav().zoomer(1.25), "=": () => nav().zoomer(1.25), "-": () => nav().zoomer(0.8), "0": () => nav().ajuster() };
+      const actions = { ArrowLeft: () => nav().deplacer(PAS_DEPLACEMENT, 0), ArrowRight: () => nav().deplacer(-PAS_DEPLACEMENT, 0), ArrowUp: () => nav().deplacer(0, PAS_DEPLACEMENT), ArrowDown: () => nav().deplacer(0, -PAS_DEPLACEMENT), "+": () => nav().zoomer(1.25), "=": () => nav().zoomer(1.25), "-": () => nav().zoomer(0.8), "0": () => nav().ajuster(), f: () => basculerPleinEcran(cadre) };
       if (!actions[ev.key]) return;
       ev.preventDefault();
       actions[ev.key]();
     });
     if (window.ResizeObserver) new ResizeObserver(() => cadre.nav && !cadre.etat.manuel && cadre.nav.ajuster()).observe(vue);
   }
+
+  // Plein écran : celui du navigateur quand il l'accepte, sinon le cadre étendu à toute la fenêtre. Échap en sort ;
+  // le schéma s'ajuste à sa nouvelle place, à l'entrée comme à la sortie.
+  function etatPleinEcran(cadre, actif) {
+    cadre.classList.toggle("plein-ecran", actif);
+    document.documentElement.classList.toggle("schema-plein-ecran", actif);
+    cadre.pleinEcran.setAttribute("aria-pressed", String(actif));
+    const aide = actif ? "Quitter le plein écran" : "Voir le schéma en plein écran";
+    cadre.pleinEcran.setAttribute("aria-label", aide);
+    cadre.pleinEcran.title = aide + (actif ? " (Échap)" : " (touche f)");
+    requestAnimationFrame(() => cadre.nav && cadre.nav.ajuster());
+    if (actif) cadre.vue.focus();
+  }
+  function basculerPleinEcran(cadre) {
+    const actif = cadre.classList.contains("plein-ecran");
+    if (document.fullscreenElement === cadre) document.exitFullscreen();
+    else if (actif) etatPleinEcran(cadre, false);
+    else if (cadre.requestFullscreen) cadre.requestFullscreen().catch(() => etatPleinEcran(cadre, true));
+    else etatPleinEcran(cadre, true);
+  }
+  document.addEventListener("fullscreenchange", () => {
+    for (const c of document.querySelectorAll(".schema-mermaid")) {
+      const dedans = document.fullscreenElement === c;
+      if (dedans !== c.classList.contains("plein-ecran")) etatPleinEcran(c, dedans);
+    }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    const c = document.querySelector(".schema-mermaid.plein-ecran");
+    if (c && document.fullscreenElement !== c) {
+      ev.stopPropagation();
+      etatPleinEcran(c, false);
+    }
+  }, true);
 
   /** Un schéma Mermaid dessiné dans un cadre, avec ses boutons de navigation ; apres(svg) reçoit le dessin (liens, touches). */
   PO.schema = function (source, titre, apres) {
@@ -393,10 +427,13 @@
       bouton("−", "Zoom arrière", (n) => n.zoomer(0.8)),
       niveauZoom,
       bouton("+", "Zoom avant", (n) => n.zoomer(1.25)),
-      bouton("Ajuster", "Ajuster le schéma à sa place", (n) => n.ajuster()));
-    const vue = PO.el("div", { class: "schema-vue", tabindex: "0", "aria-label": "Schéma : " + titre + ". Glissez pour le déplacer, molette pour zoomer ; au clavier : flèches, + et −, 0 pour ajuster." });
+      bouton("Ajuster", "Ajuster le schéma à sa place", (n) => n.ajuster()),
+      PO.el("span", { class: "separateur-outils", "aria-hidden": "true" }));
+    const pleinEcran = PO.el("button", { type: "button", class: "bouton-schema bouton-plein-ecran", "aria-pressed": "false", "aria-label": "Voir le schéma en plein écran", title: "Voir le schéma en plein écran (touche f)", texte: "⛶", onclick: () => basculerPleinEcran(cadre) });
+    outils.append(pleinEcran);
+    const vue = PO.el("div", { class: "schema-vue", tabindex: "0", "aria-label": "Schéma : " + titre + ". Glissez pour le déplacer, molette pour zoomer ; au clavier : flèches, + et −, 0 pour ajuster, f pour le plein écran." });
     const cadre = PO.el("div", { class: "cadre-diagramme schema-mermaid", role: "group", "aria-label": "Schéma : " + titre }, outils, vue);
-    Object.assign(cadre, { schema: { source, apres }, outils, vue, niveauZoom, etat: { s: 1, x: 0, y: 0, manuel: false } });
+    Object.assign(cadre, { schema: { source, apres }, outils, vue, niveauZoom, pleinEcran, etat: { s: 1, x: 0, y: 0, manuel: false } });
     ecouterNavigation(cadre);
     dessinerSchema(cadre);
     return cadre;

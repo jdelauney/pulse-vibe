@@ -129,6 +129,19 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
     await s.envoyer("Input.dispatchMouseEvent", { type: "mouseReleased", x: x + 60, y: y + 30, button: "left", clickCount: 1 });
     assert.notStrictEqual(await changer(position, depart), depart, "glisser déplace le schéma");
     assert.match(await ev("location.hash"), /vue=processus/, "un glissé n'ouvre aucune fiche");
+    // Plein écran : le cadre prend toute la fenêtre, Échap en sort.
+    await ev("document.querySelector('.bouton-plein-ecran').click()");
+    const plein = () => ev("Boolean(document.querySelector('.schema-mermaid.plein-ecran'))");
+    for (let i = 0; i < 40 && !(await plein()); i++) await attendre(50);
+    assert.ok(await plein(), "plein écran");
+    assert.ok((await ev("document.querySelector('.schema-vue').clientHeight / innerHeight")) > 0.8, "la zone du dessin prend presque toute la hauteur");
+    assert.strictEqual(await ev("document.querySelector('.bouton-plein-ecran').getAttribute('aria-pressed')"), "true");
+    // Plein écran du navigateur : il en sort par son bouton (Échap y est géré par le navigateur, pas par la page) ;
+    // plein écran de repli (cadre étendu) : Échap.
+    if (await ev("Boolean(document.fullscreenElement)")) await ev("document.querySelector('.bouton-plein-ecran').click()");
+    else await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    for (let i = 0; i < 40 && (await plein()); i++) await attendre(50);
+    assert.ok(!(await plein()), "sortie du plein écran");
     await ev("document.querySelector('.bouton-schema[aria-label^=\"Ajuster\"]').click()");
     assert.match(await ev("document.querySelector('.lecture').textContent"), /Règle : Une réservation demande une place libre/);
     assert.strictEqual(await ev("document.querySelector('.surligne').dataset.id"), "us:US-002");

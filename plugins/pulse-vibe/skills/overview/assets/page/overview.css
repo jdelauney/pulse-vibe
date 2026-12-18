@@ -452,3 +452,9 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 /* Base de données : tables techniques (connexion, sessions) en pointillés. */
 .schema-mermaid .table-technique :is(rect, path, polygon) { stroke-dasharray: 5 4; }
 .schema-mermaid .table-technique { opacity: 0.85; }
+/* Schéma en plein écran : le cadre occupe tout l'écran, la zone du dessin prend la hauteur restante. */
+.schema-mermaid.plein-ecran { position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; background: var(--fond); }
+.schema-mermaid:fullscreen { background: var(--fond); }
+.schema-mermaid.plein-ecran .schema-vue { flex: 1; height: auto; }
+.schema-plein-ecran body { overflow: hidden; }
+.bouton-plein-ecran[aria-pressed="true"] { color: var(--accent); }
