@@ -18,7 +18,7 @@
     id: "ecarts",
     titre: "Écarts",
     question: "Où les documents et le code ne disent-ils pas la même chose ?",
-    menu: 16,
+    menu: 17,
     rendre(main) {
       const e = PO.ecarts();
       PO.ajouter(main, PO.el("h1", { texte: "Écarts" }), PO.el("p", { class: "question", texte: this.question }));

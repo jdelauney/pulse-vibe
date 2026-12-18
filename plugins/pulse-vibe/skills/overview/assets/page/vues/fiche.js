@@ -83,6 +83,30 @@
     }
   }
 
+  // « Ce qui en dépend » (lot I) : ce qui mène à cet élément par les liens du code, 4 pas au plus, écrans et actions d'abord.
+  const DU_CODE = ["ecran", "action", "cas", "regles", "stockage", "adaptateur", "port", "entite", "lecture", "table", "classe"];
+  const ORDRE_DEPENDANTS = ["ecran", "action", "cas", "regles", "lecture", "stockage", "adaptateur", "port", "entite", "classe", "table"];
+  PO.dependants = function (id) {
+    const entrants = new Map();
+    for (const x of PO.donnees.inventaire) {
+      if (!DU_CODE.includes(x.type)) continue;
+      const vers = new Set([...(x.relations || []).map((r) => r.vers), ...(x.liens || [])]);
+      for (const v of vers) {
+        if (!entrants.has(v)) entrants.set(v, []);
+        entrants.get(v).push(x);
+      }
+    }
+    const vu = new Set([id]);
+    const trouves = [];
+    let front = [id];
+    for (let pas = 0; pas < 4 && front.length; pas++) {
+      const suivant = [];
+      for (const v of front) for (const x of entrants.get(v) || []) if (!vu.has(x.id)) vu.add(x.id), trouves.push(x), suivant.push(x.id);
+      front = suivant;
+    }
+    return trouves.sort((a, b) => ORDRE_DEPENDANTS.indexOf(a.type) - ORDRE_DEPENDANTS.indexOf(b.type) || a.titre.localeCompare(b.titre));
+  };
+
   function ficheGenerale(main, e) {
     const d = e.details || {};
     const infos = [
@@ -121,6 +145,12 @@
         PO.el("li", { texte: (i.unique ? "Jamais deux fois la même valeur pour " : "Recherche rapide par ") + i.colonnes.join(" + ") + " (" + i.nom + ")" })))] : null,
       relations.length ? [PO.el("h2", { texte: "Ce qu'il fait" }), PO.el("ul", { class: "liste-elements" }, relations.map((x) => PO.el("li", {},
         (NATURES[x.r.nature] || "Relié à") + " ", PO.lien(x.cible.titre || x.cible.id, "fiche", x.cible.id), " · " + (PO.TYPES[x.cible.type] || x.cible.type))))] : null,
+      (() => {
+        if (!DU_CODE.includes(e.type) || e.type === "ecran") return null;
+        const dep = PO.dependants(e.id);
+        return dep.length ? [PO.el("h2", { texte: "Ce qui en dépend" }), PO.el("p", { class: "aide", texte: "Si cet élément change, voici ce qui l'utilise, directement ou par étapes, d'après le code." }),
+          PO.el("ul", { class: "liste-elements" }, dep.map((x) => PO.el("li", { "data-id": x.id }, PO.lien(PO.nomMetier(x), "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null;
+      })(),
       lies.length && e.type !== "objet" ? [PO.el("h2", { texte: "Relié à" }), PO.el("ul", { class: "liste-elements" }, lies.map((x) => PO.el("li", {}, PO.lien(x.titre || x.id, "fiche", x.id), " · " + (PO.TYPES[x.type] || x.type))))] : null,
       e.type === "objet" && PO.apparitions ? (() => {
         const ap = PO.apparitions(e);

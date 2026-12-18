@@ -15,7 +15,11 @@
       lignes.push("  " + ids.get(tr.de) + " " + (tr.prevu ? "-.->" : "-->") + '|"' + PO.texteMermaid(tr.libelle) + '"| ' + ids.get(tr.vers));
     }
     const noeuds = vue.etats.map((e) => ({ id: ids.get(e.id), cle: cles.get(e), classes: ["noeud-etat", "niveau-" + (e.niveau || "decrit"), ...(e.prevu ? ["prevu"] : [])], etiquette: "État : " + e.libelle + (e.prevu ? " (prévu dans la spec)" : "") }));
-    return PO.schema(lignes.join("\n"), vue.titre || vue.id, (svg) => PO.noeudsCliquables(svg, noeuds, (n) => PO.ouvrirSources(n.cle)));
+    const libelle = new Map(vue.etats.map((e) => [e.id, e.libelle]));
+    const etapes = vue.transitions.filter((tr) => ids.has(tr.de) && ids.has(tr.vers)).map((tr) => ({
+      texte: "« " + libelle.get(tr.de) + " » → « " + libelle.get(tr.vers) + " » : " + tr.libelle + (tr.prevu ? " (prévu)" : ""),
+      noeuds: [ids.get(tr.de), ids.get(tr.vers)], liens: [[ids.get(tr.de), ids.get(tr.vers)]] }));
+    return PO.pasAPas(PO.schema(lignes.join("\n"), vue.titre || vue.id, (svg) => PO.noeudsCliquables(svg, noeuds, (n) => PO.ouvrirSources(n.cle))), etapes, vue.titre || vue.id);
   }
 
   PO.enregistrer({

@@ -15,6 +15,37 @@
 
 const BOUCLES_MAX = 20;
 const SENS_MAX = 50;
+// Atlas du code (lot I) : au-delà, l'atlas garde les premiers fichiers et imports et le dit (tronque).
+const ATLAS_FICHIERS_MAX = 3000;
+const ATLAS_IMPORTS_MAX = 20000;
+const ATLAS_FONCTIONS_PAR_FICHIER = 30;
+
+/**
+ * Les données de l'atlas : fichiers rangés par partie, imports entre fichiers lus ([i, j]), complexité des fonctions
+ * ([i, valeur], les plus élevées de chaque fichier). mesures = { chemin: [complexités] } (facultatif, donné par le pack).
+ */
+function atlas(groupes, graphe, mesures) {
+  const fichiers = groupes.flatMap((g) => g.fichiers).slice(0, ATLAS_FICHIERS_MAX);
+  const rang = new Map(fichiers.map((f, i) => [f, i]));
+  const imports = [];
+  let tronque = fichiers.length < groupes.reduce((n, g) => n + g.fichiers.length, 0);
+  for (const f of fichiers) {
+    for (const v of graphe[f] || []) {
+      if (!rang.has(v) || v === f) continue;
+      if (imports.length >= ATLAS_IMPORTS_MAX) {
+        tronque = true;
+        break;
+      }
+      imports.push([rang.get(f), rang.get(v)]);
+    }
+  }
+  const fonctions = [];
+  for (const [f, valeurs] of Object.entries(mesures && typeof mesures === "object" ? mesures : {})) {
+    if (!rang.has(f) || !Array.isArray(valeurs)) continue;
+    for (const v of valeurs.filter((x) => Number.isInteger(x) && x > 0).sort((a, b) => b - a).slice(0, ATLAS_FONCTIONS_PAR_FICHIER)) fonctions.push([rang.get(f), v]);
+  }
+  return tronque ? { fichiers, imports, fonctions, tronque } : { fichiers, imports, fonctions };
+}
 
 /** Composantes fortement connexes de deux nœuds ou plus (Tarjan itératif). graphe : { nœud: [voisins] }. */
 function composantes(graphe) {
@@ -134,7 +165,9 @@ function dependances(entree) {
       liens.set(`${a}>${b}`, (liens.get(`${a}>${b}`) || 0) + 1);
     }
   }
+  const lesGroupes = [...parGroupe].map(([id, fichiers]) => ({ id, fichiers: fichiers.sort(), fourni: fichiers.every((f) => fourni.has(f)) || undefined })).sort((a, b) => a.id.localeCompare(b.id));
   return {
+    ...(lesGroupes.length ? { atlas: atlas(lesGroupes, graphe, e.mesures) } : {}),
     groupes: [...parGroupe].map(([id, fichiers]) => ({ id, fichiers: fichiers.sort(), fourni: fichiers.every((f) => fourni.has(f)) || undefined })).sort((a, b) => a.id.localeCompare(b.id)),
     liens: [...liens].map(([k, nombre]) => ({ de: k.split(">")[0], vers: k.split(">")[1], nombre })),
     boucles: lesBoucles,
@@ -143,4 +176,4 @@ function dependances(entree) {
   };
 }
 
-module.exports = { dependances, boucles, composantes };
+module.exports = { dependances, boucles, composantes, atlas };

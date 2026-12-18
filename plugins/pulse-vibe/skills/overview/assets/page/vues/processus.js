@@ -95,7 +95,15 @@
       lignes.push("  " + ids.get(l.de) + " " + fleche + " " + ids.get(l.vers));
     }
     const noeuds = graphe.noeuds.map((n) => ({ id: ids.get(n.id), cle: n.cle, classes: ["sorte-" + n.sorte, "niveau-" + (n.niveau || "decrit")], etiquette: n.libelle + (n.niveau === "a-confirmer" ? " (à confirmer)" : "") }));
-    return PO.schema(lignes.join("\n"), titre, (svg) => PO.noeudsCliquables(svg, noeuds));
+    // Pas à pas : un exemple par étape (« Si … » et son « Alors … »), avec ce qui y mène.
+    const par = new Map(graphe.noeuds.map((n) => [n.id, n]));
+    const etapes = graphe.noeuds.filter((n) => n.sorte === "etape").map((n) => {
+      const liens = graphe.liens.filter((l) => l.de === n.id || (l.vers === n.id && !l.redige));
+      const ens = new Set([n.id, ...liens.flatMap((l) => [l.de, l.vers])]);
+      const alors = liens.filter((l) => l.de === n.id).map((l) => par.get(l.vers)).filter((x) => x && x.sorte === "resultat");
+      return { texte: n.libelle + (alors.length ? " → " + alors.map((a) => a.libelle).join(" ; ") : ""), noeuds: [...ens].map((x) => ids.get(x)), liens: liens.map((l) => [ids.get(l.de), ids.get(l.vers)]) };
+    });
+    return PO.pasAPas(PO.schema(lignes.join("\n"), titre, (svg) => PO.noeudsCliquables(svg, noeuds)), etapes, titre);
   }
 
   function lectureTexte(graphe) {

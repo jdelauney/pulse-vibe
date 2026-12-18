@@ -259,12 +259,17 @@
       cadre.vue.replaceChildren(PO.el("p", { class: "vide", texte: "Ce schéma n'a pas pu être dessiné. Sa lecture en texte, juste dessous, dit la même chose." }));
       cadre.vue.style.removeProperty("--hauteur-schema");
     };
-    if (!window.mermaid) return repli();
     const id = "schema-" + ++numeroSchema;
+    if (typeof source !== "function" && !window.mermaid) return repli();
     try {
-      configurerMermaid();
-      const { svg } = await window.mermaid.render(id, source);
-      cadre.vue.innerHTML = svg;
+      // Un dessin maison (fonction qui rend un SVG) passe par le même cadre que Mermaid : navigation, export, plein écran.
+      if (typeof source === "function") cadre.vue.replaceChildren(source());
+      else {
+        configurerMermaid();
+        const { svg } = await window.mermaid.render(id, source);
+        cadre.vue.innerHTML = svg;
+      }
+      if (PO.oublierGraphe) PO.oublierGraphe(cadre);
       cadre.outils.hidden = false;
       if (apres) apres(cadre.vue.querySelector("svg"));
       PO.marquer(cadre.vue);
@@ -529,11 +534,17 @@
   PO.noeudsCliquables = function (svg, noeuds, ouvrir) {
     if (!svg) return;
     const groupes = [...svg.querySelectorAll("g[id]")];
+    const cadre = svg.closest(".schema-mermaid");
+    if (cadre) cadre.infos = new Map(noeuds.map((n) => [n.id, n]));
     for (const n of noeuds) {
       const motif = new RegExp("(^|-)flowchart-" + n.id + "-\\d+$");
       const g = groupes.find((x) => motif.test(x.id));
       if (!g) continue;
-      const aller = () => (ouvrir ? ouvrir(n) : (location.hash = PO.adresse("fiche", n.cle)));
+      const ouvrirFiche = () => (ouvrir ? ouvrir(n) : (location.hash = PO.adresse("fiche", n.cle)));
+      ouvrirFiche.libelle = ouvrir ? "D'où vient l'information" : "Ouvrir la fiche";
+      g.ouvrir = ouvrirFiche;
+      // Clic ou Entrée : la fiche rapide posée sur le schéma (graphe-schema.js), qui mène à la fiche complète.
+      const aller = () => (PO.choisirNoeud ? PO.choisirNoeud(g, n, ouvrirFiche) : ouvrirFiche());
       g.setAttribute("data-id", n.cle);
       g.setAttribute("tabindex", "0");
       g.setAttribute("role", "button");

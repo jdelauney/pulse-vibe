@@ -59,13 +59,21 @@
     }
     for (const l of chaine.liens) lignes.push("  " + ids.get(l.de) + ' -->|"' + (MOTS[l.nature] || "utilise") + '"| ' + ids.get(l.vers));
     const noeuds = chaine.noeuds.map((n) => ({ id: ids.get(n.id), cle: n.id, classes: ["sorte-" + (n.type === "action" ? "debut" : n.type === "regles" ? "decision" : n.type === "table" ? "resultat" : "etape"), "niveau-" + (n.niveau || "repere")], etiquette: n.titre + ", " + (PO.TYPES[n.type] || n.type) }));
-    return PO.schema(lignes.join("\n"), titre, (svg) => PO.noeudsCliquables(svg, noeuds));
+    const par = new Map(chaine.noeuds.map((n) => [n.id, n]));
+    const etapes = ordre(chaine).map((l) => ({ texte: par.get(l.de).titre + " " + (MOTS[l.nature] || "utilise") + " " + par.get(l.vers).titre, noeuds: [ids.get(l.de), ids.get(l.vers)], liens: [[ids.get(l.de), ids.get(l.vers)]] }));
+    return PO.pasAPas(PO.schema(lignes.join("\n"), titre, (svg) => PO.noeudsCliquables(svg, noeuds)), etapes, titre);
+  }
+
+  /** Les liens dans l'ordre de lecture : de l'écran vers les tables. */
+  function ordre(chaine) {
+    const par = new Map(chaine.noeuds.map((n) => [n.id, n]));
+    const col = (id) => COLONNE[par.get(id).type] ?? 9;
+    return chaine.liens.slice().sort((a, b) => col(a.de) - col(b.de) || col(a.vers) - col(b.vers));
   }
 
   function lecture(chaine) {
     const par = new Map(chaine.noeuds.map((n) => [n.id, n]));
-    const tri = (l) => (COLONNE[par.get(l.de).type] ?? 9) - (COLONNE[par.get(l.vers).type] ?? 9);
-    return PO.el("ol", {}, chaine.liens.slice().sort((a, b) => (COLONNE[par.get(a.de).type] ?? 9) - (COLONNE[par.get(b.de).type] ?? 9) || tri(a) - tri(b)).map((l) =>
+    return PO.el("ol", {}, ordre(chaine).map((l) =>
       PO.el("li", { texte: par.get(l.de).titre + " " + (MOTS[l.nature] || "utilise") + " " + par.get(l.vers).titre + " (" + (PO.TYPES[par.get(l.vers).type] || "") + ")" })));
   }
 

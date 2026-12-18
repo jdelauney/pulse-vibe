@@ -206,6 +206,7 @@ class Code {
     this.imports = {};
     this.paquets = {};
     this.complexite = [];
+    this.mesures = {};
     this.fichiers = fichiers;
     this.lireFichier = lire;
     this.resolveur = resolveur;
@@ -377,7 +378,9 @@ class Code {
       if (!estTest(f)) {
         if (purs.length) this.imports[f] = purs;
         if (paquets.size) this.paquets[f] = [...paquets].map((x) => ({ nom: x.slice(0, x.lastIndexOf(":")), ligne: Number(x.slice(x.lastIndexOf(":") + 1)) }));
-        for (const c of complexites(j)) if (c.valeur > SEUIL_COMPLEXITE) this.complexite.push({ chemin: f, ...c });
+        const mesures = complexites(j);
+        for (const c of mesures) if (c.valeur > SEUIL_COMPLEXITE) this.complexite.push({ chemin: f, ...c });
+        if (mesures.length) this.mesures[f] = mesures.map((c) => c.valeur);
       }
       const lecteur = this.lecteurs.find((l) => l.accepte(f));
       if (!lecteur && !estTest(f) && this.autres.accepte(f)) this.autres.lire(f, j);
@@ -411,7 +414,7 @@ class Code {
       elements: [...this.elements.values()].map((e) => (e.relations.length ? e : { ...e, relations: undefined })),
       fichiers: this.graphe,
       illisibles: this.illisibles,
-      dependances: { imports: this.imports, paquets: this.paquets, groupes, fourni: lus.filter((f) => this.fourni(f)) },
+      dependances: { imports: this.imports, paquets: this.paquets, groupes, fourni: lus.filter((f) => this.fourni(f)), mesures: this.mesures },
       complexite: this.complexite.sort((a, b) => b.valeur - a.valeur || a.chemin.localeCompare(b.chemin)).slice(0, COMPLEXITES_MAX),
     };
   }

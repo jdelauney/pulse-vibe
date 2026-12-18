@@ -155,9 +155,35 @@
     }
   });
 
+  // ------------------------------------------------------------------ aide des raccourcis (touche ?)
+  const RACCOURCIS = [
+    ["Dans la page", [["Ctrl K ou /", "Chercher un écran, une table, une fonctionnalité, un mot"], ["m", "Replier ou déplier le menu"], ["i", "D'où vient l'information de l'élément choisi"], ["?", "Cette aide"], ["Échap", "Fermer ce qui est ouvert"]]],
+    ["Dans un schéma", [["Clic ou Entrée sur un cadre", "Sa fiche rapide : ce qui y mène, ce qui en découle, chemin vers un autre cadre"], ["Glisser, ou flèches", "Déplacer le schéma"], ["Molette, + et −", "Zoomer"], ["0", "Ajuster le schéma à sa place"], ["f", "Plein écran"], ["Échap", "Tout réafficher"]]],
+    ["Dans l'atlas du code", [["Clic sur une partie", "La choisir : ses imports en couleur, le reste atténué"], ["Glisser (3D)", "Tourner"], ["Molette (3D)", "Zoomer"]]],
+  ];
+  PO.ouvrirAide = function () {
+    let d = document.getElementById("aide-raccourcis");
+    if (!d) {
+      d = PO.el("dialog", { id: "aide-raccourcis", class: "aide-raccourcis", "aria-labelledby": "titre-aide" },
+        PO.el("div", { class: "fiche-rapide-tete" }, PO.el("h2", { id: "titre-aide", texte: "Raccourcis clavier" }),
+          PO.el("button", { type: "button", class: "bouton-discret", "aria-label": "Fermer l'aide", texte: "×", onclick: () => d.close() })),
+        RACCOURCIS.map(([titre, lignes]) => [PO.el("h3", { texte: titre }), PO.el("dl", {}, lignes.map(([k, t]) => [PO.el("dt", {}, PO.el("kbd", { texte: k })), PO.el("dd", { texte: t })]))]));
+      d.addEventListener("click", (ev) => ev.target === d && d.close());
+      document.body.appendChild(d);
+    }
+    if (!d.open) d.showModal ? d.showModal() : d.setAttribute("open", "");
+  };
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "?" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
+    ev.preventDefault();
+    PO.ouvrirAide();
+  });
+
   // ------------------------------------------------------------------ démarrage
   const demarrer = PO.demarrer;
   PO.demarrer = function () {
+    document.getElementById("bouton-aide").addEventListener("click", PO.ouvrirAide);
     document.getElementById("bouton-recherche").addEventListener("click", PO.ouvrirRecherche);
     document.getElementById("filtre-us").addEventListener("change", (ev) => PO.choisirFiltre(ev.target.value));
     const charger = PO.charger;

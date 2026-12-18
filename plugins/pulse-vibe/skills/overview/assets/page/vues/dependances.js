@@ -25,6 +25,7 @@
     if (id === "app") return "pages (app)";
     return id;
   }
+  PO.nomGroupe = nomGroupe;
 
   function schema(groupes, liens) {
     const { disposer, couper } = window.PulseDisposition;

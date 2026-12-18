@@ -72,7 +72,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
   try {
     assert.strictEqual(await ev("document.querySelector('main h1').textContent"), "Atelier Terre");
     const vues = await ev("[...document.querySelectorAll('#menu a')].map((a) => a.getAttribute('href'))");
-    assert.strictEqual(vues.length, 18, "dix-huit vues au menu");
+    assert.strictEqual(vues.length, 19, "dix-neuf vues au menu");
     for (const h of vues) {
       await aller(h);
       assert.ok(await ev("Boolean(document.querySelector('main h1') && document.querySelector('main h1').textContent.trim())"), h);
@@ -269,7 +269,7 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
   const { s, ev, aller, erreurs } = await session(p.page);
   const texte = () => ev("document.querySelector('main').innerText");
   try {
-    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances"]);
+    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances", "#vue=atlas"]);
     await aller("#vue=carte");
     assert.strictEqual(await ev("document.querySelectorAll('.zone-carte').length"), 4);
     assert.match(await texte(), /Les clients[\s\S]*reçoit sa confirmation par e-mail/);
@@ -417,6 +417,8 @@ exports.collecter = () => ({
   complexite: [{ chemin: "src/features/ateliers/actions/reserver.action.ts", nom: "verifierCreneau", ligne: 12, valeur: 14 }, { chemin: "src/lib/x.ts", nom: "petite", ligne: 1, valeur: 9 }],
 });
 `;
+// Lot I : la complexité de chaque fonction, pour l'atlas.
+const MODULE_PACK_I = MODULE_PACK_K.replace('fourni: ["src/lib/errors/erreur-service.ts"],', 'fourni: ["src/lib/errors/erreur-service.ts"], mesures: { "src/features/ateliers/actions/reserver.action.ts": [14, 3], "src/core/ateliers/a.ts": [2] },');
 
 test("page : classes (bandes, liens, code fourni replié) et dépendances (schéma, boucle pas à pas, sens, complexité)", { skip: sansNavigateur, timeout: 90000 }, async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-k-"));
@@ -587,6 +589,107 @@ test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre
     assert.ok(await ev("document.querySelectorAll('.section-livret .schema-mermaid svg').length >= 2"));
     // Le processus d'une US prend toute la largeur : son panneau de choix est retiré du livret.
     assert.ok(await ev("[...document.querySelectorAll('.section-livret .schema-mermaid')].every((c) => c.getBoundingClientRect().width > 600)"), "schémas du livret pleine largeur");
+  } finally {
+    await s.fermer();
+  }
+});
+
+// Lot I (spec du 2026-12-19) : fiche rapide, amont et aval, chemin, pas à pas, aide des raccourcis.
+test("page : interactions du lot I sur les schémas (fiche rapide, aval, chemin, pas à pas, aide)", { skip: sansNavigateur, timeout: 120000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-i-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-i-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK);
+  ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
+  const p = construire(d);
+  const { s, ev, aller, erreurs } = await session(p.page);
+  const attendreQue = async (expr) => {
+    for (let i = 0; i < 60 && !(await ev(expr)); i++) await attendre(50);
+    return ev(expr);
+  };
+  try {
+    await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await aller("#vue=processus");
+    assert.ok(await attendreQue("document.querySelectorAll('.schema-noeud').length > 2"));
+    // R1 : clic sur le départ → fiche rapide ; « Ce qui en découle » allume ses suivants, Échap rétablit.
+    await ev("document.querySelector('.schema-noeud.sorte-debut').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    assert.match(await ev("document.querySelector('.fiche-rapide').innerText"), /En découle[\s\S]*Ce qui en découle \(\d+\)[\s\S]*Ouvrir la fiche/);
+    await ev("[...document.querySelectorAll('.fiche-rapide button')].find((b) => b.textContent.startsWith('Ce qui en découle')).click()");
+    assert.ok(await ev("document.querySelector('.schema-mermaid svg').classList.contains('graphe-actif')"));
+    const allumes = await ev("document.querySelectorAll('.schema-mermaid g.node.allume').length");
+    const tous = await ev("document.querySelectorAll('.schema-mermaid g.node').length");
+    assert.ok(allumes > 1 && allumes <= tous, "le départ et ce qui en découle sont allumés");
+    assert.ok(await ev("document.querySelectorAll('.schema-mermaid path.allume').length >= 1"), "les traits suivis sont allumés");
+    assert.match(await ev("document.querySelector('.etat-graphe').innerText"), /Ce qui découle de/);
+    await ev("document.querySelector('.schema-noeud.sorte-debut').focus(), document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    assert.ok(!(await ev("document.querySelector('.schema-mermaid svg').classList.contains('graphe-actif')")), "Échap rétablit le schéma");
+    // R2 : chemin du départ à un résultat.
+    await ev("document.querySelector('.schema-noeud.sorte-debut').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    await ev("[...document.querySelectorAll('.fiche-rapide button')].find((b) => b.textContent === 'Chemin vers…').click()");
+    assert.match(await ev("document.querySelector('.etat-graphe').innerText"), /choisissez l'arrivée/);
+    await ev("document.querySelector('.schema-noeud.sorte-resultat').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    assert.match(await ev("document.querySelector('.etat-graphe').innerText"), /^Chemin de « .+ » à « .+ »/);
+    assert.ok(await ev("document.querySelector('.schema-noeud.sorte-resultat').classList.contains('allume') && document.querySelector('.schema-noeud.sorte-debut').classList.contains('allume')"));
+    // R3 : pas à pas.
+    await ev("[...document.querySelectorAll('.pas-a-pas button')].find((b) => b.textContent === 'Suivant').click()");
+    assert.match(await ev("document.querySelector('.pas-compteur').textContent"), /^Étape 1 sur \d+$/);
+    assert.ok(await ev("document.querySelectorAll('.pas-a-pas li.pas-courant').length === 1 && document.querySelectorAll('.schema-mermaid g.node.allume').length >= 2"));
+    // Suivre une action : pas à pas aussi.
+    await aller("#vue=suivre");
+    assert.ok(await attendreQue("document.querySelectorAll('.schema-noeud').length > 1"));
+    assert.ok(await ev("document.querySelectorAll('.pas-a-pas li').length >= 1"));
+    // R4 : aide des raccourcis.
+    await ev("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))");
+    assert.ok(await ev("document.getElementById('aide-raccourcis').open"));
+    assert.match(await ev("document.getElementById('aide-raccourcis').innerText"), /Dans un schéma[\s\S]*fiche rapide/);
+    await ev("document.getElementById('aide-raccourcis').close()");
+    assert.deepStrictEqual(erreurs, []);
+  } finally {
+    await s.fermer();
+  }
+});
+
+// Lot I : atlas du code (cercle, 3D) et « Ce qui en dépend ».
+test("page : atlas du code (cercle, 3D) et ce qui en dépend", { skip: sansNavigateur, timeout: 120000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-atlas-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-atlas-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK_I);
+  const inventaire = new Collecte(d, { pack: mod }).lancer().toJSON();
+  // R6 : données de l'atlas.
+  const a = inventaire.meta.code.dependances.atlas;
+  assert.strictEqual(a.fichiers.length, 7);
+  assert.ok(a.imports.length >= 4, "imports entre fichiers");
+  assert.deepStrictEqual(a.fonctions.map(([, v]) => v).sort((x, y) => x - y), [2, 3, 14]);
+  ecrireInventaire(dossierVisite(d).dossier, inventaire);
+  const p = construire(d);
+  const { s, ev, aller, erreurs } = await session(p.page);
+  try {
+    await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    // R5 : ce qui dépend d'un contrat.
+    await aller("#vue=fiche&element=port%3AReservationRepository");
+    assert.match(await ev("document.querySelector('main').innerText"), /Ce qui en dépend[\s\S]*Réserver · Traitement/);
+    // R7 : atlas circulaire.
+    await aller("#vue=atlas");
+    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.atlas-partie').length")); i++) await attendre(50);
+    assert.strictEqual(await ev("document.querySelectorAll('.atlas-partie').length"), 4);
+    assert.strictEqual(await ev("document.querySelectorAll('.atlas-courbe').length"), a.imports.length);
+    assert.strictEqual(await ev("document.querySelectorAll('circle.atlas-pointe').length"), 1, "une fonction au-dessus de 10");
+    await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('mouseenter'))");
+    assert.ok(await ev("document.querySelector('.atlas-cercle').classList.contains('atlas-actif') && document.querySelectorAll('.atlas-courbe.allume').length >= 1"));
+    await ev("document.querySelector('.atlas-partie[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Partie choisie[\s\S]*4 fichiers/);
+    assert.match(await ev("document.querySelector('.atlas-panneau').innerText"), /Boucles d'imports/);
+    // R8 : atlas 3D dessiné, le glissé le fait tourner.
+    await aller("#vue=atlas&element=3d");
+    await attendre(300);
+    assert.ok(await ev("(() => { const t = document.querySelector('.atlas-toile'); const px = t.getContext('2d').getImageData(0, 0, t.width, t.height).data; for (let i = 3; i < px.length; i += 4) if (px[i]) return true; return false; })()"), "le canvas est dessiné");
+    const avant = await ev("document.querySelector('.atlas-toile').etat.lacet");
+    await ev("(() => { const t = document.querySelector('.atlas-toile'); const r = t.getBoundingClientRect(); const o = { bubbles: true, pointerId: 1, clientX: r.left + 100, clientY: r.top + 100 }; t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: r.left + 200 })); t.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: r.left + 200 })); })()");
+    assert.notStrictEqual(await ev("document.querySelector('.atlas-toile').etat.lacet"), avant);
+    assert.deepStrictEqual(erreurs, []);
   } finally {
     await s.fermer();
   }
