@@ -12,6 +12,11 @@
 // il saute des assistants ou s'arrête avant la fin), PACK (next : ajoute le pack),
 // MODELES_AGENTS (« reviewer=sonnet,ux-reviewer=sonnet » : les essais tournent sur une copie des plugins où ces agents
 // changent de modèle, pour comparer deux séries avec mesurer.js --comparer).
+//
+// Chaque essai a un état (ETATS) : « termine » quand claude a rendu un résultat final réussi ; sinon timeout, signal,
+// claude-erreur, sans-resultat, tours-epuises, budget-epuise ou preparation. Un essai qui n'est pas « termine » vaut 0 et
+// reste dans le rapport. `--ci` : le rapport s'écrit, puis le code de sortie vaut 1 si un essai manque ou n'est pas
+// « termine », ou si une vérification marquée `critique: true` échoue (verdictCi).
 "use strict";
 
 const fs = require("fs");
@@ -152,7 +157,7 @@ function noter(fichier, verifications, dossierProjet = null, envCommandes = proc
     } else if (v.type === "regex") reussi = new RegExp(v.pattern, v.flags || "").test(reponse);
     else if (v.type === "file_exists") reussi = Boolean(dossierProjet && v.path && fs.existsSync(path.join(dossierProjet, v.path)));
     else if (v.type === "command") reussi = Boolean(dossierProjet && v.run) && spawnSync("bash", ["-c", v.run], { cwd: dossierProjet, env: envCommandes, encoding: "utf8", timeout: 120000 }).status === 0;
-    return { nom: v.nom, type: v.type, reussi };
+    return { nom: v.nom, type: v.type, reussi, ...(String(v.critique) === "true" ? { critique: true } : {}) };
   });
   const notees = details.filter((d) => d.reussi !== null);
   return { score: notees.length ? notees.filter((d) => d.reussi).length / notees.length : null, details };
@@ -211,19 +216,55 @@ function ecrireRapport(dossier, resultats, modeles = null) {
     arms: {
       with: essais.map((e, i) => {
         fs.copyFileSync(e.trace, path.join(dossier, "traces", nomTrace(cas, "with", i)));
-        return { score: e.notes.score, durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details };
+        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details };
       }),
     },
   }));
   fs.writeFileSync(path.join(dossier, "aggregate-result.json"), JSON.stringify({ mode: "direct", ...(modeles ? { modeles } : {}), cases }, null, 2) + "\n");
 }
 
-/** Les cas à lancer : tous les dossiers qui ont un prompt.md, ou ceux que nomme le motif (* permis). */
+/** Les cas à lancer : tous les dossiers qui ont un prompt.md, ou ceux que nomment les motifs (* permis, séparés par des virgules). */
 function choisirCas(dossierCas, motif) {
   const tous = fs.readdirSync(dossierCas).filter((d) => fs.existsSync(path.join(dossierCas, d, "prompt.md"))).sort();
   if (!motif) return tous;
-  const re = new RegExp(`^${motif.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
-  return tous.filter((c) => re.test(c));
+  const res = motif.split(",").map((m) => m.trim()).filter(Boolean).map((m) => new RegExp(`^${m.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`));
+  return tous.filter((c) => res.some((re) => re.test(c)));
+}
+
+const ETATS = ["termine", "timeout", "signal", "claude-erreur", "sans-resultat", "tours-epuises", "budget-epuise", "preparation"];
+const SOUS_TYPES = { success: "termine", error_max_turns: "tours-epuises", error_max_budget_usd: "budget-epuise" };
+
+/** L'état d'un essai d'après le retour de spawnSync et la ligne finale « result » de sa trace. */
+function etatEssai(r, trace) {
+  if (r.error && r.error.code === "ETIMEDOUT") return "timeout";
+  if (r.error) return "claude-erreur";
+  if (r.signal) return "signal";
+  let resultat = null;
+  for (const ligne of (fs.existsSync(trace) ? fs.readFileSync(trace, "utf8") : "").split("\n")) {
+    if (!ligne.includes('"result"')) continue;
+    try {
+      const o = JSON.parse(ligne);
+      if (o.type === "result") resultat = o;
+    } catch (e) {
+      // ligne coupée : ignorée
+    }
+  }
+  if (!resultat) return "sans-resultat";
+  const etat = SOUS_TYPES[resultat.subtype] || "claude-erreur";
+  return etat === "termine" && resultat.is_error ? "claude-erreur" : etat;
+}
+
+/** Ce qui fait échouer un lancement en CI : essais manquants ou pas « termine », vérification critique échouée. */
+function verdictCi(bilan, essaisParCas) {
+  const raisons = [];
+  for (const { cas, essais } of bilan) {
+    if (essais.length < essaisParCas) raisons.push(`${cas} : ${essaisParCas - essais.length} essai(s) manquant(s)`);
+    essais.forEach((e, i) => {
+      if (e.etat !== "termine") raisons.push(`${cas} essai ${i + 1} : ${e.etat}`);
+      for (const d of e.notes.details.filter((x) => x.critique && x.reussi === false)) raisons.push(`${cas} essai ${i + 1} : vérification critique « ${d.nom} » en échec`);
+    });
+  }
+  return raisons;
 }
 
 /** Lance les cas : un dossier temporaire et un appel claude -p par essai ; renvoie le code de sortie. */
@@ -244,26 +285,30 @@ function lancer(extra, env, { depot, dossierCas, resultats }) {
     const essais = [];
     for (let n = 1; n <= essaisParCas; n++) {
       const projet = fs.mkdtempSync(path.join(os.tmpdir(), `pulse-direct-${nom}-`));
+      const trace = path.join(sortie, `${nom}-${n}.jsonl`);
       if (cas.preparation) {
         const p = spawnSync("bash", [cas.preparation], { cwd: projet, encoding: "utf8", env: envEval(env, binsDepot(essai, env)) });
         if (p.status !== 0) {
-          console.error(`${nom} : préparation en échec\n${(p.stderr || "").slice(-800)}`);
+          console.error(`${nom} essai ${n} : préparation en échec\n${(p.stderr || "").slice(-800)}`);
+          fs.writeFileSync(trace, "");
+          essais.push({ trace, duree: 0, etat: "preparation", notes: { score: 0, details: [] } });
           continue;
         }
       }
-      const trace = path.join(sortie, `${nom}-${n}.jsonl`);
       const debut = Date.now();
       const r = spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
         cwd: projet, env: envEval(env, binsDepot(essai, env)), encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
       });
       fs.writeFileSync(trace, r.stdout || "");
       const duree = Math.round((Date.now() - debut) / 1000);
+      const etat = etatEssai(r, trace);
       const notes = noter(trace, cas.verifications, projet, envEval(env, binsDepot(essai, env)));
+      if (etat !== "termine") notes.score = 0;
       const echecs = notes.details.filter((d) => d.reussi === false).map((d) => d.nom);
       const nonNotees = notes.details.filter((d) => d.reussi === null).map((d) => d.nom);
-      console.log(`${nom} essai ${n} : score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
+      console.log(`${nom} essai ${n} : ${etat === "termine" ? "" : `${etat} · `}score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
         (echecs.length ? ` · échoue : ${echecs.join(", ")}` : "") + (nonNotees.length ? ` · non notées (juge IA) : ${nonNotees.join(", ")}` : ""));
-      essais.push({ trace, duree, notes });
+      essais.push({ trace, duree, etat, notes });
     }
     bilan.push({ cas: nom, essais });
   }
@@ -271,7 +316,10 @@ function lancer(extra, env, { depot, dossierCas, resultats }) {
   if (essai !== depot) fs.rmSync(essai, { recursive: true, force: true });
   const mesurer = require("./mesurer");
   console.log(`\n${mesurer.tableau(mesurer.lireResultats(sortie))}\n\nRapport : ${path.relative(depot, sortie)}`);
-  return 0;
+  if (!extra.includes("--ci")) return 0;
+  const raisons = verdictCi(bilan, essaisParCas);
+  for (const r of raisons) console.error(`CI : ${r}`);
+  return raisons.length ? 1 : 0;
 }
 
-module.exports = { OUTILS_ACCORDES, OUTILS_PACK, PLAFOND_DEFAUT, envEval, binsDepot, valeur, entete, lireCas, lireTrace, noter, argumentsDirect, ecrireRapport, choisirCas, lancer, lireModeles, depotEssai };
+module.exports = { ETATS, etatEssai, verdictCi, OUTILS_ACCORDES, OUTILS_PACK, PLAFOND_DEFAUT, envEval, binsDepot, valeur, entete, lireCas, lireTrace, noter, argumentsDirect, ecrireRapport, choisirCas, lancer, lireModeles, depotEssai };

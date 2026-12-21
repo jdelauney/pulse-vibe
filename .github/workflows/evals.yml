@@ -13,6 +13,10 @@ on:
         description: "Essais par cas"
         required: false
         default: "1"
+      pack:
+        description: "Ajouter le pack Next (next, ou vide)"
+        required: false
+        default: ""
 
 jobs:
   evals:
@@ -30,10 +34,12 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           RUNS: ${{ inputs.runs }}
           CAS: ${{ inputs.cas }}
+          PACK: ${{ inputs.pack }}
         run: |
           set -euo pipefail
           # Mode direct (claude -p) : dans claude plugin eval, les commandes `!` des skills échouent (outils/evals/direct.js).
-          options=(--direct)
+          # --ci : le job échoue si un essai manque, ne se termine pas, ou si une vérification critique échoue (rapport écrit avant).
+          options=(--direct --ci)
           [ -n "$CAS" ] && options+=(--case "$CAS")
           bash outils/evals/lancer.sh "${options[@]}"
       - if: always()
