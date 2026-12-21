@@ -3,7 +3,8 @@
 //
 // trouverNavigateur({ edge }) : CHROME_PATH, puis Google Chrome, puis Microsoft Edge (sauf edge: false), puis Chromium
 // (PATH sous Linux), puis le Chromium de Playwright. Rend { chemin, origine }, ou undefined si rien n'est trouvé.
-// ouvrir(chemin) : lance le navigateur sans fenêtre et rend une session du protocole DevTools (WebSocket de Node 22).
+// ouvrir(chemin) : lance le navigateur sans fenêtre (visible: true : avec, pour que la personne s'y connecte), dans un profil neuf
+// retiré à la fermeture, et rend une session du protocole DevTools (WebSocket de Node 22).
 //
 // Une connexion perdue, un navigateur arrêté ou une commande sans réponse font échouer la commande en cours avec la raison.
 //
@@ -161,25 +162,40 @@ function relier(ws, { delai = 60000 } = {}) {
   return { brut, attendre, ecouter, perdre };
 }
 
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Attend une promesse, `ms` millisecondes au plus, sans laisser de minuterie retenir Node. */
+function auPlus(promesse, ms) {
+  let minuteur;
+  return Promise.race([promesse, new Promise((r) => (minuteur = setTimeout(r, ms)))]).finally(() => clearTimeout(minuteur));
+}
+
 /**
  * Lance le navigateur sans fenêtre et ouvre une page vide. Rend { envoyer(methode, params), attendre(evenement), ecouter(evenement, fn), fermer() } :
- * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom.
+ * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom,
+ * fermer rend true quand le profil temporaire est effacé.
  */
-async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
+async function ouvrir(chemin, { delai = 60000, env = process.env, visible = false } = {}) {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-navigateur-"));
-  const args = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio"];
+  const args = [...(visible ? ["--window-size=1280,900"] : ["--headless=new"]), "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio"];
   // Dans le bac à sable de Claude Code (Linux, WSL2), Chromium ne peut pas créer le sien et s'arrête : le bac à sable
   // de Claude Code confine déjà le navigateur, qui se lance alors sans le sien.
   if (bacASable(env)) args.push("--no-sandbox");
   args.push("about:blank");
   const processus = spawn(chemin, args, { stdio: ["ignore", "ignore", "pipe"], windowsHide: true });
-  const nettoyer = () => {
+  const arrete = new Promise((r) => (processus.once("exit", r), processus.once("error", r)));
+  // Le profil s'efface une fois le navigateur arrêté : sous Windows, ses processus gardent leurs fichiers ouverts un moment.
+  const nettoyer = async () => {
     try {
       processus.kill();
     } catch {
       // déjà arrêté
     }
-    setTimeout(() => fs.rm(profil, { recursive: true, force: true, maxRetries: 5 }, () => {}), 300);
+    await auPlus(arrete, 3000);
+    for (let i = 0; i < 20 && fs.existsSync(profil); i++) {
+      await fs.promises.rm(profil, { recursive: true, force: true }).catch(() => pause(250));
+    }
+    return !fs.existsSync(profil);
   };
 
   const adresse = await new Promise((resoudre, rejeter) => {
@@ -203,8 +219,8 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
         resoudre(m[1]);
       }
     });
-  }).catch((e) => {
-    nettoyer();
+  }).catch(async (e) => {
+    await nettoyer();
     throw e;
   });
 
@@ -212,8 +228,8 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
   await new Promise((resoudre, rejeter) => {
     ws.addEventListener("open", resoudre, { once: true });
     ws.addEventListener("error", () => rejeter(new Error("connexion au navigateur impossible")), { once: true });
-  }).catch((e) => {
-    nettoyer();
+  }).catch(async (e) => {
+    await nettoyer();
     throw e;
   });
 
@@ -236,8 +252,9 @@ async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
       } catch {
         // déjà fermé
       }
+      await auPlus(arrete, 3000);
       ws.close();
-      nettoyer();
+      return nettoyer();
     },
   };
 }

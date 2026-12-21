@@ -278,7 +278,7 @@ function releverVisibles() {
     if (!r.width || !r.height || r.right <= 0 || r.bottom + window.scrollY <= 0) continue;
     let opacite = 1;
     for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display !== "contents") opacite *= Number(getComputedStyle(e).opacity);
-    if (opacite >= 0.5 && getComputedStyle(el).visibility === "visible") sortie.push({ chemin: chemin(el), balise: el.tagName });
+    if (opacite >= 0.5 && getComputedStyle(el).visibility === "visible") sortie.push({ chemin: chemin(el), balise: el.tagName, texte: el.textContent.trim().slice(0, 20) });
   }
   return JSON.stringify(sortie);
 }
@@ -307,7 +307,7 @@ async function releverInvisibles(attendus) {
   for (const a of attendus) {
     let el = document.body;
     for (const i of a.chemin) el = el && el.children[i];
-    if (el && el.tagName === a.balise && el.checkVisibility()) restants.push(el);
+    if (el && el.tagName === a.balise && el.textContent.trim().slice(0, 20) === a.texte && el.checkVisibility()) restants.push(el);
   }
   const trier = () => (restants = restants.filter((el) => !vu(el)));
   const total = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
@@ -463,22 +463,42 @@ function constatsDuRendu(releve, largeur) {
   return constats;
 }
 
-async function capturerPage(page, fichier, base) {
-  const dossier = path.join(path.dirname(fichier), "captures");
-  const nom = path.basename(fichier, ".html");
+/** Une maquette : ses captures vont dans captures/, à côté d'elle. */
+function capturerPage(page, fichier, base) {
+  return regarder(page, {
+    nom: path.basename(fichier, ".html"),
+    titre: path.relative(base, fichier).split(path.sep).join("/"),
+    dossier: path.join(path.dirname(fichier), "captures"),
+    base,
+    largeurs: largeurs(path.basename(fichier)),
+    etats: true,
+    ouvrir: (largeur, mouvement) => charger(page, fichier, largeur, mouvement),
+  });
+}
+
+/**
+ * Regarde une page entière, maquette ou application en marche (ecran-complet.js) : captures, contrôles du rendu, contenu
+ * resté invisible, gestes. ouvrir(largeur, mouvement) la recharge ; registre : celui d'une page qui ne le déclare pas ;
+ * etats : cliquer sur le sélecteur d'états d'une maquette (jamais dans une application : l'outil n'y clique pas) ;
+ * bouton : gravité d'un bouton sans réponse au survol. Rend { page, captures, constats, avertissements }.
+ */
+async function regarder(page, { nom, titre, dossier, base, largeurs: { capturees, mesurees, grandes }, ouvrir: rouvrir, etats: parcourirEtats = false, registre, bouton }) {
+  const relever = async (largeur) => {
+    const releve = JSON.parse(await evaluer(page, RELEVES(largeur)));
+    return { ...releve, registre: releve.registre || registre || "" };
+  };
   fs.mkdirSync(dossier, { recursive: true });
   for (const f of fs.readdirSync(dossier)) if (f.startsWith(`${nom}-`) && /^(390|1280|1920)-.*\.png$/.test(f.slice(nom.length + 1))) fs.rmSync(path.join(dossier, f), { force: true });
   const relatif = (f) => path.relative(base, f).split(path.sep).join("/");
-  const resultat = { page: relatif(fichier), captures: [], constats: [], avertissements: new Set() };
-  const { capturees, mesurees, grandes } = largeurs(path.basename(fichier));
+  const resultat = { page: titre, captures: [], constats: [], avertissements: new Set() };
 
   for (const largeur of mesurees) {
-    await charger(page, fichier, largeur);
-    for (const c of constatsDuRendu(JSON.parse(await evaluer(page, RELEVES(largeur))), largeur)) if (c.gravite === "🔴") resultat.constats.push({ ...c, largeur });
+    await rouvrir(largeur);
+    for (const c of constatsDuRendu(await relever(largeur), largeur)) if (c.gravite === "🔴") resultat.constats.push({ ...c, largeur });
   }
   for (const largeur of capturees) {
-    await charger(page, fichier, largeur);
-    const releve = JSON.parse(await evaluer(page, RELEVES(largeur)));
+    await rouvrir(largeur);
+    const releve = await relever(largeur);
     for (const c of constatsDuRendu(releve, largeur)) resultat.constats.push({ ...c, largeur });
     for (const p of releve.polices) resultat.avertissements.add(`Police web non chargée : ${p} (réseau coupé, ou domaine absent du bac à sable) ; les captures montrent la police de secours.`);
 
@@ -488,31 +508,31 @@ async function capturerPage(page, fichier, base) {
 
     const attendus = await evaluer(page, `(${releverVisibles.toString()})()`);
 
-    const etats = JSON.parse(await evaluer(page, `JSON.stringify([...new Set([...document.querySelectorAll("[data-etat]")].map((e) => e.getAttribute("data-etat")))])`));
+    const etats = !parcourirEtats ? [] : JSON.parse(await evaluer(page, `JSON.stringify([...new Set([...document.querySelectorAll("[data-etat]")].map((e) => e.getAttribute("data-etat")))])`));
     for (const etat of etats.slice(1)) {
       const nomEtat = String(etat).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "etat";
       await evaluer(page, `(() => { const b = document.querySelector('[data-etat="${String(etat).replace(/["\\]/g, "")}"]'); if (b) b.click(); return true; })()`);
       await attendreRendu(page);
-      const r = JSON.parse(await evaluer(page, RELEVES(largeur)));
+      const r = await relever(largeur);
       for (const c of constatsDuRendu(r, largeur)) if (c.gravite === "🔴") resultat.constats.push({ ...c, largeur, etat });
       const ecrans = await capturerEcrans(page, largeur, MAX_ECRANS.etat, path.join(dossier, `${nom}-${largeur}-${nomEtat}`));
       resultat.captures.push({ largeur, etat, fichiers: ecrans.fichiers.map(relatif) });
     }
 
-    await charger(page, fichier, largeur, "no-preference");
+    await rouvrir(largeur, "no-preference");
     const invisibles = JSON.parse(await evaluer(page, `(${releverInvisibles.toString()})(${attendus})`));
     if (invisibles.length)
       resultat.constats.push({ gravite: "🔴", nom: `Contenu resté invisible en mouvement normal : ${invisibles.length} (${invisibles.slice(0, 3).join(" ; ")}${invisibles.length > 3 ? " ; …" : ""})`, source: "rendu", largeur });
     if (largeur >= 1024) {
-      const gestes = await essayer(page, { prefixe: path.join(dossier, `${nom}-${largeur}`) });
+      const gestes = await essayer(page, { prefixe: path.join(dossier, `${nom}-${largeur}`), bouton });
       for (const c of gestes.constats) resultat.constats.push({ ...c, largeur });
       for (const a of gestes.avertissements) resultat.avertissements.add(`${nom} à ${largeur} px : ${a}`);
       if (gestes.captures.length) resultat.captures.push({ largeur, etat: "gestes (clavier, survol avant et après)", fichiers: gestes.captures.map(relatif) });
     }
   }
   for (const largeur of grandes) {
-    await charger(page, fichier, largeur);
-    for (const c of constatsDuRendu(JSON.parse(await evaluer(page, RELEVES(largeur))), largeur)) if (c.gravite === "🔴" || /^Ligne trop longue/.test(c.nom)) resultat.constats.push({ ...c, largeur });
+    await rouvrir(largeur);
+    for (const c of constatsDuRendu(await relever(largeur), largeur)) if (c.gravite === "🔴" || /^Ligne trop longue/.test(c.nom)) resultat.constats.push({ ...c, largeur });
     const ecran = await capturerEcrans(page, largeur, 1, path.join(dossier, `${nom}-${largeur}`));
     resultat.captures.push({ largeur, etat: "normal, premier écran", fichiers: ecran.fichiers.map(relatif) });
   }
@@ -581,4 +601,4 @@ async function principal(args) {
 
 if (require.main === module) principal(process.argv.slice(2)).then((code) => (process.exitCode = code));
 
-module.exports = { principal, largeurs, positions, pages, pagesSansCapture, constatsDeComposition, constatsDuRendu, RELEVES, nonVide };
+module.exports = { principal, largeurs, positions, pages, pagesSansCapture, constatsDeComposition, constatsDuRendu, RELEVES, nonVide, evaluer, regarder };

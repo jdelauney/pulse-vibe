@@ -2,6 +2,7 @@
 // Pulse – l'écran d'une application en marche mesuré à plusieurs largeurs (`pulse-aidd ecran mesurer`), pour le verifier.
 //
 //   pulse-aidd ecran mesurer <adresse http(s)> [--largeurs 1280,768,375] [--prefixe <chemin sans extension>]
+//   pulse-aidd ecran mesurer <adresse>[,<adresse>…] --complet …   la page entière et tous les contrôles du rendu (ecran-complet.js)
 //
 // Pour chaque largeur : la page ouverte dans le navigateur du poste (scripts/navigateur.js, sans fenêtre), une capture
 // du premier écran (<prefixe>-<largeur>.png ; par défaut dans le dossier temporaire), et les mesures reprises du relevé
@@ -87,6 +88,7 @@ async function mesurerLargeur(page, url, largeur, fichier) {
 }
 
 async function principal(args) {
+  if (args.includes("--complet")) return require("./ecran-complet").principal(args);
   const o = lireOptions(args);
   if (o.usage !== undefined) {
     console.error([o.usage, "Usage : pulse-aidd ecran mesurer <adresse http(s)> [--largeurs 1280,768,375] [--prefixe <chemin sans extension>]"].filter(Boolean).join("\n"));
@@ -137,6 +139,6 @@ async function principal(args) {
   return resultats.some((r) => r.constats.some((c) => c.gravite === "🔴")) ? 1 : 0;
 }
 
-module.exports = { principal, lireOptions };
+module.exports = { principal, lireOptions, suivreErreurs, ERREURS_MAX };
 
 if (require.main === module) principal(process.argv.slice(2)).then((code) => (process.exitCode = code));
