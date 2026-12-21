@@ -216,7 +216,9 @@ async function principal(args) {
       }
     }
   } finally {
-    await page.fermer();
+    if (o.connexion) await page.envoyer("Network.clearBrowserCookies").catch(() => {}); // déconnecté même si le profil reste
+    const efface = await page.fermer();
+    if (o.connexion && !efface) lignes.push("\n⚠️ Le profil temporaire du navigateur n'a pas pu être effacé en entier ; la connexion, elle, est oubliée.");
   }
   const vide = fs.readdirSync(dossier).every((f) => f === ".gitignore");
   if (vide && !o.dossier) fs.rmSync(dossier, { recursive: true, force: true });

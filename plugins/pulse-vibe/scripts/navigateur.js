@@ -162,9 +162,18 @@ function relier(ws, { delai = 60000 } = {}) {
   return { brut, attendre, ecouter, perdre };
 }
 
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Attend une promesse, `ms` millisecondes au plus, sans laisser de minuterie retenir Node. */
+function auPlus(promesse, ms) {
+  let minuteur;
+  return Promise.race([promesse, new Promise((r) => (minuteur = setTimeout(r, ms)))]).finally(() => clearTimeout(minuteur));
+}
+
 /**
  * Lance le navigateur sans fenêtre et ouvre une page vide. Rend { envoyer(methode, params), attendre(evenement), ecouter(evenement, fn), fermer() } :
- * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom.
+ * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom,
+ * fermer rend true quand le profil temporaire est effacé.
  */
 async function ouvrir(chemin, { delai = 60000, env = process.env, visible = false } = {}) {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-navigateur-"));
@@ -174,13 +183,19 @@ async function ouvrir(chemin, { delai = 60000, env = process.env, visible = fals
   if (bacASable(env)) args.push("--no-sandbox");
   args.push("about:blank");
   const processus = spawn(chemin, args, { stdio: ["ignore", "ignore", "pipe"], windowsHide: true });
-  const nettoyer = () => {
+  const arrete = new Promise((r) => (processus.once("exit", r), processus.once("error", r)));
+  // Le profil s'efface une fois le navigateur arrêté : sous Windows, ses processus gardent leurs fichiers ouverts un moment.
+  const nettoyer = async () => {
     try {
       processus.kill();
     } catch {
       // déjà arrêté
     }
-    setTimeout(() => fs.rm(profil, { recursive: true, force: true, maxRetries: 5 }, () => {}), 300);
+    await auPlus(arrete, 3000);
+    for (let i = 0; i < 20 && fs.existsSync(profil); i++) {
+      await fs.promises.rm(profil, { recursive: true, force: true }).catch(() => pause(250));
+    }
+    return !fs.existsSync(profil);
   };
 
   const adresse = await new Promise((resoudre, rejeter) => {
@@ -204,8 +219,8 @@ async function ouvrir(chemin, { delai = 60000, env = process.env, visible = fals
         resoudre(m[1]);
       }
     });
-  }).catch((e) => {
-    nettoyer();
+  }).catch(async (e) => {
+    await nettoyer();
     throw e;
   });
 
@@ -213,8 +228,8 @@ async function ouvrir(chemin, { delai = 60000, env = process.env, visible = fals
   await new Promise((resoudre, rejeter) => {
     ws.addEventListener("open", resoudre, { once: true });
     ws.addEventListener("error", () => rejeter(new Error("connexion au navigateur impossible")), { once: true });
-  }).catch((e) => {
-    nettoyer();
+  }).catch(async (e) => {
+    await nettoyer();
     throw e;
   });
 
@@ -237,8 +252,9 @@ async function ouvrir(chemin, { delai = 60000, env = process.env, visible = fals
       } catch {
         // déjà fermé
       }
+      await auPlus(arrete, 3000);
       ws.close();
-      nettoyer();
+      return nettoyer();
     },
   };
 }

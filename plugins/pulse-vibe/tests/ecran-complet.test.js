@@ -126,6 +126,6 @@ test("connexion attendue : la double authentification n'est pas interrompue ; d√
     await page.envoyer("Page.navigate", { url: racine + "/connexion?attendre" });
     assert.strictEqual(await attendreConnexion(page, url, { delai: 1500, pas: 200 }), false);
   } finally {
-    await page.fermer();
+    assert.strictEqual(await page.fermer(), true, "profil temporaire effac√©");
   }
 });
