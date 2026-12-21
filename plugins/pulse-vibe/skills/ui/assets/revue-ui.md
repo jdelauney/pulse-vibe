@@ -1,6 +1,6 @@
 # Revue d'interface – {{cible}} – {{DATE}}
 
-> Produit par `/pulse:ui audit` ou `/pulse:ui maquettes` (agent `ui-critic`, lecture seule ; pour une maquette, l'évaluation d'ensemble vient de juges qui n'ont vu que les captures). Référence : `docs/design.md`{{ et la maquette `…/retenue/`}}{{ et la spec `…`}}.
+> Produit par `/pulse:ui audit` ou `/pulse:ui maquettes` (agent `ui-critic`, lecture seule ; l'évaluation d'ensemble vient de juges qui n'ont vu que les captures). Référence : `docs/design.md`{{ et la maquette `…/retenue/`}}{{ et la spec `…`}}.
 
 **Verdict** : 🔴 {{n}} bloquant(s) · 🟠 {{n}} important(s) · 🟢 {{n}} finition(s) · note {{n}} / 50
 
@@ -14,6 +14,18 @@
 | Usage | {{n}} / 10 | |
 | Personnalité | {{n}} / 10 | |
 | **Total** | {{n}} / 50 | |
+
+### Maquette et écran réel
+
+Pour un audit dont la maquette retenue a été notée par des juges ; sinon, retirer cette partie.
+
+| Dimension | Maquette | Écran réel |
+|---|---|---|
+| Intention | {{n}} | {{n}} |
+| Hiérarchie | {{n}} | {{n}} |
+| Finition | {{n}} | {{n}} |
+| Usage | {{n}} | {{n}} |
+| Personnalité | {{n}} | {{n}} |
 
 ## Ce qui va bien
 

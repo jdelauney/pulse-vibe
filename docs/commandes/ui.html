@@ -80,19 +80,20 @@ Laquelle gardez-vous ? Vous pouvez aussi mélanger : « d1 avec les titres de d3
 <section id="arguments">
 <h2>Comment la lancer</h2>
 <!-- auto:forme -->
-<pre class="commande"><code>/pulse:ui [identite | maquettes &lt;US-XXX&gt; | audit [cible] | polish [cible]]</code></pre>
+<pre class="commande"><code>/pulse:ui [identite | maquettes &lt;US-XXX&gt; | audit [cible ou adresse] | polish [cible]]</code></pre>
 <p class="legende">Entre crochets <code>[ ]</code> : facultatif. Entre chevrons <code>&lt; &gt;</code> : à remplacer par votre valeur. La barre <code>|</code> sépare les choix possibles.</p>
 <!-- /auto:forme -->
 <ul>
 <li><strong><code>identite</code></strong> : créer l'identité visuelle, ou la revoir. Demande <code>docs/prd.md</code>.</li>
 <li><strong><code>maquettes US-XXX</code></strong> : 3 versions des écrans de cette user story (de 2 à 4 sur demande), 3 écrans au plus par passage, en format ordinateur et téléphone. Demande la spec de l'US.</li>
-<li><strong><code>audit [cible]</code></strong> : un écran, un fichier, un dossier, ou toute l'interface si vous ne précisez rien. Lecture seule.</li>
+<li><strong><code>audit [cible ou adresse]</code></strong> : un écran, une adresse, un fichier, un dossier, ou toute l'interface si vous ne précisez rien. Pulse regarde 3 écrans au plus, dans votre application ouverte. Lecture seule.</li>
 <li><strong><code>polish [cible]</code></strong> : appliquer les corrections visuelles et de texte du dernier audit.</li>
 <li><strong>Sans rien</strong> : Pulse recommande l'action qui convient à votre projet.</li>
 </ul>
 <pre class="commande"><code>/pulse:ui identite</code></pre>
 <pre class="commande"><code>/pulse:ui maquettes US-001</code></pre>
 <pre class="commande"><code>/pulse:ui audit</code></pre>
+<pre class="commande"><code>/pulse:ui audit http://localhost:3000/tarifs</code></pre>
 </section>
 
 <section id="produit">
@@ -106,7 +107,8 @@ Laquelle gardez-vous ? Vous pouvez aussi mélanger : « d1 avec les titres de d3
 <tr><td><code>docs/design/maquettes/US-XXX-&lt;nom&gt;/</code></td><td>Les versions d'écrans, dessinées pour le téléphone d'abord puis pour l'ordinateur (<code>mobile.html</code>, <code>desktop.html</code>, <code>note.md</code>), la version choisie dans <code>retenue/</code> avec sa <code>critique.md</code>, les autres dans <code>alternatives/</code>. Chaque version a ses images d'écran dans <code>captures/</code> : elles restent sur cet ordinateur.</td></tr>
 <tr><td><code>docs/design/references/</code></td><td>Les sites dont vous aimez l'allure : une image de leur premier écran et le relevé de leurs couleurs et polices. Vous pouvez aussi y déposer vos propres captures. Les propositions visent le même soin, sans copier ces sites.</td></tr>
 <tr><td><code>docs/design/coquille.html</code></td><td>Le cadre commun à tous vos écrans : l'en-tête, le menu et le pied de page, tirés de la première maquette choisie. Chaque nouvelle maquette le reprend, pour que vos écrans se ressemblent d'une user story à l'autre.</td></tr>
-<tr><td><code>docs/design/audits/ui-AAAA-MM-JJ.md</code></td><td>Le rapport d'audit : une note sur 50, les constats classés par gravité, ce qui va bien et 3 corrections rapides.</td></tr>
+<tr><td><code>docs/design/audits/ui-AAAA-MM-JJ.md</code></td><td>Le rapport d'audit : une note sur 50, comparée à celle de la maquette choisie, les constats classés par gravité, ce qui va bien et 3 corrections rapides.</td></tr>
+<tr><td><code>docs/design/audits/captures/</code></td><td>Les images de vos écrans, prises pendant l'audit. Elles restent sur cet ordinateur, car elles peuvent montrer de vraies données : les personnes qui lisent le rapport ailleurs ne les ont pas.</td></tr>
 </tbody>
 </table>
 <p>Une fois l'identité appliquée au code, <code>identite</code> peut vous proposer un contrôle : refuser, à chaque enregistrement, une couleur écrite en dur dans un style, pour que les couleurs restent dans un seul fichier. Il n'est posé qu'avec votre accord, et un « Non » n'est pas reproposé.</p>
@@ -117,7 +119,8 @@ Laquelle gardez-vous ? Vous pouvez aussi mélanger : « d1 avec les titres de d3
 <h2>Risques et précautions</h2>
 <ul>
 <li><strong>Vous choisissez dans la conversation.</strong> Une direction, une version, un mélange, ou « aucune » avec une nouvelle consigne : rien n'est retenu sans votre choix.</li>
-<li><strong><code>audit</code> ne touche à rien.</strong> Il lit votre interface et écrit seulement son rapport.</li>
+<li><strong><code>audit</code> ne touche à rien.</strong> Il ouvre votre application, regarde chaque écran jusqu'en bas sans jamais cliquer, lit le code, et écrit seulement son rapport. La note vient de deux relecteurs qui n'ont vu que les images de l'écran réel. Si l'application ne peut pas s'ouvrir, la note vient du code, et le rapport le dit.</li>
+<li><strong>Un écran derrière une connexion ?</strong> Sur votre ordinateur, Pulse ouvre une fenêtre et vous vous connectez vous-même, avec un compte d'essai. Il ne voit pas votre mot de passe, et tout s'efface à la fermeture. Pour un site en ligne, seules les pages publiques sont regardées.</li>
 <li><strong><code>polish</code> modifie votre code</strong>, par petits lots, puis lance les contrôles automatiques et vous demande de vérifier dans votre navigateur.</li>
 <li><strong>Vos images restent les vôtres.</strong> Déposez-les dans <code>docs/design/images/</code>. S'il en manque, Pulse garde leur place avec un cadre « Image à fournir » et vous donne la liste. Pulse ne télécharge aucune image.</li>
 <li>Pour ouvrir la page de comparaison, Pulse lance votre navigateur sur un fichier de votre projet.</li>

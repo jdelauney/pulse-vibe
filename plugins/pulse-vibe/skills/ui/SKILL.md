@@ -1,8 +1,8 @@
 ---
 description: Définir et soigner l'interface - identité visuelle (docs/design.md), maquettes d'écrans à comparer pour la spec d'une US, audit et finitions d'une interface existante
-argument-hint: "[identite | maquettes <US-XXX> | audit [cible] | polish [cible]]"
+argument-hint: "[identite | maquettes <US-XXX> | audit [cible ou adresse] | polish [cible]]"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte ui) Bash(pulse-aidd etape ui --sans-communes) Bash(pulse-aidd agent designer) Bash(pulse-aidd agent ui-critic) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd comparer *) Bash(pulse-aidd identite *) Bash(pulse-aidd brandkit *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile police *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd maquettes verifier *) Bash(pulse-aidd maquettes capturer *) Bash(pulse-aidd textes verifier *) Bash(pulse-aidd contraste *) Bash(start "" *.html) Bash(open *.html) Bash(xdg-open *.html) Read Glob Grep Bash(pulse-aidd travail-fini) Write(aidd_docs/tasks/in-progress.md) Edit(aidd_docs/tasks/in-progress.md) Write(docs/design.md) Edit(docs/design.md) Write(docs/design/**) Edit(docs/design/**) Edit(aidd_docs/tasks/**) Bash(pulse-aidd copies)
+allowed-tools: Bash(pulse-aidd contexte ui) Bash(pulse-aidd etape ui --sans-communes) Bash(pulse-aidd agent designer) Bash(pulse-aidd agent ui-critic) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd comparer *) Bash(pulse-aidd identite *) Bash(pulse-aidd brandkit *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile police *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd maquettes verifier *) Bash(pulse-aidd maquettes capturer *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd textes verifier *) Bash(pulse-aidd contraste *) Bash(start "" *.html) Bash(open *.html) Bash(xdg-open *.html) Read Glob Grep Bash(pulse-aidd travail-fini) Write(aidd_docs/tasks/in-progress.md) Edit(aidd_docs/tasks/in-progress.md) Write(docs/design.md) Edit(docs/design.md) Write(docs/design/**) Edit(docs/design/**) Edit(aidd_docs/tasks/**) Bash(pulse-aidd copies)
 ---
 
 # /pulse:ui – L'interface
@@ -33,7 +33,7 @@ Action demandée : `$ARGUMENTS`
 |---|---|---|
 | `identite` | Créer l'identité visuelle, ou la revoir | « identite » |
 | `maquettes <US-XXX>` | La spec d'une US décrit des écrans : en voir plusieurs versions et choisir | « maquettes » |
-| `audit [cible]` | Une interface existe : relever ce qui cloche, en lecture seule | « audit » |
+| `audit [cible ou adresse]` | Une interface existe : relever ce qui cloche, en lecture seule | « audit » |
 | `polish [cible]` | Appliquer les corrections visuelles et de texte d'un audit | « polish » |
 | (vide) | Hésiter sur le point de départ | « Sans argument » |
 
@@ -125,12 +125,10 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:plan <US-XX
 
 ### audit
 
-Cible : un écran, un fichier, un dossier, ou toute l'interface (vide = toute l'interface, à l'emplacement indiqué par « Organisation des fichiers » de `docs/technical.md`, sinon le code existant). Vérifier d'abord que le fichier ou l'écran existe (Glob, Grep) ; sinon, lister ce qui existe et demander.
+Cible : un écran, une adresse, un fichier, un dossier, ou toute l'interface (vide = toute l'interface, à l'emplacement indiqué par « Organisation des fichiers » de `docs/technical.md`, sinon le code existant). Vérifier d'abord que le fichier ou l'écran existe (Glob, Grep) ; sinon, lister ce qui existe et demander.
 
-1. **Lancer l'audit.** Expliquer en une phrase qu'il se fait en lecture seule. Lancer le sous-agent `pulse:ui-critic` ; s'il n'est pas disponible, lancer `pulse-aidd agent ui-critic` et appliquer ses consignes soi-même, en lecture seule. Lui indiquer : la cible, le chemin de `docs/design.md` (ou « absent »), la ou les maquettes retenues des specs dont relève la cible (`docs/design/maquettes/<spec>/retenue/`), l'emplacement du code d'interface d'après « Organisation des fichiers », et le mode `code`.
-2. **Contrôler la réponse** : elle commence par `Verdict : 🔴 n · 🟠 n · 🟢 n · note n / 50`, puis donne l'évaluation d'ensemble, les constats des 7 rubriques et 3 corrections rapides ; sinon, relancer l'agent avec ce qui manque. Seulement si la réponse s'écarte du modèle, l'afficher (`pulse-aidd modele ui/revue-ui.md`) pour nommer à l'agent la partie manquante.
-3. **Enregistrer.** Écrire sa réponse à partir de sa deuxième ligne (la première, `Verdict : …`, est réservée au résumé dans le chat ; le modèle a sa propre ligne **Verdict**), dans `docs/design/audits/ui-<AAAA-MM-JJ>.md` (ajouter `-2`, `-3` si le fichier existe déjà), selon le modèle `revue-ui.md`.
-4. **Présenter** l'essentiel en 5 lignes : le verdict, la note sur 50, les 🔴, les corrections rapides.
+1. **Regarder l'écran réel.** Dire en une phrase que l'audit se fait en lecture seule. Charger `pulse-aidd reference ui/audit-ecran.md` et suivre ses § 1 à 5 : écrans et adresse, captures de l'application en marche, `pulse:ui-critic` et deux juges à l'aveugle, note, rapport dans `docs/design/audits/`.
+2. **Présenter** l'essentiel en 5 lignes : le verdict, la note sur 50, les 🔴, les corrections rapides.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:ui polish` ; `/pulse:refine` pour un constat qui change le besoin ou le parcours ; `/pulse:fix` pour un comportement cassé.
 
@@ -140,7 +138,7 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:ui polish` 
 2. **Trier.** Retenir les constats **purement visuels ou de texte** : apparence et libellés seulement, hors logique métier, données et contrôle d'accès. Renvoyer les autres vers `/pulse:refine` (besoin ou parcours) ou `/pulse:fix` (comportement cassé), en le disant.
 3. **Faire choisir.** Montrer la liste numérotée, puis proposer (AskUserQuestion) « Les 🔴 et les corrections rapides (Recommandé) » / « Tous les constats » / « Je donne les numéros » (réponse libre).
 4. **Appliquer** par petits lots. Avant d'écrire du code, charger `pulse-aidd reference ui/regles-ui.md` et `pulse-aidd reference ui/anti-patterns.md`, puis lancer `pulse-aidd qualite clean-code`, `pulse-aidd qualite composants` et `pulse-aidd qualite experience` (chaque sortie lue en entier), et appliquer ces règles, avec les consignes du pack de pile pour `polish` s'il y en a un. Respecter la pile retenue (`docs/technical.md`), `docs/design.md` et la maquette retenue. Lancer ensuite les contrôles automatiques de « Commandes du projet » (sauter ceux qui valent « aucune »).
-5. **Vérifier.** Demander à la personne de vérifier dans son navigateur. Marquer les constats corrigés (✅) dans le rapport.
+5. **Vérifier.** Écran regardé pendant l'audit : le mesurer à nouveau (`pulse-aidd reference ui/audit-ecran.md` § 6). Demander à la personne de vérifier dans son navigateur. Marquer les constats corrigés (✅) dans le rapport.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:commit`.
 

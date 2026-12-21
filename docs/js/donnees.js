@@ -387,7 +387,7 @@ window.PULSE_WIKI = {
       "nom": "ui",
       "etape": "decrire",
       "description": "Définir et soigner l'interface - identité visuelle (docs/design.md), maquettes d'écrans à comparer pour la spec d'une US, audit et finitions d'une interface existante",
-      "forme": "[identite | maquettes <US-XXX> | audit [cible] | polish [cible]]",
+      "forme": "[identite | maquettes <US-XXX> | audit [cible ou adresse] | polish [cible]]",
       "note": ""
     },
     {

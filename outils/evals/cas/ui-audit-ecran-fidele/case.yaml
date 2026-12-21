@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: ui-audit-ecran-fidele
+tags: [ui, audit, juges]
+context:
+  scaffold_script: projet.sh

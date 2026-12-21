@@ -1,6 +1,6 @@
 ---
 name: ui-juge
-description: Noter à l'aveugle une maquette d'après ses seules captures d'écran (commandes Pulse).
+description: Noter à l'aveugle une maquette ou un écran d'après ses seules captures (commandes Pulse).
 tools: Read, Glob, Bash
 model: sonnet
 ---
