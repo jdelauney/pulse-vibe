@@ -8,7 +8,9 @@
 // des maquettes (capturer.js) qui valent pour une vraie application : page plus large que l'écran 🔴, champ sans
 // étiquette 🔴, cible tactile sous 44 × 44 px sur téléphone 🟠, image non chargée 🟠 ; plus les erreurs du navigateur
 // pendant le chargement : erreur JavaScript non rattrapée 🔴, ressource en échec ou message d'erreur de la console 🟠.
-// Rien n'est saisi dans la page : l'outil regarde, les parcours restent aux tests de bout en bout.
+// À la plus grande largeur (1 024 px au moins) : la touche Tab et le survol (gestes.js) ; focus invisible ou clavier bloqué
+// 🔴, focus sur un élément caché 🟠, cible sans réponse au survol 🟢.
+// Rien n'est cliqué ni saisi dans la page : l'outil regarde, les parcours restent aux tests de bout en bout.
 // Codes de sortie : 0 aucun 🔴 ; 1 au moins un 🔴 ; 2 usage ; 3 aucun navigateur, page injoignable, mesure interrompue
 // ou aucune capture écrite (« ❓ à vérifier » : le critère passe au test manuel).
 "use strict";
@@ -18,6 +20,7 @@ const os = require("os");
 const path = require("path");
 const { trouverNavigateur, ouvrir } = require("../../../scripts/navigateur");
 const { constatsDuRendu, RELEVES, nonVide } = require("./capturer");
+const { essayer } = require("./gestes");
 
 const LARGEURS = [1280, 768, 375];
 const HAUTEUR = (largeur) => (largeur < 768 ? 844 : 800);
@@ -105,7 +108,14 @@ async function principal(args) {
   const resultats = [];
   try {
     await page.envoyer("Log.enable");
-    for (const largeur of o.largeurs) resultats.push(await mesurerLargeur(page, o.url, largeur, `${prefixe}-${largeur}.png`));
+    const grande = Math.max(...o.largeurs);
+    for (const largeur of o.largeurs) {
+      const r = await mesurerLargeur(page, o.url, largeur, `${prefixe}-${largeur}.png`);
+      resultats.push(r);
+      if (largeur !== grande || largeur < 1024) continue;
+      r.gestes = await essayer(page, { bouton: "🟢" });
+      r.constats.push(...r.gestes.constats.map((c) => ({ gravite: c.gravite, texte: c.nom })));
+    }
   } catch (e) {
     console.log(`❓ à vérifier : mesure de ${o.url.href} interrompue : ${e.message}.`);
     return 3;
@@ -119,9 +129,10 @@ async function principal(args) {
   }
   console.log(`Écran ${o.url.href} (navigateur : ${navigateur.origine}) :`);
   for (const r of resultats) {
-    const rouges = r.constats.filter((c) => c.gravite === "🔴").length;
-    console.log(`- ${r.largeur} px · ${rouges ? "🔴" : r.constats.length ? "🟠" : "✅"} · capture : ${r.fichier.split(path.sep).join("/")}`);
+    const pire = ["🔴", "🟠", "🟢"].find((g) => r.constats.some((c) => c.gravite === g));
+    console.log(`- ${r.largeur} px · ${pire && pire !== "🟢" ? pire : "✅"} · capture : ${r.fichier.split(path.sep).join("/")}`);
     for (const c of r.constats) console.log(`  ${c.gravite} ${c.texte}`);
+    for (const a of (r.gestes || { avertissements: [] }).avertissements) console.log(`  ⚠️ ${a}`);
   }
   return resultats.some((r) => r.constats.some((c) => c.gravite === "🔴")) ? 1 : 0;
 }
