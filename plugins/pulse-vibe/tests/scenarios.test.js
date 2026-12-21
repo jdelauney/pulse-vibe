@@ -119,3 +119,23 @@ test("--scenarios : état de couverture de tous les plans, sans échouer", () =>
   assert.match(r.stdout, /US-003-2.*e2e\/factures\.spec\.ts/);
   assert.match(r.stdout, /US-003-3.*manuel/);
 });
+
+test("--scenarios US-XXX : seulement les scénarios de cette US ; une US inconnue est dite", () => {
+  const d = projet({ statuts: ["x"] });
+  fs.writeFileSync(path.join(d, "aidd_docs", "tasks", "facturation", "SPEC-US-004-relances.md"), SPEC.replace(/US-003/g, "US-004"));
+  const r = lancer(d, "--scenarios", "us-004");
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /US-004-1/);
+  assert.doesNotMatch(r.stdout, /US-003/);
+  assert.match(lancer(d, "--scenarios").stdout, /US-003-1[\s\S]*US-004-1/, "sans US : toutes");
+  assert.match(lancer(d, "--scenarios", "US-099").stdout, /Aucun scénario étiqueté pour US-099/);
+});
+
+test("--scenarios sans US, plus de 40 scénarios : une ligne par US", () => {
+  const d = projet({ statuts: ["x"], tests: { "src/a.test.ts": 'test("US-003-1", () => {});' } });
+  for (let n = 10; n < 24; n++) fs.writeFileSync(path.join(d, "aidd_docs", "tasks", "facturation", `SPEC-US-0${n}-x.md`), SPEC.replace(/US-003/g, `US-0${n}`));
+  const s = lancer(d, "--scenarios").stdout;
+  assert.match(s, /^- US-003 : 2 scénarios automatisés, dont 1 sans test$/m);
+  assert.strictEqual(s.trim().split("\n").length, 16, s);
+  assert.match(s, /US-XXX/);
+});

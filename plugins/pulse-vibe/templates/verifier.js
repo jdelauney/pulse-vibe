@@ -12,7 +12,7 @@
 // En cas de problème, le script s'arrête en erreur : la mise en ligne doit être annulée.
 //
 //   node scripts/verifier.js               les quatre contrôles
-//   node scripts/verifier.js --scenarios   l'état de couverture des scénarios de tous les plans, sans échouer
+//   node scripts/verifier.js --scenarios [US-XXX …]   l'état des scénarios, sans échouer
 //   node scripts/verifier.js --index       les fichiers prêts à être enregistrés (contrôle avant commit) : secrets et règles, sans les scénarios
 "use strict";
 
@@ -393,11 +393,23 @@ function couvertureScenarios() {
   return { lignes, citeUneEtiquette };
 }
 
-function afficherCouverture() {
+const usDe = (l) => l.id.replace(/-\d+$/, "");
+
+/** Sans US nommée : toutes, résumées au-delà de 40 scénarios. */
+function afficherCouverture(us = []) {
   const c = couvertureScenarios();
   if (!c) return console.log("Aucun dossier aidd_docs/tasks/ : pas de scénario à suivre.");
   if (!c.lignes.length) return console.log("Aucun scénario étiqueté (@US-XXX-n) dans les specs.");
-  for (const l of c.lignes) {
+  const choisies = us.length ? c.lignes.filter((l) => us.includes(usDe(l))) : c.lignes;
+  if (!choisies.length) return console.log(`Aucun scénario étiqueté pour ${us.join(", ")}.`);
+  if (!us.length && choisies.length > 40) {
+    for (const nom of [...new Set(choisies.map(usDe))].sort()) {
+      const siens = choisies.filter((l) => usDe(l) === nom && l.niveau !== "manuel");
+      console.log(`- ${nom} : ${siens.length} scénarios automatisés, dont ${siens.filter((l) => !l.fichiers.length).length} sans test`);
+    }
+    return console.log("Détail : ajouter US-XXX à la commande.");
+  }
+  for (const l of choisies) {
     const etat = l.niveau === "manuel" ? "manuel (test par la personne)" : l.fichiers.length ? `testé : ${l.fichiers.join(", ")}` : "sans test";
     const plan = { termine: "plan terminé", "en-cours": "plan en cours" }[l.statut] || "sans plan";
     console.log(`- ${l.id} « ${l.titre} » (${l.niveau || "niveau non précisé"}, ${plan}) : ${etat}`);
@@ -501,7 +513,7 @@ function principal() {
   const racine = racineDepot();
   const projet = racine ? dossierProjet(racine) : process.cwd();
   process.chdir(projet);
-  if (process.argv.includes("--scenarios")) return afficherCouverture();
+  if (process.argv.includes("--scenarios")) return afficherCouverture(process.argv.slice(2).filter((a) => /^US-\d+$/i.test(a)).map((a) => a.toUpperCase()));
   const index = process.argv.includes("--index");
   const erreurs = [];
   const entrees = index && racine ? fichiersIndexes(racine) : null;

@@ -74,8 +74,8 @@ const noteGardes = (actifs) =>
     ? "- **Garde-fous automatiques** de Pulse actifs : un appel refusé par « 🔒 Pulse » s'explique simplement à la personne, puis l'alternative indiquée s'applique. Une commande qui demande l'accord de la personne se lance seulement après son « oui » explicite.\n"
     : "- **Garde-fous automatiques** de Pulse absents de cet outil : appliquer soi-même les règles de sécurité de Pulse, et demander l'accord de la personne avant toute commande qui supprime, écrase, envoie ou publie.\n";
 
-/** Ligne d'injection de Claude Code qui ferme chaque SKILL.md : !`pulse-aidd contexte <commande>`. */
-const INJECTION = /^!`((?:pulse-aidd|pulse-pile-[a-z0-9-]+) contexte [a-z0-9-]+)`\s*$/m;
+/** L'injection de Claude Code qui ferme chaque SKILL.md : !`pulse-aidd contexte <commande>`, en une ligne ou une par partie (--partie <n>). */
+const INJECTION = /^!`((?:pulse-aidd|pulse-pile-[a-z0-9-]+) contexte [a-z0-9-]+)(?: --partie 1`(?:\s+!`\1 --partie \d+`)*|`)\s*$/m;
 
 /**
  * Le SKILL.md d'une commande du cœur, au format Agent Skills commun (dossier ~/.agents/skills/pulse-<commande>/).

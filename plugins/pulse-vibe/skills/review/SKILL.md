@@ -2,7 +2,7 @@
 description: Relecture et vérification indépendantes d'une tâche (critères d'acceptation, qualité du code, essai de l'application en marche), test manuel, puis corrections
 argument-hint: "[T3 | <US-XXX> | tout]"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte review) Bash(pulse-aidd agent reviewer) Bash(pulse-aidd agent verifier) Bash(pulse-aidd agent security-auditor) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd seo *) Bash(pulse-aidd verifier) Bash(pulse-aidd defauts*) Bash(pulse-aidd preuve *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd pile contexte *) Bash(git status *) Bash(git diff *) Bash(git log *) Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(pulse-aidd revue *) Bash(pulse-aidd copies)
+allowed-tools: Bash(pulse-aidd contexte review) Bash(pulse-aidd contexte review --partie *) Bash(pulse-aidd agent reviewer) Bash(pulse-aidd agent verifier) Bash(pulse-aidd agent security-auditor) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd seo *) Bash(pulse-aidd verifier) Bash(pulse-aidd defauts*) Bash(pulse-aidd preuve *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd pile contexte *) Bash(git status *) Bash(git diff *) Bash(git log *) Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(pulse-aidd revue *) Bash(pulse-aidd copies)
 ---
 
 # /pulse:review – Relire, tester, corriger
@@ -83,6 +83,8 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:commit`.
 
 ## Références de la commande
 
-!`pulse-aidd contexte review`
+!`pulse-aidd contexte review --partie 1`
+
+!`pulse-aidd contexte review --partie 2`
 
 Ce contexte contient « Examiner une tâche » ; le modèle de rapport s'affiche au § 3. Avec un pack de pile, ses consignes de relecture servent au reviewer : le reviewer les charge lui-même (`pulse-aidd pile contexte review`) ; pour confronter un constat Basse à une règle du pack, la lire avec `pulse-aidd pile reference fiche.md`. Si ce contexte est absent, lancer `pulse-aidd contexte review` et lire sa sortie en entier, fichier enregistré compris.

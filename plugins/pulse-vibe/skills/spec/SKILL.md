@@ -2,7 +2,7 @@
 description: Rédiger la spécification d'une user story (une US = une spec, rangée à côté de son US) - l'intention seule, la solution étant laissée au plan - périmètre, hors objectifs, écrans, informations, règles, scénarios, « terminé quand » ; les points encore ouverts notés comme questions ; figée une fois validée
 argument-hint: "<US-XXX [US-YYY…] | \"description de la demande\">"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte spec) Bash(pulse-aidd reference *) Bash(pulse-aidd verifier-spec *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Read Glob Grep Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Edit(docs/user-stories.md) Edit(docs/prd.md) Write(docs/lexique.md) Edit(docs/lexique.md) Bash(pulse-aidd travail-fini)
+allowed-tools: Bash(pulse-aidd contexte spec) Bash(pulse-aidd contexte spec --partie *) Bash(pulse-aidd reference *) Bash(pulse-aidd verifier-spec *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Read Glob Grep Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Edit(docs/user-stories.md) Edit(docs/prd.md) Write(docs/lexique.md) Edit(docs/lexique.md) Bash(pulse-aidd travail-fini)
 ---
 
 # /pulse:spec – La spécification
@@ -100,6 +100,8 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:ui maquette
 
 ## Références de la commande
 
-!`pulse-aidd contexte spec`
+!`pulse-aidd contexte spec --partie 1`
+
+!`pulse-aidd contexte spec --partie 2`
 
 Ce contexte contient aussi « Présentation des écrans », « Scénarios Gherkin » et « Modèle : aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md » ; les règles et le modèle d'US et la stratégie de tests se lancent au moment qui les cite. Si ce contexte est absent, lancer `pulse-aidd contexte spec` et lire sa sortie en entier, fichier enregistré compris ; « Scénarios Gherkin » seule : `pulse-aidd tests gherkin`.

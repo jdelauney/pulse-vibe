@@ -4,6 +4,7 @@
 # l'utilisent pour charger leurs règles et modèles sans demander d'autorisation de lecture.
 #
 #   pulse-aidd contexte <commande>   affiche les règles et modèles utiles à une commande
+#   pulse-aidd contexte <commande> --partie <n>   la partie n de ce contexte, sous la limite d'affichage de Claude Code (rien si elle n'existe pas)
 #   pulse-aidd etape <commande> [--sans-communes]   idem, précédé des instructions de la commande ; --sans-communes : sans les règles communes ni leurs modules, déjà chargés par la commande qui enchaîne l'étape
 #   pulse-aidd etape <commande> --sans-noyau   idem, sans le noyau des règles communes, déjà chargé ; garde les modules de l'étape (tâches, relecture, réalisation)
 #   pulse-aidd modele <fichier>      affiche un modèle de templates/, ou d'une skill : <skill>/<fichier> (skills/<skill>/assets/)
@@ -27,7 +28,7 @@
 #   pulse-aidd preuve etat [--exiger suite] [--exiger construction]  la preuve est à jour et verte (code 0), ou rouge, périmée, absente, de portée insuffisante (code 1) ; « Tester » à « aucune » (choix du projet) satisfait --exiger suite
 #   pulse-aidd overview [collecter | construire [--fini | --redaction]] [--us US-XXX]   la visite de l'application (/pulse:overview) : faits relevés, page dans le dossier Git
 #   pulse-aidd impact <fichier | table:<nom> | US-XXX>…  ce qu'un changement touche, calculé depuis le code : fichiers, écrans, actions, US et tests concernés, voisins hors du changement (/pulse:plan, /pulse:fix) ; « bilan: inconnu » sans pack de pile
-#   pulse-aidd scenarios             état de couverture des scénarios des specs (testés, sans test, manuels)
+#   pulse-aidd scenarios [US-XXX …]  état de couverture des scénarios des specs (testés, sans test, manuels) ; sans US, un projet de plus de 40 scénarios est résumé, une ligne par US
 #   pulse-aidd etat [--sans-git] [--tableau]  état du projet et prochaine étape conseillée (lignes « clé: valeur », pour /pulse:init et /pulse:status) ; --tableau : le tableau de bord de /pulse:status (tâches, Git, dossiers à part, référencement, revue, mémoire)
 #   pulse-aidd copier-env <dossier>  copie les fichiers d'environnement locaux (.env, .env.local…) du dossier principal dans un worktree du projet, sans afficher leur contenu ; garde ceux déjà présents, refuse ceux que Git n'y ignore pas
 #   pulse-aidd travail-fini [dossier]  efface le travail en cours (aidd_docs/tasks/in-progress.md) du dossier donné (par défaut le dossier courant ; un worktree : .claude/worktrees/<nom>)
@@ -382,7 +383,9 @@ contexte() { # contexte <commande> [--sans-communes | --sans-noyau]
 }
 
 case "$1" in
-  contexte) contexte "$2"; exit 0 ;;
+  contexte)
+    if [ "$3" = "--partie" ]; then contexte "$2" | node "$RACINE/scripts/parties.js" "$4"; else contexte "$2"; fi
+    exit 0 ;;
   etape)
     if ! nom_sur "$2" || [ ! -f "$RACINE/skills/$2/SKILL.md" ]; then echo "Commande inconnue : $2. Commandes : $(ls "$RACINE/skills" | tr '\n' ' ')"; exit 0; fi
     case "$3" in
@@ -454,7 +457,7 @@ case "$1" in
   preuve)
     shift; exec node "$RACINE/scripts/preuve.js" "$@" ;;
   scenarios)
-    exec node "$TPL/verifier.js" --scenarios ;;
+    shift; exec node "$TPL/verifier.js" --scenarios "$@" ;;
   autorisations)
     shift
     # Le pack de pile déclaré donne ses domaines (ligne « domaines: » de pulse-pile-<id> info) au réglage du bac à sable.

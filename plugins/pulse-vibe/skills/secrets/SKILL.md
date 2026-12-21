@@ -2,7 +2,7 @@
 description: Les secrets du projet - inventaire sans aucune valeur, renouvellement sans coupure, réaction à une fuite de clé (révoquer d'abord) ; la valeur ne passe jamais par la conversation
 argument-hint: "[inventaire | renouveler <NOM> | fuite [<NOM>]] (par défaut : inventaire)"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte secrets) Bash(pulse-aidd reference secrets/*) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd modele *) Bash(pulse-aidd secrets inventaire*) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets historique*) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(git status *) Bash(git log *) Bash(git ls-files *) Bash(git check-ignore *) Bash(git remote -v) Bash(git remote get-url *) Write(docs/secrets.md) Edit(docs/secrets.md) Write(docs/incidents/**) Edit(docs/incidents/**) Write(docs/lexique.md) Edit(docs/lexique.md) Bash(pulse-aidd reference gestes.md)
+allowed-tools: Bash(pulse-aidd contexte secrets) Bash(pulse-aidd contexte secrets --partie *) Bash(pulse-aidd reference secrets/*) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd modele *) Bash(pulse-aidd secrets inventaire*) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets historique*) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(git status *) Bash(git log *) Bash(git ls-files *) Bash(git check-ignore *) Bash(git remote -v) Bash(git remote get-url *) Write(docs/secrets.md) Edit(docs/secrets.md) Write(docs/incidents/**) Edit(docs/incidents/**) Write(docs/lexique.md) Edit(docs/lexique.md) Bash(pulse-aidd reference gestes.md)
 ---
 
 # /pulse:secrets – Les secrets du projet
@@ -83,6 +83,8 @@ Terminer avec le bloc de fin de commande. Prochaine étape : après `inventaire`
 
 ## Références de la commande
 
-!`pulse-aidd contexte secrets`
+!`pulse-aidd contexte secrets --partie 1`
+
+!`pulse-aidd contexte secrets --partie 2`
 
 Ce contexte contient aussi « Garder la valeur d'un secret hors de la conversation », « Modèle : docs/secrets.md » et « Modèle : docs/lexique.md » ; la branche fuite lance `pulse-aidd reference secrets/fuite.md` et `pulse-aidd modele secrets/incident.md` à son premier geste. Si ce contexte est absent, lancer `pulse-aidd contexte secrets` et lire sa sortie en entier, fichier enregistré compris.

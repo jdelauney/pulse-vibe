@@ -2,7 +2,7 @@
 description: Concevoir comment réaliser la spec d'une user story (pile, données, écrans, sécurité, fichiers), puis la découper en petites tâches ordonnées, chacune testable à l'écran (une spec = un plan, rangé à côté de sa spec), écrit une fois validé avec vous
 argument-hint: "<US-XXX [US-YYY…] | chemin de la spec>"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte plan) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios) Bash(pulse-aidd guide) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd impact *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Read Glob Grep Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Write(docs/lexique.md) Edit(docs/lexique.md) Edit(docs/prd.md) Bash(pulse-aidd travail-fini)
+allowed-tools: Bash(pulse-aidd contexte plan) Bash(pulse-aidd contexte plan --partie *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd impact *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Read Glob Grep Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Write(docs/lexique.md) Edit(docs/lexique.md) Edit(docs/prd.md) Bash(pulse-aidd travail-fini)
 ---
 
 # /pulse:plan – Le plan de réalisation
@@ -69,6 +69,10 @@ Terminer avec le bloc de fin de commande. Prochaine étape recommandée : `/puls
 
 ## Références de la commande
 
-!`pulse-aidd contexte plan`
+!`pulse-aidd contexte plan --partie 1`
+
+!`pulse-aidd contexte plan --partie 2`
+
+!`pulse-aidd contexte plan --partie 3`
 
 Ce contexte contient aussi « Règles de découpage du plan », « Checklist sécurité », « Stratégie de tests », « Motifs d'écrans » et « Modèle : aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md ». Si ce contexte est absent, lancer `pulse-aidd contexte plan` et lire sa sortie en entier, fichier enregistré compris.

@@ -2,7 +2,7 @@
 description: Ajuster le plan à partir des questions ou remarques de la personne - répondre à chaque point, modifier les tâches concernées en respectant les règles du plan, montrer ce qui change, puis faire valider
 argument-hint: "[<US-XXX>] \"vos questions ou remarques sur le plan\""
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte refine) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios) Bash(pulse-aidd guide) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd etape pr --sans-communes) Read Glob Grep Bash(git status *) Bash(git log *) Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Edit(docs/prd.md) Edit(docs/user-stories.md) Write(docs/lexique.md) Edit(docs/lexique.md)
+allowed-tools: Bash(pulse-aidd contexte refine) Bash(pulse-aidd contexte refine --partie *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd etape pr --sans-communes) Read Glob Grep Bash(git status *) Bash(git log *) Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Edit(docs/prd.md) Edit(docs/user-stories.md) Write(docs/lexique.md) Edit(docs/lexique.md)
 ---
 
 # /pulse:refine – Ajuster le plan
@@ -100,6 +100,8 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:spec "…"`
 
 ## Références de la commande
 
-!`pulse-aidd contexte refine`
+!`pulse-aidd contexte refine --partie 1`
+
+!`pulse-aidd contexte refine --partie 2`
 
 Ce contexte contient aussi « Règles de découpage du plan ». Le plan lui-même montre le format des tâches ; lancer `pulse-aidd modele plan.md` seulement quand une section manque. Si ce contexte est absent, lancer `pulse-aidd contexte refine` et lire sa sortie en entier, fichier enregistré compris.
