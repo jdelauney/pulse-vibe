@@ -40,6 +40,8 @@
     classe: "Classe",
     "fiche-test": "Fiche de test à la main",
     reglage: "Réglage",
+    decision: "Décision",
+    piege: "Piège à éviter",
   };
   const RAFRAICHIR_MS = 3000;
   const RAFRAICHIR_MAX_MS = 15 * 60 * 1000;

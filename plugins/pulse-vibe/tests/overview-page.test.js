@@ -102,7 +102,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
   try {
     assert.strictEqual(await ev("document.querySelector('main h1').textContent"), "Atelier Terre");
     const vues = await ev("[...document.querySelectorAll('#menu a')].map((a) => a.getAttribute('href'))");
-    assert.strictEqual(vues.length, 21, "vingt et une vues au menu");
+    assert.strictEqual(vues.length, 23, "vingt-trois vues au menu");
     for (const h of vues) {
       await aller(h);
       assert.ok(await ev("Boolean(document.querySelector('main h1') && document.querySelector('main h1').textContent.trim())"), h);
@@ -724,6 +724,35 @@ test("page : atlas du code (plan en couches, 3D), matrice, tuiles et ce qui en d
     const avant = await ev("document.querySelector('.atlas-toile').etat.lacet");
     await ev("(() => { const t = document.querySelector('.atlas-toile'); const r = t.getBoundingClientRect(); const o = { bubbles: true, pointerId: 1, clientX: r.left + 100, clientY: r.top + 100 }; t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: r.left + 200 })); t.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: r.left + 200 })); })()");
     assert.notStrictEqual(await ev("document.querySelector('.atlas-toile').etat.lacet"), avant);
+    assert.deepStrictEqual(erreurs, []);
+  } finally {
+    await s.fermer();
+  }
+});
+
+// Lots « pourquoi » et « impact » (spec du 2026-12-21).
+test("page : décisions et pièges, « Pourquoi c'est comme ça » dans la fiche, ce que vos changements touchent", { skip: sansNavigateur, timeout: 90000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-page-pourquoi-"));
+  fs.cpSync(path.join(__dirname, "fixtures", "overview", "reservation"), d, { recursive: true });
+  spawnSync("git", ["init", "-q"], { cwd: d });
+  fs.writeFileSync(path.join(d, "aidd_docs", "memory", "technical.md"), "## Décisions techniques\n\n- 2026-01-05 · Un client réserve une place à la fois. Pourquoi : les groupes appellent. (US-002)\n- 2026-01-06 · Aucun compte pour consulter. Pourquoi : plus simple.\n");
+  const mod = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-overview-module-pourquoi-")), "index.js");
+  fs.writeFileSync(mod, MODULE_PACK_E);
+  const inventaire = new Collecte(d, { pack: mod }).lancer().toJSON();
+  inventaire.meta.impact = { origine: "travail", fichiers: ["src/features/ateliers/actions/reserver.action.ts"], changes: ["action:reserver"], atteints: [{ id: "ecran:/creneaux", pas: 2 }], reessayer: ["ecran:/creneaux"], tests: [{ chemin: "e2e/reserver.spec.ts", modifie: false }], bilan: "partiel", raison: "src/x.ts (absent du projet)" };
+  ecrireInventaire(dossierVisite(d).dossier, inventaire);
+  const { s, ev, aller, erreurs } = await session(construire(d).page);
+  const texte = () => ev("document.querySelector('main').innerText");
+  try {
+    await aller("#vue=decisions");
+    assert.match(await texte(), /Les décisions \(2\)[\s\S]*Aucun compte pour consulter[\s\S]*Un client réserve une place à la fois[\s\S]*Pourquoi : les groupes appellent\.[\s\S]*5 janvier 2026/, "la plus récente d'abord");
+    await aller("#vue=fiche&element=us%3AUS-002");
+    assert.match(await texte(), /Pourquoi c'est comme ça[\s\S]*Un client réserve une place à la fois · Décision/);
+    assert.doesNotMatch(await texte(), /Aucun compte pour consulter/, "une décision sans ancrage reste dans la vue générale");
+    await aller("#vue=fiche&element=us%3AUS-001");
+    assert.doesNotMatch(await texte(), /Pourquoi c'est comme ça/);
+    await aller("#vue=impact");
+    assert.match(await texte(), /pas encore enregistrés[\s\S]*Calcul incomplet[\s\S]*À réessayer vous-même \(1\)[\s\S]*Les créneaux · Écran · \/creneaux[\s\S]*à 2 pas[\s\S]*e2e\/reserver\.spec\.ts · inchangé/);
     assert.deepStrictEqual(erreurs, []);
   } finally {
     await s.fermer();

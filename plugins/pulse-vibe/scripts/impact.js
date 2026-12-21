@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pulse – ce qu'un changement touche (`pulse-aidd impact <cible…>`), lancé par /pulse:plan (conception, « Ce que ce
-// changement peut casser ») et par /pulse:fix (parcours à revérifier). Lecture seule.
+// changement peut casser »), par /pulse:fix et /pulse:implement (écrans à réessayer) et par la visite (/pulse:overview, vue
+// « Ce que vos changements touchent »). Lecture seule.
 //
 // Une cible : un fichier du projet, une table (table:<nom>) ou une US (US-XXX : les fichiers « à modifier » de son plan).
 // Le calcul suit les imports à l'envers, à partir de ce que la visite de l'application relève déjà (overview/collecter.js
@@ -10,24 +11,33 @@
 //   meme-table   le code qui lit ou écrit une table écrite par la cible, sans l'importer
 //   us, test     les fonctionnalités (US) et les fichiers de test concernés
 //   a-cote       des fichiers du même dossier que rien ne relie à la cible : ils restent en dehors du changement
+//   a-reessayer  les écrans qui en dépendent sans avoir changé eux-mêmes, en une phrase à dire à la personne
+// Options :
+//   --changements   la cible est le travail pas encore enregistré dans Git ; chaque test dit s'il a changé aussi
+//   --us US-XXX     écarte des écrans à réessayer ceux de cette US : sa fiche de test les couvre déjà
+//   --phrase        seulement « a-reessayer », le bilan et sa raison
 // Un lien d'une page vers une autre n'est pas une dépendance : seul un parcours de test qui ouvre la page compte.
 // Affiche des lignes « clé: valeur », puis :
 //   bilan: calculé | partiel | inconnu     inconnu (aucun pack ne lit ce code) ne veut jamais dire « rien n'est touché »
 //   raison: …                               pour partiel et inconnu
 //   limite: …                               ce que le code ne montre pas (services extérieurs)
 // Sort toujours avec le code 0 : un échec annulerait la commande /pulse qui l'appelle.
-// Module : analyser(racine, cibles, { pack }) → { cibles, directs, atteints, memeTable, us, tests, aCote, bilan, raison }.
+// Module : analyser(racine, cibles, { pack }) → { cibles, directs, atteints, memeTable, us, tests, aCote, bilan, raison },
+//          impactDesChangements(impact, changes, { us }) → le même, avec reessayer et testsModifies ; phrase(ecrans).
 "use strict";
 
 const path = require("path");
 const { Collecte } = require("./overview/collecter");
 const { FICHIER_DE_TEST } = require("./preuve");
+const { travailEnCours } = require("./changements-git");
 const { normaliserUs } = require("./constats");
 const { trouverUs, lireTachesDetaillees, fichiersDeTache } = require("./verifier-plan");
 const fs = require("fs");
 
 const LISTE_MAX = 12;
 const A_COTE_MAX = 5;
+const REESSAYER_MAX = 3;
+const CODE = /\.(tsx?|jsx?|mjs|mts|cjs|vue|svelte|astro|php|py|rb)$/i;
 const TYPES_ATTEINTS = { ecran: "écran", action: "action", entree: "adresse" };
 const LIMITE = "les services extérieurs (webhook, tâche planifiée, autre application) ne se voient pas dans le code : les demander à la personne si une adresse, une table ou un format change";
 
@@ -47,11 +57,12 @@ function fichiersAModifier(racine, us) {
 }
 
 class Impact {
-  constructor(racine, { pack = "" } = {}) {
+  /** collecte : celle de la visite, déjà lancée, pour ne pas relire le projet. */
+  constructor(racine, { pack = "", collecte = null } = {}) {
     this.racine = path.resolve(racine);
     this.pack = pack;
-    this.collecte = new Collecte(this.racine, { pack });
-    this.inventaire = this.collecte.lancer();
+    this.collecte = collecte || new Collecte(this.racine, { pack });
+    this.inventaire = collecte ? collecte.inventaire : this.collecte.lancer();
     this.code = [...this.inventaire.elements.values()].filter((e) => e.sources.length);
     this.importeurs = new Map();
     this.connus = new Set();
@@ -129,7 +140,7 @@ class Impact {
     const touches = this.code.filter((e) => pas.has(e.sources[0].chemin));
     const atteints = touches
       .filter((e) => TYPES_ATTEINTS[e.type])
-      .map((e) => ({ id: e.id, sorte: TYPES_ATTEINTS[e.type], titre: e.titre, chemin: e.sources[0].chemin, pas: pas.get(e.sources[0].chemin) }))
+      .map((e) => ({ id: e.id, sorte: TYPES_ATTEINTS[e.type], titre: e.titre, adresse: (e.details || {}).adresse, us: e.liens.filter((l) => l.startsWith("us:")).map((l) => l.slice(3)), chemin: e.sources[0].chemin, pas: pas.get(e.sources[0].chemin) }))
       .sort(ordonner);
 
     // Le code relié par la base seulement : la cible écrit une table, un autre fichier la lit ou l'écrit.
@@ -171,7 +182,36 @@ class Impact {
   }
 }
 
+/** Les écrans qui dépendent du changement sans avoir changé eux-mêmes, sans ceux de l'US demandée. */
+const aReessayer = (r, us = "") => r.atteints.filter((e) => e.sorte === "écran" && e.pas > 0 && !(us && e.us.includes(us)));
+
+/** « Ce changement touche aussi la page « X » (/x) : réessayez-la. » ; vide sans écran. */
+function phrase(ecrans) {
+  if (!ecrans.length) return "";
+  const nom = (e) => `« ${e.titre} »${e.adresse && !/[:[*]/.test(e.adresse) ? ` (${e.adresse})` : ""}`;
+  if (ecrans.length === 1) return `Ce changement touche aussi la page ${nom(ecrans[0])} : réessayez-la.`;
+  const vus = ecrans.slice(0, REESSAYER_MAX).map(nom);
+  const reste = ecrans.length - vus.length;
+  const fin = reste ? `${reste} autre${reste > 1 ? "s" : ""}` : vus.pop();
+  return `Ce changement touche aussi les pages ${vus.join(", ")} et ${fin} : réessayez-les.`;
+}
+
+/** L'impact de fichiers changés : le code seul compte ; un fichier que rien n'utilise encore ne touche rien d'autre. */
+function impactDesChangements(impact, fichiers, { us = "" } = {}) {
+  const absent = (f) => !fs.existsSync(path.join(impact.racine, f));
+  const code = fichiers.filter((f) => CODE.test(f) && !FICHIER_DE_TEST.test(f));
+  // Sans pack, rien n'est connu : toutes les cibles restent, pour que le bilan dise « inconnu ».
+  const cibles = impact.connus.size ? code.filter((f) => impact.connus.has(f) || absent(f)) : code;
+  const r = cibles.length ? impact.analyser(cibles) : { ...impact.analyser([]), bilan: "aucun", raison: "aucun fichier de l'application n'a changé" };
+  return { ...r, reessayer: aReessayer(r, us), testsModifies: r.tests.filter((t) => fichiers.includes(t)) };
+}
+
 const analyser = (racine, cibles, options) => new Impact(racine, options).analyser(cibles);
+
+const ligneReessayer = (r) => `a-reessayer: ${phrase(r.reessayer || aReessayer(r)) || "aucune autre page repérée"}`;
+
+/** La forme courte (--phrase) : « inconnu » et « aucun » ne disent jamais que rien d'autre n'est touché. */
+const formaterCourt = (r) => [...(["inconnu", "aucun"].includes(r.bilan) ? [] : [ligneReessayer(r)]), `bilan: ${r.bilan}`, ...(r.raison ? [`raison: ${r.raison}`] : [])].join("\n");
 
 function formater(r) {
   const lignes = [`cible: ${r.cibles.join(", ") || "aucune"}`];
@@ -186,8 +226,9 @@ function formater(r) {
   montrer("atteint", r.atteints, (e) => `${e.sorte} « ${e.titre} » · ${e.chemin}${e.pas ? ` · à ${e.pas} pas` : ""}`);
   if (r.memeTable.length) liste("meme-table", r.memeTable, (e) => `${e.chemin} · table ${e.table}`);
   montrer("us", r.us, (u) => `${u.id} – ${u.titre} · ${u.raison}`);
-  montrer("test", r.tests, (f) => f);
+  montrer("test", r.tests, (f) => `${f}${r.testsModifies ? (r.testsModifies.includes(f) ? " · modifié aussi" : " · inchangé") : ""}`);
   if (r.bilan !== "inconnu" && r.aCote.length) liste("a-cote", r.aCote, (f) => f, A_COTE_MAX);
+  if (r.bilan !== "inconnu") lignes.push(ligneReessayer(r));
   lignes.push(`bilan: ${r.bilan}`);
   if (r.raison) lignes.push(`raison: ${r.raison}`);
   lignes.push(`limite: ${LIMITE}`);
@@ -195,12 +236,24 @@ function formater(r) {
 }
 
 function principal(args, racine = process.cwd()) {
-  const i = args.indexOf("--pack");
-  const pack = i >= 0 ? args[i + 1] || "" : "";
-  const cibles = args.filter((a, k) => !a.startsWith("--") && (i < 0 || k !== i + 1));
+  const valeur = (option) => (args.includes(option) ? args[args.indexOf(option) + 1] || "" : "");
+  const pack = valeur("--pack");
+  const us = valeur("--us") ? normaliserUs(valeur("--us")) : "";
+  const cibles = args.filter((a, k) => !a.startsWith("--") && !["--pack", "--us"].includes(args[k - 1]));
+  const dire = args.includes("--phrase") ? formaterCourt : formater;
+  if (args.includes("--changements")) {
+    try {
+      const changes = travailEnCours(racine);
+      if (!changes) return "bilan: inconnu\nraison: ce dossier n'est pas un dépôt Git";
+      return dire(impactDesChangements(new Impact(racine, { pack }), changes.fichiers, { us }));
+    } catch (e) {
+      return `bilan: inconnu\nraison: le projet n'a pas pu être lu (${e.message})`;
+    }
+  }
   if (!cibles.length) return "erreur: indiquez ce qui change, par exemple : pulse-aidd impact src/core/factures/total.ts, pulse-aidd impact table:factures ou pulse-aidd impact US-003";
   try {
-    return formater(analyser(racine, cibles, { pack }));
+    const r = analyser(racine, cibles, { pack });
+    return dire({ ...r, reessayer: aReessayer(r, us) });
   } catch (e) {
     return `bilan: inconnu\nraison: le projet n'a pas pu être lu (${e.message}) : chercher les usages avec Grep`;
   }
@@ -208,4 +261,4 @@ function principal(args, racine = process.cwd()) {
 
 if (require.main === module) console.log(principal(process.argv.slice(2)));
 
-module.exports = { analyser, formater, principal };
+module.exports = { Impact, analyser, impactDesChangements, phrase, formater, principal };
