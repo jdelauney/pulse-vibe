@@ -93,22 +93,30 @@ EOF
       -e 's|^\.ajouter:hover.*|&\n.ajouter:focus-visible { outline: none; }|' index.html
   fi
   cat > src/liste.js <<'EOF'
-// Les règles de la liste : un nom vide est refusé avec un message.
+// Les règles de la liste : un nom vide est refusé avec un message ; un article ajouté reste après un rechargement.
 const liste = document.querySelector("#liste");
 const nom = document.querySelector("#nom");
 const message = document.querySelector("#message");
+const ajoutes = JSON.parse(localStorage.getItem("articles") || "[]");
 
+function afficher(texte) {
+  const ligne = document.createElement("li");
+  const etiquette = document.createElement("label");
+  const coche = Object.assign(document.createElement("input"), { type: "checkbox" });
+  etiquette.append(coche, texte);
+  ligne.append(etiquette);
+  liste.append(ligne);
+}
+
+ajoutes.forEach(afficher);
 document.querySelector("form").addEventListener("submit", (evenement) => {
   evenement.preventDefault();
   const texte = nom.value.trim();
   message.textContent = texte ? "" : "Indiquez un nom";
   if (!texte) return;
-  const ligne = document.createElement("li");
-  const etiquette = document.createElement("label");
-  const case_ = Object.assign(document.createElement("input"), { type: "checkbox" });
-  etiquette.append(case_, texte);
-  ligne.append(etiquette);
-  liste.append(ligne);
+  ajoutes.push(texte);
+  localStorage.setItem("articles", JSON.stringify(ajoutes));
+  afficher(texte);
   nom.value = "";
 });
 EOF
