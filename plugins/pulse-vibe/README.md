@@ -84,7 +84,7 @@ Profil « Jamais programmé » : `/pulse:implement` et `/pulse:spirc` prennent l
   - `pulse:ux-reviewer` relit, une fois à la fin de la réalisation d'une US qui a changé un écran, en rythme complet (`/pulse:spirc`), ce que vit la personne : états, messages d'erreur, attente, formulaires, clavier et focus, données réelles, mots de l'interface (lecture seule ; « rien à signaler » est une réponse valable) ;
   - `pulse:designer` génère une proposition visuelle (identité, maquettes, variantes) ;
   - `pulse:ui-critic` relit l'interface (contraste, cohérence, accessibilité) pour `/pulse:ui audit` et la critique de la maquette retenue (`/pulse:ui maquettes`), en lecture seule ;
-  - `pulse:ui-juge` note la maquette retenue d'après ses seules captures, sans rien savoir d'autre (deux juges, modèle Sonnet), pour la critique de `/pulse:ui maquettes` ;
+  - `pulse:ui-juge` dit ce qu'il comprend de la maquette retenue, puis la note, d'après ses seules captures (deux juges, modèle Sonnet), pour la critique de `/pulse:ui maquettes` ;
   - `pulse:memory-compactor` resserre et remet à jour la mémoire quand elle atteint 95 % de sa limite, pour `/pulse:memory compacter` (écrit seulement dans `aidd_docs/memory/`) ;
   - `pulse:fixer` corrige une liste précise d'erreurs dans 5 fichiers au plus (utilisé par `/pulse:auto-fix`), ou un comportement dont `/pulse:fix` a trouvé la cause avec vous ;
   - `pulse:redacteur` écrit le texte d'une page dans la voix du site, puis le corrige jusqu'à ce que le contrôle des tics d'écriture IA passe (pour `/pulse:rediger`) ;

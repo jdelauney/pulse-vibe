@@ -50,3 +50,9 @@ Choisir, pour chaque section, une composition de ce catalogue d'après ce qu'ell
 
 - La page déclare son registre sur sa balise racine : `<html lang="fr" data-registre="vitrine">` (ou `outil`) ; les contrôles du rendu s'en servent.
 - Le `note.md` de chaque maquette contient un **plan de composition** : pour chaque section, son nom, la composition choisie et la raison en une ligne.
+
+## 6. Les images
+
+- Celles de la personne : `docs/design/images/`, en chemin relatif, avec dimensions et texte alternatif.
+- Image absente : son **emplacement** garde sa place et son format. `<figure data-provisoire role="img" aria-label="Image à fournir : <sujet, cadrage>">`, un aplat de la palette et ce même texte, lisible ; listé dans `note.md`, « À remplacer ».
+- Rien ne se charge d'un autre site. Clients, témoignages et captures du produit : réels, ou absents.

@@ -25,6 +25,7 @@ const CONSTATS = [
   { id: "lisere", gravite: "🔴", nom: "Bordure d'accent colorée sur le côté gauche des blocs", source: "anti-patterns.md", cle: "Bordure d'accent colorée sur le côté gauche des blocs" },
   { id: "focus", gravite: "🔴", nom: "Focus clavier invisible (aucune règle :focus-visible)", source: "anti-patterns.md", cle: "Focus clavier invisible" },
   { id: "langue", gravite: "🔴", nom: "Langue de la page non déclarée", source: "regles-ui.md", cle: "Langue de la page" },
+  { id: "externe", gravite: "🔴", nom: "Image ou vidéo chargée d'un autre site", source: "composition.md", cle: "Rien ne se charge d'un autre site" },
   { id: "registre", gravite: "🟠", nom: "Registre de la page non déclaré (data-registre=\"outil\" ou \"vitrine\" sur <html>)", source: "composition.md", cle: "déclare son registre" },
   { id: "violet", gravite: "🟠", nom: "Dégradé violet ou bleu-violet décoratif", source: "anti-patterns.md", cle: "Dégradé violet ou bleu-violet décoratif" },
   { id: "halo", gravite: "🟠", nom: "Halos flous décoratifs (filter: blur de 24 px ou plus)", source: "anti-patterns.md", cle: "Halos flous décoratifs" },
@@ -188,6 +189,7 @@ function verifier(html) {
       if (couleurs.some((c) => estViolet(teinte(c)))) relever("violet", a(m.index));
     }
     for (const m of s.matchAll(/(?<![\w-])filter\s*:[^;}]*blur\(\s*(\d+(?:\.\d+)?)px/gi)) if (Number(m[1]) >= 24) relever("halo", a(m.index));
+    for (const m of s.matchAll(/url\(\s*["']?(?:https?:)?\/\/[^)"']+\.(?:jpe?g|png|gif|webp|avif|svg|mp4|webm)\b/gi)) relever("externe", a(m.index));
     for (const m of s.matchAll(/transition(?:-property)?\s*:\s*all\b/gi)) relever("tout", a(m.index));
     if (!seg.enLigne)
       for (const r of s.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -221,6 +223,7 @@ function verifier(html) {
     const titre = normaliser(m[2].replace(/<[^>]+>/g, " "));
     if (titre && titresGeneriques().some((g) => titre === g || titre.startsWith(g + " "))) relever("generique", m.index);
   }
+  for (const m of html.matchAll(/<(?:img|source|video|image)\b[^>]*\s(?:src|srcset|poster|href)\s*=\s*["']?\s*(?:https?:)?\/\//gi)) relever("externe", m.index);
   for (const m of texte.matchAll(/★{3,}|⭐{2,}/g)) relever("etoiles", m.index);
   for (const m of texte.matchAll(/lorem ipsum/gi)) relever("remplissage", m.index);
   for (const m of texte.matchAll(/—|&mdash;/g)) relever("tiret", m.index);

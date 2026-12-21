@@ -5,7 +5,11 @@
 //
 // Chaque page est ouverte dans le navigateur du poste (Chrome, Edge ou Chromium, sans fenêtre ; voir scripts/navigateur.js),
 // animations réduites : mobile*.html à 390 px de large, desktop*.html à 1 280 px, les autres pages (coquille.html…) aux deux.
-// Les captures, une par hauteur d'écran (4 au plus ; 2 par état), vont dans captures/ à côté de la page :
+// À 1 920 px (sauf mobile*.html) : les 🔴, les lignes de plus de 90 caractères et une capture du premier écran.
+// Une passe de plus en mouvement normal parcourt la page et relève ce qui reste invisible alors que les animations réduites
+// le montrent (révélation cassée).
+// Les captures, une par hauteur d'écran (8 au plus, réparties jusqu'au bas d'une page plus longue ; 2 par état), vont dans
+// captures/ à côté de la page :
 // <page>-<largeur>-<n>.png pour l'état affiché à l'ouverture, <page>-<largeur>-<état>-<n>.png pour chaque autre état du
 // sélecteur (boutons data-etat, le premier = l'état normal ; le conteneur data-selecteur-etats est masqué sur les captures).
 // Contrôles du rendu : page plus large que l'écran (aussi à 320 px), cibles tactiles sous 44 × 44 px sur téléphone,
@@ -24,14 +28,15 @@ const { pathToFileURL } = require("url");
 const { trouverNavigateur, ouvrir } = require("../../../scripts/navigateur");
 
 const HAUTEUR = (largeur) => (largeur < 768 ? 844 : 800);
-const MAX_ECRANS = { normal: 4, etat: 2 };
+const MAX_ECRANS = { normal: 8, etat: 2 };
+const LIGNE_MAX = 90; // regles-ui.md § 2 vise 65 à 75 caractères
 const SOURCE = "regles-ui.md";
 
-/** Largeurs capturées, et largeurs seulement mesurées, selon le nom de la page. */
+/** Largeurs capturées, seulement mesurées, et grand écran (mesuré, premier écran capturé), selon le nom de la page. */
 function largeurs(nom) {
-  if (/^mobile/i.test(nom)) return { capturees: [390], mesurees: [320] };
-  if (/^desktop/i.test(nom)) return { capturees: [1280], mesurees: [] };
-  return { capturees: [390, 1280], mesurees: [320] };
+  if (/^mobile/i.test(nom)) return { capturees: [390], mesurees: [320], grandes: [] };
+  if (/^desktop/i.test(nom)) return { capturees: [1280], mesurees: [], grandes: [1920] };
+  return { capturees: [390, 1280], mesurees: [320], grandes: [1920] };
 }
 
 function nonVide(f) {
@@ -228,6 +233,20 @@ function releverPage(L) {
     return el.querySelectorAll("svg").length === 1 && !transparent(s.backgroundColor) && parseFloat(s.borderTopLeftRadius) > 0;
   }).length;
 
+  // Plus longue ligne de chaque paragraphe, en caractères (largeur de la ligne rapportée à la largeur moyenne d'un caractère).
+  sortie.lignes = [];
+  for (const p of document.querySelectorAll("p, li, dd, blockquote")) {
+    const n = p.textContent.trim().replace(/\s+/g, " ").length;
+    if (n < 90 || !visible(p) || p.querySelector("p, li, dd, div")) continue;
+    const plage = document.createRange();
+    plage.selectNodeContents(p);
+    const parLigne = new Map();
+    for (const r of plage.getClientRects()) if (r.width) parLigne.set(Math.round(r.bottom / 8), (parLigne.get(Math.round(r.bottom / 8)) || 0) + r.width);
+    const largeursLignes = [...parLigne.values()];
+    const caracteres = Math.round((Math.max(...largeursLignes) * n) / largeursLignes.reduce((a, b) => a + b, 0));
+    sortie.lignes.push({ caracteres, element: decrire(p) });
+  }
+
   // Nombres des tableaux : alignés à droite, chiffres de même largeur.
   for (const td of document.querySelectorAll("tbody td")) {
     if (!visible(td)) continue;
@@ -239,6 +258,89 @@ function releverPage(L) {
   }
   return JSON.stringify(sortie);
 }
+
+// Lancés dans la page : ce que montrent les animations réduites, puis ce qui n'apparaît jamais en mouvement normal.
+function releverVisibles() {
+  const chemin = (el) => {
+    const pas = [];
+    for (let e = el; e !== document.body; e = e.parentElement) pas.unshift([...e.parentElement.children].indexOf(e));
+    return pas;
+  };
+  const sortie = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    const texte = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!texte && !/^(IMG|VIDEO|SVG|CANVAS)$/i.test(el.tagName)) continue;
+    if (el.closest("[data-selecteur-etats],[aria-hidden=true],[inert],script,style,noscript,template") || el.ownerSVGElement) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || r.right <= 0 || r.bottom + window.scrollY <= 0) continue;
+    let opacite = 1;
+    for (let e = el; e; e = e.parentElement) opacite *= Number(getComputedStyle(e).opacity);
+    if (opacite >= 0.5 && getComputedStyle(el).visibility === "visible") sortie.push({ chemin: chemin(el), balise: el.tagName });
+  }
+  return JSON.stringify(sortie);
+}
+async function releverInvisibles(attendus) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Le bloc qui cache l'élément (opacité nulle, visibilité, découpe), ou null. display: none = remplacé exprès, écarté plus bas.
+  const cache = (el) => {
+    let opacite = 1;
+    let bloc = null;
+    if (getComputedStyle(el).visibility !== "visible") bloc = el;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      opacite *= Number(s.opacity);
+      if (Number(s.opacity) < 0.1 || /^inset\([^)]*\b100%/.test(s.clipPath)) bloc = e;
+    }
+    return bloc || (opacite < 0.1 ? el : null);
+  };
+  // Titre découpé en mots par un script : l'élément est vu dès qu'un de ses morceaux l'est.
+  const vu = (el) => {
+    const morceaux = [...el.querySelectorAll("*")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+    const propre = !morceaux.length || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    return (propre && !cache(el)) || morceaux.some((e) => !cache(e));
+  };
+  let restants = [];
+  for (const a of attendus) {
+    let el = document.body;
+    for (const i of a.chemin) el = el && el.children[i];
+    if (el && el.tagName === a.balise && el.getClientRects().length) restants.push(el);
+  }
+  const trier = () => (restants = restants.filter((el) => !vu(el)));
+  const total = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const pas = Math.max(window.innerHeight / 2, total() / 60);
+  for (let y = 0; y < total() && restants.length; y += pas) {
+    window.scrollTo({ top: y, behavior: "instant" });
+    await pause(100);
+    trier();
+  }
+  if (restants.length) await pause(1200);
+  trier();
+  // Seconde chance : chaque bloc caché, amené au milieu de l'écran le temps d'une révélation lente.
+  for (const bloc of [...new Set(restants.map(cache))].filter(Boolean).slice(0, 8)) {
+    bloc.scrollIntoView({ block: "center", behavior: "instant" });
+    await pause(1000);
+    trier();
+  }
+  const blocs = [];
+  for (const bloc of new Set(restants.map(cache))) {
+    if (!bloc || !bloc.getClientRects().length || blocs.some((b) => b.contains(bloc))) continue;
+    // Une vue d'un carrousel : une autre vue occupe la même place.
+    const r = bloc.getBoundingClientRect();
+    const remplace = [...(bloc.parentElement ? bloc.parentElement.children : [])].some((e) => {
+      if (e === bloc || cache(e)) return false;
+      const s = e.getBoundingClientRect();
+      const commun = Math.max(0, Math.min(r.right, s.right) - Math.max(r.left, s.left)) * Math.max(0, Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top));
+      return commun > r.width * r.height * 0.5;
+    });
+    if (!remplace) blocs.push(bloc);
+  }
+  return JSON.stringify(
+    blocs.map((b) => {
+      const classe = typeof b.className === "string" ? b.className.trim().split(/\s+/)[0] : "";
+      return b.tagName.toLowerCase() + (b.id ? "#" + b.id : "") + (classe ? "." + classe : "") + " « " + b.textContent.trim().replace(/\s+/g, " ").slice(0, 30) + " »";
+    }),
+  );
+}
 const RELEVES = (L) => `(${releverPage.toString()})(${L})`;
 
 async function evaluer(page, expression) {
@@ -249,9 +351,9 @@ async function evaluer(page, expression) {
 
 const attendreRendu = (page) => evaluer(page, "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))");
 
-async function charger(page, fichier, largeur) {
+async function charger(page, fichier, largeur, mouvement = "reduce") {
   await page.envoyer("Emulation.setDeviceMetricsOverride", { width: largeur, height: HAUTEUR(largeur), deviceScaleFactor: 1, mobile: false });
-  await page.envoyer("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await page.envoyer("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: mouvement }] });
   const charge = page.attendre("Page.loadEventFired");
   await page.envoyer("Page.navigate", { url: pathToFileURL(path.resolve(fichier)).href });
   await charge;
@@ -263,14 +365,21 @@ async function charger(page, fichier, largeur) {
   await attendreRendu(page);
 }
 
-/** Captures successives d'une hauteur d'écran, du haut de la page vers le bas. */
+/** Les positions des captures : une par hauteur d'écran, ou max positions réparties du haut au bas d'une page plus longue. */
+function positions(totale, hauteur, max) {
+  const n = Math.max(1, Math.ceil((totale - 2) / hauteur));
+  if (n <= max || max < 2) return Array.from({ length: Math.min(n, max) }, (_, k) => k * hauteur);
+  return Array.from({ length: max }, (_, k) => Math.round((k * (totale - hauteur)) / (max - 1)));
+}
+
+/** Captures d'une hauteur d'écran, du haut de la page vers le bas. */
 async function capturerEcrans(page, largeur, max, prefixe) {
   const hauteur = HAUTEUR(largeur);
   const totale = await evaluer(page, "Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)");
   const n = Math.max(1, Math.ceil((totale - 2) / hauteur));
   const fichiers = [];
-  for (let k = 0; k < Math.min(n, max); k++) {
-    await evaluer(page, `(window.scrollTo({ top: ${k * hauteur}, behavior: "instant" }), true)`);
+  for (const [k, haut] of positions(totale, hauteur, max).entries()) {
+    await evaluer(page, `(window.scrollTo({ top: ${haut}, behavior: "instant" }), true)`);
     await attendreRendu(page);
     const { data } = await page.envoyer("Page.captureScreenshot", { format: "png" });
     const fichier = `${prefixe}-${k + 1}.png`;
@@ -329,6 +438,8 @@ function constatsDuRendu(releve, largeur) {
   const permises = Math.ceil(releve.sections / 3);
   if (releve.etiquettes > permises) constats.push({ gravite: "🟠", nom: `Petites étiquettes en capitales au-dessus des titres : ${releve.etiquettes} pour ${releve.sections} section(s), ${permises} au plus`, source: "anti-patterns.md" });
   constats.push(...constatsDeComposition(releve, largeur));
+  const longues = largeur >= 1600 ? (releve.lignes || []).filter((l) => l.caracteres > LIGNE_MAX) : [];
+  if (longues.length) constats.push({ gravite: "🟠", nom: `Ligne trop longue sur grand écran : ${longues.length} (${exemples(longues.map((l) => `${l.element}, ${l.caracteres} caractères`))}), 65 à 75 visés`, source: SOURCE });
   if (releve.nombresGauche) constats.push({ gravite: "🟢", nom: `Nombres de tableau non alignés à droite : ${releve.nombresGauche} cellule(s)`, source: "motifs.md" });
   if (releve.nombresVariables) constats.push({ gravite: "🟢", nom: `Nombres de tableau sans chiffres de même largeur (font-variant-numeric: tabular-nums) : ${releve.nombresVariables} cellule(s)`, source: "motifs.md" });
   return constats;
@@ -338,10 +449,10 @@ async function capturerPage(page, fichier, base) {
   const dossier = path.join(path.dirname(fichier), "captures");
   const nom = path.basename(fichier, ".html");
   fs.mkdirSync(dossier, { recursive: true });
-  for (const f of fs.readdirSync(dossier)) if (f.startsWith(`${nom}-`) && f.endsWith(".png")) fs.rmSync(path.join(dossier, f), { force: true });
+  for (const f of fs.readdirSync(dossier)) if (f.startsWith(`${nom}-`) && /^(390|1280|1920)-.*\.png$/.test(f.slice(nom.length + 1))) fs.rmSync(path.join(dossier, f), { force: true });
   const relatif = (f) => path.relative(base, f).split(path.sep).join("/");
   const resultat = { page: relatif(fichier), captures: [], constats: [], avertissements: new Set() };
-  const { capturees, mesurees } = largeurs(path.basename(fichier));
+  const { capturees, mesurees, grandes } = largeurs(path.basename(fichier));
 
   for (const largeur of mesurees) {
     await charger(page, fichier, largeur);
@@ -355,7 +466,9 @@ async function capturerPage(page, fichier, base) {
 
     const normal = await capturerEcrans(page, largeur, MAX_ECRANS.normal, path.join(dossier, `${nom}-${largeur}`));
     resultat.captures.push({ largeur, etat: "normal", fichiers: normal.fichiers.map(relatif) });
-    if (normal.coupee) resultat.avertissements.add(`${nom} à ${largeur} px : ${normal.coupee} hauteurs d'écran, seules les ${MAX_ECRANS.normal} premières sont capturées.`);
+    if (normal.coupee) resultat.avertissements.add(`${nom} à ${largeur} px : ${normal.coupee} hauteurs d'écran, ${MAX_ECRANS.normal} captures réparties du haut au bas.`);
+
+    const attendus = await evaluer(page, `(${releverVisibles.toString()})()`);
 
     const etats = JSON.parse(await evaluer(page, `JSON.stringify([...new Set([...document.querySelectorAll("[data-etat]")].map((e) => e.getAttribute("data-etat")))])`));
     for (const etat of etats.slice(1)) {
@@ -367,6 +480,17 @@ async function capturerPage(page, fichier, base) {
       const ecrans = await capturerEcrans(page, largeur, MAX_ECRANS.etat, path.join(dossier, `${nom}-${largeur}-${nomEtat}`));
       resultat.captures.push({ largeur, etat, fichiers: ecrans.fichiers.map(relatif) });
     }
+
+    await charger(page, fichier, largeur, "no-preference");
+    const invisibles = JSON.parse(await evaluer(page, `(${releverInvisibles.toString()})(${attendus})`));
+    if (invisibles.length)
+      resultat.constats.push({ gravite: "🔴", nom: `Contenu resté invisible en mouvement normal : ${invisibles.length} (${invisibles.slice(0, 3).join(" ; ")}${invisibles.length > 3 ? " ; …" : ""})`, source: "rendu", largeur });
+  }
+  for (const largeur of grandes) {
+    await charger(page, fichier, largeur);
+    for (const c of constatsDuRendu(JSON.parse(await evaluer(page, RELEVES(largeur))), largeur)) if (c.gravite === "🔴" || /^Ligne trop longue/.test(c.nom)) resultat.constats.push({ ...c, largeur });
+    const ecran = await capturerEcrans(page, largeur, 1, path.join(dossier, `${nom}-${largeur}`));
+    resultat.captures.push({ largeur, etat: "normal, premier écran", fichiers: ecran.fichiers.map(relatif) });
   }
   return resultat;
 }
@@ -433,4 +557,4 @@ async function principal(args) {
 
 if (require.main === module) principal(process.argv.slice(2)).then((code) => (process.exitCode = code));
 
-module.exports = { principal, largeurs, pages, pagesSansCapture, constatsDeComposition, constatsDuRendu, RELEVES, nonVide };
+module.exports = { principal, largeurs, positions, pages, pagesSansCapture, constatsDeComposition, constatsDuRendu, RELEVES, nonVide };

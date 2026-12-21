@@ -1,6 +1,16 @@
 # Directions visuelles
 
-**Un catalogue pour partir d'une famille éprouvée plutôt que d'une page blanche.** Il sert à `/pulse:ui identite` pour construire les directions, et au designer pour tenir une thèse. Chaque famille propose 3 styles. Les règles de `regles-ui.md` valent pour toutes, accessibilité comprise ; les polices se choisissent selon `regles-ui.md` § 2, à partir de la catégorie indiquée.
+**Une idée d'abord, une famille éprouvée pour la servir.** Les règles de `regles-ui.md` valent pour toutes les familles ; les polices se choisissent selon son § 2, dans la catégorie indiquée.
+
+## Partir d'une idée
+
+Une famille donne un style ; l'idée fait qu'il appartient à ce projet. Pulse la propose, une phrase de description lui suffit.
+
+- **Ancrage** : ce que l'outil fait manipuler, et à qui. Prendre la première source qui donne une idée : ce que les documents ou l'entretien disent de particulier ; l'objet central et le geste principal (une tâche qu'on coche, un journal qu'on filtre) ; la situation d'usage (pressé, le soir, dix fois par jour) ; une image choisie pour cet objet (« un tableau de départs »), présentée comme un parti pris, jamais comme un fait sur la personne.
+- **Thèse** : l'ancrage et ce qu'il change à l'écran, puis la famille et le style qui servent. « Une tâche est une ligne qu'on raye : la liste occupe tout l'écran, ce qui est fait reste visible, barré (Technique, riche en données). »
+- **Test d'échange** : appliquée à un outil qui sert à autre chose, la thèse tient-elle encore ? Alors c'est un style : la réécrire.
+- **Décisions** : 4 au moins en vitrine, 2 en outil, tirées de l'ancrage : mise en page, typographie, couleur, forme, mouvement, mots.
+- **Signature** : un seul détail qu'on retient ; en outil, discret et utile au geste.
 
 ## Choisir une famille
 
@@ -14,13 +24,13 @@ Partir des réponses de l'entretien. Recommander la famille de la ligne qui corr
 | Campagne, lancement, marque à part | Public à convaincre vite | Audacieuse, marquante | Affirmée |
 | Service grand public, communauté | Particuliers, familles | Chaleureuse, accessible | Chaleureuse |
 
-Deux directions venues de deux familles diffèrent déjà sur plusieurs axes. Deux directions d'une même famille prennent deux styles différents.
+Deux directions d'une même famille prennent deux styles différents.
 
 ## Éditoriale
 
 La typographie porte le design, comme dans un magazine.
 - **Registre habituel** : vitrine, ou outil de lecture.
-- **Couleur** : sobre avec une touche ; un fond crème ou blanc cassé, un noir teinté, un accent chaud ou profond.
+- **Couleur** : sobre avec une touche ; un fond blanc ou teinté dans la couleur de l'identité, un noir teinté, un accent profond.
 - **Typographie** : une police à empattements (avec de petits traits au bout des lettres), choisie hors des polices réflexes, pour les titres, en grand ; une police sans empattements pour le texte.
 - **Densité et forme** : confortable ; grilles asymétriques, grandes marges, images pleine largeur.
 - **Mouvement** : rare ; apparitions douces au défilement en vitrine.
@@ -44,7 +54,7 @@ Un produit professionnel, fiable et efficace.
 Styles :
 - **Minimal net** : beaucoup d'espace, une seule couleur d'accent, aucune décoration.
 - **Grille suisse** : alignements stricts, contrastes francs, un accent rouge ou vif.
-- **Logiciel sombre haut de gamme** : mode sombre d'abord, accent lumineux, surfaces en léger relief.
+- **Logiciel sombre haut de gamme** : mode sombre d'abord, fond teinté, un accent et ses nuances, surfaces en léger relief.
 
 ## Technique
 
@@ -81,7 +91,7 @@ Styles :
 
 Un service proche, accueillant, pour tout le monde.
 - **Registre habituel** : vitrine et outil grand public.
-- **Couleur** : plusieurs couleurs, ou une couleur affirmée ; tons chauds (ambre, terre cuite, pêche, sauge), neutres chauds.
+- **Couleur** : plusieurs couleurs, ou une couleur affirmée ; tons francs et chaleureux, tirés de l'ancrage ; neutres teintés dans la même famille.
 - **Typographie** : une police arrondie ou humaniste (aux formes proches de l'écriture) pour les titres ; une sans empattements lisible pour le texte.
 - **Densité et forme** : confortable ; rayons généreux, illustrations ou photos de vraies personnes.
 - **Mouvement** : doux, qui s'arrête net sur sa position.

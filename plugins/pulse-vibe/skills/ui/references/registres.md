@@ -16,7 +16,7 @@ Un « registre » est la famille à laquelle appartient un écran. Chaque famill
 | Composition | Prévisible : maître-détail, listes, tableaux (`composition.md`) | Une composition par section, avec au moins une rupture d'échelle (`composition.md`) |
 | Densité | Élevée : beaucoup d'information utile visible d'un coup | Aérée : une idée par écran défilé |
 | Mouvement | Court ; le mouvement signale un changement d'état | Une séquence d'ouverture soignée (apparitions décalées, révélation au défilement une fois) |
-| Images | Rares et utiles | Au moins une image forte, obligatoire |
+| Images | Rares et utiles | Au moins une image forte, ou son emplacement (`composition.md`) |
 
 **Ce que chaque registre écarte**
 
