@@ -14,10 +14,13 @@
 
 Ce que la scène implique : {{clair ou sombre, densité, taille des cibles tactiles}}
 
-## 3. Personnalité
+## 3. Personnalité et idée
 
 - **Trois mots** : {{mot 1}} · {{mot 2}} · {{mot 3}}
 - **Ne doit pas évoquer** : {{…}}
+- **Ancrage** : {{objet, geste ou situation d'usage, repris du `note.md` retenu}}
+- **Ce qui en découle** : {{les décisions}}
+- **Signature** : {{le détail qu'on retient, un seul}}
 
 ## 4. Références et anti-références
 

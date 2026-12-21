@@ -11,7 +11,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const MAQUETTES = path.join(__dirname, "..", "skills", "ui", "scripts", "maquettes.js");
-const { largeurs, pages, pagesSansCapture, constatsDeComposition } = require(path.join(__dirname, "..", "skills", "ui", "scripts", "capturer.js"));
+const { largeurs, positions, pages, pagesSansCapture, constatsDeComposition } = require(path.join(__dirname, "..", "skills", "ui", "scripts", "capturer.js"));
 const { trouverNavigateur, relier } = require(path.join(__dirname, "..", "scripts", "navigateur.js"));
 
 /** Une fausse connexion DevTools : garde ce qui est envoyé, répond ou se ferme à la demande. */
@@ -81,9 +81,16 @@ test("capturer : une page sans capture écrite (fichier absent ou vide) est rele
 });
 
 test("largeurs : téléphone à 390 px (débordement mesuré à 320), ordinateur à 1 280 px, autres pages aux deux", () => {
-  assert.deepStrictEqual(largeurs("mobile-2.html"), { capturees: [390], mesurees: [320] });
-  assert.deepStrictEqual(largeurs("desktop.html"), { capturees: [1280], mesurees: [] });
-  assert.deepStrictEqual(largeurs("coquille.html"), { capturees: [390, 1280], mesurees: [320] });
+  assert.deepStrictEqual(largeurs("mobile-2.html"), { capturees: [390], mesurees: [320], grandes: [] });
+  assert.deepStrictEqual(largeurs("desktop.html"), { capturees: [1280], mesurees: [], grandes: [1920] });
+  assert.deepStrictEqual(largeurs("coquille.html"), { capturees: [390, 1280], mesurees: [320], grandes: [1920] });
+});
+
+test("positions : une capture par hauteur d'écran, puis réparties jusqu'au bas d'une page plus longue", () => {
+  assert.deepStrictEqual(positions(700, 800, 8), [0]);
+  assert.deepStrictEqual(positions(4800, 800, 8), [0, 800, 1600, 2400, 3200, 4000]);
+  const longues = positions(9600, 800, 8);
+  assert.deepStrictEqual([longues.length, longues[0], longues[7]], [8, 0, 8800]);
 });
 
 test("pages : comparer.html, alternatives/ et captures/ sont écartés", () => {
@@ -220,6 +227,39 @@ test("capturer : vitrine en gabarit relevée dans le rendu", { skip: !trouverNav
     /🟠 desktop\.html \(1280 px\)\s+Icônes dans des carrés arrondis colorés, en série : 3/,
   ])
     assert.match(r.stdout, attendu);
+});
+
+const REVELATIONS = (declencheur) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+body{margin:0;font:16px/1.5 system-ui}section{min-height:900px;padding:40px}p{max-width:38rem}
+.menu{opacity:0}.vues{position:relative;height:60px}.vues p{position:absolute;inset:0;margin:0}
+@media (prefers-reduced-motion:no-preference){.r{opacity:0;transition:opacity 400ms}.r.vu{opacity:1}.vues .b{opacity:0}
+.sort{animation:sort linear both;animation-timeline:view();animation-range:exit}@keyframes sort{to{opacity:0}}}</style></head><body>
+<p class="menu">Menu fermé</p><section><h1 class="sort">Atelier</h1><div class="vues"><p class="a">Vue une</p><p class="b">Vue deux</p></div></section>
+<section class="r" id="prix"><h2>Les prix</h2><p>Ourlet douze euros</p></section><section class="r" id="adresse"><h2>L'adresse</h2></section><section><h2>Fin</h2></section>
+<script>const o=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add("vu")));document.querySelectorAll("${declencheur}").forEach(e=>o.observe(e))</script></body></html>`;
+
+test("capturer : une révélation cassée en mouvement normal est relevée ; menu fermé, carrousel et effet de sortie ne le sont pas", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
+  fs.writeFileSync(path.join(d, "mobile.html"), REVELATIONS("#prix"));
+  fs.writeFileSync(path.join(d, "mobile-2.html"), REVELATIONS(".r"));
+  const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
+  if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
+  assert.match(r.stdout, /🔴 mobile\.html \(390 px\)\s+Contenu resté invisible en mouvement normal : 1 \(section#adresse\.r « L'adresse »\)/);
+  assert.doesNotMatch(r.stdout, /mobile-2\.html \(390 px\)\s+Contenu resté/);
+  assert.ok(fs.existsSync(path.join(d, "captures", "mobile-2-390-1.png")), "les captures de mobile-2 restent après celles de mobile");
+});
+
+test("capturer : grand écran, ligne trop longue relevée et premier écran capturé ; ligne bornée sans constat", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
+  const texte = "Chaque vêtement déposé reçoit une fiche cousue qui dit ce qui est à reprendre. ".repeat(6);
+  const page = (max) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:0;font:16px/1.5 system-ui}p{max-width:${max}}</style></head><body><h1>Atelier</h1><p>${texte}</p></body></html>`;
+  fs.writeFileSync(path.join(d, "desktop.html"), page("none"));
+  fs.writeFileSync(path.join(d, "desktop-2.html"), page("65ch"));
+  const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
+  if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
+  assert.match(r.stdout, /🟠 desktop\.html \(1920 px\)\s+Ligne trop longue sur grand écran : 1 \(p « Chaque/);
+  assert.doesNotMatch(r.stdout, /desktop-2\.html \(1920 px\)/);
+  assert.ok(fs.existsSync(path.join(d, "captures", "desktop-1920-1.png")));
 });
 
 // ---------------------------------------------------------------- Écran d'une application en marche (ecran.js)

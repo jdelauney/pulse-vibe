@@ -32,6 +32,13 @@ test("page propre : aucun constat", () => {
   assert.deepStrictEqual(verifier(page()), []);
 });
 
+test("image du projet et emplacement à remplacer : aucun constat ; fond ou vidéo d'un autre site relevé", () => {
+  const corps = CORPS_PROPRE + "\n<img alt=\"Atelier\" src=\"../../../images/atelier.jpg\"><a href=\"https://exemple.fr\">Itinéraire</a>\n<figure data-provisoire role=\"img\" aria-label=\"Image à fournir : l'aiguille, gros plan\">Image à fournir : l'aiguille, gros plan</figure>";
+  assert.deepStrictEqual(verifier(page({ corps })), []);
+  assert.deepStrictEqual(ids(page({ style: STYLE_PROPRE + "\n.o { background: url(https://exemple.fr/fond.webp); }" })), ["externe"]);
+  assert.deepStrictEqual(ids(page({ corps: CORPS_PROPRE + "\n<video controls src=\"//exemple.fr/a.mp4\"></video>" })), ["externe"]);
+});
+
 test("chaque anti-pattern détectable est relevé, avec sa gravité", () => {
   const cas = {
     degrade: page({ style: STYLE_PROPRE + "\nh1 { background-clip: text; -webkit-background-clip: text; }" }),
@@ -49,6 +56,7 @@ test("chaque anti-pattern détectable est relevé, avec sa gravité", () => {
     emoji: page({ corps: CORPS_PROPRE + "\n<button>🚀 Lancer</button>" }),
     icone: page({ corps: CORPS_PROPRE + "\n<button><svg viewBox=\"0 0 24 24\"></svg></button>" }),
     registre: page({ html: "<html lang=\"fr\">" }),
+    externe: page({ corps: CORPS_PROPRE + "\n<img alt=\"Atelier\" src=\"https://images.example.com/a.jpg\">" }),
     violet: page({ style: STYLE_PROPRE + "\n:root { --marque: oklch(0.55 0.22 295); }\n.ouverture { background: linear-gradient(135deg, var(--texte), var(--marque)); }" }),
     halo: page({ style: STYLE_PROPRE + "\n.tache { filter: blur(80px); }" }),
     generique: page({ corps: CORPS_PROPRE + "\n<h2>Pourquoi nous choisir ?</h2>" }),

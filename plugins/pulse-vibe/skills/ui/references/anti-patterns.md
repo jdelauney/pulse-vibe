@@ -27,6 +27,7 @@ Un anti-pattern est un défaut fréquent, reconnaissable à l'œil. Gravités : 
 | Vitrine immobile | 🟠 | Ni entrée, ni révélation au défilement, ni réponse au survol | Le système de mouvement de `regles-ui.md` § 6 |
 | Police réflexe en titre (voir `regles-ui.md`) | 🟠 | Titres dans l'une des polices choisies par défaut par les IA | Une police choisie d'après les 3 mots de personnalité, ou une raison écrite |
 | Palette devinable depuis la catégorie | 🟠 | Les couleurs se devinent en lisant seulement le type d'activité | Partir de la personnalité de l'identité plutôt que du lieu commun de la catégorie |
+| Palette toute faite | 🟠 | L'ensemble entier : fond crème, titres à empattements et accent terre cuite ou ambre ; ou fond presque noir et un seul accent acide ou vermillon ; ou page « journal », filets partout et noir sur blanc cassé | Changer au moins un des éléments d'après l'ancrage ; un seul d'entre eux reste permis |
 | Petite étiquette en majuscules au-dessus de chaque section | 🟠 | Une mention minuscule, en capitales espacées, avant chaque titre | Une pour trois sections au plus, là où elle aide ; supprimer les autres |
 | Numérotation décorative 01 / 02 / 03 | 🟠 | Des numéros en gros devant des blocs qui n'ont pas d'ordre | Numéroter seulement une vraie suite d'étapes |
 | État vide réduit à une icône | 🟠 | Zone vide avec un pictogramme et rien d'autre | Une phrase qui explique + le bouton qui permet d'agir |
