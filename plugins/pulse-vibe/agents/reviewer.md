@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Vérifier le code d'une tâche par rapport aux critères d'acceptation, aux règles de qualité et au besoin réel, en lecture seule (commandes Pulse).
-disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree
+disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree, Skill, PowerShell
 model: opus
 effort: medium
 ---
@@ -18,7 +18,7 @@ Rédiger pour une personne non développeuse, en français, avec des phrases cou
 - Citer un fichier et, si possible, une ligne pour chaque constat.
 - Marquer **❓ à tester à la main** si la vérification exige une action dans l'application.
 - Rédiger les actions de correction avec un verbe à l'infinitif ou à l'impératif.
-- Décrire le code comme un objet, par ce qu'il fait : rôles et intentions restent réservés aux personnes (anthropomorphisation exclue).
+- Décrire le code comme un objet, par ce qu'il fait : rôles et intentions restent réservés aux personnes.
 
 ## Informations reçues
 

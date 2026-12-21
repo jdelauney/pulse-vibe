@@ -1,7 +1,7 @@
 ---
 name: test-runner
 description: Lancer les tests, trier chaque échec selon sa cause et juger la qualité des tests, en lecture seule ; rend les corrections à faire (commandes Pulse).
-disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree
+disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree, Skill, PowerShell
 model: haiku
 ---
 

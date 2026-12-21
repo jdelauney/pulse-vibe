@@ -93,6 +93,18 @@ test("chaque agent pulse:<nom> cité existe", () => {
   assert.deepStrictEqual(absentes(citations(/(?<![\/\w-])pulse:([a-z][a-z-]*)/g), (v) => AGENTS.has(v) || SKILLS.has(v)), []);
 });
 
+test("agents : ni l'outil Skill, dont la liste de toutes les skills du poste charge le départ, ni PowerShell, que Bash remplace", () => {
+  // Mesuré : 28 000 jetons au départ de l'implementer avec ces deux outils, 13 600 sans (32 000 caractères de skills listées).
+  for (const fichier of AGENTS_PAR_PLUGIN) {
+    const entete = lire(fichier).split(/^---$/m)[1];
+    const liste = (cle) => ((entete.match(new RegExp(`^${cle}:\\s*(.*)$`, "m")) || [])[1] || "").split(",").map((x) => x.trim()).filter(Boolean);
+    for (const outil of ["Skill", "PowerShell"]) {
+      const disponible = liste("tools").length ? liste("tools").includes(outil) : !liste("disallowedTools").includes(outil);
+      assert.ok(!disponible, `${path.relative(DEPOT, fichier)} : ${outil} à retirer (disallowedTools)`);
+    }
+  }
+});
+
 test("un outil cité dans les consignes d'un agent lui est disponible", () => {
   const OUTILS = ["Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "Glob", "Grep", "Agent", "WebFetch", "WebSearch", "AskUserQuestion", "ToolSearch"];
   assert.ok(AGENTS_PAR_PLUGIN.length >= AGENTS.size && AGENTS.size > 0, "lecture des agents");
