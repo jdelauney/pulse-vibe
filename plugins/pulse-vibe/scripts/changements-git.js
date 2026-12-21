@@ -1,6 +1,7 @@
 // Pulse – les fichiers changés dans Git, en lecture seule, chemins relatifs au projet (scripts/impact.js, visite).
 //
 //   travailEnCours(racine)         changés depuis le dernier enregistrement (commit), fichiers nouveaux compris
+//   travailEnCours(racine, depuis)  la même chose depuis un autre commit, enregistrements suivants compris (null : commit inconnu)
 //   dernierEnregistrement(racine)  changés par le dernier enregistrement, avec sa date et son message ; les fusions sont sautées
 // Rend { origine: "travail" | "enregistrement", date?, message?, fichiers: [chemin] }, ou null hors d'un dépôt Git.
 "use strict";
@@ -13,9 +14,15 @@ function git(racine, args) {
 }
 const noms = (texte) => (texte || "").split("\0").filter(Boolean);
 
-function travailEnCours(racine) {
+function travailEnCours(racine, depuis = "") {
   const nouveaux = git(racine, ["ls-files", "-o", "--exclude-standard", "-z"]);
   if (nouveaux === null) return null;
+  if (depuis) {
+    // « --end-of-options » : un nom qui commence par un tiret reste un nom de commit, jamais une option de Git.
+    const commit = git(racine, ["rev-parse", "--verify", "--quiet", "--end-of-options", `${depuis}^{commit}`]);
+    const changes = commit && git(racine, ["diff", "--name-only", "--no-renames", "--relative", "-z", commit.trim()]);
+    return typeof changes === "string" ? { origine: "travail", fichiers: [...new Set([...noms(changes), ...noms(nouveaux)])].sort() } : null;
+  }
   // Sans aucun enregistrement, HEAD n'existe pas : tout ce qui est préparé compte comme changé.
   const suivis = git(racine, ["diff", "--name-only", "--no-renames", "--relative", "-z", "HEAD"]) ?? git(racine, ["ls-files", "-z"]);
   return { origine: "travail", fichiers: [...new Set([...noms(suivis), ...noms(nouveaux)])].sort() };

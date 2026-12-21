@@ -38,6 +38,14 @@
 
 - [ ] C'est bien ce que je vois
 
+## À réessayer aussi
+
+<!-- `/pulse:implement` et `/pulse:spirc`, avec un pack de pile : la phrase `a-reessayer` de `pulse-aidd impact --changements --phrase --us <US-XXX>`, recopiée ici et dite à la personne avec le lien vers la fiche. Test groupé, tâches déjà enregistrées : ajouter `--depuis <départ>`, le commit qui précède le premier commit des tâches. Sans page nommée : supprimer cette section. -->
+
+{{Ex. « Ce changement touche aussi la page « Planning » (/planning) : réessayez-la. »}}
+
+- [ ] Ces pages marchent comme avant
+
 ## Si quelque chose ne va pas
 
 - Notez le numéro de l'étape et ce que vous voyez à la place ; une capture d'écran aide beaucoup.

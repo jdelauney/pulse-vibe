@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pulse – ce qu'un changement touche (`pulse-aidd impact <cible…>`), lancé par /pulse:plan (conception, « Ce que ce
-// changement peut casser »), par /pulse:fix et /pulse:implement (écrans à réessayer) et par la visite (/pulse:overview, vue
+// changement peut casser »), par /pulse:fix, /pulse:implement et /pulse:spirc (écrans à réessayer) et par la visite (/pulse:overview, vue
 // « Ce que vos changements touchent »). Lecture seule.
 //
 // Une cible : un fichier du projet, une table (table:<nom>) ou une US (US-XXX : les fichiers « à modifier » de son plan).
@@ -14,6 +14,7 @@
 //   a-reessayer  les écrans qui en dépendent sans avoir changé eux-mêmes, en une phrase à dire à la personne
 // Options :
 //   --changements   la cible est le travail pas encore enregistré dans Git ; chaque test dit s'il a changé aussi
+//   --depuis <commit>  avec --changements : tout ce qui a changé depuis ce commit, enregistré ou non (test groupé de /pulse:spirc)
 //   --us US-XXX     écarte des écrans à réessayer ceux de cette US : sa fiche de test les couvre déjà
 //   --phrase        seulement « a-reessayer », le bilan et sa raison
 // Un lien d'une page vers une autre n'est pas une dépendance : seul un parcours de test qui ouvre la page compte.
@@ -239,12 +240,14 @@ function principal(args, racine = process.cwd()) {
   const valeur = (option) => (args.includes(option) ? args[args.indexOf(option) + 1] || "" : "");
   const pack = valeur("--pack");
   const us = valeur("--us") ? normaliserUs(valeur("--us")) : "";
-  const cibles = args.filter((a, k) => !a.startsWith("--") && !["--pack", "--us"].includes(args[k - 1]));
+  const cibles = args.filter((a, k) => !a.startsWith("--") && !["--pack", "--us", "--depuis"].includes(args[k - 1]));
   const dire = args.includes("--phrase") ? formaterCourt : formater;
   if (args.includes("--changements")) {
     try {
-      const changes = travailEnCours(racine);
-      if (!changes) return "bilan: inconnu\nraison: ce dossier n'est pas un dépôt Git";
+      const depuis = valeur("--depuis");
+      if (args.includes("--depuis") && !depuis) return "bilan: inconnu\nraison: indiquez le commit de départ après --depuis";
+      const changes = travailEnCours(racine, depuis);
+      if (!changes) return `bilan: inconnu\nraison: ${depuis ? `le commit « ${depuis} » est introuvable dans ce projet` : "ce dossier n'est pas un dépôt Git"}`;
       return dire(impactDesChangements(new Impact(racine, { pack }), changes.fichiers, { us }));
     } catch (e) {
       return `bilan: inconnu\nraison: le projet n'a pas pu être lu (${e.message})`;

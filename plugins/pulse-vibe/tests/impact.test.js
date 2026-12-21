@@ -184,10 +184,33 @@ test("impact --changements : fichier supprimé → partiel ; document ou fichier
   assert.doesNotMatch(sans, /a-reessayer/);
 });
 
+test("impact --changements --depuis : compte les enregistrements faits depuis ce commit et le travail en cours ; commit inconnu ou absent → inconnu", () => {
+  const { d, pack } = projetEnregistre();
+  const depart = git(d, "rev-parse", "HEAD").stdout.trim();
+  assert.match(lancerIci(d, pack, "--phrase", "--depuis", depart), /^bilan: aucun$/m, "rien depuis le départ");
+  fs.appendFileSync(path.join(d, "src/core/reservations/regles.ts"), "// changé\n");
+  assert.match(lancerIci(d, pack, "--phrase", "--depuis", depart), /Réserver un créneau/, "travail en cours compris");
+  git(d, "commit", "-qam", "feat(T1): règles");
+  fs.writeFileSync(path.join(d, "docs/note.md"), "une note\n");
+  git(d, "add", "-A");
+  git(d, "commit", "-qm", "docs: note");
+  assert.match(lancerIci(d, pack, "--phrase"), /^bilan: aucun$/m, "tout est enregistré : sans --depuis, rien à dire");
+  assert.match(lancerIci(d, pack, "--phrase", "--depuis", depart), /^a-reessayer: .*Réserver un créneau.*réessayez-la\.\nbilan: calculé$/);
+  for (const faux of ["abcdef1", "--output=vole.txt"]) assert.match(lancerIci(d, pack, "--phrase", "--depuis", faux), /^bilan: inconnu\nraison: le commit « .* » est introuvable/);
+  assert.ok(!fs.existsSync(path.join(d, "vole.txt")), "une option de Git ne passe jamais pour un commit");
+  assert.match(principal(["--pack", pack, "--changements", "--depuis"], d), /indiquez le commit de départ/);
+});
+
 test("impact : la phrase nomme trois pages au plus, et tait une adresse à trou", () => {
   const p = (titre, adresse) => ({ titre, adresse });
   assert.strictEqual(phrase([]), "");
   assert.strictEqual(phrase([p("Planning", "/planning")]), "Ce changement touche aussi la page « Planning » (/planning) : réessayez-la.");
   assert.strictEqual(phrase([p("A", "/a"), p("Fiche", "/a/:id")]), "Ce changement touche aussi les pages « A » (/a) et « Fiche » : réessayez-les.");
   assert.match(phrase(["A", "B", "C", "D", "E"].map((t) => p(t))), /« A », « B », « C » et 2 autres : réessayez-les\.$/);
+});
+
+test("la fiche de test demande les pages à réessayer, test groupé compris ; /pulse:implement et /pulse:spirc peuvent les calculer", () => {
+  const lire = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
+  assert.match(lire("templates", "smoke-test.md"), /pulse-aidd impact --changements --phrase --us <US-XXX>.*--depuis <départ>/);
+  for (const c of ["implement", "spirc"]) assert.match(lire("skills", c, "SKILL.md"), /^allowed-tools:.*Bash\(pulse-aidd impact \*\)/m, c);
 });
