@@ -14,7 +14,7 @@
 //  - la suppression de tout le disque, du dossier personnel ou du projet ;
 //  - la suppression d'un dépôt distant, ou son passage en public (gh repo, gh api private=false) ;
 //  - gitleaks sans --redact ;
-//  - la coupure d'une sortie de règles Pulse (pulse-aidd qualite|tests|reference|contexte|etape|agent, pile contexte|reference, suivie d'un tube : head, tail, grep…)
+//  - la coupure d'une sortie de règles Pulse (pulse-aidd qualite|tests|reference|contexte|etape|agent, pile contexte|reference, suivie d'un tube : head, tail, grep…, ou envoyée dans /dev/null)
 //    quand la commande a une autre forme que « règles | filtre | filtre » seul (suite après ; && ||, sous-shell…).
 // Réécrit (accord limité à la commande réécrite) :
 //  - « <règles Pulse> [2>&1] | filtre… » seul : le tube est retiré, la commande est relancée en entier (updatedInput) ;
@@ -119,8 +119,8 @@ const MESSAGES = {
     "Pulse refuse gitleaks sans --redact : les secrets trouvés s'afficheraient en clair dans la conversation. " +
     "À la place : `gitleaks detect --config .gitleaks.toml --redact`.",
   reglesCoupees: (commande) =>
-    "Pulse refuse de couper la sortie de cette commande : ce sont des règles de Pulse, qui s'appliquent en entier. " +
-    `À la place : \`${commande}\` sans le tube, puis lisez toute la sortie ; si la sortie est enregistrée dans un fichier, lisez ce fichier en entier.`,
+    "Pulse refuse de couper ou de jeter la sortie de cette commande : ce sont des règles de Pulse, qui s'appliquent en entier. " +
+    `À la place : \`${commande}\` sans tube ni renvoi vers /dev/null, puis lisez toute la sortie ; si la sortie est enregistrée dans un fichier, lisez ce fichier en entier.`,
   tubeRetire: "La coupure (`| …`) a été retirée : les règles de Pulse se lisent en entier. Si la sortie est enregistrée dans un fichier, lisez ce fichier en entier.",
   sondeDetournee:
     "Pulse demande votre accord : cette commande change l'adresse à laquelle les tests de secrets envoient une clé (PULSE_SONDES_…). " +
@@ -988,11 +988,12 @@ function analyser(commande, cwd, dialecte) {
   const constats = [];
   const commandes = commandesSimples(commande, dialecte);
   for (const c of commandes) appliquerRegles(c, cwd, constats);
-  // Une sortie de règles Pulse passée par un tube (| head, | tail, | grep…) : coupée, donc lue en partie.
+  // Une sortie de règles Pulse passée par un tube (| head, | tail, | grep…) est lue en partie ; envoyée dans /dev/null, pas du tout.
   commandes.forEach((c, i) => {
     const outil = appelOutilPulse(c);
-    if (outil && commandes[i + 1] && commandes[i + 1].apresTube && sortieDeRegles(outil.map((a) => String(a || "").toLowerCase()))) {
-      const entiere = i === 0 && commandes.slice(1).every((d) => d.apresTube) ? sansTube(commande) : null;
+    const tube = Boolean(commandes[i + 1] && commandes[i + 1].apresTube);
+    if (outil && (tube || c.sortieJetee) && sortieDeRegles(outil.map((a) => String(a || "").toLowerCase()))) {
+      const entiere = tube && !c.sortieJetee && i === 0 && commandes.slice(1).every((d) => d.apresTube) ? sansTube(commande) : null;
       constats.push([REFUS, MESSAGES.reglesCoupees(`pulse-aidd ${outil.join(" ")}`), entiere]);
     }
   });

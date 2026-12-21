@@ -13,6 +13,7 @@
 //   pulse-aidd realisation etape <Tn> <etape>   la tâche et l'étape en cours (test, realisation, examen, commit, questions, test-groupe…)
 //     Avec --devant (la conversation code elle-même), bin/pulse-aidd affiche ensuite, pour realisation, le contexte
 //     du pack de pile déclaré (pulse-pile-<id> contexte implement), ou le bloc « non installé » : la fiche avant le code.
+//     En mode autonome, l'étape commit rappelle d'enchaîner : une session peut sinon s'arrêter après une tâche.
 //   pulse-aidd realisation questions <n>        le nombre de questions qui attendent la personne
 //   pulse-aidd realisation fin                  supprime le marqueur et vide la liste des tests figés (tests-figes.js)
 //   pulse-aidd realisation                      affiche « clé: valeur » (plus « perime: oui » s'il est périmé), rien si absent
@@ -146,6 +147,8 @@ function main(args, racine) {
     });
   } else if (action === "etape") {
     if (reste[0]) mettreAJour(racine, { tache: reste[0], etape: reste[1] || "" });
+    const e = reste[1] === "commit" ? lire(racine) : null;
+    if (e && e.autonome) console.log(`Mode autonome : ${reste[0]} enregistrée, enchaînez dans ce même tour avec la tâche suivante du plan ou, après la dernière, le test groupé. Le bloc de fin, /clear et la pause attendent le test groupé.`);
   } else if (action === "questions") {
     const n = parseInt(reste[0], 10);
     if (Number.isFinite(n) && n >= 0) mettreAJour(racine, { questions: n });

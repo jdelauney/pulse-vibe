@@ -69,7 +69,7 @@ test("le lanceur accorde les commandes dont les cas ont besoin, rien de plus", (
   const i = args.indexOf("--allow-tools");
   assert.deepStrictEqual(args.slice(i + 1, i + 6), ["Write", "Edit", "Bash(pulse-aidd *)", "Bash(git *)", "Bash(node *)"]);
   assert.ok(args.includes("--no-publish"));
-  assert.deepStrictEqual(args.slice(args.indexOf("--runs"), args.indexOf("--runs") + 4), ["--runs", "1", "--max-cost-usd", "5"]);
+  assert.deepStrictEqual(args.slice(args.indexOf("--runs"), args.indexOf("--runs") + 4), ["--runs", "1", "--max-cost-usd", "25"]);
   assert.deepStrictEqual(args.slice(-2), ["--case", "plan-controle"]);
   const reglees = lanceur.argumentsEval("/depot", { RUNS: "3", PLAFOND: "2" }, []);
   assert.deepStrictEqual(reglees.slice(reglees.indexOf("--runs"), reglees.indexOf("--runs") + 4), ["--runs", "3", "--max-cost-usd", "2"]);

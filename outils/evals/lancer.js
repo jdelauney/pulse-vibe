@@ -11,7 +11,7 @@
 // est déclarée en échec (fichier de suivi du shell en lecture seule dans le bac à sable), et aucune commande Pulse n'y
 // démarre. Il note les vérifications automatiques et signale les juges IA comme non notés.
 //
-// Variables : RUNS (essais par cas, 1 par défaut), PLAFOND (coût maximal en dollars, 5 par défaut),
+// Variables : RUNS (essais par cas, 1 par défaut), PLAFOND (coût maximal en dollars, 25 par défaut),
 // PACK (next : ajoute le pack de pile Next.js à côté du cœur, et accorde npm et npx aux essais).
 // Les transcriptions des essais sont gardées avec leur rapport (traces/), pour outils/evals/mesurer.js.
 // Les essais lancent des commandes, que Claude Code fait tourner dans son bac à sable
@@ -44,7 +44,7 @@ function argumentsEval(dossierPlugin, env, extra) {
   return [
     "plugin", "eval", dossierPlugin,
     "--scaffold", "--trust-plugin", "--no-publish",
-    "--runs", env.RUNS || "1", "--max-cost-usd", env.PLAFOND || "5",
+    "--runs", env.RUNS || "1", "--max-cost-usd", env.PLAFOND || modeDirect.PLAFOND_DEFAUT,
     "--allow-tools", ...OUTILS_ACCORDES, ...(env.PACK === "next" ? OUTILS_PACK : []),
     ...extra,
   ];
