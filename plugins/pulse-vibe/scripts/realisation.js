@@ -15,6 +15,7 @@
 //     du pack de pile déclaré (pulse-pile-<id> contexte implement), ou le bloc « non installé » : la fiche avant le code.
 //     En mode autonome, l'étape commit rappelle d'enchaîner : une session peut sinon s'arrêter après une tâche.
 //   pulse-aidd realisation questions <n>        le nombre de questions qui attendent la personne
+//     `debut` relève aussi les fichiers déjà présents, pour le ménage (menage.js) ; `fin` clôt ce relevé.
 //   pulse-aidd realisation fin                  supprime le marqueur et vide la liste des tests figés (tests-figes.js)
 //   pulse-aidd realisation                      affiche « clé: valeur » (plus « perime: oui » s'il est périmé), rien si absent
 //   pulse-aidd realisation --rappel             hook SessionStart : le texte « où on en est » (marqueur cherché comme trouver())
@@ -145,6 +146,7 @@ function main(args, racine) {
       debut: maintenant,
       maj: maintenant,
     });
+    try { require("./menage").noterDepart(racine, us); } catch { /* sans relevé, le ménage ne propose rien */ }
   } else if (action === "etape") {
     if (reste[0]) mettreAJour(racine, { tache: reste[0], etape: reste[1] || "" });
     const e = reste[1] === "commit" ? lire(racine) : null;
@@ -155,6 +157,7 @@ function main(args, racine) {
   } else if (action === "fin") {
     try { fs.rmSync(fichier(racine), { force: true }); } catch { /* déjà absent */ }
     try { require("./tests-figes").vider(racine); } catch { /* pas de dépôt */ }
+    try { require("./menage").noterFin(racine); } catch { /* pas de relevé */ }
   } else if (action === "--rappel") {
     // Hook SessionStart (compact) : le cwd de l'entrée du hook d'abord, puis le dossier du projet donné par Claude Code.
     const trouve = trouver(entreeHook().cwd, require("./garde").projetPulse);

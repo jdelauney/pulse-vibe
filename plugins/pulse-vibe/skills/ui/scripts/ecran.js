@@ -87,6 +87,9 @@ async function mesurerLargeur(page, url, largeur, fichier) {
   }
 }
 
+/** Où vont les captures lancées sans --prefixe ; vidé après 24 h par `pulse-aidd menage --appliquer`. */
+const dossierSansPrefixe = () => path.join(os.tmpdir(), "pulse-ecran");
+
 async function principal(args) {
   if (args.includes("--complet")) return require("./ecran-complet").principal(args);
   const o = lireOptions(args);
@@ -99,7 +102,7 @@ async function principal(args) {
     console.log("❓ à vérifier : aucun navigateur trouvé (Google Chrome, Microsoft Edge ou Chromium) ; installez Chrome ou Edge, ou indiquez son chemin dans CHROME_PATH. Le critère passe au test manuel.");
     return 3;
   }
-  const prefixe = o.prefixe || path.join(os.tmpdir(), "pulse-ecran", `${o.url.hostname}-${o.url.port || "80"}${o.url.pathname.replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "")}`);
+  const prefixe = o.prefixe || path.join(dossierSansPrefixe(), `${o.url.hostname}-${o.url.port || "80"}${o.url.pathname.replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "")}`);
   let page;
   try {
     page = await ouvrir(navigateur.chemin);
@@ -139,6 +142,6 @@ async function principal(args) {
   return resultats.some((r) => r.constats.some((c) => c.gravite === "🔴")) ? 1 : 0;
 }
 
-module.exports = { principal, lireOptions, suivreErreurs, ERREURS_MAX };
+module.exports = { dossierSansPrefixe, principal, lireOptions, suivreErreurs, ERREURS_MAX };
 
 if (require.main === module) principal(process.argv.slice(2)).then((code) => (process.exitCode = code));

@@ -76,7 +76,7 @@ const heure = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digi
 /** Le nombre d'autres sessions ouvertes sur ce dossier : la plus récente des inscrites est la session courante. */
 const autresSessions = (dossier) => Math.max(0, sessions(racine(dossier)).length - 1);
 
-module.exports = { autresSessions };
+module.exports = { autresSessions, REGISTRE };
 
 const args = require.main === module ? process.argv.slice(2) : null;
 

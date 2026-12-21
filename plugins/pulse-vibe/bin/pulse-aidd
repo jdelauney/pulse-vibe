@@ -39,6 +39,7 @@
 #   pulse-aidd preuve criteres <US-XXX> [--tache Tn]  la preuve de chaque critère, calculée : automatique (tests des scénarios, preuve à jour), à essayer, dispensé (ligne « Dispensé : critère N – raison » du plan), sans scénario ; avec ses captures et leur date
 #   pulse-aidd preuve capture <fichiers…>  date les captures gardées par l'état actuel du code : une capture prise avant une modification redevient à revérifier
 #   pulse-aidd captures effacer <US-XXX>  retire les captures d'écran gardées comme preuves (aidd_docs/captures/<US-XXX>/), une fois l'US envoyée
+#   pulse-aidd menage [--appliquer]  les restes d'une réalisation : fichiers de travail de Pulse (sur), fichiers apparus dans le projet sans être prévus au plan (a-confirmer) ; sans option, rien ne s'efface ; --appliquer efface seulement le groupe sur
 #   pulse-aidd bilan <US-XXX>        le résumé de fin de l'US, en Markdown, calculé : tâches (examen, vérification, constats, test, commit, rapport), preuve de chaque critère, constats encore ouverts, fiche de test et sa première étape
 #   pulse-aidd bilan [--repetes]     le bilan chiffré de chaque US (tâches, relectures, validées du premier coup, corrections, tests non concluants, constats par gravité, écarts au plan, tests figés touchés, durée) ; --repetes : les familles de constats revenues dans deux relectures ou plus
 #   pulse-aidd realisation [debut|etape|questions|fin]  le marqueur « réalisation en cours » (aidd_docs/tasks/realisation.json) : debut <US-XXX> --commande <spirc|implement> --rythme <complet|rapide> [--autonome] [--devant] · etape <Tn> <étape> (avec --devant, realisation affiche ensuite la fiche du pack de pile) · questions <n> · fin ; sans action : l'état
@@ -471,6 +472,8 @@ case "$1" in
     shift; exec node "$RACINE/scripts/ligne-etat.js" "$@" ;;
   captures)
     shift; exec node "$RACINE/scripts/captures.js" "$@" ;;
+  menage)
+    shift; exec node "$RACINE/scripts/menage.js" "$@" ;;
   bilan)
     shift; exec node "$RACINE/scripts/bilan.js" "$@" ;;
   verifier-brief)

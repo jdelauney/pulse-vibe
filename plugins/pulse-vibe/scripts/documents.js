@@ -147,4 +147,4 @@ function nouveaux(racine, fichiers) {
   return lignes;
 }
 
-module.exports = { document, constats, noterAvant, nouveaux, evaluer, PERIME_H };
+module.exports = { document, constats, noterAvant, nouveaux, evaluer, dossier, PERIME_H };
