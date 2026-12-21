@@ -233,12 +233,13 @@ const REVELATIONS = (declencheur) => `<!doctype html><html lang="fr"><head><meta
 body{margin:0;font:16px/1.5 system-ui}section{min-height:900px;padding:40px}p{max-width:38rem}
 .menu{opacity:0}.vues{position:relative;height:60px}.vues p{position:absolute;inset:0;margin:0}
 @media (prefers-reduced-motion:no-preference){.r{opacity:0;transition:opacity 400ms}.r.vu{opacity:1}.vues .b{opacity:0}
+.panneau{animation:deplie 200ms both}@keyframes deplie{from{opacity:0}}
 .sort{animation:sort linear both;animation-timeline:view();animation-range:exit}@keyframes sort{to{opacity:0}}}</style></head><body>
-<p class="menu">Menu fermé</p><section><h1 class="sort">Atelier</h1><div class="vues"><p class="a">Vue une</p><p class="b">Vue deux</p></div></section>
+<p class="menu">Menu fermé</p><details><summary>Horaires</summary><div class="panneau" style="position:absolute">Lundi fermé</div></details><section><h1 class="sort">Atelier</h1><div class="vues"><p class="a">Vue une</p><p class="b">Vue deux</p></div></section>
 <section class="r" id="prix"><h2>Les prix</h2><p>Ourlet douze euros</p></section><section class="r" id="adresse"><h2>L'adresse</h2></section><section><h2>Fin</h2></section>
 <script>const o=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add("vu")));document.querySelectorAll("${declencheur}").forEach(e=>o.observe(e))</script></body></html>`;
 
-test("capturer : une révélation cassée en mouvement normal est relevée ; menu fermé, carrousel et effet de sortie ne le sont pas", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+test("capturer : une révélation cassée en mouvement normal est relevée ; menu fermé, panneau replié, carrousel et effet de sortie ne le sont pas", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
   fs.writeFileSync(path.join(d, "mobile.html"), REVELATIONS("#prix"));
   fs.writeFileSync(path.join(d, "mobile-2.html"), REVELATIONS(".r"));
@@ -266,7 +267,7 @@ test("capturer : grand écran, ligne trop longue relevée et premier écran capt
   const texte = "Chaque vêtement déposé reçoit une fiche cousue qui dit ce qui est à reprendre. ".repeat(6);
   const page = (max) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:0;font:16px/1.5 system-ui}p{max-width:${max}}</style></head><body><h1>Atelier</h1><p>${texte}</p></body></html>`;
   fs.writeFileSync(path.join(d, "desktop.html"), page("none"));
-  fs.writeFileSync(path.join(d, "desktop-2.html"), page("65ch"));
+  fs.writeFileSync(path.join(d, "desktop-2.html"), page("75ch"));
   const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
   if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
   assert.match(r.stdout, /🟠 desktop\.html \(1920 px\)\s+Ligne trop longue sur grand écran : 1 \(p « Chaque/);

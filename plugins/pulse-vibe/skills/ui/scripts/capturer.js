@@ -5,7 +5,7 @@
 //
 // Chaque page est ouverte dans le navigateur du poste (Chrome, Edge ou Chromium, sans fenêtre ; voir scripts/navigateur.js),
 // animations réduites : mobile*.html à 390 px de large, desktop*.html à 1 280 px, les autres pages (coquille.html…) aux deux.
-// À 1 920 px (sauf mobile*.html) : les 🔴, les lignes de plus de 90 caractères et une capture du premier écran.
+// À 1 920 px (sauf mobile*.html) : les 🔴, les lignes de plus de 100 caractères et une capture du premier écran.
 // Une passe de plus en mouvement normal parcourt la page et relève ce qui reste invisible alors que les animations réduites
 // le montrent (révélation cassée) ; à 1 280 px, elle essaie aussi la touche Tab et le survol (gestes.js) :
 // <page>-1280-focus.png, <page>-1280-survol-<n>-avant.png et -apres.png.
@@ -31,7 +31,7 @@ const { essayer } = require("./gestes");
 
 const HAUTEUR = (largeur) => (largeur < 768 ? 844 : 800);
 const MAX_ECRANS = { normal: 8, etat: 2 };
-const LIGNE_MAX = 90; // regles-ui.md § 2 vise 65 à 75 caractères
+const LIGNE_MAX = 100; // regles-ui.md § 2 vise 65 à 75 caractères ; « max-width: 75ch » en laisse passer 92 à 97 (ch = largeur du zéro)
 const SOURCE = "regles-ui.md";
 
 /** Largeurs capturées, seulement mesurées, et grand écran (mesuré, premier écran capturé), selon le nom de la page. */
@@ -273,7 +273,7 @@ function releverVisibles() {
   for (const el of document.body.querySelectorAll("*")) {
     const texte = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!texte && !/^(IMG|VIDEO|SVG|CANVAS)$/i.test(el.tagName)) continue;
-    if (el.closest("[data-selecteur-etats],[aria-hidden=true],[inert],script,style,noscript,template") || el.ownerSVGElement) continue;
+    if (el.closest("[data-selecteur-etats],[aria-hidden=true],[inert],script,style,noscript,template") || el.ownerSVGElement || !el.checkVisibility()) continue; // checkVisibility : panneau <details> fermé
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.right <= 0 || r.bottom + window.scrollY <= 0) continue;
     let opacite = 1;
@@ -306,7 +306,7 @@ async function releverInvisibles(attendus) {
   for (const a of attendus) {
     let el = document.body;
     for (const i of a.chemin) el = el && el.children[i];
-    if (el && el.tagName === a.balise && el.getClientRects().length) restants.push(el);
+    if (el && el.tagName === a.balise && el.checkVisibility()) restants.push(el);
   }
   const trier = () => (restants = restants.filter((el) => !vu(el)));
   const total = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);

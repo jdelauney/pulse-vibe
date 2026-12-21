@@ -16,7 +16,7 @@ const fs = require("fs");
 
 const ARRETS_MAX = 40;
 const CIBLES_MAX = 12;
-const DUREE = { clavier: 5000, survol: 5000 }; // ms, pour ne pas allonger la commande de plus de 10 s
+const DUREE = { clavier: 8000, survol: 6000 }; // ms au plus ; un parcours complet en prend 4 à 8 sur une page courante
 
 // Installé dans la page (sérialisé par toString) : ce que partagent les deux parcours.
 /* global document, window, getComputedStyle */
@@ -33,6 +33,7 @@ function installer() {
     },
     modele: (el) => [el.tagName, el.type || "", typeof el.className === "string" ? el.className.trim().split(/\s+/).sort().join(".") : "", (el.closest("header, nav, main, aside, footer") || document.body).tagName].join("|"),
     visible(el) {
+      if (!el.checkVisibility()) return false;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.right <= 0 || r.top >= window.innerHeight || r.left >= window.innerWidth) return false;
       let opacite = 1;
@@ -82,7 +83,7 @@ function installer() {
       }
       return null;
     },
-    tabulables: () => [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]")].filter((e) => e.tabIndex >= 0 && !e.disabled && e.getClientRects().length).length,
+    tabulables: () => [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]")].filter((e) => e.tabIndex >= 0 && !e.disabled && e.checkVisibility()).length,
     cibles() {
       const plein = (c) => c && c !== "transparent" && !/(,|\/)\s*0\)$/.test(c);
       const vus = new Map();
@@ -91,7 +92,7 @@ function installer() {
         if (el.getAttribute("aria-current") && el.getAttribute("aria-current") !== "false") continue;
         const r = el.getBoundingClientRect();
         const s = getComputedStyle(el);
-        if (r.width < 4 || r.height < 4 || s.visibility === "hidden" || vus.has(p.modele(el))) continue;
+        if (!el.checkVisibility() || r.width < 4 || r.height < 4 || s.visibility === "hidden" || vus.has(p.modele(el))) continue;
         const habille = el.tagName !== "SUMMARY" && (el.tagName !== "A" || (parseFloat(s.paddingLeft) >= 8 && (plein(s.backgroundColor) || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 && plein(s.borderTopColor)))));
         vus.set(p.modele(el), { el, bouton: habille, rang: habille ? 0 : el.closest("footer") ? 3 : el.closest("header, nav") ? 2 : 1 });
       }
