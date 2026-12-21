@@ -3,7 +3,8 @@
 //
 // trouverNavigateur({ edge }) : CHROME_PATH, puis Google Chrome, puis Microsoft Edge (sauf edge: false), puis Chromium
 // (PATH sous Linux), puis le Chromium de Playwright. Rend { chemin, origine }, ou undefined si rien n'est trouvé.
-// ouvrir(chemin) : lance le navigateur sans fenêtre et rend une session du protocole DevTools (WebSocket de Node 22).
+// ouvrir(chemin) : lance le navigateur sans fenêtre (visible: true : avec, pour que la personne s'y connecte), dans un profil neuf
+// retiré à la fermeture, et rend une session du protocole DevTools (WebSocket de Node 22).
 //
 // Une connexion perdue, un navigateur arrêté ou une commande sans réponse font échouer la commande en cours avec la raison.
 //
@@ -165,9 +166,9 @@ function relier(ws, { delai = 60000 } = {}) {
  * Lance le navigateur sans fenêtre et ouvre une page vide. Rend { envoyer(methode, params), attendre(evenement), ecouter(evenement, fn), fermer() } :
  * envoyer parle à la page (protocole DevTools), attendre résout au prochain événement de ce nom.
  */
-async function ouvrir(chemin, { delai = 60000, env = process.env } = {}) {
+async function ouvrir(chemin, { delai = 60000, env = process.env, visible = false } = {}) {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-navigateur-"));
-  const args = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio"];
+  const args = [...(visible ? ["--window-size=1280,900"] : ["--headless=new"]), "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars", "--mute-audio"];
   // Dans le bac à sable de Claude Code (Linux, WSL2), Chromium ne peut pas créer le sien et s'arrête : le bac à sable
   // de Claude Code confine déjà le navigateur, qui se lance alors sans le sien.
   if (bacASable(env)) args.push("--no-sandbox");
