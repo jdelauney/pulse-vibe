@@ -19,6 +19,8 @@ const TYPES = new Set([
   "port", "regles", "classe",
   // Améliorations du 2026-12-18 : fiche de test à la main (SMOKE-TEST), réglage lu dans le code (nom seulement).
   "fiche-test", "reglage",
+  // Mémoire du projet : une décision et sa raison, un piège rencontré (memoire.js).
+  "decision", "piege",
 ]);
 // Natures d'un lien typé (relations) : le lien simple (liens) reste, pour les vues qui ne regardent pas la nature.
 const NATURES = new Set(["importe", "ecrit", "lit", "appelle", "reference", "implemente", "contient", "herite", "utilise"]);

@@ -2,13 +2,14 @@
 // tests qui les citent, glossaire, dépendances. Aucune exécution du projet, aucune connexion à une base.
 //
 // Une classe par source (SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests,
-// SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack), lancées par Collecte
+// SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack, SourceMemoire), lancées par Collecte
 // dans cet ordre. SourceHistorique lit les 200 derniers enregistrements Git (lecture seule) : un « feat(T3): … » va à
 // l'US dont le plan contient T3. SourceTechnique relève aussi la mise en ligne (site du CLAUDE.md, contrôles automatiques). SourcePack lance le
 // module de visite du pack de pile déclaré (option « pack » : son chemin, ligne overview: de son info ; pack.js) et
 // fusionne ce qu'il relève dans le code ; puis chaque élément du code est rattaché à une US : par un test étiqueté qui
 // l'importe (à cinq fichiers près, liens vers les écrans compris, puis deux pas le long des liens du pack ; un titre « US-XXX – … » sans numéro de scénario rattache aussi son
 // fichier), sinon par le plan de l'US qui nomme son fichier. Puis les écarts :
+//   - une décision ou un piège de la mémoire dont un fichier ancré a changé ou disparu depuis (memoire --a-revoir) : « à confirmer » ;
 //   - « à confirmer » (avec la raison) : US annoncée dont la fiche manque, fiche absente de la liste des US, critère
 //     illisible, scénario sans critère correspondant, test qui cite un scénario décrit nulle part, deux acteurs aux noms
 //     proches ;
@@ -32,6 +33,8 @@ const { FICHIER_DE_TEST } = require("../preuve");
 const { lancerPack, filtrerElements } = require("./pack");
 const { dependances } = require("./graphe");
 const { normaliserUs } = require("../constats");
+const { lireMemoire } = require("./memoire");
+const { aRevoir } = require("../memoire-controle");
 
 const SEUIL_COMPLEXITE = 10;
 const COMPLEXITES_VUES = 10;
@@ -41,6 +44,8 @@ const FICHIER_ENV = /(^|\/)\.env(\..*)?$|(^|\/)\.dev\.vars$|(^|\/)\.envrc$/i;
 const NIVEAUX_AUTOMATISES = ["unitaire", "integration", "bout-en-bout"];
 // Éléments du code rattachés à une US ; sans rattachement, les trois premiers sont « repérés sans être décrits ».
 const RATTACHABLES = ["ecran", "action", "cas", "lecture", "stockage", "adaptateur", "champ", "entree"];
+// Éléments du code auxquels une décision ou un piège s'ancre par son fichier (un champ ou un réglage n'a pas de fiche à lui).
+const ANCRABLES = ["ecran", "entree", "action", "lecture", "cas", "entite", "stockage", "adaptateur", "port", "regles", "classe", "table"];
 const SANS_US_EST_UN_ECART = ["ecran", "action", "cas"];
 // Un parcours de bout en bout atteint une action en cinq fichiers : page, liste, tableau, fenêtre de suppression, action.
 const PROFONDEUR_IMPORTS = 5;
@@ -686,6 +691,26 @@ class SourcePack extends Source {
   }
 }
 
-const SOURCES = [SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests, SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack];
+/** Les décisions et les pièges de la mémoire, reliés au code et aux US qu'ils citent (memoire.js). */
+class SourceMemoire extends Source {
+  lire() {
+    const inv = this.c.inventaire;
+    const faits = lireMemoire({ lire: (f) => this.c.lire(f), fichiers: this.c.listerFichiers() });
+    if (!faits.length) return;
+    const revoir = new Map(aRevoir(this.c.racine).map((r) => [r.ou, r.raison]));
+    const code = [...inv.elements.values()].filter((e) => ANCRABLES.includes(e.type));
+    for (const f of faits) {
+      const e = this.c.ajouter({ id: identifiant(f.type, f.cle), type: f.type, titre: f.titre, sources: f.sources, details: { ...f.details, ...(f.fichiers.length ? { fichiers: f.fichiers } : {}) } });
+      for (const us of f.us) if (inv.get(identifiant("us", us))) e.relier(identifiant("us", us));
+      for (const x of code) if (x.sources.some((s) => f.fichiers.includes(s.chemin))) e.relier(x.id);
+      for (const s of f.sources) {
+        const raison = revoir.get(`${path.posix.basename(s.chemin)}:${s.ligne}`);
+        if (raison) e.aConfirmer(`Le code a changé depuis : ${raison}. Toujours vrai ? /pulse:memory aide à la relire.`);
+      }
+    }
+  }
+}
+
+const SOURCES = [SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests, SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack, SourceMemoire];
 
 module.exports = { Collecte, SOURCES, cellules, cleNom };

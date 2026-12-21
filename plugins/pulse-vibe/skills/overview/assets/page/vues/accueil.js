@@ -8,7 +8,7 @@
     { texte: "Quelles informations sont reliées ?", vue: "donnees" },
   ];
 
-  const SORTES_CHANGEES = ["us", "scenario", "ecran", "action", "table", "cas", "regles", "test", "fiche-test", "objet", "service", "reglage"];
+  const SORTES_CHANGEES = ["us", "scenario", "ecran", "action", "table", "cas", "regles", "test", "fiche-test", "objet", "service", "reglage", "decision", "piege"];
   const dateLisible = (iso) => {
     const d = new Date(iso);
     return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });

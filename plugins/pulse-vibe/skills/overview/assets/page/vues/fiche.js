@@ -54,6 +54,7 @@
         d.plan ? [PO.el("dt", { texte: "Réalisation" }), PO.el("dd", { texte: d.plan.faites + " tâche" + (d.plan.faites > 1 ? "s" : "") + " sur " + d.plan.taches + " cochées dans le plan" })] : null),
       PO.el("p", { class: "liens-vues" }, PO.lien("Voir comment ça se passe", "processus", us.id, "bouton"), liensRediges(us)),
       PO.bandeauRevoir(PO.vueRedigee("fiche:" + us.id.slice(3))),
+      PO.blocPourquoi(us.id),
     );
     const code = PO.lies(us.id).filter((x) => DANS_LE_CODE.includes(x.type)).sort((a, b) => DANS_LE_CODE.indexOf(a.type) - DANS_LE_CODE.indexOf(b.type) || (a.titre || "").localeCompare(b.titre || ""));
     if (code.length) {
@@ -116,6 +117,10 @@
       ["Rôle", d.role],
       ["Objectif", d.objectif],
       ["Priorité", d.priorite],
+      ["Pourquoi", d.pourquoi],
+      [e.type === "piege" ? "Noté le" : "Décidé le", PO.EST_UN_POURQUOI.includes(e.type) ? d.date : null],
+      ["État", d.statut],
+      ["Origine", d.origine],
       ["Adresse", d.adresse],
       ["Qui peut l'utiliser", d.acces],
       ["Méthodes", d.methodes && d.methodes.join(", ")],
@@ -126,7 +131,7 @@
       ["Relié par", d.rattachement === "plan" ? "le plan de la fonctionnalité (aucun test ne l'importe encore)" : null],
     ].filter((x) => x[1]);
     const typees = new Set((e.relations || []).map((r) => r.vers));
-    const lies = PO.lies(e.id).filter((x) => x.type !== "application" && !typees.has(x.id));
+    const lies = PO.lies(e.id).filter((x) => x.type !== "application" && !PO.EST_UN_POURQUOI.includes(x.type) && !typees.has(x.id));
     const relations = (e.relations || []).map((r) => ({ r, cible: PO.element(r.vers) })).filter((x) => x.cible);
     PO.ajouter(main,
       PO.el("p", { class: "fil", texte: PO.TYPES[e.type] || e.type }),
@@ -134,6 +139,9 @@
       e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null,
       PO.blocNote ? PO.blocNote(e.id) : null,
       infos.length ? PO.el("dl", { class: "faits" }, infos.map((x) => [PO.el("dt", { texte: x[0] }), PO.el("dd", { texte: x[1] })])) : null,
+      PO.blocPourquoi(e.id),
+      (d.ecartees || []).length ? [PO.el("h2", { texte: "Ce qui a été écarté" }), PO.el("ul", { class: "liste-elements" }, d.ecartees.map((x) => PO.el("li", { texte: x })))] : null,
+      (d.consequences || []).length ? [PO.el("h2", { texte: "Ce que cela entraîne" }), PO.el("ul", { class: "liste-elements" }, d.consequences.map((x) => PO.el("li", { texte: x })))] : null,
       d.etapes ? PO.el("ol", { class: "etapes" }, d.etapes.map((s) => PO.el("li", {}, PO.el("strong", { texte: s.mot }), " " + s.texte))) : null,
       e.type === "table" && (d.colonnes || []).length ? [PO.el("h2", { texte: "Colonnes" }), PO.el("table", { class: "colonnes" },
         PO.el("thead", {}, PO.el("tr", {}, ["Colonne", "Ce qu'elle contient", "Obligatoire"].map((x) => PO.el("th", { scope: "col", texte: x })))),

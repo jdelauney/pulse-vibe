@@ -29,6 +29,8 @@ const { dossierVisite, ecrireInventaire, ecrireAtomique, lireJson, construire } 
 const { valider, verifierGardees } = require("./vues");
 const { resume } = require("./resume");
 const { normaliserUs } = require("../constats");
+const { Impact, impactDesChangements } = require("../impact");
+const { travailEnCours, dernierEnregistrement } = require("../changements-git");
 
 const USAGE = "Usage : pulse-aidd overview [collecter [--pour-claude] | vues | construire [--fini | --redaction]] [--us US-XXX]";
 const BROUILLON = "aidd_docs/overview.brouillon.json";
@@ -78,10 +80,35 @@ function effacerBrouillon(racine) {
   return true;
 }
 
+/** Ce que touchent les changements pas encore enregistrés, sinon le dernier enregistrement ; null s'il n'y a rien à dire. */
+function impactDeLaVisite(racine, collecte) {
+  try {
+    const impact = new Impact(racine, { collecte });
+    for (const lire of [travailEnCours, dernierEnregistrement]) {
+      const c = lire(racine);
+      if (!c) continue;
+      const r = impactDesChangements(impact, c.fichiers);
+      if (r.bilan === "aucun") continue;
+      const changes = impact.code.filter((e) => r.cibles.includes(e.sources[0].chemin) && !["champ", "reglage", "decision", "piege"].includes(e.type));
+      return {
+        origine: c.origine, date: c.date, message: c.message, fichiers: r.cibles, changes: changes.map((e) => e.id),
+        atteints: r.atteints.filter((e) => e.pas > 0).map((e) => ({ id: e.id, pas: e.pas })), reessayer: r.reessayer.map((e) => e.id),
+        tests: r.tests.map((chemin) => ({ chemin, modifie: r.testsModifies.includes(chemin) })), bilan: r.bilan, raison: r.raison || undefined,
+      };
+    }
+  } catch {
+    // Une vue en moins ne doit pas empêcher la visite de s'ouvrir.
+  }
+  return null;
+}
+
 function collecter(racine, pack) {
   const lignes = [];
   if (effacerBrouillon(racine)) lignes.push(`Un brouillon laissé par une visite interrompue (${BROUILLON}) a été effacé.`);
-  const inventaire = new Collecte(racine, { versionPulse: versionPulse(), pack }).lancer();
+  const collecte = new Collecte(racine, { versionPulse: versionPulse(), pack });
+  const inventaire = collecte.lancer();
+  const impact = impactDeLaVisite(racine, collecte);
+  if (impact) inventaire.meta.impact = impact;
   const { dossier } = dossierVisite(racine);
   const donnees = inventaire.toJSON();
   ecrireInventaire(dossier, donnees);
