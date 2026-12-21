@@ -194,16 +194,61 @@ test("argumentsDirect : claude -p avec le prompt d'abord, les plugins du dépôt
 
 test("le rapport du mode direct se lit avec mesurer.js, comme celui de claude plugin eval", () => {
   const rapport = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-direct-"));
-  direct.ecrireRapport(rapport, [{ cas: "statut-prochaine-etape", essais: [{ trace: TRACE, duree: 42, notes: { score: 0.5, details: [] } }] }]);
+  direct.ecrireRapport(rapport, [{ cas: "statut-prochaine-etape", essais: [{ trace: TRACE, duree: 42, etat: "timeout", notes: { score: 0, details: [] } }] }]);
   const [e] = mesure.lireResultats(rapport);
-  assert.deepStrictEqual(e, { cas: "statut-prochaine-etape", score: 0.5, duree: 42, entree: 1, sortie: 2, cacheLu: 3, cacheEcrit: 4, outils: 3, questions: 0, sousAgents: 0 });
+  assert.deepStrictEqual(e, { cas: "statut-prochaine-etape", score: 0, etat: "timeout", duree: 42, entree: 1, sortie: 2, cacheLu: 3, cacheEcrit: 4, outils: 3, questions: 0, sousAgents: 0, coutUSD: 0.5 });
 });
 
-test("choisirCas : tous les cas, ou ceux que nomme --case (motif avec *)", () => {
+test("choisirCas : tous les cas, ou ceux que nomme --case (motifs avec *, séparés par des virgules)", () => {
   const tous = direct.choisirCas(CAS, null);
   assert.ok(tous.includes("plan-controle") && !tous.includes("_communs"));
   assert.deepStrictEqual(direct.choisirCas(CAS, "plan-*"), ["plan-controle", "plan-ecart"]);
   assert.deepStrictEqual(direct.choisirCas(CAS, "statut-prochaine-etape"), ["statut-prochaine-etape"]);
+  assert.deepStrictEqual(direct.choisirCas(CAS, "plan-ecart, fix-regression"), ["fix-regression", "plan-ecart"]);
+});
+
+test("etatEssai : seul un résultat final réussi donne « termine » ; timeout, signal, erreur, trace sans résultat, limites", () => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-direct-etat-"));
+  const trace = (lignes) => {
+    const f = path.join(dossier, `t${Math.random().toString(36).slice(2)}.jsonl`);
+    fs.writeFileSync(f, lignes.map((l) => JSON.stringify(l)).join(LF) + LF);
+    return f;
+  };
+  const debut = { type: "assistant", message: { content: [{ type: "text", text: "…" }] } };
+  const ok = { status: 0, signal: null };
+  assert.strictEqual(direct.etatEssai(ok, TRACE), "termine");
+  assert.strictEqual(direct.etatEssai({ error: Object.assign(new Error("délai"), { code: "ETIMEDOUT" }), signal: "SIGTERM" }, TRACE), "timeout");
+  assert.strictEqual(direct.etatEssai({ error: Object.assign(new Error("absent"), { code: "ENOENT" }) }, TRACE), "claude-erreur");
+  assert.strictEqual(direct.etatEssai({ status: null, signal: "SIGKILL" }, TRACE), "signal");
+  assert.strictEqual(direct.etatEssai(ok, trace([debut])), "sans-resultat");
+  assert.strictEqual(direct.etatEssai(ok, path.join(dossier, "absente.jsonl")), "sans-resultat");
+  assert.strictEqual(direct.etatEssai({ status: 1 }, trace([debut, { type: "result", subtype: "error_max_turns" }])), "tours-epuises");
+  assert.strictEqual(direct.etatEssai({ status: 1 }, trace([debut, { type: "result", subtype: "error_max_budget_usd" }])), "budget-epuise");
+  assert.strictEqual(direct.etatEssai({ status: 1 }, trace([debut, { type: "result", subtype: "error_during_execution" }])), "claude-erreur");
+  assert.strictEqual(direct.etatEssai(ok, trace([debut, { type: "result", subtype: "success", is_error: true }])), "claude-erreur");
+  for (const e of ["termine", "timeout", "signal", "claude-erreur", "sans-resultat", "tours-epuises", "budget-epuise", "preparation"]) assert.ok(direct.ETATS.includes(e), e);
+  fs.rmSync(dossier, { recursive: true, force: true });
+});
+
+test("verdictCi : essai manquant, essai pas terminé, vérification critique en échec ; rien sinon", () => {
+  const essai = (etat, details = []) => ({ etat, notes: { score: 1, details } });
+  assert.deepStrictEqual(direct.verdictCi([{ cas: "a", essais: [essai("termine", [{ nom: "x", reussi: false }])] }], 1), []);
+  assert.deepStrictEqual(direct.verdictCi([
+    { cas: "a", essais: [essai("termine")] },
+    { cas: "b", essais: [essai("timeout"), essai("termine", [{ nom: "tests-verts", reussi: false, critique: true }])] },
+    { cas: "c", essais: [essai("preparation")] },
+  ], 2), [
+    "a : 1 essai(s) manquant(s)",
+    "b essai 1 : timeout",
+    "b essai 2 : vérification critique « tests-verts » en échec",
+    "c : 1 essai(s) manquant(s)",
+    "c essai 1 : preparation",
+  ]);
+  const projet = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-evals-critique-"));
+  const vide = path.join(projet, "trace.jsonl");
+  fs.writeFileSync(vide, "");
+  assert.deepStrictEqual(direct.noter(vide, [{ nom: "k", type: "command", run: "false", critique: "true" }], projet).details, [{ nom: "k", type: "command", reussi: false, critique: true }]);
+  fs.rmSync(projet, { recursive: true, force: true });
 });
 
 test("command : réussie quand la commande sort avec le code 0 dans le dossier du projet ; sans dossier, échouée", () => {

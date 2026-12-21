@@ -162,14 +162,69 @@ test("mesurer : médiane", () => {
 
 test("mesurer : une transcription et ses sous-agents, chaque message compté une fois", () => {
   assert.deepStrictEqual(mesure.lireEssai(path.join(ESSAI, "session-1.jsonl")), {
-    entree: 15, sortie: 32, cacheLu: 1200, cacheEcrit: 3050, outils: 4, questions: 0, sousAgents: 1,
+    entree: 15, sortie: 32, cacheLu: 1200, cacheEcrit: 3050, outils: 4, questions: 0, sousAgents: 1, coutUSD: null,
   });
 });
 
 test("mesurer : la trace d'un essai (stream-json), usage de tous les modèles, sous-agents compris", () => {
   assert.deepStrictEqual(mesure.lireEssai(path.join(ESSAI, "trace.jsonl")), {
-    entree: 11, sortie: 22, cacheLu: 330, cacheEcrit: 4400, outils: 3, questions: 0, sousAgents: 1,
+    entree: 11, sortie: 22, cacheLu: 330, cacheEcrit: 4400, outils: 3, questions: 0, sousAgents: 1, coutUSD: null,
   });
+});
+
+test("mesurer : coût par réussite, échecs compris dans le coût ; comparaison avant / après", () => {
+  const e = (score, etat, coutUSD) => ({ cas: "c", score, etat, duree: 1, coutUSD });
+  assert.deepStrictEqual(mesure.coutParReussite([e(1, "termine", 2), e(0.5, "termine", 1), e(1, "timeout", 3)]), { reussites: 1, essais: 3, coutTotal: 6, parReussite: 6 });
+  assert.deepStrictEqual(mesure.coutParReussite([e(0, "termine", 2)]), { reussites: 0, essais: 1, coutTotal: 2, parReussite: null });
+  assert.deepStrictEqual(mesure.coutParReussite([e(1, "termine", null)]), { reussites: 1, essais: 1, coutTotal: null, parReussite: null });
+  const t = mesure.comparer([e(1, "termine", 2), e(1, "termine", 2)], [e(1, "termine", 1), e(0, "termine", 1)]);
+  assert.match(t, /\| c \| réussites \| 2\/2 \| 1\/2 \| — \|/);
+  assert.match(t, /\| c \| coût par réussite \(USD\) \| 2 \| 2 \| 0\.0 % \|/);
+  assert.match(t, /\| c \| coutUSD \| 2 \| 1 \| -50\.0 % \|/);
+});
+
+const projet = require(path.join(OUTILS_EVALS, "mesurer-projet.js"));
+const PROJET = path.join(__dirname, "fixtures", "evals", "projet");
+
+test("mesurer-projet : parent, commande, compaction, sous-agent et plancher d'une session", () => {
+  const s = projet.resume(projet.analyser(PROJET));
+  assert.strictEqual(s.sessions.length, 1);
+  assert.deepStrictEqual(s.sessions[0], {
+    session: "s1", debut: "2026-12-01", messages: 2, contexteMedian: 60000, contexteMax: 60000, entreeCumulee: 100010, sortie: 25, compactions: 1, sousAgents: 1,
+  });
+  assert.deepStrictEqual(s.parent.planchers, [40010]);
+  assert.deepStrictEqual(s.commandes["pulse:spirc"], { messages: 2, contexte: 100010, cacheEcrit: 40998, sortie: 25 });
+  const [agent] = s.agents;
+  assert.strictEqual(agent.type, "pulse:implementer");
+  assert.deepStrictEqual([agent.lancements, agent.messages, agent.contexte, agent.premierContexteMedian, agent.promptMedian], [1, 2, 60014, 30003, 12]);
+  assert.deepStrictEqual(agent.modeles, ["sonnet-5-5"]);
+  assert.deepStrictEqual(agent.outils, { Bash: 2, Edit: 1 });
+});
+
+test("mesurer-projet : écritures par le shell, dans le code ou ailleurs, et lectures du parent par nature", () => {
+  const s = projet.resume(projet.analyser(PROJET));
+  assert.deepStrictEqual(s.parent.shell, { appels: 1, ecritures: 1, ecrituresCode: 1, outilsEcriture: 0 });
+  assert.deepStrictEqual(s.agents[0].shell, { appels: 2, ecritures: 1, ecrituresCode: 1, outilsEcriture: 1 });
+  assert.deepStrictEqual(s.lectures, { code: { n: 1, caracteres: 5 } });
+  assert.deepStrictEqual(s.outilsParent.Read, { n: 1, caracteres: 5 });
+  for (const ecrit of ["cat > src/b.ts <<'EOF'", "sed -i 's/a/b/' src/a.ts", "echo x >> notes.md", "Set-Content -Path a.ts -Value x", "python - <<'EOF'\nopen('a.ts','w').write(s)\nEOF", "node -e \"fs.writeFileSync('a.ts','')\"", "npm run x | tee log.txt"]) assert.ok(projet.ecritParShell(ecrit), ecrit);
+  for (const lit of ["cat src/a.ts", "npm test 2>/dev/null", "grep -n x src/a.ts > /dev/null", "sed -n 1,20p src/a.ts", "git diff > /dev/null", "python -m pytest"]) assert.ok(!projet.ecritParShell(lit), lit);
+  assert.strictEqual(projet.categorieOutil("Bash", { command: "cd /p && pulse-aidd etape commit --sans-communes" }), "pulse-aidd etape commit");
+  assert.strictEqual(projet.categorieOutil("Bash", { command: "git status --short" }), "Bash: git status");
+  assert.strictEqual(projet.natureLecture("C:\\p\\aidd_docs\\tasks\\x\\SPEC-US-001.md"), "spec, plan ou fiche");
+  assert.strictEqual(projet.natureLecture("/p/__tests__/a.test.ts"), "test");
+});
+
+test("mesurer-projet : le dossier d'un projet se traduit comme Claude Code, sans tenir compte de la casse", () => {
+  const config = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-mesurer-projet-"));
+  const projetLocal = path.join(config, "Mon Projet");
+  fs.mkdirSync(projetLocal);
+  const attendu = path.join(config, "projects", path.resolve(projetLocal).replace(/[^a-zA-Z0-9]/g, "-").toUpperCase());
+  fs.mkdirSync(attendu, { recursive: true });
+  assert.strictEqual(projet.dossierTranscriptions(projetLocal, config), attendu);
+  assert.strictEqual(projet.dossierTranscriptions(PROJET, config), path.resolve(PROJET));
+  assert.throws(() => projet.dossierTranscriptions(path.join(config, "absent"), config), /Aucune transcription/);
+  assert.match(projet.afficher(projet.resume(projet.analyser(PROJET))), /\| pulse:implementer \| 2 \| 1 \(50 %\) \| 1 \| 1 \|/);
 });
 
 test("le lanceur garde les transcriptions des essais avec leur rapport", () => {
@@ -188,8 +243,8 @@ test("le lanceur garde les transcriptions des essais avec leur rapport", () => {
   assert.ok(fs.existsSync(path.join(rapport, "traces", "realisation-boucle-with-1", "subagents", "agent-x1.jsonl")));
   assert.ok(fs.existsSync(path.join(rapport, "traces", "realisation-boucle-with-2.jsonl")));
   assert.deepStrictEqual(mesure.lireResultats(rapport), [
-    { cas: "realisation-boucle", score: 1, duree: 90, entree: 15, sortie: 32, cacheLu: 1200, cacheEcrit: 3050, outils: 4, questions: 0, sousAgents: 1 },
-    { cas: "realisation-boucle", score: 0.5, duree: 80, entree: 11, sortie: 22, cacheLu: 330, cacheEcrit: 4400, outils: 3, questions: 0, sousAgents: 1 },
+    { cas: "realisation-boucle", score: 1, etat: "termine", duree: 90, entree: 15, sortie: 32, cacheLu: 1200, cacheEcrit: 3050, outils: 4, questions: 0, sousAgents: 1, coutUSD: null },
+    { cas: "realisation-boucle", score: 0.5, etat: "termine", duree: 80, entree: 11, sortie: 22, cacheLu: 330, cacheEcrit: 4400, outils: 3, questions: 0, sousAgents: 1, coutUSD: null },
   ]);
 });
 

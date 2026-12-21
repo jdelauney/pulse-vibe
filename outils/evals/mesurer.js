@@ -10,6 +10,10 @@
 // (modelUsage), et le nombre de sous-agents lancés. Une transcription de session (sans ligne « result ») se lit aussi :
 // chaque message de l'assistant s'écrit sur plusieurs lignes, avec le même usage, et se compte une fois par son
 // identifiant ; ses sous-agents sont dans <session>/subagents/agent-*.jsonl.
+// Coût : `total_cost_usd` de la ligne « result » (coutUSD, vide pour une transcription), au tarif public : avec un
+// forfait, il sert à comparer deux séries, pas à lire une facture. Un essai réussi = état « termine » (direct.js) et
+// toutes ses vérifications notées réussies ; `--comparer` donne, par cas, les réussites et le coût total divisé par
+// le nombre de réussites (échecs compris dans le coût).
 "use strict";
 
 const fs = require("fs");
@@ -84,6 +88,7 @@ function lireEssai(transcription) {
     total.outils = lignes.outils;
     total.questions = lignes.questions;
     total.sousAgents = (resultat.subagent_stats && resultat.subagent_stats.spawned) || 0;
+    total.coutUSD = typeof resultat.total_cost_usd === "number" ? resultat.total_cost_usd : null;
     return total;
   }
   compter(transcription, total);
@@ -91,6 +96,7 @@ function lireEssai(transcription) {
   const agents = fs.existsSync(sous) ? fs.readdirSync(sous).filter((n) => /^agent-.*\.jsonl$/.test(n)) : [];
   for (const a of agents) compter(path.join(sous, a), total);
   total.sousAgents = agents.length;
+  total.coutUSD = null;
   return total;
 }
 
@@ -101,8 +107,8 @@ function lireResultats(dossier) {
   for (const c of agregat.cases || []) {
     for (const [i, r] of ((c.arms && c.arms.with) || []).entries()) {
       const trace = path.join(dossier, "traces", nomTrace(c.name, "with", i));
-      const conso = fs.existsSync(trace) ? lireEssai(trace) : Object.fromEntries(CHAMPS.map((k) => [k, null]));
-      essais.push({ cas: c.name, score: r.score, duree: r.durationSeconds, ...conso });
+      const conso = fs.existsSync(trace) ? lireEssai(trace) : Object.fromEntries([...CHAMPS, "coutUSD"].map((k) => [k, null]));
+      essais.push({ cas: c.name, score: r.score, etat: r.etat || "termine", duree: r.durationSeconds, ...conso });
     }
   }
   return essais;
@@ -111,7 +117,19 @@ function lireResultats(dossier) {
 /** Nom sous lequel lancer.js garde la trace d'un essai : <cas>-<bras>-<n>.jsonl. */
 const nomTrace = (cas, bras, i) => `${cas}-${bras}-${i + 1}.jsonl`;
 
-const COLONNES = ["score", "duree", ...CHAMPS];
+const NUMERIQUES = ["score", "duree", ...CHAMPS, "coutUSD"];
+const COLONNES = ["score", "etat", "duree", ...CHAMPS, "coutUSD"];
+
+/** Un essai réussi : terminé, et toutes ses vérifications notées réussies. */
+const reussi = (e) => e.etat === "termine" && e.score === 1;
+
+/** Réussites et coût par réussite d'une liste d'essais (coût total, échecs compris, divisé par les réussites). */
+function coutParReussite(essais) {
+  const n = essais.filter(reussi).length;
+  const couts = essais.map((e) => e.coutUSD).filter((c) => typeof c === "number");
+  const total = couts.reduce((a, b) => a + b, 0);
+  return { reussites: n, essais: essais.length, coutTotal: couts.length ? Number(total.toFixed(4)) : null, parReussite: couts.length && n ? Number((total / n).toFixed(4)) : null };
+}
 
 function tableau(essais) {
   const lignes = [`| cas | ${COLONNES.join(" | ")} |`, `|---|${COLONNES.map(() => "---").join("|")}|`];
@@ -122,7 +140,7 @@ function tableau(essais) {
 function comparer(avant, apres) {
   const lignes = ["| cas | mesure | avant (médiane) | après (médiane) | écart |", "|---|---|---|---|---|"];
   for (const cas of [...new Set([...avant, ...apres].map((e) => e.cas))]) {
-    for (const k of COLONNES) {
+    for (const k of NUMERIQUES) {
       const valeurs = (liste) => liste.filter((e) => e.cas === cas && e[k] !== null).map((e) => e[k]);
       const a = valeurs(avant);
       const b = valeurs(apres);
@@ -131,6 +149,13 @@ function comparer(avant, apres) {
       const mb = mediane(b);
       const ecart = ma ? `${(((mb - ma) / ma) * 100).toFixed(1)} %` : "—";
       lignes.push(`| ${cas} | ${k} | ${ma} | ${mb} | ${ecart} |`);
+    }
+    const ca = coutParReussite(avant.filter((e) => e.cas === cas));
+    const cb = coutParReussite(apres.filter((e) => e.cas === cas));
+    lignes.push(`| ${cas} | réussites | ${ca.reussites}/${ca.essais} | ${cb.reussites}/${cb.essais} | — |`);
+    if (ca.parReussite !== null || cb.parReussite !== null) {
+      const ecart = ca.parReussite && cb.parReussite !== null ? `${(((cb.parReussite - ca.parReussite) / ca.parReussite) * 100).toFixed(1)} %` : "—";
+      lignes.push(`| ${cas} | coût par réussite (USD) | ${ca.parReussite === null ? "—" : ca.parReussite} | ${cb.parReussite === null ? "—" : cb.parReussite} | ${ecart} |`);
     }
   }
   return lignes.join("\n");
@@ -157,4 +182,4 @@ function principal(args) {
 
 if (require.main === module) process.exitCode = principal(process.argv.slice(2));
 
-module.exports = { nomTrace, mediane, lireEssai, lireResultats, comparer, tableau };
+module.exports = { nomTrace, mediane, reussi, coutParReussite, lireEssai, lireResultats, comparer, tableau };
