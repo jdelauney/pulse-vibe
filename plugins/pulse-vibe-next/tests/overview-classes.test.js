@@ -3,6 +3,7 @@
 // collecter() sur la sortie réelle du générateur d'entité.
 // Lancer : node --test plugins/pulse-vibe-next/tests/overview-classes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

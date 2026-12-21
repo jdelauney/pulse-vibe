@@ -1,6 +1,7 @@
 // Tests de la mise en couches des diagrammes de la visite (skills/overview/assets/page/vues/disposition.js).
 // Lancer : node --test plugins/pulse-vibe/tests/overview-disposition.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd deplacer-commits` (scripts/deplacer-commits.js) : dépôts Git temporaires, avec un faux dépôt distant.
 // Lancer : node --test plugins/pulse-vibe/tests/deplacer-commits.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

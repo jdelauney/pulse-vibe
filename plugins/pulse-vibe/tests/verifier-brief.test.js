@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd verifier-brief` (scripts/verifier-brief.js) : le brief et le PRD contrôlés sans bloquer.
 // Lancer : node --test plugins/pulse-vibe/tests/verifier-brief.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

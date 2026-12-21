@@ -1,6 +1,7 @@
 // Tests de la montée de versions du squelette (scripts/verifier-squelette.js) et de la CI qui l'emploie.
 // Lancer : node --test plugins/pulse-vibe-next/tests/verifier-squelette.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

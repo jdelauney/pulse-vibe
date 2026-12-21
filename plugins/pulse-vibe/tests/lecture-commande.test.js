@@ -1,6 +1,7 @@
 // Tests de la lecture de commande partagée par les garde-fous.
 // Lancer : node --test plugins/pulse-vibe/tests/lecture-commande.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

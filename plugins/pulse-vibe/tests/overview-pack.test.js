@@ -3,6 +3,7 @@
 // éléments du code rattachés à une US par un test qui les importe, ou par le plan qui nomme leur fichier.
 // Lancer : node --test plugins/pulse-vibe/tests/overview-pack.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

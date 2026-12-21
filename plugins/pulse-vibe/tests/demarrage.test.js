@@ -2,6 +2,7 @@
 // moment où ils servent, l'apparence avant les outils, et la voie directe d'un pack dans /pulse:tech.
 // Lancer : node --test plugins/pulse-vibe/tests/demarrage.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

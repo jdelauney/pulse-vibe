@@ -1,6 +1,7 @@
 // Tests du rapport de contraste WCAG (skills/ui/scripts/contraste.js, pulse-aidd contraste).
 // Lancer : node --test plugins/pulse-vibe/tests/contraste.test.js (nécessite bash dans le PATH)
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

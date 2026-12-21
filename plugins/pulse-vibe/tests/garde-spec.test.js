@@ -1,6 +1,7 @@
 // Tests du garde-fou des specs validées (scripts/garde-spec.js, appelé par garde.js).
 // Lancer : node --test plugins/pulse-vibe/tests/garde-spec.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

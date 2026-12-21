@@ -1,6 +1,7 @@
 // Tests de la sonde de mise en ligne (pulse-aidd sonder).
 // Lancer : node --test plugins/pulse-vibe/tests/sonder.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

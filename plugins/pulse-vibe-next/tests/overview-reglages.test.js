@@ -2,6 +2,7 @@
 // valeur ; secret, public, facultatif ; service rattaché par préfixe ; variables de la plateforme et tests écartés.
 // Lancer : node --test plugins/pulse-vibe-next/tests/overview-reglages.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests du contrôle des tics d'écriture IA (skills/rediger/scripts/textes.js).
 // Lancer : node --test plugins/pulse-vibe/tests/textes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests du lecteur de HTML du référencement (skills/seo/scripts/seo-html.js).
 // Lancer : node --test plugins/pulse-vibe/tests/seo-html.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

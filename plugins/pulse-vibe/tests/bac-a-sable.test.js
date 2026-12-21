@@ -1,6 +1,7 @@
 // Tests du bac à sable de Claude Code (scripts/bac-a-sable.js, pulse-aidd autorisations --bac-a-sable, sonde).
 // Lancer : node --test plugins/pulse-vibe/tests/bac-a-sable.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

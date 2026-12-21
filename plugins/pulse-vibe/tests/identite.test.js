@@ -1,6 +1,7 @@
 // Tests de l'extraction d'identité sans invention (skills/ui/scripts/identite.js).
 // Lancer : node --test plugins/pulse-vibe/tests/identite.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

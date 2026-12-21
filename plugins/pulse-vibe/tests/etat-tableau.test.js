@@ -2,6 +2,7 @@
 // des fichiers et de Git, et les signaux de suivi du référencement appliqués par `decider` (même verdict pour init et status).
 // Lancer : node --test plugins/pulse-vibe/tests/etat-tableau.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

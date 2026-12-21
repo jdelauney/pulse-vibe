@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd autorisations` (scripts/autorisations.js) : les règles d'autorisation utiles à un projet Pulse.
 // Lancer : node --test plugins/pulse-vibe/tests/autorisations.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

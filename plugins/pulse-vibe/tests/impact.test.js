@@ -2,6 +2,7 @@
 // le projet « reservation » ; sans pack, le bilan est « inconnu » et n'affiche jamais « 0 touché ».
 // Lancer : node --test plugins/pulse-vibe/tests/impact.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

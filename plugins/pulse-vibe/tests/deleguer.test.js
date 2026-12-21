@@ -2,6 +2,7 @@
 // de agents/implementer.md côté agent (les deux textes sont de part et d'autre de la frontière de contexte).
 // Lancer : node --test plugins/pulse-vibe/tests/deleguer.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests de l'extraction et de la pose du code balisé des recettes (scripts/verifier-recettes.js).
 // Lancer : node --test plugins/pulse-vibe-next/tests/verifier-recettes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

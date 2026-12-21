@@ -1,6 +1,7 @@
 // Tests des contrôles « assistants IA » de l'audit (pulse-aidd seo --ia), sur un serveur local de fixtures.
 // Lancer : node --test plugins/pulse-vibe/tests/seo-ia.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

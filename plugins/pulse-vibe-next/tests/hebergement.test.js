@@ -1,6 +1,7 @@
 // Tests de l'axe Hébergement du pack : consignes choisies selon docs/technical.md, adaptateur d'hébergeur d'un serveur.
 // Lancer : node --test plugins/pulse-vibe-next/tests/hebergement.test.js (nécessite bash dans le PATH)
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const { after } = test;

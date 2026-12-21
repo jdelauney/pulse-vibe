@@ -3,6 +3,7 @@
 // npm install. Écrans, actions et leurs champs, lectures, accès aux informations, graphe des imports.
 // Lancer : node --test plugins/pulse-vibe-next/tests/overview-code.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

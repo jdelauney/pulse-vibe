@@ -1,6 +1,7 @@
 // Tests de la liste des robots IA (skills/seo/references/robots-ia.json), source unique de /pulse:seo ia.
 // Lancer : node --test plugins/pulse-vibe/tests/robots-ia.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

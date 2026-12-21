@@ -1,6 +1,7 @@
 // Tests du contrôle des anti-patterns détectables dans les maquettes (skills/ui/scripts/maquettes.js).
 // Lancer : node --test plugins/pulse-vibe/tests/maquettes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

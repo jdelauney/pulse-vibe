@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd pret-production` (skills/deploy/scripts/pret-production.js), appels externes simulés.
 // Lancer : node --test plugins/pulse-vibe/tests/pret-production.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

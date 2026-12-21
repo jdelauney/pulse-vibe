@@ -1,6 +1,7 @@
 // Tests du marqueur « réalisation en cours » (aidd_docs/tasks/realisation.json).
 // Lancer : node --test plugins/pulse-vibe/tests/realisation.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

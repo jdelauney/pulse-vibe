@@ -2,6 +2,7 @@
 // Les projets d'essai de tests/fixtures/overview/ sont copiés dans un dossier temporaire, puis initialisés en dépôt Git.
 // Lancer : node --test plugins/pulse-vibe/tests/overview-collecte.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

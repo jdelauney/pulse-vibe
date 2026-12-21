@@ -1,6 +1,7 @@
 // Avertissements de version au démarrage (scripts/version.js) : sans réseau, à partir des fichiers de Claude Code.
 // Lancer : node --test plugins/pulse-vibe/tests/version.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

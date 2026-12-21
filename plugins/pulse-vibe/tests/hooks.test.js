@@ -1,6 +1,7 @@
 // Les hooks du plugin : chaque script existe, et un seul point d'entrée (garde.js) couvre les outils surveillés.
 // Lancer : node --test plugins/pulse-vibe/tests/hooks.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

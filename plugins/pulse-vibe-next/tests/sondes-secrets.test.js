@@ -5,6 +5,7 @@
 // Les services (Stripe, Upstash) sont simulés par un serveur local ; les dépendances du projet
 // (pilote Neon, nodemailer, client S3) par de faux modules placés dans node_modules.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

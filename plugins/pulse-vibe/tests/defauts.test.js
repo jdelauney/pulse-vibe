@@ -1,6 +1,7 @@
 // Tests du contrôle des défauts « IA » dans le code de l'application (scripts/defauts.js, pulse-aidd defauts).
 // Lancer : node --test plugins/pulse-vibe/tests/defauts.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

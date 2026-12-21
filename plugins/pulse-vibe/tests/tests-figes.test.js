@@ -1,6 +1,7 @@
 // Tests du verrou des tests figés (scripts/tests-figes.js) et de son passage par garde.js.
 // Lancer : node --test plugins/pulse-vibe/tests/tests-figes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

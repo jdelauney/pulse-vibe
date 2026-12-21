@@ -1,6 +1,7 @@
 // Tests du brandkit d'une identité (skills/ui/scripts/brandkit.js, pulse-aidd brandkit).
 // Lancer : node --test plugins/pulse-vibe/tests/brandkit.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -2,6 +2,7 @@
 // Lancer : node --test plugins/pulse-vibe/tests/
 // Les fausses clés sont construites à l'exécution pour ne jamais figurer telles quelles dans le dépôt.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

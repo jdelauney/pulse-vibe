@@ -2,6 +2,7 @@
 // Le relevé complet tourne sur un petit serveur local, seulement si un navigateur est présent sur le poste.
 // Lancer : node --test plugins/pulse-vibe/tests/site.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

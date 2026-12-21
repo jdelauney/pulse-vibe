@@ -2,6 +2,7 @@
 // conventions Pulse, ne relève aucun constat bloquant dans le cœur ni dans le pack Next.js.
 // Lancer : node --test plugins/pulse-vibe/tests/skills-pulse.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

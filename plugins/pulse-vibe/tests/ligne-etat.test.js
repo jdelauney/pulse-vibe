@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd ligne-etat` (scripts/ligne-etat.js) : la ligne d'état de Claude Code et son installation.
 // Lancer : node --test plugins/pulse-vibe/tests/ligne-etat.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

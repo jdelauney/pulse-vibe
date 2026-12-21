@@ -1,6 +1,7 @@
 // Tests de la reconnaissance des chemins sensibles (fichiers .env, contrôle avant commit).
 // Lancer : node --test plugins/pulse-vibe/tests/chemins-sensibles.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

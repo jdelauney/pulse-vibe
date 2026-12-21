@@ -2,6 +2,7 @@
 // (PostgreSQL et MySQL, générés par drizzle-kit pour le même schéma : tests/fixtures/overview/pg et mysql).
 // Lancer : node --test plugins/pulse-vibe-next/tests/overview-schema.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests du contrôle de fin de tour (scripts/fin-de-tour.js, hooks Stop et SubagentStop).
 // Lancer : node --test plugins/pulse-vibe/tests/fin-de-tour.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

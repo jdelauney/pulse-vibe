@@ -1,5 +1,6 @@
 // Tests de scripts/police.js : une police servie par le site, récupérée sur un faux Bunny Fonts local.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

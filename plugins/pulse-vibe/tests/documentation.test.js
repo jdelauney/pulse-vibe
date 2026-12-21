@@ -2,6 +2,7 @@
 // sous-commandes, références, recettes, vérifications du dépôt. Les listes sont lues dans le code et les dossiers.
 // Lancer : node --test plugins/pulse-vibe/tests/documentation.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

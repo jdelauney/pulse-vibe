@@ -8,6 +8,7 @@
 // Empreinte : le commit courant, les modifications (indexées ou non, `git diff HEAD --binary`) et le contenu des fichiers
 // non suivis hors .gitignore. Après une réussite, l'empreinte est gardée dans .git/pulse-temoin.json, seulement si l'arbre
 // n'a pas changé pendant la suite ; chaque suite évitée y note la durée de la dernière réussite, pour le bilan.
+// Avant de lancer la suite, les dossiers temporaires de suites interrompues depuis plus de 24 h sont retirés (dossier-jetable.js).
 // Code de sortie : celui de la suite (0 quand elle est évitée).
 "use strict";
 
@@ -15,6 +16,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { balayer } = require("./dossier-jetable");
 
 const DEPOT = path.join(__dirname, "..");
 // 20 fichiers de tests en parallèle au plus : sans réglage, Node en lance un par cœur, et le poste de l'auteur plante.
@@ -74,6 +76,7 @@ function principal(args) {
     console.log(`Suite déjà réussie sur cet arbre (${t.reussite.date}, ${minutes(t.reussite.dureeMs)}) : pas relancée. --forcer pour la relancer.`);
     return 0;
   }
+  balayer(); // dossiers temporaires des suites interrompues
   const debut = Date.now();
   const r = spawnSync(process.execPath, SUITE, { cwd: DEPOT, stdio: "inherit" });
   const dureeMs = Date.now() - debut;

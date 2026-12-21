@@ -1,6 +1,7 @@
 // Tests des règles du référencement (skills/seo/scripts/seo-regles.js) : fonctions pures, sur des pages construites.
 // Lancer : node --test plugins/pulse-vibe/tests/seo-regles.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

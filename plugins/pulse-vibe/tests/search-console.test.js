@@ -3,6 +3,7 @@
 // Sans réseau ni compte Google : un serveur node:http local joue Google (PULSE_GSC_API, PULSE_GSC_JETON).
 // Les jetons, secrets et clés de test sont factices et construits à l'exécution.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

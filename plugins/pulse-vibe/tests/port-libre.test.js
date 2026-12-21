@@ -1,6 +1,7 @@
 // Tests de l'écoute sur un port accepté par fetch (scripts/port-libre.js).
 // Lancer : node --test plugins/pulse-vibe/tests/port-libre.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -2,6 +2,7 @@
 // nouveaux constats en fin de tour (fin-de-tour.js).
 // Lancer : node --test plugins/pulse-vibe/tests/documents.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

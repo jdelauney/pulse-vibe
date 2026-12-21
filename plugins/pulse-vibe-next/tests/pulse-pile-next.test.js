@@ -1,6 +1,7 @@
 // Tests de l'outil du pack (bin/pulse-pile-next) et de la forme de ses références.
 // Lancer : node --test plugins/pulse-vibe-next/tests/pulse-pile-next.test.js (nécessite bash dans le PATH)
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

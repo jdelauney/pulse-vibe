@@ -1,6 +1,7 @@
 // Le plugin pulse-skills : ses commandes, son agent et son outil, avec la méthode Pulse (dont vient pulse-aidd skill).
 // Lancer : node --test plugins/pulse-skills/tests/pulse-skills.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

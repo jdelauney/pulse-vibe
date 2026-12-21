@@ -50,7 +50,7 @@ Un contrôle de fin de tour juge les seuls fichiers du tour et ne signale que le
 
 ## Avant de rendre la main
 
-- `node --test plugins/*/tests/*.test.js cli/tests/*.test.js` passe (depuis la racine du dépôt). `node outils/temoin.js` la lance seulement si l'arbre a changé depuis sa dernière réussite (`--forcer` pour la relancer, `--bilan` pour le temps gagné sur 7 jours). Elle comprend :
+- `node --test plugins/*/tests/*.test.js cli/tests/*.test.js` passe (depuis la racine du dépôt). `node outils/temoin.js` la lance seulement si l'arbre a changé depuis sa dernière réussite (`--forcer` pour la relancer, `--bilan` pour le temps gagné sur 7 jours). Chaque fichier de tests commence par `require("…/outils/dossier-jetable")` : son dossier temporaire est à lui, et s'efface à la fin. Elle comprend :
   - `budget-contexte.test.js` : le contexte chargé par chaque commande reste sous son plafond, comme le contexte relu à chaque échange dans un projet neuf (son `CLAUDE.md` et la mémoire importée) ; un plafond se relève seulement avec la mesure et la raison ;
   - `chaque-regle.test.js` : chaque règle d'un garde-fou ou d'un contrôle (familles de `plugins/pulse-vibe/tests/regles/`, liste lue dans le module qui l'applique) a un exemple qui la déclenche et un exemple proche qui ne la déclenche pas ;
   - `documentation.test.js` : README, mémo et ce fichier suivent le code ; une fonction ajoutée s'y documente dans le même commit ;

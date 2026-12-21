@@ -1,6 +1,7 @@
 // Les règles d'écriture du dépôt (CLAUDE.md à la racine), vérifiées à chaque lancement des tests.
 // Lancer : node --test plugins/pulse-vibe/tests/coherence.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

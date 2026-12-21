@@ -9,6 +9,7 @@
 // Une règle sans exemple, ou un exemple sans règle, fait échouer le test : une règle ajoutée naît avec ses exemples.
 // Lancer depuis la racine du dépôt : node --test plugins/pulse-vibe/tests/chaque-regle.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Le hook de démarrage sans Node (scripts/verifier-node.sh) et la version minimale de Node.js, partout la même.
 // Lancer : node --test plugins/pulse-vibe/tests/verifier-node.test.js (nécessite sh ou bash dans le PATH)
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -2,6 +2,7 @@
 // Lancer : node --test plugins/pulse-vibe-next/tests/budget-contexte.test.js (nécessite bash dans le PATH)
 // Tableau des mesures : node plugins/pulse-vibe-next/tests/budget-contexte.test.js --tableau
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const { after } = test;

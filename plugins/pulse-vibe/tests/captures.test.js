@@ -1,6 +1,7 @@
 // Tests de pulse-aidd captures (scripts/captures.js) : effacer les captures d'une US.
 // Lancer : node --test plugins/pulse-vibe/tests/captures.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

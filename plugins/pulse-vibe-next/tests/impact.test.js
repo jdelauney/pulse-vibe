@@ -2,6 +2,7 @@
 // sur le squelette : une entité, un gabarit de page, proxy.ts. Sans npm install.
 // Lancer : node --test plugins/pulse-vibe-next/tests/impact.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

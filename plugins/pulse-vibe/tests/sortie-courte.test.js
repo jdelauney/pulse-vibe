@@ -1,6 +1,7 @@
 // Tests de la sortie courte des tests, contrôles et constructions (scripts/sortie-courte.js, hook PostToolUse Bash).
 // Lancer : node --test plugins/pulse-vibe/tests/sortie-courte.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

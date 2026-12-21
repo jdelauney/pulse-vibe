@@ -2,6 +2,7 @@
 // expressions régulières, gabarits imbriqués et JSX ; imports, exports, appels en chaîne, classes, schémas Zod.
 // Lancer : node --test plugins/pulse-vibe-next/tests/overview-lexique.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

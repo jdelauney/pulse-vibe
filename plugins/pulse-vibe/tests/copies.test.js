@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd copies` (scripts/copies.js) : les copies de Pulse dans un projet, avec l'empreinte de leur modèle.
 // Lancer : node --test plugins/pulse-vibe/tests/copies.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

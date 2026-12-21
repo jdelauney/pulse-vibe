@@ -2,6 +2,7 @@
 // tourne avec claude -p, ses vérifications automatiques sont notées sur la trace, les juges IA sont signalés non notés.
 // Lancer : node --test plugins/pulse-vibe/tests/evals-direct.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

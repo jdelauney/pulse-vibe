@@ -1,6 +1,7 @@
 // Tests de l'avis « conversation longue » (scripts/conversation-longue.js, appelé par sortie-courte.js).
 // Lancer : node --test plugins/pulse-vibe/tests/conversation-longue.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

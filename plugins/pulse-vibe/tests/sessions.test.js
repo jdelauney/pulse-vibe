@@ -1,6 +1,7 @@
 // Tests du registre des sessions Claude Code ouvertes (scripts/sessions.js).
 // Lancer : node --test plugins/pulse-vibe/tests/*.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

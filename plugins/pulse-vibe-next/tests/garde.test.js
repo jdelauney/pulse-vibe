@@ -1,6 +1,7 @@
 // Tests du garde-fou du pack (scripts/garde.js) : migrations de drizzle/ déjà enregistrées protégées.
 // Lancer : node --test plugins/pulse-vibe-next/tests/garde.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

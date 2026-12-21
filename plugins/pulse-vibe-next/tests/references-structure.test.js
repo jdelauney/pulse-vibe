@@ -1,6 +1,7 @@
 // Garde : les références du pack décrivent seulement la structure actuelle (architecture.md).
 // Lancer : node --test plugins/pulse-vibe-next/tests/references-structure.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

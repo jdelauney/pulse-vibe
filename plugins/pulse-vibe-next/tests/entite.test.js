@@ -3,6 +3,7 @@
 // Le code généré lui-même se vérifie dans un vrai projet : node plugins/pulse-vibe-next/scripts/verifier-entite.js
 // Lancer : node --test plugins/pulse-vibe-next/tests/entite.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -2,6 +2,7 @@
 // Les parcours demandent un navigateur (Chrome, Edge ou Chromium) ; sans lui, ils sont ignorés.
 // Lancer : node --test plugins/pulse-vibe/tests/ecran-complet.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const { test, before, after } = require("node:test");
 const assert = require("node:assert");

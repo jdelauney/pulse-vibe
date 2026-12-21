@@ -1,6 +1,7 @@
 // Tests de la création de projet (pulse-aidd nouveau) et du contrôle des secrets (verifier.js).
 // Lancer : node --test plugins/pulse-vibe/tests/*.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

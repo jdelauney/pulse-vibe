@@ -11,6 +11,7 @@
 // Les réponses PageSpeed Insights réussies et CrUX 200 / 404 sont construites d'après la documentation officielle :
 // une réponse réelle demande une clé, absente des tests.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -3,6 +3,7 @@
 // par la collecte (meta.code.dependances, meta.code.complexite : 10 au plus, au-dessus de 10).
 // Lancer : node --test plugins/pulse-vibe/tests/overview-graphe.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

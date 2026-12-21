@@ -1,6 +1,7 @@
 // Tests des décisions et des pièges de la visite (scripts/overview/memoire.js, collecter.js) et de meta.impact (index.js).
 // Lancer : node --test plugins/pulse-vibe/tests/overview-pourquoi.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

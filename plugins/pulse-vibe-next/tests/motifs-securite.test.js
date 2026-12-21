@@ -2,6 +2,7 @@
 // (templates/squelette/tests/helpers/motifs-securite.mjs, lu par tests/securite.test.ts du projet).
 // Lancer : node --test plugins/pulse-vibe-next/tests/motifs-securite.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

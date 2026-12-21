@@ -1,6 +1,7 @@
 // Tests du relevé des fichiers écrits pendant le tour (scripts/tour.js, scripts/apres-ecriture.js).
 // Lancer : node --test plugins/pulse-vibe/tests/tour.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

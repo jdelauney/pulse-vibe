@@ -1,6 +1,7 @@
 // Tests de l'audit de référencement (skills/seo/scripts/seo.js) sur un serveur local de fixtures.
 // Lancer : node --test plugins/pulse-vibe/tests/seo.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

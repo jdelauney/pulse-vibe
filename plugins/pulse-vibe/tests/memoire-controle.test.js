@@ -1,6 +1,7 @@
 // Tests du contrôle automatique de la mémoire (scripts/memoire-controle.js : pulse-aidd memoire --controle et --a-revoir).
 // Lancer : node --test plugins/pulse-vibe/tests/memoire-controle.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests du paquet pulseia : transformations, plan par outil, registre d'installation et relais pulse-aidd.
 // Lancer depuis la racine du dépôt : node --test cli/tests/*.test.js
 "use strict";
+require("../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

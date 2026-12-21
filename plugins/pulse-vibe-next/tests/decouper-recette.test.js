@@ -1,6 +1,7 @@
 // Tests du découpage des recettes (scripts/decouper-recette.js) : aucune ligne perdue.
 // Lancer : node --test plugins/pulse-vibe-next/tests/decouper-recette.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

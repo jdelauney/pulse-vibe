@@ -2,6 +2,7 @@
 // le registre est simulé (option `sonder`), ou rempli d'avance dans un cache propre aux tests (PULSE_PAQUETS_CACHE).
 // Lancer : node --test plugins/pulse-vibe/tests/paquets.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests de la traçabilité des scénarios (templates/verifier.js et pulse-aidd scenarios).
 // Lancer : node --test plugins/pulse-vibe/tests/scenarios.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests de la suite d'évaluations (outils/evals/cas/, hors du plugin publié, lancée par outils/evals/lancer.js) : chaque cas se charge et prépare son projet.
 // Lancer : node --test plugins/pulse-vibe/tests/evals.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

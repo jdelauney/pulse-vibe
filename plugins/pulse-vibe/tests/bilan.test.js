@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd bilan` (scripts/bilan.js) : le bilan chiffré des US, lu dans les plans et les rapports de relecture.
 // Lancer : node --test plugins/pulse-vibe/tests/bilan.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

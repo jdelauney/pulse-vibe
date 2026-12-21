@@ -8,6 +8,7 @@
 // Relevé le 2026-10-24 (pulse 0.50, tâche 2.3 du refactoring d'optimisation) ; clean-code mis à jour le 2026-11-13 (conception en classes, SOLID et patrons de conception, § 5 bis : « Fonctions » devient « Fonctions et méthodes », règles métier en méthodes) ; composants et experience le 2026-11-16 (pulse 0.60 : les états d'une vue, le comportement des formulaires, le clavier et le focus passent de composants.md § 6 à 8 à la nouvelle famille experience.md, composants.md y renvoie) ; clean-code le 2026-11-16 (pulse 0.61 : § 5 et § 5 bis assouplis, abstraction et patron quand leur problème est présent ; checklist de relecture « SOLID tenu sans sur-construction ») ; tests/cas-limites.md le 2026-11-16 (pulse 0.62 : les familles de cas limites du plan).
 // Lancer : node --test plugins/pulse-vibe/tests/regles-identifiants.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

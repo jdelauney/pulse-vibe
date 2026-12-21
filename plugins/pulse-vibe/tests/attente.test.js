@@ -1,6 +1,7 @@
 // Tests de pulse-aidd attente (skills/spirc/scripts/attente.js) : mettre de côté et remettre le travail d'une tâche en attente.
 // Lancer : node --test plugins/pulse-vibe/tests/attente.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

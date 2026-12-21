@@ -2,6 +2,7 @@
 // et de la cohérence du squelette avec la liste des robots IA du cœur.
 // Lancer : node --test plugins/pulse-vibe-next/tests/seo-code.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

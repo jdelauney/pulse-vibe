@@ -5,6 +5,7 @@
 // et répond comme le Vercel CLI (format JSON de « env ls » et de « ls »).
 // Les valeurs factices sont construites à l'exécution : ce fichier ne contient aucune clé reconnaissable.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

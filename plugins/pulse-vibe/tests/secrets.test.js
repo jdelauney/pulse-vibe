@@ -4,6 +4,7 @@
 // Les valeurs factices sont construites à l'exécution (concaténation, hasard) : ainsi ce fichier
 // ne contient aucune clé reconnaissable par le garde-fou anti-secrets.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

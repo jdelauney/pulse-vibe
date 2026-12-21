@@ -1,6 +1,7 @@
 // Tests du format de la visite (scripts/overview/format.js) et de la lecture des scénarios (scripts/overview/gherkin.js).
 // Lancer : node --test plugins/pulse-vibe/tests/overview-format.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

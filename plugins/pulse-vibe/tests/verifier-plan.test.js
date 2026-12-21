@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd verifier-plan <US-XXX>` (scripts/verifier-plan.js) : le plan confronté à son US, sa spec et aux autres plans.
 // Lancer : node --test plugins/pulse-vibe/tests/verifier-plan.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

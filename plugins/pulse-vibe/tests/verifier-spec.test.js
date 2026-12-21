@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd verifier-spec <US-XXX>` (scripts/verifier-spec.js) : la spec confrontée à son US avant son verrouillage.
 // Lancer : node --test plugins/pulse-vibe/tests/verifier-spec.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

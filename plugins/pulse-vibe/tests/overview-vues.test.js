@@ -3,6 +3,7 @@
 // effacé dans tous les cas ; vues gardées revérifiées ; résumé sous son plafond sur un projet de vingt fonctionnalités.
 // Lancer : node --test plugins/pulse-vibe/tests/overview-vues.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd etat` (scripts/etat.js) : la prochaine étape calculée à partir des fichiers du projet.
 // Lancer : node --test plugins/pulse-vibe/tests/etat.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

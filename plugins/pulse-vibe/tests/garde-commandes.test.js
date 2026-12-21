@@ -1,6 +1,7 @@
 // Tests du garde-fou des commandes (hook PreToolUse sur Bash).
 // Lancer : node --test plugins/pulse-vibe/tests/garde-commandes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

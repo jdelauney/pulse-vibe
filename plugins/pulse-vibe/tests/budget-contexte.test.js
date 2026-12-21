@@ -6,6 +6,7 @@
 // etape review --sans-communes 47714, etape commit --sans-communes 52065 (option ignorée avant la tâche 4).
 // boucle de 4 tâches : implement 225272, spirc 143378.
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

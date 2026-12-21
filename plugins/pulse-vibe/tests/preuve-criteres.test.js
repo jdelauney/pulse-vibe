@@ -2,6 +2,7 @@
 // par critère, calculée sans le modèle, et la date des captures.
 // Lancer : node --test plugins/pulse-vibe/tests/preuve-criteres.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

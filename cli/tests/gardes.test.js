@@ -2,6 +2,7 @@
 // réponses pour chaque outil, contrôle de fin de tour et plugin OpenCode.
 // Lancer depuis la racine du dépôt : node --test cli/tests/*.test.js
 "use strict";
+require("../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

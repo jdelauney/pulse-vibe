@@ -3,6 +3,7 @@
 // mise à jour pendant la rédaction. Passés si aucun navigateur n'est présent (comme capturer.test.js).
 // Lancer : node --test plugins/pulse-vibe/tests/overview-page.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

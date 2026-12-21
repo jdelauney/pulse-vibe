@@ -1,6 +1,7 @@
 // Tests de la création du squelette (scripts/squelette.js).
 // Lancer : node --test plugins/pulse-vibe-next/tests/squelette.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const { after } = test;

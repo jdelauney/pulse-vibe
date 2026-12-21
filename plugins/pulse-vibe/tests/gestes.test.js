@@ -2,6 +2,7 @@
 // Un vrai navigateur (Chrome, Edge ou Chromium) est nécessaire ; sans lui, les parcours sont ignorés.
 // Lancer : node --test plugins/pulse-vibe/tests/gestes.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const { test, before, after } = require("node:test");
 const assert = require("node:assert");

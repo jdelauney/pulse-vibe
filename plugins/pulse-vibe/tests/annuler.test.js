@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd annuler` (skills/annuler/scripts/annuler.js) : dépôts Git temporaires.
 // Lancer : node --test plugins/pulse-vibe/tests/annuler.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

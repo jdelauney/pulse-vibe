@@ -2,6 +2,7 @@
 // (ou dans une étape qu'elle enchaîne), un pointeur avec sa condition de chargement.
 // Lancer : node --test plugins/pulse-vibe/tests/pointeurs.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

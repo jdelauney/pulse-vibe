@@ -1,6 +1,7 @@
 // Garde des références de design de /pulse:ui : valeurs clés présentes, format des anti-patterns.
 // Lancer : node --test plugins/pulse-vibe/tests/design-references.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

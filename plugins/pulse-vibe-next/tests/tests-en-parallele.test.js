@@ -1,5 +1,6 @@
 // Lancer : node --test plugins/pulse-vibe-next/tests/tests-en-parallele.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

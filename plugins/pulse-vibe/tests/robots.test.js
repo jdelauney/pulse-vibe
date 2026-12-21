@@ -1,6 +1,7 @@
 // Tests de l'analyseur et du générateur de robots.txt (skills/seo/scripts/robots.js, RFC 9309).
 // Lancer : node --test plugins/pulse-vibe/tests/robots.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

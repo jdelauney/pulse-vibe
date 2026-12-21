@@ -2,6 +2,7 @@
 // par script (references/regles-skills.md de pulse-skills), sur des skills fabriquées dans un dossier temporaire.
 // Lancer : node --test plugins/pulse-vibe/tests/skill.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

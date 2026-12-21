@@ -2,6 +2,7 @@
 // la règle de travail sobre en tête, et les familles qu'un pack de pile déclare couvrir.
 // Lancer : node --test plugins/pulse-vibe/tests/charger-regles.test.js (nécessite bash dans le PATH)
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

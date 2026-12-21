@@ -1,6 +1,7 @@
 // Tests de la notification pendant une réalisation (hook Notification).
 // Lancer : node --test plugins/pulse-vibe/tests/notifier.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

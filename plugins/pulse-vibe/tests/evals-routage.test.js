@@ -2,6 +2,7 @@
 // précision, confusions, réponses manquantes), recalculée à l'identique. Aucun appel au modèle.
 // Lancer : node --test plugins/pulse-vibe/tests/evals-routage.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

@@ -1,6 +1,7 @@
 // Tests de la page de comparaison des variantes (pulse-aidd comparer, /pulse:ui).
 // Lancer : node --test plugins/pulse-vibe/tests/comparer.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");

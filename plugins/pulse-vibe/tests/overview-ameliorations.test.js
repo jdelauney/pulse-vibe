@@ -2,6 +2,7 @@
 // (changements.js, rotation de l'inventaire), fiches de test à la main, historique Git des US, mise en ligne.
 // Lancer : node --test plugins/pulse-vibe/tests/overview-ameliorations.test.js
 "use strict";
+require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
 const assert = require("node:assert");
