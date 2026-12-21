@@ -3,7 +3,7 @@ description: Enregistrer une version dans Git - un sujet par commit, message cla
 argument-hint: "[push] [\"message\"] (facultatifs)"
 disable-model-invocation: true
 model: sonnet
-allowed-tools: Bash(pulse-aidd contexte commit) Bash(pulse-aidd etape pr --sans-communes) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios) Bash(pulse-aidd guide) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(git status *) Bash(git diff *) Bash(git add *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd secrets historique *) Bash(git commit -m *) Bash(git log *) Bash(git rev-parse *) Bash(git branch --show-current) Bash(git branch --list *) Bash(git branch -r *) Bash(git branch --merged*) Bash(git symbolic-ref *) Bash(git switch -c *) Bash(git switch feat/*) Bash(git switch main) Bash(git switch master) Bash(gh auth status*) Bash(gh pr view*) Bash(gh pr create --draft *) Bash(gh pr ready*) Bash(glab auth status*) Bash(glab mr view*) Bash(glab mr create --draft *) Bash(glab mr update --ready*) Bash(git worktree list*) Bash(git worktree add *) Bash(git merge --abort) EnterWorktree ExitWorktree Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(git remote -v) Bash(git remote get-url *) Bash(git fetch origin) Bash(pulse-aidd revue *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier-plan *)
+allowed-tools: Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte commit --partie *) Bash(pulse-aidd etape pr --sans-communes) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(git status *) Bash(git diff *) Bash(git add *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd secrets historique *) Bash(git commit -m *) Bash(git log *) Bash(git rev-parse *) Bash(git branch --show-current) Bash(git branch --list *) Bash(git branch -r *) Bash(git branch --merged*) Bash(git symbolic-ref *) Bash(git switch -c *) Bash(git switch feat/*) Bash(git switch main) Bash(git switch master) Bash(gh auth status*) Bash(gh pr view*) Bash(gh pr create --draft *) Bash(gh pr ready*) Bash(glab auth status*) Bash(glab mr view*) Bash(glab mr create --draft *) Bash(glab mr update --ready*) Bash(git worktree list*) Bash(git worktree add *) Bash(git merge --abort) EnterWorktree ExitWorktree Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(git remote -v) Bash(git remote get-url *) Bash(git fetch origin) Bash(pulse-aidd revue *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier-plan *)
 ---
 
 # /pulse:commit – Enregistrer une version
@@ -110,6 +110,8 @@ Terminer avec le bloc de fin de commande.
 
 ## Références de la commande
 
-!`pulse-aidd contexte commit`
+!`pulse-aidd contexte commit --partie 1`
+
+!`pulse-aidd contexte commit --partie 2`
 
 Ce contexte contient aussi « Conventions Git » et « L'envoi du travail » ; le modèle `.gitignore` (`pulse-aidd modele gitignore.template`) et la suite de la référence worktree (`pulse-aidd reference worktree-dossier.md`) se lancent à leur étape. Si ce contexte est absent, lancer `pulse-aidd contexte commit` et lire sa sortie en entier, fichier enregistré compris.

@@ -287,7 +287,7 @@ test("allowed-tools : chaque pulse-aidd cité par un skill, ou par une étape qu
   const manquants = [];
   for (const skill of SKILLS) {
     const motifs = motifsBash(path.join(RACINE, "skills", skill, "SKILL.md"));
-    const commandes = new Set(enchainees(skill).flatMap((s) => citationsOutil(texteSkill(s))));
+    const commandes = new Set(enchainees(skill).flatMap((s) => citationsOutil(s === skill ? texteSkill(s) : texteSkill(s).replace(/!`[^`\n]+`/g, "")))); // une étape enchaînée s'affiche sans ses injections
     for (const commande of commandes) {
       if (estSensible(commande)) continue; // passe par la demande d'autorisation : c'est voulu
       if (!motifs.some((m) => couvre(m, commande))) manquants.push(`skills/${skill} : ${commande}`);
@@ -439,7 +439,7 @@ test("allowed-tools : les commandes pulse-aidd des agents qu'un skill lance, et 
 });
 
 test("socle des agents : les commandes de documents n'autorisent pas d'avance les commandes du code (qualite, tests, scenarios, pile recette)", () => {
-  const SOCLE = ["pulse-aidd qualite *", "pulse-aidd tests *", "pulse-aidd scenarios", "pulse-aidd pile recette *"];
+  const SOCLE = ["pulse-aidd qualite *", "pulse-aidd tests *", "pulse-aidd scenarios *", "pulse-aidd pile recette *"];
   for (const skill of ["explain", "learn", "prd", "brainstorm", "memory", "us", "guide", "status", "get-help", "pr"]) {
     const motifs = motifsBash(path.join(RACINE, "skills", skill, "SKILL.md"));
     for (const m of SOCLE) assert.ok(!motifs.includes(m), `skills/${skill} : Bash(${m})`);
@@ -1939,8 +1939,11 @@ test("chaque SKILL.md suit la trame : Objectif, Règles, Contexte, Rôle (facult
     if (!regles.includes(`absentes de la conversation : lancer \`${outil} contexte ${skill}\` et lire sa sortie en entier, fichier enregistré compris)`)) ecarts.push(`${skill} : la ligne des règles donne le repli « ${outil} contexte ${skill} », lu en entier`);
     const references = texte.split(/^## Références de la commande\s*$/m)[1] || "";
     if (!references.includes(`Si ce contexte est absent, lancer \`${outil} contexte ${skill}\` et lire sa sortie en entier, fichier enregistré compris`)) ecarts.push(`${skill} : le repli de fin de fichier, lu en entier`);
-    if (!references.includes(`!\`${outil} contexte ${skill}\``)) ecarts.push(`${skill} : contexte chargé dans « Références de la commande »`);
-    if ((texte.match(/!`pulse-(?:aidd|skills|pile-next) contexte /g) || []).length !== 1) ecarts.push(`${skill} : une seule injection du contexte, en fin de fichier`);
+    // Le contexte entier, ou ses parties dans l'ordre quand il dépasse la limite d'affichage (scripts/parties.js).
+    const injections = [...texte.matchAll(/!`(pulse-(?:aidd|skills|pile-next) contexte [^`]+)`/g)].map((m) => m[1]);
+    const attendues = injections.length === 1 ? [`${outil} contexte ${skill}`] : injections.map((_, i) => `${outil} contexte ${skill} --partie ${i + 1}`);
+    if (!injections.length || JSON.stringify(injections) !== JSON.stringify(attendues)) ecarts.push(`${skill} : contexte chargé une fois, entier ou par parties dans l'ordre (${injections.join(", ")})`);
+    if (injections.some((i) => !references.includes(`!\`${i}\``))) ecarts.push(`${skill} : contexte chargé dans « Références de la commande »`);
     if (/dans « Contexte »/.test(texte)) ecarts.push(`${skill} : les règles sont « chargées en fin de fichier, dans « Références de la commande » »`);
   }
   assert.deepStrictEqual(ecarts, []);

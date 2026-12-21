@@ -184,4 +184,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { carte, finDeConversation, motsDeLaPersonne, dossierNotes, RESUME_COURT };
+module.exports = { finDeFichier, carte, finDeConversation, motsDeLaPersonne, dossierNotes, RESUME_COURT };

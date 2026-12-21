@@ -77,6 +77,7 @@ test("installation pour les 4 outils : skills communs, agents et fichiers propre
     assert.ok(fs.existsSync(path.join(skills, `pulse-${nom}`, "agents", "openai.yaml")), `${nom} : openai.yaml (Codex)`);
     const commande = lire(maison, ".config", "opencode", "commands", `pulse-${nom}.md`);
     assert.match(commande, new RegExp(`^!\`pulse-aidd contexte ${nom}\``, "m"), `${nom} : injection gardée pour OpenCode`);
+    assert.doesNotMatch(commande, /--partie/, `${nom} : le contexte en une injection, que le relais découpe`);
   }
   for (const a of agents) {
     const toml = lire(maison, ".codex", "agents", `pulse-${a}.toml`);

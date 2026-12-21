@@ -10,6 +10,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
@@ -174,6 +175,31 @@ for (const [commande, plafond] of Object.entries(PLAFONDS)) {
     const mesure = taille("contexte", commande);
     assert.ok(mesure <= plafond, `contexte ${commande} : ${mesure} > ${plafond}`);
   });
+}
+
+// Une commande dont le contexte dépasse la limite d'affichage de Claude Code l'injecte en parties (scripts/parties.js).
+const BIN_NEXT = path.join(RACINE, "..", "pulse-vibe-next", "bin");
+const PACK_NEXT = fs.existsSync(path.join(BIN_NEXT, "pulse-pile-next"));
+for (const commande of fs.readdirSync(path.join(RACINE, "skills")).sort()) {
+  const enParties = [...fs.readFileSync(path.join(RACINE, "skills", commande, "SKILL.md"), "utf8").matchAll(/!`pulse-aidd contexte \S+ --partie (\d+)`/g)].length;
+  const injectees = enParties || 1;
+  for (const pack of [false, true]) {
+    test(`contexte ${commande} en ${injectees} partie${injectees > 1 ? "s" : ""}, ${pack ? "avec" : "sans"} le pack Next.js : affiché en entier, rien de perdu`, { skip: pack && !PACK_NEXT && "pack Next.js absent du dépôt" }, (t) => {
+      const projet = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-parties-"));
+      t.after(() => fs.rmSync(projet, { recursive: true, force: true }));
+      if (pack) {
+        fs.mkdirSync(path.join(projet, "docs"));
+        fs.writeFileSync(path.join(projet, "docs", "technical.md"), "**Pack de pile Pulse** : next\n");
+      }
+      const env = { ...process.env, PATH: `${BIN_NEXT}${path.delimiter}${process.env.PATH}` };
+      const afficher = (...args) => spawnSync("bash", [path.join(RACINE, "bin", "pulse-aidd").split(path.sep).join("/"), "contexte", commande, ...args], { cwd: projet, encoding: "utf8", env }).stdout;
+      const entier = afficher();
+      const parties = enParties ? Array.from({ length: enParties }, (_, i) => afficher("--partie", String(i + 1))) : [entier];
+      for (const [i, p] of parties.entries())
+        assert.ok(p.length < 30000, `partie ${i + 1} : ${p.length} caractères ; injecter le contexte de ${commande} en parties (--partie <n>)`);
+      assert.strictEqual(parties.map((p) => p.replace(/^\(Contexte de la commande, partie \d+ sur \d+\.\)\n/, "")).join(""), entier);
+    });
+  }
 }
 
 for (const [commande, plafond] of Object.entries(PLAFONDS_ETAPES)) {

@@ -13,6 +13,7 @@
 // outil de test, de contrôle ou de construction connu (CONTROLE) ni une commande de « Commandes du projet ».
 // Chaque lancement d'un contrôle, réussi (PostToolUse) ou en échec (PostToolUseFailure), est aussi noté dans le relevé
 // de la session (tour.noterControle), `pulse-aidd preuve` compris : fin-de-tour.js y repère une erreur corrigée.
+// En fin de tâche ou d'US, il signale aussi à Claude une conversation devenue longue (conversation-longue.js).
 // Silencieux hors d'un projet Pulse et sur toute erreur.
 // Module : estControle(commande, racine), vueCourte(texte, chemin) → texte | null.
 "use strict";
@@ -98,6 +99,13 @@ function noterLancement(entree, racine) {
   require("./tour").noterControle(entree, racine, entree.hook_event_name === "PostToolUseFailure" ? "echec" : "reussite", commande);
 }
 
+/** En fin de tâche ou d'US : la ligne « conversation-longue » (conversation-longue.js), ou null. */
+function avisConversation(entree, racine) {
+  if (!/\bpulse-aidd\s+(realisation|bilan)\b/.test(String((entree.tool_input && entree.tool_input.command) || ""))) return null;
+  const marqueur = require("./realisation").lire(racine);
+  return require("./conversation-longue").avis(entree, Boolean(marqueur && marqueur.autonome));
+}
+
 function principal() {
   const entree = JSON.parse(fs.readFileSync(0, "utf8"));
   if (!entree || typeof entree !== "object") return;
@@ -106,6 +114,8 @@ function principal() {
   const racine = require("./tour").racineGit(cwd);
   if (!racine) return;
   noterLancement(entree, racine);
+  const longue = entree.hook_event_name !== "PostToolUseFailure" && avisConversation(entree, racine);
+  if (longue) return void fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: longue } }));
   if (entree.hook_event_name === "PostToolUseFailure") return; // une sortie en échec reste telle quelle
   const reponse = entree.tool_response;
   if (!reponse || typeof reponse !== "object" || typeof reponse.stdout !== "string" || reponse.interrupted || reponse.isImage) return;

@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const { Cible, PASSE, args, PAGES } = require("./cible");
 const { idSur, entreesPatch, refusAccord, refusReecriture } = require("../gardes");
-const { lireFrontmatter, valeur, reecrire, yaml } = require("../textes");
+const { lireFrontmatter, valeur, reecrire, yaml, INJECTION } = require("../textes");
 
 class OpenCode extends Cible {
   get id() {
@@ -84,7 +84,7 @@ class OpenCode extends Cible {
   }
 
   fichiersCommande(commande) {
-    const { champs, corps } = lireFrontmatter(commande.original);
+    const { champs, corps } = lireFrontmatter(commande.original.replace(INJECTION, "!`$1`")); // le contexte entier : pulseia découpe lui-même les sorties longues
     const entete = ["---", `description: ${yaml(reecrire(valeur(champs.get("description")) || ""))}`, "---"];
     return [{ chemin: path.join(this.racine, "commands", `pulse-${commande.nom}.md`), contenu: `${entete.join("\n")}\n\n${reecrire(corps).trim()}\n` }];
   }

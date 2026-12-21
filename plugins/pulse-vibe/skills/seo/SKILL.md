@@ -2,7 +2,7 @@
 description: Être trouvé sur Google et par les assistants IA - audit du site servi, fondations (adresse, titres, sitemap, robots, carte de partage), textes choisis par vous, politique des robots IA, lancement (Search Console, Bing)
 argument-hint: "[audit | bases | textes [page] | ia | lancer] (par défaut : audit)"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte seo) Bash(pulse-aidd textes *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd seo *) Bash(pulse-aidd sonder *) Bash(pulse-aidd pile seo-code*) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(git status *) Bash(git log *) Read Glob Grep Write(docs/seo.md) Edit(docs/seo.md) Write(docs/seo/**) Edit(docs/seo/**) Edit(docs/technical.md) Bash(pulse-aidd search-console lire*) Bash(pulse-aidd search-console proprietes*) Bash(pulse-aidd search-console connecter *)
+allowed-tools: Bash(pulse-aidd contexte seo) Bash(pulse-aidd contexte seo --partie *) Bash(pulse-aidd textes *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd seo *) Bash(pulse-aidd sonder *) Bash(pulse-aidd pile seo-code*) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(git status *) Bash(git log *) Read Glob Grep Write(docs/seo.md) Edit(docs/seo.md) Write(docs/seo/**) Edit(docs/seo/**) Edit(docs/technical.md) Bash(pulse-aidd search-console lire*) Bash(pulse-aidd search-console proprietes*) Bash(pulse-aidd search-console connecter *)
 ---
 
 # /pulse:seo – Être trouvé
@@ -104,6 +104,8 @@ Terminer avec le bloc de fin de commande. Prochaine étape : le rendez-vous not�
 
 ## Références de la commande
 
-!`pulse-aidd contexte seo`
+!`pulse-aidd contexte seo --partie 1`
+
+!`pulse-aidd contexte seo --partie 2`
 
 Ce contexte contient aussi « Référencement : les règles », « Modèle : docs/seo.md » et « Modèle : docs/lexique.md » ; la politique IA, le modèle d'audit et les autres références se chargent à leur étape. Si ce contexte est absent, lancer `pulse-aidd contexte seo` et lire sa sortie en entier, fichier enregistré compris.
