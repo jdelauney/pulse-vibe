@@ -16,7 +16,7 @@ Rédiger en français, avec des phrases courtes et un vocabulaire simple.
 - Citer la capture (nom du fichier) pour chaque note et chaque écart.
 - Noter au niveau premium de la grille, plafonds compris : un écran propre construit comme un gabarit vaut 5 ou 6 ; chaque note de 7 ou plus nomme la décision visible qui la mérite.
 - Un emplacement « Image à fournir » se juge sur sa place, son format et son sujet ; l'image viendra.
-- Les captures montrent la page immobile (animations réduites) : le mouvement reste hors de la note.
+- Les captures montrent la page immobile : le mouvement reste hors de la note, sauf les réponses visibles sur les images `focus` et `survol` (avant, après), qui comptent dans Finition : se voient-elles, sont-elles dans le style de la page ?
 
 ## Informations reçues
 

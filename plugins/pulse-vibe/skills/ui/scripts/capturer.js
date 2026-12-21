@@ -5,9 +5,10 @@
 //
 // Chaque page est ouverte dans le navigateur du poste (Chrome, Edge ou Chromium, sans fenêtre ; voir scripts/navigateur.js),
 // animations réduites : mobile*.html à 390 px de large, desktop*.html à 1 280 px, les autres pages (coquille.html…) aux deux.
-// À 1 920 px (sauf mobile*.html) : les 🔴, les lignes de plus de 90 caractères et une capture du premier écran.
+// À 1 920 px (sauf mobile*.html) : les 🔴, les lignes de plus de 100 caractères et une capture du premier écran.
 // Une passe de plus en mouvement normal parcourt la page et relève ce qui reste invisible alors que les animations réduites
-// le montrent (révélation cassée).
+// le montrent (révélation cassée) ; à 1 280 px, elle essaie aussi la touche Tab et le survol (gestes.js) :
+// <page>-1280-focus.png, <page>-1280-survol-<n>-avant.png et -apres.png.
 // Les captures, une par hauteur d'écran (8 au plus, réparties jusqu'au bas d'une page plus longue ; 2 par état), vont dans
 // captures/ à côté de la page :
 // <page>-<largeur>-<n>.png pour l'état affiché à l'ouverture, <page>-<largeur>-<état>-<n>.png pour chaque autre état du
@@ -26,10 +27,11 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { trouverNavigateur, ouvrir } = require("../../../scripts/navigateur");
+const { essayer } = require("./gestes");
 
 const HAUTEUR = (largeur) => (largeur < 768 ? 844 : 800);
 const MAX_ECRANS = { normal: 8, etat: 2 };
-const LIGNE_MAX = 90; // regles-ui.md § 2 vise 65 à 75 caractères
+const LIGNE_MAX = 100; // regles-ui.md § 2 vise 65 à 75 caractères ; « max-width: 75ch » en laisse passer 92 à 97 (ch = largeur du zéro)
 const SOURCE = "regles-ui.md";
 
 /** Largeurs capturées, seulement mesurées, et grand écran (mesuré, premier écran capturé), selon le nom de la page. */
@@ -97,6 +99,7 @@ function releverPage(L) {
     for (const el of document.querySelectorAll(cibles)) {
       if (!visible(el) || (el.tagName === "A" && el.closest("p"))) continue;
       const r = el.getBoundingClientRect();
+      if (r.width <= 1 && r.height <= 1) continue; // lien d'évitement, montré au focus seulement
       if (r.width < 43.5 || r.height < 43.5) sortie.cibles.push(decrire(el) + " " + Math.round(r.width) + " × " + Math.round(r.height));
     }
   }
@@ -270,11 +273,11 @@ function releverVisibles() {
   for (const el of document.body.querySelectorAll("*")) {
     const texte = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!texte && !/^(IMG|VIDEO|SVG|CANVAS)$/i.test(el.tagName)) continue;
-    if (el.closest("[data-selecteur-etats],[aria-hidden=true],[inert],script,style,noscript,template") || el.ownerSVGElement) continue;
+    if (el.closest("[data-selecteur-etats],[aria-hidden=true],[inert],script,style,noscript,template") || el.ownerSVGElement || !el.checkVisibility()) continue; // checkVisibility : panneau <details> fermé
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.right <= 0 || r.bottom + window.scrollY <= 0) continue;
     let opacite = 1;
-    for (let e = el; e; e = e.parentElement) opacite *= Number(getComputedStyle(e).opacity);
+    for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display !== "contents") opacite *= Number(getComputedStyle(e).opacity);
     if (opacite >= 0.5 && getComputedStyle(el).visibility === "visible") sortie.push({ chemin: chemin(el), balise: el.tagName });
   }
   return JSON.stringify(sortie);
@@ -288,6 +291,7 @@ async function releverInvisibles(attendus) {
     if (getComputedStyle(el).visibility !== "visible") bloc = el;
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e);
+      if (s.display === "contents") continue; // sans boîte : son opacité et sa découpe n'ont aucun effet
       opacite *= Number(s.opacity);
       if (Number(s.opacity) < 0.1 || /^inset\([^)]*\b100%/.test(s.clipPath)) bloc = e;
     }
@@ -303,7 +307,7 @@ async function releverInvisibles(attendus) {
   for (const a of attendus) {
     let el = document.body;
     for (const i of a.chemin) el = el && el.children[i];
-    if (el && el.tagName === a.balise && el.getClientRects().length) restants.push(el);
+    if (el && el.tagName === a.balise && el.checkVisibility()) restants.push(el);
   }
   const trier = () => (restants = restants.filter((el) => !vu(el)));
   const total = () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
@@ -351,6 +355,20 @@ async function evaluer(page, expression) {
 
 const attendreRendu = (page) => evaluer(page, "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))");
 
+/** Laisse finir les transitions en cours (une révélation photographiée à mi-chemin paraît pâle) ; 1,5 s au plus, animations sans fin écartées. */
+const attendreTransitions = (page) =>
+  evaluer(
+    page,
+    `(async () => {
+      const deux = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await deux();
+      const finies = document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.timeline === document.timeline && a.effect.getComputedTiming().endTime !== Infinity);
+      await Promise.race([Promise.allSettled(finies.map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]);
+      await deux();
+      return true;
+    })()`,
+  );
+
 async function charger(page, fichier, largeur, mouvement = "reduce") {
   await page.envoyer("Emulation.setDeviceMetricsOverride", { width: largeur, height: HAUTEUR(largeur), deviceScaleFactor: 1, mobile: false });
   await page.envoyer("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: mouvement }] });
@@ -380,7 +398,7 @@ async function capturerEcrans(page, largeur, max, prefixe) {
   const fichiers = [];
   for (const [k, haut] of positions(totale, hauteur, max).entries()) {
     await evaluer(page, `(window.scrollTo({ top: ${haut}, behavior: "instant" }), true)`);
-    await attendreRendu(page);
+    await attendreTransitions(page);
     const { data } = await page.envoyer("Page.captureScreenshot", { format: "png" });
     const fichier = `${prefixe}-${k + 1}.png`;
     fs.writeFileSync(fichier, Buffer.from(data, "base64"));
@@ -485,6 +503,12 @@ async function capturerPage(page, fichier, base) {
     const invisibles = JSON.parse(await evaluer(page, `(${releverInvisibles.toString()})(${attendus})`));
     if (invisibles.length)
       resultat.constats.push({ gravite: "🔴", nom: `Contenu resté invisible en mouvement normal : ${invisibles.length} (${invisibles.slice(0, 3).join(" ; ")}${invisibles.length > 3 ? " ; …" : ""})`, source: "rendu", largeur });
+    if (largeur >= 1024) {
+      const gestes = await essayer(page, { prefixe: path.join(dossier, `${nom}-${largeur}`) });
+      for (const c of gestes.constats) resultat.constats.push({ ...c, largeur });
+      for (const a of gestes.avertissements) resultat.avertissements.add(`${nom} à ${largeur} px : ${a}`);
+      if (gestes.captures.length) resultat.captures.push({ largeur, etat: "gestes (clavier, survol avant et après)", fichiers: gestes.captures.map(relatif) });
+    }
   }
   for (const largeur of grandes) {
     await charger(page, fichier, largeur);

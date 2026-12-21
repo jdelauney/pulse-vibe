@@ -124,7 +124,7 @@ test("capturer : sans navigateur, ❓ et code 3", () => {
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0;font-family:system-ui}section{min-height:900px}.large{width:500px}.petit{width:30px;height:30px}</style></head>
 <body><div data-selecteur-etats><button data-etat="normal">Normal</button><button data-etat="vide">Vide</button></div>
-<h1>Mes factures</h1><section id="liste"><div class="large">Tableau</div><button class="petit" aria-label="Filtrer">F</button></section><section>Suite</section>
+<a href="#liste" style="position:absolute;width:1px;height:1px;overflow:hidden">Aller au contenu</a><h1>Mes factures</h1><section id="liste"><div class="large">Tableau</div><button class="petit" aria-label="Filtrer">F</button></section><section>Suite</section>
 <script>document.querySelector('[data-etat="vide"]').onclick=()=>{document.getElementById('liste').innerHTML='<p>Aucune facture.</p>'}</script></body></html>`;
 
 test("capturer : captures par hauteur d'écran et par état, débordement et cibles tactiles relevés", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
@@ -231,14 +231,15 @@ test("capturer : vitrine en gabarit relevée dans le rendu", { skip: !trouverNav
 
 const REVELATIONS = (declencheur) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
 body{margin:0;font:16px/1.5 system-ui}section{min-height:900px;padding:40px}p{max-width:38rem}
-.menu{opacity:0}.vues{position:relative;height:60px}.vues p{position:absolute;inset:0;margin:0}
+.menu{opacity:0}.contenu{opacity:1}.vues{position:relative;height:60px}.vues p{position:absolute;inset:0;margin:0}
 @media (prefers-reduced-motion:no-preference){.r{opacity:0;transition:opacity 400ms}.r.vu{opacity:1}.vues .b{opacity:0}
+.contenu{display:contents;opacity:0}.panneau{animation:deplie 200ms both}@keyframes deplie{from{opacity:0}}
 .sort{animation:sort linear both;animation-timeline:view();animation-range:exit}@keyframes sort{to{opacity:0}}}</style></head><body>
-<p class="menu">Menu fermé</p><section><h1 class="sort">Atelier</h1><div class="vues"><p class="a">Vue une</p><p class="b">Vue deux</p></div></section>
-<section class="r" id="prix"><h2>Les prix</h2><p>Ourlet douze euros</p></section><section class="r" id="adresse"><h2>L'adresse</h2></section><section><h2>Fin</h2></section>
+<p class="menu">Menu fermé</p><details><summary>Horaires</summary><div class="panneau" style="position:absolute">Lundi fermé</div></details><section><h1 class="sort">Atelier</h1><div class="vues"><p class="a">Vue une</p><p class="b">Vue deux</p></div></section>
+<section class="r" id="prix"><h2>Les prix</h2><p>Ourlet douze euros</p></section><section class="r" id="adresse"><h2>L'adresse</h2></section><section><div class="contenu"><h2>Fin</h2></div></section>
 <script>const o=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add("vu")));document.querySelectorAll("${declencheur}").forEach(e=>o.observe(e))</script></body></html>`;
 
-test("capturer : une révélation cassée en mouvement normal est relevée ; menu fermé, carrousel et effet de sortie ne le sont pas", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+test("capturer : une révélation cassée en mouvement normal est relevée ; menu fermé, panneau replié, carrousel et effet de sortie ne le sont pas", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
   fs.writeFileSync(path.join(d, "mobile.html"), REVELATIONS("#prix"));
   fs.writeFileSync(path.join(d, "mobile-2.html"), REVELATIONS(".r"));
@@ -249,17 +250,43 @@ test("capturer : une révélation cassée en mouvement normal est relevée ; men
   assert.ok(fs.existsSync(path.join(d, "captures", "mobile-2-390-1.png")), "les captures de mobile-2 restent après celles de mobile");
 });
 
+test("capturer : une section qui apparaît en fondu est photographiée une fois visible, même à côté d'une animation sans fin", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
+  const page = (style) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:0}section{height:844px}.r{background:#024}.i{width:1px;height:1px;animation:t 1s infinite}@keyframes t{to{opacity:.5}}${style}</style></head><body><section>Haut</section><section class="r"></section>
+<script>new IntersectionObserver((l)=>l.forEach((e)=>e.isIntersecting&&e.target.classList.add("vu"))).observe(document.querySelector(".r"))</script></body></html>`;
+  fs.writeFileSync(path.join(d, "mobile.html"), page(".r{opacity:0;transition:opacity 400ms}.r.vu{opacity:1}"));
+  fs.writeFileSync(path.join(d, "mobile-2.html"), page(""));
+  const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
+  if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
+  const image = (f) => fs.readFileSync(path.join(d, "captures", f)).toString("base64");
+  assert.strictEqual(image("mobile-390-2.png"), image("mobile-2-390-2.png"), "même image que la section sans fondu");
+});
+
 test("capturer : grand écran, ligne trop longue relevée et premier écran capturé ; ligne bornée sans constat", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
   const texte = "Chaque vêtement déposé reçoit une fiche cousue qui dit ce qui est à reprendre. ".repeat(6);
   const page = (max) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:0;font:16px/1.5 system-ui}p{max-width:${max}}</style></head><body><h1>Atelier</h1><p>${texte}</p></body></html>`;
   fs.writeFileSync(path.join(d, "desktop.html"), page("none"));
-  fs.writeFileSync(path.join(d, "desktop-2.html"), page("65ch"));
+  fs.writeFileSync(path.join(d, "desktop-2.html"), page("75ch"));
   const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
   if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
   assert.match(r.stdout, /🟠 desktop\.html \(1920 px\)\s+Ligne trop longue sur grand écran : 1 \(p « Chaque/);
   assert.doesNotMatch(r.stdout, /desktop-2\.html \(1920 px\)/);
   assert.ok(fs.existsSync(path.join(d, "captures", "desktop-1920-1.png")));
+});
+
+test("capturer : clavier et survol essayés sur la page d'ordinateur, captures remplacées à la relance", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
+  const page = (style) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>button{margin:40px;padding:12px;min-height:44px;border:0;background:oklch(0.9 0.02 90)}${style}</style></head><body><h1>Prêts</h1><button>Ajouter</button></body></html>`;
+  fs.writeFileSync(path.join(d, "desktop.html"), page("button:hover{background:oklch(0.7 0.1 90)}button:focus-visible{outline:none}"));
+  fs.mkdirSync(path.join(d, "captures"));
+  fs.writeFileSync(path.join(d, "captures", "desktop-1280-survol-2-avant.png"), "ancienne");
+  const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
+  if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
+  assert.strictEqual(r.status, 1, r.stdout);
+  assert.match(r.stdout, /🔴 desktop\.html \(1280 px\)\s+Focus sans changement visible au clavier : 1 \(button « Ajouter »\)/);
+  assert.doesNotMatch(r.stdout, /sans réponse au survol/);
+  assert.deepStrictEqual(fs.readdirSync(path.join(d, "captures")).filter((f) => /focus|survol/.test(f)).sort(), ["desktop-1280-focus.png", "desktop-1280-survol-1-apres.png", "desktop-1280-survol-1-avant.png"]);
 });
 
 // ---------------------------------------------------------------- Écran d'une application en marche (ecran.js)
@@ -286,6 +313,7 @@ test("ecran : débordement et erreur JavaScript relevés à la bonne largeur, pa
   const http = require("http");
   const PAGES = {
     "/deborde": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><h1>Factures</h1><div class="tableau" style="width:600px">Tableau</div><script>null.x</script></body></html>`,
+    "/clavier": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>button{min-height:44px;outline:none;border:0;background:#ddd}button:hover{background:#ddd}</style></head><body><h1>Factures</h1><button>Ajouter</button></body></html>`,
     "/propre": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><h1>Factures</h1><p>Liste</p></body></html>`,
   };
   const serveur = http.createServer((q, r) => (r.writeHead(PAGES[q.url] ? 200 : 404, { "content-type": "text/html; charset=utf-8" }), r.end(PAGES[q.url] || "")));
@@ -307,11 +335,16 @@ test("ecran : débordement et erreur JavaScript relevés à la bonne largeur, pa
     assert.match(rouge.sortie, /- 375 px · 🔴[^\n]*\n(  [^\n]*\n)*  🔴 La page déborde en largeur \(600 px pour un écran de 375 px\)/);
     assert.doesNotMatch(rouge.sortie.split("- 375 px")[0], /déborde/, "pas de débordement à 1 280 px");
     assert.match(rouge.sortie, /🔴 Erreur JavaScript : TypeError/);
+    const clavier = await lancerEcran("/clavier", "clavier");
+    assert.strictEqual(clavier.code, 1, clavier.sortie);
+    const [grand, petit] = clavier.sortie.split("- 375 px");
+    assert.match(grand, /🔴 Focus sans changement visible au clavier : 1 \(button « Ajouter »\)\n  🟢 Bouton sans réponse au survol : 1/);
+    assert.doesNotMatch(petit, /Focus|survol/, "gestes à la plus grande largeur seulement");
     const vert = await lancerEcran("/propre", "propre");
     assert.strictEqual(vert.code, 0, vert.sortie);
     assert.match(vert.sortie, /- 1280 px · ✅/);
     assert.doesNotMatch(vert.sortie, /favicon/);
-    assert.deepStrictEqual(fs.readdirSync(d).sort(), ["deborde-1280.png", "deborde-375.png", "propre-1280.png", "propre-375.png"]);
+    assert.deepStrictEqual(fs.readdirSync(d).sort(), ["clavier-1280.png", "clavier-375.png", "deborde-1280.png", "deborde-375.png", "propre-1280.png", "propre-375.png"]);
   } finally {
     serveur.close();
   }
