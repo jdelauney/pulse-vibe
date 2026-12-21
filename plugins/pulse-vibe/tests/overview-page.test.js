@@ -289,7 +289,7 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
   const { s, ev, aller, erreurs, jusqua } = await session(p.page);
   const texte = () => ev("document.querySelector('main').innerText");
   try {
-    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances", "#vue=atlas", "#vue=matrice", "#vue=tuiles"]);
+    assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances", "#vue=atlas", "#vue=matrice", "#vue=tuiles", "#vue=decisions", "#vue=impact"]);
     await aller("#vue=carte");
     assert.strictEqual(await ev("document.querySelectorAll('.zone-carte').length"), 4);
     assert.match(await texte(), /Les clients[\s\S]*reçoit sa confirmation par e-mail/);

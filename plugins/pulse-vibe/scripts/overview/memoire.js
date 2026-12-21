@@ -22,7 +22,11 @@ const DATE = /\b\d{4}-\d{2}-\d{2}\b/;
 const ANCRAGE = /\s*\(fichiers\s*:\s*([^)]*)\)/i;
 
 const nettoyer = (s) => String(s || "").replace(/\*\*/g, "").replace(/`/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim();
-const court = (s) => (s.length > TITRE_MAX ? `${s.slice(0, TITRE_MAX - 1)}…` : s);
+/** Un titre : majuscule en tête (sauf un mot de code, qui garde sa casse), longueur bornée. */
+const court = (s) => {
+  const t = /^[a-zà-ÿ][a-zà-ÿ'’]*(\s|$)/.test(s) ? s[0].toUpperCase() + s.slice(1) : s;
+  return t.length > TITRE_MAX ? `${t.slice(0, TITRE_MAX - 1)}…` : t;
+};
 const estEntree = (l) => /^\s*[-*]\s+\S/.test(l);
 const aEcarter = (l) => /\{\{/.test(l) || trouverSecrets(l).length > 0;
 

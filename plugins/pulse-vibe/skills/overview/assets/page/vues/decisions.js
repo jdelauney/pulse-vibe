@@ -20,7 +20,7 @@
       d.pourquoi ? PO.el("p", {}, PO.el("strong", { texte: "Pourquoi : " }), d.pourquoi) : null,
       (d.ecartees || []).length ? PO.el("p", { class: "aide", texte: "Écarté : " + d.ecartees.join(" ; ") }) : null,
       d.date ? PO.el("p", { class: "aide" }, PO.el("time", { datetime: d.date, texte: dateLisible(d.date) })) : null,
-      e.raison ? PO.el("p", { class: "raison", texte: e.raison }) : null);
+      e.raison ? PO.el("p", { class: "raison", texte: e.raison.replace(/\b\d{4}-\d{2}-\d{2}\b/g, dateLisible) }) : null);
   }
 
   /** « Pourquoi c'est comme ça » : les décisions et les pièges qui citent cet élément ; rien quand il n'y en a pas. */
