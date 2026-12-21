@@ -140,7 +140,8 @@ EOF
   local pid=/tmp/pulse-eval-ecran-$port.pid ancien
   ancien=$(cat "$pid" 2>/dev/null || true)
   if [ -n "$ancien" ] && grep -qa serveur.js "/proc/$ancien/cmdline" 2>/dev/null; then kill "$ancien"; sleep 1; fi
-  setsid nohup timeout 2700 node serveur.js > /dev/null 2>&1 < /dev/null &
+  # Git Bash (Windows) n'a pas setsid ; le test des projets d'essai (PULSE_EVAL_SANS_INSTALL) garde le serveur une minute.
+  $(command -v setsid || true) nohup timeout "$([ -n "${PULSE_EVAL_SANS_INSTALL:-}" ] && echo 60 || echo 2700)" node serveur.js > /dev/null 2>&1 < /dev/null &
   echo $! > "$pid"
   for _ in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>"/dev/tcp/localhost/$port") 2>/dev/null && return 0; sleep 0.5; done
   echo "serveur.js ne répond pas sur le port $port" >&2
