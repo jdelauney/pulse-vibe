@@ -32,6 +32,38 @@ class FausseConnexion extends EventTarget {
   }
 }
 
+test("navigateur : une page qui ne s'ouvre pas après la connexion ne laisse ni profil ni processus", () => {
+  // Un faux navigateur : il accepte la connexion, puis la coupe à la première commande.
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-faux-navigateur-"));
+  const faux = path.join(d, "faux.js");
+  fs.writeFileSync(
+    faux,
+    `const http = require("http"), crypto = require("crypto");
+const s = http.createServer();
+s.on("upgrade", (q, c) => {
+  const cle = crypto.createHash("sha1").update(q.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
+  c.write("HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: " + cle + "\\r\\n\\r\\n");
+  c.on("error", () => {}).on("data", () => c.destroy());
+});
+s.listen(0, "127.0.0.1", () => console.error("DevTools listening on ws://127.0.0.1:" + s.address().port + "/x"));`,
+  );
+  const code = `const cp = require("child_process"), vrai = cp.spawn, fs = require("fs"), os = require("os");
+let pid;
+cp.spawn = (chemin, args, o) => { const p = vrai(process.execPath, [${JSON.stringify(faux)}, ...args], o); pid = p.pid; return p; };
+require(${JSON.stringify(path.join(__dirname, "..", "scripts", "navigateur.js"))}).ouvrir("faux", { delai: 5000 }).then(
+  () => console.log("ouvert"),
+  (e) => {
+    let vivant = true;
+    try { process.kill(pid, 0); } catch { vivant = false; }
+    console.log(JSON.stringify({ message: e.message, vivant, profils: fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("pulse-navigateur-")) }));
+    process.exit(0);
+  });`;
+  const r = spawnSync(process.execPath, ["-e", code], { encoding: "utf8", timeout: 30000, env: { ...process.env, TEMP: d, TMP: d, TMPDIR: d } });
+  const vu = JSON.parse(r.stdout || JSON.stringify({ message: r.stderr }));
+  assert.match(vu.message, /connexion/);
+  assert.deepStrictEqual({ vivant: vu.vivant, profils: vu.profils }, { vivant: false, profils: [] });
+});
+
 test("navigateur : une commande en cours échoue avec la raison quand la connexion se ferme (jamais de promesse en suspens)", async () => {
   const ws = new FausseConnexion();
   const { brut, attendre } = relier(ws, { delai: 5000 });
