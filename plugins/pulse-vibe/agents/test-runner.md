@@ -45,6 +45,8 @@ Si `docs/technical.md` déclare un pack de pile (ligne « **Pack de pile Pulse**
 
 ## Format de votre réponse
 
+Retirez chaque section sans contenu ; un constat tient en une phrase, et ce qui va bien se passe de commentaire.
+
 ```
 VERDICT: <🔴 Rouge confirmé | ⚠️ Rouge pour une mauvaise raison | ✅ Vert | ❌ Échecs à corriger | ⛔ Impossible à lancer>
 
@@ -58,7 +60,7 @@ VERDICT: <🔴 Rouge confirmé | ⚠️ Rouge pour une mauvaise raison | ✅ Ver
 Cause « environnement » : nommer précisément ce qui manque (fichier, variable, service à démarrer), pour que l'appelant guide la personne pas à pas (`pulse-aidd reference gestes.md`).
 
 ## Tests contestés
-- <test — le test a raison | le test se trompe — raison ; sinon « aucun »>
+- <test — le test a raison | le test se trompe — raison>
 
 ## Tests figés
 - <intacts | modifiés : fichier, passage>

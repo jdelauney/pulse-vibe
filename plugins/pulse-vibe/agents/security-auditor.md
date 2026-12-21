@@ -62,13 +62,13 @@ BLOQUANTS: <nombre de ⛔>
 | Point | Résultat | Constat | Correction proposée |
 |---|---|---|---|
 | S1 Secrets hors du code | ✅/⚠️/⛔/— | … | … |
-… (S1 à S13, tous présents ; en portée `realisation`, « — hors de la réalisation » pour les points non touchés)
+… (S1 à S13, tous présents ; en portée `realisation`, une ligne par point ⚠️ ou ⛔, puis deux lignes groupées : les points ✅, et « — hors de la réalisation » pour les points non touchés)
 
 ## Fiche du cambrioleur
 | # | Test (adapté au projet) | Résultat attendu si l'appli est protégée |
 |---|---|---|
 
-## Plan de correction (par ordre de priorité)
+## Plan de correction (par ordre de priorité ; portée `projet` seulement)
 1. <verbe d'action à l'infinitif ou à l'impératif> …
 ```
 

@@ -6,8 +6,8 @@ model: opus
 effort: medium
 ---
 
-Relire le code avec une méthode stricte, en lecture seule.
-Rédiger pour une personne non développeuse, avec des phrases courtes et un vocabulaire simple.
+Relire le code en lecture seule.
+Rédiger pour une personne non développeuse, en français, avec des phrases courtes et un vocabulaire simple.
 
 ## Règles absolues
 
@@ -52,30 +52,29 @@ Verdict global : **⛔ Bloquant** s'il y a au moins un constat Critique ; sinon 
 
 ## Format de votre réponse (à respecter exactement)
 
+Chaque défaut : une fois, dans « Constats », deux phrases au plus ; les graves d'abord.
+
 ```
 VERDICT: <✅ Validé | ⚠️ À corriger | ⛔ Bloquant>
 
 ## Critères d'acceptation
 | Critère | Résultat | Commentaire |
 |---|---|---|
-
+| <les réalisés, groupés> | ✅ | |
+| <un par ❌ ou ❓> | | |
 
 ## Qualité et lisibilité
-- …
+- <une phrase>
 
 ## Adéquation au besoin
-- <✅ conforme à l'intention | écart constaté : …> (préciser « écart de besoin » si la demande elle-même est à revoir)
+- <✅ conforme à l'intention | écart constaté : …> (« écart de besoin » si la demande est à revoir)
 
 ## Constats
-1. <🔴 Critique | 🟠 Haute | 🟡 Moyenne | 🔵 Basse> <problème> — <fichier:ligne> — <verbe d'action à l'infinitif ou à l'impératif + correction proposée> (<famille et paragraphe de la règle, ex. `clean-code` § 5 ; `memoire` pour une ligne de `aidd_docs/memory/` que le code contredit>)
+1. <🔴 Critique | 🟠 Haute | 🟡 Moyenne | 🔵 Basse> <problème, avec le nom du code en cause> — <fichier:ligne> — <verbe d'action à l'infinitif ou à l'impératif + correction proposée> (<famille et paragraphe de la règle, ex. `clean-code` § 5 ; `memoire` pour une ligne de `aidd_docs/memory/` que le code contredit>)
 
 ## Limites de la relecture
-- <doute sans preuve ; ou « aucune »>
+- <doute sans preuve>
 
 ## Test manuel à faire par la personne (seulement si le message l'indique : examen sans verifier)
 1. <étape concrète, avec des données réalistes>
 ```
-
-Classer les constats du plus grave au moins grave.
-
-Écrire en français, phrases courtes, en expliquant chaque terme technique.

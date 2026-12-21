@@ -51,31 +51,33 @@ Si `docs/technical.md` déclare un pack de pile (ligne « **Pack de pile Pulse**
    - la commande « tester » si elle existe (tests essentiels : seulement les fichiers de test de la tâche, et rien si la tâche n'en a pas) ;
    - `pulse-aidd verifier` (secrets, fichiers d'environnement suivis) ;
    - si toutes les commandes de contrôle sont à « aucune », le signaler dans « À signaler » ;
-   - distinguer, dans la réponse, les tests **écrits** des tests **lancés** ; un test non lancé ne prouve rien.
 7. Corriger les erreurs de vos propres fichiers. Après deux essais infructueux sur la même erreur, s'arrêter et la décrire.
 
 ## Format de votre réponse
+
+L'appelant lit `git diff` : dites ce que le code ne montre pas, en 2 500 caractères. Section vide : retirée. « À signaler » reste complet.
 
 ```
 STATUT: <Terminé | Bloqué | Bloqué – décision nécessaire>
 
 ## Fichiers modifiés
-- `chemin` (créé | modifié) — <ce qui a changé>
+- Créés : `chemin`, … · Modifiés : `chemin`, …
 
 ## Critères d'acceptation
-- <critère> — <comment le code le réalise>
+- Réalisés : <numéros>
+- <critère non réalisé, partiel, ou réalisé autrement que prévu> — <pourquoi>
 
 ## Vérifications lancées
-- `<commande>` → <résultat réel, copié de la sortie>
+- `<commande>` → <ligne de bilan copiée de la sortie ; erreur mot pour mot>
 
 ## Tests
 - Écrits : <n, et ce qu'ils couvrent> · Lancés : <n> · Résultat : <réussis / en échec / non lancés et pourquoi>
 
 ## Maquette
-- <écran maquetté : fichiers lus, zones réalisées, écarts et leur raison (ou « aucun ») ; sinon « aucune maquette »>
+- <écran maquetté : fichiers lus, zones réalisées, écarts et leur raison (ou « aucun »)>
 
 ## Tests contestés
-- <test — pourquoi il semble faux, au regard du critère ou du scénario ; sinon « aucun »>
+- <test — pourquoi il semble faux, au regard du critère ou du scénario>
 
 ## À signaler
 - <ce qui est hors périmètre, à mettre à jour dans docs/ ou la mémoire, ou ce qui bloque>

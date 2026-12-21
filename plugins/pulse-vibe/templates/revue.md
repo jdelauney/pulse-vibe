@@ -7,7 +7,7 @@
 
 | Critère | Résultat | Commentaire |
 |---|---|---|
-| | ✅ / ❌ / ❓ à tester à la main | |
+| {{critères réalisés, groupés sur une ligne ; puis un ❌ ou ❓ par ligne}} | ✅ / ❌ / ❓ à tester à la main | |
 
 ## Vérification
 
@@ -16,9 +16,9 @@
 - **Verdict** : {{✅ Prouvé | ❓ Partiellement prouvé | ❌ Échoue}}
 - **Filet anti-régression** : {{N tests, tous verts (preuve à jour) | N tests de la tâche, tous verts (filet limité) | — (aucun test automatique) | — (aucun test écrit pour l'instant) | — (rythme rapide : fin d'US)}}
 
-| Critère | Attendu | Obtenu | Résultat | Preuve |
-|---|---|---|---|---|
-| | | | ✅ / ❌ / ❓ à tester à la main | |
+| Critère | Obtenu | Résultat | Preuve |
+|---|---|---|---|
+| | | ✅ / ❌ / ❓ à tester à la main | |
 
 <!-- Preuve par critère : les lignes « critere N · … » de `pulse-aidd preuve criteres`, recopiées du verifier telles quelles (en bloc de code) ; sinon supprimer ce commentaire. -->
 

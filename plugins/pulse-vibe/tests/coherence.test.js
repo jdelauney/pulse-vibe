@@ -1387,7 +1387,7 @@ test("auditeur de sécurité : deux portées, projet (/pulse:security) ou realis
   assert.ok(fin, "portée `realisation`");
   for (const point of ["S3", "S4", "S9", "S11", "S12", "S13"]) assert.ok(fin.includes(point), `portée realisation : ${point} en premier`);
   assert.match(fin, /les points que ces fichiers touchent/);
-  assert.match(auditeur, /S1 à S13, tous présents ; en portée `realisation`, « — hors de la réalisation »/);
+  assert.match(auditeur, /S1 à S13, tous présents ; en portée `realisation`, une ligne par point ⚠️ ou ⛔[^\n]*« — hors de la réalisation »/);
   assert.match(portee, /sans portée indiquée : `projet`/, "portée par défaut");
   assert.match(fin, /à l'étape 2, l'inventaire de ces fichiers et de leur chemin d'appel/, "portée realisation : inventaire limité");
   assert.doesNotMatch(auditeur, /`tache`|-x\b/, "plus de portée tâche");
