@@ -391,7 +391,7 @@ case "$1" in
   etape)
     if ! nom_sur "$2" || [ ! -f "$RACINE/skills/$2/SKILL.md" ]; then echo "Commande inconnue : $2. Commandes : $(ls "$RACINE/skills" | tr '\n' ' ')"; exit 0; fi
     case "$3" in
-      --sans-communes) echo "(Règles communes, noyau et modules : déjà chargés par la commande en cours ; appliquer seulement le Processus ci-dessous.)" ;;
+      --sans-communes) echo "(Règles communes, noyau et modules : déjà chargés. Enchaînée : son Processus ; rechargée après compaction : toutes ses sections.)" ;;
       --sans-noyau) echo "(Règles communes (noyau) : déjà chargées par la commande en cours ; les modules de cette étape suivent ; appliquer le Processus ci-dessous.)" ;;
     esac
     printf '

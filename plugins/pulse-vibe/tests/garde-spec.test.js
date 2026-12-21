@@ -88,3 +88,41 @@ test("par le point d'entrée garde.js : décision « ask » en sortie du hook", 
   assert.strictEqual(r.status, 0);
   assert.strictEqual(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, "ask");
 });
+
+// Verrouillage : la spec reste en brouillon tant que verifier-spec y trouve un constat « à corriger » (décision du 2026-12-21).
+const US_VERROU = "# US-007 – Ajouter\n\n## Critères d'acceptation\n\n1. **Cas nominal** – **Étant donné** une liste vide, **lorsque** j'ajoute « Pain », **alors** « Pain » apparaît.\n2. **Cas limite** – **Étant donné** la liste, **lorsque** j'ajoute un nom vide, **alors** un message demande un nom.\n";
+const SCENARIO_V = (etiquettes, titre) => "```gherkin\n" + etiquettes + "\nExemple: " + titre + "\n  Étant donné une liste vide\n```\n";
+const SPEC_COMPLETE = (statut, scenarios) =>
+  `# Spec – US-007\n\n**Statut** : ${statut}\n\n## 1. Intention\n\nAjouter un article.\n\n## 6. Scénarios\n\n${scenarios.join("\n")}\n## 7. Données personnelles et accès\n\nAucune.\n\n## 9. Terminé quand\n\nUn article ajouté apparaît.\n`;
+const DEUX = [SCENARIO_V("@US-007-1 @unitaire", "Un article ajouté apparaît"), SCENARIO_V("@US-007-2 @manuel", "Un nom vide est refusé")];
+
+test("verrouillage : accord demandé tant qu'un critère reste sans scénario ; rien pour une spec complète", () => {
+  const dossier = path.join(BASE, "aidd_docs", "tasks", "verrou");
+  fs.mkdirSync(dossier, { recursive: true });
+  fs.writeFileSync(path.join(dossier, "US-007-ajouter.md"), US_VERROU);
+  const f = path.join(dossier, "SPEC-US-007-ajouter.md");
+
+  fs.writeFileSync(f, SPEC_COMPLETE("brouillon", DEUX.slice(0, 1)));
+  const d = evaluer(edit(f, "**Statut** : brouillon", "**Statut** : verrouillée le 2026-12-22"));
+  assert.strictEqual(d.decision, "ask");
+  assert.match(d.raison, /garde 1 point\(s\) à corriger/);
+  assert.match(d.raison, /le critère 2 de US-007 n'est illustré par aucun scénario/);
+  assert.match(d.raison, /Refusez, puis corrigez ces points/);
+
+  fs.writeFileSync(f, SPEC_COMPLETE("brouillon", DEUX));
+  assert.strictEqual(evaluer(edit(f, "**Statut** : brouillon", "**Statut** : verrouillée le 2026-12-22")), null);
+  // Une modification qui garde le brouillon passe toujours.
+  fs.writeFileSync(f, SPEC_COMPLETE("brouillon", DEUX.slice(0, 1)));
+  assert.strictEqual(evaluer(edit(f, "Ajouter un article.", "Ajouter un article à la liste.")), null);
+});
+
+test("verrouillage : une nouvelle spec écrite d'emblée verrouillée avec un TBD demande l'accord", () => {
+  const dossier = path.join(BASE, "aidd_docs", "tasks", "verrou-neuf");
+  fs.mkdirSync(dossier, { recursive: true });
+  fs.writeFileSync(path.join(dossier, "US-007-ajouter.md"), US_VERROU);
+  const f = path.join(dossier, "SPEC-US-007-ajouter.md");
+  const d = evaluer({ tool_name: "Write", tool_input: { file_path: f, content: SPEC_COMPLETE("verrouillée le 2026-12-22", DEUX) + "\nTBD: un article en double ?\n" }, cwd: BASE });
+  assert.strictEqual(d.decision, "ask");
+  assert.match(d.raison, /TBD/);
+  assert.strictEqual(evaluer({ tool_name: "Write", tool_input: { file_path: f, content: SPEC_COMPLETE("verrouillée le 2026-12-22", DEUX) }, cwd: BASE }), null);
+});

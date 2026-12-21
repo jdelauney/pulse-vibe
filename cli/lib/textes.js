@@ -91,7 +91,10 @@ function skillPortable(commande, texte) {
   const contexte = injection ? injection[1] : `pulse-aidd contexte ${commande}`;
   let c = corps
     .replace(INJECTION, `Contexte chargé à la première étape : \`${contexte}\`.`)
-    .replace(/`\$ARGUMENTS`|\$ARGUMENTS/g, "le texte écrit par la personne après le nom de la commande (vide s'il n'y en a pas)");
+    .replace(/`\$ARGUMENTS`|\$ARGUMENTS/g, "le texte écrit par la personne après le nom de la commande (vide s'il n'y en a pas)")
+    // L'identifiant de session est propre à Claude Code : ailleurs, pulse-aidd sessions et annuler se lancent sans lui.
+    .replace(/Identifiant de cette session : `\$\{CLAUDE_SESSION_ID\}` \(à passer à `pulse-aidd sessions`([^)]*)\)\./g, "Identifiant de session : cet outil n'en donne pas ; `pulse-aidd sessions` se lance sans identifiant$1.")
+    .replace(/ --session \$\{CLAUDE_SESSION_ID\}/g, "");
   const avant =
     `> **Première étape** : lancer \`${contexte}\` et lire sa sortie en entier, toutes ses parties comprises, sauf si elle est déjà dans la conversation. ` +
     `La personne appelle cette commande ${appel(commande)}.`;

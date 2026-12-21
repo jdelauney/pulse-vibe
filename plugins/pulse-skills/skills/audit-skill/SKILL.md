@@ -1,5 +1,5 @@
 ---
-description: Auditer une skill, un dossier de skills ou un plugin selon les règles d'optimisation, avec un rapport et sans rien modifier
+description: Auditer une skill, un dossier de skills ou un plugin selon les règles d'optimisation ; les constats s'écrivent dans un rapport, les skills auditées restent telles quelles
 argument-hint: "[chemin d'une skill, d'un dossier de skills ou d'un plugin] (par défaut : les skills et agents du projet, .claude/)"
 disable-model-invocation: true
 allowed-tools: Bash(pulse-skills contexte audit-skill) Bash(pulse-aidd skill mesurer *) Bash(pulse-aidd skill verifier *) Bash(pulse-aidd skill empreinte *) Bash(pulse-skills modele audit-skill/*) Bash(pulse-skills reference *) Bash(pulse-skills agent skill-auditor) Bash(pulse-skills declenchement preparer *) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd reference gestes.md) Bash(pulse-aidd reference secrets/fuite.md) Read Glob Grep Write(docs/audits-skills/**)

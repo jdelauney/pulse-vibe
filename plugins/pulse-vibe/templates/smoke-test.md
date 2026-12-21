@@ -1,7 +1,7 @@
 # Fiche de test – US-{{XXX}} {{Tâche}} – {{Titre de la tâche}}
 
 > À faire par vous, dans l'application, comme un futur utilisateur. Durée : environ {{n}} minutes.
-> L'assistant a déjà lancé les contrôles automatiques ({{résultat, ex. « règles du code : 0 erreur · tests automatiques : 12 réussis »}}) : vous n'avez aucune commande à taper.
+> **Contrôles déjà faits par l'assistant** : {{chaque contrôle réellement lancé pour cette tâche et son résultat observé ; sinon « aucun contrôle automatique lancé » et la raison}}. Vous n'avez aucune commande à taper.
 
 - **Ce que cette tâche apporte** : {{l'objectif de la tâche, du point de vue de l'utilisateur}}
 - **Date** : {{AAAA-MM-JJ}}
@@ -9,8 +9,8 @@
 
 ## Avant de commencer
 
-- **Ouvrir l'application** : {{l'assistant l'a lancée pour vous. Ouvrez votre navigateur (Chrome, Edge, Firefox ou Safari), cliquez dans la barre d'adresse tout en haut, tapez `http://localhost:3000` puis appuyez sur Entrée. La page « … » s'affiche.}}
-- **Si l'application n'est pas ouverte** (vous relisez la fiche plus tard) : {{gestes de `gestes.md` § 4 : dans VS Code, menu **Terminal** puis **Nouveau terminal** ; tapez `npm run dev` puis **Entrée** ; attendez l'adresse `http://localhost:3000`. Pour l'arrêter à la fin : cliquez dans le terminal, puis **Ctrl + C**.}}
+- **Ouvrir l'application** : {{l'adresse affichée par l'application lancée pour ce test, et le repère visible sur la page qui s'ouvre}}
+- **Si l'application n'est pas ouverte** (vous relisez la fiche plus tard) : {{les gestes de `gestes.md` § 4 pour la commande « lancer en local » de « Commandes du projet », l'adresse qu'elle affiche, et comment l'arrêter}}
 - **Compte à utiliser** : {{adresse e-mail et mot de passe fictifs, ou « aucun »}}
 - **Ce qu'il vous faut** : {{par exemple « une image sur votre ordinateur », ou « rien d'autre »}}
 

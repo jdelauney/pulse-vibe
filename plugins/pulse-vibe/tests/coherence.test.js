@@ -1469,12 +1469,13 @@ test("la réalisation dans la conversation s'appelle « devant vous » (`-d`) pa
 });
 
 test("implement relancé sur une tâche [~] au code commencé : le marqueur fait reprendre la réalisation, pas la relecture", () => {
-  const prerequis = skillTexte("implement").split("\n").find((l) => l.startsWith("- Tâche déjà `[~]`")) || "";
-  assert.match(prerequis, /`pulse-aidd realisation` montre `commande: implement`, `us: <US-XXX>`, `tache: <Tn>` et `etape: realisation` ou `test`, sans `perime: oui`/);
+  const texte = skillTexte("implement");
+  const prerequis = texte.slice(texte.indexOf("- Tâche déjà `[~]`"), texte.indexOf("- Tâche « Mettre en ligne"));
+  assert.match(prerequis, /`pulse-aidd realisation` montre `commande: implement`, `us: <US-XXX>`, `tache: <Tn>`, `etape: realisation` ou `test`, sans `perime: oui`/);
   assert.match(prerequis, /reprendre au § 2/);
   assert.ok(prerequis.indexOf("pulse-aidd realisation") < prerequis.indexOf("pulse-aidd revue <Tn>"), "le marqueur se lit avant pulse-aidd revue");
   // Reprise au § 2, § 0 sauté : les tests figés à l'index rappellent les tests d'abord, la phase « Vert » n'est pas sautée.
-  assert.match(prerequis, /fichiers de test déjà à l'index \(`git diff --cached --name-only`\) sont les tests figés des tests d'abord : reprendre alors à « Vert : réaliser »/);
+  assert.match(prerequis, /des fichiers de test sont déjà à l'index \(`git diff --cached --name-only`\) \| ce sont les tests figés des tests d'abord : reprendre à « Vert : réaliser »/);
   assert.ok(motifsBash(path.join(RACINE, "skills", "implement", "SKILL.md")).some((m) => couvre(m, "git diff --cached --name-only")), "implement : git diff autorisé");
   // Filet quoi qu'il arrive : l'examen exige une preuve de toute la suite à jour et verte.
   assert.match(lire(RACINE, "references", "examen.md"), /une preuve « à jour » et ✅ \(code 0\) : une preuve ❌, périmée ou absente n'est jamais une preuve/);
@@ -1654,7 +1655,10 @@ test("reprise après une interruption : commit, implement, spirc et review suive
   assert.match(verification, /- `correction` ou `aide` : [^\n]*S'arrêter/);
   assert.doesNotMatch(verification, /`test`[^\n]*Enregistrer quand même/, "l'enregistrement sans test n'est pas proposé");
   const implement = skillTexte("implement");
-  assert.match(implement, /Tâche déjà `\[~\]` : sauf si `aidd_docs\/tasks\/in-progress\.md` concerne cette commande et cette tâche \(reprendre à son étape, règle commune 16\), ou si `pulse-aidd realisation` montre [^\n]*?\(code commencé : reprendre au § 2[^\n]*?\), lancer `pulse-aidd revue <Tn>` : `examen`, `test`, `correction` ou `aide` → proposer de taper `\/pulse:review <Tn>` ; `commit` → proposer de taper `\/pulse:commit` ; `decision` → proposer de taper `\/pulse:spirc <US-XXX>`/);
+  assert.match(implement, /Tâche déjà `\[~\]` : lire de haut en bas, la première ligne qui s'applique décide\./);
+  assert.match(implement, /\| `aidd_docs\/tasks\/in-progress\.md` concerne cette commande et cette tâche \| reprendre à son étape \(règle commune 16\) \|/);
+  assert.match(implement, /\| le même marqueur, sans tests à l'index \| code commencé : reprendre au § 2/);
+  assert.match(implement, /\| sinon \| lancer `pulse-aidd revue <Tn>` : `examen`, `test`, `correction` ou `aide` → proposer de taper `\/pulse:review <Tn>` ; `commit` → `\/pulse:commit` ; `decision` [^|]*→ `\/pulse:spirc <US-XXX>`/);
   assert.doesNotMatch(implement, /reprend à la correction ou au commit/);
   const spirc = skillTexte("spirc");
   assert.match(spirc, /Une tâche `\[~\]` est reprise là où elle en était : lancer `pulse-aidd revue <Tn>`/);
@@ -1913,7 +1917,7 @@ test("spirc et ui : après une compaction, recharger les règles (contexte) puis
     assert.ok(contexte >= 0, `${commande} : les règles rechargées par pulse-aidd contexte ${commande}`);
     assert.ok(contexte < ligne.indexOf(`\`pulse-aidd etape ${commande} --sans-communes\``), `${commande} : les règles d'abord, puis les consignes`);
     assert.match(ligne, /en entier, fichier enregistré compris/, `${commande} : chaque sortie lue en entier`);
-    // L'en-tête de etape --sans-communes dit « appliquer seulement le Processus » : vrai pour un enchaînement, pas pour un rechargement.
+    // L'en-tête de etape --sans-communes dit : enchaînée, le Processus ; rechargée après une compaction, toutes ses sections.
     assert.match(ligne, /toutes ses sections/, `${commande} : toutes les sections s'appliquent`);
     // Dans les ~5 000 premiers jetons, ceux que garde une compaction.
     const corps = texte.split(/^---$/m).slice(2).join("---");
@@ -1973,7 +1977,9 @@ test("CLAUDE.md des projets : Résumé du projet, Stack technique, Architecture,
 
 test("fiche de test de la personne : un fichier SMOKE-TEST par tâche, des gestes sans commande, tests lancés par l'assistant", () => {
   const modele = lire(RACINE, "templates", "smoke-test.md");
-  for (const t of ["## Avant de commencer", "## Les étapes", "**Vous devez voir**", "- [ ] C'est bien ce que je vois", "vous n'avez aucune commande à taper"]) assert.ok(modele.includes(t), t);
+  for (const t of ["## Avant de commencer", "## Les étapes", "**Vous devez voir**", "- [ ] C'est bien ce que je vois", "Vous n'avez aucune commande à taper", "**Contrôles déjà faits par l'assistant**"]) assert.ok(modele.includes(t), t);
+  // Champs nus : une adresse ou une commande d'exemple serait recopiée telle quelle sur un projet qui en a d'autres.
+  assert.doesNotMatch(modele, /localhost:\d+|npm run/);
   const manuel = lire(RACINE, "references", "tests", "test-manuel.md");
   assert.match(manuel, /SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>\.md/);
   assert.match(manuel, /ne demande jamais de taper une commande/);
@@ -2127,7 +2133,7 @@ test("écrans : la présentation se choisit dans la spec, les maquettes se propo
     assert.ok(presentation.includes(t), t);
   assert.doesNotMatch(presentation, /ui\/motifs\.md/, "les critères entre parenthèses suffisent");
   assert.match(presentation, /Un écran sans informations ni formulaire : « sans objet » dans la colonne « Présentation »/);
-  assert.match(lire(RACINE, "skills", "spec", "SKILL.md"), /seulement quand il ne reste aucun `TBD:` ni présentation manquante/);
+  assert.match(lire(RACINE, "skills", "spec", "SKILL.md"), /seulement quand il ne reste aucun `TBD:`, aucune présentation manquante ni aucun constat « à corriger »/);
   const specSkill = lire(RACINE, "skills", "spec", "SKILL.md");
   assert.match(specSkill, /^### 1 bis\. Choisir la présentation des écrans\n\nAppliquer « Présentation des écrans » \(chargée dans « Références de la commande »\)/m);
   assert.doesNotMatch(specSkill, /« Comment présenter <les factures> \? »/, "questions recopiées dans le SKILL");
