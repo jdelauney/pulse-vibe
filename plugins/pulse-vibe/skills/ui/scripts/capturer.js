@@ -99,6 +99,7 @@ function releverPage(L) {
     for (const el of document.querySelectorAll(cibles)) {
       if (!visible(el) || (el.tagName === "A" && el.closest("p"))) continue;
       const r = el.getBoundingClientRect();
+      if (r.width <= 1 && r.height <= 1) continue; // lien d'évitement, montré au focus seulement
       if (r.width < 43.5 || r.height < 43.5) sortie.cibles.push(decrire(el) + " " + Math.round(r.width) + " × " + Math.round(r.height));
     }
   }

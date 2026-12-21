@@ -124,7 +124,7 @@ test("capturer : sans navigateur, ❓ et code 3", () => {
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0;font-family:system-ui}section{min-height:900px}.large{width:500px}.petit{width:30px;height:30px}</style></head>
 <body><div data-selecteur-etats><button data-etat="normal">Normal</button><button data-etat="vide">Vide</button></div>
-<h1>Mes factures</h1><section id="liste"><div class="large">Tableau</div><button class="petit" aria-label="Filtrer">F</button></section><section>Suite</section>
+<a href="#liste" style="position:absolute;width:1px;height:1px;overflow:hidden">Aller au contenu</a><h1>Mes factures</h1><section id="liste"><div class="large">Tableau</div><button class="petit" aria-label="Filtrer">F</button></section><section>Suite</section>
 <script>document.querySelector('[data-etat="vide"]').onclick=()=>{document.getElementById('liste').innerHTML='<p>Aucune facture.</p>'}</script></body></html>`;
 
 test("capturer : captures par hauteur d'écran et par état, débordement et cibles tactiles relevés", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
