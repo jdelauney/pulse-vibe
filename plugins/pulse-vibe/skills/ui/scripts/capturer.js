@@ -7,7 +7,8 @@
 // animations réduites : mobile*.html à 390 px de large, desktop*.html à 1 280 px, les autres pages (coquille.html…) aux deux.
 // À 1 920 px (sauf mobile*.html) : les 🔴, les lignes de plus de 90 caractères et une capture du premier écran.
 // Une passe de plus en mouvement normal parcourt la page et relève ce qui reste invisible alors que les animations réduites
-// le montrent (révélation cassée).
+// le montrent (révélation cassée) ; à 1 280 px, elle essaie aussi la touche Tab et le survol (gestes.js) :
+// <page>-1280-focus.png, <page>-1280-survol-<n>-avant.png et -apres.png.
 // Les captures, une par hauteur d'écran (8 au plus, réparties jusqu'au bas d'une page plus longue ; 2 par état), vont dans
 // captures/ à côté de la page :
 // <page>-<largeur>-<n>.png pour l'état affiché à l'ouverture, <page>-<largeur>-<état>-<n>.png pour chaque autre état du
@@ -26,6 +27,7 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { trouverNavigateur, ouvrir } = require("../../../scripts/navigateur");
+const { essayer } = require("./gestes");
 
 const HAUTEUR = (largeur) => (largeur < 768 ? 844 : 800);
 const MAX_ECRANS = { normal: 8, etat: 2 };
@@ -485,6 +487,12 @@ async function capturerPage(page, fichier, base) {
     const invisibles = JSON.parse(await evaluer(page, `(${releverInvisibles.toString()})(${attendus})`));
     if (invisibles.length)
       resultat.constats.push({ gravite: "🔴", nom: `Contenu resté invisible en mouvement normal : ${invisibles.length} (${invisibles.slice(0, 3).join(" ; ")}${invisibles.length > 3 ? " ; …" : ""})`, source: "rendu", largeur });
+    if (largeur >= 1024) {
+      const gestes = await essayer(page, { prefixe: path.join(dossier, `${nom}-${largeur}`) });
+      for (const c of gestes.constats) resultat.constats.push({ ...c, largeur });
+      for (const a of gestes.avertissements) resultat.avertissements.add(`${nom} à ${largeur} px : ${a}`);
+      if (gestes.captures.length) resultat.captures.push({ largeur, etat: "gestes (clavier, survol avant et après)", fichiers: gestes.captures.map(relatif) });
+    }
   }
   for (const largeur of grandes) {
     await charger(page, fichier, largeur);

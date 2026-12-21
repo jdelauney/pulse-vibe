@@ -262,6 +262,20 @@ test("capturer : grand écran, ligne trop longue relevée et premier écran capt
   assert.ok(fs.existsSync(path.join(d, "captures", "desktop-1920-1.png")));
 });
 
+test("capturer : clavier et survol essayés sur la page d'ordinateur, captures remplacées à la relance", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
+  const page = (style) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>button{margin:40px;padding:12px;min-height:44px;border:0;background:oklch(0.9 0.02 90)}${style}</style></head><body><h1>Prêts</h1><button>Ajouter</button></body></html>`;
+  fs.writeFileSync(path.join(d, "desktop.html"), page("button:hover{background:oklch(0.7 0.1 90)}button:focus-visible{outline:none}"));
+  fs.mkdirSync(path.join(d, "captures"));
+  fs.writeFileSync(path.join(d, "captures", "desktop-1280-survol-2-avant.png"), "ancienne");
+  const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
+  if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
+  assert.strictEqual(r.status, 1, r.stdout);
+  assert.match(r.stdout, /🔴 desktop\.html \(1280 px\)\s+Focus sans changement visible au clavier : 1 \(button « Ajouter »\)/);
+  assert.doesNotMatch(r.stdout, /sans réponse au survol/);
+  assert.deepStrictEqual(fs.readdirSync(path.join(d, "captures")).filter((f) => /focus|survol/.test(f)).sort(), ["desktop-1280-focus.png", "desktop-1280-survol-1-apres.png", "desktop-1280-survol-1-avant.png"]);
+});
+
 // ---------------------------------------------------------------- Écran d'une application en marche (ecran.js)
 
 const ECRAN = path.join(__dirname, "..", "skills", "ui", "scripts", "ecran.js");
@@ -286,6 +300,7 @@ test("ecran : débordement et erreur JavaScript relevés à la bonne largeur, pa
   const http = require("http");
   const PAGES = {
     "/deborde": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><h1>Factures</h1><div class="tableau" style="width:600px">Tableau</div><script>null.x</script></body></html>`,
+    "/clavier": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>button{min-height:44px;outline:none;border:0;background:#ddd}button:hover{background:#ddd}</style></head><body><h1>Factures</h1><button>Ajouter</button></body></html>`,
     "/propre": `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><h1>Factures</h1><p>Liste</p></body></html>`,
   };
   const serveur = http.createServer((q, r) => (r.writeHead(PAGES[q.url] ? 200 : 404, { "content-type": "text/html; charset=utf-8" }), r.end(PAGES[q.url] || "")));
@@ -307,11 +322,16 @@ test("ecran : débordement et erreur JavaScript relevés à la bonne largeur, pa
     assert.match(rouge.sortie, /- 375 px · 🔴[^\n]*\n(  [^\n]*\n)*  🔴 La page déborde en largeur \(600 px pour un écran de 375 px\)/);
     assert.doesNotMatch(rouge.sortie.split("- 375 px")[0], /déborde/, "pas de débordement à 1 280 px");
     assert.match(rouge.sortie, /🔴 Erreur JavaScript : TypeError/);
+    const clavier = await lancerEcran("/clavier", "clavier");
+    assert.strictEqual(clavier.code, 1, clavier.sortie);
+    const [grand, petit] = clavier.sortie.split("- 375 px");
+    assert.match(grand, /🔴 Focus sans changement visible au clavier : 1 \(button « Ajouter »\)\n  🟢 Bouton sans réponse au survol : 1/);
+    assert.doesNotMatch(petit, /Focus|survol/, "gestes à la plus grande largeur seulement");
     const vert = await lancerEcran("/propre", "propre");
     assert.strictEqual(vert.code, 0, vert.sortie);
     assert.match(vert.sortie, /- 1280 px · ✅/);
     assert.doesNotMatch(vert.sortie, /favicon/);
-    assert.deepStrictEqual(fs.readdirSync(d).sort(), ["deborde-1280.png", "deborde-375.png", "propre-1280.png", "propre-375.png"]);
+    assert.deepStrictEqual(fs.readdirSync(d).sort(), ["clavier-1280.png", "clavier-375.png", "deborde-1280.png", "deborde-375.png", "propre-1280.png", "propre-375.png"]);
   } finally {
     serveur.close();
   }
