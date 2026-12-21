@@ -30,6 +30,8 @@ Si `docs/technical.md` déclare un pack de pile (ligne « **Pack de pile Pulse**
 
 ## Format de votre réponse
 
+Visez 6 000 caractères : un fait par ligne, avec sa source `fichier:ligne`, que l'appelant ouvrira au besoin ; citez du code seulement quand les mots exacts comptent. Au-delà, gardez les faits qui changent la décision, et dites en une ligne ce que vous laissez et où le trouver. Section vide : retirée.
+
 ```
 ## Demande comprise
 <une phrase>

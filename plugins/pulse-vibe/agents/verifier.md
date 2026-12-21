@@ -48,12 +48,14 @@ Si `docs/technical.md` déclare un pack de pile (ligne « **Pack de pile Pulse**
 
 ## Format de votre réponse
 
+Une phrase courte par case ; une sortie se résume à la ligne qui prouve. Un problème s'écrit une fois : dans sa ligne de critère, sinon dans « Problèmes inattendus », réservé à ce qui échoue ou surprend. Test manuel : les seules étapes possibles aujourd'hui. Section vide : retirée.
+
 ```
 VERDICT: <✅ Prouvé | ❓ Partiellement prouvé | ❌ Échoue>
 
 ## Critères
-| Critère | Attendu | Obtenu | Résultat | Preuve |
-|---|---|---|---|---|
+| Critère | Obtenu | Résultat | Preuve |
+|---|---|---|---|
 
 Preuve par critère (sortie de `pulse-aidd preuve criteres`, recopiée telle quelle) :
 <lignes « critere N · … »>
