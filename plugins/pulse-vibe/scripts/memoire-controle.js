@@ -11,10 +11,11 @@
 //   M6 avertissement numéro de version d'un outil (« Next 16.4 ») hors des sections Décisions
 //   M7 avertissement commentaire du modèle (« Supprimer ce commentaire… ») encore là alors que sa section a une entrée
 //   M8 avertissement décision sans date (AAAA-MM-JJ) ou sans « Pourquoi : » (Règles de la mémoire, « Les décisions »)
+//   M9 avertissement lien Markdown de docs/ ou de aidd_docs/ vers un fichier introuvable (tout le projet, hors de la fin de tour)
 // --a-revoir : les entrées ancrées à des fichiers (« (fichiers : a, b ; AAAA-MM-JJ) », ou une décision datée qui cite
 //   « (fichiers : …) ») dont un fichier a changé dans Git après la date de l'entrée, ou a disparu ; un seul appel à Git.
 // Affiche des lignes « clé: valeur », puis un constat par ligne (« - à corriger · technical.md:12 · M2 … »).
-// Module : regles(), constatsFichier(racine, rel), controler(racine), aRevoir(racine). Sort toujours avec le code 0.
+// Module : regles(), constatsFichier(racine, rel), liensCasses(racine), controler(racine), aRevoir(racine). Sort toujours avec le code 0.
 "use strict";
 
 const fs = require("fs");
@@ -26,6 +27,7 @@ const DOSSIER = "aidd_docs/memory";
 const EXCLUS = new Set(["README.md"]);
 const LIGNE_MAX = 300;
 const MOTS_DOUBLON = 12;
+const LIENS_MAX = 10;
 // Un nom d'outil suivi d'une version à point (« Next 16.4 », « Node v22.12 ») ; « React 19 » seul reste permis.
 const VERSION = /\b[A-Z][\w.-]*\s+v?\d+\.\d+(?:\.\d+)?\b/;
 
@@ -39,6 +41,7 @@ const REGLES = {
   M6: { gravite: "avertissement", pourquoi: "un numéro de version vieillit vite ; la version vit dans le fichier de dépendances", correction: "garder le nom de l'outil sans sa version" },
   M7: { gravite: "avertissement", pourquoi: "le commentaire du modèle sert seulement tant que la section est vide", correction: "retirer le commentaire du modèle" },
   M8: { gravite: "avertissement", pourquoi: "une décision sans raison se défait à tort, ou se garde après être devenue fausse", correction: "écrire la décision au format « - AAAA-MM-JJ · <décision>. Pourquoi : <raison>. (<source>) »" },
+  M9: { gravite: "avertissement", pourquoi: "un lien mort envoie la personne et l'IA vers un document qui n'existe plus", correction: "corriger l'adresse du lien, ou le retirer si le document a disparu" },
 };
 
 const lire = (f) => {
@@ -146,10 +149,47 @@ function constatsFichier(racine, rel) {
   return constats.sort((a, b) => Number(a.ou.split(":")[1]) - Number(b.ou.split(":")[1]));
 }
 
-/** Les constats de toute la mémoire chargée. */
+/** Les documents Markdown d'un dossier du projet, chemins relatifs. */
+function documents(racine, dossier) {
+  let entrees = [];
+  try {
+    entrees = fs.readdirSync(path.join(racine, dossier), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entrees.flatMap((e) => (e.isDirectory() ? documents(racine, `${dossier}/${e.name}`) : e.isFile() && e.name.endsWith(".md") ? [`${dossier}/${e.name}`] : [])).sort();
+}
+
+/** Une adresse de lien décodée (« %20 »), ou telle quelle si elle est mal formée. */
+function decoder(adresse) {
+  try {
+    return decodeURIComponent(adresse);
+  } catch {
+    return adresse;
+  }
+}
+
+/** M9 : les liens relatifs des documents du projet vers un fichier introuvable (hors code, commentaires et modèles). */
+function liensCasses(racine) {
+  const constats = [];
+  for (const rel of [...documents(racine, "docs"), ...documents(racine, "aidd_docs")]) {
+    const texte = (lire(path.join(racine, rel)) || "").replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ""));
+    for (const l of lignesUtiles(texte)) {
+      for (const m of l.texte.replace(/`[^`]*`/g, "").matchAll(/\]\((?:<([^>]+)>|([^)\s]+))(?:\s+"[^"]*")?\)/g)) {
+        const cible = (m[1] || m[2]).split(/[?#]/)[0];
+        if (!cible || /^[a-z][a-z\d+.-]*:|^\/|[{}]/i.test(cible)) continue;
+        if (fs.existsSync(path.join(racine, path.dirname(rel), decoder(cible)))) continue;
+        constats.push({ gravite: REGLES.M9.gravite, ou: `${rel}:${l.n}`, regle: "M9", message: `M9 lien vers « ${cible} », introuvable → ${REGLES.M9.correction}` });
+      }
+    }
+  }
+  return constats;
+}
+
+/** Les constats de toute la mémoire chargée, puis les liens morts des documents du projet (LIENS_MAX au plus). */
 function controler(racine) {
   const fichiers = fichiersCharges(racine);
-  return { fichiers, constats: fichiers.flatMap((f) => constatsFichier(racine, f)) };
+  return { fichiers, constats: [...fichiers.flatMap((f) => constatsFichier(racine, f)), ...liensCasses(racine).slice(0, LIENS_MAX)] };
 }
 
 // ---------------------------------------------------------------- faits à revoir
@@ -213,7 +253,7 @@ function main(args, racine) {
   console.log(formaterConstats([`fichiers: ${r.fichiers.length}`], r.constats));
 }
 
-module.exports = { REGLES, constatsFichier, controler, aRevoir, entreesAncrees, fichiersCharges, LIGNE_MAX };
+module.exports = { REGLES, constatsFichier, liensCasses, controler, aRevoir, entreesAncrees, fichiersCharges, LIGNE_MAX };
 
 if (require.main === module) {
   try {

@@ -4,7 +4,7 @@
 // collecter({ racine, fichiers }) → { elements, fichiers, illisibles, dependances, complexite } : la base de données lue
 // dans le dernier instantané de Drizzle (schema.js), puis ce que le code dit (code.js) et le graphe de ses imports
 // (imports.js) ; au lot K, les dépendances (imports, paquets, groupes, code fourni par Pulse, règles du sens tirées de
-// references/architecture.md par sens.js) et les fonctions les plus complexes ; les réglages (noms des variables
+// references/architecture.md par sens.js, écrans enveloppés par un layout ou proxy.ts pour `pulse-aidd impact`) et les fonctions les plus complexes ; les réglages (noms des variables
 // d'environnement déclarées ou lues, jamais leurs valeurs : reglages.js).
 // Lecture seule ; aucun fichier exécuté, aucune connexion. Plafonds : 2 000 fichiers de code lus, 200 Ko par fichier ;
 // au-delà, le fichier est compté dans « illisibles » sans être lu. Chemins rendus relatifs au projet.
@@ -62,6 +62,20 @@ function deRecette(f, texte) {
   if (texte === null) return false;
   const net = texte.replace(/\r\n/g, "\n").trim();
   return (fichiersDesRecettes().get(f) || []).includes(net);
+}
+
+/** Ce que Next.js affiche dans un gabarit (layout, template) ou fait passer par proxy.ts, sans aucun import : { fichier: [fichiers] }. */
+function enveloppes(fichiers) {
+  const de = (noms) => fichiers.filter((f) => new RegExp(`^(src/)?app/(.*/)?(${noms})\\.[jt]sx?$`).test(f));
+  const affiches = de("page|default|error|loading|not-found|layout|template");
+  const adresses = de("page|route");
+  const res = {};
+  for (const f of fichiers) {
+    const gabarit = /^((?:src\/)?app\/(?:.*\/)?)(?:layout|template)\.[jt]sx?$/.exec(f);
+    const dessous = gabarit ? affiches.filter((p) => p !== f && p.startsWith(gabarit[1])) : /^(src\/)?proxy\.[jt]s$/.test(f) ? adresses : [];
+    if (dessous.length) res[f] = dessous;
+  }
+  return res;
 }
 
 const FICHIERS_MAX = 2000;
@@ -127,9 +141,9 @@ function collecter({ racine, fichiers = [] }) {
     elements: [...schema.elements, ...code.elements, ...lireReglages(fichiers, { lire })],
     fichiers: code.fichiers,
     illisibles: [...new Set([...schema.illisibles, ...illisibles, ...code.illisibles])],
-    dependances: { ...code.dependances, sens: reglesDuPack() },
+    dependances: { ...code.dependances, sens: reglesDuPack(), enveloppes: enveloppes(fichiers) },
     complexite: code.complexite,
   };
 }
 
-module.exports = { collecter, deRecette };
+module.exports = { collecter, deRecette, enveloppes };

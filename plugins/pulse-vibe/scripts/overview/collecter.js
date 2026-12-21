@@ -87,6 +87,10 @@ class Collecte {
     this.racine = path.resolve(racine);
     this.cheminPack = pack;
     this.imports = {};
+    // Les imports écrits dans le code, sans les liens d'une page vers une autre, et les pages qu'un fichier enveloppe :
+    // lus par scripts/impact.js ; null sans pack ou avec un pack qui ne les donne pas.
+    this.importsReels = null;
+    this.enveloppes = {};
     this.fichiersPlan = new Map();
     this.testsUs = new Map();
     this.tachesUs = new Map();
@@ -667,7 +671,11 @@ class SourcePack extends Source {
     if (r.sortie.fichiers && typeof r.sortie.fichiers === "object") this.c.imports = r.sortie.fichiers;
     meta.code = { pack: meta.pack, elements: gardes.length };
     // Lot K : boucles d'imports et sens à vérifier (graphe.js), fonctions les plus complexes (10 au plus).
-    if (r.sortie.dependances && typeof r.sortie.dependances === "object") meta.code.dependances = dependances(r.sortie.dependances);
+    if (r.sortie.dependances && typeof r.sortie.dependances === "object") {
+      meta.code.dependances = dependances(r.sortie.dependances);
+      this.c.importsReels = r.sortie.dependances.imports || null;
+      this.c.enveloppes = r.sortie.dependances.enveloppes || {};
+    }
     if (Array.isArray(r.sortie.complexite)) {
       meta.code.complexite = r.sortie.complexite
         .filter((c) => c && typeof c.chemin === "string" && typeof c.nom === "string" && Number.isInteger(c.valeur) && c.valeur > SEUIL_COMPLEXITE && !/^([a-zA-Z]:|[\\/])/.test(c.chemin))

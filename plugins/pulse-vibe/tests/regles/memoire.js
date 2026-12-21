@@ -5,7 +5,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { REGLES, constatsFichier } = require("../../scripts/memoire-controle");
+const { REGLES, constatsFichier, liensCasses } = require("../../scripts/memoire-controle");
 
 const regles = () => Object.keys(REGLES);
 
@@ -15,7 +15,7 @@ function declenchees({ fichiers, cible }, ctx) {
     fs.mkdirSync(path.dirname(path.join(dossier, f)), { recursive: true });
     fs.writeFileSync(path.join(dossier, f), contenu);
   }
-  return constatsFichier(dossier, cible).map((c) => c.regle);
+  return [...constatsFichier(dossier, cible), ...liensCasses(dossier)].map((c) => c.regle);
 }
 
 const TECH = "aidd_docs/memory/technical.md";
@@ -45,6 +45,10 @@ const exemples = {
   M8: {
     declenche: memoire("## Décisions techniques\n\n- Base Neon retenue.\n"),
     passe: memoire("## Décisions techniques\n\n- 2026-12-01 · Base Neon retenue. Pourquoi : offre gratuite. (décision de la personne)\n"),
+  },
+  M9: {
+    declenche: memoire("- Les dates sont en UTC.\n", { "docs/prd.md": "Voir [le brief](brief.md).\n" }),
+    passe: memoire("- Les dates sont en UTC.\n", { "docs/brief.md": "# Brief\n", "docs/prd.md": "Voir [le brief](brief.md#idee), [le site](https://exemple.fr/x), `[modèle](absent.md)` et [l'US]({{fichier}}).\n<!-- [exemple](absent.md) -->\n" }),
   },
 };
 

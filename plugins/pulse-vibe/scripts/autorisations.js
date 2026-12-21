@@ -30,7 +30,7 @@ const GIT = ["Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(
 // preuve lance seulement les contrôles de « Commandes du projet » déjà autorisés ici (raisonRefus).
 const PULSE = [
   "qualite *", "tests *", "scenarios", "verifier", "verifier --index", "preuve *", "verifier-spec *", "bilan", "memoire", "memoire --controle", "memoire --a-revoir", "guide", "travail-fini",
-  "reference *", "modele *", "agent *", "contexte *", "etape *", "etat *", "revue *", "verifier-plan *", "sessions *", "copier-env *",
+  "reference *", "modele *", "agent *", "contexte *", "etape *", "etat *", "revue *", "verifier-plan *", "impact *", "sessions *", "copier-env *",
   "pile contexte *", "pile reference *", "pile recette *",
   "defauts", "defauts *", "maquettes verifier *", "maquettes capturer *", "ecran mesurer *", "textes verifier *", "contraste *", "brandkit *", "comparer *", "seo *", "sonder *",
   "secrets inventaire *", "secrets historique *", "secrets preparer *", "skill mesurer *", "skill verifier *", "paquets verifier *", "tests-figes *",

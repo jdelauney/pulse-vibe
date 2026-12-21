@@ -25,7 +25,7 @@
 |---|---|---|
 | `/pulse:spec US-001` ou `/pulse:spec "…"` | Décrit ce que l'utilisateur obtient pour cette user story (une spec par US) ou pour votre demande : écrans, informations, règles, hors objectifs ; chaque inconnue notée comme question ouverte ; verrouillée une fois validée | `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md` |
 | `/pulse:ui maquettes US-001` | (Facultatif) Dessine 2 à 4 versions de vos écrans, à comparer dans le navigateur | `docs/design/maquettes/US-XXX-<nom>/` |
-| `/pulse:plan US-001` | Décide comment construire la spec (pile, données, sécurité, fichiers), puis la découpe en petites tâches T1, T2… (un plan par spec) | `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` (votre tableau de tâches) et `docs/guide/` (votre carnet de route) |
+| `/pulse:plan US-001` | Décide comment construire la spec (pile, données, sécurité, fichiers), vérifie ce que le changement touche dans l'application, puis la découpe en petites tâches T1, T2… (un plan par spec) | `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` (votre tableau de tâches) et `docs/guide/` (votre carnet de route) |
 | `/pulse:refine US-001 "…"` | Change le plan selon vos remarques, après vous avoir montré ce qui change | le plan mis à jour |
 
 ## 4. Construire, tâche par tâche
