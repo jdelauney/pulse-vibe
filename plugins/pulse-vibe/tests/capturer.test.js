@@ -249,6 +249,18 @@ test("capturer : une révélation cassée en mouvement normal est relevée ; men
   assert.ok(fs.existsSync(path.join(d, "captures", "mobile-2-390-1.png")), "les captures de mobile-2 restent après celles de mobile");
 });
 
+test("capturer : une section qui apparaît en fondu est photographiée une fois visible, même à côté d'une animation sans fin", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
+  const page = (style) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:0}section{height:844px}.r{background:#024}.i{width:1px;height:1px;animation:t 1s infinite}@keyframes t{to{opacity:.5}}${style}</style></head><body><section>Haut</section><section class="r"></section>
+<script>new IntersectionObserver((l)=>l.forEach((e)=>e.isIntersecting&&e.target.classList.add("vu"))).observe(document.querySelector(".r"))</script></body></html>`;
+  fs.writeFileSync(path.join(d, "mobile.html"), page(".r{opacity:0;transition:opacity 400ms}.r.vu{opacity:1}"));
+  fs.writeFileSync(path.join(d, "mobile-2.html"), page(""));
+  const r = spawnSync(process.execPath, [MAQUETTES, "capturer", d], { encoding: "utf8", timeout: 55000 });
+  if (r.status === 3 && /n'a pas pu s'ouvrir/.test(r.stdout)) return;
+  const image = (f) => fs.readFileSync(path.join(d, "captures", f)).toString("base64");
+  assert.strictEqual(image("mobile-390-2.png"), image("mobile-2-390-2.png"), "même image que la section sans fondu");
+});
+
 test("capturer : grand écran, ligne trop longue relevée et premier écran capturé ; ligne bornée sans constat", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-capturer-"));
   const texte = "Chaque vêtement déposé reçoit une fiche cousue qui dit ce qui est à reprendre. ".repeat(6);

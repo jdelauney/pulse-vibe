@@ -354,6 +354,20 @@ async function evaluer(page, expression) {
 
 const attendreRendu = (page) => evaluer(page, "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))");
 
+/** Laisse finir les transitions en cours (une révélation photographiée à mi-chemin paraît pâle) ; 1,5 s au plus, animations sans fin écartées. */
+const attendreTransitions = (page) =>
+  evaluer(
+    page,
+    `(async () => {
+      const deux = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await deux();
+      const finies = document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.timeline === document.timeline && a.effect.getComputedTiming().endTime !== Infinity);
+      await Promise.race([Promise.allSettled(finies.map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]);
+      await deux();
+      return true;
+    })()`,
+  );
+
 async function charger(page, fichier, largeur, mouvement = "reduce") {
   await page.envoyer("Emulation.setDeviceMetricsOverride", { width: largeur, height: HAUTEUR(largeur), deviceScaleFactor: 1, mobile: false });
   await page.envoyer("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: mouvement }] });
@@ -383,7 +397,7 @@ async function capturerEcrans(page, largeur, max, prefixe) {
   const fichiers = [];
   for (const [k, haut] of positions(totale, hauteur, max).entries()) {
     await evaluer(page, `(window.scrollTo({ top: ${haut}, behavior: "instant" }), true)`);
-    await attendreRendu(page);
+    await attendreTransitions(page);
     const { data } = await page.envoyer("Page.captureScreenshot", { format: "png" });
     const fichier = `${prefixe}-${k + 1}.png`;
     fs.writeFileSync(fichier, Buffer.from(data, "base64"));
