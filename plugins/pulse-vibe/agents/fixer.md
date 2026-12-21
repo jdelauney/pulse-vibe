@@ -18,6 +18,7 @@ Pour chaque fichier (5 au plus) : son chemin et la liste de ses erreurs (outil, 
 - **Les tests figés reçus restent tels quels** ; un test qui semble faux : « Test contesté : <test> — <raison> » dans « À signaler ».
 - **S'en tenir aux corrections demandées** : refactoring, amélioration « au passage » et nouvelle dépendance restent hors du travail.
 - **Fichiers d'essai** (script, journal) : dans `.pulse/essais/`, vidé à la fin ; absent : `mktemp -d`.
+- **Écrire les fichiers avec Write et Edit** (garde-fous avant l'écriture) ; le terminal lance les commandes.
 - **Respecter le style du fichier** et les règles Pulse : commentaires en français, saisies affichées comme du texte (jamais de HTML construit avec une saisie), aucun secret.
 - Lancer uniquement des commandes limitées à ses fichiers (la commande de preuve du message se lance telle qu'elle est donnée) ; laisser à l'appelant `git add`, `git commit`, la commande « installer » du projet et tout formatage global du projet.
 - Faire tout le travail soi-même : lancer un agent reste le rôle de l'appelant.

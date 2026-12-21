@@ -42,6 +42,33 @@ function projetPulse(dossier) {
   }
 }
 
+/** Le dossier le plus proche qui contient `.git` (dossier ou fichier), ou null. */
+function racineProche(dossier) {
+  for (let d = path.resolve(dossier); ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, ".git"))) return d;
+    if (path.dirname(d) === d) return null;
+  }
+}
+
+/**
+ * L'instantané du début du tour (instantane.js), pris au premier appel d'outil quand il manque : sous-agent qui écrit
+ * (son propre tour), ou session d'un outil sans événement de début de tour. Silencieux.
+ */
+function instantaneAuPremierAppel(entree, cwd) {
+  try {
+    const { AGENTS_QUI_ECRIVENT, typeAgent } = require("./fin-de-tour");
+    if (entree.agent_id && !AGENTS_QUI_ECRIVENT.includes(typeAgent(entree.agent_type))) return;
+    const instantane = require("./instantane");
+    // Le plus souvent l'instantané existe déjà : vu par la racine trouvée sans lancer git, l'appel coûte un accès disque.
+    const proche = racineProche(cwd);
+    if (proche && instantane.existe(entree, proche)) return;
+    const racine = require("./tour").racineGit(cwd);
+    if (racine) instantane.ouvrir(entree, racine);
+  } catch (e) {
+    // l'instantané ne retient jamais l'appel
+  }
+}
+
 function principal() {
   let entree;
   try {
@@ -63,6 +90,7 @@ function principal() {
       // Un garde-fou en erreur laisse passer ; l'autre décide quand même.
     }
   }
+  instantaneAuPremierAppel(entree, cwd);
   const d = combiner(decisions);
   if (d) return fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.raison } }));
   // Aucun refus ni demande d'accord : une commande réécrite (accord limité à elle) est transmise telle quelle.
