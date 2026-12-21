@@ -15,7 +15,7 @@
 //     du pack de pile déclaré (pulse-pile-<id> contexte implement), ou le bloc « non installé » : la fiche avant le code.
 //     En mode autonome, l'étape commit rappelle d'enchaîner : une session peut sinon s'arrêter après une tâche.
 //   pulse-aidd realisation questions <n>        le nombre de questions qui attendent la personne
-//     `debut` relève aussi les fichiers déjà présents, pour le ménage (menage.js) ; `fin` clôt ce relevé.
+//     `debut` relève aussi les fichiers déjà présents, pour le ménage (menage.js), et prépare .pulse/essais/ ; `fin` clôt ce relevé et vide ce dossier.
 //   pulse-aidd realisation fin                  supprime le marqueur et vide la liste des tests figés (tests-figes.js)
 //   pulse-aidd realisation                      affiche « clé: valeur » (plus « perime: oui » s'il est périmé), rien si absent
 //   pulse-aidd realisation --rappel             hook SessionStart : le texte « où on en est » (marqueur cherché comme trouver())

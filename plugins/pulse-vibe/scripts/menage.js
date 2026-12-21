@@ -20,7 +20,7 @@
 //                qui les a créés : la personne choisit.
 //
 // Relevé de départ : pulse-menage.json dans le dossier Git du dossier de travail (propre à chaque worktree) : l'US et les
-// fichiers non suivis déjà là. Une reprise de la même US garde le premier relevé, jusqu'à `realisation fin`.
+// fichiers non suivis déjà là. `realisation debut` crée aussi .pulse/essais/, vidé par `realisation fin`. Une reprise de la même US garde le premier relevé, jusqu'à `realisation fin`.
 //
 // Sortie : lignes « clé: valeur ».
 //   releve: present|absent                          absent : rien à proposer dans a-confirmer
@@ -28,7 +28,7 @@
 //   a-confirmer: <chemin> ecrit-par=<claude|inconnu> cite-par=<n>
 //   garde: <chemin> – <raison>
 //   efface: <n> fichiers · <taille>                 avec --appliquer
-//   ecarte: <chemin> ; retenu: <chemin> ; recupere: <chemin> ; refus: <chemin> – <raison>
+//   ecarte: <chemin>, puis « reprendre: » et la commande ; retenu: <chemin> ; recupere: <chemin> ; refus: <chemin> – <raison>
 //   corbeille: vide|<n> fichiers ; dans-corbeille: <chemin> le=<date> · <taille>
 // Codes : 0 fait, 1 usage, 2 refus (rien n'a changé). Un fichier qui résiste (ouvert ailleurs) est gardé, avec sa raison ; le reste continue.
 // Chaque condition est revérifiée juste avant l'effacement. Un lien ou une jonction s'efface sans être suivi.
@@ -120,15 +120,30 @@ function ecrireReleve(racine, releve) {
 /** Les fichiers ni suivis ni ignorés par Git. Un dépôt imbriqué (« dossier/ ») n'est pas un fichier : laissé de côté. */
 const nonSuivis = (racine) => (git(racine, "ls-files", "--others", "--exclude-standard", "-z") || "").split("\0").filter((f) => f && !f.endsWith("/"));
 
-/** `realisation debut` : note les fichiers déjà là. La même US, pas encore finie, garde son premier relevé. */
-function noterDepart(racine, us) {
-  const precedent = lireReleve(racine);
-  if (precedent && precedent.us === us && !precedent.fini) return;
-  ecrireReleve(racine, { ...precedent, us, debut: new Date().toISOString(), fini: false, avant: nonSuivis(racine) });
+/** Prépare .pulse/essais/, que son propre .gitignore cache à Git : celui de la personne ne change pas. */
+function preparerEssais(racine) {
+  const dossier = path.join(racine, ...ESSAIS.split("/"));
+  fs.mkdirSync(dossier, { recursive: true });
+  const ignore = path.join(path.dirname(dossier), ".gitignore");
+  if (!stat(ignore)) fs.writeFileSync(ignore, "# Fichiers d'essai de Pulse, effacés à la fin de chaque réalisation.\n*\n");
 }
 
-/** `realisation fin` : le relevé reste lisible ; la prochaine réalisation en prendra un neuf. */
+/**
+ * `realisation debut` : prépare le dossier d'essais et note les fichiers déjà là. La même US, pas encore finie, garde son
+ * premier relevé ; une autre US (série sans pause) laisse proposés les fichiers de la précédente encore sans réponse.
+ */
+function noterDepart(racine, us) {
+  if (!fichierReleve(racine)) return; // hors Git : ni relevé, ni dossier caché
+  preparerEssais(racine);
+  const precedent = lireReleve(racine);
+  if (precedent && precedent.us === us && !precedent.fini) return;
+  const enAttente = new Set(precedent && !precedent.fini ? aConfirmer(racine).map((p) => p.fichier) : []);
+  ecrireReleve(racine, { ...precedent, us, debut: new Date().toISOString(), fini: false, avant: nonSuivis(racine).filter((f) => !enAttente.has(f)) });
+}
+
+/** `realisation fin`, marqueur retiré : vide le dossier d'essais ; le relevé reste lisible, la prochaine réalisation en prendra un neuf. */
 function noterFin(racine) {
+  effacer(groupeSur(racine, SOURCES.slice(0, 1)));
   const releve = lireReleve(racine);
   if (releve) ecrireReleve(racine, { ...releve, fini: true });
 }
@@ -161,7 +176,7 @@ function etatUs(racine, us) {
   const fichiers = trouverUs(racine, us);
   if ((marqueur && marqueur.us === us) || !fichiers) return "en-cours";
   const taches = lireTachesDetaillees(fs.readFileSync(fichiers.plan, "utf8"));
-  if (!taches.length || taches.some((t) => t.statut !== "terminee")) return "en-cours";
+  if (!taches.length || taches.some((t) => t.statut !== "terminee" && !t.miseEnLigne)) return "en-cours";
   if (!(git(racine, "remote") || "").trim()) return "sans-depot";
   const plan = posix(path.relative(racine, fichiers.plan));
   if (git(racine, "status", "--porcelain", "--", plan) !== "") return "pas-envoyee";
@@ -213,19 +228,19 @@ const SOURCES = [
 ];
 
 /** Le groupe sûr : [{ libelle, restes }], conditions vérifiées. */
-function groupeSur(racine) {
-  return SOURCES.map(([libelle, lister]) => ({ libelle, restes: lister(racine).filter((r) => stat(r.chemin) && aMoi(stat(r.chemin)) && r.valable()) })).filter((g) => g.restes.length);
+function groupeSur(racine, sources = SOURCES) {
+  return sources.map(([libelle, lister]) => ({ libelle, restes: lister(racine).filter((r) => stat(r.chemin) && aMoi(stat(r.chemin)) && r.valable()) })).filter((g) => g.restes.length);
 }
 
 // ---------------------------------------------------------------- Le groupe à confirmer
 
-/** Le nombre de fichiers suivis qui citent ce fichier : par son nom, ou sans son extension pour un import. */
+/** Le nombre d'autres fichiers du projet (suivis ou nouveaux, hors ignorés) qui citent ce fichier : par son nom, ou sans son extension pour un import. */
 function citePar(racine, fichier) {
   const nom = path.posix.basename(fichier);
   const court = nom.replace(/\.[cm]?[jt]sx?$/, "");
   const motifs = ["-e", nom];
   if (court !== nom) for (const guillemet of ['"', "'"]) motifs.push("-e", `/${court}${guillemet}`);
-  return (git(racine, "grep", "-l", "-I", "-F", "-z", ...motifs) || "").split("\0").filter(Boolean).length;
+  return (git(racine, "grep", "--untracked", "-l", "-I", "-F", "-z", ...motifs) || "").split("\0").filter((f) => f && f !== fichier).length;
 }
 
 /** L'empreinte du contenu d'un fichier (d'un lien : sa cible écrite), ou "" s'il est illisible. */
@@ -384,7 +399,7 @@ function actionSurFichiers(action, fichiers, racine) {
     return { lignes: voulus.map((f) => `retenu: ${f}`), code: 0 };
   }
   const { ecartes, gardes } = ecarter(racine, voulus);
-  return { lignes: [...ecartes.map((f) => `ecarte: ${f}`), ...gardes.map((g) => `garde: ${posix(path.relative(racine, g.chemin))} – ${g.raison}`)], code: 0 };
+  return { lignes: [...ecartes.map((f) => `ecarte: ${f}`), ...(ecartes.length ? ["reprendre: pulse-aidd menage recuperer <fichier>, pendant 7 jours"] : []), ...gardes.map((g) => `garde: ${posix(path.relative(racine, g.chemin))} – ${g.raison}`)], code: 0 };
 }
 
 function listerCorbeille(racine) {

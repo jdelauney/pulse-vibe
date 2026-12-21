@@ -57,7 +57,7 @@ function projet({ etat = "~", distant = false } = {}) {
     proposes: () => p.menage().filter((l) => l.startsWith("a-confirmer:")).map((l) => l.split(" ")[1]),
     existe: (rel) => fs.existsSync(path.resolve(d, rel)),
   };
-  p.ecrire(".gitignore", ".env\naidd_docs/captures/\naidd_docs/tasks/realisation.json\n.pulse/\n");
+  p.ecrire(".gitignore", ".env\naidd_docs/captures/\naidd_docs/tasks/realisation.json\n");
   p.ecrire("index.html", "<p>bonjour</p>");
   p.ecrire("aidd_docs/tasks/liste/US-001-liste.md", "# US-001\n");
   p.ecrire("aidd_docs/tasks/liste/PLAN-SPEC-US-001-liste.md", PLAN(etat));
@@ -108,7 +108,10 @@ test("une reprise de la même US garde le premier relevé ; après la fin, une n
   assert.deepStrictEqual(p.proposes(), []);
   p.ecrire("trace.log2");
   p.debut("US-002");
-  assert.deepStrictEqual(p.proposes(), [], "une autre US prend son relevé");
+  assert.deepStrictEqual(p.proposes(), ["trace.log2"], "série sans pause : un fichier sans réponse reste proposé");
+  p.fin();
+  p.debut("US-003");
+  assert.deepStrictEqual(p.proposes(), []);
 });
 
 test("sans relevé, rien n'est proposé et la sortie le dit", () => {
@@ -122,10 +125,11 @@ test("l'origine et les citations d'un fichier proposé", () => {
   p.debut();
   p.ecrire("src/aide.js");
   p.ecrire("index.html", '<script type="module">import "./src/aide"</script>');
+  p.ecrire("src/autre.js", 'require("./aide.js")');
   const entree = JSON.stringify({ session_id: "s1", cwd: p.d, tool_input: { file_path: path.join(p.d, "src", "aide.js") } });
   const code = `const t = require(${JSON.stringify(path.join(SCRIPTS, "tour.js"))}); t.noter(${entree}, t.racineGit(${JSON.stringify(p.d)}))`;
   assert.strictEqual(spawnSync(process.execPath, ["-e", code], { env: { ...process.env, TEMP: p.tmp, TMP: p.tmp, TMPDIR: p.tmp } }).status, 0);
-  assert.ok(p.menage().includes("a-confirmer: src/aide.js ecrit-par=claude cite-par=1"), p.menage().join("\n"));
+  assert.ok(p.menage().includes("a-confirmer: src/aide.js ecrit-par=claude cite-par=2"), p.menage().join("\n"));
 });
 
 test("la liste seule n'écrit ni n'efface rien, dans le projet comme dans le dossier temporaire", () => {
@@ -150,10 +154,22 @@ test("--appliquer efface le groupe sûr et laisse les fichiers à confirmer", ()
   assert.ok(!p.menage("--appliquer").some((l) => /^efface: [1-9]/.test(l)), "réalisation en cours : rien");
   assert.ok(p.existe(".pulse/essais/dossier/a.js"));
   p.fin();
+  assert.ok(!p.existe(".pulse/essais/dossier"), "la fin vide les essais");
+  p.ecrire(".pulse/essais/dossier/a.js");
   assert.ok(p.menage().includes("sur: essais de l'agent · 1 fichier · 1 Ko"), p.menage().join("\n"));
   assert.deepStrictEqual(p.menage("--appliquer"), ["efface: 1 fichier · 1 Ko"]);
   assert.ok(!p.existe(".pulse/essais/dossier"));
   assert.ok(p.existe("debug.png"));
+});
+
+test("le dossier d'essais existe dès le début, invisible pour Git sans toucher au .gitignore de la personne", () => {
+  const p = projet();
+  const ignore = fs.readFileSync(path.join(p.d, ".gitignore"), "utf8");
+  p.debut();
+  p.ecrire(".pulse/essais/a.js");
+  assert.strictEqual(p.git("status", "--porcelain").trim(), "");
+  assert.strictEqual(fs.readFileSync(path.join(p.d, ".gitignore"), "utf8"), ignore);
+  assert.deepStrictEqual(p.proposes(), []);
 });
 
 test("des essais suivis par Git font partie du projet : gardés", () => {
@@ -222,6 +238,8 @@ test("captures d'une US : gardées en cours, sans dépôt distant ou avant l'env
   assert.ok(sansDepot.existe(capture));
 
   const p = projet({ etat: "x", distant: true });
+  p.ecrire("aidd_docs/tasks/liste/PLAN-SPEC-US-001-liste.md", `${PLAN("x")}- [ ] **T2 – Mettre en ligne la liste**\n`);
+  p.git("commit", "-q", "-a", "-m", "docs: plan");
   p.ecrire(capture);
   assert.match(p.menage("--appliquer").join("\n"), /^garde: aidd_docs\/captures\/US-001 – .*pas encore envoyée/m);
   p.git("push", "-q", "origin", "main");
@@ -246,7 +264,7 @@ const lire = (p, rel) => fs.readFileSync(path.join(p.d, rel), "utf8");
 
 test("ecarter puis recuperer rend le même fichier au même endroit, et ne le propose plus", () => {
   const p = avecProposes();
-  assert.deepStrictEqual(p.menage("ecarter", "debug.png", "./src/essai.js"), ["ecarte: debug.png", "ecarte: src/essai.js"]);
+  assert.deepStrictEqual(p.menage("ecarter", "debug.png", "./src/essai.js"), ["ecarte: debug.png", "ecarte: src/essai.js", "reprendre: pulse-aidd menage recuperer <fichier>, pendant 7 jours"]);
   assert.ok(!p.existe("debug.png") && !p.existe("src/essai.js"));
   assert.strictEqual(p.git("status", "--porcelain").trim(), "?? avant.txt", "la corbeille reste invisible pour Git");
   assert.match(p.menage("corbeille").join("\n"), /^corbeille: 2 fichiers\ndans-corbeille: debug\.png le=\d{4}-\d\d-\d\d · 1 Ko\ndans-corbeille: src\/essai\.js /);

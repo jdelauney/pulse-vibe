@@ -13,6 +13,7 @@
 //   sessions: <autres sessions ouvertes sur ce dossier>
 //   worktree: <nom> branche=<b> avance=<n> modifies=<n> fusionne=<oui|non>             (.claude/worktrees/*)
 //   branche-fusionnee: feat/us-…          branche locale sans dossier à part, déjà fusionnée, autre que la courante
+//   menage: <n> <fichiers>                fichiers apparus pendant une réalisation, absents du plan (menage.js) ; ligne absente à 0
 //   ci: <github|gitlab|aucune> fichier=<chemin>
 //   en-ligne: <adresse|non>
 //   referencement: relie=<AAAA-MM-JJ|oui|non> rapport=<AAAA-MM-JJ|aucun> prochain=<AAAA-MM-JJ|aucun>
@@ -255,6 +256,8 @@ function tableau(racine, faits, { git = true, derniereRevue }) {
   if (g) {
     for (const w of g.worktrees) lignes.push(`worktree: ${w.nom} branche=${w.branche || "aucune"} avance=${w.avance} modifies=${w.modifies} fusionne=${w.fusionne ? "oui" : "non"}`);
     for (const b of g.branchesFusionnees) lignes.push(`branche-fusionnee: ${b}`);
+    const restes = require("./menage.js").aConfirmer(racine);
+    if (restes.length) lignes.push(`menage: ${restes.length} ${restes.slice(0, 3).map((r) => r.fichier).join(", ")}${restes.length > 3 ? ", …" : ""}`);
   }
 
   const workflows = fichiersDe(p(".github", "workflows")).filter((f) => /\.ya?ml$/i.test(f));
