@@ -19,7 +19,7 @@ const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR
 
 /** La liste de courses, le prix de chaque article et le total ; les montants suivent la mise en forme française. */
 export function ListeCourses({ articles }: { articles: readonly Article[] }) {
-  if (articles.length === 0) return <p>Votre liste est vide pour l'instant.</p>;
+  if (articles.length === 0) return <p>Votre liste est vide pour l’instant.</p>;
   return (
     <section className="flex flex-col gap-2">
       <ul>
