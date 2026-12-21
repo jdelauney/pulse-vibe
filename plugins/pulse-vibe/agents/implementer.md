@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Réaliser une tâche validée d'un plan, dans son périmètre, selon docs/technical.md et les règles de sécurité ; planifier et juger reste à l'appelant (commandes Pulse).
-disallowedTools: NotebookEdit, Agent, EnterWorktree, ExitWorktree, Skill, PowerShell
+tools: Read, Write, Edit, Glob, Grep, Bash, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__context7__*
 model: sonnet
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: perf-auditor
 description: Mesurer la vitesse d'une partie du code avant et après une optimisation, et dire si le gain la justifie (commandes Pulse).
-disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree, Skill, PowerShell
+tools: Read, Glob, Grep, Bash, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__context7__*
 model: opus
 effort: medium
 ---

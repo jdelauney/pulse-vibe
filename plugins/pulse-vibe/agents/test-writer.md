@@ -1,7 +1,7 @@
 ---
 name: test-writer
 description: Écrire les tests d'une tâche à partir des scénarios Gherkin et des critères d'acceptation, sans toucher au code de production (commandes Pulse).
-disallowedTools: NotebookEdit, Agent, EnterWorktree, ExitWorktree, Skill, PowerShell
+tools: Read, Write, Edit, Glob, Grep, Bash, Monitor, TaskStop, ToolSearch, WebFetch, WebSearch, mcp__context7__*
 model: sonnet
 ---
 

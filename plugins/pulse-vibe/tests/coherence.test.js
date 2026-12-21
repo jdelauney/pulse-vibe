@@ -106,6 +106,17 @@ test("agents : ni l'outil Skill, dont la liste de toutes les skills du poste cha
   }
 });
 
+test("chaque agent déclare une liste fermée d'outils (tools), sans disallowedTools", () => {
+  // Mesuré sur deux projets réels : un agent à disallowedTools hérite de tous les outils du poste (serveurs MCP compris)
+  // et part de 32 000 à 50 000 jetons ; avec tools, de 11 000 à 16 000. Un serveur MCP absent du poste est ignoré
+  // sans erreur (essai C0, Claude Code 2.1, 2026-12-22).
+  const sans = AGENTS_PAR_PLUGIN.filter((f) => {
+    const entete = lire(f).split(/^---$/m)[1] || "";
+    return !/^tools:\s*\S/m.test(entete) || /^disallowedTools:/m.test(entete);
+  });
+  assert.deepStrictEqual(sans.map((f) => path.relative(DEPOT, f)), []);
+});
+
 test("un outil cité dans les consignes d'un agent lui est disponible", () => {
   const OUTILS = ["Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "Glob", "Grep", "Agent", "WebFetch", "WebSearch", "AskUserQuestion", "ToolSearch"];
   assert.ok(AGENTS_PAR_PLUGIN.length >= AGENTS.size && AGENTS.size > 0, "lecture des agents");
@@ -1535,7 +1546,7 @@ test("fix confie la correction décidée au fixer, élargi aux corrections de co
   assert.match(fix.match(/^allowed-tools:.*$/m)[0], /Bash\(pulse-aidd agent fixer\)/);
   assert.match(fixer, /change le comportement de l'appli, la signaler au lieu de l'appliquer, sauf si le message la donne comme solution retenue avec la personne \(section « Correction de comportement »\)/);
   assert.match(section, /sans commande de preuve, ou si la preuve est un parcours, rendre « preuve à refaire par la personne »/);
-  assert.doesNotMatch(fixer.match(/^disallowedTools: .*$/m)[0], /\bWrite\b/, "un nouveau fichier peut être demandé par la solution retenue");
+  assert.match(fixer.match(/^tools: .*$/m)[0], /\bWrite\b/, "un nouveau fichier peut être demandé par la solution retenue");
   assert.match(section, /créer un fichier seulement quand la solution retenue le nomme ; sinon, la signaler/);
   assert.match(section, /Les corrections de `\/pulse:auto-fix` restent des modifications de fichiers existants/);
   assert.match(section, /« Une autre solution paraît nécessaire : … »/);
@@ -2684,7 +2695,7 @@ test("cas limites : section du plan contrôlée, transmise à la réalisation et
   const code = lire(RACINE, "skills", "perf", "references", "code.md");
   for (const attendu of ["**aucune optimisation sans mesure de départ**", "**médiane**", "**20 % de la métrique, ou 50 ms sur une action de la personne**", "**Une seule optimisation à la fois**", "docs/performance/code-<AAAA-MM-JJ>.md"]) assert.ok(code.includes(attendu), attendu);
   const agent = lire(RACINE, "agents", "perf-auditor.md");
-  assert.match(agent, /^disallowedTools: Write, Edit,/m);
+  assert.match(agent, /^tools: (?!.*\b(?:Write|Edit)\b).*$/m);
   for (const attendu of ["`pulse-aidd reference perf/code.md`", "`mktemp -d`", "jamais sur la base de production", "**une seule** optimisation", "`pulse-aidd pile contexte perf-code`", "↩️ Retirer"]) assert.ok(agent.includes(attendu), `perf-auditor : ${attendu}`);
   const perf = lire(RACINE, "skills", "perf", "SKILL.md");
   assert.match(perf, /^argument-hint: "\[mesurer \| corriger \| suivre \| code <cible>\]/m);

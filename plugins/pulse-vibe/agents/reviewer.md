@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Vérifier le code d'une tâche par rapport aux critères d'acceptation, aux règles de qualité et au besoin réel, en lecture seule (commandes Pulse).
-disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree, Skill, PowerShell
+tools: Read, Glob, Grep, Bash, ToolSearch, WebFetch, WebSearch, mcp__context7__*
 model: opus
 effort: medium
 ---
