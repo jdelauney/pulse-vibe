@@ -127,7 +127,7 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:plan <US-XX
 
 Cible : un écran, une adresse, un fichier, un dossier, ou toute l'interface (vide = toute l'interface, à l'emplacement indiqué par « Organisation des fichiers » de `docs/technical.md`, sinon le code existant). Vérifier d'abord que le fichier ou l'écran existe (Glob, Grep) ; sinon, lister ce qui existe et demander.
 
-1. **Regarder l'écran réel.** Dire en une phrase que l'audit se fait en lecture seule. Charger `pulse-aidd reference ui/audit-ecran.md` et suivre ses § 1 à 5 : écrans et adresse, captures de l'application en marche, `pulse:ui-critic` et deux juges à l'aveugle, note, rapport dans `docs/design/audits/`.
+1. **Regarder l'écran réel.** Dire en une phrase que l'audit se fait en lecture seule. Charger `pulse-aidd reference ui/audit-ecran.md` et suivre ses § 1 à 5 : écrans et adresse, captures de l'application en marche, `pulse:ui-critic` et deux juges à l'aveugle, note, rapport dans `docs/design/audits/` (modèle à afficher seulement avant de l'écrire : `pulse-aidd modele ui/revue-ui.md`).
 2. **Présenter** l'essentiel en 5 lignes : le verdict, la note sur 50, les 🔴, les corrections rapides.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:ui polish` ; `/pulse:refine` pour un constat qui change le besoin ou le parcours ; `/pulse:fix` pour un comportement cassé.
