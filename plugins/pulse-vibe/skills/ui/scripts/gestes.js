@@ -39,6 +39,7 @@ function installer() {
       let opacite = 1;
       for (let e = el; e; e = e.parentElement) {
         const s = getComputedStyle(e);
+        if (s.display === "contents") continue; // sans boîte : son opacité n'a aucun effet
         opacite *= Number(s.opacity);
         if (s.visibility === "hidden" && e === el) return false;
         if (/^inset\([^)]*\b(100|50)%/.test(s.clipPath)) return false;

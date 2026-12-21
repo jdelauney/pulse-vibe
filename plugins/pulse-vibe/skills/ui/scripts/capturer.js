@@ -277,7 +277,7 @@ function releverVisibles() {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.right <= 0 || r.bottom + window.scrollY <= 0) continue;
     let opacite = 1;
-    for (let e = el; e; e = e.parentElement) opacite *= Number(getComputedStyle(e).opacity);
+    for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display !== "contents") opacite *= Number(getComputedStyle(e).opacity);
     if (opacite >= 0.5 && getComputedStyle(el).visibility === "visible") sortie.push({ chemin: chemin(el), balise: el.tagName });
   }
   return JSON.stringify(sortie);
@@ -291,6 +291,7 @@ async function releverInvisibles(attendus) {
     if (getComputedStyle(el).visibility !== "visible") bloc = el;
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e);
+      if (s.display === "contents") continue; // sans boîte : son opacité et sa découpe n'ont aucun effet
       opacite *= Number(s.opacity);
       if (Number(s.opacity) < 0.1 || /^inset\([^)]*\b100%/.test(s.clipPath)) bloc = e;
     }

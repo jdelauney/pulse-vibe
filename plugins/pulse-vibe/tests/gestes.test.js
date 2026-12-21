@@ -54,8 +54,8 @@ async function gestes(html, style = "", options = {}) {
 }
 const essai = (nom, fn) => test(nom, { skip: sansNavigateur, timeout: 60000 }, (t) => (page ? fn(t) : t.skip("navigateur impossible à lancer ici")));
 
-essai("page saine : bouton, lien, champ, lien loin dans la page ; aucun constat", async () => {
-  const { noms } = await gestes(`<button>Ajouter</button><a href="#a">Prix</a><label>Nom <input></label><div style="height:2000px"></div><a class="bas" href="#b">Adresse</a>`);
+essai("page saine : bouton, lien, champ, bloc sans boîte (display: contents), lien loin dans la page ; aucun constat", async () => {
+  const { noms } = await gestes(`<button>Ajouter</button><a href="#a">Prix</a><div style="display:contents;opacity:0"><button class="b">Appeler</button></div><label>Nom <input></label><div style="height:2000px"></div><a class="bas" href="#b">Adresse</a>`);
   assert.deepStrictEqual(noms, []);
 });
 

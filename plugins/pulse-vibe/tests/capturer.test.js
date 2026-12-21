@@ -231,12 +231,12 @@ test("capturer : vitrine en gabarit relevée dans le rendu", { skip: !trouverNav
 
 const REVELATIONS = (declencheur) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
 body{margin:0;font:16px/1.5 system-ui}section{min-height:900px;padding:40px}p{max-width:38rem}
-.menu{opacity:0}.vues{position:relative;height:60px}.vues p{position:absolute;inset:0;margin:0}
+.menu{opacity:0}.contenu{opacity:1}.vues{position:relative;height:60px}.vues p{position:absolute;inset:0;margin:0}
 @media (prefers-reduced-motion:no-preference){.r{opacity:0;transition:opacity 400ms}.r.vu{opacity:1}.vues .b{opacity:0}
-.panneau{animation:deplie 200ms both}@keyframes deplie{from{opacity:0}}
+.contenu{display:contents;opacity:0}.panneau{animation:deplie 200ms both}@keyframes deplie{from{opacity:0}}
 .sort{animation:sort linear both;animation-timeline:view();animation-range:exit}@keyframes sort{to{opacity:0}}}</style></head><body>
 <p class="menu">Menu fermé</p><details><summary>Horaires</summary><div class="panneau" style="position:absolute">Lundi fermé</div></details><section><h1 class="sort">Atelier</h1><div class="vues"><p class="a">Vue une</p><p class="b">Vue deux</p></div></section>
-<section class="r" id="prix"><h2>Les prix</h2><p>Ourlet douze euros</p></section><section class="r" id="adresse"><h2>L'adresse</h2></section><section><h2>Fin</h2></section>
+<section class="r" id="prix"><h2>Les prix</h2><p>Ourlet douze euros</p></section><section class="r" id="adresse"><h2>L'adresse</h2></section><section><div class="contenu"><h2>Fin</h2></div></section>
 <script>const o=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add("vu")));document.querySelectorAll("${declencheur}").forEach(e=>o.observe(e))</script></body></html>`;
 
 test("capturer : une révélation cassée en mouvement normal est relevée ; menu fermé, panneau replié, carrousel et effet de sortie ne le sont pas", { skip: !trouverNavigateur() && "aucun navigateur sur ce poste", timeout: 60000 }, () => {
