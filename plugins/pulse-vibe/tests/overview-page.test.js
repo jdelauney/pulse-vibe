@@ -15,7 +15,7 @@ const RACINE = path.join(__dirname, "..");
 const { trouverNavigateur, ouvrir } = require(path.join(RACINE, "scripts", "navigateur.js"));
 const { construire } = require(path.join(RACINE, "scripts", "overview", "construire.js"));
 const { Collecte } = require(path.join(RACINE, "scripts", "overview", "collecter.js"));
-const { ecrireInventaire, dossierVisite, texteDonnees } = require(path.join(RACINE, "scripts", "overview", "construire.js"));
+const { ecrireInventaire, ecrireAtomique, dossierVisite, texteDonnees } = require(path.join(RACINE, "scripts", "overview", "construire.js"));
 const { valider } = require(path.join(RACINE, "scripts", "overview", "vues.js"));
 
 const navigateur = trouverNavigateur();
@@ -63,6 +63,16 @@ async function session(fichier) {
   await s.envoyer("Network.enable");
   s.ecouter("Network.requestWillBeSent", (p) => requetes.push(p.request.url));
   const ev = async (expression) => (await s.envoyer("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+  // Une condition s'attend jusqu'à ce qu'elle soit vraie, 15 s au plus : sous charge, une durée fixe ne suffit pas toujours.
+  // Rend la dernière valeur lue, à vérifier par assert.
+  const jusqua = async (expression, ms = 15000) => {
+    const fin = Date.now() + ms;
+    for (;;) {
+      const valeur = await ev(expression);
+      if (valeur || Date.now() > fin) return valeur;
+      await attendre(50);
+    }
+  };
   const adresse = "file:///" + fichier.replace(/\\/g, "/").replace(/^\//, "");
   // Les schémas Mermaid se dessinent après l'affichage de la vue : on attend chacun (dessin ou phrase de repli).
   const schemasPrets = async () => {
@@ -83,7 +93,7 @@ async function session(fichier) {
     await attendre(200);
   };
   await charger("Page.navigate", { url: adresse });
-  return { s, ev, aller, erreurs, requetes, adresse, schemasPrets, recharger: () => charger("Page.reload", {}) };
+  return { s, ev, aller, erreurs, requetes, adresse, schemasPrets, jusqua, recharger: () => charger("Page.reload", {}) };
 }
 
 test("page : réservation, aucune erreur ni ressource réseau, chaque vue du menu s'affiche", { skip: sansNavigateur, timeout: 90000 }, async () => {
@@ -114,7 +124,7 @@ test("page : réservation, aucune erreur ni ressource réseau, chaque vue du men
 
 test("page : diagramme avec sa lecture en texte, élément surligné par l'adresse, panneau des sources", { skip: sansNavigateur, timeout: 90000 }, async () => {
   const p = page("reservation");
-  const { s, ev, aller } = await session(p.page);
+  const { s, ev, aller, jusqua } = await session(p.page);
   try {
     await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await aller("#vue=processus&element=us:US-002");
@@ -135,11 +145,11 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
     const place = () => ev("JSON.stringify(document.querySelector('.schema-vue').getBoundingClientRect())");
     const zone = JSON.parse(await posee(place));
     await s.envoyer("Input.dispatchMouseEvent", { type: "mouseWheel", x: zone.x + zone.width / 2, y: zone.y + zone.height / 2, deltaX: 0, deltaY: -300 });
-    const changer = async (lire, ancien) => { for (let i = 0; i < 40 && (await lire()) === ancien; i++) await attendre(50); return lire(); };
+    const changer = async (lire, ancien) => { for (let i = 0; i < 300 && (await lire()) === ancien; i++) await attendre(50); return lire(); };
     assert.notStrictEqual(await changer(zoom, avant), avant, "la molette zoome");
     const position = () => ev("document.querySelector('.schema-vue svg').style.transform");
-    const depart = await position();
-    const centre = JSON.parse(await ev("JSON.stringify(document.querySelector('.schema-vue').getBoundingClientRect())"));
+    const depart = await posee(position);
+    const centre = JSON.parse(await posee(place));
     const [x, y] = [centre.x + centre.width / 2, centre.y + centre.height / 2];
     await s.envoyer("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
     await s.envoyer("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 10, y: y + 5, button: "left", buttons: 1 });
@@ -149,17 +159,14 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
     assert.match(await ev("location.hash"), /vue=processus/, "un glissé n'ouvre aucune fiche");
     // Plein écran : le cadre prend toute la fenêtre, Échap en sort.
     await ev("document.querySelector('.bouton-plein-ecran').click()");
-    const plein = () => ev("Boolean(document.querySelector('.schema-mermaid.plein-ecran'))");
-    for (let i = 0; i < 40 && !(await plein()); i++) await attendre(50);
-    assert.ok(await plein(), "plein écran");
-    assert.ok((await ev("document.querySelector('.schema-vue').clientHeight / innerHeight")) > 0.8, "la zone du dessin prend presque toute la hauteur");
+    assert.ok(await jusqua("Boolean(document.querySelector('.schema-mermaid.plein-ecran'))"), "plein écran");
+    assert.ok(await jusqua("document.querySelector('.schema-vue').clientHeight / innerHeight > 0.8"), "la zone du dessin prend presque toute la hauteur");
     assert.strictEqual(await ev("document.querySelector('.bouton-plein-ecran').getAttribute('aria-pressed')"), "true");
     // Plein écran du navigateur : il en sort par son bouton (Échap y est géré par le navigateur, pas par la page) ;
     // plein écran de repli (cadre étendu) : Échap.
     if (await ev("Boolean(document.fullscreenElement)")) await ev("document.querySelector('.bouton-plein-ecran').click()");
     else await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
-    for (let i = 0; i < 40 && (await plein()); i++) await attendre(50);
-    assert.ok(!(await plein()), "sortie du plein écran");
+    assert.ok(await jusqua("!document.querySelector('.schema-mermaid.plein-ecran')"), "sortie du plein écran");
     await ev("document.querySelector('.bouton-schema[aria-label^=\"Ajuster\"]').click()");
     assert.match(await ev("document.querySelector('.lecture').textContent"), /Règle : Une réservation demande une place libre/);
     assert.strictEqual(await ev("document.querySelector('.surligne').dataset.id"), "us:US-002");
@@ -169,8 +176,7 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
     await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
     assert.strictEqual(await ev("document.getElementById('sources').hidden"), true);
     await s.envoyer("Runtime.evaluate", { expression: "window.PULSE_OVERVIEW.meta.ouvrir = 'us:US-004'; history.replaceState(null, '', location.pathname); PulseOverview.demarrer()" });
-    await attendre(200);
-    assert.strictEqual(await ev("document.querySelector('main h1').textContent"), "Se connecter");
+    assert.ok(await jusqua("document.querySelector('main h1').textContent === 'Se connecter'"), "la page s'ouvre sur la fonctionnalité demandée");
     await aller("#element=scenario:US-002-1");
     assert.match(await ev("document.querySelector('main').innerText"), /Étant donné le créneau du 12 mars/);
   } finally {
@@ -180,7 +186,7 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
 
 test("page : arbre au clavier (flèches, Entrée) et visite guidée (Suivant, Quitter)", { skip: sansNavigateur, timeout: 90000 }, async () => {
   const p = page("reservation");
-  const { s, ev, aller } = await session(p.page);
+  const { s, ev, aller, jusqua } = await session(p.page);
   const touche = (key) => ev(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, bubbles: true }))`);
   try {
     await aller("#vue=arborescence");
@@ -193,18 +199,14 @@ test("page : arbre au clavier (flèches, Entrée) et visite guidée (Suivant, Qu
     await touche("ArrowRight");
     assert.match(await ev("document.activeElement.dataset.id"), /^critere:US-001-1$/);
     await touche("Enter");
-    await attendre(150);
-    assert.match(await ev("location.hash"), /vue=fiche&element=critere%3AUS-001-1/);
+    assert.ok(await jusqua("/vue=fiche&element=critere%3AUS-001-1/.test(location.hash)"), "Entrée ouvre la fiche");
     await aller("#vue=visite");
-    await attendre(200);
-    assert.match(await ev("document.getElementById('visite').innerText"), /Étape 1 sur \d+/);
+    assert.ok(await jusqua("/Étape 1 sur \\d+/.test(document.getElementById('visite').innerText)"), "première étape");
     assert.match(await ev("location.hash"), /us%3AUS-004/, "le parcours commence par US-004");
     await ev("[...document.querySelectorAll('#visite button')].find((b) => b.textContent === 'Suivant').click()");
-    await attendre(200);
-    assert.match(await ev("document.getElementById('visite').innerText"), /Étape 2 sur/);
+    assert.ok(await jusqua("/Étape 2 sur/.test(document.getElementById('visite').innerText)"), "Suivant");
     await ev("[...document.querySelectorAll('#visite button')].find((b) => b.textContent === 'Quitter la visite').click()");
-    await attendre(150);
-    assert.strictEqual(await ev("document.getElementById('visite').hidden"), true);
+    assert.ok(await jusqua("document.getElementById('visite').hidden"), "Quitter ferme la visite");
   } finally {
     await s.fermer();
   }
@@ -238,19 +240,19 @@ test("page : pendant la rédaction, la page relit ses données et garde la vue o
   const p = page("reservation");
   const fichier = path.join(p.dossier, "donnees", "donnees.js");
   const donnees = { meta: { ...p.inventaire.meta, etat: "redaction" }, inventaire: p.inventaire.elements, vues: [] };
-  fs.writeFileSync(fichier, texteDonnees(donnees));
-  const { s, ev, aller } = await session(p.page);
+  ecrireAtomique(fichier, texteDonnees(donnees));
+  const { s, ev, aller, jusqua } = await session(p.page);
   try {
     await aller("#vue=processus&element=us:US-002");
     assert.strictEqual(await ev("document.getElementById('bandeau-redaction').hidden"), false);
     const us = donnees.inventaire.find((e) => e.id === "us:US-002");
     us.titre = "Réserver une place";
     donnees.meta.etat = "fini";
-    fs.writeFileSync(fichier, texteDonnees(donnees));
-    await attendre(4500);
-    assert.match(await ev("document.querySelector('.titre-fiche h2').textContent"), /Réserver une place/);
+    // Écrit comme le fait construire.js : la page, qui relit ce fichier toutes les 3 s, ne le lit jamais à moitié.
+    ecrireAtomique(fichier, texteDonnees(donnees));
+    assert.ok(await jusqua("/Réserver une place/.test((document.querySelector('.titre-fiche h2') || {}).textContent)", 30000), "le nouveau titre s'affiche");
     assert.match(await ev("location.hash"), /vue=processus/);
-    assert.strictEqual(await ev("document.getElementById('bandeau-redaction').hidden"), true);
+    assert.ok(await jusqua("document.getElementById('bandeau-redaction').hidden"), "le bandeau de rédaction disparaît");
   } finally {
     await s.fermer();
   }
@@ -284,7 +286,7 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
   vues.find((v) => v.type === "sequence").messages[0].sources.push({ id: "action:reserver" });
   fs.writeFileSync(path.join(dossier, "donnees", "vues.json"), JSON.stringify({ vues }));
   const p = construire(d);
-  const { s, ev, aller, erreurs } = await session(p.page);
+  const { s, ev, aller, erreurs, jusqua } = await session(p.page);
   const texte = () => ev("document.querySelector('main').innerText");
   try {
     assert.deepStrictEqual(await ev("[...document.querySelectorAll('#menu a.indisponible')].map((a) => a.getAttribute('href'))"), ["#vue=classes", "#vue=dependances", "#vue=atlas", "#vue=matrice", "#vue=tuiles"]);
@@ -319,9 +321,8 @@ test("page : vues rédigées par Pulse (carte, cycle, séquence, trajet, process
     await aller("#vue=visite");
     assert.match(await texte(), /Choisissez une visite[\s\S]*Suivre une réservation \(3 étapes\)[\s\S]*Voir les parties/);
     await aller("#vue=visite&element=visite:carte");
-    await attendre(200);
-    assert.match(await ev("document.getElementById('visite').innerText"), /Étape 1 sur 3 · Voici la fonctionnalité Réserver/);
-    assert.match(await ev("location.hash"), /vue=carte/);
+    assert.ok(await jusqua("/Étape 1 sur 3 · Voici la fonctionnalité Réserver/.test(document.getElementById('visite').innerText)"), "la visite choisie démarre");
+    assert.ok(await jusqua("/vue=carte/.test(location.hash)"), "sur la carte");
     await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await aller("#vue=sequence");
     assert.strictEqual(await ev("getComputedStyle(document.querySelector('.sequence')).display"), "none");
@@ -364,7 +365,7 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
   fs.writeFileSync(mod, MODULE_PACK);
   ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
   const p = construire(d);
-  const { s, ev, aller, erreurs, schemasPrets } = await session(p.page);
+  const { s, ev, aller, erreurs, schemasPrets, jusqua } = await session(p.page);
   try {
     await aller("#vue=donnees");
     assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 4, "toutes les tables dessinées");
@@ -384,7 +385,7 @@ test("page : base de données du pack (schéma, multiplicités, lecture en texte
     await ev("document.getElementById('bouton-theme').click()");
     await attendre(150);
     await schemasPrets();
-    assert.strictEqual(await ev("document.querySelectorAll('.noeud-table').length"), 4, "le schéma redessiné au changement de thème garde ses tables cliquables");
+    assert.ok(await jusqua("document.querySelectorAll('.noeud-table').length === 4"), "le schéma redessiné au changement de thème garde ses tables cliquables");
     await ev("document.getElementById('bouton-theme').click()");
     await schemasPrets();
     await ev("document.querySelector('.bouton-lecture').click()");
@@ -541,11 +542,7 @@ test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre
   fs.writeFileSync(mod, MODULE_PACK);
   ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
   const p = construire(d);
-  const { s, ev, aller, schemasPrets, recharger } = await session(p.page);
-  const attendreQue = async (expr) => {
-    for (let i = 0; i < 40 && !(await ev(expr)); i++) await attendre(50);
-    return ev(expr);
-  };
+  const { s, ev, aller, schemasPrets, recharger, jusqua } = await session(p.page);
   try {
     await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     // VS Code : chemin absolu du projet, puis la ligne.
@@ -556,14 +553,14 @@ test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre
     await ev("PulseOverview.fermerSources()");
     // Recherche : Ctrl+K, « reserv », Entrée ouvre la fiche.
     await s.envoyer("Input.dispatchKeyEvent", { type: "keyDown", key: "k", code: "KeyK", modifiers: 2, windowsVirtualKeyCode: 75 });
-    assert.ok(await attendreQue("!document.getElementById('recherche').hidden"), "Ctrl+K ouvre la recherche");
+    assert.ok(await jusqua("!document.getElementById('recherche').hidden"), "Ctrl+K ouvre la recherche");
     await s.envoyer("Input.insertText", { text: "reserv" });
-    assert.ok(await attendreQue("document.querySelectorAll('#recherche-liste [role=option]').length > 0"));
+    assert.ok(await jusqua("document.querySelectorAll('#recherche-liste [role=option]').length > 0"));
     const trouves = await ev("[...document.querySelectorAll('#recherche-liste [role=option] strong')].map((x) => x.textContent).join('|')");
     assert.match(trouves, /Réserver/, "l'action trouvée");
     assert.match(trouves, /reservations/i, "la table trouvée");
     await s.envoyer("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-    assert.ok(await attendreQue("/vue=fiche/.test(location.hash)"), "Entrée ouvre une fiche");
+    assert.ok(await jusqua("/vue=fiche/.test(location.hash)"), "Entrée ouvre une fiche");
     assert.ok(await ev("document.getElementById('recherche').hidden"));
     // Filtre : US-002 met en avant ses éléments, atténue les autres.
     await aller("#vue=arborescence");
@@ -620,15 +617,11 @@ test("page : interactions du lot I sur les schémas (fiche rapide, aval, chemin,
   fs.writeFileSync(mod, MODULE_PACK);
   ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
   const p = construire(d);
-  const { s, ev, aller, erreurs } = await session(p.page);
-  const attendreQue = async (expr) => {
-    for (let i = 0; i < 60 && !(await ev(expr)); i++) await attendre(50);
-    return ev(expr);
-  };
+  const { s, ev, aller, erreurs, jusqua } = await session(p.page);
   try {
     await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await aller("#vue=processus");
-    assert.ok(await attendreQue("document.querySelectorAll('.schema-noeud').length > 2"));
+    assert.ok(await jusqua("document.querySelectorAll('.schema-noeud').length > 2"));
     // R1 : clic sur le départ → fiche rapide ; « Ce qui en découle » allume ses suivants, Échap rétablit.
     await ev("document.querySelector('.schema-noeud.sorte-debut').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     assert.match(await ev("document.querySelector('.fiche-rapide').innerText"), /En découle[\s\S]*Ce qui en découle \(\d+\)[\s\S]*Ouvrir la fiche/);
@@ -654,7 +647,7 @@ test("page : interactions du lot I sur les schémas (fiche rapide, aval, chemin,
     assert.ok(await ev("document.querySelectorAll('.pas-a-pas li.pas-courant').length === 1 && document.querySelectorAll('.schema-mermaid g.node.allume').length >= 2"));
     // Suivre une action : pas à pas aussi.
     await aller("#vue=suivre");
-    assert.ok(await attendreQue("document.querySelectorAll('.schema-noeud').length > 1"));
+    assert.ok(await jusqua("document.querySelectorAll('.schema-noeud').length > 1"));
     assert.ok(await ev("document.querySelectorAll('.pas-a-pas li').length >= 1"));
     // R4 : aide des raccourcis.
     await ev("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))");
@@ -682,7 +675,7 @@ test("page : atlas du code (plan en couches, 3D), matrice, tuiles et ce qui en d
   assert.deepStrictEqual(a.fonctions.map(([, v]) => v).sort((x, y) => x - y), [2, 3, 14]);
   ecrireInventaire(dossierVisite(d).dossier, inventaire);
   const p = construire(d);
-  const { s, ev, aller, erreurs } = await session(p.page);
+  const { s, ev, aller, erreurs, jusqua } = await session(p.page);
   try {
     await s.envoyer("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     // R5 : ce qui dépend d'un contrat.
@@ -690,7 +683,7 @@ test("page : atlas du code (plan en couches, 3D), matrice, tuiles et ce qui en d
     assert.match(await ev("document.querySelector('main').innerText"), /Ce qui en dépend[\s\S]*Réserver · Traitement/);
     // R7 : plan en couches (une carte par partie, le code fourni replié en une carte).
     await aller("#vue=atlas");
-    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.plan-carte').length")); i++) await attendre(50);
+    await jusqua("document.querySelectorAll('.plan-carte').length");
     assert.strictEqual(await ev("document.querySelectorAll('.plan-carte').length"), 4, "trois parties et le code fourni replié");
     assert.strictEqual(await ev("document.querySelectorAll('.plan-resume').length"), 1);
     assert.ok(await ev("document.querySelectorAll('.plan-fleche').length") >= 1, "une flèche par paire de parties");
@@ -699,19 +692,19 @@ test("page : atlas du code (plan en couches, 3D), matrice, tuiles et ce qui en d
     assert.ok(await ev("document.querySelector('.atlas-plan').classList.contains('atlas-actif') && document.querySelectorAll('.plan-fleche.allume').length >= 1"), "le survol allume les flèches de la partie");
     await ev("document.querySelector('.plan-carte[data-partie=\"src/core/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Partie choisie[\s\S]*4 fichiers[\s\S]*Tout réafficher/);
-    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.plan-tuile').length")); i++) await attendre(50);
+    await jusqua("document.querySelectorAll('.plan-tuile').length");
     assert.strictEqual(await ev("document.querySelectorAll('.plan-tuile').length"), 4, "la carte choisie montre ses fichiers en tuiles");
     // Une tuile de fichier compliqué : son infobulle donne la fonction, son nom et ses chemins.
     await ev("document.querySelector('.plan-carte[data-partie=\"src/features/ateliers\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.plan-tuile[data-partie=\"src/features/ateliers\"]').length")); i++) await attendre(50);
+    await jusqua("document.querySelectorAll('.plan-tuile[data-partie=\"src/features/ateliers\"]').length");
     assert.match(await ev("(() => { const t = [...document.querySelectorAll('.plan-tuile')].find((g) => g.querySelector('circle')); t.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 10, clientY: 10 })); return document.querySelector('.atlas-bulle').innerText; })()"), /verifierCreneau : 14 chemins/);
     assert.match(await ev("document.querySelector('.atlas-panneau').innerText"), /Boucles d'imports/);
     assert.strictEqual(await ev("document.querySelectorAll('.atlas-tableau tbody tr').length"), 4, "une ligne par partie");
     // Le code fourni se déplie.
     await ev("[...document.querySelectorAll('.atlas-detail button')].find((b) => b.textContent === 'Tout réafficher').click()");
-    await attendre(200);
+    assert.ok(await jusqua("Boolean(document.querySelector('.plan-resume')) && !document.querySelector('.plan-tuile')"), "tout réaffiché");
     await ev("document.querySelector('.plan-resume').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    for (let i = 0; i < 40 && (await ev("document.querySelectorAll('.plan-resume').length")); i++) await attendre(50);
+    await jusqua("!document.querySelector('.plan-resume')");
     assert.ok(await ev("!!document.querySelector('.plan-carte[data-partie=\"src/lib\"]')"), "le code fourni déplié montre ses parties");
     // Matrice des dépendances : une ligne par partie, une case cliquée liste ses fichiers.
     await aller("#vue=matrice");
@@ -720,15 +713,14 @@ test("page : atlas du code (plan en couches, 3D), matrice, tuiles et ce qui en d
     assert.match(await ev("document.querySelector('.matrice-detail').innerText"), /utilise[\s\S]*import[\s\S]*→/);
     // Carte en tuiles : une tuile par fichier, bord orange pour le fichier compliqué, clic : son détail.
     await aller("#vue=tuiles");
-    for (let i = 0; i < 40 && !(await ev("document.querySelectorAll('.tuile').length")); i++) await attendre(50);
+    await jusqua("document.querySelectorAll('.tuile').length");
     assert.strictEqual(await ev("document.querySelectorAll('.tuile').length"), a.fichiers.length);
     assert.strictEqual(await ev("document.querySelectorAll('.tuile circle').length"), 1, "un fichier avec une fonction à plus de 10 chemins");
     await ev("document.querySelector('.tuile').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     assert.match(await ev("document.querySelector('.atlas-detail').innerText"), /Fichier choisi/);
     // R8 : atlas 3D dessiné, le glissé le fait tourner.
     await aller("#vue=atlas&element=3d");
-    await attendre(300);
-    assert.ok(await ev("(() => { const t = document.querySelector('.atlas-toile'); const px = t.getContext('2d').getImageData(0, 0, t.width, t.height).data; for (let i = 3; i < px.length; i += 4) if (px[i]) return true; return false; })()"), "le canvas est dessiné");
+    assert.ok(await jusqua("(() => { const t = document.querySelector('.atlas-toile'); if (!t || !t.width || !t.height) return false; const px = t.getContext('2d').getImageData(0, 0, t.width, t.height).data; for (let i = 3; i < px.length; i += 4) if (px[i]) return true; return false; })()"), "le canvas est dessiné");
     const avant = await ev("document.querySelector('.atlas-toile').etat.lacet");
     await ev("(() => { const t = document.querySelector('.atlas-toile'); const r = t.getBoundingClientRect(); const o = { bubbles: true, pointerId: 1, clientX: r.left + 100, clientY: r.top + 100 }; t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: r.left + 200 })); t.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: r.left + 200 })); })()");
     assert.notStrictEqual(await ev("document.querySelector('.atlas-toile').etat.lacet"), avant);
