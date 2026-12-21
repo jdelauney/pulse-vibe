@@ -2241,9 +2241,10 @@ test("qualite et tests : aucun texte livré ne les lance sans famille, morceau, 
 // Une famille tient sous 30 000 caractères, pas deux : « clean-code composants » fait 31 720, « clean-code securite » 35 288.
 // Au-delà, Claude Code enregistre la sortie dans un fichier et n'en montre qu'un aperçu. Les textes livrés citent donc une commande par famille
 // (l'outil accepte toujours plusieurs familles, mais aucune consigne ne le demande).
-test("qualite : aucun texte livré ne lance deux familles dans le même appel", () => {
+test("qualite : aucun texte livré ne lance deux familles entières dans le même appel (leurs checklists, oui : 6 000 caractères)", () => {
   const famille = "(?:clean-code|composants|securite|organisation)";
-  const combine = new RegExp(`pulse-aidd qualite ${famille}(?: ${famille})+`);
+  const combine = new RegExp(`pulse-aidd qualite ${famille}(?: ${famille})+(?!(?: ${famille})* --checklists)`);
+  assert.ok(!combine.test("`pulse-aidd qualite clean-code composants organisation --checklists`"), "auto-test : checklists réunies permises");
   const textes = [];
   for (const plugin of PLUGINS) textes.push(...fichiers(plugin, ".md").filter((f) => !f.includes(`${path.sep}tests${path.sep}`) && !f.includes("node_modules")));
   assert.ok(textes.length > 100, "textes relevés : " + textes.length);
@@ -2259,7 +2260,7 @@ test("agents de la boucle : chacun charge seulement les règles utiles", () => {
   assert.match(implementer, /Lire chaque sortie en entier, sans la couper/);
   const choix = lire(RACINE, "references", "qualite", "README.md");
   for (const famille of ["clean-code", "composants", "experience", "securite", "organisation"]) assert.match(choix, new RegExp(`\`${famille}\``), famille);
-  assert.match(agent("reviewer"), /`pulse-aidd qualite clean-code --checklists`/);
+  assert.match(agent("reviewer"), /`pulse-aidd qualite clean-code composants organisation --checklists`/);
   assert.match(agent("test-writer"), /`pulse-aidd tests ecrire gherkin/);
   assert.match(agent("test-runner"), /`pulse-aidd tests ecrire/);
   for (const nom of ["implementer", "reviewer", "test-writer", "test-runner"]) assert.match(agent(nom), /en entier/, `${nom} : règles lues en entier`);
@@ -2297,7 +2298,7 @@ test("correction ciblée : l'implementer reçoit les constats et charge leurs fa
     ["spirc", lire(RACINE, "skills", "spirc", "SKILL.md")],
     ["deleguer.md", lire(RACINE, "references", "deleguer.md")],
   ]) assert.match(texte, /familles de qualité (?:qu'ils|que les constats) concernent/, nom);
-  assert.match(lire(RACINE, "agents", "reviewer.md"), /`pulse-aidd qualite clean-code --checklists`/, "le reviewer charge lui-même les checklists de qualité");
+  assert.match(lire(RACINE, "agents", "reviewer.md"), /`pulse-aidd qualite clean-code composants organisation --checklists`/, "le reviewer charge lui-même les checklists de qualité");
   // Le message de délégation est écrit une fois (deleguer.md) ; les deux commandes y renvoient.
   assert.match(lire(RACINE, "references", "deleguer.md"), /familles de qualité de la tâche/);
   for (const skill of ["implement", "spirc"]) assert.match(lire(RACINE, "skills", skill, "SKILL.md"), /selon « Déléguer à l'implementer »/, skill);
@@ -2341,9 +2342,12 @@ test("une correction garde clean-code et la sécurité du code dès qu'elle touc
 
 test("spirc : le bout en bout se lance aussi en autonome, le rythme rapide est transmis, le profil « rapide » vaut -f", () => {
   const spirc = lire(RACINE, "skills", "spirc", "SKILL.md");
-  const groupe = spirc.slice(spirc.indexOf("### Test groupé"), spirc.indexOf("### Fin"));
-  assert.match(groupe, /\*\*En rythme complet\*\* : d.abord l'audit de sécurité de fin \(§ précédent\), puis « Tester de bout en bout »/, "Test groupé");
-  assert.match(spirc.slice(spirc.indexOf("### Fin")), /Rythme complet hors autonome, US faite : l'audit de sécurité de fin \(§ « Audit de sécurité de fin »\), puis « Tester de bout en bout »/, "Fin");
+  // Test groupé et Fin : lus en fin de plan seulement (skills/spirc/references/fin.md).
+  assert.match(spirc, /### Test groupé et Fin\n\n[^\n]*`pulse-aidd reference spirc\/fin\.md`/);
+  const fin = lire(RACINE, "skills", "spirc", "references", "fin.md");
+  const groupe = fin.slice(fin.indexOf("## Test groupé"), fin.indexOf("## Fin"));
+  assert.match(groupe, /\*\*En rythme complet\*\* : d.abord l'audit de sécurité de fin \(§ « Audit de sécurité de fin » de `\/pulse:spirc`\), puis « Tester de bout en bout »/, "Test groupé");
+  assert.match(fin.slice(fin.indexOf("## Fin")), /Rythme complet hors autonome, US faite : l'audit de sécurité de fin \(§ « Audit de sécurité de fin » de `\/pulse:spirc`\), puis « Tester de bout en bout »/, "Fin");
   assert.doesNotMatch(spirc, /^Hors autonome, US faite/m);
   // Le rythme rapide est transmis à l'implementer par le texte de délégation, écrit une fois.
   assert.match(spirc, /Déléguer à \*\*`pulse:implementer`\*\* selon « Déléguer à l'implementer »/);
