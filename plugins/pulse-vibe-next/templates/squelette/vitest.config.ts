@@ -18,5 +18,8 @@ export default defineConfig({
     include: ["{app,src}/**/*.test.{ts,tsx}", "tests/**/*.test.ts"],
     // Les tests simulent env ; src/config/__tests__/env.test.ts rétablit la validation.
     env: { SKIP_ENV_VALIDATION: "1" },
+    // Un test ou sa préparation peut démarrer une base : plusieurs secondes sur un ordinateur lent ou très occupé.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });

@@ -64,6 +64,7 @@ scripts/                     overview-pack/ (module de visite de /pulse:overview
                              decouper-recette.js (découpe une recette rédigée d'un seul tenant en index, étapes et tests ; vérifie la recomposition exacte),
                              entite.js (le générateur d'entité : description validée, fichiers écrits sans rien remplacer, gestes suivants) et entite-modeles.js (ses modèles de code, tirés de la recette liste),
                              verifier-entite.js (génère deux entités d'exemple sur le squelette et la recette connexion, puis contrôle, teste et construit ; --e2e : parcours Playwright sur une base PGlite)
+                             tests-en-parallele.js (nombre de fichiers de tests lancés en même temps par ces vérifications : un par cœur, 20 au plus)
 tests/                       tests du pack
 ```
 

@@ -18,8 +18,7 @@
 "use strict";
 
 const fs = require("fs");
-// Tests Vitest du projet : 20 en parallèle au plus (sans réglage, un par cœur ; le poste de l'auteur plante).
-const TESTS_EN_PARALLELE = 20;
+const { TESTS_EN_PARALLELE } = require("./tests-en-parallele");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
