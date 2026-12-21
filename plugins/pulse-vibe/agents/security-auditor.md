@@ -1,7 +1,7 @@
 ---
 name: security-auditor
 description: Vérifier le projet, ou ce qu'une réalisation a changé, avec la checklist sécurité (S1 à S13) et préparer une fiche de tests manuels, en lecture seule (commandes Pulse).
-disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree
+disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree, Skill, PowerShell
 model: opus
 effort: medium
 ---

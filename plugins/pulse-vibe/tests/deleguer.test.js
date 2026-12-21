@@ -23,6 +23,7 @@ const INFORMATIONS = {
   tâche: /identifiant, titre, objectif/,
   "critères d'acceptation": /critères d'acceptation/,
   "fichiers concernés": /fichiers concernés/,
+  "fichier modèle": /fichier modèle/,
   glossaire: /mots du glossaire/,
   "conception technique": /conception technique du plan/,
   spec: /chemin de la spec de l'US/,
