@@ -61,6 +61,15 @@ test("etape et questions mettent à jour tache, etape, questions et maj", () => 
   assert.ok(Date.parse(m.maj) >= Date.parse(avant));
 });
 
+test("étape commit en mode autonome : rappelle d'enchaîner dans le même tour ; rien aux autres étapes ni hors autonome", () => {
+  const d = projet();
+  lancer(d, "debut", "US-003", "--commande", "spirc", "--rythme", "rapide", "--autonome");
+  assert.strictEqual(lancer(d, "etape", "T1", "examen").stdout, "");
+  assert.match(lancer(d, "etape", "T1", "commit").stdout, /^Mode autonome : T1 .*même tour.*tâche suivante.*test groupé/);
+  lancer(d, "debut", "US-003", "--commande", "spirc", "--rythme", "complet");
+  assert.strictEqual(lancer(d, "etape", "T1", "commit").stdout, "");
+});
+
 test("fin supprime le marqueur ; sans marqueur, la commande nue n'affiche rien", () => {
   const d = projet();
   const vide = lancer(d);

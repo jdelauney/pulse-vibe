@@ -179,7 +179,7 @@ test("argumentsDirect : claude -p avec le prompt d'abord, les plugins du dépôt
   assert.deepStrictEqual(a.slice(a.indexOf("--plugin-dir"), a.indexOf("--plugin-dir") + 2), ["--plugin-dir", path.join("/depot", "plugins", "pulse-vibe")]);
   assert.ok(!a.includes(path.join("/depot", "plugins", "pulse-vibe-next")));
   assert.deepStrictEqual(a.slice(a.indexOf("--max-turns"), a.indexOf("--max-turns") + 2), ["--max-turns", "15"]);
-  assert.deepStrictEqual(a.slice(a.indexOf("--max-budget-usd"), a.indexOf("--max-budget-usd") + 2), ["--max-budget-usd", "5"]);
+  assert.deepStrictEqual(a.slice(a.indexOf("--max-budget-usd"), a.indexOf("--max-budget-usd") + 2), ["--max-budget-usd", "25"]);
   const bac = JSON.parse(a[a.indexOf("--settings") + 1]).sandbox;
   assert.strictEqual(bac.enabled, true);
   assert.ok(bac.filesystem.allowRead.includes(path.join(process.cwd(), ".env.local")), "la construction lit ses variables, chemin absolu");

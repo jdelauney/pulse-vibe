@@ -1220,6 +1220,20 @@ test("une coupure suivie d'autre chose, ou dans un sous-shell, reste refusée av
   refusPs("pulse-aidd qualite clean-code | Select-Object -First 2; Get-Date");
 });
 
+test("une sortie de règles jetée est refusée ; les erreurs seules, un fichier ou une autre commande passent", () => {
+  for (const c of [
+    "pulse-aidd qualite clean-code >/dev/null; pulse-aidd qualite organisation >/dev/null; cat src/core/shared/result.ts",
+    "pulse-aidd qualite clean-code > /dev/null 2>&1",
+    "pulse-aidd qualite clean-code 1>/dev/null",
+    "pulse-aidd qualite clean-code &>/dev/null",
+    "pulse-aidd pile contexte implement 2>/dev/null >/dev/null",
+    "pulse-aidd qualite clean-code >/dev/null | head -3",
+  ])
+    assert.match(refus(c).raison, /règles de Pulse/, c);
+  refusPs("pulse-aidd qualite clean-code > $null");
+  for (const c of ["pulse-aidd qualite clean-code 2>/dev/null", "pulse-aidd qualite clean-code > regles.txt", "pulse-aidd verifier >/dev/null", "pulse-aidd qualite clean-code; ls >/dev/null"]) passe(c);
+});
+
 test("une coupure qui déclenche un autre refus reste refusée, jamais réécrite", () => {
   const d = refus("pulse-aidd qualite clean-code | grep KEY .env");
   assert.strictEqual(sortieComplete({ command: "pulse-aidd qualite clean-code | grep KEY .env" }).permissionDecision, "deny");

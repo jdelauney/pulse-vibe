@@ -170,7 +170,7 @@ Annoncer l'avancement en une ligne : `T3 ✅ terminée · US-XXX : 3/6`.
 
 ✋ **Après chaque tâche** (sauf `-a`) : « Continuer avec T4 – <titre> ? » → « Continuer » / « Faire une pause ».
 
-Avec `-a` : commencer aussitôt la tâche suivante, dans le même tour, jusqu'au test groupé. Seuls une décision qui bloque toutes les tâches restantes et un blocage (`aide`) arrêtent la boucle avant ; une tâche longue se mène quand même, la reprise après compaction s'en charge.
+Avec `-a` : commencer aussitôt la tâche suivante, dans le même tour, jusqu'au test groupé. Seuls une décision qui bloque toutes les tâches restantes et un blocage (`aide`) arrêtent la boucle avant ; une conversation longue continue ; bloc de fin et `/clear` attendent le test groupé.
 
 **Garde-fou anti-secrets déclenché** : expliquer, corriger (avec un pack de pile, après `pulse-aidd pile contexte implement`), puis reprendre l'étape en cours.
 **Conversation longue** (hors mode autonome) : à la ligne `conversation-longue`, la question « Continuer avec T4 ? » devient « Continuer dans une conversation neuve (Recommandé) » (« celle-ci est longue, chaque réponse la relit ») / « Continuer ici » / « Faire une pause ». Neuve : terminer par les deux lignes à taper, `/clear` puis `/pulse:spirc <US-XXX>`, qui reprend grâce au plan et aux rapports.

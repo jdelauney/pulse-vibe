@@ -8,7 +8,8 @@
 // Pourquoi : dans claude plugin eval (2.1.309), chaque commande `!` d'un skill est déclarée en échec, même réussie
 // (le shell ne peut pas écrire son fichier de suivi, …/tmp/claude-<uid>/cwd-…, monté en lecture seule) : aucune
 // commande Pulse ne peut y démarrer. Le rapport s'écrit dans outils/evals/resultats/direct-<date>/ au format que lit
-// mesurer.js. Variables : RUNS (essais par cas, 1), PLAFOND (dollars par essai, 5), PACK (next : ajoute le pack),
+// mesurer.js. Variables : RUNS (essais par cas, 1), PLAFOND (dollars par essai, 25 : Claude voit ce plafond, et trop bas
+// il saute des assistants ou s'arrête avant la fin), PACK (next : ajoute le pack),
 // MODELES_AGENTS (« reviewer=sonnet,ux-reviewer=sonnet » : les essais tournent sur une copie des plugins où ces agents
 // changent de modèle, pour comparer deux séries avec mesurer.js --comparer).
 "use strict";
@@ -23,6 +24,7 @@ const { LECTURE, HORS_BAC } = require("../../plugins/pulse-vibe/scripts/bac-a-sa
 
 const OUTILS_ACCORDES = ["Write", "Edit", "Bash(pulse-aidd *)", "Bash(git *)", "Bash(node *)"];
 const OUTILS_PACK = ["Bash(npm *)", "Bash(npx *)"];
+const PLAFOND_DEFAUT = "25";
 
 /** L'environnement des essais : sous-agents au premier plan, sinon une session claude -p se termine avant leur réponse ;
  * PATH : les bin/ des plugins essayés en tête, sans les plugins pulseia installés sur le poste (sous WSL, le PATH de Windows
@@ -169,7 +171,7 @@ function argumentsDirect(cas, depot, env, projet = process.cwd()) {
     "--plugin-dir", path.join(depot, "plugins", "pulse-vibe"),
     ...(pack ? ["--plugin-dir", path.join(depot, "plugins", "pulse-vibe-next")] : []),
     "--max-turns", String(cas.maxTours),
-    "--max-budget-usd", env.PLAFOND || "5",
+    "--max-budget-usd", env.PLAFOND || PLAFOND_DEFAUT,
     "--output-format", "stream-json", "--verbose",
     "--settings", JSON.stringify(bacAEssai(projet)),
     "--allowedTools", ...outils,
@@ -272,4 +274,4 @@ function lancer(extra, env, { depot, dossierCas, resultats }) {
   return 0;
 }
 
-module.exports = { OUTILS_ACCORDES, OUTILS_PACK, envEval, binsDepot, valeur, entete, lireCas, lireTrace, noter, argumentsDirect, ecrireRapport, choisirCas, lancer, lireModeles, depotEssai };
+module.exports = { OUTILS_ACCORDES, OUTILS_PACK, PLAFOND_DEFAUT, envEval, binsDepot, valeur, entete, lireCas, lireTrace, noter, argumentsDirect, ecrireRapport, choisirCas, lancer, lireModeles, depotEssai };
