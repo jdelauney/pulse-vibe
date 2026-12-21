@@ -2,10 +2,7 @@
 // par le navigateur se choisissent librement. Le SVG n'y figure pas : il peut contenir du script.
 
 export type TypeReconnu =
-  | "image/jpeg"
-  | "image/png"
-  | "image/webp"
-  | "application/pdf";
+  "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
 
 /** Nombre d'octets à lire au début du fichier pour reconnaître son type. */
 export const OCTETS_DE_SIGNATURE = 12;

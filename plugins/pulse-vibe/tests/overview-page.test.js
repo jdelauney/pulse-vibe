@@ -22,6 +22,18 @@ const navigateur = trouverNavigateur();
 const sansNavigateur = navigateur ? false : "aucun navigateur (Chrome, Edge ou Chromium) sur ce poste";
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Une valeur qui suit la mise en page (zoom ajusté, place à l'écran) se lit une fois posée : trois lectures égales de suite.
+async function posee(lire) {
+  let valeur = await lire();
+  for (let i = 0, egales = 0; i < 100 && egales < 3; i++) {
+    await attendre(50);
+    const suivante = await lire();
+    egales = suivante === valeur ? egales + 1 : 0;
+    valeur = suivante;
+  }
+  return valeur;
+}
+
 function page(nom) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), `pulse-overview-page-${nom}-`));
   fs.cpSync(path.join(__dirname, "fixtures", "overview", nom), d, { recursive: true });
@@ -54,16 +66,24 @@ async function session(fichier) {
   const adresse = "file:///" + fichier.replace(/\\/g, "/").replace(/^\//, "");
   // Les schémas Mermaid se dessinent après l'affichage de la vue : on attend chacun (dessin ou phrase de repli).
   const schemasPrets = async () => {
-    for (let i = 0; i < 50 && !(await ev("[...document.querySelectorAll('.schema-mermaid')].every((c) => c.querySelector('svg, .vide'))")); i++) await attendre(100);
+    for (let i = 0; i < 150 && !(await ev("[...document.querySelectorAll('.schema-mermaid')].every((c) => c.querySelector('svg, .vide'))")); i++) await attendre(100);
   };
   const aller = async (hash) => {
-    await ev(`location.hash = ${JSON.stringify(hash)}`);
+    // La page a fini de traiter le changement d'adresse (son écouteur, posé avant celui-ci) quand la promesse se résout.
+    await ev(`new Promise((r) => { const avant = location.href; addEventListener('hashchange', () => setTimeout(r, 0), { once: true }); location.hash = ${JSON.stringify(hash)}; if (location.href === avant) r(); })`);
     await attendre(150);
     await schemasPrets();
   };
-  await s.envoyer("Page.navigate", { url: adresse });
-  await attendre(800);
-  return { s, ev, aller, erreurs, requetes, adresse, schemasPrets };
+  // Machine lente : on attend l'affichage de la première vue, pas une durée fixe. La marque écarte la page d'avant un rechargement.
+  const charger = async (methode, options) => {
+    await ev("window.pageDAvant = true");
+    await s.envoyer(methode, options);
+    for (let i = 0; i < 300 && !(await ev("!window.pageDAvant && document.readyState === 'complete' && Boolean(document.querySelector('main h1'))")); i++) await attendre(100);
+    await schemasPrets();
+    await attendre(200);
+  };
+  await charger("Page.navigate", { url: adresse });
+  return { s, ev, aller, erreurs, requetes, adresse, schemasPrets, recharger: () => charger("Page.reload", {}) };
 }
 
 test("page : réservation, aucune erreur ni ressource réseau, chaque vue du menu s'affiche", { skip: sansNavigateur, timeout: 90000 }, async () => {
@@ -106,16 +126,14 @@ test("page : diagramme avec sa lecture en texte, élément surligné par l'adres
     const hauteur = await ev("document.querySelector('.schema-vue').clientHeight / innerHeight");
     assert.ok(hauteur >= 0.2 - 0.01 && hauteur <= 0.5 + 0.01, "hauteur du schéma : " + hauteur);
     const zoom = () => ev("document.querySelector('.niveau-zoom').textContent");
-    const avant = await zoom();
+    const avant = await posee(zoom);
     await ev("document.querySelector('.bouton-schema[aria-label=\"Zoom avant\"]').click()");
     assert.notStrictEqual(await zoom(), avant, "zoom avant");
     await ev("document.querySelector('.bouton-schema[aria-label^=\"Ajuster\"]').click()");
-    assert.ok(Math.abs(parseInt(await zoom()) - parseInt(avant)) <= 2, "ajuster revient à la place (une barre de défilement peut changer la largeur d'un point)");
+    assert.ok(Math.abs(parseInt(await posee(zoom)) - parseInt(avant)) <= 2, "ajuster revient à la place (une barre de défilement peut changer la largeur d'un point)");
     // La page peut encore défiler vers le schéma : attendre que sa place ne bouge plus avant de viser.
     const place = () => ev("JSON.stringify(document.querySelector('.schema-vue').getBoundingClientRect())");
-    let zone = await place();
-    for (let i = 0; i < 40; i++) { await attendre(50); const z = await place(); if (z === zone) break; zone = z; }
-    zone = JSON.parse(zone);
+    const zone = JSON.parse(await posee(place));
     await s.envoyer("Input.dispatchMouseEvent", { type: "mouseWheel", x: zone.x + zone.width / 2, y: zone.y + zone.height / 2, deltaX: 0, deltaY: -300 });
     const changer = async (lire, ancien) => { for (let i = 0; i < 40 && (await lire()) === ancien; i++) await attendre(50); return lire(); };
     assert.notStrictEqual(await changer(zoom, avant), avant, "la molette zoome");
@@ -523,7 +541,7 @@ test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre
   fs.writeFileSync(mod, MODULE_PACK);
   ecrireInventaire(dossierVisite(d).dossier, new Collecte(d, { pack: mod }).lancer().toJSON());
   const p = construire(d);
-  const { s, ev, aller, schemasPrets } = await session(p.page);
+  const { s, ev, aller, schemasPrets, recharger } = await session(p.page);
   const attendreQue = async (expr) => {
     for (let i = 0; i < 40 && !(await ev(expr)); i++) await attendre(50);
     return ev(expr);
@@ -575,8 +593,7 @@ test("page : outils du lot U (VS Code, recherche, filtre, export, survol, suivre
     await aller("#vue=fiche&element=table%3Acreneaux");
     await ev("document.querySelector('.bouton-note').click()");
     await ev("(() => { const z = document.querySelector('.zone-note'); z.value = 'Pourquoi des places ?'; z.dispatchEvent(new Event('input')); })()");
-    await s.envoyer("Page.reload");
-    await attendre(800);
+    await recharger();
     await aller("#vue=fiche&element=table%3Acreneaux");
     assert.strictEqual(await ev("document.querySelector('.zone-note').value"), "Pourquoi des places ?");
     await aller("#vue=notes");

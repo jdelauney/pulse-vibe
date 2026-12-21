@@ -104,7 +104,7 @@ test("construire : page et données dans le dossier Git, donnees.js sûr, fichie
   assert.match(r.stdout, /Faits relevés : \d+ décrits/);
   const { dossier, git: dansGit } = dossierVisite(d);
   assert.ok(dansGit);
-  assert.strictEqual(path.dirname(dossier), path.resolve(d, ".git"));
+  assert.strictEqual(path.dirname(dossier), path.join(fs.realpathSync.native(d), ".git"), "Git rend le chemin réel (sans nom court de Windows)");
   for (const f of ["index.html", "overview.css", "overview.js", "vues/processus.js", "donnees/inventaire.json", "donnees/vues.json", "donnees/donnees.js"]) assert.ok(fs.existsSync(path.join(dossier, f)), f);
   assert.deepStrictEqual(fs.readdirSync(d).sort(), fs.readdirSync(path.join(ESSAIS, "reservation")).concat(".git").sort(), "rien d'ajouté dans le projet");
   fs.writeFileSync(path.join(dossier, "vues", "ancienne-vue.js"), "");

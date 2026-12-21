@@ -27,7 +27,8 @@ const DEPOT = path.join(__dirname, "..");
 const CLI = path.join(DEPOT, "cli");
 const WINDOWS = process.platform === "win32";
 const garder = process.argv.includes("--garder");
-const base = fs.mkdtempSync(path.join(os.tmpdir(), "pulseia-paquet-"));
+// Chemin réel : Git rend toujours celui-là, jamais un nom court de Windows (RUNNER~1).
+const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "pulseia-paquet-")));
 const maison = path.join(base, "maison");
 const prefixe = path.join(base, "prefixe");
 fs.mkdirSync(maison);
@@ -212,10 +213,11 @@ else {
   const dossierVisite = path.dirname(pageVisite);
   const manquants = ["index.html", path.join("donnees", "donnees.js")].filter((f) => !fs.existsSync(path.join(dossierVisite, f)));
   if (manquants.length) ecart(`visite incomplète, absents : ${manquants.join(", ")}`);
-  if (!path.resolve(dossierVisite).startsWith(path.resolve(projetVisite, ".git"))) ecart(`visite rangée hors du dossier Git : ${dossierVisite}`);
+  const dansGit = path.resolve(dossierVisite).startsWith(path.resolve(projetVisite, ".git"));
+  if (!dansGit) ecart(`visite rangée hors du dossier Git : ${dossierVisite}`);
   const autres = visite.sortie.split("\n").filter((l) => !l.startsWith("Page de la visite : ") && (l.includes(base) || /[A-Za-z]:\\|\/home\/|\/Users\//.test(l)));
   if (autres.length) ecart(`chemin du poste dans la sortie de pulse-aidd overview : ${autres[0]}`);
-  if (!manquants.length && !autres.length) ok("pulse-aidd overview : page et données rangées dans le dossier Git, sortie sans chemin du poste");
+  if (!manquants.length && dansGit && !autres.length) ok("pulse-aidd overview : page et données rangées dans le dossier Git, sortie sans chemin du poste");
 }
 arreterSiEcart();
 

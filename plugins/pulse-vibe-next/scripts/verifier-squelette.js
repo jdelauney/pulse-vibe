@@ -609,7 +609,8 @@ function accorderBiome(fichier, versionBiome) {
 async function principal() {
   const opts = lireArguments(process.argv.slice(2));
   const temporaire = !opts.dossier;
-  const dossier = opts.dossier || fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-squelette-"));
+  // Chemin réel : sous Windows, un nom court (RUNNER~1) ferait charger deux fois un même paquet pendant les tests.
+  const dossier = opts.dossier || fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-squelette-")));
   // Chaque vérification laissait environ 800 Mo dans le dossier temporaire du système.
   process.on("exit", (code) => {
     const message = rangerDossier({ dossier, temporaire, garder: opts.garder, echec: code !== 0 });

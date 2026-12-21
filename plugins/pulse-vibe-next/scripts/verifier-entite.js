@@ -169,7 +169,7 @@ function preparerBoutEnBout(dossier, pglite) {
 
 async function principal() {
   const opts = lireArguments(process.argv.slice(2));
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-entite-"));
+  const dossier = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-entite-")));
   const descriptions = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-entite-descriptions-"));
   let reussi = false;
   let retirerBase = () => {};

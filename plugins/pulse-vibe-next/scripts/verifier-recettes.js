@@ -375,7 +375,7 @@ function verifierChaine(recettes, { projet = null, garder = false, hebergement =
   try {
     if (temporaire) {
       const { creerSquelette } = require("./squelette");
-      dossier = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-recettes-"));
+      dossier = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-next-recettes-")));
       creerSquelette({ nom: "Projet de vérification", description: "Vérification automatique des recettes.", base, hebergement, dossier });
       lancer("npm", ["install", "--no-audit", "--no-fund"], dossier);
     }

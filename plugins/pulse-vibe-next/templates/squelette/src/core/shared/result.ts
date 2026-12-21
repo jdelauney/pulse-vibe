@@ -1,7 +1,6 @@
 // Résultat d'une opération du métier : une erreur attendue est une valeur, jamais une exception.
 export type Result<T, E extends string> =
-  | { ok: true; valeur: T }
-  | { ok: false; raison: E };
+  { ok: true; valeur: T } | { ok: false; raison: E };
 
 export function ok<T>(valeur: T): Result<T, never> {
   return { ok: true, valeur };
