@@ -297,7 +297,7 @@ Organisation générale : voir « Organisation des fichiers » dans `docs/techni
 
 | Risque | Tâche | Ce qu'on prévoit |
 |---|---|---|
-| aucun identifié | | |
+| La page montre toujours une liste vide, donc aucun total à l'écran | T2 | Voulu pour cette version, décidé par vous le 2026-10-23 ; « Ajouter un article » sera une autre US |
 
 ## Journal
 

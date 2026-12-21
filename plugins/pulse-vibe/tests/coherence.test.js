@@ -919,6 +919,7 @@ test("spirc : en autonome, une décision arrête seulement sa tâche ; petits ch
   assert.match(texte, /Vous pouvez faire autre chose : je note mes questions et vous les pose toutes ensemble/);
   assert.match(texte, /« Garder ce choix \(Recommandé\) » \/ « Changer ce choix »/);
   assert.match(texte, /\*\*Conversation longue\*\* \(hors mode autonome\)/);
+  assert.match(texte, /dans le même tour, jusqu'au test groupé[^\n]*conversation longue continue[^\n]*`\/clear` attendent le test groupé/);
   const marqueur = texte.split("**Marqueur de réalisation**")[1].split("\n\n")[0];
   for (const etape of ["test", "realisation", "examen", "commit", "questions", "test-groupe"]) assert.match(marqueur, new RegExp("`" + etape + "`"), etape);
   assert.match(texte, /pulse-aidd realisation fin/);

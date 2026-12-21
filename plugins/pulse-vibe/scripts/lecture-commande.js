@@ -37,6 +37,7 @@ const INTERPRETES = {
  * `entrees` : le texte des heredocs et here-strings du segment (lu seulement si le segment est un shell).
  * `lectures` : les fichiers lus par une redirection d'entrée (`< fichier`).
  * `ecritures` : les fichiers écrits par une redirection de sortie (`> fichier`, `>> fichier`, `&> fichier`).
+ * `sortieJetee` : la sortie normale part dans le vide (`> /dev/null`, `&> /dev/null`, `> $null`, `> nul`) ; `2> /dev/null` ne jette que les erreurs.
  */
 function decouper(script, dialecte = "bash") {
   const posix = dialecte === "bash";
@@ -46,6 +47,8 @@ function decouper(script, dialecte = "bash") {
   let entrees = [];
   let lectures = [];
   let ecritures = [];
+  let sortieJetee = false;
+  let fluxErreurs = false; // la redirection en cours porte un numéro autre que 1 (`2>`)
   let apresTube = false;
   let mot = null;
   let redirection = null; // "entree" ou "sortie" : le prochain mot est une cible de redirection, pas un argument
@@ -58,7 +61,10 @@ function decouper(script, dialecte = "bash") {
     if (mot !== null) {
       if (redirection) {
         if (redirection === "entree") lectures.push(mot);
-        else if (redirection === "sortie") ecritures.push(mot); // « flux » (`>&2`) : renvoi vers un flux, pas un fichier
+        else if (redirection === "sortie") {
+          ecritures.push(mot); // « flux » (`>&2`) : renvoi vers un flux, pas un fichier
+          if (!fluxErreurs && /^(\/dev\/null|\$null|nul)$/i.test(mot)) sortieJetee = true;
+        }
         redirection = null;
       } else if (texteEnvoye) {
         entrees.push(mot);
@@ -70,13 +76,14 @@ function decouper(script, dialecte = "bash") {
   // Termine le segment courant ; les heredocs ouverts lui appartiennent.
   const finirSegment = () => {
     finirMot();
-    const seg = { mots, entrees, lectures, ecritures, apresTube };
+    const seg = { mots, entrees, lectures, ecritures, sortieJetee, apresTube };
     if (mots.length || entrees.length || lectures.length || ecritures.length) segments.push(seg);
     for (const h of heredocsEnAttente) if (!h.segment) h.segment = seg;
     mots = [];
     entrees = [];
     lectures = [];
     ecritures = [];
+    sortieJetee = false;
     apresTube = false;
   };
   const ajouter = (c) => (mot = (mot || "") + c);
@@ -189,6 +196,7 @@ function decouper(script, dialecte = "bash") {
       if (c === "&" && script[i + 1] === ">") {
         finirMot();
         redirection = "sortie";
+        fluxErreurs = false;
         i += script[i + 2] === ">" ? 3 : 2;
         continue;
       }
@@ -225,6 +233,7 @@ function decouper(script, dialecte = "bash") {
       ajouter(script.slice(i, apres));
       i = apres;
     } else if (c === ">" || c === "<") {
+      fluxErreurs = mot !== null && /^\d+$/.test(mot) && mot !== "1";
       if (mot !== null && (/^\d+$/.test(mot) || (dialecte === "powershell" && mot === "*"))) mot = null;
       finirMot();
       redirection = c === "<" ? "entree" : "sortie";
@@ -287,7 +296,7 @@ function commandesSimples(script, dialecte = "bash", profondeur = 0, resultat = 
   if (profondeur > PROFONDEUR_MAX || !script) return resultat;
   const { segments, sousScripts } = decouper(String(script), dialecte);
   for (const s of segments)
-    deplier(s.mots, { entrees: s.entrees, lectures: s.lectures, ecritures: s.ecritures, apresTube: s.apresTube, dialecte, affectations: [], viaXargs: false, viaFind: false, ...extra }, profondeur, resultat);
+    deplier(s.mots, { entrees: s.entrees, lectures: s.lectures, ecritures: s.ecritures, sortieJetee: s.sortieJetee, apresTube: s.apresTube, dialecte, affectations: [], viaXargs: false, viaFind: false, ...extra }, profondeur, resultat);
   for (const sous of sousScripts) commandesSimples(sous, dialecte, profondeur + 1, resultat, { ...extra, dansSubstitution: true });
   return resultat;
 }
