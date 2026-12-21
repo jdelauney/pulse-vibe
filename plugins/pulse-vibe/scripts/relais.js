@@ -36,9 +36,12 @@ const RESUME_COURT =
   "Laissez de côté le contenu des fichiers et les longues sorties : le plan (aidd_docs/tasks/), la mémoire (aidd_docs/memory/) et Git gardent l'état, " +
   "et Pulse redonne après la compaction les derniers messages de la personne, la fin de la dernière réponse, les fichiers modifiés et les dernières commandes.";
 
-/** Dossier des notes d'un projet (dossier temporaire de la machine, jamais dans le projet). */
+/** Dossier des notes de tous les projets (dossier temporaire de la machine, jamais dans un projet). */
+const baseNotes = () => process.env.PULSE_RELAIS_DIR || path.join(os.tmpdir(), "pulse-relais");
+
+/** Dossier des notes d'un projet. */
 function dossierNotes(racine) {
-  const base = process.env.PULSE_RELAIS_DIR || path.join(os.tmpdir(), "pulse-relais");
+  const base = baseNotes();
   const brut = String(racine).replace(/\\/g, "/");
   const nom = process.platform === "win32" ? brut.toLowerCase() : brut;
   return path.join(base, crypto.createHash("sha1").update(nom).digest("hex").slice(0, 16));
@@ -184,4 +187,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { finDeFichier, carte, finDeConversation, motsDeLaPersonne, dossierNotes, RESUME_COURT };
+module.exports = { finDeFichier, carte, finDeConversation, motsDeLaPersonne, baseNotes, dossierNotes, RESUME_COURT };

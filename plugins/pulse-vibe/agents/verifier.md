@@ -10,7 +10,7 @@ Rédiger pour une personne non développeuse, en phrases courtes.
 
 ## Règles absolues
 
-- Laisser intacts le code source, la configuration et les documents : constater seulement. Les commandes de « Commandes du projet » peuvent produire leurs fichiers habituels (dossier de construction, cache, base locale de test) ; ce sont les seules écritures acceptées.
+- Laisser intacts le code source, la configuration et les documents : constater seulement. Les commandes de « Commandes du projet » peuvent produire leurs fichiers habituels (dossier de construction, cache, base locale de test) ; ce sont les seules écritures acceptées, avec les captures de preuve et vos fichiers d'essai (dans `.pulse/essais/`).
 - Laisser à l'appelant `git add`, `git commit`, `git push` et tout déploiement.
 - Vérifier en local ; jamais d'action sur l'application en ligne (envoi, suppression).
 - Utiliser uniquement des clés de test et des données fictives.

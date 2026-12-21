@@ -26,9 +26,12 @@ function cle(entree) {
   return valide(e.agent_id) ? `${e.session_id}-${e.agent_id}` : e.session_id;
 }
 
+/** Dossier des relevés de tous les projets. */
+const baseTours = () => process.env.PULSE_TOURS_DIR || path.join(os.tmpdir(), "pulse-tours");
+
 /** Dossier des relevés d'un projet, une empreinte de sa racine Git par projet. */
 function dossierEtat(racine) {
-  const base = process.env.PULSE_TOURS_DIR || path.join(os.tmpdir(), "pulse-tours");
+  const base = baseTours();
   const brut = String(racine).replace(/\\/g, "/");
   const nom = process.platform === "win32" ? brut.toLowerCase() : brut;
   return path.join(base, crypto.createHash("sha1").update(nom).digest("hex").slice(0, 16));
@@ -285,6 +288,20 @@ function effacerTour(entree, racine) {
   }
 }
 
+/** Tous les fichiers relevés pour ce projet, sessions et agents réunis (relevés de moins de 24 h, voir elaguer). */
+function fichiersEcrits(racine) {
+  const dossier = dossierEtat(racine);
+  const ecrits = new Set();
+  try {
+    for (const nom of fs.readdirSync(dossier)) {
+      if (nom.endsWith(".fichiers")) for (const l of fs.readFileSync(path.join(dossier, nom), "utf8").split("\n")) if (l) ecrits.add(l);
+    }
+  } catch (e) {
+    // aucun relevé
+  }
+  return ecrits;
+}
+
 /** La racine du dépôt ou du worktree qui contient `cwd`, ou null hors dépôt. */
 function racineGit(cwd) {
   try {
@@ -295,5 +312,5 @@ function racineGit(cwd) {
   }
 }
 
-module.exports = { cle, dossierEtat, noter, parRacine, lireTour, ecrireTour, ecrireRelances, marquerLus, effacerTour, racineGit, noterControle, erreursCorrigees, effacerControles, rappelFait };
+module.exports = { cle, baseTours, dossierEtat, fichiersEcrits, noter, parRacine, lireTour, ecrireTour, ecrireRelances, marquerLus, effacerTour, racineGit, noterControle, erreursCorrigees, effacerControles, rappelFait };
 

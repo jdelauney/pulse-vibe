@@ -236,11 +236,18 @@ async function ouvrir(chemin, { delai = 60000, env = process.env, visible = fals
   const { brut, attendre, ecouter, perdre } = relier(ws, { delai });
   processus.on("exit", () => perdre("le navigateur s'est arrêté pendant le travail"));
 
-  const { targetId } = await brut("Target.createTarget", { url: "about:blank" });
-  const { sessionId } = await brut("Target.attachToTarget", { targetId, flatten: true });
+  let sessionId;
   const envoyer = (method, params) => brut(method, params, sessionId);
-  await envoyer("Page.enable");
-  await envoyer("Runtime.enable");
+  try {
+    const { targetId } = await brut("Target.createTarget", { url: "about:blank" });
+    ({ sessionId } = await brut("Target.attachToTarget", { targetId, flatten: true }));
+    await envoyer("Page.enable");
+    await envoyer("Runtime.enable");
+  } catch (e) {
+    ws.close();
+    await nettoyer();
+    throw e;
+  }
 
   return {
     envoyer,
