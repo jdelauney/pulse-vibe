@@ -233,9 +233,99 @@ test("captures d'une US : gardées en cours, sans dépôt distant ou avant l'env
   assert.ok(!p.existe("aidd_docs/captures/US-001"));
 });
 
+/** Un projet où debug.png et src/essai.js sont proposés. */
+function avecProposes() {
+  const p = projet();
+  p.ecrire("avant.txt");
+  p.debut();
+  p.ecrire("debug.png", "image");
+  p.ecrire("src/essai.js", "essai");
+  return p;
+}
+const lire = (p, rel) => fs.readFileSync(path.join(p.d, rel), "utf8");
+
+test("ecarter puis recuperer rend le même fichier au même endroit, et ne le propose plus", () => {
+  const p = avecProposes();
+  assert.deepStrictEqual(p.menage("ecarter", "debug.png", "./src/essai.js"), ["ecarte: debug.png", "ecarte: src/essai.js"]);
+  assert.ok(!p.existe("debug.png") && !p.existe("src/essai.js"));
+  assert.strictEqual(p.git("status", "--porcelain").trim(), "?? avant.txt", "la corbeille reste invisible pour Git");
+  assert.match(p.menage("corbeille").join("\n"), /^corbeille: 2 fichiers\ndans-corbeille: debug\.png le=\d{4}-\d\d-\d\d · 1 Ko\ndans-corbeille: src\/essai\.js /);
+  fs.rmSync(path.join(p.d, "src"), { recursive: true });
+  assert.deepStrictEqual(p.menage("recuperer", "src/essai.js"), ["recupere: src/essai.js"]);
+  assert.strictEqual(lire(p, "src/essai.js"), "essai");
+  assert.deepStrictEqual(p.proposes(), []);
+  p.menage("recuperer", "debug.png");
+  assert.deepStrictEqual(p.menage("corbeille"), ["corbeille: vide"]);
+});
+
+test("recuperer n'écrase pas un fichier recréé, et rend la dernière version écartée", () => {
+  const p = avecProposes();
+  p.menage("ecarter", "debug.png");
+  p.ecrire("debug.png", "nouvelle");
+  const r = p.lancer("menage.js", "recuperer", "debug.png");
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stdout, /^refus: debug\.png – un fichier est déjà à cette place/);
+  assert.strictEqual(lire(p, "debug.png"), "nouvelle");
+  p.menage("ecarter", "debug.png");
+  p.menage("recuperer", "debug.png");
+  assert.strictEqual(lire(p, "debug.png"), "nouvelle");
+  assert.strictEqual(p.menage("corbeille")[0], "corbeille: 1 fichier", "la première version reste récupérable");
+  assert.strictEqual(p.lancer("menage.js", "recuperer", "inconnu.txt").status, 2);
+});
+
+test("ecarter et garder refusent tout fichier hors de la liste, et ne touchent alors à rien", () => {
+  const p = avecProposes();
+  const dehors = p.ecrire(path.join(p.tmp, "dehors.txt"));
+  for (const f of [".env.local", "cle.pem", "client_secret_1.json"]) p.ecrire(f, "secret");
+  for (const action of ["ecarter", "garder"])
+    for (const f of [".env.local", "cle.pem", "client_secret_1.json", "index.html", "avant.txt", "../tmp/dehors.txt", dehors, ".", "src", ".git/config", "absent.txt"]) {
+      const r = p.lancer("menage.js", action, "debug.png", f);
+      assert.strictEqual(r.status, 2, `${action} ${f}`);
+      assert.match(r.stdout, /^refus: /);
+      assert.doesNotMatch(r.stdout, /debug\.png/);
+    }
+  for (const f of ["debug.png", ".env.local", "cle.pem", "index.html", "avant.txt"]) assert.ok(p.existe(f), f);
+  assert.ok(fs.existsSync(dehors));
+  assert.deepStrictEqual(p.menage("corbeille"), ["corbeille: vide"]);
+  assert.deepStrictEqual(p.proposes(), ["debug.png", "src/essai.js"]);
+});
+
+test("un fichier gardé n'est plus proposé, même à la réalisation suivante, tant que son contenu ne change pas", () => {
+  const p = avecProposes();
+  assert.deepStrictEqual(p.menage("garder", "debug.png"), ["retenu: debug.png"]);
+  assert.deepStrictEqual(p.proposes(), ["src/essai.js"]);
+  p.debut();
+  assert.deepStrictEqual(p.proposes(), ["src/essai.js"]);
+  p.ecrire("debug.png", "autre image");
+  assert.deepStrictEqual(p.proposes(), ["debug.png", "src/essai.js"]);
+});
+
+test("la corbeille se vide après 7 jours, et survit à la suppression d'un worktree", () => {
+  const p = avecProposes();
+  p.menage("ecarter", "debug.png");
+  const base = path.join(p.d, ".git", "pulse-corbeille");
+  const [lot] = fs.readdirSync(base);
+  p.menage("--appliquer");
+  assert.deepStrictEqual(fs.readdirSync(base), [lot], "récente : gardée");
+  fs.renameSync(path.join(base, lot), path.join(base, `${Date.now() - 8 * 24 * 3600 * 1000}-1`));
+  fs.mkdirSync(path.join(base, "notes"));
+  assert.ok(p.menage().some((l) => l.startsWith("sur: corbeille de plus de 7 jours")));
+  p.menage("--appliquer");
+  assert.deepStrictEqual(fs.readdirSync(base), ["notes"]);
+
+  const copie = path.join(p.d, "..", "copie");
+  p.git("worktree", "add", "-q", copie, "-b", "us-001");
+  const dans = { ...p, lancer: (s, ...a) => spawnSync(process.execPath, [path.join(SCRIPTS, s), ...a], { cwd: copie, encoding: "utf8" }) };
+  dans.lancer("realisation.js", "debut", "US-001", "--commande", "spirc", "--rythme", "complet");
+  fs.writeFileSync(path.join(copie, "trace.txt"), "t");
+  assert.match(dans.lancer("menage.js", "ecarter", "trace.txt").stdout, /^ecarte: trace\.txt/);
+  p.git("worktree", "remove", "--force", copie);
+  assert.match(p.menage("corbeille").join("\n"), /dans-corbeille: trace\.txt /);
+});
+
 test("une option inconnue s'arrête avec l'usage, sans rien effacer", () => {
   const p = projet();
   p.ecrire(".pulse/essais/a.js");
-  for (const a of [["--aplliquer"], ["--appliquer", "."], ["*"]]) assert.strictEqual(p.lancer("menage.js", ...a).status, 1);
+  for (const a of [["--aplliquer"], ["--appliquer", "."], ["*"], ["ecarter"], ["garder"], ["recuperer"], ["recuperer", "a", "b"], ["ecarter", "--force", "a"], ["corbeille", "a"]]) assert.strictEqual(p.lancer("menage.js", ...a).status, 1);
   assert.ok(p.existe(".pulse/essais/a.js"));
 });

@@ -3,6 +3,13 @@
 //
 //   pulse-aidd menage               liste, sans rien écrire ni effacer
 //   pulse-aidd menage --appliquer   efface le groupe « sur », et lui seul
+//   pulse-aidd menage ecarter <fichiers…>    met dans la corbeille des fichiers de a-confirmer, tous ou aucun
+//   pulse-aidd menage garder <fichiers…>     retient le refus : plus proposés tant que leur contenu ne change pas
+//   pulse-aidd menage corbeille              liste la corbeille
+//   pulse-aidd menage recuperer <fichier>    remet à sa place la dernière version écartée, sans écraser un fichier présent
+//
+// Corbeille : pulse-corbeille/<date>-<pid>/ dans le dossier Git commun (elle survit à la suppression d'un worktree), un
+// manifeste.json par mise à l'écart ; --appliquer retire ce qui a plus de 7 jours.
 //
 // Deux groupes :
 //   sur          ce que Pulse a créé lui-même : liste fermée (SOURCES ci-dessous), nom et emplacement exacts, avec un délai
@@ -21,17 +28,25 @@
 //   a-confirmer: <chemin> ecrit-par=<claude|inconnu> cite-par=<n>
 //   garde: <chemin> – <raison>
 //   efface: <n> fichiers · <taille>                 avec --appliquer
-// Codes : 0 fait, 1 usage. Un fichier qui résiste (ouvert ailleurs) est gardé, avec sa raison ; le reste continue.
+//   ecarte: <chemin> ; retenu: <chemin> ; recupere: <chemin> ; refus: <chemin> – <raison>
+//   corbeille: vide|<n> fichiers ; dans-corbeille: <chemin> le=<date> · <taille>
+// Codes : 0 fait, 1 usage, 2 refus (rien n'a changé). Un fichier qui résiste (ouvert ailleurs) est gardé, avec sa raison ; le reste continue.
 // Chaque condition est revérifiée juste avant l'effacement. Un lien ou une jonction s'efface sans être suivi.
 "use strict";
 
+const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
 const DELAI_MS = 24 * 3600 * 1000;
+const CORBEILLE_MS = 7 * DELAI_MS;
 const LIGNES_MAX = 20;
+const NOM_CORBEILLE = "pulse-corbeille";
+const LOT = /^(\d{13})-\d+$/; // <date en ms>-<pid>
+// Les clés téléchargées, mêmes noms que templates/gitignore.template ; les .env* passent par chemins-sensibles.js.
+const CLE = /(^|\/)(client_secret[^/]*\.json|[^/]*service-account[^/]*\.json|[^/]*\.(pem|key|p12|pfx)|\.dev\.vars|\.envrc)$/i;
 const NOM_RELEVE = "pulse-menage.json";
 const ESSAIS = ".pulse/essais";
 const EMPREINTE = /^[0-9a-f]{16}$/;
@@ -160,6 +175,14 @@ const capturesUs = (racine) => {
   return noms(base).filter((n) => /^US-\d{3,}$/.test(n) && vraiDossier(path.join(base, n)) && !suivi(racine, `aidd_docs/captures/${n}`)).map((us) => ({ us, chemin: path.join(base, us) }));
 };
 
+/** Les mises à l'écart, de la plus ancienne à la plus récente : [{ date, dossier }]. */
+function lots(racine) {
+  const commun = git(racine, "rev-parse", "--git-common-dir");
+  const base = commun && path.join(path.resolve(racine, commun.trim()), NOM_CORBEILLE);
+  if (!base || !vraiDossier(base)) return [];
+  return noms(base).filter((n) => LOT.test(n) && vraiDossier(path.join(base, n))).sort().map((n) => ({ date: Number(LOT.exec(n)[1]), dossier: path.join(base, n) }));
+}
+
 /** La liste fermée de ce que Pulse crée : [libellé, () => restes]. Un reste : { chemin, valable, vider? }. */
 const SOURCES = [
   ["essais de l'agent", (racine) => {
@@ -185,6 +208,7 @@ const SOURCES = [
     ...anciensDe(require("../skills/ui/scripts/ecran").dossierSansPrefixe(), /\.png$/),
     ...anciensDe(os.tmpdir(), /^pulse-navigateur-[A-Za-z0-9]{6}$/),
   ]],
+  ["corbeille de plus de 7 jours", (racine) => lots(racine).filter((l) => Date.now() - l.date > CORBEILLE_MS).map((l) => ({ chemin: l.dossier, valable: () => true }))],
   ["sorties de contrôles interrompus", () => anciensDe(os.tmpdir(), /^pulse-(preuve|fin)-\d+-\d+\.txt$/)],
 ];
 
@@ -204,6 +228,16 @@ function citePar(racine, fichier) {
   return (git(racine, "grep", "-l", "-I", "-F", "-z", ...motifs) || "").split("\0").filter(Boolean).length;
 }
 
+/** L'empreinte du contenu d'un fichier (d'un lien : sa cible écrite), ou "" s'il est illisible. */
+function empreinte(chemin) {
+  try {
+    const contenu = fs.lstatSync(chemin).isSymbolicLink() ? fs.readlinkSync(chemin) : fs.readFileSync(chemin);
+    return crypto.createHash("sha256").update(contenu).digest("hex");
+  } catch {
+    return "";
+  }
+}
+
 /** Les fichiers apparus depuis le relevé et absents du plan : [{ fichier, ecritPar }]. */
 function aConfirmer(racine) {
   const releve = lireReleve(racine);
@@ -214,9 +248,11 @@ function aConfirmer(racine) {
   const prevus = plan ? lireTachesDetaillees(fs.readFileSync(plan.plan, "utf8")).flatMap((t) => Object.values(fichiersDeTache(t.details.fichiers)).flat()).map((f) => f.replace(/^\.\//, "")) : [];
   const prevu = (f) => prevus.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
   const avant = new Set(releve.avant);
+  const refus = releve.refus || {};
   const ecrits = require("./tour").fichiersEcrits(racine);
   return nonSuivis(racine)
-    .filter((f) => !avant.has(f) && !prevu(f) && !HORS_ECART.test(f) && !f.startsWith(".pulse/") && !designeEnv(f, racine) && !horsFichier(path.join(racine, f)))
+    .filter((f) => !avant.has(f) && !prevu(f) && !HORS_ECART.test(f) && !f.startsWith(".pulse/") && !designeEnv(f, racine) && !CLE.test(f) && !horsFichier(path.join(racine, f)))
+    .filter((f) => !refus[f] || refus[f] !== empreinte(path.join(racine, f)))
     .map((fichier) => ({ fichier, ecritPar: ecrits.has(fichier) ? "claude" : "inconnu" }));
 }
 
@@ -257,10 +293,123 @@ function effacer(groupes) {
   return bilan;
 }
 
+// ---------------------------------------------------------------- La corbeille
+
+/** Les chemins demandés, depuis la racine, et ceux qui ne sont pas proposés en ce moment (hors du projet, suivis, prévus…). */
+function demandes(racine, fichiers) {
+  const proposes = new Set(aConfirmer(racine).map((p) => p.fichier));
+  const voulus = [...new Set(fichiers.map((f) => posix(path.relative(racine, path.resolve(racine, f)))))];
+  return { voulus, refuses: voulus.filter((f) => !proposes.has(f)) };
+}
+
+/** Déplace un fichier sans écraser ; d'un disque à l'autre, le copie puis retire l'original. */
+function deplacer(de, vers) {
+  if (stat(vers)) throw new Error("un fichier est déjà à cette place");
+  fs.mkdirSync(path.dirname(vers), { recursive: true });
+  try {
+    fs.renameSync(de, vers);
+  } catch (e) {
+    if (e.code !== "EXDEV" || !fs.lstatSync(de).isFile()) throw e;
+    fs.copyFileSync(de, vers, fs.constants.COPYFILE_EXCL);
+    fs.unlinkSync(de);
+  }
+}
+
+const lireManifeste = (lot) => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(lot.dossier, "manifeste.json"), "utf8")).fichiers.filter((f) => stat(path.join(lot.dossier, f.range)));
+  } catch {
+    return [];
+  }
+};
+
+/** Met des fichiers dans la corbeille. → { ecartes, gardes } ; le manifeste s'écrit d'abord : un arrêt en route ne perd rien. */
+function ecarter(racine, fichiers) {
+  const commun = path.resolve(racine, git(racine, "rev-parse", "--git-common-dir").trim());
+  const dossier = path.join(commun, NOM_CORBEILLE, `${Date.now()}-${process.pid}`);
+  fs.mkdirSync(dossier, { recursive: true });
+  const entrees = fichiers.map((fichier, i) => ({ fichier, range: String(i) }));
+  fs.writeFileSync(path.join(dossier, "manifeste.json"), `${JSON.stringify({ fichiers: entrees }, null, 2)}\n`);
+  const bilan = { ecartes: [], gardes: [] };
+  for (const e of entrees) {
+    try {
+      deplacer(path.join(racine, e.fichier), path.join(dossier, e.range));
+      bilan.ecartes.push(e.fichier);
+    } catch {
+      bilan.gardes.push({ chemin: path.join(racine, e.fichier), raison: "ouvert dans un autre programme, ou protégé" });
+    }
+  }
+  if (!bilan.ecartes.length) fs.rmSync(dossier, { recursive: true, force: true });
+  return bilan;
+}
+
+/** Retient que la personne garde ces fichiers, avec leur contenu actuel ; oublie les refus de fichiers disparus. */
+function garder(racine, fichiers) {
+  const releve = lireReleve(racine);
+  if (!releve) return;
+  const refus = Object.fromEntries(Object.entries(releve.refus || {}).filter(([f]) => stat(path.join(racine, f))));
+  for (const f of fichiers) refus[f] = empreinte(path.join(racine, f));
+  ecrireReleve(racine, { ...releve, refus });
+}
+
+/** Remet la dernière version écartée à sa place, et la retient comme gardée. → "" ou la raison du refus. */
+function recuperer(racine, fichier) {
+  for (const lot of lots(racine).reverse()) {
+    const entree = lireManifeste(lot).find((e) => e.fichier === fichier);
+    if (!entree) continue;
+    if (stat(path.join(racine, fichier))) return "un fichier est déjà à cette place : renommez-le d'abord";
+    try {
+      deplacer(path.join(lot.dossier, entree.range), path.join(racine, fichier));
+    } catch (e) {
+      return `impossible de le remettre (${e.code || e.message})`;
+    }
+    if (!lireManifeste(lot).length) fs.rmSync(lot.dossier, { recursive: true, force: true });
+    garder(racine, [fichier]);
+    return "";
+  }
+  return "absent de la corbeille";
+}
+
+/** Les actions sur des fichiers nommés. → { lignes, code } */
+function actionSurFichiers(action, fichiers, racine) {
+  if (action === "recuperer") {
+    const [f] = demandes(racine, fichiers).voulus;
+    const raison = recuperer(racine, f);
+    return raison ? { lignes: [`refus: ${f} – ${raison}`], code: 2 } : { lignes: [`recupere: ${f}`], code: 0 };
+  }
+  const { voulus, refuses } = demandes(racine, fichiers);
+  if (refuses.length) return { lignes: refuses.map((f) => `refus: ${f} – absent de la liste a-confirmer (pulse-aidd menage)`), code: 2 };
+  if (action === "garder") {
+    garder(racine, voulus);
+    return { lignes: voulus.map((f) => `retenu: ${f}`), code: 0 };
+  }
+  const { ecartes, gardes } = ecarter(racine, voulus);
+  return { lignes: [...ecartes.map((f) => `ecarte: ${f}`), ...gardes.map((g) => `garde: ${posix(path.relative(racine, g.chemin))} – ${g.raison}`)], code: 0 };
+}
+
+function listerCorbeille(racine) {
+  const contenu = lots(racine).flatMap((l) => lireManifeste(l).map((e) => ({ ...e, date: l.date, octets: mesurer(path.join(l.dossier, e.range)).octets })));
+  if (!contenu.length) return ["corbeille: vide"];
+  return [`corbeille: ${compte(contenu.length)}`, ...contenu.map((e) => `dans-corbeille: ${e.fichier} le=${new Date(e.date).toISOString().slice(0, 10)} · ${taille(e.octets)}`)];
+}
+
+const USAGE = "Usage : pulse-aidd menage [--appliquer | ecarter <fichiers…> | garder <fichiers…> | corbeille | recuperer <fichier>]\n";
+
 function principal(args, racine) {
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--appliquer")) {
-    process.stderr.write("Usage : pulse-aidd menage [--appliquer]\n");
+  const [action, ...fichiers] = args;
+  const nomme = { ecarter: fichiers.length > 0, garder: fichiers.length > 0, recuperer: fichiers.length === 1 }[action];
+  if (nomme && !fichiers.some((f) => !f || f.startsWith("-"))) {
+    const { lignes, code } = actionSurFichiers(action, fichiers, racine);
+    process.stdout.write(`${lignes.join("\n")}\n`);
+    return code;
+  }
+  if (args.length > 1 || (args.length === 1 && !["--appliquer", "corbeille"].includes(action))) {
+    process.stderr.write(USAGE);
     return 1;
+  }
+  if (action === "corbeille") {
+    process.stdout.write(`${listerCorbeille(racine).join("\n")}\n`);
+    return 0;
   }
   const lignes = [];
   const chemin = (c) => (posix(path.relative(racine, c)).startsWith("..") || path.isAbsolute(path.relative(racine, c)) ? posix(c) : posix(path.relative(racine, c)));
