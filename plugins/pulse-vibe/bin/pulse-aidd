@@ -9,7 +9,7 @@
 #   pulse-aidd modele <fichier>      affiche un modèle de templates/, ou d'une skill : <skill>/<fichier> (skills/<skill>/assets/)
 #   pulse-aidd agent <nom>           affiche les consignes d'un agent (reviewer, security-auditor, explorer, implementer, verifier, fixer, test-writer, test-runner, designer, ui-critic, redacteur, memory-compactor)
 #   pulse-aidd memoire               synchronise la mémoire projet (aidd_docs/memory/) dans CLAUDE.md
-#   pulse-aidd memoire --controle    contrôle automatique de la mémoire chargée (règles M1 à M8), sans rien modifier
+#   pulse-aidd memoire --controle    contrôle automatique de la mémoire chargée et des liens morts des documents (règles M1 à M9), sans rien modifier
 #   pulse-aidd memoire --a-revoir    les entrées ancrées à des fichiers qui ont changé depuis leur date
 #   pulse-aidd qualite <famille…> [--tout] [--checklists]  affiche les familles nommées des règles de qualité du code (clean-code, organisation, composants, experience, securite) ; sans nom : la règle de choix ; --tout : toutes ; --checklists : leurs checklists seules
 #   pulse-aidd tests <morceau…> [--tout] [--checklists]  affiche les morceaux nommés de la méthode de tests (strategie, ecrire, unitaire, integration, bout-en-bout, tdd, gherkin) ; sans nom : le sommaire ; --tout : toute ; --checklists : leurs listes de contrôle seules
@@ -26,6 +26,7 @@
 #   pulse-aidd preuve construire     ajoute la construction à la preuve à jour, sans relancer contrôles ni tests (code 2 sans preuve à jour : rien n'est lancé)
 #   pulse-aidd preuve etat [--exiger suite] [--exiger construction]  la preuve est à jour et verte (code 0), ou rouge, périmée, absente, de portée insuffisante (code 1) ; « Tester » à « aucune » (choix du projet) satisfait --exiger suite
 #   pulse-aidd overview [collecter | construire [--fini | --redaction]] [--us US-XXX]   la visite de l'application (/pulse:overview) : faits relevés, page dans le dossier Git
+#   pulse-aidd impact <fichier | table:<nom> | US-XXX>…  ce qu'un changement touche, calculé depuis le code : fichiers, écrans, actions, US et tests concernés, voisins hors du changement (/pulse:plan, /pulse:fix) ; « bilan: inconnu » sans pack de pile
 #   pulse-aidd scenarios             état de couverture des scénarios des specs (testés, sans test, manuels)
 #   pulse-aidd etat [--sans-git] [--tableau]  état du projet et prochaine étape conseillée (lignes « clé: valeur », pour /pulse:init et /pulse:status) ; --tableau : le tableau de bord de /pulse:status (tâches, Git, dossiers à part, référencement, revue, mémoire)
 #   pulse-aidd copier-env <dossier>  copie les fichiers d'environnement locaux (.env, .env.local…) du dossier principal dans un worktree du projet, sans afficher leur contenu ; garde ceux déjà présents, refuse ceux que Git n'y ignore pas
@@ -505,12 +506,14 @@ case "$1" in
     shift; exec node "$RACINE/skills/ui/scripts/maquettes.js" "$@" ;;
   defauts)
     shift; exec node "$RACINE/scripts/defauts.js" "$@" ;;
-  overview)
+  overview|impact)
     # Le module de visite du pack déclaré (ligne overview: de son info) lit le code de l'application.
+    script_ov="$RACINE/scripts/overview/index.js"
+    if [ "$1" = impact ]; then script_ov="$RACINE/scripts/impact.js"; fi
     shift; pack_ov="$(pack_declare)"; chemin_ov=""
     [ -n "$pack_ov" ] && command -v "pulse-pile-$pack_ov" >/dev/null 2>&1 && chemin_ov="$(pack_info "$pack_ov" overview)"
-    if [ -n "$chemin_ov" ]; then exec node "$RACINE/scripts/overview/index.js" "$@" --pack "$chemin_ov"; fi
-    exec node "$RACINE/scripts/overview/index.js" "$@" ;;
+    if [ -n "$chemin_ov" ]; then exec node "$script_ov" "$@" --pack "$chemin_ov"; fi
+    exec node "$script_ov" "$@" ;;
   ecran)
     shift; exec node "$RACINE/skills/ui/scripts/ecran.js" "$@" ;;
   seo)
