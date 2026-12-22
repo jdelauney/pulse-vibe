@@ -2,6 +2,8 @@
 // (retiré par « pulseia desinstaller »). Chaque appel d'outil passe par « pulseia hook opencode … », qui applique
 // les garde-fous de la méthode Pulse (clés secrètes, fichiers .env, commandes qui détruisent ou publient)
 // dans les seuls projets Pulse, et synchronise la mémoire au début d'une session (son rappel rejoint les instructions).
+// Après une commande : sa sortie passe à Pulse, qui peut la remplacer par une vue courte (test ou construction réussis,
+// sortie complète gardée dans le dossier Git) et ajouter un rappel après elle.
 // Pulse absent ou en erreur : l'appel passe.
 // Format V2 (id, setup) et V1 (server) dans le même export, comme le permet OpenCode.
 import { spawnSync } from "node:child_process";
@@ -25,7 +27,15 @@ function avant(tool, input, sessionID, cwd) {
   if (r && r.refus) throw new Error(r.refus);
 }
 
-const apres = (tool, input, sessionID, cwd) => pulse("execute.after", { tool, input, sessionID, cwd });
+const COMMANDE = new Set(["shell", "bash"]);
+
+/** Après un appel d'outil ; pour une commande, sa sortie et son code. Rend le texte qui remplace la sortie, ou null. */
+function apres(tool, input, sessionID, cwd, sortie, code) {
+  const commande = COMMANDE.has(tool) && typeof sortie === "string";
+  const r = pulse("execute.after", { tool, input, sessionID, cwd, ...(commande ? { sortie, code } : {}) });
+  if (!commande || !r || (!r.remplacer && !r.ajouter)) return null;
+  return [r.remplacer || sortie, r.ajouter].filter(Boolean).join("\n\n");
+}
 
 export default {
   id: "pulseia.garde-fous",
@@ -33,7 +43,9 @@ export default {
     const cwd = () => (ctx && ctx.location && ctx.location.directory) || process.cwd();
     await ctx.tool.hook("execute.before", (event) => avant(event.tool, event.input || {}, event.sessionID, cwd()));
     await ctx.tool.hook("execute.after", (event) => {
-      apres(event.tool, event.input || {}, event.sessionID, cwd());
+      const fin = event.status === "completed" && event.result && event.result.output && typeof event.result.output === "object" ? event.result.output : null;
+      const texte = apres(event.tool, event.input || {}, event.sessionID, cwd(), fin ? fin.output : undefined, fin ? fin.exit : undefined);
+      if (texte !== null) event.result = { ...event.result, output: { ...fin, output: texte }, content: [{ type: "text", text: texte }] };
     });
     if (ctx.event && typeof ctx.event.subscribe === "function") {
       (async () => {
@@ -79,10 +91,13 @@ export default {
         appels.set(input.callID, args);
         avant(input.tool, args, input.sessionID, cwd);
       },
-      "tool.execute.after": async (input) => {
+      "tool.execute.after": async (input, output) => {
         const args = appels.get(input.callID) || {};
         appels.delete(input.callID);
-        apres(input.tool, args, input.sessionID, cwd);
+        const sortie = output && typeof output.output === "string" ? output.output : undefined;
+        const code = output && output.metadata && Number.isInteger(output.metadata.exit) ? output.metadata.exit : undefined;
+        const texte = apres(input.tool, args, input.sessionID, cwd, sortie, code);
+        if (texte !== null) output.output = texte;
       },
     };
   },
