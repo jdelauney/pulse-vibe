@@ -458,7 +458,7 @@ test("page : classes (bandes, liens, code fourni replié) et dépendances (sché
     assert.match(await ev("document.querySelector('main').innerText"), /Code fourni par Pulse \(1\)/);
     assert.strictEqual(await ev("document.querySelectorAll('.bande-classes [data-id=\"classe:ErreurService\"]').length"), 0, "le code fourni reste replié");
     await aller("#vue=dependances");
-    assert.strictEqual(await ev("document.querySelectorAll('.noeud-groupe').length"), 3, "src/lib, fourni, est replié");
+    assert.strictEqual(await ev("document.querySelectorAll('.schema-mermaid .schema-noeud').length"), 3, "src/lib, fourni, est replié ; chaque partie dessinée par Mermaid est cliquable");
     assert.strictEqual(await ev("document.querySelectorAll('.cadre-diagramme').length"), await ev("document.querySelectorAll('.bloc-lecture').length"));
     await ev("[...document.querySelectorAll('button')].find((b) => b.textContent === 'Suivre la boucle').click()");
     assert.match(await ev("document.querySelector('.etat-boucle').textContent"), /Étape 1 sur 2 : a\.ts importe b\.ts, ligne 1\./);

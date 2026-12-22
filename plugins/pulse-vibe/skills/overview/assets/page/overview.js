@@ -531,7 +531,7 @@
   };
   /**
    * Rend cliquables les nœuds d'un organigramme Mermaid : noeuds = [{ id (nom dans le texte Mermaid), cle (élément de
-   * l'inventaire ou rédigé), classes, etiquette }]. Entrée ou clic ouvre la fiche (ou ouvrir(n)) ; touche i : sources.
+   * l'inventaire ou rédigé), classes, etiquette, libelle (bouton de la fiche rapide, facultatif) }]. Entrée ou clic ouvre la fiche (ou ouvrir(n)) ; touche i : sources.
    */
   PO.noeudsCliquables = function (svg, noeuds, ouvrir) {
     if (!svg) return;
@@ -543,7 +543,7 @@
       const g = groupes.find((x) => motif.test(x.id));
       if (!g) continue;
       const ouvrirFiche = () => (ouvrir ? ouvrir(n) : (location.hash = PO.adresse("fiche", n.cle)));
-      ouvrirFiche.libelle = ouvrir ? "D'où vient l'information" : "Ouvrir la fiche";
+      ouvrirFiche.libelle = n.libelle || (ouvrir ? "D'où vient l'information" : "Ouvrir la fiche");
       g.ouvrir = ouvrirFiche;
       // Clic ou Entrée : la fiche rapide posée sur le schéma (graphe-schema.js), qui mène à la fiche complète.
       const aller = () => (PO.choisirNoeud ? PO.choisirNoeud(g, n, ouvrirFiche) : ouvrirFiche());

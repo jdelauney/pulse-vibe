@@ -443,9 +443,6 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .liens-classe { padding-left: 1.1rem; margin: 0.4rem 0; }
 .code-classe summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .code-classe code, .liste-fichiers code { overflow-wrap: anywhere; }
-.noeud-groupe text { text-anchor: start; }
-.noeud-groupe .titre-table { font-weight: 700; }
-.noeud-groupe .colonne { font-size: 13px; fill: var(--texte-doux); }
 .liste-boucles > li { margin: 1rem 0; }
 .etapes-boucle li { margin: 0.3rem 0; padding: 0.15rem 0.4rem; border-radius: 6px; }
 .groupes .replie { margin: 0.5rem 0; }
@@ -458,6 +455,7 @@ table.tableau caption { text-align: left; font-weight: 600; padding-bottom: 0.4r
 .schema-mermaid.plein-ecran .schema-vue { flex: 1; height: auto; }
 .schema-plein-ecran body { overflow: hidden; }
 .bouton-plein-ecran[aria-pressed="true"] { color: var(--accent); }
+.choix-detail button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
 /* Depuis votre dernière visite : pastilles et contours (jamais de vert : mauve pour nouveau, orange éteint pour modifié). */
 .pastille-change { display: inline-block; margin-left: 0.35rem; padding: 0 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; line-height: 1.5; vertical-align: middle; }
