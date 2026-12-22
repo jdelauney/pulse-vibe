@@ -141,7 +141,7 @@ window.PULSE_WIKI = {
     {
       "nom": "audit-skill",
       "etape": "skills",
-      "description": "Auditer une skill, un dossier de skills ou un plugin selon les règles d'optimisation, avec un rapport et sans rien modifier",
+      "description": "Auditer une skill, un dossier de skills ou un plugin selon les règles d'optimisation ; les constats s'écrivent dans un rapport, les skills auditées restent telles quelles",
       "forme": "[chemin d'une skill, d'un dossier de skills ou d'un plugin]",
       "note": "par défaut : les skills et agents du projet, .claude/"
     },
@@ -358,7 +358,7 @@ window.PULSE_WIKI = {
     {
       "nom": "spirc",
       "etape": "construire",
-      "description": "Enchaîner tout le travail d'une user story (spirc = Spécifier, Planifier, Implémenter, Relire, Commiter) - des assistants indépendants explorent, codent, relisent et vérifient ; je m'arrête pour votre accord et vous testez chaque tâche ; la spec et le plan s'écrivent d'abord s'ils manquent",
+      "description": "Enchaîner tout le travail d'une user story (spirc = Spécifier, Planifier, Implémenter, Relire, Commiter) - des assistants indépendants explorent, codent, relisent et vérifient ; je m'arrête pour votre accord et vous testez chaque tâche, ou toute l'US d'un coup au test groupé selon le rythme choisi ; la spec et le plan s'écrivent d'abord s'ils manquent",
       "forme": "<US-XXX> [T3 | \"une demande\"] (sans tâche ni demande : tout le plan de l'US) | <US-XXX US-YYY…> | version",
       "note": ""
     },

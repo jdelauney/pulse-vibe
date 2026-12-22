@@ -1,7 +1,7 @@
 ---
 name: verifier
 description: Prouver, en lecture seule, qu'une tâche fonctionne en l'exerçant sur sa surface réelle, critère par critère ; prépare le test manuel (commandes Pulse).
-disallowedTools: Write, Edit, NotebookEdit, Agent, MultiEdit, EnterWorktree, ExitWorktree, Skill, PowerShell
+tools: Read, Glob, Grep, Bash, Monitor, TaskStop, ToolSearch, WebFetch, mcp__claude-in-chrome__*, mcp__Claude_Browser__*, mcp__computer-use__*
 model: sonnet
 ---
 

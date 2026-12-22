@@ -14,6 +14,8 @@
 // Chaque lancement d'un contrôle, réussi (PostToolUse) ou en échec (PostToolUseFailure), est aussi noté dans le relevé
 // de la session (tour.noterControle), `pulse-aidd preuve` compris : fin-de-tour.js y repère une erreur corrigée.
 // En fin de tâche ou d'US, il signale aussi à Claude une conversation devenue longue (conversation-longue.js).
+// Une commande qui écrit un fichier de code (ecriture-shell.js) reçoit le rappel d'écrire avec Write ou Edit, une fois
+// par agent (niveau informer).
 // Silencieux hors d'un projet Pulse et sur toute erreur.
 // Module : estControle(commande, racine), vueCourte(texte, chemin) → texte | null.
 "use strict";
@@ -99,6 +101,20 @@ function noterLancement(entree, racine) {
   require("./tour").noterControle(entree, racine, entree.hook_event_name === "PostToolUseFailure" ? "echec" : "reussite", commande);
 }
 
+/** Le rappel d'écrire le code avec Write ou Edit (ecriture-shell.js), une fois par agent ou par session ; sinon null. */
+function rappelEcriture(entree, racine) {
+  const { ecritDuCode, RAPPEL } = require("./ecriture-shell");
+  if (!ecritDuCode(entree.tool_input && entree.tool_input.command)) return null;
+  const tour = require("./tour");
+  const k = tour.cle(entree);
+  if (!k) return null;
+  const fait = path.join(tour.dossierEtat(racine), `${k}.rappel-ecriture`);
+  if (fs.existsSync(fait)) return null;
+  fs.mkdirSync(path.dirname(fait), { recursive: true });
+  fs.writeFileSync(fait, "1");
+  return RAPPEL;
+}
+
 /** En fin de tâche ou d'US : la ligne « conversation-longue » (conversation-longue.js), ou null. */
 function avisConversation(entree, racine) {
   if (!/\bpulse-aidd\s+(realisation|bilan)\b/.test(String((entree.tool_input && entree.tool_input.command) || ""))) return null;
@@ -114,19 +130,24 @@ function principal() {
   const racine = require("./tour").racineGit(cwd);
   if (!racine) return;
   noterLancement(entree, racine);
-  const longue = entree.hook_event_name !== "PostToolUseFailure" && avisConversation(entree, racine);
-  if (longue) return void fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: longue } }));
-  if (entree.hook_event_name === "PostToolUseFailure") return; // une sortie en échec reste telle quelle
+  const evenement = entree.hook_event_name === "PostToolUseFailure" ? "PostToolUseFailure" : "PostToolUse";
+  const rappel = rappelEcriture(entree, racine);
+  const longue = evenement === "PostToolUse" && avisConversation(entree, racine);
+  const contexte = [rappel, longue].filter(Boolean).join("\n\n");
+  const informer = () => contexte && fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: evenement, additionalContext: contexte } }));
+  if (longue || evenement === "PostToolUseFailure") return void informer(); // une sortie en échec reste telle quelle
   const reponse = entree.tool_response;
-  if (!reponse || typeof reponse !== "object" || typeof reponse.stdout !== "string" || reponse.interrupted || reponse.isImage) return;
-  if (!estControle(entree.tool_input && entree.tool_input.command, racine)) return;
+  if (!reponse || typeof reponse !== "object" || typeof reponse.stdout !== "string" || reponse.interrupted || reponse.isImage) return void informer();
+  if (!estControle(entree.tool_input && entree.tool_input.command, racine)) return void informer();
   const complet = [reponse.stdout, typeof reponse.stderr === "string" ? reponse.stderr : ""].filter((s) => s.trim()).join("\n");
-  if (vueCourte(complet, "") === null) return;
-  if (require("./motifs").trouverSecrets(complet).length) return;
+  if (vueCourte(complet, "") === null) return void informer();
+  if (require("./motifs").trouverSecrets(complet).length) return void informer();
   const chemin = ranger(racine, complet);
-  if (!chemin) return;
+  if (!chemin) return void informer();
   const court = vueCourte(complet, chemin);
-  fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", updatedToolOutput: { ...reponse, stdout: court, stderr: "" } } }));
+  const sortie = { hookEventName: "PostToolUse", updatedToolOutput: { ...reponse, stdout: court, stderr: "" } };
+  if (contexte) sortie.additionalContext = contexte;
+  fs.writeSync(1, JSON.stringify({ hookSpecificOutput: sortie }));
 }
 
 if (require.main === module) {

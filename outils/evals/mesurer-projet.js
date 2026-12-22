@@ -32,7 +32,8 @@ const GRAND_RESULTAT = 15000;
 const SOUS_COMMANDES_DETAILLEES = ["contexte", "etape", "reference", "qualite", "pile", "agent", "realisation", "preuve", "tests"];
 const PROGRAMMES_DETAILLES = ["git", "npm", "npx", "cargo", "node", "pnpm"];
 // Une écriture par le shell qui cite un de ces dossiers touche le code de l'application (le reste : fichiers temporaires, documents).
-const DOSSIERS_DE_CODE = /(?:^|[\s'"/=])(?:src|src-tauri|app|lib|components|__tests__|tests?|e2e|drizzle)\//;
+// Motifs partagés avec le rappel de sortie-courte.js (une seule liste).
+const { ecritParShell, DOSSIERS_DE_CODE } = require("../../plugins/pulse-vibe/scripts/ecriture-shell");
 
 function lireJsonl(fichier) {
   const objets = [];
@@ -72,19 +73,6 @@ function categorieOutil(nom, entree) {
 }
 
 /** Vrai quand une commande shell écrit un fichier du projet sans passer par Write ou Edit. */
-function ecritParShell(commande) {
-  const c = String(commande || "");
-  return [
-    /(?:^|[;&|\n]\s*)cat\s*>{1,2}\s*(?!\/dev\/null)\S/, // cat > fichier <<EOF
-    /(?:^|[^\d&>])>{1,2}\s*["']?[\w./\\:-]+\.(?:[jt]sx?|mjs|cjs|json|css|scss|html|md|sql|rs|py|toml|ya?ml|env\w*)\b/, // echo … > fichier.ts
-    /\btee\s+(?:-a\s+)?[^\s|]/,
-    /\bsed\s+(?:-\w*\s+)*-i/,
-    /\bperl\s+-[\w]*i/,
-    /\b(?:Set-Content|Add-Content|Out-File)\b/,
-    /\bpython3?\b[\s\S]*(?:open\([^)]*["'][wa]\+?["']|\.write_text\()/,
-    /\bnode\b[\s\S]*\b(?:writeFileSync|appendFileSync|writeFile)\b/,
-  ].some((motif) => motif.test(c));
-}
 
 /** Nature d'un fichier lu par le parent, sans son chemin. */
 function natureLecture(chemin) {

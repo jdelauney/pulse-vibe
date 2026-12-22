@@ -106,6 +106,17 @@ test("agents : ni l'outil Skill, dont la liste de toutes les skills du poste cha
   }
 });
 
+test("chaque agent déclare une liste fermée d'outils (tools), sans disallowedTools", () => {
+  // Mesuré sur deux projets réels : un agent à disallowedTools hérite de tous les outils du poste (serveurs MCP compris)
+  // et part de 32 000 à 50 000 jetons ; avec tools, de 11 000 à 16 000. Un serveur MCP absent du poste est ignoré
+  // sans erreur (essai C0, Claude Code 2.1, 2026-12-22).
+  const sans = AGENTS_PAR_PLUGIN.filter((f) => {
+    const entete = lire(f).split(/^---$/m)[1] || "";
+    return !/^tools:\s*\S/m.test(entete) || /^disallowedTools:/m.test(entete);
+  });
+  assert.deepStrictEqual(sans.map((f) => path.relative(DEPOT, f)), []);
+});
+
 test("un outil cité dans les consignes d'un agent lui est disponible", () => {
   const OUTILS = ["Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "Glob", "Grep", "Agent", "WebFetch", "WebSearch", "AskUserQuestion", "ToolSearch"];
   assert.ok(AGENTS_PAR_PLUGIN.length >= AGENTS.size && AGENTS.size > 0, "lecture des agents");
@@ -1469,12 +1480,13 @@ test("la réalisation dans la conversation s'appelle « devant vous » (`-d`) pa
 });
 
 test("implement relancé sur une tâche [~] au code commencé : le marqueur fait reprendre la réalisation, pas la relecture", () => {
-  const prerequis = skillTexte("implement").split("\n").find((l) => l.startsWith("- Tâche déjà `[~]`")) || "";
-  assert.match(prerequis, /`pulse-aidd realisation` montre `commande: implement`, `us: <US-XXX>`, `tache: <Tn>` et `etape: realisation` ou `test`, sans `perime: oui`/);
+  const texte = skillTexte("implement");
+  const prerequis = texte.slice(texte.indexOf("- Tâche déjà `[~]`"), texte.indexOf("- Tâche « Mettre en ligne"));
+  assert.match(prerequis, /`pulse-aidd realisation` montre `commande: implement`, `us: <US-XXX>`, `tache: <Tn>`, `etape: realisation` ou `test`, sans `perime: oui`/);
   assert.match(prerequis, /reprendre au § 2/);
   assert.ok(prerequis.indexOf("pulse-aidd realisation") < prerequis.indexOf("pulse-aidd revue <Tn>"), "le marqueur se lit avant pulse-aidd revue");
   // Reprise au § 2, § 0 sauté : les tests figés à l'index rappellent les tests d'abord, la phase « Vert » n'est pas sautée.
-  assert.match(prerequis, /fichiers de test déjà à l'index \(`git diff --cached --name-only`\) sont les tests figés des tests d'abord : reprendre alors à « Vert : réaliser »/);
+  assert.match(prerequis, /des fichiers de test sont déjà à l'index \(`git diff --cached --name-only`\) \| ce sont les tests figés des tests d'abord : reprendre à « Vert : réaliser »/);
   assert.ok(motifsBash(path.join(RACINE, "skills", "implement", "SKILL.md")).some((m) => couvre(m, "git diff --cached --name-only")), "implement : git diff autorisé");
   // Filet quoi qu'il arrive : l'examen exige une preuve de toute la suite à jour et verte.
   assert.match(lire(RACINE, "references", "examen.md"), /une preuve « à jour » et ✅ \(code 0\) : une preuve ❌, périmée ou absente n'est jamais une preuve/);
@@ -1534,7 +1546,7 @@ test("fix confie la correction décidée au fixer, élargi aux corrections de co
   assert.match(fix.match(/^allowed-tools:.*$/m)[0], /Bash\(pulse-aidd agent fixer\)/);
   assert.match(fixer, /change le comportement de l'appli, la signaler au lieu de l'appliquer, sauf si le message la donne comme solution retenue avec la personne \(section « Correction de comportement »\)/);
   assert.match(section, /sans commande de preuve, ou si la preuve est un parcours, rendre « preuve à refaire par la personne »/);
-  assert.doesNotMatch(fixer.match(/^disallowedTools: .*$/m)[0], /\bWrite\b/, "un nouveau fichier peut être demandé par la solution retenue");
+  assert.match(fixer.match(/^tools: .*$/m)[0], /\bWrite\b/, "un nouveau fichier peut être demandé par la solution retenue");
   assert.match(section, /créer un fichier seulement quand la solution retenue le nomme ; sinon, la signaler/);
   assert.match(section, /Les corrections de `\/pulse:auto-fix` restent des modifications de fichiers existants/);
   assert.match(section, /« Une autre solution paraît nécessaire : … »/);
@@ -1654,7 +1666,10 @@ test("reprise après une interruption : commit, implement, spirc et review suive
   assert.match(verification, /- `correction` ou `aide` : [^\n]*S'arrêter/);
   assert.doesNotMatch(verification, /`test`[^\n]*Enregistrer quand même/, "l'enregistrement sans test n'est pas proposé");
   const implement = skillTexte("implement");
-  assert.match(implement, /Tâche déjà `\[~\]` : sauf si `aidd_docs\/tasks\/in-progress\.md` concerne cette commande et cette tâche \(reprendre à son étape, règle commune 16\), ou si `pulse-aidd realisation` montre [^\n]*?\(code commencé : reprendre au § 2[^\n]*?\), lancer `pulse-aidd revue <Tn>` : `examen`, `test`, `correction` ou `aide` → proposer de taper `\/pulse:review <Tn>` ; `commit` → proposer de taper `\/pulse:commit` ; `decision` → proposer de taper `\/pulse:spirc <US-XXX>`/);
+  assert.match(implement, /Tâche déjà `\[~\]` : lire de haut en bas, la première ligne qui s'applique décide\./);
+  assert.match(implement, /\| `aidd_docs\/tasks\/in-progress\.md` concerne cette commande et cette tâche \| reprendre à son étape \(règle commune 16\) \|/);
+  assert.match(implement, /\| le même marqueur, sans tests à l'index \| code commencé : reprendre au § 2/);
+  assert.match(implement, /\| sinon \| lancer `pulse-aidd revue <Tn>` : `examen`, `test`, `correction` ou `aide` → proposer de taper `\/pulse:review <Tn>` ; `commit` → `\/pulse:commit` ; `decision` [^|]*→ `\/pulse:spirc <US-XXX>`/);
   assert.doesNotMatch(implement, /reprend à la correction ou au commit/);
   const spirc = skillTexte("spirc");
   assert.match(spirc, /Une tâche `\[~\]` est reprise là où elle en était : lancer `pulse-aidd revue <Tn>`/);
@@ -1913,7 +1928,7 @@ test("spirc et ui : après une compaction, recharger les règles (contexte) puis
     assert.ok(contexte >= 0, `${commande} : les règles rechargées par pulse-aidd contexte ${commande}`);
     assert.ok(contexte < ligne.indexOf(`\`pulse-aidd etape ${commande} --sans-communes\``), `${commande} : les règles d'abord, puis les consignes`);
     assert.match(ligne, /en entier, fichier enregistré compris/, `${commande} : chaque sortie lue en entier`);
-    // L'en-tête de etape --sans-communes dit « appliquer seulement le Processus » : vrai pour un enchaînement, pas pour un rechargement.
+    // L'en-tête de etape --sans-communes dit : enchaînée, le Processus ; rechargée après une compaction, toutes ses sections.
     assert.match(ligne, /toutes ses sections/, `${commande} : toutes les sections s'appliquent`);
     // Dans les ~5 000 premiers jetons, ceux que garde une compaction.
     const corps = texte.split(/^---$/m).slice(2).join("---");
@@ -1973,7 +1988,9 @@ test("CLAUDE.md des projets : Résumé du projet, Stack technique, Architecture,
 
 test("fiche de test de la personne : un fichier SMOKE-TEST par tâche, des gestes sans commande, tests lancés par l'assistant", () => {
   const modele = lire(RACINE, "templates", "smoke-test.md");
-  for (const t of ["## Avant de commencer", "## Les étapes", "**Vous devez voir**", "- [ ] C'est bien ce que je vois", "vous n'avez aucune commande à taper"]) assert.ok(modele.includes(t), t);
+  for (const t of ["## Avant de commencer", "## Les étapes", "**Vous devez voir**", "- [ ] C'est bien ce que je vois", "Vous n'avez aucune commande à taper", "**Contrôles déjà faits par l'assistant**"]) assert.ok(modele.includes(t), t);
+  // Champs nus : une adresse ou une commande d'exemple serait recopiée telle quelle sur un projet qui en a d'autres.
+  assert.doesNotMatch(modele, /localhost:\d+|npm run/);
   const manuel = lire(RACINE, "references", "tests", "test-manuel.md");
   assert.match(manuel, /SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>\.md/);
   assert.match(manuel, /ne demande jamais de taper une commande/);
@@ -2127,7 +2144,7 @@ test("écrans : la présentation se choisit dans la spec, les maquettes se propo
     assert.ok(presentation.includes(t), t);
   assert.doesNotMatch(presentation, /ui\/motifs\.md/, "les critères entre parenthèses suffisent");
   assert.match(presentation, /Un écran sans informations ni formulaire : « sans objet » dans la colonne « Présentation »/);
-  assert.match(lire(RACINE, "skills", "spec", "SKILL.md"), /seulement quand il ne reste aucun `TBD:` ni présentation manquante/);
+  assert.match(lire(RACINE, "skills", "spec", "SKILL.md"), /seulement quand il ne reste aucun `TBD:`, aucune présentation manquante ni aucun constat « à corriger »/);
   const specSkill = lire(RACINE, "skills", "spec", "SKILL.md");
   assert.match(specSkill, /^### 1 bis\. Choisir la présentation des écrans\n\nAppliquer « Présentation des écrans » \(chargée dans « Références de la commande »\)/m);
   assert.doesNotMatch(specSkill, /« Comment présenter <les factures> \? »/, "questions recopiées dans le SKILL");
@@ -2224,9 +2241,10 @@ test("qualite et tests : aucun texte livré ne les lance sans famille, morceau, 
 // Une famille tient sous 30 000 caractères, pas deux : « clean-code composants » fait 31 720, « clean-code securite » 35 288.
 // Au-delà, Claude Code enregistre la sortie dans un fichier et n'en montre qu'un aperçu. Les textes livrés citent donc une commande par famille
 // (l'outil accepte toujours plusieurs familles, mais aucune consigne ne le demande).
-test("qualite : aucun texte livré ne lance deux familles dans le même appel", () => {
+test("qualite : aucun texte livré ne lance deux familles entières dans le même appel (leurs checklists, oui : 6 000 caractères)", () => {
   const famille = "(?:clean-code|composants|securite|organisation)";
-  const combine = new RegExp(`pulse-aidd qualite ${famille}(?: ${famille})+`);
+  const combine = new RegExp(`pulse-aidd qualite ${famille}(?: ${famille})+(?!(?: ${famille})* --checklists)`);
+  assert.ok(!combine.test("`pulse-aidd qualite clean-code composants organisation --checklists`"), "auto-test : checklists réunies permises");
   const textes = [];
   for (const plugin of PLUGINS) textes.push(...fichiers(plugin, ".md").filter((f) => !f.includes(`${path.sep}tests${path.sep}`) && !f.includes("node_modules")));
   assert.ok(textes.length > 100, "textes relevés : " + textes.length);
@@ -2242,7 +2260,7 @@ test("agents de la boucle : chacun charge seulement les règles utiles", () => {
   assert.match(implementer, /Lire chaque sortie en entier, sans la couper/);
   const choix = lire(RACINE, "references", "qualite", "README.md");
   for (const famille of ["clean-code", "composants", "experience", "securite", "organisation"]) assert.match(choix, new RegExp(`\`${famille}\``), famille);
-  assert.match(agent("reviewer"), /`pulse-aidd qualite clean-code --checklists`/);
+  assert.match(agent("reviewer"), /`pulse-aidd qualite clean-code composants organisation --checklists`/);
   assert.match(agent("test-writer"), /`pulse-aidd tests ecrire gherkin/);
   assert.match(agent("test-runner"), /`pulse-aidd tests ecrire/);
   for (const nom of ["implementer", "reviewer", "test-writer", "test-runner"]) assert.match(agent(nom), /en entier/, `${nom} : règles lues en entier`);
@@ -2280,7 +2298,7 @@ test("correction ciblée : l'implementer reçoit les constats et charge leurs fa
     ["spirc", lire(RACINE, "skills", "spirc", "SKILL.md")],
     ["deleguer.md", lire(RACINE, "references", "deleguer.md")],
   ]) assert.match(texte, /familles de qualité (?:qu'ils|que les constats) concernent/, nom);
-  assert.match(lire(RACINE, "agents", "reviewer.md"), /`pulse-aidd qualite clean-code --checklists`/, "le reviewer charge lui-même les checklists de qualité");
+  assert.match(lire(RACINE, "agents", "reviewer.md"), /`pulse-aidd qualite clean-code composants organisation --checklists`/, "le reviewer charge lui-même les checklists de qualité");
   // Le message de délégation est écrit une fois (deleguer.md) ; les deux commandes y renvoient.
   assert.match(lire(RACINE, "references", "deleguer.md"), /familles de qualité de la tâche/);
   for (const skill of ["implement", "spirc"]) assert.match(lire(RACINE, "skills", skill, "SKILL.md"), /selon « Déléguer à l'implementer »/, skill);
@@ -2324,9 +2342,12 @@ test("une correction garde clean-code et la sécurité du code dès qu'elle touc
 
 test("spirc : le bout en bout se lance aussi en autonome, le rythme rapide est transmis, le profil « rapide » vaut -f", () => {
   const spirc = lire(RACINE, "skills", "spirc", "SKILL.md");
-  const groupe = spirc.slice(spirc.indexOf("### Test groupé"), spirc.indexOf("### Fin"));
-  assert.match(groupe, /\*\*En rythme complet\*\* : d.abord l'audit de sécurité de fin \(§ précédent\), puis « Tester de bout en bout »/, "Test groupé");
-  assert.match(spirc.slice(spirc.indexOf("### Fin")), /Rythme complet hors autonome, US faite : l'audit de sécurité de fin \(§ « Audit de sécurité de fin »\), puis « Tester de bout en bout »/, "Fin");
+  // Test groupé et Fin : lus en fin de plan seulement (skills/spirc/references/fin.md).
+  assert.match(spirc, /### Test groupé et Fin\n\n[^\n]*`pulse-aidd reference spirc\/fin\.md`/);
+  const fin = lire(RACINE, "skills", "spirc", "references", "fin.md");
+  const groupe = fin.slice(fin.indexOf("## Test groupé"), fin.indexOf("## Fin"));
+  assert.match(groupe, /\*\*En rythme complet\*\* : d.abord l'audit de sécurité de fin \(§ « Audit de sécurité de fin » de `\/pulse:spirc`\), puis « Tester de bout en bout »/, "Test groupé");
+  assert.match(fin.slice(fin.indexOf("## Fin")), /Rythme complet hors autonome, US faite : l'audit de sécurité de fin \(§ « Audit de sécurité de fin » de `\/pulse:spirc`\), puis « Tester de bout en bout »/, "Fin");
   assert.doesNotMatch(spirc, /^Hors autonome, US faite/m);
   // Le rythme rapide est transmis à l'implementer par le texte de délégation, écrit une fois.
   assert.match(spirc, /Déléguer à \*\*`pulse:implementer`\*\* selon « Déléguer à l'implementer »/);
@@ -2678,7 +2699,7 @@ test("cas limites : section du plan contrôlée, transmise à la réalisation et
   const code = lire(RACINE, "skills", "perf", "references", "code.md");
   for (const attendu of ["**aucune optimisation sans mesure de départ**", "**médiane**", "**20 % de la métrique, ou 50 ms sur une action de la personne**", "**Une seule optimisation à la fois**", "docs/performance/code-<AAAA-MM-JJ>.md"]) assert.ok(code.includes(attendu), attendu);
   const agent = lire(RACINE, "agents", "perf-auditor.md");
-  assert.match(agent, /^disallowedTools: Write, Edit,/m);
+  assert.match(agent, /^tools: (?!.*\b(?:Write|Edit)\b).*$/m);
   for (const attendu of ["`pulse-aidd reference perf/code.md`", "`mktemp -d`", "jamais sur la base de production", "**une seule** optimisation", "`pulse-aidd pile contexte perf-code`", "↩️ Retirer"]) assert.ok(agent.includes(attendu), `perf-auditor : ${attendu}`);
   const perf = lire(RACINE, "skills", "perf", "SKILL.md");
   assert.match(perf, /^argument-hint: "\[mesurer \| corriger \| suivre \| code <cible>\]/m);

@@ -76,11 +76,17 @@ function verifierSpec(racine, idUs) {
   const us = normaliserUs(idUs);
   const fichiers = trouver(racine, us);
   if (!fichiers) return null;
+  const { statut, tbd, constats } = controler(lireSi(fichiers.spec) || "", fichiers.us ? lireSi(fichiers.us) || "" : null, us);
+  const rel = path.relative(racine, fichiers.spec).split(path.sep).join("/");
+  return { spec: rel, statut, tbd, constats };
+}
+
+/** Les constats d'une spec (son texte) confrontée à son US (texte, ou null si le fichier manque) : sans lecture du disque. */
+function controler(texte, texteUs, us) {
   const constats = [];
   const corriger = (ou, message) => constats.push({ gravite: "à corriger", ou, message });
   const avertir = (ou, message) => constats.push({ gravite: "avertissement", ou, message });
 
-  const texte = lireSi(fichiers.spec) || "";
   const lignes = texte.split(/\r?\n/).filter((l) => !l.trimStart().startsWith(">") && !l.trimStart().startsWith("<!--"));
   const tbd = lignes.filter((l) => /\bTBD:/.test(l)).length;
   const verrouillee = /\*\*Statut\*\*\s*:\s*verrouill/i.test(texte);
@@ -94,15 +100,14 @@ function verifierSpec(racine, idUs) {
 
   const scenarios = scenariosDeSpec(texte).filter((s) => normaliserUs(s.id.replace(/-\d+$/, "")) === us);
   for (const s of scenarios) if (!s.niveau) corriger("scénarios", `le scénario ${s.id} « ${s.titre} » n'a pas de niveau (@unitaire, @integration, @bout-en-bout ou @manuel)`);
-  if (!fichiers.us) avertir("us", `le fichier ${us}-… manque à côté de la spec : ses critères n'ont pas pu être confrontés aux scénarios`);
+  if (texteUs === null) avertir("us", `le fichier ${us}-… manque à côté de la spec : ses critères n'ont pas pu être confrontés aux scénarios`);
   else {
-    const criteres = criteresDeUs(lireSi(fichiers.us) || "");
+    const criteres = criteresDeUs(texteUs);
     const illustres = new Set(scenarios.map((s) => Number(s.id.split("-").pop())));
     for (const n of criteres) if (!illustres.has(n)) corriger("scénarios", `le critère ${n} de ${us} n'est illustré par aucun scénario (étiquette @${us}-${n})`);
     for (const n of illustres) if (criteres.length && !criteres.includes(n)) avertir("scénarios", `l'étiquette @${us}-${n} vise un critère qui n'existe pas dans l'US`);
   }
-  const rel = path.relative(racine, fichiers.spec).split(path.sep).join("/");
-  return { spec: rel, statut: verrouillee ? "verrouillée" : "brouillon", tbd, constats };
+  return { statut: verrouillee ? "verrouillée" : "brouillon", tbd, constats };
 }
 
 function formater(r, us) {
@@ -112,4 +117,4 @@ function formater(r, us) {
 
 if (require.main === module) lancerControle("de la spec", "pulse-aidd verifier-spec US-003", verifierSpec, formater);
 
-module.exports = { verifierSpec, formater };
+module.exports = { verifierSpec, controler, formater };

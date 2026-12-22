@@ -703,15 +703,18 @@ test("etape --sans-communes : les consignes du pack restent", () => {
 
 test("etape --sans-communes : une ligne rappelle que les règles communes sont déjà chargées", () => {
   const sans = lancer("etape", "commit", "--sans-communes").stdout;
-  assert.ok(sans.includes("(Règles communes, noyau et modules : déjà chargés par la commande en cours ; appliquer seulement le Processus ci-dessous.)"));
+  assert.ok(sans.includes("(Règles communes, noyau et modules : déjà chargés. Enchaînée : son Processus ; rechargée après compaction : toutes ses sections.)"));
   assert.ok(!lancer("etape", "commit").stdout.includes("déjà chargées par la commande en cours"));
 });
 
-test("contexte review : sans le modèle de rapport (chargé à l'étape du rapport) ni la checklist (chargée par le reviewer), sous 30 000 caractères", () => {
+test("contexte review : sans le modèle de rapport (chargé à l'étape du rapport) ni la checklist (chargée par le reviewer), chaque partie sous 30 000 caractères", () => {
   const r = lancer("contexte", "review");
   assert.strictEqual(r.status, 0, r.stderr);
   assert.ok(!r.stdout.includes("===== Modèle : rapport de revue ====="));
-  assert.ok(r.stdout.length < 30000, `${r.stdout.length} caractères`);
+  for (const n of [1, 2]) {
+    const partie = lancer("contexte", "review", "--partie", String(n));
+    assert.ok(partie.status === 0 && partie.stdout.length > 0 && partie.stdout.length < 30000, `partie ${n} : ${partie.stdout.length} caractères`);
+  }
   assert.ok(!r.stdout.includes("===== Checklist sécurité ====="));
   assert.ok(!lancer("contexte", "spirc").stdout.includes("===== Checklist sécurité ====="), "spirc sans checklist");
   assert.ok(lancer("contexte", "plan").stdout.includes("===== Checklist sécurité ="), "plan la garde");

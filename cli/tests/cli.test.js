@@ -56,6 +56,7 @@ test("skill commun : frontmatter Agent Skills, injection remplacée par une prem
     assert.ok(!champs.has("allowed-tools"), `${nom} : allowed-tools retiré`);
     assert.doesNotMatch(corps, /^!`/m, `${nom} : injection restante`);
     assert.doesNotMatch(corps, /\$ARGUMENTS/, `${nom} : $ARGUMENTS restant`);
+    assert.doesNotMatch(corps, /CLAUDE_SESSION_ID/, `${nom} : identifiant de session de Claude Code restant`);
     assert.doesNotMatch(corps, /(?<![\w-])pulse:[a-z*<]|AskUserQuestion/, `${nom} : mention Claude Code restante`);
     assert.match(corps, new RegExp(`Première étape\\*\\* : lancer \`pulse-aidd contexte ${nom}\``), `${nom} : première étape`);
   }

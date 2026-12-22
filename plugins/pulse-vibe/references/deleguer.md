@@ -1,6 +1,6 @@
 # Déléguer une tâche à `pulse:implementer`
 
-Utilisé par `/pulse:spirc` et `/pulse:implement`. L'agent lit lui-même `docs/technical.md`, `docs/design.md`, la maquette citée et les règles du plugin : le message porte seulement ce qui est propre à la tâche.
+Utilisé par `/pulse:spirc` et `/pulse:implement`. Chaque délégation passe par l'agent nommé (`pulse:implementer`, et de même `pulse:reviewer`, `pulse:verifier`…), qui part d'un contexte neuf : une copie de la conversation (fork) repartirait avec tout son contexte. L'agent lit lui-même `docs/technical.md`, `docs/design.md`, la maquette citée et les règles du plugin : le message porte seulement ce qui est propre à la tâche.
 
 ## Le message
 
@@ -21,5 +21,5 @@ Utilisé par `/pulse:spirc` et `/pulse:implement`. L'agent lit lui-même `docs/t
 - **Bloqué** sur une action manuelle (schéma dans la console du fournisseur, compte à créer, variable chez l'hébergeur, clé à écrire dans le fichier local) : guider la personne pas à pas (règle commune 20), puis relancer.
 - **Bloqué – décision nécessaire** : présenter le choix en langage courant, avec ses options et leurs conséquences (AskUserQuestion) ; noter la réponse dans « Ajouts proposés par Pulse » du plan, puis relancer l'agent avec elle.
 - En mode autonome, ces trois cas suivent « Questions en attente » de `/pulse:spirc`.
-- **Terminé** : lire son rapport et les changements (`git diff`, `git status`). Une tâche maquettée passe ensuite le contrôle de la maquette (`fidelite-maquette.md` § 3), même en rythme rapide. Les points « À signaler » reviennent à l'appelant : une idée hors périmètre va dans « En attente » de `docs/prd.md` ; un secret à inventer se génère avec `pulse-aidd secrets generer <NOM>`, avec l'accord de la personne.
+- **Terminé** : lire son rapport et la liste des fichiers changés (`git status --short`) ; le détail des changements se lit au relecteur, qui l'examine sans avoir écrit le code : ouvrir `git diff` seulement pour trancher un point du rapport. Une tâche maquettée passe ensuite le contrôle de la maquette (`fidelite-maquette.md` § 3), même en rythme rapide. Les points « À signaler » reviennent à l'appelant : une idée hors périmètre va dans « En attente » de `docs/prd.md` ; un secret à inventer se génère avec `pulse-aidd secrets generer <NOM>`, avec l'accord de la personne.
 - Avec un pack de pile, pour confronter un constat Basse à une règle du pack : `pulse-aidd pile reference fiche.md`.

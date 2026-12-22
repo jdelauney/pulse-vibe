@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pulse – point d'entrée des hooks Stop et SubagentStop, actif seulement dans un projet Pulse :
-// quand l'agent rend la main, contrôle les seuls fichiers écrits pendant le tour (relevé de tour.js) :
+// quand l'agent rend la main, contrôle les seuls fichiers écrits pendant le tour (relevé de tour.js : Write, Edit, MultiEdit ;
+// et instantane.js : fichiers changés depuis le début du tour, terminal, générateurs et commits compris) :
 // règles contrôlées du projet, clés secrètes, défauts « IA » graves, contrôles 🔴 du pack de pile (controles-pack.js), nouveaux constats « à corriger » d'une spec ou
 // d'un plan (documents.js), et contrôles automatiques de « Commandes du projet »
 // pendant une réalisation (pendantUneTache) ; un contrôle en échec bloque seulement si sa sortie nomme
@@ -288,11 +289,27 @@ function principal() {
   // Erreur corrigée pendant une réalisation (relevé des contrôles de sortie-courte.js) : un rappel, une fois par tâche.
   const rappel = evenement === "Stop" ? rappelCorrection(cleEntree, racine) : null;
   const etat = tour.lireTour(cleEntree, racine);
-  if (!etat.fichiers.length) return rappel && informer(evenement, rappel);
+  const instantane = require("./instantane");
+  // Fichiers écrits sans Write ni Edit (terminal, générateur) : changés depuis l'instantané du début du tour.
+  let parTerminal = [];
+  try {
+    parTerminal = instantane.ecritsDepuis(cleEntree, racine);
+  } catch (e) {
+    // sans instantané lisible : le relevé de tour.js seul
+  }
+  const fichiers = [...new Set([...etat.fichiers, ...parTerminal])];
+  const fini = () => {
+    tour.marquerLus(cleEntree, racine, etat.lu);
+    instantane.fermer(cleEntree, racine);
+  };
+  if (!fichiers.length) {
+    instantane.fermer(cleEntree, racine);
+    return rappel && informer(evenement, rappel);
+  }
   const rapides = evenement === "Stop" || AGENTS_CONTROLES_RAPIDES.includes(agent);
   const constats = [];
   // Chaque fichier se contrôle avec les règles de sa propre racine Git (dépôt principal ou dossier à part).
-  for (const groupe of tour.parRacine(racine, etat.fichiers)) {
+  for (const groupe of tour.parRacine(racine, fichiers)) {
     constats.push(...constatsFichiers(groupe.racine, groupe.fichiers));
     // Spec et plan écrits pendant le tour : leurs nouveaux constats « à corriger » (documents.js).
     constats.push(...require("./documents").nouveaux(groupe.racine, groupe.fichiers));
@@ -300,14 +317,14 @@ function principal() {
   }
   // Le relevé n'est jamais réécrit (des écritures en parallèle s'y ajoutent) : seule la part lue est marquée contrôlée.
   if (!constats.length) {
-    tour.marquerLus(cleEntree, racine, etat.lu);
+    fini();
     return rappel && informer(evenement, rappel);
   }
 
   // stop_hook_active : seulement un indice, quand le compteur a été perdu.
   const relances = Math.max(etat.relances, entree.stop_hook_active === true ? 1 : 0);
   if (relances >= RELANCES_MAX) {
-    tour.marquerLus(cleEntree, racine, etat.lu);
+    fini();
     const contexte =
       `Pulse a déjà bloqué ${RELANCES_MAX} fois la fin de ce tour. Ces points restent à corriger :\n${liste(constats)}\n` +
       "Dites simplement à la personne ce qui reste à corriger, sans annoncer que le travail est terminé.";
@@ -343,7 +360,7 @@ function lanceur(commande, delai) {
 }
 
 // Lu aussi par preuve.js (pulse-aidd preuve) : mêmes commandes, même contrôle qui réécrit sauté, même lanceur.
-module.exports = { commandesDe, REECRIT, DEPASSE };
+module.exports = { commandesDe, REECRIT, DEPASSE, AGENTS_QUI_ECRIVENT, typeAgent };
 
 if (require.main === module) {
   if (process.argv[2] === "--lancer") lanceur(process.argv[3], Number(process.argv[4]) || DELAI_S * 1000);

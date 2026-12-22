@@ -64,7 +64,7 @@ Une référence s'affiche avec `pulse-aidd reference <chemin>` (sans chemin : la
 
 ## 4. Format de fin de commande
 
-Terminez **toujours** par ce bloc, court :
+Commande achevée : terminez par ce bloc, court. Décision attendue : notez le point de reprise prévu, puis finissez par la question (règle 5) :
 
 ```
 ✅ Fait : <ce qui a été produit, en une ou deux lignes>

@@ -49,8 +49,8 @@ Quand plus aucune US ne peut avancer seule :
 
 1. **Le point**, en une ligne par US : `US-001 ✅ prête à tester · US-002 ⏸ une question · US-003 ✅ prête à tester`.
 2. **Les questions en attente** de tous les plans de la série, en une seule ronde (AskUserQuestion, 4 au plus ; au-delà, plusieurs rondes), traitées comme aux étapes 4 et 5 du § « Questions en attente » de `/pulse:spirc` (réponses notées, travail mis de côté remis en place). Avec les réponses : reprendre la construction des US débloquées (§ 4), puis revenir ici.
-3. **Le test groupé, US par US**, dans l'ordre : le § « Test groupé » de `/pulse:spirc` pour chacune (une fiche par US), corrections comprises.
+3. **Le test groupé, US par US**, dans l'ordre : le § « Test groupé » de `pulse-aidd reference spirc/fin.md` pour chacune (une fiche par US), corrections comprises.
 4. **L'envoi**, selon la ligne « Envoi » des plans, une fois les tests concluants ; puis les ajouts à la mémoire, en une seule question pour toute la série.
-5. **Le récapitulatif** : celui de la « Fin » de `/pulse:spirc`, une ligne par tâche, groupées par US ; les US restées en attente et pourquoi. Effacer `in-progress.md` (`pulse-aidd travail-fini`) seulement quand toute la série est terminée.
+5. **Le récapitulatif** : celui de la « Fin » de `pulse-aidd reference spirc/fin.md`, une ligne par tâche, groupées par US ; les US restées en attente et pourquoi. Effacer `in-progress.md` (`pulse-aidd travail-fini`) seulement quand toute la série est terminée.
 
 Prochaine étape : `/pulse:deploy` si la première version est terminée et pas encore en ligne, sinon `/pulse:spirc <les US restées en attente>`.

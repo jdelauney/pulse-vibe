@@ -9,7 +9,7 @@
 //           lisent ou contrôlent (jamais celles qui touchent la production ou la configuration), et les contrôles de
 //           « Commandes du projet » de docs/technical.md (lancer en local, tester, contrôler, auditer, construire ;
 //           jamais installer, déployer ou migrer) ;
-//   env   : deux réglages de sobriété (ENV), posés seulement si la variable n'est réglée nulle part dans le projet.
+//   env   : trois réglages de sobriété (ENV), posés seulement si la variable n'est réglée nulle part dans le projet.
 // Sans option : affiche le fichier, le nombre de règles manquantes et chacune (« - allow Bash(npm test) », « - env NOM=valeur »).
 // --ecrire : ajoute les règles manquantes à .claude/settings.json (créé s'il manque ; règles existantes gardées).
 // Les règles déjà présentes dans .claude/settings.local.json comptent comme présentes.
@@ -38,7 +38,10 @@ const PULSE = [
 // Réglages qui retirent du texte relu à chaque étape, sans rien changer de ce que voit la personne (relevés par Fewer dans
 // Claude Code 2.1.287, présents en 2.1.326) : la note sur les lignes de signature des commits sort du texte de l'outil Bash
 // (environ 180 jetons par étape ; les lignes restent écrites), et le décompte de jetons après chaque étape disparaît.
-const ENV = { CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "0", CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "off" };
+// La conversation se résume vers 200 000 jetons (CLAUDE_CODE_AUTO_COMPACT_WINDOW, documenté par Claude Code) : sur deux
+// projets réels réalisés en mode autonome, chaque réponse de /pulse:spirc relisait en moyenne 230 000 et 455 000 jetons,
+// jusqu'à 968 000 ; Pulse reprend après un résumé (relais.js, marqueur de réalisation, plan et rapports).
+const ENV = { CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "0", CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "off", CLAUDE_CODE_AUTO_COMPACT_WINDOW: "200000" };
 // Lignes de « Commandes du projet » dont les commandes sont sans effet hors du projet.
 const LIGNES = /^(lancer en local|tester|contr[ôo]les automatiques|auditer les d[ée]pendances|construire)\b/i;
 const RISQUE = /\b(deploy|d[ée]ployer|migrat|migrer|push|install|publish|rm|del|reset|db:)\b/i;

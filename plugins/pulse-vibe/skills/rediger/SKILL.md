@@ -9,7 +9,7 @@ allowed-tools: Bash(pulse-aidd contexte rediger) Bash(pulse-aidd textes *) Bash(
 
 ## Objectif
 
-Donner à chaque page un texte qui parle au public du site, dans la voix du projet, avec des faits vrais, sans les tics d'écriture des IA. Phrase à dire : « On fixe d'abord la voix du site, puis on écrit la page avec vos faits ; un contrôle vérifie que le texte ne sonne pas écrit par une IA. »
+Donner à chaque page un texte qui parle au public du site, dans la voix du projet, avec des faits vrais, sans les tics d'écriture des IA. Phrase à dire : « On fixe d'abord la voix du site, puis on écrit la page avec vos faits ; le contrôle me signale les répétitions et les tournures à relire, puis je reprends le texte dans la voix du site. »
 
 ## Règles
 
