@@ -58,7 +58,7 @@
     titre: "Classes",
     question: "Comment le code répartit-il les rôles ?",
     menu: 11,
-    disponible: () => (classesDe(TOUS).length ? true : "Aucune classe repérée dans le code lu : cette vue s'appuie sur le module de votre pile, qui lit le code de l'application."),
+    disponible: () => (classesDe(TOUS).length ? true : "Aucune classe repérée dans le code de l'application."),
     rendre(main) {
       PO.ajouter(main, PO.el("h1", { texte: "Les rôles dans le code" }), PO.el("p", { class: "question", texte: this.question }),
         PO.el("p", { class: "aide", texte: "Le code range chaque rôle dans sa propre classe : un traitement attend un contrat, et une réalisation remplit ce contrat. On peut ainsi changer de base de données ou de service sans toucher aux traitements. Entrée ouvre la fiche ; touche i : d'où vient l'information." }));

@@ -33,7 +33,7 @@ Argument : `$ARGUMENTS` (vide : la visite entière, vues rédigées pour 3 fonct
 4. **Valider** : lancer `pulse-aidd overview vues`. Code 2 : corriger seulement les éléments refusés, en brouillon de reprise (`redaction.md`), et relancer ; deux reprises au plus, puis garder ce qui est accepté.
 5. **Terminer** : lancer `pulse-aidd overview construire --fini` ; la page ouverte affiche les vues rédigées.
 6. **Dire** en trois phrases au plus :
-   - ce que la visite montre de nouveau (vues rédigées acceptées ; avec un pack de pile, écrans, actions et tables) ;
+   - ce que la visite montre de nouveau (vues rédigées acceptées ; écrans, actions et tables lus dans le code, quel que soit son langage) ;
    - les écarts, s'il y en a, en une phrase (« 2 exemples prévus pour être testés ne le sont pas encore ») ;
    - les fonctionnalités non retenues, avec la phrase donnée par le résumé, sinon la vue à regarder en premier : « Écarts » s'il y en a, sinon « Exploration guidée ».
 

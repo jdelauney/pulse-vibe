@@ -82,7 +82,7 @@
     titre: "Suivre une action",
     question: "Que se passe-t-il, de bout en bout, quand on lance une action ?",
     menu: 8,
-    disponible: () => (PO.parType("action").length ? true : "Aucune action relevée dans le code : la vue demande un pack de pile."),
+    disponible: () => (PO.parType("action").length ? true : "Aucune action relevée dans le code de l'application."),
     rendre(main, _po, cible) {
       const actions = PO.parType("action").sort((a, b) => a.titre.localeCompare(b.titre));
       const visee = PO.element(cible);

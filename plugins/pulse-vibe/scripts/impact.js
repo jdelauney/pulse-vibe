@@ -5,7 +5,7 @@
 //
 // Une cible : un fichier du projet, une table (table:<nom>) ou une US (US-XXX : les fichiers « à modifier » de son plan).
 // Le calcul suit les imports à l'envers, à partir de ce que la visite de l'application relève déjà (overview/collecter.js
-// et le module « overview: » du pack de pile, passé par --pack) :
+// et le module « overview: » du pack de pile, passé par --pack ; sans pack, le lecteur commun, tout langage reconnu) :
 //   direct       les fichiers qui importent la cible, et les écrans qu'elle enveloppe (gabarit commun)
 //   atteint      les écrans, actions et adresses qui en dépendent, de proche en proche (« à n pas »)
 //   meme-table   le code qui lit ou écrit une table écrite par la cible, sans l'importer
@@ -19,7 +19,7 @@
 //   --phrase        seulement « a-reessayer », le bilan et sa raison
 // Un lien d'une page vers une autre n'est pas une dépendance : seul un parcours de test qui ouvre la page compte.
 // Affiche des lignes « clé: valeur », puis :
-//   bilan: calculé | partiel | inconnu     inconnu (aucun pack ne lit ce code) ne veut jamais dire « rien n'est touché »
+//   bilan: calculé | partiel | inconnu     inconnu (code non lu) ne veut jamais dire « rien n'est touché »
 //   raison: …                               pour partiel et inconnu
 //   limite: …                               ce que le code ne montre pas (services extérieurs)
 // Sort toujours avec le code 0 : un échec annulerait la commande /pulse qui l'appelle.
@@ -38,7 +38,7 @@ const fs = require("fs");
 const LISTE_MAX = 12;
 const A_COTE_MAX = 5;
 const REESSAYER_MAX = 3;
-const CODE = /\.(tsx?|jsx?|mjs|mts|cjs|vue|svelte|astro|php|py|rb)$/i;
+const { CODE } = require("./overview/lecteur/langages");
 const TYPES_ATTEINTS = { ecran: "écran", action: "action", entree: "adresse" };
 const LIMITE = "les services extérieurs (webhook, tâche planifiée, autre application) ne se voient pas dans le code : les demander à la personne si une adresse, une table ou un format change";
 
@@ -171,13 +171,14 @@ class Impact {
 
   juger(lu, absents, nonSuivis) {
     const { code, perimetre } = this.inventaire.meta;
-    const manques = [...lu.inconnues, ...absents.map((f) => `${f} (absent du projet)`), ...nonSuivis.map((f) => `${f} (rien ne montre ce qui l'utilise)`)];
+    // Le module du pack en échec (le lecteur commun a lu à sa place) : la raison le dit.
+    const echec = perimetre.illisibles.find((x) => x.startsWith("code de l'application"));
+    const manques = [...lu.inconnues, ...absents.map((f) => `${f} (absent du projet)`), ...nonSuivis.map((f) => `${f} (rien ne montre ce qui l'utilise)`), ...(code && echec ? [echec] : [])];
     if (!code) {
-      const echec = perimetre.illisibles.find((x) => x.startsWith("code de l'application"));
-      return { bilan: "inconnu", raison: `${echec || "aucun pack de pile ne lit le code de ce projet"} : chercher les usages avec Grep, sur le nom du fichier et de ce qu'il exporte` };
+      return { bilan: "inconnu", raison: `${echec || "le code de ce projet n'a pas pu être lu"} : chercher les usages avec Grep, sur le nom du fichier et de ce qu'il exporte` };
     }
     if (!lu.tables.length && lu.fichiers.length === absents.length + nonSuivis.length) return { bilan: "inconnu", raison: `${manques.join(" ; ")} : chercher les usages avec Grep` };
-    const nonLus = perimetre.illisibles.filter((x) => /\.(tsx?|jsx?|mjs|mts)\b|^code au-delà/.test(x));
+    const nonLus = perimetre.illisibles.filter((x) => CODE.test(x.split(" (")[0]) || /^code au-delà/.test(x));
     if (manques.length || nonLus.length) return { bilan: "partiel", raison: [...manques, ...nonLus.map((x) => `non lu : ${x}`)].slice(0, LISTE_MAX).join(" ; ") };
     return { bilan: "calculé", raison: "" };
   }
@@ -201,7 +202,7 @@ function phrase(ecrans) {
 function impactDesChangements(impact, fichiers, { us = "" } = {}) {
   const absent = (f) => !fs.existsSync(path.join(impact.racine, f));
   const code = fichiers.filter((f) => CODE.test(f) && !FICHIER_DE_TEST.test(f));
-  // Sans pack, rien n'est connu : toutes les cibles restent, pour que le bilan dise « inconnu ».
+  // Code non lu, rien n'est connu : toutes les cibles restent, pour que le bilan dise « inconnu ».
   const cibles = impact.connus.size ? code.filter((f) => impact.connus.has(f) || absent(f)) : code;
   const r = cibles.length ? impact.analyser(cibles) : { ...impact.analyser([]), bilan: "aucun", raison: "aucun fichier de l'application n'a changé" };
   return { ...r, reessayer: aReessayer(r, us), testsModifies: r.tests.filter((t) => fichiers.includes(t)) };

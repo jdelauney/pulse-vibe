@@ -6,7 +6,7 @@
 //   fichiers: { "<chemin relatif>": ["<chemin relatif importé>", …] }   (graphe des imports, facultatif),
 //   illisibles: ["<chemin> (raison)", …]                                  (facultatif),
 //   dependances: { imports, paquets, groupes, fourni, sens }               (lot K, facultatif : scripts/overview/graphe.js),
-//   dependances.enveloppes: { chemin: [chemin d'écran, …] }              (facultatif : gabarit ou filtre appliqué à des écrans sans import, scripts/impact.js),
+//   dependances.enveloppes: { chemin: [chemin d'écran, …] }              (facultatif : gabarit ou filtre appliqué à des écrans sans import, implémentation d'un en-tête C ou C++ ; scripts/impact.js),
 //   dependances.mesures: { chemin: [[complexité, nom, ligne], …] }        (lot I, facultatif : atlas du code),
 //   complexite: [{ chemin, nom, ligne, valeur }]                           (lot K, facultatif : au-dessus de 10),
 // }. Il lit le code du projet seulement ; les fichiers .env lui sont déjà retirés de « fichiers ».

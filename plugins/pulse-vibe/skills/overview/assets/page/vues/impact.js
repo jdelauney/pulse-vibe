@@ -17,7 +17,7 @@
     disponible: () => {
       const i = PO.donnees.meta.impact;
       if (!i) return "Aucun changement de code repéré, ni en cours, ni dans le dernier enregistrement.";
-      return i.bilan === "inconnu" ? "Pulse ne sait pas encore lire le code de cette application : ce que vos changements touchent n'a pas pu être calculé." : true;
+      return i.bilan === "inconnu" ? "Le code touché par vos changements n'a pas pu être relié au reste de l'application : ce qu'ils touchent n'a pas été calculé." : true;
     },
     rendre(main) {
       const i = PO.donnees.meta.impact;

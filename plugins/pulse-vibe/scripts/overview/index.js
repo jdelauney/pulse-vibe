@@ -14,7 +14,8 @@
 //                                           relit toutes les 3 secondes jusqu'à « fini »)
 //   --us US-XXX (avec ou sans action) : la page s'ouvre sur la fiche de cette fonctionnalité (meta.ouvrir).
 //   --pack <chemin> : le module de visite du pack de pile déclaré (ligne overview: de son info, passée par pulse-aidd) ;
-//                     ce qu'il relève dans le code rejoint la visite (pack.js).
+//                     ce qu'il relève dans le code rejoint la visite (pack.js). Sans lui, le lecteur commun
+//                     (lecteur/index.js) lit le code dans tout langage reconnu.
 // À chaque collecte, les vues déjà rédigées sont revérifiées (empreintes de leurs sources) : une vue dont une source a
 // changé passe « à revoir » ; un brouillon laissé par une commande interrompue est effacé.
 // Sortie : « Page de la visite : <chemin de index.html> », puis le compte par niveau et ce qui n'a pas pu être lu.
@@ -135,7 +136,12 @@ function collecter(racine, pack) {
     if (ecarts.length > 5) lignes.push(`- et ${ecarts.length - 5} autres, dans la vue « Écarts ».`);
   }
   if (!inventaire.get("application:application")) lignes.push("Aucun brief (docs/brief.md) : la visite reste vide tant que l'idée n'est pas décrite.");
-  if (inventaire.meta.code) lignes.push(`Code de l'application lu avec le pack ${inventaire.meta.code.pack || "de pile"} : ${pluriel(inventaire.meta.code.elements, "élément", "éléments")}.`);
+  const code = inventaire.meta.code;
+  if (code) {
+    const langues = Object.entries(code.langages || {}).sort((x, y) => y[1] - x[1]).map(([nom]) => nom);
+    const par = code.lecteur === "commun" ? "par Pulse" : code.lecteur === "pack" ? `avec le pack ${code.pack || "de pile"}` : `avec le pack ${code.pack || "de pile"} et par Pulse`;
+    lignes.push(`Code de l'application lu ${par}${langues.length ? ` (${langues.slice(0, 6).join(", ")})` : ""} : ${pluriel(code.elements, "élément", "éléments")}.`);
+  }
   const p = inventaire.meta.perimetre;
   if (p.illisibles.length) lignes.push(`Non lus : ${p.illisibles.join(", ")}.`);
   return { lignes, donnees };

@@ -689,7 +689,7 @@
     textePartie, texteFichier, texteFonction, valeurFichier, compliquees, couper, choisir,
     choix: () => choix,
     ecouter: (f) => ecouteurs.add(f),
-    disponible: () => (deps() && deps().atlas && deps().atlas.fichiers.length ? true : "Cette vue s'appuie sur le module de votre pile, qui lit le code de l'application."),
+    disponible: () => (deps() && deps().atlas && deps().atlas.fichiers.length ? true : "Aucun fichier de code lu dans ce projet : la carte du code apparaîtra avec le code de l'application."),
     preparer(m) {
       ecouteurs.clear();
       if (choix && ((choix.type === "partie" && !m.parId.has(choix.id)) || (choix.type === "fichier" && !m.fichiers[choix.id]))) choix = null;

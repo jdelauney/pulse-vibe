@@ -12,7 +12,7 @@
     titre: "Qui a droit à quoi",
     question: "Qui peut voir chaque écran et lancer chaque action ?",
     menu: 10,
-    disponible: () => (PO.parType("ecran").length || PO.parType("action").length ? true : "Aucun écran ni action relevés dans le code : la vue demande un pack de pile."),
+    disponible: () => (PO.parType("ecran").length || PO.parType("action").length ? true : "Aucun écran ni action relevés dans le code de l'application."),
     rendre(main) {
       const elements = SORTES.flatMap((t) => PO.parType(t));
       const niveaux = [...new Set(elements.map((e) => (e.details || {}).acces).filter(Boolean))]

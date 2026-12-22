@@ -2,11 +2,12 @@
 // tests qui les citent, glossaire, dépendances. Aucune exécution du projet, aucune connexion à une base.
 //
 // Une classe par source (SourceBrief, SourcePrd, SourceReferentiel, SourceUs, SourceSpec, SourcePlan, SourceTests,
-// SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets, SourcePack, SourceMemoire), lancées par Collecte
+// SourceFichesTest, SourceHistorique, SourceGlossaire, SourceTechnique, SourcePaquets (services extérieurs : services.js), SourcePack, SourceMemoire), lancées par Collecte
 // dans cet ordre. SourceHistorique lit les 200 derniers enregistrements Git (lecture seule) : un « feat(T3): … » va à
 // l'US dont le plan contient T3. SourceTechnique relève aussi la mise en ligne (site du CLAUDE.md, contrôles automatiques). SourcePack lance le
-// module de visite du pack de pile déclaré (option « pack » : son chemin, ligne overview: de son info ; pack.js) et
-// fusionne ce qu'il relève dans le code ; puis chaque élément du code est rattaché à une US : par un test étiqueté qui
+// module de visite du pack de pile déclaré (option « pack » : son chemin, ligne overview: de son info ; pack.js), puis
+// le lecteur commun (lecteur/index.js) pour les langages que le pack n'a pas lus (tout le code sans pack, ou si le pack
+// échoue), et fusionne ce qu'ils relèvent dans le code, le pack d'abord ; puis chaque élément du code est rattaché à une US : par un test étiqueté qui
 // l'importe (à cinq fichiers près, liens vers les écrans compris, puis deux pas le long des liens du pack ; un titre « US-XXX – … » sans numéro de scénario rattache aussi son
 // fichier), sinon par le plan de l'US qui nomme son fichier. Puis les écarts :
 //   - une décision ou un piège de la mémoire dont un fichier ancré a changé ou disparu depuis (memoire --a-revoir) : « à confirmer » ;
@@ -27,10 +28,13 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { Element, Inventaire, identifiant, normaliser } = require("./format");
 const { lireScenarios, lireCriteres } = require("./gherkin");
-const { servicesDe } = require("./services");
+const { paquetsDesManifestes, serviceDuPaquet, serviceDeLHote, hotesDuTexte, servicesCites } = require("./services");
+const { CODE: CODE_ADRESSES, langageDe } = require("./lecteur/langages");
 const { DOSSIERS_IGNORES } = require("../chemins-sensibles");
 const { FICHIER_DE_TEST } = require("../preuve");
 const { lancerPack, filtrerElements } = require("./pack");
+// Le lecteur commun : il lit le code dans n'importe quel langage reconnu, seul ou à côté du pack de pile.
+const LECTEUR_COMMUN = path.join(__dirname, "lecteur", "index.js");
 const { dependances } = require("./graphe");
 const { normaliserUs } = require("../constats");
 const { lireMemoire } = require("./memoire");
@@ -88,9 +92,12 @@ function distance(a, b) {
 }
 
 class Collecte {
+  /** pack : le module de visite du pack de pile, complété par le lecteur commun (lecteur/index.js) pour les langages
+   *  qu'il ne lit pas ; vide, le lecteur commun seul ; false, aucune lecture du code. */
   constructor(racine, { maintenant = new Date(), versionPulse = "", pack = "" } = {}) {
     this.racine = path.resolve(racine);
-    this.cheminPack = pack;
+    this.cheminPack = pack === false || pack === LECTEUR_COMMUN ? "" : pack || "";
+    this.lecteurCommun = pack !== false;
     this.imports = {};
     // Les imports écrits dans le code, sans les liens d'une page vers une autre, et les pages qu'un fichier enveloppe :
     // lus par scripts/impact.js ; null sans pack ou avec un pack qui ne les donne pas.
@@ -161,6 +168,16 @@ class Collecte {
       p.illisibles.push(rel);
       return null;
     }
+  }
+
+  /** Le texte d'un fichier de code, lu pour ses adresses en ligne : 300 Ko au plus, compté dans le périmètre. */
+  lireCode(rel) {
+    try {
+      if (fs.statSync(path.join(this.racine, rel)).size > 300 * 1024) return "";
+    } catch {
+      return "";
+    }
+    return this.lire(rel) || "";
   }
 
   ajouter(donnees) {
@@ -640,50 +657,139 @@ class SourceTechnique extends Source {
   }
 }
 
+/** Les services extérieurs (services.js) : bibliothèques des manifestes, adresses en ligne du code, services cités
+ * dans « Services externes » de docs/technical.md. */
 class SourcePaquets extends Source {
   lire() {
-    const rel = "package.json";
+    const fichiers = this.c.listerFichiers();
+    const service = (s, source, niveau, details = {}) => this.c.ajouter({ id: identifiant("service", s.id), type: "service", titre: s.nom, niveau, sources: [source], details: { role: s.role, ...details }, liens: ["application:application"] });
+    // Les bibliothèques connues des manifestes, quel que soit le langage.
+    const vus = new Map();
+    for (const p of paquetsDesManifestes(fichiers, (f) => this.c.lire(f))) {
+      const s = serviceDuPaquet(p.ecosysteme, p.nom);
+      if (!s) continue;
+      const paquets = vus.get(s.id) || [];
+      if (!paquets.includes(p.nom)) paquets.push(p.nom);
+      vus.set(s.id, paquets);
+      service(s, { chemin: p.chemin, ligne: p.ligne, extrait: p.extrait }, "repere", { paquets });
+    }
+    // Les adresses en ligne écrites dans le code (hors tests, documents et dépendances embarquées).
+    const hotes = new Map();
+    for (const f of fichiers) {
+      if (!CODE_ADRESSES.test(f) || FICHIER_DE_TEST.test(f) || /^(docs|aidd_docs|\.github|\.claude)\//.test(f) || /(^|\/)(vendor|third_party|target|\.venv|venv|public|dist|build)\//.test(f) || /\.min\.\w+$|\.d\.ts$|(^|\/)(package-lock|yarn\.lock|pnpm-lock|Cargo\.lock|composer\.lock|Gemfile\.lock|go\.sum|poetry\.lock)/.test(f)) continue;
+      for (const h of hotesDuTexte(this.c.lireCode(f))) {
+        const connu = serviceDeLHote(h.hote);
+        const cle = connu ? connu.id : h.hote;
+        if (hotes.has(cle) && hotes.get(cle).sources.length >= 3) continue;
+        const entree = hotes.get(cle) || { connu, hote: h.hote, sources: [] };
+        if (!entree.sources.some((x) => x.chemin === f)) entree.sources.push({ chemin: f, ligne: h.ligne, extrait: h.extrait });
+        hotes.set(cle, entree);
+      }
+    }
+    for (const [cle, e] of hotes) {
+      if (e.connu) for (const src of e.sources) service(e.connu, src, "repere", { adresses: [e.hote] });
+      else for (const src of e.sources) this.c.ajouter({ id: identifiant("service", cle), type: "service", titre: cle, niveau: "repere", sources: [src], details: { role: "service en ligne joint par le code" }, liens: ["application:application"] });
+    }
+    // Les services cités dans « Services externes » de docs/technical.md (ligne du tableau ou section).
+    const rel = "docs/technical.md";
     const texte = this.c.lire(rel);
     if (texte === null) return;
-    let paquet;
-    try {
-      paquet = JSON.parse(texte);
-    } catch {
-      this.c.inventaire.meta.perimetre.illisibles.push(`${rel} (JSON illisible)`);
-      return;
-    }
     const lignes = lignesDe(texte);
-    for (const s of servicesDe({ ...(paquet.dependencies || {}), ...(paquet.devDependencies || {}) })) {
-      const n = lignes.findIndex((l) => l.includes(`"${s.trouves[0]}"`));
-      this.c.ajouter({ id: identifiant("service", s.id), type: "service", titre: s.nom, niveau: "repere", sources: [{ chemin: rel, ligne: n + 1 || undefined, extrait: n >= 0 ? lignes[n] : s.trouves[0] }], details: { role: s.role, paquets: s.trouves }, liens: ["application:application"] });
-    }
+    const citees = [];
+    lignes.forEach((l, i) => {
+      const c = cellules(l);
+      if (c && /services?\s+ext[ée]rieurs?|services?\s+externes?/i.test(c[0] || "")) citees.push({ texte: c.slice(1).join(" "), ligne: i + 1 });
+    });
+    for (const x of section(lignes, /^#+\s+services?\s+(externes?|ext[ée]rieurs?)/i)) citees.push(x);
+    for (const c of citees) for (const s of servicesCites(c.texte)) service(s, { chemin: rel, ligne: c.ligne, extrait: c.texte }, "decrit");
   }
+}
+
+/** Fusionne la sortie du pack (prioritaire) et celle du lecteur commun : éléments, graphe, dépendances, complexité. */
+function fusionnerLectures(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const objets = (x, y) => ({ ...(y || {}), ...(x || {}) });
+  const graphe = objets(a.fichiers, b.fichiers);
+  const da = a.dependances || {};
+  const db = b.dependances || {};
+  return {
+    elements: [...a.elements, ...b.elements],
+    fichiers: graphe,
+    illisibles: [...(a.illisibles || []), ...(b.illisibles || [])],
+    dependances: a.dependances || b.dependances ? {
+      ...db,
+      ...da,
+      imports: objets(da.imports, db.imports),
+      paquets: objets(da.paquets, db.paquets),
+      groupes: objets(da.groupes, db.groupes),
+      mesures: objets(da.mesures, db.mesures),
+      fourni: [...(da.fourni || []), ...(db.fourni || [])],
+    } : undefined,
+    complexite: [...(a.complexite || []), ...(b.complexite || [])],
+    langages: objets(a.langages, b.langages),
+  };
+}
+
+/** Les langages qu'un pack a lus : ceux des fichiers de son graphe, de ses groupes et de ses éléments (pile web entière
+ *  pour JavaScript ou TypeScript). */
+function langagesLus(sortie) {
+  const vus = {};
+  const compter = (f) => {
+    const l = typeof f === "string" && langageDe(f);
+    if (l) (vus[l.id] = vus[l.id] || { nom: l.nom, fichiers: new Set() }).fichiers.add(f);
+  };
+  for (const [f, liens] of Object.entries(sortie.fichiers || {})) (compter(f), Array.isArray(liens) && liens.forEach(compter));
+  for (const f of Object.keys((sortie.dependances || {}).groupes || {})) compter(f);
+  for (const e of sortie.elements || []) for (const s of (e && e.sources) || []) compter(s && s.chemin);
+  // Un pack qui lit JavaScript ou TypeScript lit toute sa pile web : l'autre des deux, ses composants, ses styles.
+  if (vus.typescript || vus.javascript) for (const id of ["typescript", "javascript", "vue", "svelte", "astro", "css", "html"]) vus[id] = vus[id] || { nom: null, fichiers: new Set() };
+  return vus;
 }
 
 class SourcePack extends Source {
   lire() {
-    if (!this.c.cheminPack) return;
-    const meta = this.c.inventaire.meta;
-    const r = lancerPack(this.c.cheminPack, { racine: this.c.racine, fichiers: this.c.listerFichiers() });
-    if (!r.ok) {
-      meta.perimetre.illisibles.push(`code de l'application (${r.raison})`);
-      return;
+    const c = this.c;
+    if (!c.cheminPack && !c.lecteurCommun) return;
+    const meta = c.inventaire.meta;
+    const fichiers = c.listerFichiers();
+    // Le pack d'abord ; le lecteur commun lit ensuite les langages que le pack n'a pas lus (tout le code si le pack échoue).
+    let sortiePack = null;
+    let lus = {};
+    if (c.cheminPack) {
+      const r = lancerPack(c.cheminPack, { racine: c.racine, fichiers });
+      if (r.ok) {
+        sortiePack = r.sortie;
+        lus = langagesLus(r.sortie);
+      } else meta.perimetre.illisibles.push(`code de l'application (${r.raison}${c.lecteurCommun ? " ; lu par Pulse à la place" : ""})`);
     }
-    const { gardes, rejetes } = filtrerElements(r.sortie.elements);
-    for (const e of gardes) this.c.ajouter({ ...e, niveau: e.niveau || "repere" });
+    let sortieCommune = null;
+    if (c.lecteurCommun) {
+      const r = lancerPack(LECTEUR_COMMUN, { racine: c.racine, fichiers, ignorer: Object.keys(lus) });
+      if (r.ok) sortieCommune = r.sortie;
+      else meta.perimetre.illisibles.push(`code de l'application (${r.raison.replace("module de visite du pack", "lecteur de Pulse")})`);
+    }
+    const sortie = fusionnerLectures(sortiePack, sortieCommune);
+    if (!sortie) return;
+    const { gardes, rejetes } = filtrerElements(sortie.elements);
+    for (const e of gardes) c.ajouter({ ...e, niveau: e.niveau || "repere" });
     if (rejetes) meta.perimetre.illisibles.push(`${rejetes} élément${rejetes > 1 ? "s" : ""} du code mal formé${rejetes > 1 ? "s" : ""}, écarté${rejetes > 1 ? "s" : ""}`);
-    for (const x of r.sortie.illisibles || []) if (typeof x === "string") meta.perimetre.illisibles.push(x);
-    if (r.sortie.fichiers && typeof r.sortie.fichiers === "object") this.c.imports = r.sortie.fichiers;
-    meta.code = { pack: meta.pack, elements: gardes.length };
+    for (const x of sortie.illisibles || []) if (typeof x === "string") meta.perimetre.illisibles.push(x);
+    if (sortie.fichiers && typeof sortie.fichiers === "object") c.imports = sortie.fichiers;
+    const langages = { ...(sortie.langages || {}) };
+    for (const { nom, fichiers: f } of Object.values(lus)) if (nom) langages[nom] = (langages[nom] || 0) + f.size;
+    meta.code = { pack: sortiePack ? meta.pack : null, lecteur: sortiePack ? (sortieCommune && sortieCommune.elements.length ? "pack+commun" : "pack") : "commun", elements: gardes.length };
+    const langues = Object.entries(langages).filter(([k, v]) => typeof k === "string" && Number.isInteger(v) && v > 0);
+    if (langues.length) meta.code.langages = Object.fromEntries(langues.slice(0, 30));
     // Lot K : boucles d'imports et sens à vérifier (graphe.js), fonctions les plus complexes (10 au plus).
-    if (r.sortie.dependances && typeof r.sortie.dependances === "object") {
-      meta.code.dependances = dependances(r.sortie.dependances);
-      this.c.importsReels = r.sortie.dependances.imports || null;
-      this.c.enveloppes = r.sortie.dependances.enveloppes || {};
+    if (sortie.dependances && typeof sortie.dependances === "object") {
+      meta.code.dependances = dependances(sortie.dependances);
+      c.importsReels = sortie.dependances.imports || null;
+      c.enveloppes = sortie.dependances.enveloppes || {};
     }
-    if (Array.isArray(r.sortie.complexite)) {
-      meta.code.complexite = r.sortie.complexite
-        .filter((c) => c && typeof c.chemin === "string" && typeof c.nom === "string" && Number.isInteger(c.valeur) && c.valeur > SEUIL_COMPLEXITE && !/^([a-zA-Z]:|[\\/])/.test(c.chemin))
+    if (Array.isArray(sortie.complexite)) {
+      meta.code.complexite = sortie.complexite
+        .filter((x) => x && typeof x.chemin === "string" && typeof x.nom === "string" && Number.isInteger(x.valeur) && x.valeur > SEUIL_COMPLEXITE && !/^([a-zA-Z]:|[\\/])/.test(x.chemin))
         .sort((a, b) => b.valeur - a.valeur)
         .slice(0, COMPLEXITES_VUES)
         .map(({ chemin, nom, ligne, valeur }) => ({ chemin, nom, ligne, valeur }));

@@ -1,5 +1,5 @@
 // Pulse – vue Base de données : les informations enregistrées et leurs liens. Les tables viennent du module de visite
-// du pack de pile (instantané de la base) ; sans elles, la vue montre les informations du glossaire, décrites dans les
+// du pack de pile (instantané de la base) ou du lecteur commun (SQL, Prisma, Django, SQLAlchemy, Drizzle…) ; sans elles, la vue montre les informations du glossaire, décrites dans les
 // documents. Le schéma est un diagramme entité-relation dessiné par Mermaid (PO.schema) : toutes les tables, techniques
 // (connexion, sessions) comprises et en pointillés, pour que chaque lien ait ses deux bouts ; clés (PK identifiant, FK
 // renvoi, UK unique) et index notés sur leurs colonnes. Au-delà de 25 tables, un schéma par domaine.

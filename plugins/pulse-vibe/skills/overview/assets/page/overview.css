@@ -122,7 +122,7 @@ kbd { font-family: inherit; font-weight: 500; font-size: 0.8125rem; padding: 0 0
 .menu-lien:hover { background: var(--fond-attenue); }
 .menu-lien[aria-current="page"] { background: var(--braise-sourde); color: var(--texte-actif); box-shadow: inset 3px 0 0 var(--accent); }
 .menu-lien.indisponible { color: var(--texte-doux); }
-.menu-lien.indisponible::after { content: "bientôt"; font-size: 0.75rem; font-weight: 500; padding: 0 0.5rem; border-radius: 9999px; background: var(--fond-attenue); }
+.menu-lien.indisponible::after { content: "vide"; font-size: 0.75rem; font-weight: 500; padding: 0 0.5rem; border-radius: 9999px; background: var(--fond-attenue); }
 
 .colonne { margin-left: var(--largeur-laterale); min-height: 100vh; display: flex; flex-direction: column; transition: margin-left 0.25s ease; }
 .barre-haute {
