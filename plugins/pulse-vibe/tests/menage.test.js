@@ -24,7 +24,8 @@ const PLAN = (etat) => `# Plan – US-001
 
 /** Un projet Pulse enregistré dans Git, avec son dossier temporaire à lui. */
 function projet({ etat = "~", distant = false } = {}) {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-menage-"));
+  // Chemin long : sous Windows, os.tmpdir() peut garder un nom court (RUNNER~1) que Git et les hooks déplient.
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "pulse-menage-")));
   const d = path.join(base, "projet");
   const tmp = path.join(base, "tmp");
   fs.mkdirSync(d);
