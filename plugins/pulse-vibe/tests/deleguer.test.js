@@ -22,6 +22,7 @@ const section = (texte, titre) => {
 // Chaque information du message, avec la marque qui la reconnaît des deux côtés.
 const INFORMATIONS = {
   tâche: /identifiant, titre, objectif/,
+  carte: /(sa|la) carte\b/,
   "critères d'acceptation": /critères d'acceptation/,
   "fichiers concernés": /fichiers concernés/,
   "fichier modèle": /fichier modèle/,
