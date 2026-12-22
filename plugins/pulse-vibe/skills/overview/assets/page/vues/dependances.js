@@ -1,7 +1,9 @@
 // Pulse – vue Dépendances et complexité : quelles parties du code ont le plus de liens, où les décisions se
 // concentrent. Faits calculés par scripts/overview/graphe.js sur ce que lit le module de la pile (meta.code) :
-//   groupes (un dossier de domaine) reliés par leurs imports, trait épaissi selon leur nombre ; 40 groupes au plus en
-//   schéma, un tableau trié au-delà ; chaque groupe se déplie en fichiers ;
+//   groupes (un dossier de domaine) reliés par leurs imports, dessinés par Mermaid (PO.schema : déplacement, zoom,
+//   plein écran) ; au-delà de 15 groupes, ceux d'un même dossier parent sont d'abord réunis en une boîte, qui se
+//   déplie d'un clic (ou « Tout déplier ») en un cadre montrant chaque groupe ; trait épaissi et chiffré selon le
+//   nombre d'imports ; 40 groupes au plus en schéma, un tableau trié au-delà ; chaque groupe se déplie en fichiers ;
 //   boucles d'imports, chacune suivie pas à pas (« Suivre la boucle ») ;
 //   sens à vérifier : un import que l'architecture de la pile laisse de côté, sans gravité ;
 //   complexité : les 10 fonctions les plus élevées au-dessus de 10 chemins, sans total.
@@ -10,7 +12,7 @@
   "use strict";
 
   const GROUPES_SCHEMA = 40;
-  const LARGEUR = 210;
+  const PARTIES_DEPLIEES = 15;
 
   const deps = () => ((PO.donnees.meta || {}).code || {}).dependances || null;
   const complexite = () => ((PO.donnees.meta || {}).code || {}).complexite || [];
@@ -27,30 +29,109 @@
   }
   PO.nomGroupe = nomGroupe;
 
-  function schema(groupes, liens) {
-    const { disposer, couper } = window.PulseDisposition;
+  const parentDe = (id) => (id.includes("/") ? id.slice(0, id.lastIndexOf("/")) : "");
+  const fichiers = (n) => n + (n > 1 ? " fichiers" : " fichier");
+
+  /** Les dossiers qu'on peut replier : ceux qui contiennent directement plusieurs parties (la partie du dossier
+   *  lui-même comprise). */
+  function dossiers(groupes) {
     const ids = new Set(groupes.map((g) => g.id));
-    const garde = liens.filter((l) => ids.has(l.de) && ids.has(l.vers));
-    const max = Math.max(1, ...garde.map((l) => l.nombre));
-    const dispo = disposer(groupes.map((g) => ({ id: g.id, largeur: LARGEUR, hauteur: 52 })), garde, { ecartX: 28, ecartY: 60 });
-    const svg = PO.svg("svg", { class: "diagramme", width: dispo.largeur, height: dispo.hauteur, viewBox: "0 0 " + dispo.largeur + " " + dispo.hauteur, role: "group", "aria-label": "Schéma : les parties du code et leurs imports" },
-      dispo.traces.map((tr) => {
-        const l = garde.find((x) => x.de === tr.de && x.vers === tr.vers);
-        return PO.svg("polyline", { class: "trait trait-dependance", style: "stroke-width:" + (1 + Math.round((3 * (l ? l.nombre : 1)) / max)), points: tr.points.map((p) => p.join(",")).join(" ") });
-      }),
-      groupes.map((g) => {
-        const p = dispo.positions[g.id];
-        const ouvrir = () => {
-          const d = document.getElementById("groupe-" + g.id.replace(/[^a-z0-9]/gi, "-"));
-          if (d) (d.open = true), d.scrollIntoView({ block: "nearest" }), d.querySelector("summary").focus();
-        };
-        return PO.svg("g", { class: "noeud noeud-groupe", tabindex: "0", role: "button", "aria-label": "Partie " + nomGroupe(g.id) + ", " + g.fichiers.length + " fichiers", transform: "translate(" + p.x + "," + p.y + ")",
-          onclick: ouvrir, onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ouvrir(); } } },
-          PO.svg("rect", { width: p.largeur, height: p.hauteur, rx: 8 }),
-          PO.svg("text", { class: "titre-table", x: 12, y: 22, texte: couper(nomGroupe(g.id), 28, 1)[0] }),
-          PO.svg("text", { class: "colonne", x: 12, y: 42, texte: g.fichiers.length + (g.fichiers.length > 1 ? " fichiers" : " fichier") }));
-      }));
-    return PO.el("div", { class: "cadre-diagramme" }, svg);
+    const n = new Map();
+    for (const g of groupes) if (parentDe(g.id)) n.set(parentDe(g.id), (n.get(parentDe(g.id)) || 0) + 1);
+    return [...n].filter(([p, k]) => k + (ids.has(p) ? 1 : 0) > 1).map(([p]) => p).sort();
+  }
+
+  /** Le texte Mermaid du schéma : un dossier replié est une boîte (ses parties réunies, fichiers additionnés) ; un
+   *  dossier déplié est un cadre qui montre chacune de ses parties. Une partie qui est elle-même un dossier repliable
+   *  appartient à ce dossier, pas à son parent : les boîtes ne se recouvrent jamais. Trait épaissi et chiffré selon le
+   *  nombre d'imports. */
+  function source(groupes, liens, deplies) {
+    const repliables = new Set(dossiers(groupes));
+    // Le dossier propre d'une partie : elle-même si c'est un dossier repliable, sinon son parent s'il l'est.
+    const dossierDe = (id) => (repliables.has(id) ? id : repliables.has(parentDe(id)) ? parentDe(id) : "");
+    const uniteDe = new Map(groupes.map((g) => [g.id, dossierDe(g.id) && !deplies.has(dossierDe(g.id)) ? dossierDe(g.id) : g.id]));
+    const unites = new Map();
+    for (const g of groupes) {
+      const u = uniteDe.get(g.id);
+      if (!unites.has(u)) unites.set(u, { id: u, fichiers: 0, parties: [], dossier: false });
+      unites.get(u).fichiers += g.fichiers.length;
+      unites.get(u).parties.push(g.id);
+      if (u !== g.id || (repliables.has(u) && !deplies.has(u))) unites.get(u).dossier = true;
+    }
+    const sommes = new Map();
+    for (const l of liens) {
+      const de = uniteDe.get(l.de);
+      const vers = uniteDe.get(l.vers);
+      if (!de || !vers || de === vers) continue;
+      const cle = de + "\u0000" + vers;
+      sommes.set(cle, (sommes.get(cle) || 0) + l.nombre);
+    }
+    const traces = [...sommes].map(([cle, nombre]) => ({ de: cle.split("\u0000")[0], vers: cle.split("\u0000")[1], nombre })).sort((a, b) => b.nombre - a.nombre);
+    const max = Math.max(1, ...traces.map((l) => l.nombre));
+    const nom = new Map([...unites.keys()].map((u, i) => [u, "u" + i]));
+    const titre = (u, court) => (u.dossier ? u.id + " (" + u.parties.length + (u.parties.length > 1 ? " parties" : " partie") + ", à déplier)" : court ? u.id.slice(u.id.lastIndexOf("/") + 1) || u.id : nomGroupe(u.id));
+    const boite = (u, court) => nom.get(u.id) + '["' + PO.texteMermaid(titre(u, court)) + " · " + fichiers(u.fichiers) + '"]';
+    const lignes = ["flowchart LR"];
+    const cadres = new Map();
+    for (const u of unites.values()) {
+      // Un dossier replié se range dans le cadre de son parent déplié ; une partie, dans le cadre de son dossier déplié.
+      const p = u.dossier ? (deplies.has(dossierDe(parentDe(u.id))) && dossierDe(parentDe(u.id)) !== u.id ? dossierDe(parentDe(u.id)) : "") : deplies.has(dossierDe(u.id)) ? dossierDe(u.id) : "";
+      if (!cadres.has(p)) cadres.set(p, []);
+      cadres.get(p).push(u);
+    }
+    let n = 0;
+    for (const [p, membres] of cadres) {
+      if (p) {
+        lignes.push("  subgraph f" + n++ + '["' + PO.texteMermaid(p) + '"]');
+        for (const u of membres) lignes.push("    " + boite(u, true));
+        lignes.push("  end");
+      } else for (const u of membres) lignes.push("  " + boite(u, false));
+    }
+    traces.forEach((l, i) => {
+      lignes.push("  " + nom.get(l.de) + " -->|" + l.nombre + "| " + nom.get(l.vers));
+      lignes.push("  linkStyle " + i + " stroke-width:" + (1 + Math.round((3 * l.nombre) / max)) + "px");
+    });
+    const noeuds = [...unites.values()].map((u) => ({ id: nom.get(u.id), cle: "groupe:" + u.id, etiquette: (u.dossier ? "Dossier " + u.id + ", " + u.parties.length + " parties à déplier, " : "Partie " + nomGroupe(u.id) + ", ") + fichiers(u.fichiers), groupe: u.parties[0], dossier: u.dossier ? u.id : null, libelle: u.dossier ? "Déplier le dossier" : "Voir ses fichiers" }));
+    return { texte: lignes.join("\n"), noeuds };
+  }
+
+  /** Le schéma, dessiné par Mermaid. Jusqu'à 15 parties, tout est déplié ; au-delà, chaque dossier qui en réunit
+   *  plusieurs est d'abord replié en une boîte, et se déplie d'un clic sur elle ou sur son bouton. */
+  function schema(groupes, liens) {
+    const liste = dossiers(groupes);
+    const deplies = new Set(groupes.length <= PARTIES_DEPLIEES ? liste : []);
+    const bloc = PO.el("div", {});
+    const boutons = new Map();
+    const tous = PO.el("button", { type: "button", onclick: () => {
+      const ouvrir = deplies.size < liste.length;
+      deplies.clear();
+      if (ouvrir) for (const p of liste) deplies.add(p);
+      dessiner();
+    } });
+    const dessiner = () => {
+      for (const [p, b] of boutons) b.setAttribute("aria-pressed", String(deplies.has(p)));
+      tous.textContent = deplies.size < liste.length ? "Tout déplier" : "Tout replier";
+      const s = source(groupes, liens, deplies);
+      const ouvrir = (noeud) => {
+        if (noeud.dossier) {
+          deplies.add(noeud.dossier);
+          return dessiner();
+        }
+        const d = document.getElementById("groupe-" + noeud.groupe.replace(/[^a-z0-9]/gi, "-"));
+        if (d) (d.open = true), d.scrollIntoView({ block: "nearest" }), d.querySelector("summary").focus();
+      };
+      bloc.replaceChildren(PO.schema(s.texte, "les parties du code et leurs imports", (svg) => PO.noeudsCliquables(svg, s.noeuds, ouvrir)));
+    };
+    for (const p of liste) boutons.set(p, PO.el("button", { type: "button", texte: p, onclick: () => {
+      if (deplies.has(p)) deplies.delete(p);
+      else deplies.add(p);
+      dessiner();
+    } }));
+    dessiner();
+    if (!liste.length) return bloc;
+    return PO.el("div", {},
+      PO.el("div", { class: "visite-boutons choix-detail", role: "group", "aria-label": "Dossiers dépliés dans le schéma" }, tous, [...boutons.values()]),
+      bloc);
   }
 
   function tableau(groupes, d) {
@@ -121,7 +202,7 @@
     rendre(main) {
       const d = Object.assign({ groupes: [], liens: [], boucles: [], sens: [] }, deps());
       PO.ajouter(main, PO.el("h1", { texte: "Les liens dans le code" }), PO.el("p", { class: "question", texte: this.question }),
-        PO.el("p", { class: "aide", texte: "Chaque cadre est une partie du code (un dossier), avec le nombre de ses fichiers. Un trait va d'une partie vers une partie qu'elle utilise ; plus il est épais, plus les liens sont nombreux. Entrée sur un cadre ouvre la liste de ses fichiers." }));
+        PO.el("p", { class: "aide", texte: "Chaque boîte est une partie du code (un dossier), avec le nombre de ses fichiers. Une flèche va d'une partie vers une partie qu'elle utilise, avec le nombre de liens ; plus elle est épaisse, plus ils sont nombreux. Une boîte « à déplier » réunit les parties d'un même dossier : un clic sur elle, ou sur le bouton du dossier, les montre une à une. Entrée ou clic sur une partie ouvre la liste de ses fichiers." }));
       const propres = d.groupes.filter((g) => !g.fourni);
       const fournis = d.groupes.filter((g) => g.fourni);
       if (propres.length <= GROUPES_SCHEMA) PO.ajouter(main, schema(propres, d.liens));
