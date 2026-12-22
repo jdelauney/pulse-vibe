@@ -409,9 +409,20 @@ function listerCorbeille(racine) {
 }
 
 const USAGE = "Usage : pulse-aidd menage [--appliquer | ecarter <fichiers…> | garder <fichiers…> | corbeille | recuperer <fichier>]\n";
+const AIDE = `${USAGE}
+  (rien)       liste, sans rien changer : fichiers de Pulse à effacer (sur:) et fichiers à confirmer (a-confirmer:)
+  --appliquer  efface les seuls fichiers de travail de Pulse (lignes sur:) ; les fichiers a-confirmer restent intacts
+  ecarter      met de côté des fichiers a-confirmer, récupérables 7 jours (recuperer)
+  garder       laisse des fichiers a-confirmer en place, sans les reproposer tant qu'ils ne changent pas
+  corbeille    liste ce qui est mis de côté
+`;
 
 function principal(args, racine) {
   const [action, ...fichiers] = args;
+  if (args.length === 1 && ["--help", "-h", "aide"].includes(action)) {
+    process.stdout.write(AIDE);
+    return 0;
+  }
   const nomme = { ecarter: fichiers.length > 0, garder: fichiers.length > 0, recuperer: fichiers.length === 1 }[action];
   if (nomme && !fichiers.some((f) => !f || f.startsWith("-"))) {
     const { lignes, code } = actionSurFichiers(action, fichiers, racine);
@@ -443,6 +454,7 @@ function principal(args, racine) {
     const proposes = aConfirmer(racine);
     for (const p of proposes.slice(0, LIGNES_MAX)) lignes.push(`a-confirmer: ${p.fichier} ecrit-par=${p.ecritPar} cite-par=${citePar(racine, p.fichier)}`);
     if (proposes.length > LIGNES_MAX) lignes.push(`a-confirmer-autres: ${proposes.length - LIGNES_MAX}`);
+    if (proposes.length) lignes.push("note: --appliquer laisse les fichiers a-confirmer intacts ; pour eux : ecarter ou garder, après la question");
   }
   for (const { us, chemin: c } of capturesUs(racine)) {
     const etat = etatUs(racine, us);

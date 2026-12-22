@@ -342,6 +342,16 @@ test("la corbeille se vide après 7 jours, et survit à la suppression d'un work
   assert.match(p.menage("corbeille").join("\n"), /dans-corbeille: trace\.txt /);
 });
 
+test("--help explique chaque action ; la liste rappelle que --appliquer laisse les fichiers à confirmer", () => {
+  const p = projet();
+  const r = p.lancer("menage.js", "--help");
+  assert.strictEqual(r.status, 0);
+  assert.match(r.stdout, /--appliquer .*a-confirmer restent intacts/);
+  p.debut();
+  p.ecrire("brouillon.txt");
+  assert.ok(p.menage().includes("note: --appliquer laisse les fichiers a-confirmer intacts ; pour eux : ecarter ou garder, après la question"));
+});
+
 test("une option inconnue s'arrête avec l'usage, sans rien effacer", () => {
   const p = projet();
   p.ecrire(".pulse/essais/a.js");
