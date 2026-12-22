@@ -4,7 +4,10 @@
 //   criteres <US-XXX> [--tache Tn]
 //     pour chaque critère d'acceptation de l'US (de la tâche seulement avec --tache : ceux que citent ses lignes
 //     « Vérification »), calculé sans le modèle, à partir de la spec (scénarios étiquetés @US-XXX-n : le critère n,
-//     lecture de verifier-plan.js), des tests qui citent l'étiquette dans leur titre, de la preuve et des captures :
+//     lecture de verifier-plan.js), des tests qui citent l'étiquette dans leur titre, de la preuve et des captures ;
+//     quand la preuve de toute la suite garde le rapport de chaque test (variable PULSE_RAPPORT_TESTS, scripts/preuve.js),
+//     un scénario compte comme testé seulement si un test qui porte son étiquette a réussi dans ce lancement (« test
+//     ignoré ou étiquette hors du titre » sinon) :
 //       critere 1 · ✅ automatique · US-003-1 (2 tests)            scénarios automatisés testés, preuve de toute la suite à jour et verte
 //       critere 2 · ❓ à essayer · scénario manuel US-003-2         (aussi : scénario automatisé sans test ; partie automatique prouvée, partie manuelle)
 //       critere 3 · ⚠️ preuve périmée | aucune preuve | portée insuffisante · … · relancez : …
@@ -63,7 +66,7 @@ function etatPreuve(racine, outils) {
   if (outils.empreinte(outils.etatFichiers(racine)) !== preuve.empreinte) return { etat: "périmée", relance };
   if (!preuve.ok) return { etat: "rouge", relance: "échecs à corriger d'abord : pulse-aidd preuve etat" };
   if (preuve.portee !== "suite") return { etat: "portée", fichiersTest: preuve.fichiersTest || [], relance };
-  return { etat: "verte" };
+  return { etat: "verte", rapport: preuve.rapport || null };
 }
 
 // Un test sauté ne prouve rien : son étiquette ne compte pas quand la ligne qui la porte ouvre un test sauté
@@ -173,9 +176,13 @@ function calculer(racine, usBrut, tache, outils) {
     const ids = [...new Set(siens.map((s) => s.id))];
     const automatises = ids.filter((id) => siens.some((s) => s.id === id && NIVEAUX_AUTOMATISES.includes(s.niveau)));
     const manuels = ids.filter((id) => !automatises.includes(id));
-    const sansTest = automatises.filter((id) => !parTest.get(id).fichiers.length);
-    const testes = automatises.filter((id) => parTest.get(id).fichiers.length);
-    const decrire = (liste) => liste.map((id) => `${id} (${parTest.get(id).tests} test${parTest.get(id).tests > 1 ? "s" : ""})`).join(", ");
+    // Avec le rapport de chaque test, seuls comptent les tests réussis dans ce lancement ; sans lui, les titres lus.
+    const { rapport } = preuve;
+    const nombre = (id) => (rapport ? (rapport[id] || {}).reussis || 0 : parTest.get(id).tests);
+    const testes = automatises.filter((id) => (rapport ? nombre(id) > 0 : parTest.get(id).fichiers.length));
+    const nonLances = automatises.filter((id) => !testes.includes(id) && parTest.get(id).fichiers.length);
+    const sansTest = automatises.filter((id) => !testes.includes(id) && !nonLances.includes(id));
+    const decrire = (liste) => liste.map((id) => `${id} (${nombre(id)} test${nombre(id) > 1 ? "s" : ""})`).join(", ");
 
     // La part automatique : prouvée seulement par une preuve de toute la suite, à jour et verte.
     let auto = null;
@@ -188,6 +195,7 @@ function calculer(racine, usBrut, tache, outils) {
       } else auto = { icone: "⚠️", mot: preuve.etat === "aucune" ? "aucune preuve" : "preuve périmée" };
     }
     const restes = [];
+    if (nonLances.length) restes.push(`test ignoré ou étiquette hors du titre ${nonLances.join(", ")}`);
     if (sansTest.length) restes.push(`scénario sans test ${sansTest.join(", ")}`);
     if (manuels.length) restes.push(`scénario manuel ${manuels.join(", ")}`);
     const relance = auto && auto.icone !== "✅" && preuve.relance ? ` · ${preuve.relance}` : "";

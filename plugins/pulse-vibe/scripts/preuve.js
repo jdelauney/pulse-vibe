@@ -38,6 +38,12 @@
 // non suivis. Un commit, un rapport ou une ligne de journal ne la changent pas. Fichier : `git rev-parse --git-path
 // pulse-preuve.json` (propre à chaque dossier de travail, worktree compris ; jamais dans un commit) : date, empreinte,
 // fichiers, portée, et pour chaque commande son code de sortie, sa durée (ms) et, en échec, ses 30 dernières lignes.
+//
+// Rapport de chaque test : la commande « Tester » reçoit la variable PULSE_RAPPORT_TESTS, chemin d'un fichier JSON au
+// format de Jest (écrit aussi par Vitest : le pack Next le demande dans vitest.config.ts). Quand chaque commande de
+// test l'a écrit, la preuve garde, par étiquette de scénario (US-XXX-n) lue dans le nom complet du test (describe
+// compris), les tests réussis, en échec et ignorés : `pulse-aidd preuve criteres` s'y fie plutôt qu'à la lecture des
+// fichiers de test. Le fichier (`git rev-parse --git-path pulse-tests.json`) est effacé avant et après chaque commande.
 "use strict";
 
 const fs = require("fs");
@@ -61,6 +67,8 @@ const FICHIER_DE_TEST = /(^|\/)(tests?|spec|__tests__)\/|\.(test|spec)\.[^/]+$|[
 // Ce qu'écrit un outil de test qui s'arrête en échec faute de test (Vitest, Jest, pytest).
 const AUCUN_TEST_TROUVE = /no test files found|no tests found|no tests ran|collected 0 items/i;
 const OUTIL_BASH = "(outil Bash : timeout 600000)"; // une preuve groupée dépasse vite les 2 minutes par défaut de l'outil
+const VARIABLE_RAPPORT = "PULSE_RAPPORT_TESTS";
+const ETIQUETTE = /US-\d{3,}-\d+(?!\d)/g;
 const FAMILLES = [
   { famille: "controles", libelle: /^contr[ôo]les automatiques\b/i },
   { famille: "tests", libelle: /^tester$/i },
@@ -89,6 +97,50 @@ function racineGit(cwd) {
 }
 
 const fichierPreuve = (racine) => path.resolve(racine, git(racine, ["rev-parse", "--git-path", "pulse-preuve.json"]).trim());
+const fichierRapport = (racine) => path.resolve(racine, git(racine, ["rev-parse", "--git-path", "pulse-tests.json"]).trim());
+const effacer = (f) => {
+  try {
+    fs.rmSync(f, { force: true });
+  } catch {
+    // déjà parti
+  }
+};
+
+/** Le rapport JSON d'un lancement (format de Jest et Vitest), effacé après lecture : { "US-003-1": { reussis, echoues, ignores } }, ou null. */
+function lireRapport(fichier) {
+  let json = null;
+  try {
+    json = JSON.parse(fs.readFileSync(fichier, "utf8"));
+  } catch {
+    // aucun rapport écrit
+  }
+  effacer(fichier);
+  if (!json || !Array.isArray(json.testResults)) return null;
+  const parEtiquette = {};
+  for (const fichierTest of json.testResults) {
+    for (const t of fichierTest.assertionResults || []) {
+      const issue = t.status === "passed" ? "reussis" : t.status === "failed" ? "echoues" : "ignores";
+      for (const id of new Set(String(t.fullName || t.title || "").match(ETIQUETTE) || [])) {
+        parEtiquette[id] = parEtiquette[id] || { reussis: 0, echoues: 0, ignores: 0 };
+        parEtiquette[id][issue]++;
+      }
+    }
+  }
+  return parEtiquette;
+}
+
+/** Les rapports de toutes les commandes de test réunis, ou null si l'une n'en a pas écrit. */
+function reunirRapports(rapports) {
+  if (!rapports.length || rapports.some((r) => !r)) return null;
+  const tout = {};
+  for (const r of rapports) {
+    for (const [id, e] of Object.entries(r)) {
+      tout[id] = tout[id] || { reussis: 0, echoues: 0, ignores: 0 };
+      for (const k of Object.keys(e)) tout[id][k] += e[k];
+    }
+  }
+  return tout;
+}
 const liste = (sortie) => sortie.split("\0").filter(Boolean);
 
 /** Le contenu de chaque fichier compté dans l'empreinte : { chemin: blob | "supprimé" | "modifié" }, trié. */
@@ -180,7 +232,7 @@ function compteTests(texte) {
 }
 
 /** Lance une commande par le lanceur de fin-de-tour.js (arrêt de tout ce qu'elle a lancé au délai), sortie dans un fichier. */
-function executer(racine, commande) {
+function executer(racine, commande, variables = null) {
   const sortie = path.join(os.tmpdir(), `pulse-preuve-${process.pid}-${Date.now()}.txt`);
   const fd = fs.openSync(sortie, "w");
   const debut = Date.now();
@@ -191,6 +243,7 @@ function executer(racine, commande) {
       timeout: (DELAI_S + 10) * 1000,
       stdio: ["ignore", fd, fd],
       windowsHide: true,
+      ...(variables ? { env: { ...process.env, ...variables } } : {}),
     });
   } finally {
     fs.closeSync(fd);
@@ -280,12 +333,18 @@ function aLancer(familles, retenues, options) {
 function lancerFamilles(racine, familles, retenues, options, apresChaque = () => {}) {
   const resultats = [];
   const sortiesTests = [];
+  const rapports = [];
   for (const { famille, commande: c } of aLancer(familles, retenues, options)) {
     const raison = familles.refus.get(c) || raisonRefus(c);
     if (raison) resultats.push({ famille, commande: c, code: null, nonLance: raison });
     else {
-      const r = executer(racine, famille === "tests" && options.portee === "tache" ? avecFichiers(c, options.fichiers) : c);
-      if (famille === "tests") sortiesTests.push(r);
+      const rapport = famille === "tests" ? fichierRapport(racine) : null;
+      if (rapport) effacer(rapport);
+      const r = executer(racine, famille === "tests" && options.portee === "tache" ? avecFichiers(c, options.fichiers) : c, rapport ? { [VARIABLE_RAPPORT]: rapport } : null);
+      if (famille === "tests") {
+        sortiesTests.push(r);
+        rapports.push(lireRapport(rapport));
+      }
       const resultat = { famille, commande: r.commande, code: r.code, duree: r.duree };
       if (r.depasse) resultat.depasse = true;
       if (r.code !== 0) resultat.lignes = sansCouleurs(r.texte).replace(/\s+$/, "").split(/\r?\n/).slice(-LIGNES_ECHEC);
@@ -293,7 +352,7 @@ function lancerFamilles(racine, familles, retenues, options, apresChaque = () =>
     }
     apresChaque(resultats);
   }
-  return { resultats, sortiesTests };
+  return { resultats, sortiesTests, rapport: reunirRapports(rapports) };
 }
 
 /** La preuve enregistrée (null si absente, illisible ou d'une ancienne version). */
@@ -379,7 +438,7 @@ function lancer(racine, options) {
   const partielle = (resultats) =>
     enregistrerSansArret(racine, { ...base, date: new Date().toISOString(), empreinte: empreinte(avant), interrompu: true, prevues: aLancer(familles, retenues, options).length, tests: null, resultats, ok: false, fichiers: avant });
   partielle([]);
-  const { resultats, sortiesTests } = lancerFamilles(racine, familles, retenues, options, partielle);
+  const { resultats, sortiesTests, rapport } = lancerFamilles(racine, familles, retenues, options, partielle);
   const comptes = sortiesTests.map((r) => compteTests(r.texte));
   const tests = comptes.length && comptes.every(Boolean) ? comptes.reduce((a, b) => ({ passes: a.passes + b.passes, total: a.total + b.total })) : null;
   // Aucun test trouvé (0 test, ou outil arrêté en échec faute de test) : non bloquant tant que le projet n'a aucun
@@ -396,6 +455,7 @@ function lancer(racine, options) {
     aucunTestEcrit: vide && options.portee === "suite" && !projetTests.length,
     exemplesTest: projetTests.slice(0, 3),
     tests,
+    rapport,
     resultats,
     fichiers: apres,
   };

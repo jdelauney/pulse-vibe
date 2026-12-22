@@ -453,6 +453,7 @@ test("--base mariadb : MariaDB dans Docker en local, schéma mysql, pilote mysql
   const vitest = lire(d, "vitest.config.ts");
   assert.match(vitest, /globalSetup/);
   assert.match(vitest, /TESTS_SANS_BASE/);
+  assert.match(vitest, /PULSE_RAPPORT_TESTS/, "rapport de chaque test pour la preuve par critère");
   assert.match(lire(d, "tests/helpers/mariadb-de-test.ts"), /npm run db:up/, "message clair si la base ne répond pas");
   const migrer = lire(d, "scripts/migrer.mjs");
   for (const attendu of ["ER_NO_SUCH_TABLE", "mariadb-dump", '"ignore-previsualisation"']) assert.ok(migrer.includes(attendu), attendu);
@@ -495,4 +496,13 @@ test("combinaisons : chaque dossier nomme une base et un hébergement connus", (
     const [base, hebergement] = nom.split("-");
     assert.ok(BASES.includes(base) && HEBERGEMENTS.includes(hebergement), nom);
   }
+});
+
+test("vitest.config.ts du squelette : le rapport de chaque test est écrit quand pulse-aidd preuve le demande", () => {
+  const d = dossierVide();
+  assert.strictEqual(lancer("--nom", "Essai", "--dossier", d).status, 0);
+  const vitest = lire(d, "vitest.config.ts");
+  assert.match(vitest, /process\.env\.PULSE_RAPPORT_TESTS\s*\?/);
+  assert.match(vitest, /\["json", \{ outputFile: process\.env\.PULSE_RAPPORT_TESTS \}\]/);
+  assert.match(vitest, /: configDefaults\.reporters,/, "sans la variable : les rapporteurs habituels");
 });
