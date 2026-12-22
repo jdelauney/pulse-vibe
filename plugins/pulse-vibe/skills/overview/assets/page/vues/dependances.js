@@ -117,7 +117,7 @@
     titre: "Dépendances et complexité",
     question: "Quelles parties du code ont le plus de liens, et où les décisions se concentrent-elles ?",
     menu: 12,
-    disponible: () => (deps() && deps().groupes.length ? true : "Aucun import relevé dans le code lu : cette vue s'appuie sur le module de votre pile, qui lit le code de l'application."),
+    disponible: () => (deps() && deps().groupes.length ? true : "Aucun lien entre les fichiers du code de l'application."),
     rendre(main) {
       const d = Object.assign({ groupes: [], liens: [], boucles: [], sens: [] }, deps());
       PO.ajouter(main, PO.el("h1", { texte: "Les liens dans le code" }), PO.el("p", { class: "question", texte: this.question }),

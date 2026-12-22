@@ -110,7 +110,7 @@ test("pulse-aidd overview : le pack déclaré passe son module (ligne overview: 
   fs.writeFileSync(path.join(d, "docs", "technical.md"), "# Technique\n\n**Pack de pile Pulse** : essai\n");
   const r = spawnSync("bash", [path.join(RACINE, "bin", "pulse-aidd"), "overview", "collecter"], { cwd: d, encoding: "utf8", env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` } });
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /Code de l'application lu avec le pack essai : 4 éléments\./);
+  assert.match(r.stdout, /Code de l'application lu avec le pack essai \(TypeScript\) : 4 éléments\./);
 });
 
 test("pack : un titre « US-002 – … » sans numéro de scénario rattache le code importé ; le rattachement suit les liens du pack", () => {
