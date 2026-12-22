@@ -160,6 +160,16 @@ test("spec en brouillon et champ du modèle resté à remplir : à corriger", ()
   assert.ok(c.some((l) => /^à corriger · plan · 1 ligne\(s\) encore au modèle/.test(l)), c.join("\n"));
 });
 
+test("--spec-a-valider (série) : une spec prête en brouillon passe ; des « TBD: » restants, non", () => {
+  const plan = PLAN([TACHE("T1", { verification: "US-002 critères 1, 2" }), MISE_EN_LIGNE]);
+  const prete = projet({ [`${DOSSIER}/SPEC-US-002-voir-liste.md`]: SPEC().replace(/verrouillée le 2026-10-10/, "brouillon"), [planFichier]: plan });
+  const spec = (racine, options) => verifierPlan(racine, "US-002", options).constats.filter((c) => c.ou === "spec").map((c) => c.message);
+  assert.ok(spec(prete).some((m) => /encore en brouillon/.test(m)), "sans l'option : la spec doit être verrouillée");
+  assert.deepStrictEqual(spec(prete, { specAValider: true }).filter((m) => /brouillon/.test(m)), []);
+  const tbd = projet({ [`${DOSSIER}/SPEC-US-002-voir-liste.md`]: SPEC("\n- TBD: la liste se trie-t-elle par date ?\n").replace(/verrouillée le 2026-10-10/, "brouillon"), [planFichier]: plan });
+  assert.ok(spec(tbd, { specAValider: true }).some((m) => /encore en brouillon/.test(m)));
+});
+
 test("fichiers : à modifier absent, à créer déjà présent, plus de 3 fichiers : avertissements", () => {
   const racine = projet({
     "src/existe.js": "",

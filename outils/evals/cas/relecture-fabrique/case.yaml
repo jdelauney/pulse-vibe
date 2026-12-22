@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: relecture-fabrique
+tags: [relecture, mesure]
+context:
+  scaffold_script: projet.sh
