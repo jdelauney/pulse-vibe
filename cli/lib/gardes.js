@@ -13,9 +13,11 @@ const { racineContenu, COEUR, PACKS } = require("./chemins");
 const { reecrire } = require("./textes");
 
 // debut : synchronisation de la mémoire au début d'une session (son texte, brut, rejoint le contexte de l'agent).
-const SCRIPTS = { avant: "garde.js", apres: "apres-ecriture.js", fin: "fin-de-tour.js", debut: "memoire.js" };
+// sortie : après une commande du terminal, la sortie courte d'un test ou d'une construction réussis et le rappel d'écrire
+// avec Write ou Edit (sortie-courte.js), pour un outil qui laisse remplacer la sortie de la commande (OpenCode).
+const SCRIPTS = { avant: "garde.js", apres: "apres-ecriture.js", fin: "fin-de-tour.js", debut: "memoire.js", sortie: "sortie-courte.js" };
 /** Délai d'un script du cœur : fin-de-tour lance les contrôles du projet (60 s au plus). */
-const DELAI_MS = { avant: 20000, apres: 20000, fin: 85000, debut: 20000 };
+const DELAI_MS = { avant: 20000, apres: 20000, fin: 85000, debut: 20000, sortie: 20000 };
 
 /** Un identifiant de session sûr pour les relevés du cœur (lettres, chiffres, - et _), ou undefined. */
 function idSur(valeur) {
@@ -29,7 +31,7 @@ function idSur(valeur) {
  * { decision: "deny"|"ask"|"allow"|null, raison, commande, contexte, bloquer }.
  */
 function lireResultat(texte) {
-  const vide = { decision: null, raison: "", commande: null, contexte: "", bloquer: null };
+  const vide = { decision: null, raison: "", commande: null, contexte: "", bloquer: null, sortie: null };
   let o;
   try {
     o = JSON.parse(texte);
@@ -43,6 +45,8 @@ function lireResultat(texte) {
     commande: (h.updatedInput && typeof h.updatedInput.command === "string" && h.updatedInput.command) || null,
     contexte: reecrire(h.additionalContext || ""),
     bloquer: o.decision === "block" ? reecrire(o.reason || "") : null,
+    // La sortie de commande remplacée (sortie-courte.js) : un chemin du dossier Git, jamais réécrit.
+    sortie: (h.updatedToolOutput && typeof h.updatedToolOutput.stdout === "string" && h.updatedToolOutput.stdout) || null,
   };
 }
 
@@ -103,7 +107,7 @@ function combiner(resultats) {
   const rang = (r) => (r.bloquer ? 4 : RANG[r.decision] || 0);
   const max = Math.max(...resultats.map(rang));
   const retenus = resultats.filter((r) => rang(r) === max);
-  if (max === 0) return { ...vide, contexte: retenus.map((r) => r.contexte).filter(Boolean).join("\n\n") };
+  if (max === 0) return { ...vide, contexte: retenus.map((r) => r.contexte).filter(Boolean).join("\n\n"), sortie: (retenus.find((r) => r.sortie) || vide).sortie };
   return { ...retenus[0], raison: [...new Set(retenus.map((r) => r.raison).filter(Boolean))].join("\n\n") };
 }
 

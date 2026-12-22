@@ -29,7 +29,7 @@ class OpenCode extends Cible {
   get couverture() {
     return {
       avant: "chaque appel d'outil ; une demande d'accord ou une commande réécrite devient un refus expliqué",
-      fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger",
+      fin: "contrôle des fichiers écrits, l'agent relancé s'il reste à corriger ; la longue sortie d'un test ou d'une construction réussis remplacée par une vue courte",
       debut: "mémoire synchronisée, travail en cours ajouté aux instructions de la session",
       sousAgents: "posés, modification de fichiers refusée aux relecteurs",
       pages: PAGES,
@@ -41,7 +41,8 @@ class OpenCode extends Cible {
     return [{ chemin: path.join(this.racine, "plugins", "pulse-garde-fous.js"), contenu: fs.readFileSync(path.join(__dirname, "..", "modeles", "opencode-garde-fous.mjs"), "utf8") }];
   }
 
-  /** Événements du plugin : execute.before, execute.after (outil et arguments d'OpenCode), session.idle, session.created (mémoire). */
+  /** Événements du plugin : execute.before, execute.after (outil et arguments d'OpenCode ; pour une commande, sa sortie
+   *  et son code), session.idle, session.created (mémoire). */
   entreeHook(evenement, brut) {
     const base = { session_id: idSur(brut.sessionID), cwd: brut.cwd, hook_event_name: evenement };
     const i = args(brut.input);
@@ -49,7 +50,14 @@ class OpenCode extends Cible {
     const outil = String(brut.tool || "");
     if (evenement === "execute.before" || evenement === "execute.after") {
       const etape = evenement === "execute.before" ? "avant" : "apres";
-      if (outil === "shell" || outil === "bash") return etape === "avant" ? { etape, entrees: [{ ...base, tool_name: "Bash", tool_input: { command: String(i.command || "") } }] } : null;
+      if (outil === "shell" || outil === "bash") {
+        const bash = { ...base, tool_name: "Bash", tool_input: { command: String(i.command || "") } };
+        if (etape === "avant") return { etape, entrees: [bash] };
+        // Après la commande : sa sortie, passée par le plugin, pour la sortie courte (une commande en échec est seulement notée).
+        if (typeof brut.sortie !== "string") return null;
+        const echec = Number.isInteger(brut.code) && brut.code !== 0;
+        return { etape: "sortie", entrees: [{ ...bash, hook_event_name: echec ? "PostToolUseFailure" : "PostToolUse", tool_response: { stdout: brut.sortie, stderr: "", interrupted: false } }] };
+      }
       if (outil === "read") return etape === "avant" && chemin ? { etape, entrees: [{ ...base, tool_name: "Read", tool_input: { file_path: chemin } }] } : null;
       if (outil === "grep") return etape === "avant" ? { etape, entrees: [{ ...base, tool_name: "Grep", tool_input: { pattern: i.pattern, path: i.path, glob: i.include || i.glob } }] } : null;
       if (outil === "write" && chemin) return { etape, entrees: [{ ...base, tool_name: "Write", tool_input: { file_path: chemin, content: String(i.content ?? "") } }] };
@@ -73,6 +81,8 @@ class OpenCode extends Cible {
       return raison ? { sortie: JSON.stringify({ relance: raison }), code: 0 } : PASSE;
     }
     if (evenement === "session.created" && r.contexte) return { sortie: JSON.stringify({ contexte: r.contexte }), code: 0 };
+    // Après une commande : la vue courte qui remplace sa sortie, et le texte à ajouter après elle (rappel).
+    if (evenement === "execute.after" && (r.sortie || r.contexte)) return { sortie: JSON.stringify({ ...(r.sortie ? { remplacer: r.sortie } : {}), ...(r.contexte ? { ajouter: r.contexte } : {}) }), code: 0 };
     return PASSE;
   }
 

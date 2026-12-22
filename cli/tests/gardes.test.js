@@ -197,6 +197,26 @@ test("début de session : le travail en cours rejoint le contexte de l'agent, da
   assert.deepStrictEqual(hook(maison, "cursor", "sessionStart", { conversation_id: "d6", workspace_roots: [p] }), {});
 });
 
+/** La sortie longue d'un test réussi : 120 lignes, un bilan à la fin. */
+const SORTIE_TESTS = [...Array.from({ length: 120 }, (_, k) => ` ✓ src/a${k}.test.ts (1 test) 3ms`), " Test Files  120 passed (120)", "      Tests  120 passed (120)"].join("\n");
+
+test("après une commande (OpenCode) : la sortie longue d'un test réussi devient une vue courte ; une commande en échec ou hors contrôle reste telle quelle", () => {
+  const maison = tmp();
+  const p = projet();
+  const apres = (command, sortie, code) => hook(maison, "opencode", "execute.after", { sessionID: "s1", cwd: p, tool: "shell", input: { command }, sortie, code });
+  const r = apres("npm test", SORTIE_TESTS, 0);
+  assert.ok(r.remplacer, JSON.stringify(r));
+  assert.ok(r.remplacer.length < SORTIE_TESTS.length / 2, "vue courte");
+  assert.match(r.remplacer, /Tests\s+120 passed/);
+  assert.match(r.remplacer, /pulse-sorties/, "le chemin de la sortie complète");
+  assert.deepStrictEqual(apres("npm test", SORTIE_TESTS, 1), {}, "une commande en échec garde sa sortie");
+  assert.deepStrictEqual(apres("ls -la", SORTIE_TESTS, 0), {}, "hors des tests, contrôles et constructions");
+  assert.deepStrictEqual(apres("npm test", "ok\n", 0), {}, "une sortie courte reste");
+  assert.deepStrictEqual(hook(maison, "opencode", "execute.after", { sessionID: "s1", cwd: p, tool: "shell", input: { command: "npm test" } }), {}, "sans sortie transmise (ancien plugin)");
+  // Le rappel d'écrire le code avec Write ou Edit, une fois par session, s'ajoute après la sortie.
+  assert.match(apres("cat > src/a.ts <<'X'\nexport const a = 1;\nX", "", 0).ajouter, /Write|Edit/);
+});
+
 test("plugin OpenCode : refuse la lecture de .env (V2 et V1), laisse passer le reste, rappelle le travail en cours", async () => {
   const maison = tmp();
   const p = projet();
@@ -221,6 +241,17 @@ test("plugin OpenCode : refuse la lecture de .env (V2 et V1), laisse passer le r
     assert.doesNotThrow(() => crochets["execute.before"]({ tool: "read", input: { path: path.join(p, "CLAUDE.md") }, sessionID: "o" }));
     const v1 = await plugin.server({ directory: p });
     await assert.rejects(v1["tool.execute.before"]({ tool: "read", sessionID: "o", callID: "1" }, { args: { filePath: path.join(p, ".env") } }), /\.env/);
+
+    // Après une commande : la sortie longue d'un test réussi remplacée (V2 : result.output et content ; V1 : output.output).
+    const evenement = { tool: "shell", input: { command: "npm test" }, sessionID: "o", status: "completed", result: { output: { exit: 0, truncated: false, output: SORTIE_TESTS, status: "completed" }, content: [{ type: "text", text: SORTIE_TESTS }], metadata: { exit: 0 } } };
+    crochets["execute.after"](evenement);
+    assert.match(evenement.result.content[0].text, /pulse-sorties/);
+    assert.strictEqual(evenement.result.output.output, evenement.result.content[0].text);
+    assert.strictEqual(evenement.result.output.exit, 0);
+    await v1["tool.execute.before"]({ tool: "bash", sessionID: "o", callID: "2" }, { args: { command: "npm test" } });
+    const sortieV1 = { title: "npm test", output: SORTIE_TESTS, metadata: { exit: 0 } };
+    await v1["tool.execute.after"]({ tool: "bash", sessionID: "o", callID: "2" }, sortieV1);
+    assert.match(sortieV1.output, /pulse-sorties/);
 
     // Début de session : le travail en cours rejoint les instructions (V2) ou le message système (V1).
     fs.mkdirSync(path.join(p, "aidd_docs", "tasks"), { recursive: true });

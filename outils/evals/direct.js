@@ -11,7 +11,8 @@
 // mesurer.js. Variables : RUNS (essais par cas, 1), PLAFOND (dollars par essai, 25 : Claude voit ce plafond, et trop bas
 // il saute des assistants ou s'arrête avant la fin), PACK (next : ajoute le pack),
 // MODELES_AGENTS (« reviewer=sonnet,ux-reviewer=sonnet » : les essais tournent sur une copie des plugins où ces agents
-// changent de modèle, pour comparer deux séries avec mesurer.js --comparer).
+// changent de modèle, pour comparer deux séries avec mesurer.js --comparer), MODELE_PARENT (opus, sonnet, haiku ou fable :
+// le modèle de la session principale, passé à claude -p par --model ; sans elle, celui du poste).
 //
 // Chaque essai a un état (ETATS) : « termine » quand claude a rendu un résultat final réussi ; sinon timeout, signal,
 // claude-erreur, sans-resultat, tours-epuises, budget-epuise ou preparation. Un essai qui n'est pas « termine » vaut 0 et
@@ -167,6 +168,13 @@ function noter(fichier, verifications, dossierProjet = null, envCommandes = proc
  * par la construction et les tests (chemins absolus : dans --settings, un chemin relatif ne part pas du projet). */
 const bacAEssai = (projet) => ({ sandbox: { enabled: true, filesystem: { allowRead: LECTURE.map((f) => path.join(projet, f)) }, excludedCommands: HORS_BAC } });
 
+/** --model pour la session principale, d'après MODELE_PARENT ; rien sans elle. */
+function modeleParent(env) {
+  if (!env.MODELE_PARENT) return [];
+  if (!/^(opus|sonnet|haiku|fable)$/.test(env.MODELE_PARENT)) throw new Error(`MODELE_PARENT : « ${env.MODELE_PARENT} » vaut opus, sonnet, haiku ou fable`);
+  return ["--model", env.MODELE_PARENT];
+}
+
 /** Les arguments de claude -p pour un cas, avec les plugins du dépôt ; `projet` : le dossier de l'essai. */
 function argumentsDirect(cas, depot, env, projet = process.cwd()) {
   const pack = env.PACK === "next";
@@ -175,6 +183,7 @@ function argumentsDirect(cas, depot, env, projet = process.cwd()) {
     "-p", cas.prompt,
     "--plugin-dir", path.join(depot, "plugins", "pulse-vibe"),
     ...(pack ? ["--plugin-dir", path.join(depot, "plugins", "pulse-vibe-next")] : []),
+    ...modeleParent(env),
     "--max-turns", String(cas.maxTours),
     "--max-budget-usd", env.PLAFOND || PLAFOND_DEFAUT,
     "--output-format", "stream-json", "--verbose",
@@ -312,7 +321,7 @@ function lancer(extra, env, { depot, dossierCas, resultats }) {
     }
     bilan.push({ cas: nom, essais });
   }
-  ecrireRapport(sortie, bilan, env.MODELES_AGENTS || null);
+  ecrireRapport(sortie, bilan, [env.MODELE_PARENT && `parent=${env.MODELE_PARENT}`, env.MODELES_AGENTS].filter(Boolean).join(",") || null);
   if (essai !== depot) fs.rmSync(essai, { recursive: true, force: true });
   const mesurer = require("./mesurer");
   console.log(`\n${mesurer.tableau(mesurer.lireResultats(sortie))}\n\nRapport : ${path.relative(depot, sortie)}`);
