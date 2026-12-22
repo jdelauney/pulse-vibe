@@ -66,7 +66,25 @@ function etatPreuve(racine, outils) {
   return { etat: "verte" };
 }
 
-/** Les fichiers de test qui citent chaque étiquette de scénario (titre « US-003-1 – … »). */
+// Un test sauté ne prouve rien : son étiquette ne compte pas quand la ligne qui la porte ouvre un test sauté
+// (`it.skip(`, `test.todo(`, `xit(`, `describe.skip(`, `test.fixme(`…), ou quand un marqueur de test ignoré suit dans
+// les trois lignes (Rust `#[ignore]`, sous le commentaire qui porte l'étiquette ; Python `@pytest.mark.skip`).
+const LIGNE_SAUTEE = /\b(?:x(?:it|test|describe)|(?:it|test|describe)\.(?:skip|todo|fixme))\s*\(/;
+const MARQUEUR_SAUTE = /#\[ignore\b|@pytest\.mark\.(?:skip|xfail)\b|@(?:Disabled|Ignore)\b/;
+
+/** Le nombre d'étiquettes `id` du texte portées par un test qui n'est pas sauté. */
+function citationsActives(contenu, motif) {
+  const lignes = contenu.split(/\r?\n/);
+  let n = 0;
+  lignes.forEach((ligne, i) => {
+    const k = (ligne.match(motif) || []).length;
+    if (!k || LIGNE_SAUTEE.test(ligne) || lignes.slice(i, i + 4).some((l) => MARQUEUR_SAUTE.test(l))) return;
+    n += k;
+  });
+  return n;
+}
+
+/** Les fichiers de test qui citent chaque étiquette de scénario (titre « US-003-1 – … »), tests sautés exclus. */
 function testsParScenario(racine, ids, outils) {
   const contenus = outils.fichiersDeTest(racine).map((f) => {
     const chemin = path.join(racine, f);
@@ -79,7 +97,7 @@ function testsParScenario(racine, ids, outils) {
   const m = new Map();
   for (const id of ids) {
     const motif = new RegExp(`${id}(?!\\d)`, "g");
-    const cites = contenus.map((t) => ({ fichier: t.fichier, n: (t.contenu.match(motif) || []).length })).filter((t) => t.n);
+    const cites = contenus.map((t) => ({ fichier: t.fichier, n: citationsActives(t.contenu, motif) })).filter((t) => t.n);
     m.set(id, { fichiers: cites.map((t) => t.fichier), tests: cites.reduce((n, t) => n + t.n, 0) });
   }
   return m;
@@ -238,4 +256,4 @@ function capture(racine, fichiers, outils) {
   return 0;
 }
 
-module.exports = { criteres, capture, calculer, dispenses, intitules };
+module.exports = { citationsActives, criteres, capture, calculer, dispenses, intitules };

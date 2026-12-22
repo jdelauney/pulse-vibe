@@ -164,3 +164,14 @@ test("lecteurs : dispenses du plan et intitulés des critères", () => {
     [2, "Cas d'erreur"],
   ]);
 });
+
+test("citationsActives : une étiquette portée par un test sauté ne compte pas (JS, Rust, Python) ; titre et commentaire actifs comptent", () => {
+  const { citationsActives } = require(path.join(__dirname, "..", "scripts", "preuve-criteres.js"));
+  const motif = /US-003-1(?!\d)/g;
+  assert.strictEqual(citationsActives("it('US-003-1 – total', () => {});\ntest('US-003-1 – vide', () => {});\n", motif), 2);
+  assert.strictEqual(citationsActives("it.skip('US-003-1 – total', () => {});\nxit('US-003-1 – b', () => {});\ntest.todo('US-003-1 – c');\n", motif), 0);
+  assert.strictEqual(citationsActives("// US-003-1 – total\n#[test]\nfn total() {}\n", motif), 1, "Rust : commentaire au-dessus du test");
+  assert.strictEqual(citationsActives("// US-003-1 – total\n#[test]\n#[ignore]\nfn total() {}\n", motif), 0, "Rust : test ignoré");
+  assert.strictEqual(citationsActives("# US-003-1 – total\n@pytest.mark.skip\ndef test_total(): pass\n", motif), 0, "Python : test sauté");
+  assert.strictEqual(citationsActives("it('US-003-10 – autre', () => {});\n", motif), 0, "US-003-10 n'est pas US-003-1");
+});
