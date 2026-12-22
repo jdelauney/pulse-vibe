@@ -27,7 +27,7 @@ const SECTIONS_RECETTE = [
   "## Points de sécurité",
   "## Pièges connus",
 ];
-const RECETTES = ["connexion", "liste", "envoi-email", "email", "double-authentification", "fichiers", "paiement", "langues", "limite", "formulaire-public", "seo", "mesure-reelle", "partage-par-lien", "routes-de-service", "adresse-externe", "csp-stricte"];
+const RECETTES = ["connexion", "liste", "envoi-email", "email", "double-authentification", "fichiers", "paiement", "langues", "limite", "formulaire-public", "seo", "mesure-reelle", "partage-par-lien", "routes-de-service", "adresse-externe", "csp-stricte", "admin"];
 
 test("info : les quatre lignes du contrat, avec la version du manifeste", () => {
   const r = lancer("info");
@@ -495,7 +495,7 @@ test("chaque action des recettes et de l'architecture porte un nom (.metadata), 
     const lignes = lire(f).split("\n");
     lignes.forEach((ligne, i) => {
       // Une action commence par « export const x = <client> » ; la ligne suivante la nomme.
-      const m = /^export const (\w+) = (?:actionPublique|actionConnectee|actionFormulairePublic\([^)]*\))(\.action\(.*)?$/.exec(ligne);
+      const m = /^export const (\w+) = (?:actionPublique|actionConnectee|actionAdmin|actionFormulairePublic\([^)]*\))(\.action\(.*)?$/.exec(ligne);
       if (m && (m[2] || !/^ {2}\.metadata\(\{ nom: "[^"]+" \}\)$/.test(lignes[i + 1] || ""))) sansNom.push(`${path.basename(f)} : ${m[1]}`);
     });
   }

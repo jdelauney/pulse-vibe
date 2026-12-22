@@ -57,14 +57,14 @@ const estServeurPublic = (chemin) =>
 const estAction = (texte) => /^\s*["']use server["'];?/.test(texte);
 const METHODES_QUI_ECRIVENT = ["POST", "PUT", "PATCH", "DELETE"];
 const CLIENTS_D_ACTION =
-  /^(actionPublique|actionConnectee|actionFormulairePublic)\b/;
+  /^(actionPublique|actionConnectee|actionAdmin|actionFormulairePublic)\b/;
 
 /** @type {Verification[]} */
 export const VERIFICATIONS = [
   {
     code: "action-sans-client",
     message:
-      "Une action serveur passe par actionPublique, actionConnectee ou actionFormulairePublic (src/lib/safe-action.ts) : session, schéma et journal en dépendent.",
+      "Une action serveur passe par actionPublique, actionConnectee, actionAdmin (recette admin) ou actionFormulairePublic (src/lib/safe-action.ts) : session, schéma et journal en dépendent.",
     concerne: estSource,
     trouver(texte) {
       if (!estAction(texte)) return [];

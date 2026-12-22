@@ -169,6 +169,15 @@ function chemins(e) {
     pageId: `${e.n.dossierRoute}/[id]/page.tsx`,
     erreurPageId: `${e.n.dossierRoute}/[id]/error.tsx`,
     e2e: `e2e/${p}.spec.ts`,
+    ...(e.public
+      ? {
+          listerPublics: `src/features/${d}/queries/lister-${p}-publics.query.ts`,
+          listePublique: `src/features/${d}/components/sections/liste-publique-${p}.tsx`,
+          listePubliqueContainer: `src/features/${d}/components/containers/liste-publique-${p}.container.tsx`,
+          pagePublique: `${e.public.dossier}/page.tsx`,
+          erreurPagePublique: `${e.public.dossier}/error.tsx`,
+        }
+      : {}),
   };
 }
 
@@ -179,6 +188,10 @@ const IMPORT = {
   repository: (e) => `@src/db/${e.domaine}/${e.sujet}.repository`,
   containers: (e) => `@src/features/${e.domaine}/components/containers`,
 };
+
+// La personne propriétaire, paramètre de chaque méthode du stockage ; absente en accès admin (toutes les lignes).
+// qui(e) : « , utilisateurId: string » après un premier paramètre ; qui(e, true) : « utilisateurId: string, » en tête.
+const qui = (e, enTete = false) => (e.admin ? "" : enTete ? "utilisateurId: string, " : ", utilisateurId: string");
 
 // ---------------------------------------------------------------- src/core
 
@@ -197,13 +210,15 @@ function entite(e) {
     `/** Les données ${e.feminin ? "d'une" : "d'un"} ${e.libelle} : la forme qui traverse les frontières (base, écran). */`,
     `export type ${Sujet}Vue = {`,
     "  id: string;",
-    "  utilisateurId: string;",
+    e.admin ? null : "  utilisateurId: string;",
     e.champs.map((c) => `  ${c.cle}: ${typeVue(c)};`),
     "  creeLe: Date;",
     "};",
     "",
-    `/** Ce que la personne écrit pour ${g.un()} : tout, sauf l'identifiant, la personne propriétaire et la date de création. */`,
-    `export type Donnees${Sujet} = Omit<${Sujet}Vue, "id" | "utilisateurId" | "creeLe">;`,
+    e.admin
+      ? `/** Ce que l'administration écrit pour ${g.un()} : tout, sauf l'identifiant et la date de création. */`
+      : `/** Ce que la personne écrit pour ${g.un()} : tout, sauf l'identifiant, la personne propriétaire et la date de création. */`,
+    `export type Donnees${Sujet} = Omit<${Sujet}Vue, "id" | ${e.admin ? "" : '"utilisateurId" | '}"creeLe">;`,
     "",
     `/** ${majuscule(g.un())} : l'état reste en lecture seule ; une règle métier s'ajoute ici, en méthode (architecture.md § 5). */`,
     `export class ${Sujet} {`,
@@ -231,14 +246,16 @@ function port(e) {
     `// ${chemins(e).port}`,
     `import type { Donnees${Sujet}, ${Sujet} } from "./${e.sujet}.entity";`,
     "",
-    `/** Ce que le métier attend du stockage des ${e.libellePluriel} (patron Repository) : chaque méthode reçoit la personne propriétaire. */`,
+    e.admin
+      ? `/** Ce que le métier attend du stockage des ${e.libellePluriel} (patron Repository) : l'administration gère toutes les lignes. */`
+      : `/** Ce que le métier attend du stockage des ${e.libellePluriel} (patron Repository) : chaque méthode reçoit la personne propriétaire. */`,
     `export interface ${Sujet}Repository {`,
-    `  trouver(id: string, utilisateurId: string): Promise<${Sujet} | null>;`,
-    `  inserer(utilisateurId: string, donnees: Donnees${Sujet}): Promise<${Sujet}>;`,
-    `  /** false si ${e.g.le()} n'existe pas ou appartient à une autre personne. */`,
-    `  modifier(id: string, utilisateurId: string, donnees: Donnees${Sujet}): Promise<boolean>;`,
-    `  /** false si ${e.g.le()} n'existe pas ou appartient à une autre personne. */`,
-    "  supprimer(id: string, utilisateurId: string): Promise<boolean>;",
+    `  trouver(id: string${qui(e)}): Promise<${Sujet} | null>;`,
+    `  inserer(${qui(e, true)}donnees: Donnees${Sujet}): Promise<${Sujet}>;`,
+    `  /** false si ${e.g.le()} n'existe pas${e.admin ? "" : " ou appartient à une autre personne"}. */`,
+    `  modifier(id: string${qui(e)}, donnees: Donnees${Sujet}): Promise<boolean>;`,
+    `  /** false si ${e.g.le()} n'existe pas${e.admin ? "" : " ou appartient à une autre personne"}. */`,
+    `  supprimer(id: string${qui(e)}): Promise<boolean>;`,
     "}",
     "",
   );
@@ -293,24 +310,22 @@ class DialectePostgres {
     return lignes(
       `// ${chemins(e).table}`,
       choix.length ? `import { ${choix.map((c) => c.constanteValeurs).join(", ")} } from "${IMPORT.entite(e)}";` : null,
-      'import { user } from "@src/db/compte/auth.table";',
+      e.admin ? null : 'import { user } from "@src/db/compte/auth.table";',
       `import { ${[...builders].sort().join(", ")} } from "drizzle-orm/pg-core";`,
       "",
       choix.map((c) => `export const ${c.enumPg} = pgEnum(${q(c.nomEnumPg)}, ${c.constanteValeurs});`),
       choix.length ? "" : null,
-      `// Montants en centimes entiers, dates avec leur fuseau ; chaque ligne appartient à une personne (utilisateur_id).`,
+      `// Montants en centimes entiers, dates avec leur fuseau ; ${e.admin ? "lignes gérées par l'administration du site" : "chaque ligne appartient à une personne (utilisateur_id)"}.`,
       `export const ${plurielCamel} = pgTable(`,
       `  ${q(nomTable)},`,
       "  {",
       "    id: uuid().primaryKey().defaultRandom(),",
-      '    utilisateurId: text("utilisateur_id")',
-      "      .notNull()",
-      '      .references(() => user.id, { onDelete: "cascade" }),',
+      e.admin ? null : ['    utilisateurId: text("utilisateur_id")', "      .notNull()", '      .references(() => user.id, { onDelete: "cascade" }),'],
       e.champs.map((c) => `    ${colonne(c)}`),
       '    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),',
       "  },",
       "  (table) => [",
-      `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
+      e.admin ? `    index(${q(`${nomTable}_cree_le_idx`)}).on(table.creeLe),` : `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
       "  ],",
       ");",
       "",
@@ -321,7 +336,7 @@ class DialectePostgres {
   inserer(e) {
     const { Sujet, plurielCamel: t } = e.n;
     return [
-      `    const [ligne] = await this.db.insert(${t}).values({ utilisateurId, ...donnees }).returning();`,
+      `    const [ligne] = await this.db.insert(${t}).values(${e.admin ? "donnees" : "{ utilisateurId, ...donnees }"}).returning();`,
       `    if (!ligne) throw new Error(${q(`La base n'a pas renvoyé ${e.g.le()} ${e.g.accord("créé")}.`)});`,
       `    return new ${Sujet}(ligne);`,
     ];
@@ -333,7 +348,7 @@ class DialectePostgres {
     return [
       "    const lignes = await this.db",
       requete === "update" ? [`      .update(${t})`, "      .set(donnees)"] : `      .delete(${t})`,
-      "      .where(this.proprietaire(id, utilisateurId))",
+      `      .where(${e.admin ? `eq(${t}.id, id)` : "this.proprietaire(id, utilisateurId)"})`,
       `      .returning({ id: ${t}.id });`,
       "    return lignes.length === 1;",
     ];
@@ -386,26 +401,24 @@ class DialecteMariadb extends DialectePostgres {
     return lignes(
       `// ${chemins(e).table}`,
       choix.length ? `import { ${choix.map((c) => c.constanteValeurs).join(", ")} } from "${IMPORT.entite(e)}";` : null,
-      'import { user } from "@src/db/compte/auth.table";',
+      e.admin ? null : 'import { user } from "@src/db/compte/auth.table";',
       `import { ${[...builders].sort().join(", ")} } from "drizzle-orm/mysql-core";`,
       "",
-      `// Montants en centimes entiers, dates en UTC ; chaque ligne appartient à une personne (utilisateur_id).`,
+      `// Montants en centimes entiers, dates en UTC ; ${e.admin ? "lignes gérées par l'administration du site" : "chaque ligne appartient à une personne (utilisateur_id)"}.`,
       `export const ${plurielCamel} = mysqlTable(`,
       `  ${q(nomTable)},`,
       "  {",
       "    id: varchar({ length: 36 })",
       "      .primaryKey()",
       "      .$defaultFn(() => crypto.randomUUID()),",
-      '    utilisateurId: varchar("utilisateur_id", { length: 36 })',
-      "      .notNull()",
-      '      .references(() => user.id, { onDelete: "cascade" }),',
+      e.admin ? null : ['    utilisateurId: varchar("utilisateur_id", { length: 36 })', "      .notNull()", '      .references(() => user.id, { onDelete: "cascade" }),'],
       e.champs.map((c) => `    ${colonne(c)}`),
       '    creeLe: datetime("cree_le", { mode: "date", fsp: 3 })',
       "      .notNull()",
       "      .$defaultFn(() => new Date()),",
       "  },",
       "  (table) => [",
-      `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
+      e.admin ? `    index(${q(`${nomTable}_cree_le_idx`)}).on(table.creeLe),` : `    index(${q(`${nomTable}_utilisateur_cree_le_idx`)}).on(table.utilisateurId, table.creeLe),`,
       "  ],",
       ");",
       "",
@@ -417,20 +430,20 @@ class DialecteMariadb extends DialectePostgres {
     const { Sujet, plurielCamel: t } = e.n;
     return [
       "    const id = crypto.randomUUID();",
-      `    await this.db.insert(${t}).values({ id, utilisateurId, ...donnees });`,
+      `    await this.db.insert(${t}).values({ id, ${e.admin ? "" : "utilisateurId, "}...donnees });`,
       `    const [ligne] = await this.db.select().from(${t}).where(eq(${t}.id, id));`,
       `    if (!ligne) throw new Error(${q(`La base n'a pas renvoyé ${e.g.le()} ${e.g.accord("créé")}.`)});`,
       `    return new ${Sujet}(ligne);`,
     ];
   }
 
-  /** Le nombre de lignes trouvées par la condition de propriété (affectedRows), rendu par la base. */
+  /** Le nombre de lignes trouvées (affectedRows), rendu par la base. */
   ecrire(e, requete) {
     const t = e.n.plurielCamel;
     return [
       "    const [resultat] = await this.db",
       requete === "update" ? [`      .update(${t})`, "      .set(donnees)"] : `      .delete(${t})`,
-      "      .where(this.proprietaire(id, utilisateurId));",
+      `      .where(${e.admin ? `eq(${t}.id, id)` : "this.proprietaire(id, utilisateurId)"});`,
       "    return resultat.affectedRows === 1;",
     ];
   }
@@ -470,6 +483,7 @@ function repository(e, dialecte) {
     `  tri: Tri${Pluriel};`,
     "  page: number;",
     "  taillePage: number;",
+    e.public && e.public.filtre ? `  /** Liste publique : seulement les ${e.libellePluriel} où « ${e.public.filtre.libelle} » vaut oui. */\n  seulementPubliques?: boolean;` : null,
     "};",
     "",
     `// L'id termine chaque tri : deux ${e.libellePluriel} de même valeur gardent leur page.`,
@@ -484,15 +498,18 @@ function repository(e, dialecte) {
     '  return texte.replace(/[\\\\%_]/g, "\\\\$&");',
     "}",
     "",
-    `/** Le stockage des ${e.libellePluriel} dans ${dialecte.nom} (Drizzle) : chaque requête porte la condition de propriété. */`,
+    e.admin
+      ? `/** Le stockage des ${e.libellePluriel} dans ${dialecte.nom} (Drizzle) : l'administration gère toutes les lignes (actionAdmin, adminConnecte). */`
+      : `/** Le stockage des ${e.libellePluriel} dans ${dialecte.nom} (Drizzle) : chaque requête porte la condition de propriété. */`,
     `export class Drizzle${Sujet}Repository implements ${Sujet}Repository {`,
     "  constructor(private readonly db: Db) {}",
     "",
     "  async lister(",
-    "    utilisateurId: string,",
+    e.admin ? null : "    utilisateurId: string,",
     `    filtres: FiltresListe${Pluriel},`,
     `  ): Promise<{ ${t}: ${Sujet}Vue[]; total: number }> {`,
-    `    const conditions: SQL[] = [eq(${t}.utilisateurId, utilisateurId)];`,
+    e.admin ? "    const conditions: SQL[] = [];" : `    const conditions: SQL[] = [eq(${t}.utilisateurId, utilisateurId)];`,
+    e.public && e.public.filtre ? `    if (filtres.seulementPubliques) conditions.push(eq(${t}.${e.public.filtre.cle}, true));` : null,
     choix.map((c) => `    if (filtres.${c.cle}) conditions.push(eq(${t}.${c.cle}, filtres.${c.cle}));`),
     "    // Coupée à 100 caractères : un motif LIKE démesuré ralentit la base pour rien.",
     "    const recherche = filtres.recherche.trim().slice(0, 100);",
@@ -514,27 +531,31 @@ function repository(e, dialecte) {
     `    return { ${t}: lignes, total };`,
     "  }",
     "",
-    `  async trouver(id: string, utilisateurId: string): Promise<${Sujet} | null> {`,
-    `    const [ligne] = await this.db.select().from(${t}).where(this.proprietaire(id, utilisateurId));`,
+    `  async trouver(id: string${qui(e)}): Promise<${Sujet} | null> {`,
+    `    const [ligne] = await this.db.select().from(${t}).where(${e.admin ? `eq(${t}.id, id)` : "this.proprietaire(id, utilisateurId)"});`,
     `    return ligne ? new ${Sujet}(ligne) : null;`,
     "  }",
     "",
-    `  async inserer(utilisateurId: string, donnees: Donnees${Sujet}): Promise<${Sujet}> {`,
+    `  async inserer(${qui(e, true)}donnees: Donnees${Sujet}): Promise<${Sujet}> {`,
     dialecte.inserer(e),
     "  }",
     "",
-    `  async modifier(id: string, utilisateurId: string, donnees: Donnees${Sujet}): Promise<boolean> {`,
+    `  async modifier(id: string${qui(e)}, donnees: Donnees${Sujet}): Promise<boolean> {`,
     dialecte.ecrire(e, "update"),
     "  }",
     "",
-    "  async supprimer(id: string, utilisateurId: string): Promise<boolean> {",
+    `  async supprimer(id: string${qui(e)}): Promise<boolean> {`,
     dialecte.ecrire(e, "delete"),
     "  }",
-    "",
-    `  /** La condition de propriété : ${e.g.le()} ${e.g.accord("demandé")}, seulement ${e.feminin ? "si elle appartient" : "s'il appartient"} à la personne. */`,
-    "  private proprietaire(id: string, utilisateurId: string) {",
-    `    return and(eq(${t}.id, id), eq(${t}.utilisateurId, utilisateurId));`,
-    "  }",
+    e.admin
+      ? null
+      : [
+          "",
+          `  /** La condition de propriété : ${e.g.le()} ${e.g.accord("demandé")}, seulement ${e.feminin ? "si elle appartient" : "s'il appartient"} à la personne. */`,
+          "  private proprietaire(id: string, utilisateurId: string) {",
+          `    return and(eq(${t}.id, id), eq(${t}.utilisateurId, utilisateurId));`,
+          "  }",
+        ],
     "}",
     "",
   );
@@ -682,8 +703,8 @@ function lister(e) {
     `import { TAILLE_PAGE_${PLURIEL} } from "../constants/${e.pluriel}";`,
     `import type { Filtres${Pluriel} } from "../schemas/filtres-${e.pluriel}.schema";`,
     "",
-    `export async function lister${Pluriel}(utilisateurId: string, filtres: Filtres${Pluriel}) {`,
-    `  return new Drizzle${Sujet}Repository(getDb()).lister(utilisateurId, {`,
+    `export async function lister${Pluriel}(${qui(e, true)}filtres: Filtres${Pluriel}) {`,
+    `  return new Drizzle${Sujet}Repository(getDb()).lister(${e.admin ? "" : "utilisateurId, "}{`,
     "    recherche: filtres.recherche,",
     choix.map((c) => `    ${c.cle}: filtres.${c.cle} === "tous" ? null : filtres.${c.cle},`),
     "    tri: filtres.tri,",
@@ -708,10 +729,10 @@ function trouver(e) {
     "",
     "const identifiant = z.uuid();",
     "",
-    `/** ${majuscule(e.g.le())} ${e.g.accord("demandé")}, ${e.feminin ? "si elle appartient" : "s'il appartient"} à la personne ; sinon la page « introuvable » (une adresse mal formée aussi). */`,
-    `export async function trouver${Sujet}(id: string, utilisateurId: string): Promise<${Sujet}Vue> {`,
+    `/** ${majuscule(e.g.le())} ${e.g.accord("demandé")}${e.admin ? "" : `, ${e.feminin ? "si elle appartient" : "s'il appartient"} à la personne`} ; sinon la page « introuvable » (une adresse mal formée aussi). */`,
+    `export async function trouver${Sujet}(id: string${qui(e)}): Promise<${Sujet}Vue> {`,
     "  if (!identifiant.safeParse(id).success) notFound();",
-    `  const ${sujetCamel} = await new Drizzle${Sujet}Repository(getDb()).trouver(id, utilisateurId);`,
+    `  const ${sujetCamel} = await new Drizzle${Sujet}Repository(getDb()).trouver(id${e.admin ? "" : ", utilisateurId"});`,
     `  if (!${sujetCamel}) notFound();`,
     "  // L'écran reçoit des données simples (versVue) : l'instance reste côté serveur.",
     `  return ${sujetCamel}.versVue();`,
@@ -719,6 +740,9 @@ function trouver(e) {
     "",
   );
 }
+
+/** Le client d'action : réservé à l'administration (recette admin) ou à la personne connectée. */
+const clientAction = (e) => (e.admin ? "actionAdmin" : "actionConnectee");
 
 function enteteAction(e, chemin) {
   return [`// ${chemin}`, '"use server";', ""];
@@ -730,17 +754,17 @@ function creer(e) {
     enteteAction(e, chemins(e).creer),
     'import { getDb } from "@src/db/db-client";',
     `import { Drizzle${Sujet}Repository } from "${IMPORT.repository(e)}";`,
-    'import { actionConnectee } from "@src/lib/safe-action";',
+    `import { ${clientAction(e)} } from "@src/lib/safe-action";`,
     'import { refresh } from "next/cache";',
     `import { donnees${Sujet}, ${sujetCamel}Schema } from "../schemas/${e.sujet}.schema";`,
     "",
     "// Sans règle métier, l'action appelle directement le repository (architecture.md § 5) ;",
-    "// la personne propriétaire vient de la session (ctx.utilisateur.id), jamais de la saisie.",
-    `export const creer${Sujet}Action = actionConnectee`,
+    e.admin ? "// actionAdmin vérifie à chaque appel que la personne administre le site." : "// la personne propriétaire vient de la session (ctx.utilisateur.id), jamais de la saisie.",
+    `export const creer${Sujet}Action = ${clientAction(e)}`,
     `  .metadata({ nom: ${q(`creer${Sujet}`)} })`,
     `  .inputSchema(${sujetCamel}Schema)`,
-    "  .action(async ({ parsedInput, ctx }) => {",
-    `    const ${sujetCamel} = await new Drizzle${Sujet}Repository(getDb()).inserer(ctx.utilisateur.id, donnees${Sujet}(parsedInput));`,
+    `  .action(async ({ parsedInput${e.admin ? "" : ", ctx"} }) => {`,
+    `    const ${sujetCamel} = await new Drizzle${Sujet}Repository(getDb()).inserer(${e.admin ? "" : "ctx.utilisateur.id, "}donnees${Sujet}(parsedInput));`,
     "    refresh();",
     `    return { id: ${sujetCamel}.id };`,
     "  });",
@@ -754,19 +778,21 @@ function modifier(e) {
     enteteAction(e, chemins(e).modifier),
     'import { getDb } from "@src/db/db-client";',
     `import { Drizzle${Sujet}Repository } from "${IMPORT.repository(e)}";`,
-    'import { actionConnectee } from "@src/lib/safe-action";',
+    `import { ${clientAction(e)} } from "@src/lib/safe-action";`,
     'import { refresh } from "next/cache";',
     'import { returnServerError } from "next-safe-action";',
     `import { MESSAGES_${SUJET} } from "../constants/erreur-messages";`,
     `import { donnees${Sujet}, modifier${Sujet}Schema } from "../schemas/${e.sujet}.schema";`,
     "",
-    "// La condition de propriété est dans la requête du repository : une ligne d'une autre personne n'est pas touchée.",
-    `export const modifier${Sujet}Action = actionConnectee`,
+    e.admin
+      ? "// actionAdmin vérifie à chaque appel que la personne administre le site."
+      : "// La condition de propriété est dans la requête du repository : une ligne d'une autre personne n'est pas touchée.",
+    `export const modifier${Sujet}Action = ${clientAction(e)}`,
     `  .metadata({ nom: ${q(`modifier${Sujet}`)} })`,
     `  .inputSchema(modifier${Sujet}Schema)`,
-    "  .action(async ({ parsedInput, ctx }) => {",
+    `  .action(async ({ parsedInput${e.admin ? "" : ", ctx"} }) => {`,
     "    const { id, ...valeurs } = parsedInput;",
-    `    const modifie = await new Drizzle${Sujet}Repository(getDb()).modifier(id, ctx.utilisateur.id, donnees${Sujet}(valeurs));`,
+    `    const modifie = await new Drizzle${Sujet}Repository(getDb()).modifier(id, ${e.admin ? "" : "ctx.utilisateur.id, "}donnees${Sujet}(valeurs));`,
     `    if (!modifie) returnServerError(MESSAGES_${SUJET}[${q(`${e.sujet}-introuvable`)}]);`,
     "    refresh();",
     "    return { id };",
@@ -781,17 +807,17 @@ function supprimer(e) {
     enteteAction(e, chemins(e).supprimer),
     'import { getDb } from "@src/db/db-client";',
     `import { Drizzle${Sujet}Repository } from "${IMPORT.repository(e)}";`,
-    'import { actionConnectee } from "@src/lib/safe-action";',
+    `import { ${clientAction(e)} } from "@src/lib/safe-action";`,
     'import { refresh } from "next/cache";',
     'import { returnServerError } from "next-safe-action";',
     'import { z } from "zod";',
     `import { MESSAGES_${SUJET} } from "../constants/erreur-messages";`,
     "",
-    `export const supprimer${Sujet}Action = actionConnectee`,
+    `export const supprimer${Sujet}Action = ${clientAction(e)}`,
     `  .metadata({ nom: ${q(`supprimer${Sujet}`)} })`,
     "  .inputSchema(z.object({ id: z.uuid() }))",
-    "  .action(async ({ parsedInput, ctx }) => {",
-    `    const supprime = await new Drizzle${Sujet}Repository(getDb()).supprimer(parsedInput.id, ctx.utilisateur.id);`,
+    `  .action(async ({ parsedInput${e.admin ? "" : ", ctx"} }) => {`,
+    `    const supprime = await new Drizzle${Sujet}Repository(getDb()).supprimer(parsedInput.id${e.admin ? "" : ", ctx.utilisateur.id"});`,
     `    if (!supprime) returnServerError(MESSAGES_${SUJET}[${q(`${e.sujet}-introuvable`)}]);`,
     "    refresh();",
     "    return { id: parsedInput.id };",
@@ -801,6 +827,12 @@ function supprimer(e) {
 }
 
 // ---------------------------------------------------------------- composants
+
+/** La lecture de la session d'un container : adminConnecte (recette admin) ou utilisateurConnecte (recette connexion). */
+const importSession = (e) =>
+  e.admin
+    ? 'import { adminConnecte } from "@src/features/compte/queries/admin-connecte.query";'
+    : 'import { utilisateurConnecte } from "@src/features/compte/queries/utilisateur-connecte.query";';
 
 /** Le bloc d'un champ dans le formulaire (TanStack Form + Field). */
 function champDuFormulaire(c) {
@@ -1058,7 +1090,7 @@ function tableau(e) {
     "          <EmptyTitle>",
     "            {filtresActifs",
     `              ? ${q(`${g.aucun()} ne correspond à ces filtres.`)}`,
-    `              : ${q(`Vous n'avez pas encore ${g.de()}.`)}}`,
+    `              : ${q(e.textes.vide)}}`,
     "          </EmptyTitle>",
     "          <EmptyDescription>",
     "            {filtresActifs",
@@ -1091,7 +1123,7 @@ function tableau(e) {
     "    <>",
     "      {nombre}",
     "      <Table>",
-    `        <TableCaption className="sr-only">Mes ${e.libellePluriel}</TableCaption>`,
+    `        <TableCaption className="sr-only">${e.textes.titreListe}</TableCaption>`,
     "        <TableHeader>",
     "          <TableRow>",
     `            <TableHead>${titre.libelle}</TableHead>`,
@@ -1234,20 +1266,20 @@ function edition(e) {
   const { Sujet, sujetCamel } = e.n;
   return lignes(
     `// ${chemins(e).edition}`,
-    'import { utilisateurConnecte } from "@src/features/compte/queries/utilisateur-connecte.query";',
+    importSession(e),
     `import { trouver${Sujet} } from "../../queries/trouver-${e.sujet}.query";`,
     `import { ${sujetCamel}EnSaisie } from "../../schemas/${e.sujet}.schema";`,
     `import { Modification${Sujet}Container } from "./modification-${e.sujet}.container";`,
     "",
-    `/** Lit ${e.g.le()} (${e.feminin ? "absente ou à une autre personne" : "absent ou à une autre personne"} : page « introuvable »), puis ouvre son formulaire. */`,
+    `/** Lit ${e.g.le()} (${e.admin ? (e.feminin ? "absente" : "absent") : e.feminin ? "absente ou à une autre personne" : "absent ou à une autre personne"} : page « introuvable »), puis ouvre son formulaire. */`,
     `export async function Edition${Sujet}Container({`,
     "  params,",
     "}: {",
     `  params: PageProps<${q(`${e.route}/[id]`)}>["params"];`,
     "}) {",
     "  const { id } = await params;",
-    "  const utilisateur = await utilisateurConnecte();",
-    `  const ${sujetCamel} = await trouver${Sujet}(id, utilisateur.id);`,
+    e.admin ? "  await adminConnecte();" : "  const utilisateur = await utilisateurConnecte();",
+    `  const ${sujetCamel} = await trouver${Sujet}(id${e.admin ? "" : ", utilisateur.id"});`,
     "  return (",
     `    <Modification${Sujet}Container`,
     `      id={${sujetCamel}.id}`,
@@ -1496,7 +1528,7 @@ function liste(e) {
   const actifs = ['filtres.recherche.trim() !== ""', ...choix.map((c) => `filtres.${c.cle} !== "tous"`)].join(" || ");
   return lignes(
     `// ${chemins(e).liste}`,
-    'import { utilisateurConnecte } from "@src/features/compte/queries/utilisateur-connecte.query";',
+    importSession(e),
     'import { nombreDePages } from "@src/lib/helpers/pagination/pagination";',
     `import { TAILLE_PAGE_${PLURIEL} } from "../../constants/${e.pluriel}";`,
     `import { lister${Pluriel} } from "../../queries/lister-${e.pluriel}.query";`,
@@ -1511,9 +1543,9 @@ function liste(e) {
     "}: {",
     `  searchParams: PageProps<${q(e.route)}>["searchParams"];`,
     "}) {",
-    "  const utilisateur = await utilisateurConnecte();",
+    e.admin ? "  await adminConnecte();" : "  const utilisateur = await utilisateurConnecte();",
     `  const filtres = await chargerFiltres${Pluriel}(searchParams);`,
-    `  const { ${plurielCamel}, total } = await lister${Pluriel}(utilisateur.id, filtres);`,
+    `  const { ${plurielCamel}, total } = await lister${Pluriel}(${e.admin ? "" : "utilisateur.id, "}filtres);`,
     `  const filtresActifs = ${actifs};`,
     "",
     "  return (",
@@ -1551,13 +1583,13 @@ function page(e) {
     'import type { Metadata } from "next";',
     'import { Suspense } from "react";',
     "",
-    `export const metadata: Metadata = { title: ${q(`Mes ${e.libellePluriel}`)} };`,
+    `export const metadata: Metadata = { title: ${q(e.textes.titreListe)} };`,
     "",
     "// Tout ce qui lit la requête ou la base est sous <Suspense> ; la page passe la promesse searchParams sans l'attendre.",
     `export default function Page${Pluriel}(props: PageProps<${q(e.route)}>) {`,
     "  return (",
     '    <main className="mx-auto max-w-4xl space-y-10 p-6">',
-    `      <h1 className="text-2xl font-semibold">Mes ${e.libellePluriel}</h1>`,
+    `      <h1 className="text-2xl font-semibold">${e.textes.titreListe}</h1>`,
     "",
     `      <section aria-labelledby=${q(`titre-nouveau-${e.sujet}`)} className="space-y-4">`,
     `        <h2 id=${q(`titre-nouveau-${e.sujet}`)} className="text-lg font-medium">`,
@@ -1613,7 +1645,7 @@ function pageId(e) {
     "  return (",
     '    <main className="mx-auto max-w-4xl space-y-6 p-6">',
     `      <Link href=${q(e.route)} className="text-sm text-primary underline underline-offset-3">`,
-    `        Retour à mes ${e.libellePluriel}`,
+    `        ${e.textes.retour}`,
     "      </Link>",
     `      <h1 className="text-2xl font-semibold">Modifier ${g.le()}</h1>`,
     "      <Suspense fallback={<SqueletteFormulaire />}>",
@@ -1759,7 +1791,7 @@ function testSchema(e, us) {
     `  it(${titreTest(us, `${g.un()} ${g.accord("enregistré")} revient dans le formulaire tel${e.feminin ? "le" : ""} qu'${e.feminin ? "elle" : "il"} a été ${g.accord("saisi")}`)}, () => {`,
     `    const ${sujetCamel}: ${Sujet}Vue = {`,
     '      id: "0b8f7c4e-6a1d-4c2b-9f3e-2d5a7b9c1e04",',
-    '      utilisateurId: "camille",',
+    e.admin ? null : '      utilisateurId: "camille",',
     '      creeLe: new Date("2026-03-09T10:00:00Z"),',
     `      ...donnees${Sujet}(${sujetCamel}Schema.parse(VALIDE)),`,
     "    };",
@@ -1793,10 +1825,11 @@ function testRepository(e, us, dialecte) {
   const facultatifs = e.champs.filter((c) => c.nullable);
   const surTitre = (v) => `{ ${titre.cle}: ${q(v)} }`;
   const liste = (v) => `(await depot.lister(${q(v)}, FILTRES)).${t}`;
-  return lignes(
+  const filtre = e.public && e.public.filtre;
+  const code = lignes(
     `// ${chemins(e).testRepository}`,
     `import type { Donnees${Sujet} } from "${IMPORT.entite(e)}";`,
-    'import { user } from "@src/db/compte/auth.table";',
+    e.admin ? null : 'import { user } from "@src/db/compte/auth.table";',
     'import type { Db } from "@src/db/db-client";',
     'import { afterEach, beforeEach, describe, expect, it } from "vitest";',
     'import { creerBaseDeTest } from "../../../../tests/helpers/base-de-test";',
@@ -1821,10 +1854,9 @@ function testRepository(e, us, dialecte) {
     dialecte.baseDeTest,
     "beforeEach(async () => {",
     "  ({ db, fermer } = await creerBaseDeTest());",
-    "  await db.insert(user).values([",
-    '    { id: "camille", name: "Camille", email: "camille@exemple.fr" },',
-    '    { id: "leo", name: "Léo", email: "leo@exemple.fr" },',
-    "  ]);",
+    e.admin
+      ? null
+      : ["  await db.insert(user).values([", '    { id: "camille", name: "Camille", email: "camille@exemple.fr" },', '    { id: "leo", name: "Léo", email: "leo@exemple.fr" },', "  ]);"],
     `  depot = new Drizzle${Sujet}Repository(db);`,
     "});",
     "",
@@ -1837,7 +1869,7 @@ function testRepository(e, us, dialecte) {
     "}",
     "",
     `describe(${q(`Drizzle${Sujet}Repository : créer, relire, modifier, supprimer`)}, () => {`,
-    `  it(${titreTest(us, `${g.un()} ${g.accord("créé")} se relit et figure dans la liste de sa propriétaire`)}, async () => {`,
+    `  it(${titreTest(us, `${g.un()} ${g.accord("créé")} se relit et figure dans la liste${e.admin ? "" : " de sa propriétaire"}`)}, async () => {`,
     `    const { id } = await ajouter("camille");`,
     "",
     '    expect((await depot.trouver(id, "camille"))?.versVue()).toEqual(',
@@ -1881,6 +1913,7 @@ function testRepository(e, us, dialecte) {
       : null,
     "});",
     "",
+    e.admin ? FIN_SECURITE : null,
     `describe(${q(`@securite – chaque personne n'atteint que ses propres ${e.libellePluriel}`)}, () => {`,
     `  it(${titreTest(us, `Léo ne voit pas ${g.le()} de Camille dans sa liste`)}, async () => {`,
     '    await ajouter("camille");',
@@ -1913,6 +1946,7 @@ function testRepository(e, us, dialecte) {
     "  });",
     "});",
     "",
+    e.admin ? FIN_SECURITE : null,
     `describe(${q(`Drizzle${Sujet}Repository.lister : recherche, filtres, tri, pages`)}, () => {`,
     `  it(${titreTest(us, "la recherche ignore les majuscules")}, async () => {`,
     `    await ajouter("camille", ${surTitre("Atelier Dupont")});`,
@@ -1975,12 +2009,44 @@ function testRepository(e, us, dialecte) {
     `    expect(page2.${t}).toHaveLength(2);`,
     "    expect(page2.total).toBe(12);",
     "  });",
+    filtre
+      ? lignes(
+          "",
+          `  it(${titreTest(us, `la liste publique ne montre que les ${e.libellePluriel} où « ${filtre.libelle} » vaut oui`)}, async () => {`,
+          `    await ajouter("camille", { ${titre.cle}: "Atelier Dupont", ${filtre.cle}: true });`,
+          `    await ajouter("camille", { ${titre.cle}: "Café Leroy", ${filtre.cle}: false });`,
+          "",
+          `    const { ${t}: lignes, total } = await depot.lister("camille", { ...FILTRES, seulementPubliques: true });`,
+          "",
+          `    expect(lignes.map((l) => l.${titre.cle})).toEqual(["Atelier Dupont"]);`,
+          "    expect(total).toBe(1);",
+          "  });",
+        )
+      : null,
     "});",
     "",
   );
+  return e.admin ? sansProprietaire(code) : code;
+}
+
+// Accès admin : le test du stockage n'a ni personne propriétaire ni bloc @securite (la garde est actionAdmin et
+// adminConnecte, testées par la recette admin). Le bloc entre deux FIN_SECURITE est retiré ; les appels perdent "camille".
+const FIN_SECURITE = "// <securite>";
+function sansProprietaire(code) {
+  return code
+    .replace(/\/\/ <securite>\n[\s\S]*?\/\/ <securite>\n/, "")
+    .replaceAll('ajouter("camille", ', "ajouter(")
+    .replaceAll('ajouter("camille")', "ajouter()")
+    .replaceAll('depot.lister("camille", ', "depot.lister(")
+    .replaceAll('(id, "camille")', "(id)")
+    .replaceAll('modifier(id, "camille", ', "modifier(id, ")
+    .replace("function ajouter(utilisateurId: string, surcharges", "function ajouter(surcharges")
+    .replace("depot.inserer(utilisateurId, { ...DONNEES", "depot.inserer({ ...DONNEES")
+    .replace('expect.objectContaining({ id, utilisateurId: "camille", ...DONNEES })', "expect.objectContaining({ id, ...DONNEES })");
 }
 
 function testE2e(e, us) {
+  if (e.admin) return testE2eAdmin(e, us);
   const g = e.g;
   const titre = e.champTitre;
   const aRemplir = e.champs.filter((c) => c !== titre && c.obligatoire && ["texte", "texte-long", "nombre", "montant", "date"].includes(c.type));
@@ -2029,6 +2095,222 @@ function testE2e(e, us) {
     `    await expect(page.getByText(${q(`Vous n'avez pas encore ${g.de()}.`)})).toBeVisible();`,
     "  });",
     "});",
+    "",
+  );
+}
+
+/**
+ * Le parcours de l'administration : le compte d'administration des tests (recette admin) gère des lignes communes à
+ * tous les essais ; chaque essai nomme les siennes d'un suffixe unique, sans attendre une liste vide.
+ */
+function testE2eAdmin(e, us) {
+  const g = e.g;
+  const titre = e.champTitre;
+  const filtre = e.public && e.public.filtre;
+  const aRemplir = e.champs.filter((c) => c !== titre && c.obligatoire && ["texte", "texte-long", "nombre", "montant", "date"].includes(c.type));
+  const L = majuscule(e.libelle);
+  const nom = (texte) => `\`${texte} \${suffixe}\``;
+  return lignes(
+    `// ${chemins(e).e2e}`,
+    'import { expect, type Page, test } from "@playwright/test";',
+    'import { connecterAdmin } from "./aides/admin";',
+    'import { champ } from "./aides/connexion";',
+    "",
+    "// Un seul compte d'administration pour tous les tests : sa création, la première fois, ne se fait qu'une fois.",
+    'test.describe.configure({ mode: "serial" });',
+    "",
+    `/** Remplit les champs obligatoires ${e.feminin ? "d'une" : "d'un"} ${e.libelle}. */`,
+    "async function remplir(page: Page, titre: string) {",
+    `  await champ(page, ${q(libelleDuChamp(titre))}).fill(titre);`,
+    aRemplir.map((c) => `  await champ(page, ${q(libelleDuChamp(c))}).fill(${q(c.exemple.saisie)});`),
+    "}",
+    "",
+    `test.describe(${q(e.textes.titreListe)}, () => {`,
+    "  test.beforeEach(async ({ page }) => {",
+    "    await connecterAdmin(page);",
+    `    await page.goto(${q(e.route)});`,
+    `    await expect(page.getByRole("heading", { name: ${q(e.textes.titreListe)} })).toBeVisible();`,
+    "  });",
+    "",
+    `  test(${titreTest(us, `créer, modifier puis supprimer ${g.un()}`)}, async ({ page }) => {`,
+    "    // Les lignes de l'administration restent d'un essai à l'autre : un nom unique les distingue.",
+    "    const suffixe = Date.now().toString(36);",
+    `    await remplir(page, ${nom("Atelier Dupont")});`,
+    filtre ? `    await champ(page, ${q(filtre.libelle)}).check();` : null,
+    `    await page.getByRole("button", { name: ${q(`Créer ${g.le()}`)} }).click();`,
+    `    await expect(page.getByText(\`${L} « Atelier Dupont \${suffixe} » ${g.accord("créé")}.\`)).toBeVisible();`,
+    `    await expect(page.getByRole("row", { name: new RegExp(\`Atelier Dupont \${suffixe}\`) })).toBeVisible();`,
+    e.public
+      ? [
+          "",
+          `    // La liste publique ${e.public.route} la montre, sans connexion.`,
+          `    const visiteur = await page.context().browser()?.newPage();`,
+          "    if (visiteur) {",
+          `      await visiteur.goto(${q(e.public.route)});`,
+          `      await expect(visiteur.getByRole("heading", { name: new RegExp(\`Atelier Dupont \${suffixe}\`) })).toBeVisible();`,
+          "      await visiteur.close();",
+          "    }",
+          `    await page.goto(${q(e.route)});`,
+        ]
+      : null,
+    "",
+    `    await page.getByRole("row", { name: new RegExp(\`Atelier Dupont \${suffixe}\`) }).getByRole("link", { name: /Modifier/ }).click();`,
+    `    await expect(page.getByRole("heading", { name: ${q(`Modifier ${g.le()}`)} })).toBeVisible();`,
+    `    await champ(page, ${q(libelleDuChamp(titre))}).fill(${nom("Café Leroy")});`,
+    `    await page.getByRole("button", { name: ${q(`Enregistrer ${g.le()}`)} }).click();`,
+    `    await expect(page.getByText(\`${L} « Café Leroy \${suffixe} » ${g.accord("modifié")}.\`)).toBeVisible();`,
+    `    const ligne = page.getByRole("row", { name: new RegExp(\`Café Leroy \${suffixe}\`) });`,
+    "    await expect(ligne).toBeVisible();",
+    "",
+    '    await ligne.getByRole("button", { name: /Supprimer/ }).click();',
+    `    const fenetre = page.getByRole("alertdialog", { name: \`Supprimer ${g.le()} « Café Leroy \${suffixe} » ?\` });`,
+    `    await fenetre.getByRole("button", { name: ${q(`Supprimer ${g.le()}`)} }).click();`,
+    `    await expect(page.getByText(\`${L} « Café Leroy \${suffixe} » ${g.accord("supprimé")}.\`)).toBeVisible();`,
+    `    await expect(page.getByRole("row", { name: new RegExp(\`Café Leroy \${suffixe}\`) })).toHaveCount(0);`,
+    "  });",
+    "});",
+    "",
+  );
+}
+
+// ---------------------------------------------------------------- liste publique (accès admin)
+
+/** La valeur d'un champ, lisible dans la liste publique (code JSX). */
+function valeurPublique(c, v) {
+  const valeur = `${v}.${c.cle}`;
+  const siPresent = (code) => (c.nullable ? `${valeur} === null ? "—" : ${code}` : code);
+  if (c.type === "texte" || c.type === "texte-long") return c.nullable ? `${valeur} ?? "—"` : valeur;
+  if (c.type === "nombre") return siPresent(`formaterNombre(${valeur})`);
+  if (c.type === "montant") return siPresent(`formaterMontant(${valeur})`);
+  if (c.type === "date") return siPresent(`formaterDate(${valeur})`);
+  if (c.type === "choix") return `${c.constanteLibelles}[${valeur}]`;
+  return `${valeur} ? "Oui" : "Non"`;
+}
+
+function listerPublics(e) {
+  const { Sujet, Pluriel, PLURIEL } = e.n;
+  const choix = e.champs.filter((c) => c.type === "choix");
+  const filtre = e.public.filtre;
+  return lignes(
+    `// ${chemins(e).listerPublics}`,
+    'import "server-only";',
+    'import { getDb } from "@src/db/db-client";',
+    `import { Drizzle${Sujet}Repository } from "${IMPORT.repository(e)}";`,
+    `import { TAILLE_PAGE_${PLURIEL} } from "../constants/${e.pluriel}";`,
+    `import type { Filtres${Pluriel} } from "../schemas/filtres-${e.pluriel}.schema";`,
+    "",
+    `/** La liste publique, ouverte à tous : ${filtre ? `seulement les ${e.libellePluriel} où « ${filtre.libelle} » vaut oui` : `tous les ${e.libellePluriel}`}, les plus ${e.g.accord("récent")}s d'abord. */`,
+    `export async function lister${Pluriel}Publics(filtres: Filtres${Pluriel}) {`,
+    `  return new Drizzle${Sujet}Repository(getDb()).lister({`,
+    "    recherche: filtres.recherche,",
+    choix.map((c) => `    ${c.cle}: null,`),
+    '    tri: "recentes",',
+    "    page: filtres.page,",
+    `    taillePage: TAILLE_PAGE_${PLURIEL},`,
+    filtre ? "    seulementPubliques: true," : null,
+    "  });",
+    "}",
+    "",
+  );
+}
+
+function listePublique(e) {
+  const { Sujet, Pluriel, plurielCamel, sujetCamel } = e.n;
+  const titre = e.champTitre;
+  const filtre = e.public.filtre;
+  const longs = e.champs.filter((c) => c.type === "texte-long");
+  const autres = e.champs.filter((c) => c !== titre && c !== filtre && c.type !== "texte-long");
+  const types = new Set(autres.map((c) => c.type));
+  const choix = autres.filter((c) => c.type === "choix");
+  const format = [...(types.has("date") ? ["formaterDate"] : []), ...(types.has("montant") ? ["formaterMontant"] : [])];
+  return lignes(
+    `// ${chemins(e).listePublique}`,
+    `import type { ${Sujet}Vue } from "${IMPORT.entite(e)}";`,
+    format.length ? `import { ${format.join(", ")} } from "@src/lib/helpers/format/format";` : null,
+    types.has("nombre") ? 'import { formaterNombre } from "@src/lib/helpers/format/nombre";' : null,
+    choix.length ? `import { ${choix.map((c) => c.constanteLibelles).join(", ")} } from "../../constants/${e.pluriel}";` : null,
+    "",
+    `export function ListePublique${Pluriel}({ ${plurielCamel} }: { ${plurielCamel}: ${Sujet}Vue[] }) {`,
+    `  if (${plurielCamel}.length === 0) {`,
+    `    return <p className="text-muted-foreground">${e.g.aucun()} pour le moment.</p>;`,
+    "  }",
+    "  return (",
+    '    <ul className="space-y-6">',
+    `      {${plurielCamel}.map((${sujetCamel}) => (`,
+    `        <li key={${sujetCamel}.id} className="space-y-2 border-b pb-6 last:border-b-0">`,
+    `          <h2 className="text-lg font-medium">{${sujetCamel}.${titre.cle}}</h2>`,
+    longs.map((c) => `          <p className="whitespace-pre-line">{${valeurPublique(c, sujetCamel)}}</p>`),
+    autres.length
+      ? [
+          '          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">',
+          autres.map((c) => [`            <dt className="text-muted-foreground">${c.libelle}</dt>`, `            <dd>{${valeurPublique(c, sujetCamel)}}</dd>`]),
+          "          </dl>",
+        ]
+      : null,
+    "        </li>",
+    "      ))}",
+    "    </ul>",
+    "  );",
+    "}",
+    "",
+  );
+}
+
+function listePubliqueContainer(e) {
+  const { Pluriel, PLURIEL, plurielCamel } = e.n;
+  return lignes(
+    `// ${chemins(e).listePubliqueContainer}`,
+    'import { nombreDePages } from "@src/lib/helpers/pagination/pagination";',
+    `import { TAILLE_PAGE_${PLURIEL} } from "../../constants/${e.pluriel}";`,
+    `import { lister${Pluriel}Publics } from "../../queries/lister-${e.pluriel}-publics.query";`,
+    `import { chargerFiltres${Pluriel} } from "../../schemas/filtres-${e.pluriel}.schema";`,
+    `import { ListePublique${Pluriel} } from "../sections/liste-publique-${e.pluriel}";`,
+    `import { Pagination${Pluriel}Container } from "./pagination-${e.pluriel}.container";`,
+    "",
+    "// Container serveur de la liste publique : aucune session lue, la page est ouverte à tous.",
+    `export async function ListePublique${Pluriel}Container({`,
+    "  searchParams,",
+    "}: {",
+    `  searchParams: PageProps<${q(e.public.route)}>["searchParams"];`,
+    "}) {",
+    `  const filtres = await chargerFiltres${Pluriel}(searchParams);`,
+    `  const { ${plurielCamel}, total } = await lister${Pluriel}Publics(filtres);`,
+    "  return (",
+    '    <div className="space-y-6">',
+    `      <ListePublique${Pluriel} ${plurielCamel}={${plurielCamel}} />`,
+    "      {total > 0 && (",
+    `        <Pagination${Pluriel}Container nombreDePages={nombreDePages(total, TAILLE_PAGE_${PLURIEL})} />`,
+    "      )}",
+    "    </div>",
+    "  );",
+    "}",
+    "",
+  );
+}
+
+function pagePublique(e) {
+  const { Pluriel } = e.n;
+  const titrePage = majuscule(e.libellePluriel);
+  return lignes(
+    `// ${chemins(e).pagePublique}`,
+    'import { Skeleton } from "@src/components/ui/skeleton";',
+    `import { ListePublique${Pluriel}Container } from "${IMPORT.containers(e)}/liste-publique-${e.pluriel}.container";`,
+    'import type { Metadata } from "next";',
+    'import { Suspense } from "react";',
+    "",
+    `export const metadata: Metadata = { title: ${q(titrePage)} };`,
+    "",
+    "// Page ouverte à tous : la liste est lue sous <Suspense>, la page passe la promesse searchParams sans l'attendre.",
+    `export default function Page${Pluriel}Publics(props: PageProps<${q(e.public.route)}>) {`,
+    "  return (",
+    '    <main className="mx-auto max-w-3xl space-y-8 p-6">',
+    `      <h1 className="text-2xl font-semibold">${titrePage}</h1>`,
+    '      <Suspense fallback={<Skeleton className="h-40 w-full" />}>',
+    `        <ListePublique${Pluriel}Container searchParams={props.searchParams} />`,
+    "      </Suspense>",
+    "    </main>",
+    "  );",
+    "}",
     "",
   );
 }
@@ -2391,6 +2673,15 @@ function genererFichiers(e, { us = null, base = "neon" } = {}) {
     [c.pageId, pageId(e)],
     [c.erreurPageId, pageErreur(e, c.erreurPageId, `${majuscule(g.le())} n'a pas pu être ${g.accord("chargé")}.`, `Erreur${e.n.Sujet}`)],
     [c.e2e, testE2e(e, us)],
+    ...(e.public
+      ? [
+          [c.listerPublics, listerPublics(e)],
+          [c.listePublique, listePublique(e)],
+          [c.listePubliqueContainer, listePubliqueContainer(e)],
+          [c.pagePublique, pagePublique(e)],
+          [c.erreurPagePublique, pageErreur(e, c.erreurPagePublique, `${majuscule(`les ${e.libellePluriel}`)} n'ont pas pu être ${g.accord("chargé")}s.`, `Erreur${e.n.Pluriel}Publics`)],
+        ]
+      : []),
   ].map(([chemin, contenu]) => ({ chemin, contenu }));
   const avecNombre = e.champs.some((x) => x.type === "nombre");
   const communs = [COMMUNS.pagination, COMMUNS.testPagination, COMMUNS.format, COMMUNS.testFormat, ...(avecNombre ? [COMMUNS.nombre, COMMUNS.testNombre] : []), COMMUNS.erreurs, COMMUNS.testErreurs, COMMUNS.saisie, COMMUNS.testSaisie];

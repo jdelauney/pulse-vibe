@@ -25,7 +25,8 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const TYPES = ["texte", "texte-long", "nombre", "montant", "date", "choix", "oui-non"];
-const CLES_ENTITE = ["domaine", "sujet", "pluriel", "libelle", "libellePluriel", "feminin", "elision", "route", "titre", "champs"];
+const CLES_ENTITE = ["domaine", "sujet", "pluriel", "libelle", "libellePluriel", "feminin", "elision", "route", "titre", "acces", "public", "champs"];
+const ACCES = ["proprietaire", "admin"];
 const CLES_COMMUNES = ["nom", "libelle", "type"];
 const CLES_PAR_TYPE = {
   texte: ["obligatoire", "max"],
@@ -173,6 +174,25 @@ function validerDescription(brut) {
   if (typeof brut.sujet === "string" && brut.sujet === brut.pluriel) err("« pluriel » doit différer de « sujet » (ex. facture et factures).");
   if (typeof brut.sujet === "string" && KEBAB.test(brut.sujet) && CLASSES_RESERVEES.has(pascal(brut.sujet))) err(`« sujet » : « ${brut.sujet} » donnerait la classe ${pascal(brut.sujet)}, un nom déjà pris par JavaScript. Choisissez un mot plus précis (ex. « rendez-vous » plutôt que « date »).`);
   if (typeof brut.route === "string" && /^\/(api|_)/.test(brut.route)) err("« route » : /api est réservé aux adresses techniques ; choisissez l'adresse d'une page (ex. /factures).");
+  const acces = brut.acces === undefined ? "proprietaire" : brut.acces;
+  if (!ACCES.includes(acces)) err("« acces » vaut \"proprietaire\" (par défaut : chaque ligne appartient à la personne connectée) ou \"admin\" (l'administration du site gère toutes les lignes ; recette admin).");
+  const sousAdmin = (route) => route === "/admin" || route.startsWith("/admin/");
+  if (typeof brut.route === "string" && ROUTE.test(brut.route)) {
+    if (acces === "admin" && !brut.route.startsWith("/admin/")) err(`« route » : avec "acces": "admin", l'adresse commence par /admin/ (ex. /admin${brut.route}).`);
+    if (acces !== "admin" && sousAdmin(brut.route)) err("« route » : /admin est réservé à l'administration (\"acces\": \"admin\").");
+  }
+  const pub = brut.public;
+  if (pub !== undefined) {
+    if (acces !== "admin") err("« public » : une liste publique se donne seulement avec \"acces\": \"admin\" ; les lignes d'une personne connectée restent privées.");
+    if (!pub || typeof pub !== "object" || Array.isArray(pub)) err("« public » : un objet { \"route\": \"/faq\", \"filtre\": \"publiee\" } est attendu (filtre facultatif).");
+    else {
+      for (const cle of Object.keys(pub)) if (!["route", "filtre"].includes(cle)) err(`« public » : clé « ${cle} » inconnue. Clés possibles : route, filtre.`);
+      if (typeof pub.route !== "string" || !ROUTE.test(pub.route)) err("« public.route » : l'adresse de la liste publique, en minuscules sans accent (ex. /faq).");
+      else if (/^\/(api|_)/.test(pub.route) || sousAdmin(pub.route)) err("« public.route » : /api et /admin sont réservés ; choisissez l'adresse d'une page publique (ex. /faq).");
+      else if (pub.route === brut.route) err("« public.route » doit différer de « route ».");
+      if ("filtre" in pub && (typeof pub.filtre !== "string" || !CAMEL.test(pub.filtre))) err("« public.filtre » : le nom d'un champ oui-non (ex. publiee) ; seules les lignes où il vaut oui sont publiques.");
+    }
+  }
 
   const champs = [];
   if (!Array.isArray(brut.champs) || brut.champs.length === 0) err("« champs » manque : la liste des informations d'un élément, au moins une.");
@@ -242,6 +262,11 @@ function validerDescription(brut) {
       else if (t.type !== "texte" || !t.obligatoire) err(`« titre » : « ${brut.titre} » doit être un champ « texte » obligatoire (il nomme un élément dans la liste et dans les messages).`);
       else if (t.max < 20) err(`« titre » : « ${brut.titre} » doit accepter 20 caractères au moins (max), pour nommer un élément.`);
     }
+    if (pub && typeof pub === "object" && typeof pub.filtre === "string" && CAMEL.test(pub.filtre)) {
+      const f = champs.find((c) => c.nom === pub.filtre);
+      if (!f) err(`« public.filtre » : aucun champ ne s'appelle « ${pub.filtre} ».`);
+      else if (f.type !== "oui-non") err(`« public.filtre » : « ${pub.filtre} » doit être un champ « oui-non » (oui : la ligne est publique).`);
+    }
   }
   if (erreurs.length) return { entite: null, erreurs };
 
@@ -254,6 +279,8 @@ function validerDescription(brut) {
     feminin: brut.feminin,
     route: brut.route,
     titre: brut.titre,
+    acces,
+    admin: acces === "admin",
     champs: champs.map((c) => enrichirChamp(c, brut.sujet)),
   };
   entite.g = new Grammaire({ ...entite, elision: brut.elision });
@@ -265,9 +292,16 @@ function validerDescription(brut) {
     plurielCamel: camel(entite.pluriel),
     PLURIEL: constante(entite.pluriel),
     table: snake(entite.pluriel),
-    dossierRoute: `app/(connecte)${entite.route}`,
+    dossierRoute: `app/(${entite.admin ? "admin" : "connecte"})${entite.route}`,
   };
   entite.champTitre = entite.champs.find((c) => c.nom === entite.titre);
+  // Liste publique (accès admin seulement) : sa page, et le champ oui-non qui choisit les lignes montrées.
+  entite.public = pub ? { route: pub.route, dossier: `app/(public)${pub.route}`, filtre: pub.filtre ? entite.champs.find((c) => c.nom === pub.filtre) : null } : null;
+  // Les mots des écrans : « Mes factures » pour la personne connectée, « Questions » pour l'administration.
+  const lp = entite.libellePluriel;
+  entite.textes = entite.admin
+    ? { titreListe: majuscule(lp), vide: `Pas encore ${entite.g.de()}.`, retour: `Retour à la liste des ${lp}` }
+    : { titreListe: `Mes ${lp}`, vide: `Vous n'avez pas encore ${entite.g.de()}.`, retour: `Retour à mes ${lp}` };
   for (const c of entite.champs) c.exemple = exempleDuChamp(c, c.nom === entite.titre);
   return { entite, erreurs: [] };
 }
@@ -294,6 +328,12 @@ const PREREQUIS = [
   { chemin: "src/db/compte/auth.table.ts", motif: /export const user\b/, aide: "la recette connexion (table user)" },
   { chemin: "e2e/aides/connexion.ts", motif: /connecterNouvelUtilisateur/, aide: "la recette connexion (aide de test connecterNouvelUtilisateur)" },
 ];
+// Ce que la recette admin pose, pour une entité en accès admin.
+const PREREQUIS_ADMIN = [
+  { chemin: "src/lib/safe-action.ts", motif: /export const actionAdmin/, aide: "la recette admin (actionAdmin)" },
+  { chemin: "src/features/compte/queries/admin-connecte.query.ts", motif: /adminConnecte/, aide: "la recette admin (adminConnecte)" },
+  { chemin: "e2e/aides/admin.ts", motif: /connecterAdmin/, aide: "la recette admin (aide de test connecterAdmin)" },
+];
 
 /**
  * Base du projet, d'où vient le dialecte SQL du code : la ligne « **Base** : neon|postgres|mariadb » de docs/technical.md,
@@ -309,9 +349,9 @@ function baseDuProjet(dossier) {
   return /dialect: "mysql"/.test(lire("drizzle.config.ts")) ? "mariadb" : "neon";
 }
 
-/** Ce qui manque au projet pour recevoir une entité : une ligne par prérequis absent. */
-function prerequisManquants(dossier) {
-  return PREREQUIS.filter(({ chemin, motif }) => {
+/** Ce qui manque au projet pour recevoir une entité : une ligne par prérequis absent (ceux de la recette admin en accès admin). */
+function prerequisManquants(dossier, entite = null) {
+  return [...PREREQUIS, ...(entite && entite.admin ? PREREQUIS_ADMIN : [])].filter(({ chemin, motif }) => {
     const f = path.join(dossier, ...chemin.split("/"));
     return !fs.existsSync(f) || !motif.test(fs.readFileSync(f, "utf8"));
   }).map(({ chemin, aide }) => `${chemin} : ${aide}`);
@@ -380,13 +420,19 @@ function gestesSuivants(entite, dossier) {
   if (manquants.length) gestes.push(`Ajoutez les composants shadcn qui manquent : npx shadcn@latest add ${manquants.join(" ")}\n     Si shadcn propose de remplacer button.tsx, répondez non : il perdrait ses cibles tactiles de 44 px.`);
   gestes.push("Créez la migration : npm run db:generate, relisez le fichier SQL créé dans drizzle/, puis appliquez-le à la base de développement : npm run db:migrate.");
   const proxy = path.join(dossier, "proxy.ts");
-  const motif = `"${entite.route}/:path*"`;
-  if (fs.existsSync(proxy)) {
+  const motif = `"${entite.admin ? "/admin" : entite.route}/:path*"`;
+  if (fs.existsSync(proxy) && entite.admin) {
+    // Les pages de l'administration sont sous /admin, déjà couvert par la recette admin.
+    const texte = fs.readFileSync(proxy, "utf8");
+    if (!texte.includes(motif) && !texte.includes('"/admin"')) gestes.push(`Ajoutez ${motif} au matcher de proxy.ts (recette admin, étape 6) : renvoi rapide vers /connexion.`);
+  } else if (fs.existsSync(proxy)) {
     const texte = fs.readFileSync(proxy, "utf8");
     if (/PAGES_CONNECTEES/.test(texte)) {
       if (!texte.includes(`"${entite.route}"`)) gestes.push(`Ajoutez "${entite.route}" à PAGES_CONNECTEES de proxy.ts (recette langues) : renvoi rapide vers /connexion.`);
     } else if (!texte.includes(motif)) gestes.push(`Ajoutez ${motif} au matcher de proxy.ts : renvoi rapide vers /connexion (la page reste protégée par utilisateurConnecte()).`);
   }
+  if (entite.admin) gestes.push("Votre adresse, vérifiée, figure dans ADMIN_EMAILS de .env.local : sinon la page répond « introuvable ». Le parcours de bout en bout demande aussi admin@pulse-e2e.test dans cette liste, et Mailpit lancé (recette admin).");
+  if (entite.public) gestes.push(`La page publique ${entite.public.route} est ouverte à tous${entite.public.filtre ? ` (seulement les lignes où « ${entite.public.filtre.libelle} » vaut oui)` : ""} : ajoutez-la au plan du site (app/sitemap.ts) pour qu'elle soit trouvée par les moteurs de recherche.`);
   gestes.push("Vérifiez : npm run check, npm run typecheck, npm test ; puis npm run test:e2e pour le parcours complet.");
   gestes.push("Adaptez l'écart avec la spec seulement : une règle métier devient une méthode de l'entité et un use-case (architecture.md § 5), un libellé ou un état d'écran se change dans sa section.");
   return gestes;
@@ -434,7 +480,7 @@ function principal(argv, sortie = console.log) {
     sortie(e.message);
     return 1;
   }
-  const manquants = prerequisManquants(opts.dossier);
+  const manquants = prerequisManquants(opts.dossier, entite);
   if (manquants.length) {
     sortie(`Le projet n'a pas encore ce dont l'entité a besoin :\n  - ${manquants.join("\n  - ")}`);
     return 1;

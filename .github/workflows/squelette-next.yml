@@ -5,7 +5,8 @@
 # - Chaque semaine et à la demande (workflow_dispatch) : les jobs dernieres-versions et versions-majeures vérifient toutes
 #   les chaînes (--toutes).
 # - Le générateur d'entité (verifier-entite.js : deux entités posées sur le squelette et la recette connexion, de bout en
-#   bout) : à chaque envoi qui touche le générateur, le squelette ou les recettes connexion et liste, et chaque semaine avec les
+#   bout ; avec --admin, une entité de l'administration et sa liste publique sur la chaîne connexion → envoi-email → email →
+#   admin) : à chaque envoi qui touche le générateur, le squelette ou les recettes qu'il reprend, et chaque semaine avec les
 #   dernières versions.
 # - Chaque semaine, sous Windows : le squelette aux versions du dépôt, de bout en bout (la plateforme du public).
 # - Chaque semaine et à la demande, sous Ubuntu : les mises en ligne hors Vercel, sur PostgreSQL (--hebergement docker :
@@ -68,10 +69,12 @@ jobs:
       - name: Vérifier le générateur d'entité, s'il est touché par l'envoi
         run: |
           if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null \
-            && ! git diff --name-only "$BASE" HEAD | grep -qE '^plugins/pulse-vibe-next/(scripts/(entite|entite-modeles|verifier-entite|verifier-recettes)\.js|templates/squelette/|references/recettes/(connexion|liste)/)'; then
-            echo "Ni le générateur, ni le squelette, ni les recettes connexion et liste ne changent : rien à vérifier."
+            && ! git diff --name-only "$BASE" HEAD | grep -qE '^plugins/pulse-vibe-next/(scripts/(entite|entite-modeles|verifier-entite|verifier-recettes)\.js|templates/squelette/|references/recettes/(connexion|liste|envoi-email|email|admin)/)'; then
+            echo "Ni le générateur, ni le squelette, ni les recettes qu'il reprend ne changent : rien à vérifier."
           else
             node plugins/pulse-vibe-next/scripts/verifier-entite.js --e2e
+            # Accès admin et liste publique : chaîne connexion → envoi-email → email → admin (sans bout en bout : Mailpit).
+            node plugins/pulse-vibe-next/scripts/verifier-entite.js --admin
           fi
         env:
           CI: "true"
@@ -167,6 +170,10 @@ jobs:
         run: node plugins/pulse-vibe-next/scripts/verifier-entite.js --e2e
         env:
           CI: "true"
+      - name: Vérifier l'accès admin du générateur avec ces versions
+        run: node plugins/pulse-vibe-next/scripts/verifier-entite.js --admin
+        env:
+          CI: "true"
       - name: Proposer la mise à jour
         uses: peter-evans/create-pull-request@v8.1.1
         with:
@@ -198,6 +205,10 @@ jobs:
         run: node plugins/pulse-vibe-next/scripts/verifier-recettes.js --toutes
       - name: Vérifier le générateur d'entité avec ces versions
         run: node plugins/pulse-vibe-next/scripts/verifier-entite.js --e2e
+        env:
+          CI: "true"
+      - name: Vérifier l'accès admin du générateur avec ces versions
+        run: node plugins/pulse-vibe-next/scripts/verifier-entite.js --admin
         env:
           CI: "true"
       - name: Proposer la mise à jour majeure
