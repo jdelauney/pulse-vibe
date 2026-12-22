@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pulse – contrôle d'un plan avant la réalisation (`pulse-aidd verifier-plan <US-XXX>`), lancé par /pulse:plan
-// avant de montrer le plan, et par /pulse:spirc avant la réalisation.
+// avant de montrer le plan, et par /pulse:spirc avant la réalisation ; `--spec-a-valider` : dans une série, la spec
+// prête (sans « TBD: ») n'est pas encore verrouillée, elle se valide dans le même tour que le plan.
 //
 // Confronte le plan de l'US à son US, à sa spec et aux autres plans de aidd_docs/tasks/, sans rien modifier :
 //   à corriger    : critère d'acceptation vérifié par aucune tâche, scénario automatisé cité par aucune ligne
@@ -189,7 +190,7 @@ function casLimites(texte) {
 }
 
 /** Le contrôle complet : { plan, statut, taches, constats: [{ gravite, ou, message }] }, ou null si le plan est introuvable. */
-function verifierPlan(racine, idUs) {
+function verifierPlan(racine, idUs, { specAValider = false } = {}) {
   const us = normaliserUs(idUs);
   const fichiers = trouverUs(racine, us);
   if (!fichiers) return null;
@@ -212,7 +213,9 @@ function verifierPlan(racine, idUs) {
   else {
     const spec = lireSi(fichiers.spec) || "";
     const lignes = spec.split(/\r?\n/).filter((l) => !l.trimStart().startsWith(">"));
-    if (lignes.some((l) => /\*\*Statut\*\*\s*:\s*brouillon/i.test(l)) || lignes.some((l) => /\bTBD:/.test(l))) {
+    // --spec-a-valider (série de /pulse:spirc) : la spec prête, sans « TBD: », se valide dans le même tour que le plan.
+    const brouillon = !specAValider && lignes.some((l) => /\*\*Statut\*\*\s*:\s*brouillon/i.test(l));
+    if (brouillon || lignes.some((l) => /\bTBD:/.test(l))) {
       corriger("spec", "la spec est encore en brouillon (statut « brouillon » ou des « TBD: » restants) : le plan attend une spec verrouillée");
     }
     const tests = taches.map((t) => t.details.tests || "").join("\n");
@@ -350,7 +353,8 @@ function formater(r, us) {
 
 if (require.main === module) {
   const i = process.argv.indexOf("--apres");
-  if (i < 0) lancerControle("du plan", "pulse-aidd verifier-plan US-003", verifierPlan, formater);
+  const specAValider = process.argv.includes("--spec-a-valider");
+  if (i < 0) lancerControle("du plan", "pulse-aidd verifier-plan US-003", (racine, us) => verifierPlan(racine, us, { specAValider }), formater);
   else {
     const tache = process.argv[i + 1] || "";
     if (!/^US-?\d+$/i.test(process.argv[2] || "") || !/^T\d+$/i.test(tache)) console.log("erreur: indiquez l'US et la tâche, par exemple : pulse-aidd verifier-plan US-003 --apres T4");

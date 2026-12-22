@@ -18,7 +18,14 @@ La ronde de départ de `/pulse:spirc` vaut pour **toute la série** (rythme, opt
 
 ## 3. Préparer, avec la personne
 
-Pour chaque US à préparer, dans l'ordre : § S (spec, puis maquettes si la personne le souhaite), puis § P (plan, contrôle `pulse-aidd verifier-plan`, validation). Les validations restent celles d'une US seule ; elles s'enchaînent sans autre question entre deux US. Enregistrer chaque spec et chaque plan validés (`docs: spec et plan de US-XXX`).
+Pour chaque US à préparer, dans l'ordre : § S (spec, puis maquettes si la personne le souhaite), puis § P (plan, contrôle, validation). **La spec et le plan d'une US se valident dans le même tour** :
+
+1. Spec : tout son déroulé (ajouts proposés, questions, `TBD:` tranchés, `pulse-aidd verifier-spec` sans constat « à corriger »), sauf la question de validation ; elle reste en brouillon.
+2. Plan : écrit d'après cette spec, contrôlé par `pulse-aidd verifier-plan <US-XXX> --spec-a-valider`.
+3. Une seule question (AskUserQuestion), deux réponses : « Validez-vous la spec ? » (« Valider (la spec ne bougera plus) » / « Corriger un scénario ou un point ») et « Validez-vous le plan ? » (« Valider le plan (Recommandé) » / « Changer quelque chose »), chacune précédée de son résumé habituel.
+4. Les deux validées : écrire `Statut : verrouillée le <date du jour>` dans la spec, puis la validation du plan (étape **plan**), et `pulse-aidd verifier-plan <US-XXX>`. Spec à corriger : la corriger, ajuster le plan, puis reposer la question. Plan seul à changer : le corriger, puis reposer la seule question du plan.
+
+Une spec qui garde des `TBD:` ou un constat « à corriger » suit le déroulé d'une US seule (sa propre validation). Entre deux US, rien d'autre ne se demande. Enregistrer chaque spec et chaque plan validés (`docs: spec et plan de US-XXX`).
 
 Une US dont la spec reste en brouillon (la personne veut réfléchir) : la noter « en attente : <question> » et passer à la suivante ; les US qui en dépendent attendent aussi.
 
