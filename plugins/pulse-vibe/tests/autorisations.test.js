@@ -66,10 +66,11 @@ test("réglages de sobriété : proposés puis écrits dans env, une valeur choi
   const d = projet({ ".claude/settings.json": JSON.stringify({ env: { CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "on", AUTRE: "1" } }) });
   const avant = lancer(d).stdout;
   assert.match(avant, /^- env CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT=0$/m);
+  assert.match(avant, /^- env CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000$/m, "conversation résumée vers 200 000 jetons");
   assert.doesNotMatch(avant, /TOTAL_TOKENS_REMINDER/, "déjà réglée par la personne");
   lancer(d, "--ecrire");
   const r = JSON.parse(fs.readFileSync(path.join(d, ".claude", "settings.json"), "utf8"));
-  assert.deepStrictEqual(r.env, { CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "on", AUTRE: "1", CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "0" });
+  assert.deepStrictEqual(r.env, { CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "on", AUTRE: "1", CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "0", CLAUDE_CODE_AUTO_COMPACT_WINDOW: "200000" });
   assert.doesNotMatch(lancer(d).stdout, /^- env /m);
   // Réglée dans settings.local.json : comptée comme présente.
   const local = projet({ ".claude/settings.local.json": JSON.stringify({ env: { CLAUDE_CODE_ATTRIBUTION_ANNOUNCEMENT: "1" } }) });
