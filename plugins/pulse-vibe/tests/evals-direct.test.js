@@ -192,6 +192,14 @@ test("argumentsDirect : claude -p avec le prompt d'abord, les plugins du dépôt
   assert.strictEqual(avecPack[avecPack.indexOf("--max-budget-usd") + 1], "15");
 });
 
+test("argumentsDirect : MODELE_PARENT donne --model à la session principale ; une valeur inconnue est refusée", () => {
+  const c = direct.lireCas(path.join(__dirname, "..", "..", "..", "outils", "evals", "cas", "statut-prochaine-etape"));
+  assert.ok(!direct.argumentsDirect(c, "/depot", {}).includes("--model"), "sans variable : le modèle du poste");
+  const a = direct.argumentsDirect(c, "/depot", { MODELE_PARENT: "sonnet" });
+  assert.strictEqual(a[a.indexOf("--model") + 1], "sonnet");
+  assert.throws(() => direct.argumentsDirect(c, "/depot", { MODELE_PARENT: "gpt" }), /opus, sonnet, haiku ou fable/);
+});
+
 test("le rapport du mode direct se lit avec mesurer.js, comme celui de claude plugin eval", () => {
   const rapport = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-direct-"));
   direct.ecrireRapport(rapport, [{ cas: "statut-prochaine-etape", essais: [{ trace: TRACE, duree: 42, etat: "timeout", notes: { score: 0, details: [] } }] }]);
