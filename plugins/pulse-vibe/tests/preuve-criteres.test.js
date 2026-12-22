@@ -175,3 +175,32 @@ test("citationsActives : une étiquette portée par un test sauté ne compte pas
   assert.strictEqual(citationsActives("# US-003-1 – total\n@pytest.mark.skip\ndef test_total(): pass\n", motif), 0, "Python : test sauté");
   assert.strictEqual(citationsActives("it('US-003-10 – autre', () => {});\n", motif), 0, "US-003-10 n'est pas US-003-1");
 });
+
+test("criteres : avec le rapport de chaque test (PULSE_RAPPORT_TESTS), seul un test réussi dans le lancement prouve son scénario", () => {
+  const d = projet();
+  // Un faux outil de test qui écrit le rapport au format de Jest et Vitest : US-003-1 ignoré, US-003-2 réussi par son describe.
+  const rapport = {
+    testResults: [
+      {
+        assertionResults: [
+          { fullName: "US-003-1 – Total de deux lignes : 30 €", status: "skipped" },
+          { fullName: "Factures US-003-2 – ligne vide refusée", title: "ligne vide refusée", status: "passed" },
+        ],
+      },
+    ],
+  };
+  ecrire(d, "tests.js", `const fs = require("fs");\nif (process.env.PULSE_RAPPORT_TESTS) fs.writeFileSync(process.env.PULSE_RAPPORT_TESTS, ${JSON.stringify(JSON.stringify(rapport))});\nconsole.log("# tests 2\\n# pass 1");\n`);
+  git(d, "add", "--", ".");
+  git(d, "commit", "-q", "-m", "rapport");
+  assert.strictEqual(preuve(d, "lancer", "--portee", "suite").status, 0);
+  const lignes = preuve(d, "criteres", "US-003").stdout.trim().split("\n");
+  assert.match(lignes[1], /^critere 1 \(Cas nominal\) · ❓ à essayer · test ignoré ou étiquette hors du titre US-003-1$/);
+  assert.match(lignes[2], /^critere 2 \(Cas d'erreur\) · ✅ automatique · US-003-2 \(1 test\)$/, "réussi par le titre de son describe, que la lecture des fichiers ne voit pas");
+  assert.ok(!fs.existsSync(path.join(d, ".git", "pulse-tests.json")), "rapport effacé après lecture");
+});
+
+test("criteres : une commande « Tester » sans rapport garde la lecture des titres", () => {
+  const d = projet();
+  preuve(d, "lancer", "--portee", "suite");
+  assert.match(preuve(d, "criteres", "US-003").stdout, /critere 1 \(Cas nominal\) · ✅ automatique · US-003-1 \(2 tests\)/);
+});

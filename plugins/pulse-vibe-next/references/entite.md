@@ -2,7 +2,7 @@
 
 **Tout le code d'un type d'information de la spec, écrit d'un coup** : liste filtrée, triée et paginée, création, modification, suppression, avec leurs tests. Le code est celui de la recette `liste`, déjà vérifié, généralisé à 7 types de champs. L'IA écrit ensuite seulement l'écart avec la spec (règle métier, libellé, écran particulier).
 
-Prérequis : le squelette et la recette `connexion` (chaque ligne appartient à la personne connectée).
+Prérequis : le squelette et la recette `connexion` (chaque ligne appartient à la personne connectée) ; pour `"acces": "admin"`, la recette `admin` en plus (l'administration du site gère toutes les lignes).
 
 ## 1. La description
 
@@ -34,6 +34,8 @@ Un fichier JSON, écrit d'après les « Informations manipulées » de la spec, 
 | `elision` | Facultatif : `true` ou `false` pour forcer « l'… » ; par défaut, élision devant une voyelle ou un h (« l'article ») |
 | `route` | L'adresse de la liste (`/factures`) ; la modification est à `<route>/<id>` ; les deux pages sont dans `app/(connecte)/` |
 | `titre` | Le champ `texte` obligatoire qui nomme un élément (20 caractères au moins) : recherche, messages, confirmation de suppression |
+| `acces` | Facultatif. `proprietaire` (par défaut) : chaque personne connectée gère ses lignes, pages dans `app/(connecte)/`. `admin` : l'administration du site gère toutes les lignes (recette `admin`), `route` commence par `/admin/`, pages dans `app/(admin)/` |
+| `public` | Facultatif, avec `"acces": "admin"` seulement : `{ "route": "/faq", "filtre": "publiee" }`, une liste ouverte à tous, en lecture seule, dans `app/(public)/` ; `filtre` (facultatif) nomme un champ `oui-non` : seules les lignes où il vaut oui y figurent |
 | `champs` | Les informations d'un élément, dans l'ordre du formulaire |
 
 Chaque champ : `nom` (camelCase sans accent : `dateEcheance`), `libelle` (le texte affiché au-dessus du champ), `type`, et selon le type :
@@ -70,6 +72,8 @@ Puis les gestes affichés, dans l'ordre : composants shadcn qui manquent (`npx s
 | Écran et actions | `src/features/<d>/` : `constants/<pluriel>.ts`, `constants/erreur-messages.ts`, `schemas/<sujet>.schema.ts` (Zod partagé formulaire ↔ action), `schemas/filtres-<pluriel>.schema.ts` (nuqs), `queries/lister-<pluriel>.query.ts`, `queries/trouver-<sujet>.query.ts` (`notFound()`), `actions/creer-`, `modifier-`, `supprimer-<sujet>.action.ts` (`actionConnectee`), sections `formulaire-<sujet>.tsx` et `tableau-<pluriel>.tsx`, containers de création, modification, suppression (confirmation qui nomme l'élément), filtres, pagination, liste |
 | Pages | `app/(connecte)/<route>/page.tsx` et `[id]/page.tsx`, chacune avec son `error.tsx` |
 | Tests | schéma (unitaires), repository sur la base de test (dont `@securite` : une autre personne ne lit, ne modifie ni ne supprime une ligne), parcours `e2e/<pluriel>.spec.ts` (créer, modifier, supprimer) |
+| Accès admin | Mêmes fichiers, sans colonne `utilisateur_id` : actions par `actionAdmin`, containers par `adminConnecte()`, pages sous `app/(admin)/admin/…` ; parcours connecté par `connecterAdmin` (Mailpit, `admin@pulse-e2e.test` dans `ADMIN_EMAILS` de `.env.local`) |
+| Liste publique | `queries/lister-<pluriel>-publics.query.ts`, `sections/liste-publique-<pluriel>.tsx`, `containers/liste-publique-<pluriel>.container.tsx`, `app/(public)/<route>/page.tsx` et son `error.tsx` ; test du filtre dans celui du repository |
 | Aides communes | `src/lib/helpers/` : `pagination/`, `format/` (`format.ts`, `nombre.ts`), `formulaire/erreurs-de-champs.ts`, `saisie/saisie.ts` (euros ↔ centimes, jour saisi ↔ date) |
 
 Sans règle métier, les actions appellent directement le repository (architecture.md § 5). Une règle de la spec (un montant positif, une transition de statut) s'ajoute ensuite : méthode de l'entité, use-case qui reçoit le port, action qui l'appelle, et ses tests.
@@ -79,13 +83,14 @@ Sans règle métier, les actions appellent directement le repository (architectu
 - Une entité par domaine : `constants/erreur-messages.ts` est propre au domaine ; pour un second sujet du même domaine, le générateur signale ce fichier en conflit. Choisissez alors un autre domaine, ou écrivez le second sujet d'après le premier.
 - Pas de relation entre deux entités (une ligne de facture rattachée à sa facture) : la colonne et son choix s'ajoutent à la main.
 - Les montants sont positifs ou nuls ; un nombre est entier.
+- La liste publique montre les lignes les plus récentes d'abord, sans filtre ni tri à choisir ; elle n'existe pas pour les lignes d'une personne connectée, qui restent privées.
 
 ## 5. Dans le plan
 
 Une seule tâche par type d'information, après la recette `connexion`, au titre « Entité : <sujet> » (ou avec la ligne « Entité : <sujet> ») : elle garde le découpage du générateur, comme une tâche de recette (`pulse-aidd verifier-plan` ne la signale pas pour son nombre de fichiers).
 
-- Fichiers : à créer : la description `aidd_docs/tasks/<epic>/<sujet>.entite.json`, puis `src/core/<domaine>/`, `src/db/<domaine>/`, `src/features/<domaine>/`, `app/(connecte)/<route>/`, `e2e/<pluriel>.spec.ts` · à modifier : `proxy.ts`
+- Fichiers : à créer : la description `aidd_docs/tasks/<epic>/<sujet>.entite.json`, puis `src/core/<domaine>/`, `src/db/<domaine>/`, `src/features/<domaine>/`, `app/(connecte)/<route>/` (accès admin : `app/(admin)/<route>/`, et `app/(public)/<route publique>/`), `e2e/<pluriel>.spec.ts` · à modifier : `proxy.ts` (accès propriétaire seulement)
 - Action manuelle : `npm run db:migrate` (la personne, sur sa base de développement)
-- Tests : les scénarios de la liste, de la création, de la modification et de la suppression ; ceux qui portent sur la propriété des lignes (`@securite`) sont couverts par le test du repository.
+- Tests : les scénarios de la liste, de la création, de la modification et de la suppression ; ceux qui portent sur la propriété des lignes (`@securite`) sont couverts par le test du repository ; en accès admin, ceux qui portent sur l'accès réservé, par les tests de la recette `admin`.
 
 Chaque règle métier de la spec (un montant positif, le passage d'un statut à l'autre) fait ensuite sa propre tâche, ordinaire.

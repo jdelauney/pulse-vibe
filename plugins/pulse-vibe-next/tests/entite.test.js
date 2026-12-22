@@ -266,7 +266,7 @@ test("dialecte SQL : base du projet lue dans docs/technical.md, sinon dans drizz
 });
 
 test("verifier-entite : options, ajout au renvoi de proxy.ts", () => {
-  assert.deepStrictEqual(verifierEntite.lireArguments(["--e2e", "--garder"]), { e2e: true, garder: true, base: "neon" });
+  assert.deepStrictEqual(verifierEntite.lireArguments(["--e2e", "--garder"]), { e2e: true, garder: true, base: "neon", admin: false });
   assert.strictEqual(verifierEntite.lireArguments(["--base", "mariadb"]).base, "mariadb");
   assert.throws(() => verifierEntite.lireArguments(["--base", "sqlite"]), /Base inconnue/);
   assert.throws(() => verifierEntite.lireArguments(["--toutes"]), /Option inconnue/);
@@ -279,4 +279,84 @@ test("pulse-pile-next entite relaie vers le générateur", () => {
   const r = spawnSync("bash", ["bin/pulse-pile-next", "entite", "--aide"], { cwd: RACINE, encoding: "utf8" });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /pulse-aidd pile entite <description\.json> \[--essai\]/);
+});
+
+const QUESTIONS = () => JSON.parse(JSON.stringify(verifierEntite.EXEMPLE_ADMIN.description));
+
+test("accès admin et liste publique : description contrôlée, chaque problème nommé", () => {
+  assert.deepStrictEqual(erreursDe(QUESTIONS()), []);
+  const { entite } = validerDescription(QUESTIONS());
+  assert.strictEqual(entite.admin, true);
+  assert.strictEqual(entite.n.dossierRoute, "app/(admin)/admin/faq");
+  assert.strictEqual(entite.public.filtre.nom, "publiee");
+  assert.strictEqual(entite.textes.titreListe, "Questions");
+  assert.strictEqual(validerDescription(FACTURES()).entite.admin, false, "accès propriétaire par défaut");
+
+  const cas = [
+    [{ acces: "tous" }, /« acces » vaut "proprietaire"/],
+    [{ route: "/faq-admin" }, /commence par \/admin\//],
+    [{ acces: "proprietaire", public: undefined }, /\/admin est réservé à l'administration/],
+    [{ public: { route: "/admin/faq-publique" } }, /\/api et \/admin sont réservés/],
+    [{ public: { route: "/admin/faq" } }, /\/api et \/admin sont réservés/],
+    [{ public: { route: "/faq", filtre: "rubrique" } }, /doit être un champ « oui-non »/],
+    [{ public: { route: "/faq", filtre: "absent" } }, /aucun champ ne s'appelle « absent »/],
+    [{ public: { route: "/faq", tri: "x" } }, /clé « tri » inconnue/],
+  ];
+  for (const [changement, motif] of cas) {
+    const d = { ...QUESTIONS(), ...changement };
+    for (const [cle, valeur] of Object.entries(changement)) if (valeur === undefined) delete d[cle];
+    assert.ok(erreursDe(d).some((m) => motif.test(m)), `${JSON.stringify(changement)} : ${erreursDe(d).join(" | ")}`);
+  }
+  const prive = { ...FACTURES(), public: { route: "/factures-publiques" } };
+  assert.ok(erreursDe(prive).some((m) => /seulement avec "acces": "admin"/.test(m)), "les lignes d'une personne connectée restent privées");
+});
+
+test("code généré en accès admin : aucune personne propriétaire, actionAdmin et adminConnecte, liste publique filtrée", () => {
+  const { entite } = validerDescription(QUESTIONS());
+  const fichiers = Object.fromEntries(genererFichiers(entite, { us: "US-002" }).map((f) => [f.chemin, f.contenu]));
+  const propres = Object.entries(fichiers).filter(([chemin]) => !chemin.startsWith("src/lib/helpers/"));
+  for (const [chemin, contenu] of propres) {
+    assert.ok(!/utilisateurId|utilisateur_id|"camille"|actionConnectee|utilisateurConnecte|@securite/.test(contenu), `${chemin} garde une trace de la propriété`);
+  }
+  const c = chemins(entite);
+  for (const action of [c.creer, c.modifier, c.supprimer]) assert.match(fichiers[action], /= actionAdmin\n/);
+  for (const container of [c.liste, c.edition]) assert.match(fichiers[container], /await adminConnecte\(\);/);
+  assert.match(fichiers[c.table], /questions_cree_le_idx/);
+  assert.match(fichiers[c.repository], /if \(filtres\.seulementPubliques\) conditions\.push\(eq\(questions\.publiee, true\)\);/);
+  assert.match(fichiers[c.listerPublics], /seulementPubliques: true/);
+  assert.match(fichiers[c.pagePublique], /^\/\/ app\/\(public\)\/faq\/page\.tsx/);
+  assert.ok(!/publiee/.test(fichiers[c.listePublique]), "le champ du filtre ne s'affiche pas dans la liste publique");
+  assert.match(fichiers[c.testRepository], /la liste publique ne montre que les questions où « Publiée » vaut oui/);
+  assert.match(fichiers[c.e2e], /connecterAdmin/);
+  assert.match(fichiers[c.e2e], /visiteur\.goto\("\/faq"\)/);
+  assert.match(fichiers[c.page], /<h1 className="text-2xl font-semibold">Questions<\/h1>/);
+});
+
+test("accès admin : prérequis de la recette admin, gestes de l'administration et de la page publique", () => {
+  const { entite } = validerDescription(QUESTIONS());
+  const sansAdmin = projet();
+  assert.deepStrictEqual(prerequisManquants(sansAdmin, validerDescription(FACTURES()).entite), []);
+  const manquants = prerequisManquants(sansAdmin, entite);
+  assert.strictEqual(manquants.length, 3);
+  assert.ok(manquants.every((m) => /recette admin/.test(m)), manquants.join("\n"));
+  const avecAdmin = projet({
+    "src/lib/safe-action.ts": "export const actionConnectee = 1;\nexport const actionAdmin = 1;\n",
+    "src/features/compte/queries/admin-connecte.query.ts": "export const adminConnecte = 1;\n",
+    "e2e/aides/admin.ts": "export async function connecterAdmin() {}\n",
+    "proxy.ts": 'export const config = {\n  matcher: ["/compte/:path*", "/admin/:path*"],\n};\n',
+  });
+  assert.deepStrictEqual(prerequisManquants(avecAdmin, entite), []);
+  const gestes = gestesSuivants(entite, avecAdmin).join("\n");
+  assert.ok(!/matcher de proxy\.ts/.test(gestes), "/admin déjà couvert par la recette admin");
+  assert.match(gestes, /ADMIN_EMAILS/);
+  assert.match(gestes, /La page publique \/faq est ouverte à tous \(seulement les lignes où « Publiée » vaut oui\)/);
+  assert.match(gestesSuivants(entite, sansAdmin).join("\n"), /Ajoutez "\/admin\/:path\*" au matcher de proxy\.ts \(recette admin/);
+});
+
+test("verifier-entite --admin : option reconnue, incompatible avec --e2e ; /admin laissé au renvoi de la recette admin", () => {
+  assert.strictEqual(verifierEntite.lireArguments(["--admin"]).admin, true);
+  assert.throws(() => verifierEntite.lireArguments(["--admin", "--e2e"]), /ne vont pas ensemble/);
+  const d = projet({ "proxy.ts": 'export const config = {\n  matcher: ["/compte/:path*", "/admin/:path*"],\n};\n' });
+  verifierEntite.ajouterAuProxy(d, ["/admin/faq"]);
+  assert.match(fs.readFileSync(path.join(d, "proxy.ts"), "utf8"), /matcher: \["\/compte\/:path\*", "\/admin\/:path\*"\]/);
 });

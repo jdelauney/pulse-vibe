@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pulse Next.js – vérification du générateur d'entité (outil du dépôt : maintenance et CI).
 //
-//   node plugins/pulse-vibe-next/scripts/verifier-entite.js [--base neon|postgres|mariadb] [--e2e] [--garder]
+//   node plugins/pulse-vibe-next/scripts/verifier-entite.js [--base neon|postgres|mariadb] [--e2e | --admin] [--garder]
 //
 //   --base     base du squelette (neon par défaut) : le code de src/db suit son dialecte ; mariadb : les tests tournent
 //              sur une vraie MariaDB, celle de TEST_DATABASE_URL (service de la CI) ou, sans elle, celle du
@@ -9,6 +9,8 @@
 //   --e2e      lance aussi le parcours de bout en bout de chaque entité (Chromium installé au besoin), sur une base
 //              PGlite (MariaDB : la base « app » de la MariaDB des tests, migrations appliquées) : dans le dossier temporaire seulement, src/db/db-client.ts est remplacé par une base PGlite
 //              (dossier PGLITE_DOSSIER, migrations appliquées avant le démarrage) ; un test instable fait échouer
+//   --admin    vérifie l'accès admin et la liste publique : pose aussi les recettes envoi-email, email et admin, puis
+//              génère l'entité d'EXEMPLE_ADMIN (sans --e2e : son parcours demande Mailpit et ADMIN_EMAILS, essai à la main)
 //   --garder   garde le dossier temporaire et l'indique (il est gardé aussi après un échec)
 //
 // Pose le squelette et la recette connexion dans un dossier temporaire, génère deux entités d'exemple
@@ -68,6 +70,32 @@ const EXEMPLES = [
   },
 ];
 
+// --admin : une entité gérée par l'administration, avec sa liste publique filtrée par un champ oui-non.
+const EXEMPLE_ADMIN = {
+  us: "US-002",
+  description: {
+    domaine: "faq",
+    sujet: "question",
+    pluriel: "questions",
+    libelle: "question",
+    libellePluriel: "questions",
+    feminin: true,
+    route: "/admin/faq",
+    titre: "intitule",
+    acces: "admin",
+    public: { route: "/faq", filtre: "publiee" },
+    champs: [
+      { nom: "intitule", libelle: "Question", type: "texte", obligatoire: true, max: 200 },
+      { nom: "reponse", libelle: "Réponse", type: "texte-long", obligatoire: true },
+      { nom: "rubrique", libelle: "Rubrique", type: "choix", valeurs: { compte: "Compte", paiement: "Paiement" } },
+      { nom: "ordre", libelle: "Ordre", type: "nombre", min: 0, max: 999 },
+      { nom: "misAJourLe", libelle: "Mise à jour", type: "date" },
+      { nom: "publiee", libelle: "Publiée", type: "oui-non" },
+    ],
+  },
+};
+const RECETTES_ADMIN = ["connexion", "envoi-email", "email", "admin"];
+
 // drizzle-kit generate lit une adresse sans s'y connecter.
 const ADRESSE_FACTICE = ADRESSES_FACTICES.DATABASE_URL_DIRECT;
 // --e2e --base mariadb : la base de développement du docker-compose.yml (ou du service de la CI, mêmes identifiants).
@@ -102,7 +130,7 @@ await client.close();
 `;
 
 function lireArguments(argv) {
-  const opts = { e2e: false, garder: false, base: "neon" };
+  const opts = { e2e: false, garder: false, base: "neon", admin: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--e2e") opts.e2e = true;
@@ -111,8 +139,10 @@ function lireArguments(argv) {
       if (!BASES.includes(opts.base)) throw new Error(`Base inconnue : ${opts.base}. Valeurs possibles : ${BASES.join(", ")}.`);
     }
     else if (a === "--garder") opts.garder = true;
+    else if (a === "--admin") opts.admin = true;
     else throw new Error(`Option inconnue : ${a}`);
   }
+  if (opts.admin && opts.e2e) throw new Error("--admin et --e2e ne vont pas ensemble : le parcours de l'administration demande Mailpit et ADMIN_EMAILS (essai à la main).");
   return opts;
 }
 
@@ -122,7 +152,8 @@ function ajouterAuProxy(dossier, routes) {
   const texte = fs.readFileSync(fichier, "utf8");
   const m = /matcher: \[([^\]]*)\]/.exec(texte);
   if (!m) throw new Error("proxy.ts : matcher introuvable");
-  const ajouts = routes.map((r) => `"${r}/:path*"`).filter((r) => !m[1].includes(r));
+  // Une adresse sous /admin est déjà couverte par la recette admin.
+  const ajouts = routes.filter((r) => !r.startsWith("/admin/")).map((r) => `"${r}/:path*"`).filter((r) => !m[1].includes(r));
   fs.writeFileSync(fichier, texte.replace(m[0], `matcher: [${[m[1].trim(), ...ajouts].filter(Boolean).join(", ")}]`));
 }
 
@@ -173,25 +204,26 @@ async function principal() {
   let reussi = false;
   let retirerBase = () => {};
   const mariadb = opts.base === "mariadb";
+  const exemples = opts.admin ? [EXEMPLE_ADMIN] : EXEMPLES;
   try {
-    for (const { description } of EXEMPLES) {
+    for (const { description } of exemples) {
       const { erreurs } = validerDescription(description);
       if (erreurs.length) throw new Error(`exemple ${description.sujet} invalide : ${erreurs.join(" ; ")}`);
     }
     creerSquelette({ nom: "Projet de vérification", description: "Vérification automatique du générateur d'entité.", base: opts.base, dossier });
     lancer("npm", ["install", "--no-audit", "--no-fund"], dossier);
-    const poses = poserRecette(dossier, "connexion", [], null, "vercel", "s3", opts.base);
+    const poses = (opts.admin ? RECETTES_ADMIN : ["connexion"]).flatMap((recette) => poserRecette(dossier, recette, [], null, "vercel", "s3", opts.base));
     // Mise en forme Biome des fichiers de la recette, comme verifier-recettes.js.
     const { exe, args } = sansInterpreteur("npx", ["biome", "format", "--write", ...poses.filter((p) => fs.existsSync(path.join(dossier, p)))]);
     spawnSync(exe, args, { cwd: dossier, shell: false, stdio: "ignore" });
 
-    for (const exemple of EXEMPLES) genererEntite(dossier, descriptions, exemple);
+    for (const exemple of exemples) genererEntite(dossier, descriptions, exemple);
     // Relancé sur un fichier déjà écrit, le générateur s'arrête sans rien remplacer.
-    const relance = genererEntite(dossier, descriptions, EXEMPLES[1], 1);
+    const relance = genererEntite(dossier, descriptions, exemples[exemples.length - 1], 1);
     if (!/rien n'est écrit/.test(relance)) throw new Error("la relance du générateur devait lister les conflits");
 
-    ajouterComposants(dossier, [...new Set(EXEMPLES.flatMap(({ description }) => composantsNecessaires(validerDescription(description).entite)))]);
-    ajouterAuProxy(dossier, EXEMPLES.map(({ description }) => description.route));
+    ajouterComposants(dossier, [...new Set(exemples.flatMap(({ description }) => composantsNecessaires(validerDescription(description).entite)))]);
+    ajouterAuProxy(dossier, exemples.map(({ description }) => description.route));
     lancer("npm", ["run", "db:generate"], dossier, ADRESSES_FACTICES);
     lancer("npm", ["run", "check"], dossier);
     lancer("npm", ["run", "typecheck"], dossier);
@@ -207,7 +239,7 @@ async function principal() {
       lancer("npx", ["playwright", "install", ...(process.env.CI && process.platform === "linux" ? ["--with-deps"] : []), "chromium"], dossier);
       const port = String(await portLibre());
       const rapport = path.join(dossier, "rapport-e2e.json");
-      const specs = EXEMPLES.map(({ description }) => `e2e/${description.pluriel}.spec.ts`);
+      const specs = exemples.map(({ description }) => `e2e/${description.pluriel}.spec.ts`);
       lancer("npx", ["playwright", "test", ...specs, "--reporter=list,json"], dossier, {
         CI: "true",
         PORT: port,
@@ -223,7 +255,7 @@ async function principal() {
       if (controle.message) (controle.echec ? console.error : console.log)(controle.message);
       if (controle.echec) throw new Error("parcours de bout en bout instables");
     }
-    console.log(`\n✅ Générateur d'entité vérifié : ${EXEMPLES.map(({ description }) => description.sujet).join(", ")}${opts.base === "neon" ? "" : ` (base ${opts.base})`}${opts.e2e ? " (bout en bout compris)" : ""}.`);
+    console.log(`\n✅ Générateur d'entité vérifié : ${exemples.map(({ description }) => description.sujet).join(", ")}${opts.base === "neon" ? "" : ` (base ${opts.base})`}${opts.e2e ? " (bout en bout compris)" : ""}.`);
     reussi = true;
   } catch (e) {
     console.error(`\n❌ Échec : ${e.message}`);
@@ -244,4 +276,4 @@ async function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { EXEMPLES, lireArguments, ajouterAuProxy };
+module.exports = { EXEMPLES, EXEMPLE_ADMIN, lireArguments, ajouterAuProxy };

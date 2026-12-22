@@ -39,6 +39,13 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // pulse-aidd preuve demande le rapport de chaque test (variable PULSE_RAPPORT_TESTS) : il relie chaque critère à son test réussi.
+    reporters: process.env.PULSE_RAPPORT_TESTS
+      ? [
+          ...configDefaults.reporters,
+          ["json", { outputFile: process.env.PULSE_RAPPORT_TESTS }],
+        ]
+      : configDefaults.reporters,
     include: FICHIERS_DE_TESTS,
     exclude: [...configDefaults.exclude, ...testsDeLaBase],
     // Le serveur MariaDB des tests répond, sinon un message dit quoi faire ; ses bases de test repartent à zéro.
