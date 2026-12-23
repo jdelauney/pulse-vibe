@@ -12,7 +12,7 @@ const PART_MEMOIRE = 3000;
 const PART_RELAIS = 5000;
 
 /** Le texte coupé à `max` caractères au plus, à la fin d'une ligne quand c'est possible, suivi de `suite`. */
-function borner(texte, max = TEXTE_HOOK_MAX, suite = "\n…") {
+function borner(texte, max = TEXTE_HOOK_MAX, suite = "\n… (texte coupé pour rester court : la fin manque)") {
   const t = String(texte);
   if (t.length <= max) return t;
   const place = Math.max(0, max - suite.length);
