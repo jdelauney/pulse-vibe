@@ -29,7 +29,7 @@ Option : `$ARGUMENTS` (`--detail` : afficher chaque erreur dans le rapport final
 ## Rôle
 
 - La conversation principale orchestre : elle lance les contrôles, répartit les erreurs, revérifie et rédige le rapport.
-- Les agents **`pulse:fixer`**, lancés en parallèle, apportent les corrections : 5 fichiers au plus chacun, chaque fichier confié à un seul agent.
+- Les agents **`pulse:fixer`**, lancés en parallèle, apportent les corrections quand les erreurs touchent plusieurs fichiers : 5 fichiers au plus chacun, chaque fichier confié à un seul agent.
 - Une erreur de secret se résout avec la personne.
 
 ## Processus
@@ -52,7 +52,7 @@ Grouper les erreurs par fichier, puis les fichiers par dossier ou fonctionnalit�
 
 - **5 fichiers au plus** par agent ;
 - **chaque fichier confié à un seul agent** ;
-- lancer **tous** les agents **`pulse:fixer`** en parallèle (plusieurs appels Agent dans le même message).
+- lancer les agents **`pulse:fixer`** en parallèle (plusieurs appels Agent dans le même message).
 
 Message de délégation (un par agent) :
 
@@ -68,7 +68,7 @@ Revérification : <commande de « Commandes du projet », limitée à ces fichie
 - [<outil>/<code>] <message exact> (ligne 2)
 ```
 
-**Confier chaque correction aux agents** : tout passe par eux. Si l'agent `pulse:fixer` est indisponible, corriger en suivant **strictement** ses consignes (`pulse-aidd agent fixer`), et le signaler. Le pack de pile est chargé par l'agent (sans agent : `pulse-aidd pile contexte fix` avant d'écrire du code).
+**Confier les corrections aux agents quand les erreurs touchent plusieurs fichiers** : ils corrigent en parallèle, sur un modèle moins coûteux. Pour quelques erreurs dans un ou deux fichiers, les corriger soi-même en suivant les consignes de `pulse-aidd agent fixer`. Si l'agent `pulse:fixer` est indisponible, faire de même, et le signaler. Le pack de pile est chargé par l'agent (sans agent : `pulse-aidd pile contexte fix` avant d'écrire du code).
 
 ### 3. Revérifier
 
