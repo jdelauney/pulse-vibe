@@ -58,11 +58,12 @@ function intitules(texteUs) {
   return m;
 }
 
-/** L'état de la preuve, comme `preuve etat --exiger suite` : { etat: "verte"|"rouge"|"périmée"|"aucune"|"portée", fichiersTest, relance }. */
+/** L'état de la preuve, comme `preuve etat --exiger suite` : { etat: "verte"|"rouge"|"périmée"|"aucune"|"en cours"|"portée", fichiersTest, relance }. */
 function etatPreuve(racine, outils) {
   const preuve = outils.lirePreuve(racine);
-  const relance = "relancez : pulse-aidd preuve lancer --portee suite (outil Bash : timeout 600000)";
+  const relance = `relancez : pulse-aidd preuve lancer --portee suite${outils.finRelance(preuve)}`;
   if (!preuve) return { etat: "aucune", relance };
+  if (outils.enCours(racine, preuve)) return { etat: "en cours", relance: outils.ATTENDRE };
   if (outils.empreinte(outils.etatFichiers(racine)) !== preuve.empreinte) return { etat: "périmée", relance };
   if (!preuve.ok) return { etat: "rouge", relance: "échecs à corriger d'abord : pulse-aidd preuve etat" };
   if (preuve.portee !== "suite") return { etat: "portée", fichiersTest: preuve.fichiersTest || [], relance };
@@ -192,7 +193,7 @@ function calculer(racine, usBrut, tache, outils) {
       else if (preuve.etat === "portée") {
         const couverts = testes.every((id) => parTest.get(id).fichiers.every((f) => preuve.fichiersTest.includes(f)));
         auto = couverts ? { icone: "✅", mot: "automatique (tests de la tâche)" } : { icone: "⚠️", mot: "portée insuffisante" };
-      } else auto = { icone: "⚠️", mot: preuve.etat === "aucune" ? "aucune preuve" : "preuve périmée" };
+      } else auto = { icone: "⚠️", mot: { aucune: "aucune preuve", "en cours": "preuve en cours" }[preuve.etat] || "preuve périmée" };
     }
     const restes = [];
     if (nonLances.length) restes.push(`test ignoré ou étiquette hors du titre ${nonLances.join(", ")}`);
@@ -211,7 +212,7 @@ function calculer(racine, usBrut, tache, outils) {
   return { us, tache: tache ? tache.toUpperCase() : null, preuve: preuve.etat, lignes };
 }
 
-const LIBELLE_PREUVE = { verte: "à jour, verte", rouge: "à jour, rouge", "périmée": "périmée", aucune: "aucune", "portée": "tests de la tâche seulement" };
+const LIBELLE_PREUVE = { verte: "à jour, verte", rouge: "à jour, rouge", "périmée": "périmée", aucune: "aucune", "en cours": "en cours", "portée": "tests de la tâche seulement" };
 
 function criteres(racine, args, outils) {
   const [usBrut, ...reste] = args;

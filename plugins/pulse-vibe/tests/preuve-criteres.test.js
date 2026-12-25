@@ -114,6 +114,17 @@ test("criteres : un fichier de code modifié rend la part automatique périmée,
   const r = preuve(d, "criteres", "US-003").stdout;
   assert.match(r, /preuve périmée/);
   assert.match(r, /critere 1 \(Cas nominal\) · ⚠️ preuve périmée · US-003-1 \(2 tests\) · relancez : pulse-aidd preuve lancer --portee suite/);
+  preuve(d, "lancer", "--portee", "suite", "--delai", "1200");
+  const f = path.resolve(d, spawnSync("git", ["rev-parse", "--git-path", "pulse-preuve.json"], { cwd: d, encoding: "utf8" }).stdout.trim());
+  const finie = fs.readFileSync(f, "utf8");
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(finie), interrompu: true, prevues: 2, ok: false }));
+  fs.writeFileSync(path.join(path.dirname(f), "pulse-preuve-vie"), "");
+  const pendant = preuve(d, "criteres", "US-003").stdout;
+  assert.match(pendant, /^criteres: US-003 · preuve en cours$/m);
+  assert.match(pendant, /critere 1 .* ⚠️ preuve en cours · .* · attendez sa fin/);
+  fs.writeFileSync(f, finie);
+  ecrire(d, "src/facture.js", "module.exports = 3;\n");
+  assert.match(preuve(d, "criteres", "US-003").stdout, /--portee suite --delai 1200 \(outil Bash : lancer en arrière-plan \(run_in_background\)\)/, "délai de plus de 600 s repris");
 });
 
 test("criteres --tache : seulement les critères de sa ligne « Vérification » ; sans preuve : aucune preuve", () => {

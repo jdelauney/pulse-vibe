@@ -35,5 +35,6 @@ Enregistrer et envoyer la correction (étape commit, accord de Claude Code pour 
 ## 5. Retenir
 
 - Écrire la fiche `docs/incidents/<AAAA-MM-JJ>-<sujet>.md` d'après `pulse-aidd modele fix/incident.md`, montrée à la personne avant d'être enregistrée avec la correction.
+- Une tâche terminée d'un plan est en cause : la ligne « démenti : … » de son journal (étape 7 de la commande).
 - La cause peut revenir : proposer la ligne de la mémoire (« Pièges et leçons » de `aidd_docs/memory/technical.md`), montrée avant d'écrire.
 - Pas de sonde de disponibilité (« Surveillance » vaut « aucune ») : proposer de la poser avec `/pulse:deploy production`, pour être prévenu la prochaine fois avant les visiteurs.

@@ -9,13 +9,16 @@
 //  - par une commande (redirection > et >>, tee, sed -i, perl -i, Set-Content, Add-Content, Out-File, Clear-Content,
 //    copie ou déplacement vers lui, déplacement, renommage ou suppression du fichier).
 // La commande qui orchestre lève le verrou avant de confier un test jugé faux à l'assistant des tests (liberer),
-// puis le remet (figer). Une liste sans mise à jour depuis PERIME_H heures est périmée : ignorée.
+// puis le remet (figer). Un sous-agent qui écrit (implementer, fixer, test-writer) ne lève jamais le verrou lui-même
+// (`tests-figes liberer`, `realisation fin`), et personne ne touche au fichier de la liste.
+// Une liste sans mise à jour depuis PERIME_H heures est périmée : ignorée. Elle garde l'US et la tâche de la réalisation :
+// reprendre la même tâche après une longue pause (`pulse-aidd realisation etape`) remet le verrou (raviver).
 //
 //   pulse-aidd tests-figes figer <fichier…>     ajoute des fichiers à la liste (chemins depuis le dossier courant)
 //   pulse-aidd tests-figes liberer [<fichier…>] retire ces fichiers ; sans fichier, vide la liste
 //   pulse-aidd tests-figes                      affiche « fichier: <chemin> » par fichier figé (rien sans liste vivante)
 //
-// Module : lire(racine), figer(racine, fichiers), liberer(racine, fichiers), estFige(racine, chemin), vider(racine), evaluer(entree).
+// Module : lire(racine), figer(racine, fichiers), liberer(racine, fichiers), estFige(racine, chemin), vider(racine), raviver(racine, us, tache), evaluer(entree).
 // Désactivation ponctuelle du garde-fou : PULSE_GARDE_TESTS_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
 // Sort avec le code 0.
 "use strict";
@@ -69,17 +72,23 @@ function lire(cwd, maintenant = Date.now()) {
     const l = JSON.parse(fs.readFileSync(fichierListe(d.dossierGit), "utf8"));
     const t = Date.parse(l && l.maj);
     if (!Array.isArray(l.fichiers) || Number.isNaN(t) || maintenant - t > PERIME_H * 3600 * 1000) return null;
-    return { racine: d.racine, fichiers: l.fichiers.map(String), maj: l.maj };
+    return { racine: d.racine, fichiers: l.fichiers.map(String), maj: l.maj, tache: String(l.tache || "") };
   } catch (e) {
     return null;
   }
 }
 
-function ecrire(dossierGit, fichiers) {
+/** La tâche de la réalisation en cours (« US-003 T3 »), ou "" sans réalisation. */
+function tacheEnCours(cwd) {
+  const e = require("./realisation").lire(cwd);
+  return e && e.tache ? `${e.us} ${e.tache}` : "";
+}
+
+function ecrire(dossierGit, fichiers, tache = "") {
   const cible = fichierListe(dossierGit);
   if (!fichiers.length) return fs.rmSync(cible, { force: true });
   const temporaire = `${cible}.${process.pid}.tmp`;
-  fs.writeFileSync(temporaire, JSON.stringify({ fichiers, maj: new Date().toISOString() }, null, 2) + "\n", "utf8");
+  fs.writeFileSync(temporaire, JSON.stringify({ fichiers, ...(tache ? { tache } : {}), maj: new Date().toISOString() }, null, 2) + "\n", "utf8");
   fs.renameSync(temporaire, cible);
 }
 
@@ -87,10 +96,10 @@ function ecrire(dossierGit, fichiers) {
 function figer(cwd, chemins) {
   const d = depot(cwd);
   if (!d) return null;
-  const actuels = (lire(cwd) || { fichiers: [] }).fichiers;
+  const { fichiers: actuels, tache } = lire(cwd) || { fichiers: [], tache: "" };
   const ajoutes = chemins.map((c) => relatif(d.racine, c, cwd)).filter(Boolean);
   const fichiers = [...new Set([...actuels, ...ajoutes])].sort();
-  ecrire(d.dossierGit, fichiers);
+  ecrire(d.dossierGit, fichiers, tacheEnCours(d.racine) || tache);
   return fichiers;
 }
 
@@ -103,12 +112,25 @@ function liberer(cwd, chemins = []) {
     return [];
   }
   const retires = new Set(chemins.map((c) => relatif(d.racine, c, cwd)).filter(Boolean));
-  const fichiers = (lire(cwd) || { fichiers: [] }).fichiers.filter((f) => !retires.has(f));
-  ecrire(d.dossierGit, fichiers);
+  const liste = lire(cwd) || { fichiers: [], tache: "" };
+  const fichiers = liste.fichiers.filter((f) => !retires.has(f));
+  ecrire(d.dossierGit, fichiers, liste.tache);
   return fichiers;
 }
 
 const vider = (cwd) => liberer(cwd, []);
+
+/** Redate la liste de cette tâche, même périmée : la tâche reprend, son verrou aussi. Une autre liste reste telle quelle. */
+function raviver(cwd, us, tache) {
+  const d = depot(cwd);
+  if (!d) return;
+  try {
+    const l = JSON.parse(fs.readFileSync(fichierListe(d.dossierGit), "utf8"));
+    if (l.tache === `${us} ${tache}` && Array.isArray(l.fichiers)) ecrire(d.dossierGit, l.fichiers, l.tache);
+  } catch (e) {
+    // aucune liste
+  }
+}
 
 /** Vrai si `chemin` (depuis `cwd`) est un test figé d'une liste vivante. */
 function estFige(liste, chemin, cwd) {
@@ -125,6 +147,24 @@ function message(fichier) {
     `À faire : corrigez le code de production. Si le test vous semble faux, laissez-le tel quel et décrivez-le dans « Tests contestés » de votre rapport, ` +
     `avec la raison : la commande qui orchestre le fera corriger par l'assistant des tests.`
   );
+}
+
+const MESSAGE_VERROU =
+  "🔒 Pulse a bloqué la levée du verrou des tests figés : l'assistant qui écrit le code ne décide pas quels tests comptent.\n" +
+  "À faire : corrigez le code de production. Si un test vous semble faux, décrivez-le dans « Tests contestés » de votre rapport, avec la raison : la commande qui orchestre lèvera le verrou s'il le faut.";
+const MESSAGE_LISTE = "🔒 Pulse a bloqué la modification de la liste des tests figés. À la place : `pulse-aidd tests-figes liberer <fichier>`, lancé par la commande qui orchestre.";
+
+/** Vrai quand la commande lève le verrou : `tests-figes liberer` ou `realisation fin`, par pulse-aidd ou par le script. */
+function leveLeVerrou(c) {
+  const mots = [c.brut, ...c.args].map((a) => String(a).split(/[\\/]/).pop().replace(/\.js$/, ""));
+  const suivi = (nom, action) => mots.some((m, i) => m === nom && mots[i + 1] === action);
+  return (c.cmd === "pulse-aidd" || c.cmd === "node") && (suivi("tests-figes", "liberer") || suivi("realisation", "fin"));
+}
+
+/** Vrai pour un sous-agent de Pulse qui écrit (implementer, fixer, test-writer). */
+function sousAgentQuiEcrit(entree) {
+  const { AGENTS_QUI_ECRIVENT, typeAgent } = require("./fin-de-tour");
+  return Boolean(entree.agent_id) && AGENTS_QUI_ECRIVENT.includes(typeAgent(entree.agent_type));
 }
 
 /** Les fichiers qu'une commande simple (lecture-commande.js) modifie, déplace ou supprime. */
@@ -155,8 +195,11 @@ function evaluer(entree) {
     if (OUTILS_ECRITURE.has(entree.tool_name)) touches = [ti.file_path || ti.notebook_path];
     else if ((entree.tool_name === "Bash" || entree.tool_name === "PowerShell") && typeof ti.command === "string") {
       const { commandesSimples } = require("./lecture-commande");
-      for (const c of commandesSimples(ti.command, entree.tool_name === "PowerShell" ? "powershell" : "bash")) touches.push(...cibles(c));
+      const commandes = commandesSimples(ti.command, entree.tool_name === "PowerShell" ? "powershell" : "bash");
+      if (commandes.some(leveLeVerrou) && sousAgentQuiEcrit(entree)) return { decision: "deny", raison: MESSAGE_VERROU };
+      for (const c of commandes) touches.push(...cibles(c));
     }
+    if (touches.some((f) => f && path.basename(String(f).replace(/\\/g, "/")) === NOM)) return { decision: "deny", raison: MESSAGE_LISTE };
     const fige = touches.find((f) => f && estFige(liste, f, cwd));
     return fige ? { decision: "deny", raison: message(relatif(liste.racine, fige, cwd)) } : null;
   } catch (e) {
@@ -179,7 +222,7 @@ function main(args, cwd) {
   }
 }
 
-module.exports = { depot, lire, figer, liberer, vider, estFige, evaluer, PERIME_H };
+module.exports = { depot, lire, figer, liberer, vider, raviver, estFige, evaluer, PERIME_H };
 
 if (require.main === module) {
   try {

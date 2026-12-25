@@ -1,6 +1,7 @@
 // Tests de `pulse-aidd preuve` (scripts/preuve.js) : un lancement réel des tests et contrôles, lié au contenu des fichiers.
 // Lancer : node --test plugins/pulse-vibe/tests/preuve.test.js
 "use strict";
+delete process.env.PULSE_PREUVE_DELAI_S; // le réglage du poste ne change pas les tests
 require("../../../outils/dossier-jetable");
 
 const test = require("node:test");
@@ -39,6 +40,8 @@ const SCRIPTS = {
   "sans-essais.js": `console.log("No test files found, exiting with code 1"); process.exit(1);`,
   "build-ecrit.js": `require("fs").writeFileSync("sortie.txt", String(Date.now()));`,
   "env.js": `if (!require("fs").existsSync("ignore/env.txt")) { console.log("variable manquante : ignore/env.txt"); process.exit(1); } console.log("# tests 2\\n# pass 2");`,
+  "build-lent.js": `require("fs").writeFileSync("sortie.txt", "x"); require("fs").appendFileSync(process.env.PREUVE_TRACES + "/build", "x\\n"); setTimeout(() => require("fs").appendFileSync(process.env.PREUVE_TRACES + "/build-fin", "x\\n"), 12000);`,
+  "lent.js": `require("fs").appendFileSync(process.env.PREUVE_TRACES + "/attend", "x\\n"); setTimeout(() => require("fs").appendFileSync(process.env.PREUVE_TRACES + "/fin", "x\\n"), 15000);`,
   "attend.js": `require("fs").appendFileSync(process.env.PREUVE_TRACES + "/attend", "x\\n"); setTimeout(() => require("fs").appendFileSync(process.env.PREUVE_TRACES + "/fin", "x\\n"), 4000);`,
 };
 const TECHNIQUE = {
@@ -518,16 +521,26 @@ test("preuve rouge due à l'environnement (fichier ignoré manquant) : etat cite
   assert.strictEqual(preuve(p, "etat", "--exiger", "suite").status, 0);
 });
 
-test("lancement interrompu (outil arrêté avant la fin) : la preuve dit « lancement interrompu » et la relance, jamais « aucune »", async () => {
-  const p = depot({ tester: "`node attend.js`" });
+test("lancement interrompu (outil arrêté avant la fin) : la preuve dit « lancement interrompu » et la relance, jamais « aucune » ; « en cours » tant qu'il tourne", async () => {
+  const p = depot({ tester: "`node lent.js`" });
   const { spawn } = require("child_process");
   const enfant = spawn(process.execPath, [SCRIPT, "lancer"], { cwd: p.d, env: { ...process.env, PREUVE_TRACES: p.traces }, stdio: "ignore" });
   const fin = Date.now() + 20000;
   while (!lance(p.traces, "attend") && Date.now() < fin) await new Promise((ok) => setTimeout(ok, 100));
   assert.ok(lance(p.traces, "attend"), "les tests ont démarré");
+  ecrire(p.d, "src/a.js", "module.exports = 5;\n");
+  const pendant = preuve(p, "etat", "--exiger", "suite");
+  assert.strictEqual(pendant.status, 1, pendant.stdout);
+  assert.match(pendant.stdout, /^preuve: en cours \(1 commande\(s\) finie\(s\) sur 2\) : attendez sa fin, puis relisez-la : pulse-aidd preuve etat$/m);
+  assert.doesNotMatch(pendant.stdout, /interrompu|périmée|relancez/i, "un lancement qui tourne ne se relance pas");
+  const construction = preuve(p, "construire");
+  assert.strictEqual(construction.status, 2, construction.stdout);
+  assert.match(construction.stdout, /en cours[^\n]*la construction n'a pas été lancée/);
+  ecrire(p.d, "src/a.js", "module.exports = 1;\n");
   const arret = new Promise((ok) => enfant.on("exit", ok));
   enfant.kill("SIGKILL");
   await arret;
+  vieillir(p, 20); // sans attendre les 15 s
   const e = preuve(p, "etat", "--exiger", "suite");
   assert.strictEqual(e.status, 1, e.stdout);
   assert.match(e.stdout, /^preuve: ❌ à jour · contrôles ✅ · /m);
@@ -584,4 +597,117 @@ test("écriture partielle impossible : le lancement va au bout, seule l'écritur
   assert.ok(lance(p.traces, "tests"), "les tests ont été lancés malgré l'écriture partielle impossible");
   assert.notStrictEqual(r.status, 0, "l'écriture finale reste stricte");
   assert.match(r.stdout, /erreur/);
+});
+
+const preuveAvec = (p, variable, ...args) =>
+  spawnSync(process.execPath, [SCRIPT, ...args], { cwd: p.d, encoding: "utf8", env: { ...process.env, PREUVE_TRACES: p.traces, PULSE_PREUVE_DELAI_S: variable } });
+const fichierVie = (p) => path.join(path.dirname(fichierPreuve(p.d)), "pulse-preuve-vie");
+/** Date le signe de vie d'il y a tant de secondes. */
+const vieillir = (p, secondes) => fs.utimesSync(fichierVie(p), new Date(Date.now() - secondes * 1000), new Date(Date.now() - secondes * 1000));
+const enregistreeDe = (p) => JSON.parse(fs.readFileSync(fichierPreuve(p.d), "utf8"));
+
+test("délai : 600 s sans réglage ; variable seule ; option seule ; l'option gagne sur la variable, même refusée", () => {
+  const p = depot();
+  for (const [variable, args, delai] of [
+    [undefined, [], 600],
+    ["", [], 600],
+    ["900", [], 900],
+    [undefined, ["--delai", "14400"], 14400],
+    ["900", ["--delai", "1200"], 1200],
+    ["abc", ["--delai", "1200"], 1200],
+  ]) {
+    const env = { ...process.env, PREUVE_TRACES: p.traces, ...(variable === undefined ? {} : { PULSE_PREUVE_DELAI_S: variable }) };
+    const r = spawnSync(process.execPath, [SCRIPT, "lancer", ...args], { cwd: p.d, encoding: "utf8", env });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.strictEqual(enregistreeDe(p).delai, delai, `variable ${variable}, option ${args[1]}`);
+  }
+});
+
+test("délai refusé (option ou variable, lancer ou construire) : message clair, code 2, rien n'est lancé", () => {
+  const p = depot();
+  const refuse = (r, source, valeur) => {
+    assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+    assert.ok(r.stdout.includes(`délai refusé : ${source} « ${valeur} » (donnez un nombre entier de secondes, de 1 à 14400) ; rien n'a été lancé.`), r.stdout);
+  };
+  for (const valeur of ["0", "-5", "abc", "1.5", "14401"]) {
+    refuse(preuve(p, "lancer", "--delai", valeur), "--delai", valeur);
+    refuse(preuveAvec(p, valeur, "lancer"), "PULSE_PREUVE_DELAI_S", valeur);
+  }
+  refuse(preuve(p, "lancer", "--delai"), "--delai", "");
+  refuse(preuve(p, "construire", "--delai", "0"), "--delai", "0");
+  refuse(preuveAvec(p, "0", "construire"), "PULSE_PREUVE_DELAI_S", "0");
+  assert.ok(!lance(p.traces, "lint") && !lance(p.traces, "tests") && !fs.existsSync(fichierPreuve(p.d)), "rien n'est lancé ni enregistré");
+});
+
+test("délai dépassé : commande arrêtée, message au délai appliqué, relu tel quel par etat sous un autre réglage ; relance avec --delai", () => {
+  const p = depot({ tester: "`node attend.js`", controles: "aucune" });
+  const r = preuve(p, "lancer", "--delai", "1");
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /❌ `node attend\.js` \(délai de 1 s dépassé\)/);
+  assert.match(r.stdout, /relancez : pulse-aidd preuve lancer --portee suite --delai 1 \(outil Bash : timeout 600000\)\.$/m);
+  assert.match(preuveAvec(p, "900", "etat").stdout, /délai de 1 s dépassé/);
+  assert.ok(!lance(p.traces, "fin"), "la commande est arrêtée avant sa fin");
+  const variable = preuveAvec(p, "1", "lancer");
+  assert.match(variable.stdout, /délai de 1 s dépassé/);
+  assert.doesNotMatch(variable.stdout, /--delai/, "la relance reprend seulement une option donnée");
+});
+
+test("délai de plus de 600 s : la relance conseille l'arrière-plan et garde --delai (etat, construire, criteres)", () => {
+  const FOND = "\\(outil Bash : lancer en arrière-plan \\(run_in_background\\)\\)";
+  const p = depot();
+  assert.strictEqual(preuve(p, "lancer", "--delai", "601").status, 0);
+  assert.match(preuve(p, "etat", "--exiger", "construction").stdout, new RegExp(`ajoutez-la : pulse-aidd preuve construire --delai 601 ${FOND}$`, "m"));
+  assert.strictEqual(preuve(p, "construire", "--delai", "300").status, 0);
+  assert.strictEqual(enregistreeDe(p).delaiOption, 601, "la relance de toute la preuve garde le plus long délai");
+  ecrire(p.d, "src/a.js", "module.exports = 9;\n");
+  assert.match(preuve(p, "etat").stdout, new RegExp(`relancez : pulse-aidd preuve lancer --portee suite --construire --delai 601 ${FOND}$`, "m"));
+  assert.match(preuve(p, "construire").stdout, new RegExp(`--construire --delai 601 ${FOND}$`, "m"));
+  assert.strictEqual(preuve(p, "lancer").status, 0);
+  ecrire(p.d, "src/a.js", "module.exports = 10;\n");
+  assert.match(preuveAvec(p, "1200", "etat").stdout, new RegExp(`--portee suite ${FOND}$`, "m"), "réglage par la variable : sans --delai");
+  assert.match(preuveAvec(p, "600", "etat").stdout, /--portee suite \(outil Bash : timeout 600000\)$/m);
+});
+
+test("preuve partielle : en cours tant que le signe de vie a moins de 15 s, interrompue ensuite ou sans lui", () => {
+  const p = depot();
+  assert.strictEqual(preuve(p, "lancer").status, 0);
+  fs.writeFileSync(fichierPreuve(p.d), JSON.stringify({ ...enregistreeDe(p), interrompu: true, prevues: 2, ok: false }));
+  vieillir(p, 5);
+  assert.match(preuve(p, "etat").stdout, /^preuve: en cours/m);
+  vieillir(p, 20);
+  assert.match(preuve(p, "etat").stdout, /lancement interrompu/);
+  fs.rmSync(fichierVie(p));
+  assert.match(preuve(p, "etat").stdout, /lancement interrompu/);
+});
+
+test("construire en arrière-plan : etat dit « en cours » ; arrêtée en route, la preuve d'avant reste, construction interrompue ; relancée, elle s'ajoute", async () => {
+  const p = depot({ construire: "`node build-lent.js`" });
+  assert.strictEqual(preuve(p, "lancer").status, 0);
+  const { spawn } = require("child_process");
+  const enfant = spawn(process.execPath, [SCRIPT, "construire"], { cwd: p.d, env: { ...process.env, PREUVE_TRACES: p.traces }, stdio: "ignore" });
+  const fin = Date.now() + 20000;
+  while (!lance(p.traces, "build") && Date.now() < fin) await new Promise((ok) => setTimeout(ok, 100));
+  assert.ok(lance(p.traces, "build"), "la construction a démarré");
+  vieillir(p, 20);
+  await new Promise((ok) => setTimeout(ok, 4000));
+  assert.ok(Date.now() - fs.statSync(fichierVie(p)).mtimeMs < 10000, "le signe de vie est donné pendant la commande");
+  for (const args of [["etat"], ["etat", "--exiger", "suite", "--exiger", "construction"]]) {
+    const e = preuve(p, ...args);
+    assert.strictEqual(e.status, 1, e.stdout);
+    assert.match(e.stdout, /^preuve: en cours \(construction : 0 commande\(s\) finie\(s\) sur 1\) : attendez sa fin, puis relisez-la : pulse-aidd preuve etat$/m);
+  }
+  assert.strictEqual(preuve(p, "construire").status, 2, "une seule construction à la fois");
+  const arret = new Promise((ok) => enfant.on("exit", ok));
+  enfant.kill("SIGKILL");
+  await arret;
+  vieillir(p, 20); // sans attendre les 15 s
+  while (!lance(p.traces, "build-fin") && Date.now() < fin + 20000) await new Promise((ok) => setTimeout(ok, 100));
+  fs.rmSync(path.join(p.d, "sortie.txt"));
+  assert.strictEqual(preuve(p, "etat", "--exiger", "suite").status, 0, "contrôles et tests restent prouvés");
+  const e = preuve(p, "etat", "--exiger", "construction");
+  assert.strictEqual(e.status, 1);
+  assert.match(e.stdout, /construction interrompue avant sa fin[^\n]*ajoutez-la : pulse-aidd preuve construire/);
+  const reprise = preuve(p, "construire");
+  assert.strictEqual(reprise.status, 0, reprise.stdout);
+  assert.strictEqual(enregistreeDe(p).constructionInachevee, undefined);
 });

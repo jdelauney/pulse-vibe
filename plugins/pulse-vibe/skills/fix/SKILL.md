@@ -93,7 +93,7 @@ Pour l'éviter : <réflexe à retenir>
 ```
 
 - **💡 La notion du jour** : la notion de programmation au cœur de l'erreur (ordre de chargement, portée d'une variable, asynchrone, contrôle d'accès…), en 3 à 6 lignes. Choisir de préférence une notion absente du lexique, puis l'y ajouter (règle commune § 1, « Le lexique »).
-- Si la correction touche une **tâche d'un plan** (fichier listé par la tâche, ou comportement décrit par son US) : ajouter une ligne au journal de ce plan (date, tâche, commit à venir, « correction : <problème en quelques mots> »), enregistrée avec la correction.
+- Si la correction touche une **tâche d'un plan** (fichier listé, ou comportement de son US) : une ligne au journal du plan (date, tâche, commit à venir, « démenti : <problème> » si la tâche est `[x]`, sinon « correction : … »), enregistrée avec la correction.
 - Si la cause est un **piège qui peut revenir** : proposer de l'ajouter à la mémoire (section « Pièges et leçons » de `aidd_docs/memory/technical.md`) en montrant la ligne exacte.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review` si la correction touche une tâche en cours ou plusieurs fichiers, sinon `/pulse:commit` (message `fix(<Tâche>): …`, ou `fix: …` hors tâche).

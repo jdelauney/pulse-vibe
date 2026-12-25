@@ -549,8 +549,8 @@ test("erreur corrigée pendant une réalisation : rappel d'inscrire le piège, u
   const d = projet();
   const e = { session_id: session() };
   const SORTIE = path.join(__dirname, "..", "scripts", "sortie-courte.js");
-  const lancement = (evenement, commande) => {
-    const r = spawnSync(process.execPath, [SORTIE], { cwd: d, input: JSON.stringify({ ...e, cwd: d, hook_event_name: evenement, tool_name: "Bash", tool_input: { command: commande }, tool_response: { stdout: "ok", stderr: "" } }), encoding: "utf8" });
+  const lancement = (evenement, commande, options = {}) => {
+    const r = spawnSync(process.execPath, [SORTIE], { cwd: d, input: JSON.stringify({ ...e, cwd: d, hook_event_name: evenement, tool_name: "Bash", tool_input: { command: commande, ...options }, tool_response: { stdout: "ok", stderr: "" } }), encoding: "utf8" });
     assert.strictEqual(r.status, 0, r.stderr);
   };
   lancement("PostToolUseFailure", "npx vitest run");
@@ -561,6 +561,8 @@ test("erreur corrigée pendant une réalisation : rappel d'inscrire le piège, u
   lancement("PostToolUse", "pulse-aidd preuve etat --exiger suite");
   assert.strictEqual(lancer(d, e), null, "une preuve pas encore à jour relève de la démarche, pas d'un piège du projet");
   lancement("PostToolUseFailure", "npx vitest run");
+  lancement("PostToolUse", "npx vitest run", { run_in_background: true });
+  assert.strictEqual(lancer(d, e), null, "une commande partie en arrière-plan n'a pas encore réussi");
   lancement("PostToolUse", "npx vitest run");
   const sortie = lancer(d, e);
   assert.ok(!sortie.decision, "le rappel ne bloque pas");

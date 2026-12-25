@@ -78,7 +78,7 @@ Une ligne `branche-fusionnee` (branche `feat/us-…` sans dossier à part, déj�
 
 Pour cette commande, le format ci-dessus remplace le bloc de fin de commande habituel.
 
-Sur demande (« où perd-on du temps ? », « le bilan des US ») : `pulse-aidd bilan`, présenté en une ligne par US, puis ce qu'il montre (l'US qui a demandé le plus de corrections, les tests non concluants).
+Sur demande (« où perd-on du temps ? », « le bilan des US », « peut-on se fier aux tâches terminées ? ») : `pulse-aidd bilan`, présenté en une ligne par US, puis ce qu'il montre (l'US qui a demandé le plus de corrections, les tests non concluants). Sa ligne `fiabilite` se dit en une phrase : « 18 tâches terminées, 2 où une erreur est apparue ensuite », en précisant que seules comptent les erreurs passées par `/pulse:fix`.
 
 ### La ligne d'état (argument `ligne`)
 

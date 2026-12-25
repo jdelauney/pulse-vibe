@@ -96,8 +96,8 @@ function noterLancement(entree, racine) {
   const commande = String((entree.tool_input && entree.tool_input.command) || "").trim();
   // Seules les preuves qui lancent les tests ou la construction comptent : « preuve etat » contrôle la démarche, pas le projet.
   if (!/^pulse-aidd\s+preuve\s+(lancer|construire)\b/.test(commande) && !estControle(commande, racine)) return;
-  // Une sortie interrompue ne dit rien de l'issue.
-  if (entree.tool_response && entree.tool_response.interrupted) return;
+  // Une sortie interrompue, ou une commande partie en arrière-plan, ne dit rien de l'issue.
+  if ((entree.tool_response && entree.tool_response.interrupted) || (entree.tool_input && entree.tool_input.run_in_background)) return;
   require("./tour").noterControle(entree, racine, entree.hook_event_name === "PostToolUseFailure" ? "echec" : "reussite", commande);
 }
 

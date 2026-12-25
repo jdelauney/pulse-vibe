@@ -54,5 +54,5 @@ Une tâche dont la ligne `Tests` du plan vaut « aucun » (mise en place, mise e
 - **Rapport de revue** : section « Tests automatiques », remplie avec le verdict et les tableaux du test-runner (rouge, puis vert).
 - **Rapport de réalisation** : la ligne « Contrôles » donne les tests écrits, lancés et leur résultat (`tests : 6 écrits, 6 lancés, tous réussis`).
 - **Journal du plan** : remarque « tests d'abord » sur la ligne de la tâche ; « tests figés modifiés puis restaurés » si c'est arrivé.
-- **Fin de la tâche** : `pulse-aidd tests-figes liberer` après son commit (la liste se vide aussi à `pulse-aidd realisation fin`, et ne vit que 6 heures sans mise à jour).
+- **Fin de la tâche** : `pulse-aidd tests-figes liberer` après son commit (la liste se vide aussi à `pulse-aidd realisation fin`, et ne vit que 6 heures sans mise à jour ; reprendre la même tâche la remet en vigueur). La commande qui orchestre est seule à lever le verrou : le garde-fou le refuse aux sous-agents qui écrivent.
 - **Commit** : les tests font partie du commit de la tâche (`feat(T3): …`). Des tests ajoutés seuls, sur du code existant (`/pulse:test ecrire`) : `test(T3): …` ou `test: …`.

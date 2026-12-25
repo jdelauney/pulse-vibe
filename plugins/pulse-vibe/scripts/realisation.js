@@ -149,8 +149,9 @@ function main(args, racine) {
     try { require("./menage").noterDepart(racine, us); } catch { /* sans relevé, le ménage ne propose rien */ }
   } else if (action === "etape") {
     if (reste[0]) mettreAJour(racine, { tache: reste[0], etape: reste[1] || "" });
-    const e = reste[1] === "commit" ? lire(racine) : null;
-    if (e && e.autonome) console.log(`Mode autonome : ${reste[0]} enregistrée, enchaînez dans ce même tour avec la tâche suivante du plan ou, après la dernière, le test groupé. Le bloc de fin, /clear et la pause attendent le test groupé.`);
+    const e = lire(racine);
+    if (e && reste[0]) require("./tests-figes").raviver(racine, e.us, reste[0]);
+    if (e && reste[1] === "commit" && e.autonome) console.log(`Mode autonome : ${reste[0]} enregistrée, enchaînez dans ce même tour avec la tâche suivante du plan ou, après la dernière, le test groupé. Le bloc de fin, /clear et la pause attendent le test groupé.`);
   } else if (action === "questions") {
     const n = parseInt(reste[0], 10);
     if (Number.isFinite(n) && n >= 0) mettreAJour(racine, { questions: n });

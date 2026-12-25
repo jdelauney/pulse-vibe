@@ -135,3 +135,37 @@ test("realisation fin vide la liste des tests figés", () => {
   spawnSync("node", [path.join(__dirname, "..", "scripts", "realisation.js"), "fin"], { cwd: d, encoding: "utf8" });
   assert.strictEqual(tf.lire(d), null);
 });
+
+test("verrou : un sous-agent qui écrit ne le lève pas ; la commande qui orchestre, si", () => {
+  const d = projet("levee");
+  tf.figer(d, ["tests/facture.test.ts"]);
+  const leve = ["pulse-aidd tests-figes liberer", "pulse-aidd tests-figes liberer tests/facture.test.ts", "npm test; pulse-aidd realisation fin", "node /x/scripts/tests-figes.js liberer"];
+  for (const type of ["pulse:implementer", "fixer", "pulse:test-writer"])
+    for (const c of leve) {
+      const r = hook({ ...bash(d, c), agent_id: "a1", agent_type: type });
+      assert.strictEqual((r || {}).permissionDecision, "deny", `${type} : ${c}`);
+      assert.match(r.permissionDecisionReason, /Tests contestés/);
+    }
+  for (const c of leve) assert.strictEqual(hook(bash(d, c)), null, c);
+  for (const c of ["pulse-aidd tests-figes", "echo 'tests-figes liberer'", "pulse-aidd realisation etape T3 realisation"])
+    assert.strictEqual(hook({ ...bash(d, c), agent_id: "a1", agent_type: "pulse:implementer" }), null, c);
+  assert.strictEqual(hook(bash(d, "rm .git/pulse-tests-figes.json")).permissionDecision, "deny", "la liste elle-même");
+  assert.strictEqual(hook(ecrire(d, ".git/pulse-tests-figes.json")).permissionDecision, "deny");
+});
+
+test("longue pause : reprendre la même tâche remet le verrou, une autre tâche non", () => {
+  const d = projet("pause");
+  const real = (...a) => spawnSync("node", [path.join(__dirname, "..", "scripts", "realisation.js"), ...a], { cwd: d, encoding: "utf8" });
+  const debut = () => real("debut", "US-003", "--commande", "spirc", "--rythme", "complet");
+  debut();
+  real("etape", "T3", "test");
+  tf.figer(d, ["tests/facture.test.ts"]);
+  const f = path.join(d, ".git", "pulse-tests-figes.json");
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), maj: "2020-01-01T00:00:00.000Z" }));
+  assert.strictEqual(tf.lire(d), null);
+  debut();
+  real("etape", "T4", "realisation");
+  assert.strictEqual(tf.lire(d), null, "autre tâche");
+  real("etape", "T3", "realisation");
+  assert.deepStrictEqual(tf.lire(d).fichiers, ["tests/facture.test.ts"]);
+});
