@@ -3,9 +3,9 @@
 //
 //   pulse-aidd overview                     collecter puis construire (usage de la commande)
 //   pulse-aidd overview collecter           relève les faits du projet (dossier courant) dans donnees/inventaire.json
-//   pulse-aidd overview collecter --pour-claude [US-XXX]
+//   pulse-aidd overview collecter --pour-claude [US-XXX] [--suite]
 //                                           relève les faits, puis affiche le résumé à partir duquel Claude rédige les
-//                                           vues (resume.js) : 3 fonctionnalités au plus, ou celle-ci seule
+//                                           vues (resume.js), un lot à la fois ; « --suite » : le lot suivant
 //   pulse-aidd overview vues                valide le brouillon de Claude (aidd_docs/overview.brouillon.json, vues.js),
 //                                           range les vues acceptées dans donnees/vues.json, les refus dans
 //                                           donnees/refus.json, et efface le brouillon dans tous les cas
@@ -28,12 +28,12 @@ const path = require("path");
 const { Collecte } = require("./collecter");
 const { dossierVisite, ecrireInventaire, ecrireAtomique, lireJson, construire } = require("./construire");
 const { valider, verifierGardees } = require("./vues");
-const { resume } = require("./resume");
+const { lot } = require("./resume");
 const { normaliserUs } = require("../constats");
 const { Impact, impactDesChangements } = require("../impact");
 const { travailEnCours, dernierEnregistrement } = require("../changements-git");
 
-const USAGE = "Usage : pulse-aidd overview [collecter [--pour-claude] | vues | construire [--fini | --redaction]] [--us US-XXX]";
+const USAGE = "Usage : pulse-aidd overview [collecter [--pour-claude [--suite]] | vues | construire [--fini | --redaction]] [--us US-XXX]";
 const BROUILLON = "aidd_docs/overview.brouillon.json";
 
 const valeur = (args, option) => {
@@ -198,7 +198,12 @@ function principal(args, racine = process.cwd()) {
     if (args.includes("--pour-claude")) {
       const { dossier } = dossierVisite(racine);
       const vues = lireJson(path.join(dossier, "donnees", "vues.json"), { vues: [] }).vues || [];
-      console.log(resume(c.donnees, { us, vues }));
+      // « --suite » : le lot suivant du même lancement, sans redemander ce qui a déjà été tenté.
+      const fichierTentees = path.join(dossier, "donnees", "tentees.json");
+      const tentees = new Set(args.includes("--suite") ? lireJson(fichierTentees, []) : []);
+      const r = lot(c.donnees, { us, vues, tentees });
+      ecrireAtomique(fichierTentees, `${JSON.stringify([...tentees, ...r.demandees])}\n`);
+      console.log(r.texte);
       return 0;
     }
     lignes.push(...c.lignes);

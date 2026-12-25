@@ -2,16 +2,22 @@
 // --pour-claude [US-XXX]`). Une ligne par fait : « id | titre | sources courtes », puis ses liens typés. Les
 // identifiants sont ceux que Claude cite comme sources dans le brouillon.
 //
-// Choix des fonctionnalités (3 au plus) : celles du parcours utilisateur, puis les indispensables (Must), puis les
-// autres ; une fonctionnalité dont les vues rédigées sont à jour est laissée de côté. Avec US-XXX : celle-là seule.
-// Le résumé se termine par les vues attendues, et par les fonctionnalités non retenues avec la phrase à dire.
+// Tout se rédige, par lots : 3 fonctionnalités, 6 séquences et 4 trajets au plus par résumé, dans l'ordre du parcours
+// utilisateur, puis les indispensables (Must), puis les autres. Une vue à jour, ou déjà demandée pendant ce lancement
+// (« tentees », option --suite), est laissée de côté : une vue refusée ou vide ne bloque pas les lots suivants.
+// Avec US-XXX : cette fonctionnalité et les séquences de ses actions. Le résumé se termine par les vues attendues et
+// ce qui reste pour les lots suivants.
 // Plafond : 48 000 caractères (environ 12 000 jetons) ; au-delà, les faits transversaux sont raccourcis.
 //
-// Module : resume(inventaire, { us, vues }) → texte ; choisirUs(inventaire, { us, vues }) → { retenues, autres }.
+// Module : lot(inventaire, { us, vues, tentees }) → { texte, demandees } ; resume(…) → le texte seul ;
+// choisirUs(inventaire, { us, vues, tentees }) → { retenues, autres }.
 "use strict";
 
 const PLAFOND = 48000;
 const US_MAX = 3;
+const SEQUENCES_MAX = 6;
+const TRAJETS_MAX = 4;
+const TRAJETS_MIN = 2;
 const CLASSES_MAX = 40;
 const NATURES = { appelle: "appelle", lit: "lit", ecrit: "écrit dans", contient: "demande", reference: "renvoie à", importe: "utilise", implemente: "réalise", herite: "hérite de", utilise: "reçoit" };
 const SENSIBLES = /e-?mail|courriel|telephone|téléphone|adresse|iban|naissance|mot.?de.?passe|password|carte/i;
@@ -20,18 +26,20 @@ const court = (s) => (s ? `${s.chemin}${s.ligne ? `:${s.ligne}` : ""}` : "");
 const ligne = (e) => `${e.id} | ${e.titre || ""}${e.niveau === "a-confirmer" ? " (à confirmer)" : ""} | ${(e.sources || []).slice(0, 2).map(court).join(", ")}`;
 const relations = (e) => ((e.relations || []).length ? `    → ${e.relations.map((r) => `${NATURES[r.nature] || r.nature} ${r.vers}`).join(" ; ")}` : null);
 
-function choisirUs(inv, { us = "", vues = [] } = {}) {
+function choisirUs(inv, { us = "", vues = [], tentees = new Set() } = {}) {
   const par = new Map(inv.elements.map((e) => [e.id, e]));
   const toutes = inv.elements.filter((e) => e.type === "us");
-  if (us) return { retenues: toutes.filter((e) => e.id === `us:${us}`), autres: [] };
-  const aJour = new Set(vues.filter((v) => v.type === "processus" && !v.aRevoir).map((v) => `us:${v.us}`));
+  // Un processus sans enchaînement n'est pas gardé : la fiche suffit à dire la fonctionnalité rédigée.
+  const aJour = new Set(vues.filter((v) => (v.type === "processus" || v.type === "fiche") && !v.aRevoir).map((v) => (v.type === "fiche" ? v.element : `us:${v.us}`)));
+  const faite = (id) => tentees.has(`processus:${id.slice(3)}`);
+  if (us) return { retenues: toutes.filter((e) => e.id === `us:${us}` && !faite(e.id)), autres: [] };
   const ordre = [...(inv.meta.parcours || []), ...(inv.meta.ordre || [])].map((x) => `us:${x}`);
   const rang = (e) => {
     const i = ordre.indexOf(e.id);
     if (i >= 0) return i;
     return /must|indispensable/i.test((e.details || {}).priorite || "") ? 1000 : 2000;
   };
-  const candidates = toutes.filter((e) => !aJour.has(e.id) && par.has(e.id)).sort((a, b) => rang(a) - rang(b) || a.id.localeCompare(b.id, "fr", { numeric: true }));
+  const candidates = toutes.filter((e) => !aJour.has(e.id) && !faite(e.id) && par.has(e.id)).sort((a, b) => rang(a) - rang(b) || a.id.localeCompare(b.id, "fr", { numeric: true }));
   return { retenues: candidates.slice(0, US_MAX), autres: candidates.slice(US_MAX) };
 }
 
@@ -63,7 +71,7 @@ function blocUs(us, par, lies) {
   return l;
 }
 
-function resume(inv, { us = "", vues = [] } = {}) {
+function lot(inv, { us = "", vues = [], tentees = new Set() } = {}) {
   const par = new Map(inv.elements.map((e) => [e.id, e]));
   const entrants = new Map();
   for (const e of inv.elements) for (const id of e.liens || []) entrants.set(id, [...(entrants.get(id) || []), e.id]);
@@ -73,7 +81,7 @@ function resume(inv, { us = "", vues = [] } = {}) {
     return [...ids].map((x) => par.get(x)).filter((x) => x && (!type || x.type === type));
   };
   const parType = (t) => inv.elements.filter((e) => e.type === t);
-  const { retenues, autres } = choisirUs(inv, { us, vues });
+  const { retenues, autres } = choisirUs(inv, { us, vues, tentees });
 
   const tete = [
     "# Faits relevés pour la visite",
@@ -103,39 +111,68 @@ function resume(inv, { us = "", vues = [] } = {}) {
       if (r) transversal.push(r);
     }
   }
+  const aJour = (id) => vues.some((v) => v.id === id && !v.aRevoir);
+  const demandees = [];
+  const reste = [];
+  const attendues = ["", "# Vues attendues dans le brouillon"];
+  const attendre = (id, texte) => {
+    demandees.push(id);
+    attendues.push(texte);
+  };
+  const aFaire = (id) => !aJour(id) && !tentees.has(id);
+
   // Classes propres à l'application (le code fourni par Pulse garde son nom), à nommer en mots du métier.
-  const classes = inv.elements.filter((e) => ["cas", "port", "stockage", "adaptateur", "entite", "regles", "classe"].includes(e.type) && !(e.details || {}).fourni);
-  if (classes.length) transversal.push("# Classes à nommer (vue noms)", ...classes.slice(0, CLASSES_MAX).map(ligne));
+  const vueNoms = vues.find((v) => v.id === "noms" && !v.aRevoir);
+  const nommees = new Set(((vueNoms && vueNoms.noms) || []).map((n) => n.element));
+  const aNommer = inv.elements.filter((e) => ["cas", "port", "stockage", "adaptateur", "entite", "regles", "classe"].includes(e.type) && !(e.details || {}).fourni && !nommees.has(e.id) && !tentees.has(`classe:${e.id}`));
+  const classes = aNommer.slice(0, CLASSES_MAX);
+  if (classes.length) transversal.push("# Classes à nommer (vue noms)", ...classes.map(ligne));
   // Les champs propres à l'application d'abord : ceux du code fourni par Pulse (connexion…) passent après.
   const fourniC = (c) => ((c.details || {}).fourni ? 1 : 0);
   const champs = parType("champ").filter((c) => SENSIBLES.test(`${c.titre} ${(c.details || {}).cle}`)).sort((a, b) => fourniC(a) - fourniC(b));
   if (champs.length) transversal.push("# Champs qui sortent de l'application ou sont sensibles (trajet à proposer en premier)", ...champs.map(ligne));
 
-  const attendues = ["", "# Vues attendues dans le brouillon"];
-  const aJour = (id) => vues.some((v) => v.id === id && !v.aRevoir);
-  if (!aJour("carte")) attendues.push("- carte : une seule, id « carte »");
+  if (aFaire("carte")) attendre("carte", "- carte : une seule, id « carte »");
   for (const u of retenues) {
     const n = u.id.slice(3);
-    attendues.push(`- ${n} : processus (id processus:${n}), fiche (id fiche:${n}), une visite (id visite:${n})`);
+    attendre(`processus:${n}`, `- ${n} : processus (id processus:${n}), fiche (id fiche:${n}), une visite (id visite:${n})`);
   }
+  if (autres.length) reste.push(`${autres.length} fonctionnalité(s)`);
   const cycles = parType("table").filter((t) => ((t.details || {}).colonnes || []).some((c) => c.choix && /statut|etat|état|status|state/i.test(c.nom)));
-  for (const t of cycles) if (!aJour(`cycle:${t.titre}`)) attendues.push(`- cycle de vie de ${t.id} (id cycle:${t.titre})`);
-  // Séquences : d'abord une action qui écrit une information à statut (celle du cycle de vie), puis une action par
-  // fonctionnalité retenue (la création en premier), deux au plus.
+  for (const t of cycles) if (aFaire(`cycle:${t.titre}`)) attendre(`cycle:${t.titre}`, `- cycle de vie de ${t.id} (id cycle:${t.titre})`);
+  // Séquences : toutes les actions. D'abord celles des fonctionnalités du lot (celles qui écrivent une information à
+  // statut en premier, puis la création), puis les autres. Avec US-XXX : les siennes seulement.
   // Écrit dans la table, directement ou par ce qu'elle appelle (le stockage), deux pas au plus.
   const ecritCycle = (a, pas = 2) => (a.relations || []).some((r) => (r.nature === "ecrit" && cycles.some((t) => t.id === r.vers)) || (pas > 1 && r.nature === "appelle" && par.has(r.vers) && ecritCycle(par.get(r.vers), pas - 1)));
-  const parUsActions = retenues.map((u) => lies(u.id, "action").sort((a, b) => Number(ecritCycle(b)) - Number(ecritCycle(a)) || Number(/^action:creer/.test(b.id)) - Number(/^action:creer/.test(a.id)))).filter((l) => l.length);
-  const actions = [...new Set([...parUsActions.flat().filter((a) => ecritCycle(a)).slice(0, 1), ...parUsActions.map((l) => l[0])])].slice(0, 2);
-  for (const a of actions) if (!aJour(`sequence:${a.id.slice(7)}`)) attendues.push(`- séquence de ${a.id} (id sequence:${a.id.slice(7)})`);
-  if (classes.length && !aJour("noms")) attendues.push("- noms des classes : une seule, id « noms », un nom du métier par classe de « Classes à nommer »");
-  // Trajets : les champs sensibles propres à l'application, puis ceux des fonctionnalités retenues, puis les champs
-  // sensibles du code fourni par Pulse.
-  const desRetenues = parType("champ").filter((c) => !fourniC(c) && !champs.includes(c) && retenues.some((u) => lies(c.id, "us").some((x) => x.id === u.id)));
-  const trajets = [...champs.filter((c) => !fourniC(c)), ...desRetenues, ...champs.filter(fourniC)];
-  for (const c of trajets.slice(0, 2)) attendues.push(`- trajet de ${c.id} (id trajet:${(c.details || {}).cle})`);
-  if (autres.length) {
-    attendues.push("", `# Non retenues cette fois : ${autres.map((u) => u.id.slice(3)).join(", ")}`, `À dire à la personne : « Les vues détaillées de ${autres.map((u) => u.id.slice(3)).join(", ")} viendront en relançant /pulse:overview avec leur numéro, par exemple /pulse:overview ${autres[0].id.slice(3)}. »`);
+  const rangAction = (a) => Number(ecritCycle(a)) * 2 + Number(/^action:creer/.test(a.id));
+  const duLot = retenues.flatMap((u) => lies(u.id, "action").sort((a, b) => rangAction(b) - rangAction(a)));
+  const toutesActions = us ? lies(`us:${us}`, "action") : [...parType("action")].sort((a, b) => fourniC(a) - fourniC(b) || rangAction(b) - rangAction(a));
+  const sequences = [...new Set([...duLot, ...toutesActions])].filter((a) => aFaire(`sequence:${a.id.slice(7)}`));
+  const actions = sequences.slice(0, SEQUENCES_MAX);
+  for (const a of actions) attendre(`sequence:${a.id.slice(7)}`, `- séquence de ${a.id} (id sequence:${a.id.slice(7)})`);
+  if (sequences.length > actions.length) reste.push(`${sequences.length - actions.length} séquence(s)`);
+  if (classes.length) {
+    demandees.push(...classes.map((c) => `classe:${c.id}`));
+    attendues.push(`- noms des classes : une seule, id « noms », un nom du métier par classe de « Classes à nommer »`);
   }
+  if (aNommer.length > classes.length) reste.push(`${aNommer.length - classes.length} classe(s) à nommer`);
+  // Trajets : chaque champ sensible propre à l'application ; s'il y en a moins de deux, les champs des fonctionnalités
+  // du lot, puis les champs sensibles du code fourni par Pulse, complètent.
+  const idTrajet = (c) => `trajet:${(c.details || {}).cle}`;
+  const propres = champs.filter((c) => !fourniC(c));
+  const sensibles = propres.filter((c) => aFaire(idTrajet(c)));
+  const dejaTraces = new Set([...vues.filter((v) => v.type === "trajet" && !v.aRevoir).map((v) => v.id), ...[...tentees].filter((x) => x.startsWith("trajet:"))]).size;
+  const desRetenues = parType("champ").filter((c) => !fourniC(c) && !champs.includes(c) && retenues.some((u) => lies(c.id, "us").some((x) => x.id === u.id)));
+  const complement = [...desRetenues, ...champs.filter(fourniC)].filter((c) => aFaire(idTrajet(c))).slice(0, Math.max(0, TRAJETS_MIN - dejaTraces - sensibles.length));
+  const trajets = [...sensibles, ...complement].slice(0, TRAJETS_MAX);
+  for (const c of trajets) attendre(idTrajet(c), `- trajet de ${c.id} (id ${idTrajet(c)})`);
+  if (sensibles.length > trajets.length) reste.push(`${sensibles.length - trajets.length} trajet(s)`);
+  if (attendues.length === 2) attendues.push("- rien : tout est rédigé et à jour");
+  attendues.push("", reste.length ? `# Lots suivants : il reste ${reste.join(", ")}` : "# Lots suivants : aucun, c'est le dernier lot");
+
+  // Les actions des séquences du lot, avec ce qu'elles appellent : jamais raccourcies par le plafond.
+  const detail = actions.length ? ["# Actions des séquences de ce lot", ...actions.flatMap((a) => [ligne(a), relations(a), ...(a.relations || []).map((r) => par.get(r.vers)).filter(Boolean).map(ligne)]).filter(Boolean), ""] : [];
+  parUs.push(...detail);
 
   let texte = [...tete, ...parUs, ...transversal, ...attendues].join("\n");
   if (texte.length > PLAFOND) {
@@ -145,7 +182,9 @@ function resume(inv, { us = "", vues = [] } = {}) {
     coupe = coupe.slice(0, coupe.lastIndexOf("\n"));
     texte = [...tete, ...parUs, coupe, "(faits communs raccourcis : plafond du résumé atteint)", ...attendues].join("\n");
   }
-  return texte;
+  return { texte, demandees };
 }
 
-module.exports = { resume, choisirUs, PLAFOND, US_MAX };
+const resume = (inv, options) => lot(inv, options).texte;
+
+module.exports = { lot, resume, choisirUs, PLAFOND, US_MAX, SEQUENCES_MAX };

@@ -14,7 +14,7 @@ const { spawnSync } = require("child_process");
 
 const RACINE = path.join(__dirname, "..");
 const { valider, verifierGardees } = require(path.join(RACINE, "scripts", "overview", "vues.js"));
-const { resume, PLAFOND } = require(path.join(RACINE, "scripts", "overview", "resume.js"));
+const { resume, lot, PLAFOND, SEQUENCES_MAX } = require(path.join(RACINE, "scripts", "overview", "resume.js"));
 const { Collecte } = require(path.join(RACINE, "scripts", "overview", "collecter.js"));
 const { dossierVisite } = require(path.join(RACINE, "scripts", "overview", "construire.js"));
 
@@ -176,20 +176,24 @@ test("vues gardées : une ligne citée modifiée, un fichier supprimé, une US r
   assert.ok(verifierGardees(lire(), c).find((v) => v.id === "visite:US-002").aRevoir, "US retirée");
 });
 
-test("résumé pour Claude : identifiants, étapes, vues attendues ; 3 fonctionnalités au plus, ou celle demandée", () => {
+test("résumé pour Claude : identifiants, étapes, vues attendues ; 3 fonctionnalités par lot, ou celle demandée", () => {
   const d = projet();
   const r = lancer(d, "collecter", "--pour-claude");
   assert.strictEqual(r.status, 0, r.stdout);
   assert.match(r.stdout, /^## US-004 – /m, "le parcours d'abord");
   assert.strictEqual((r.stdout.match(/^## US-/gm) || []).length, 3);
   assert.match(r.stdout, /scenario:US-002-2 \| .* \| aidd_docs\/tasks\/ateliers\/SPEC-US-002-reserver\.md:22/);
-  assert.match(r.stdout, /Non retenues cette fois : US-003[\s\S]*\/pulse:overview US-003/);
+  assert.match(r.stdout, /# Lots suivants : il reste 1 fonctionnalité\(s\)/);
+  const suite = lancer(d, "collecter", "--pour-claude", "--suite").stdout;
+  assert.deepStrictEqual(suite.match(/^## US-\d+/gm), ["## US-003"], "le lot suivant, même sans vue gardée du premier");
+  assert.doesNotMatch(suite, /- carte : une seule/);
+  assert.match(suite, /c'est le dernier lot/);
   assert.match(r.stdout, /- carte : une seule, id « carte »/);
   const seule = lancer(d, "collecter", "--pour-claude", "US-002").stdout;
   assert.strictEqual((seule.match(/^## US-/gm) || []).length, 1);
   assert.match(seule, /^## US-002 – /m);
   assert.match(seule, /Alors aucune réservation n'est créée|Alors/);
-  assert.doesNotMatch(seule, /Non retenues/);
+  assert.match(seule, /c'est le dernier lot/);
 });
 
 test("résumé pour Claude : vingt fonctionnalités et un code fourni restent sous le plafond (48 000 caractères)", () => {
@@ -258,5 +262,33 @@ test("résumé pour Claude : trajets proposés, champs sensibles de l'applicatio
   assert.match(sans, /- trajet de champ:s#places[^\n]*\n- trajet de champ:s#motDePasse/, "un champ de la fonctionnalité passe avant le code fourni");
   const avec = resume({ ...inv, elements: [...inv.elements, fourni, places, email] }, { us: "US-002" });
   assert.match(avec, /- trajet de champ:s#email[^\n]*\n- trajet de champ:s#places/, "un champ sensible de l'application d'abord");
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test("résumé pour Claude : chaque action a sa séquence, lot après lot, même sans fonctionnalité", () => {
+  const actions = Array.from({ length: 15 }, (_, i) => ({ id: `action:a${i}`, type: "action", titre: `Action ${i}`, niveau: "repere", sources: [{ chemin: `src/a${i}.ts`, ligne: 1 }] }));
+  const inv = { meta: {}, elements: actions };
+  const tentees = new Set();
+  const vues = [];
+  for (let i = 0; i < 3; i++) {
+    const r = lot(inv, { tentees });
+    assert.ok(r.demandees.filter((x) => x.startsWith("sequence:")).length <= SEQUENCES_MAX);
+    for (const id of r.demandees) tentees.add(id);
+    vues.push(r.texte);
+  }
+  assert.strictEqual(new Set([...tentees].filter((x) => x.startsWith("sequence:"))).size, 15);
+  assert.match(vues[0], /il reste 9 séquence\(s\)/);
+  assert.match(vues[2], /c'est le dernier lot/);
+});
+
+test("vues : les noms des classes d'un lot s'ajoutent à ceux des lots précédents", () => {
+  const d = projet();
+  const { c } = ctx(d);
+  const cas = (n) => ({ id: `cas:${n}`, type: "cas", titre: n, niveau: "repere", sources: [{ chemin: "src/core/reservations/reserver.ts", ligne: 1 }] });
+  for (const n of ["A", "B"]) c.inventaire.set(`cas:${n}`, cas(n));
+  const brouillon = (n) => ({ vues: [{ type: "noms", id: "noms", noms: [{ element: `cas:${n}`, libelle: `Nom ${n}`, sources: [`cas:${n}`] }] }] });
+  const premier = valider(brouillon("A"), c);
+  const second = valider(brouillon("B"), { ...c, existantes: new Map([["noms", premier.vues[0]]]) });
+  assert.deepStrictEqual(second.vues[0].noms.map((x) => x.element), ["cas:A", "cas:B"]);
   fs.rmSync(d, { recursive: true, force: true });
 });

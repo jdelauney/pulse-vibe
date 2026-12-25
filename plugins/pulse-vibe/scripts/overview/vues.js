@@ -226,7 +226,9 @@ function valider(brouillon, ctx) {
       refus.push(`${nom} : titre de plus de ${LIBELLE_MAX} caractères ; raccourcissez-le`);
       continue;
     }
-    const base = brouillon.reprise && ctx.existantes ? ctx.existantes.get(brut.id) : null;
+    // Les noms des classes arrivent lot par lot dans la même vue : ils s'ajoutent à ceux qui sont à jour.
+    const gardee = ctx.existantes ? ctx.existantes.get(brut.id) : null;
+    const base = gardee && (brouillon.reprise || (brut.type === "noms" && !gardee.aRevoir)) ? gardee : null;
     const listes = new Classe(brut).listes();
     const anciens = (cle, seul) => {
       if (!base || seul) return [];
