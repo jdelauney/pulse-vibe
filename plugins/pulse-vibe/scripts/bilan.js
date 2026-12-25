@@ -9,6 +9,10 @@
 // Avec aussi : les tâches validées du premier coup (aucune relecture de contrôle), les écarts au plan et les tests figés
 // touchés (lignes du journal du plan), la durée du journal (premier et dernier jour) :
 //   US-001 · 4/4 tâches · 5 relectures · 3 du premier coup · 2 corrections · … · constats 0/1/3/2 · 1 écart au plan · 6 jours · spirc rapide
+// Puis la fiabilité des « terminé » : les tâches terminées dont /pulse:fix a corrigé une erreur après coup (ligne du journal
+// du plan « démenti : <problème> », sur une tâche [x]) ; une tâche compte une fois, le pourcentage vient à partir de
+// 10 tâches terminées. Seules les erreurs passées par /pulse:fix sont connues :
+//   fiabilite: 18 tâches terminées · 2 démenties ensuite (US-001 T3, US-002 T5) · 89 % ont tenu
 // `pulse-aidd bilan --repetes` : les familles de constats (`clean-code` § 5, S3…) vues dans au moins deux relectures,
 // tous plans confondus, avec où : « repete: clean-code § 5 · 3 relectures · US-001 T2, US-002 T1, US-002 T3 ».
 // `pulse-aidd bilan <US-XXX>` : le résumé de fin de l'US, en Markdown, calculé (montré tel quel par /pulse:spirc) : tableau
@@ -30,6 +34,8 @@ const lireSi = (f) => {
   }
 };
 const dossiers = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
+const SEUIL_FIABILITE = 10; // en dessous, un pourcentage ne dit rien
+const DEMENTI = /\|\s*d[ée]menti\s*:/i;
 const GRAVITES = ["🔴", "🟠", "🟡", "🔵"];
 
 /** Les chiffres d'un rapport de relecture (modèle « revue »). */
@@ -60,14 +66,15 @@ function famillesDe(lignes) {
   return [...familles];
 }
 
-/** Ce que dit le journal du plan : écarts au plan, tests figés touchés, durée en jours (premier au dernier jour). */
+/** Ce que dit le journal du plan : écarts au plan, tests figés touchés, tâches démenties après coup, durée en jours (premier au dernier jour, démentis exclus). */
 function lireJournal(plan) {
   const journal = (plan.split(/^##[ \t]+Journal\b/m)[1] || "").split(/^##[ \t]/m)[0];
   const lignes = journal.split(/\r?\n/).filter((l) => /^\|\s*\d{4}-\d{2}-\d{2}/.test(l));
-  const dates = lignes.map((l) => Date.parse(/\d{4}-\d{2}-\d{2}/.exec(l)[0])).filter((t) => !Number.isNaN(t));
+  const dates = lignes.filter((l) => !DEMENTI.test(l)).map((l) => Date.parse(/\d{4}-\d{2}-\d{2}/.exec(l)[0])).filter((t) => !Number.isNaN(t));
   return {
     ecarts: lignes.filter((l) => /[ée]cart/i.test(l)).length,
     figesTouches: lignes.filter((l) => /tests fig[ée]s modifi[ée]s/i.test(l)).length,
+    dementies: [...new Set(lignes.filter((l) => DEMENTI.test(l)).map((l) => (/\bT\d+\b/i.exec(l.split("|")[2] || "") || [""])[0].toUpperCase()).filter(Boolean))],
     jours: dates.length ? Math.round((Math.max(...dates) - Math.min(...dates)) / 86400000) + 1 : 0,
   };
 }
@@ -79,7 +86,9 @@ function bilan(racine) {
   for (const epic of dossiers(taches)) {
     for (const f of fs.readdirSync(path.join(taches, epic)).filter((x) => /^PLAN-SPEC-US-\d+-.+\.md$/i.test(x)).sort()) {
       const plan = lireSi(path.join(taches, epic, f)) || "";
-      const statuts = [...plan.matchAll(/^- \[(.)\]\s+\*\*T\d+/gm)].map((m) => m[1]);
+      const cases = [...plan.matchAll(/^- \[(.)\]\s+\*\*(T\d+)/gm)];
+      const statuts = cases.map((m) => m[1]);
+      const finies = new Set(cases.filter((m) => /x/i.test(m[1])).map((m) => m[2].toUpperCase()));
       const revues = path.join(taches, epic, "revues", f.replace(/\.md$/i, ""));
       const rapports = fs.existsSync(revues) ? fs.readdirSync(revues).filter((x) => x.endsWith(".md")).sort().map((x) => ({ tache: (/^(T\d+)-/i.exec(x) || [])[1], ...lireRapport(lireSi(path.join(revues, x)) || "") })) : [];
       const somme = (cle) => rapports.reduce((n, r) => n + r[cle], 0);
@@ -98,6 +107,7 @@ function bilan(racine) {
         parGravite: GRAVITES.map((_, i) => rapports.reduce((n, r) => n + r.parGravite[i], 0)),
         modes: [...new Set(rapports.map((r) => r.mode).filter(Boolean))],
         ...journal,
+        dementies: journal.dementies.filter((t) => finies.has(t)),
         familles: rapports.map((r) => ({ ou: `${/^PLAN-SPEC-(US-\d+)/i.exec(f)[1].toUpperCase()}${r.tache ? ` ${r.tache.toUpperCase()}` : ""}`, familles: r.familles })),
       });
     }
@@ -121,6 +131,16 @@ const formaterLigne = (nom, l) =>
     ...(l.modes && l.modes.length ? [l.modes.join(", ")] : []),
   ].join(" · ");
 
+/** La ligne « fiabilite » : les tâches terminées, et celles qu'une erreur a démenties ensuite ; [] sans tâche terminée. */
+function fiabilite(lignes) {
+  const faites = lignes.reduce((n, l) => n + l.faites, 0);
+  if (!faites) return [];
+  const dementies = lignes.flatMap((l) => l.dementies.map((t) => `${l.us} ${t}`));
+  const n = dementies.length;
+  const taux = faites >= SEUIL_FIABILITE ? [`${Math.floor(((faites - n) / faites) * 100)} % ont tenu`] : [];
+  return [`fiabilite: ${[pluriel(faites, "tâche terminée", "tâches terminées"), n ? `${pluriel(n, "démentie", "démenties")} ensuite (${dementies.join(", ")})` : "aucune démentie ensuite", ...taux].join(" · ")}`];
+}
+
 function formater(lignes) {
   if (!lignes.length) return "bilan: aucun plan dans aidd_docs/tasks/";
   const total = lignes.reduce(
@@ -137,7 +157,7 @@ function formater(lignes) {
     }),
     { faites: 0, total: 0, relectures: 0, premierCoup: 0, controles: 0, nonConcluants: 0, parGravite: [0, 0, 0, 0], ecarts: 0, figesTouches: 0 },
   );
-  return [...lignes.map((l) => formaterLigne(l.us, l)), formaterLigne("total", total), "constats : Critique/Haute/Moyenne/Basse"].join("\n");
+  return [...lignes.map((l) => formaterLigne(l.us, l)), formaterLigne("total", total), ...fiabilite(lignes), "constats : Critique/Haute/Moyenne/Basse"].join("\n");
 }
 
 /** Les familles de constats vues dans au moins deux relectures : [{ famille, ou: ["US-001 T2", …] }], la plus fréquente d'abord. */

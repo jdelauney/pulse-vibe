@@ -2488,6 +2488,7 @@ test("preuve : délai de l'outil Bash donné à chaque lancement ; preuve rouge 
     "examen-us.md": lire(RACINE, "skills", "spirc", "references", "examen-us.md"),
   };
   for (const [nom, texte] of Object.entries(textes)) assert.match(texte, /outil Bash[^\n]*`timeout` 600000/, `${nom} : délai de l'outil Bash`);
+  for (const nom of ["verifier.md", "test-runner.md", "tests-automatiques.md"]) assert.match(textes[nom], /600 s[^\n]*en arrière-plan \(`run_in_background`\) et attendre sa fin/, `${nom} : délai long en arrière-plan`);
   assert.match(textes["examen.md"], /sans relance, sauf cause hors des fichiers réparée \(relance indiquée par la preuve\)/);
   assert.match(textes["verifier.md"], /dû à l'environnement[^.]*la cause réparée, se relance une fois/);
   assert.match(lire(RACINE, "references", "tests-dabord.md"), /dû à l'environnement\*\*[^\n]*guider pas à pas, puis relancer le test-runner une fois/);
@@ -2516,7 +2517,7 @@ test("commit : le filet anti-régression se lit dans la preuve, sans référence
   const ligne = commit.split("\n").find((l) => l.startsWith("- `commit` :")) || "";
   assert.match(ligne, /En rythme complet : `pulse-aidd preuve etat --exiger suite`/, "commit lit la preuve");
   assert.match(ligne, /❌ : s'arrêter, dire les échecs et proposer de taper `\/pulse:review <Tn>`/);
-  assert.match(ligne, /la relance indiquée, une fois \(outil Bash : `timeout` 600000\)/);
+  assert.match(ligne, /la relance indiquée, une fois \(outil Bash : `timeout` 600000, ou en arrière-plan si elle le dit\)/);
   assert.match(ligne, /dernière tâche de l'US hors `\/pulse:spirc`/, "filet limité : toute la suite à la dernière tâche");
   assert.doesNotMatch(commit, /référence « Tests automatiques »/, "aucune référence hors du contexte de commit");
   assert.ok(motifsBash(path.join(RACINE, "skills", "commit", "SKILL.md")).some((m) => couvre(m, "pulse-aidd preuve etat --exiger suite")), "commit : preuve autorisée");

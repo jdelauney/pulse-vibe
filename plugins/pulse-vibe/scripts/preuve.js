@@ -2,7 +2,7 @@
 // Pulse – la preuve des tests et contrôles (`pulse-aidd preuve`), produite par le verifier ou le test-runner et relue
 // par les autres (relecture, commit, mise en ligne) : un lancement réel, valable pour un contenu précis des fichiers.
 //
-//   lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire]
+//   lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]
 //     lance, lus dans « Commandes du projet » de docs/technical.md (lignesCommandes d'autorisations.js) : les
 //     « Contrôles automatiques » (sauf ceux qui réécrivent les fichiers, motif REECRIT de fin-de-tour.js), « Tester »
 //     (libellé exact : jamais « Tester de bout en bout » ; toute la suite, ou les fichiers donnés) et « Construire »
@@ -13,12 +13,16 @@
 //     qui ne lance aucun test (0 test, ou outil arrêté faute de test) : ❌, sauf quand le projet n'a encore aucun
 //     fichier de test (« aucun test écrit pour l'instant », non bloquant). --portee tache sans fichier (tâche sans test) : contrôles, et construction demandée,
 //     seuls. Fichiers de test écrits avec « \ » : lus avec « / ». La preuve est réécrite après chaque commande : un
-//     lancement arrêté en route (délai de l'outil qui le lance) laisse « lancement interrompu », avec la relance. La
-//     ligne donne la durée des tests. Code 0 si tout passe, 1 sinon, 2 si un fichier de test est refusé (rien n'est lancé).
-//   construire
+//     lancement arrêté en route (délai de l'outil qui le lance) laisse « lancement interrompu », avec la relance ;
+//     tant qu'il tourne (en arrière-plan), « en cours », sans relance. La
+//     ligne donne la durée des tests. Code 0 si tout passe, 1 sinon, 2 si un fichier de test ou le délai est refusé (rien n'est lancé).
+//     Délai de chaque commande, en secondes (entier de 1 à 14400) : --delai, sinon la variable PULSE_PREUVE_DELAI_S, sinon
+//     600. La preuve garde le délai appliqué, et la relance proposée reprend --delai s'il a été donné.
+//   construire [--delai <secondes>]
 //     ajoute la construction à la preuve à jour et verte, sans relancer contrôles ni tests. Code 0 si elle passe,
-//     1 sinon, 2 sans preuve à jour et verte (rien n'est lancé). L'empreinte reste celle de la preuve : un fichier
-//     compté écrit par la construction est signalé, et la preuve devient périmée.
+//     1 sinon, 2 sans preuve à jour et verte ou délai refusé (rien n'est lancé). L'empreinte reste celle de la preuve : un fichier
+//     compté écrit par la construction est signalé, et la preuve devient périmée. Pendant la construction, etat répond « en cours » ; arrêtée en
+//     route, elle laisse la preuve d'avant, et etat dit « construction interrompue ».
 //   etat [--exiger suite] [--exiger construction]
 //     à jour et verte : la ligne de la preuve, code 0 ; à jour et rouge (❌, avec ses lignes d'échec), « périmée
 //     (fichiers modifiés depuis : …) », « aucune » ou « portée insuffisante » : code 1. --exiger suite est satisfaite
@@ -27,7 +31,7 @@
 //     l'ancienne preuve, construction gardée ; portée tâche : « <fichiers de test de la tâche> »), « ajoutez-la :
 //     pulse-aidd preuve construire », ou, pour une preuve rouge à jour, « échecs à corriger », avec la relance à faire
 //     une fois réparée une cause hors des fichiers (service, variable, outil, délai). Chaque lancement cité rappelle le
-//     délai à donner à l'outil Bash (timeout 600000).
+//     délai à donner à l'outil Bash (timeout 600000), ou, pour un délai de plus de 600 s, de lancer en arrière-plan.
 //
 //   criteres <US-XXX> [--tache Tn] · capture <fichiers…>
 //     la preuve critère par critère, et la date des captures gardées : scripts/preuve-criteres.js.
@@ -51,12 +55,16 @@ const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
+const { Worker } = require("worker_threads");
 const { commandesDe, REECRIT, DEPASSE } = require("./fin-de-tour");
 const { lignesCommandes, celluleNue, raisonRefus } = require("./autorisations");
 
 const VERSION = 4; // 4 : lancement interrompu, aucun test écrit, durée des tests
 const LANCEUR = path.join(__dirname, "fin-de-tour.js");
-const DELAI_S = 600; // par commande
+const DELAI_S = 600; // par commande, sans réglage
+const DELAI_MAX_S = 14400;
+const VARIABLE_DELAI = "PULSE_PREUVE_DELAI_S";
+const OUTIL_BASH_MAX_S = 600; // l'outil Bash coupe à 10 minutes une commande au premier plan
 const LIGNES_ECHEC = 30;
 const CITES_MAX = 10;
 const HORS = /^(docs|aidd_docs)\//;
@@ -66,7 +74,6 @@ const FICHIER_TEST_SUR = /^[\w@%+=,./][\w@%+=,./-]*$/;
 const FICHIER_DE_TEST = /(^|\/)(tests?|spec|__tests__)\/|\.(test|spec)\.[^/]+$|[_-](test|spec)\.[^/]+$|(^|\/)test_[^/]*\.py$/;
 // Ce qu'écrit un outil de test qui s'arrête en échec faute de test (Vitest, Jest, pytest).
 const AUCUN_TEST_TROUVE = /no test files found|no tests found|no tests ran|collected 0 items/i;
-const OUTIL_BASH = "(outil Bash : timeout 600000)"; // une preuve groupée dépasse vite les 2 minutes par défaut de l'outil
 const VARIABLE_RAPPORT = "PULSE_RAPPORT_TESTS";
 const ETIQUETTE = /US-\d{3,}-\d+(?!\d)/g;
 const FAMILLES = [
@@ -79,11 +86,38 @@ const ABSENTE = {
   construction: "aucune construction (ligne « Construire » sans commande dans docs/technical.md)",
 };
 const USAGE =
-  "Usage : pulse-aidd preuve lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire]\n" +
-  "        pulse-aidd preuve construire\n" +
+  "Usage : pulse-aidd preuve lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]\n" +
+  "        pulse-aidd preuve construire [--delai <secondes>]\n" +
   "        pulse-aidd preuve etat [--exiger suite] [--exiger construction]\n" +
   "        pulse-aidd preuve criteres <US-XXX> [--tache Tn]\n" +
-  "        pulse-aidd preuve capture <fichiers…>";
+  "        pulse-aidd preuve capture <fichiers…>\n" +
+  `Délai de chaque commande : --delai, sinon la variable ${VARIABLE_DELAI}, sinon ${DELAI_S} s (entier de 1 à ${DELAI_MAX_S}).`;
+
+/** Un délai écrit en secondes : le nombre, ou null s'il est refusé. */
+const lireDelai = (texte) => (/^[1-9]\d*$/.test(texte) && Number(texte) <= DELAI_MAX_S ? Number(texte) : null);
+
+/** Le délai à appliquer : { delai, delaiOption } (delaiOption : null sans --delai), ou { refus }. */
+function delaiApplique(option) {
+  const refus = (source, valeur) => ({ refus: `délai refusé : ${source} « ${valeur} » (donnez un nombre entier de secondes, de 1 à ${DELAI_MAX_S})` });
+  if (option !== null) {
+    const delai = lireDelai(option);
+    return delai ? { delai, delaiOption: delai } : refus("--delai", option);
+  }
+  const variable = process.env[VARIABLE_DELAI];
+  if (!variable) return { delai: DELAI_S, delaiOption: null };
+  const delai = lireDelai(variable);
+  return delai ? { delai, delaiOption: null } : refus(VARIABLE_DELAI, variable);
+}
+
+/** « --delai <n> » à reprendre dans une relance, s'il a été donné. */
+const optionDelai = (delaiOption) => (delaiOption ? ` --delai ${delaiOption}` : "");
+
+/** Comment lancer la relance avec l'outil Bash (une preuve groupée dépasse vite ses 2 minutes par défaut). */
+const conseilBash = (delaiOption) =>
+  (delaiOption || delaiApplique(null).delai || DELAI_S) > OUTIL_BASH_MAX_S ? "(outil Bash : lancer en arrière-plan (run_in_background))" : "(outil Bash : timeout 600000)";
+
+/** La fin d'une relance : le délai donné, puis le conseil pour l'outil Bash. */
+const finRelance = (preuve) => `${optionDelai(preuve && preuve.delaiOption)} ${conseilBash(preuve && preuve.delaiOption)}`;
 
 function git(racine, args, input) {
   const r = spawnSync("git", args, { cwd: racine, encoding: "utf8", input, maxBuffer: 512 * 1024 * 1024, windowsHide: true });
@@ -143,6 +177,13 @@ function reunirRapports(rapports) {
 }
 const liste = (sortie) => sortie.split("\0").filter(Boolean);
 
+/**
+ * Vrai pour un fichier non suivi que pose le bac à sable de Claude Code (Linux, WSL2) à la place d'un fichier protégé
+ * absent (.bashrc, .claude/agents…) : un périphérique vu de l'intérieur ; de l'extérieur, rien, ou un fichier vide en
+ * lecture seule. La preuve se lance dedans et le garde-fou du commit la relit dehors : aucun ne compte.
+ */
+const poseParBacASable = (st) => !(st.isFile() || st.isSymbolicLink() || st.isDirectory()) || (st.isFile() && st.size === 0 && (st.mode & 0o222) === 0);
+
 /** Le contenu de chaque fichier compté dans l'empreinte : { chemin: blob | "supprimé" | "modifié" }, trié. */
 function etatFichiers(racine) {
   const fichiers = new Map();
@@ -152,7 +193,8 @@ function etatFichiers(racine) {
     if (!HORS.test(f)) fichiers.set(f, entree.slice(0, tab).split(" ")[1]);
   }
   const aHacher = [];
-  const modifies = [...liste(git(racine, ["diff", "--name-only", "-z"])), ...liste(git(racine, ["ls-files", "-o", "--exclude-standard", "-z"]))];
+  const nonSuivis = new Set(liste(git(racine, ["ls-files", "-o", "--exclude-standard", "-z"])));
+  const modifies = [...liste(git(racine, ["diff", "--name-only", "-z"])), ...nonSuivis];
   for (const f of [...modifies.filter((x) => !HORS.test(x)), COMMANDES]) {
     let st;
     try {
@@ -161,6 +203,7 @@ function etatFichiers(racine) {
       fichiers.set(f, "supprimé");
       continue;
     }
+    if (nonSuivis.has(f) && poseParBacASable(st)) continue;
     if (st.isFile()) aHacher.push(f);
     else fichiers.set(f, "modifié"); // sous-module ou lien : compté comme changé
   }
@@ -232,15 +275,15 @@ function compteTests(texte) {
 }
 
 /** Lance une commande par le lanceur de fin-de-tour.js (arrêt de tout ce qu'elle a lancé au délai), sortie dans un fichier. */
-function executer(racine, commande, variables = null) {
+function executer(racine, commande, delai, variables = null) {
   const sortie = path.join(os.tmpdir(), `pulse-preuve-${process.pid}-${Date.now()}.txt`);
   const fd = fs.openSync(sortie, "w");
   const debut = Date.now();
   let r;
   try {
-    r = spawnSync(process.execPath, [LANCEUR, "--lancer", commande, String(DELAI_S * 1000)], {
+    r = spawnSync(process.execPath, [LANCEUR, "--lancer", commande, String(delai * 1000)], {
       cwd: racine,
-      timeout: (DELAI_S + 10) * 1000,
+      timeout: (delai + 10) * 1000,
       stdio: ["ignore", fd, fd],
       windowsHide: true,
       ...(variables ? { env: { ...process.env, ...variables } } : {}),
@@ -280,9 +323,9 @@ const aucunTest = (preuve) => Boolean(preuve.tests && preuve.tests.total === 0 &
 /** Vrai pour une commande « Tester » en échec faute de test, quand le projet n'a encore écrit aucun test. */
 const sansTestEcrit = (preuve, c) => Boolean(preuve.aucunTestEcrit && c.famille === "tests" && !c.nonLance);
 
-/** La commande qui relance la même preuve : même portée, mêmes fichiers de test, construction gardée. */
+/** La commande qui relance la même preuve : même portée, mêmes fichiers de test, construction et --delai gardés. */
 const memeLancement = (preuve) =>
-  `pulse-aidd preuve lancer ${preuve.portee === "tache" ? ["--portee tache", ...preuve.fichiersTest].join(" ") : "--portee suite"}${preuve.construire ? " --construire" : ""}`;
+  `pulse-aidd preuve lancer ${preuve.portee === "tache" ? ["--portee tache", ...preuve.fichiersTest].join(" ") : "--portee suite"}${preuve.construire ? " --construire" : ""}${optionDelai(preuve.delaiOption)}`;
 
 /** Vrai quand une famille a une commande en échec ou non lancée (ou, pour les tests, aucun test trouvé ou ligne « Tester » absente). */
 function enEchec(preuve, famille) {
@@ -307,17 +350,54 @@ function resume(preuve) {
   const lignes = [`preuve: ${preuve.ok ? "✅" : "❌"} à jour · ${morceaux.join(" · ")} · ${age(preuve.date)}`];
   for (const c of preuve.resultats.filter((x) => x.code !== 0 && !sansTestEcrit(preuve, x))) {
     if (c.nonLance) lignes.push("", `❌ contrôle non lancé : \`${c.commande}\` ${c.nonLance}`);
-    else lignes.push("", `❌ \`${c.commande}\` (${c.depasse ? `délai de ${DELAI_S} s dépassé` : `code ${c.code}, ${Math.round(c.duree / 1000)} s`}) :`, ...c.lignes);
+    else lignes.push("", `❌ \`${c.commande}\` (${c.depasse ? `délai de ${c.delai || DELAI_S} s dépassé` : `code ${c.code}, ${Math.round(c.duree / 1000)} s`}) :`, ...c.lignes);
   }
   if (preuve.testerAbsente) lignes.push("", "❌ ligne « Tester » absente de docs/technical.md : écrivez sa commande, ou « aucune » si le projet n'a pas de tests.");
   if (aucunTest(preuve))
     lignes.push("", `❌ la commande « Tester » de docs/technical.md ne lance aucun test${preuve.exemplesTest && preuve.exemplesTest.length ? `, alors que le projet a des fichiers de test (${citer(preuve.exemplesTest)})` : ""} : corrigez-la.`);
   if (preuve.interrompu)
-    lignes.push("", `❌ lancement interrompu après ${preuve.resultats.length} commande(s) sur ${preuve.prevues} : l'outil qui le lançait s'est arrêté avant la fin ${OUTIL_BASH}. Relancez : ${memeLancement(preuve)}.`);
+    lignes.push("", `❌ lancement interrompu après ${preuve.resultats.length} commande(s) sur ${preuve.prevues} : l'outil qui le lançait s'est arrêté avant la fin ${conseilBash(preuve.delaiOption)}. Relancez : ${memeLancement(preuve)}.`);
   else if (!preuve.ok)
-    lignes.push("", `Échecs à corriger. Cause hors des fichiers (service à démarrer, variable, outil, délai dépassé), une fois réparée : relancez : ${memeLancement(preuve)} ${OUTIL_BASH}.`);
+    lignes.push("", `Échecs à corriger. Cause hors des fichiers (service à démarrer, variable, outil, délai dépassé), une fois réparée : relancez : ${memeLancement(preuve)} ${conseilBash(preuve.delaiOption)}.`);
   return lignes.join("\n");
 }
+
+// Signe de vie d'un lancement : un fichier du dossier Git, touché toutes les 2 s. Un numéro de processus ne suffirait pas :
+// dans le bac à sable de Linux et WSL2, une commande peut ne pas voir les processus d'une autre, ou en voir un autre du même numéro.
+const BATTEMENT_MS = 2000;
+const VIE_MAX_MS = 15000; // sans signe depuis 15 s : le lancement est arrêté
+const fichierVie = (racine) => path.resolve(racine, git(racine, ["rev-parse", "--git-path", "pulse-preuve-vie"]).trim());
+
+/** Donne le signe de vie jusqu'à la fin du processus, dans un fil à part : spawnSync bloque le fil principal. */
+function donnerSigneDeVie(racine) {
+  const fichier = fichierVie(racine);
+  fs.writeFileSync(fichier, "");
+  const code = `const fs = require("fs"); const { workerData: d } = require("worker_threads");
+    setInterval(() => { try { const t = new Date(); fs.utimesSync(d.fichier, t, t); } catch {} }, d.ms);`;
+  const fil = new Worker(code, { eval: true, workerData: { fichier, ms: BATTEMENT_MS } });
+  fil.on("error", () => {}); // sans signe de vie, etat dit « interrompu » : le lancement continue
+  fil.unref();
+}
+
+/** Le lancement inachevé noté dans la preuve, { prevues, resultats } : `lancer` (preuve partielle) ou `construire` ; sinon null. */
+const inacheve = (preuve) => (preuve && (preuve.interrompu ? preuve : preuve.constructionInachevee)) || null;
+
+/** Vrai quand ce lancement tourne encore. */
+function enCours(racine, preuve) {
+  if (!inacheve(preuve)) return false;
+  try {
+    return Date.now() - fs.statSync(fichierVie(racine)).mtimeMs < VIE_MAX_MS;
+  } catch {
+    return false;
+  }
+}
+
+/** La réponse pendant un lancement : attendre, sans relancer. */
+const ATTENDRE = "attendez sa fin, puis relisez-la : pulse-aidd preuve etat";
+const texteEnCours = (preuve) => {
+  const l = inacheve(preuve);
+  return `en cours (${preuve.interrompu ? "" : "construction : "}${l.resultats.length} commande(s) finie(s) sur ${l.prevues}) : ${ATTENDRE}`;
+};
 
 /** Les commandes à lancer, dans l'ordre : [{ famille, commande }]. */
 function aLancer(familles, retenues, options) {
@@ -340,13 +420,13 @@ function lancerFamilles(racine, familles, retenues, options, apresChaque = () =>
     else {
       const rapport = famille === "tests" ? fichierRapport(racine) : null;
       if (rapport) effacer(rapport);
-      const r = executer(racine, famille === "tests" && options.portee === "tache" ? avecFichiers(c, options.fichiers) : c, rapport ? { [VARIABLE_RAPPORT]: rapport } : null);
+      const r = executer(racine, famille === "tests" && options.portee === "tache" ? avecFichiers(c, options.fichiers) : c, options.delai, rapport ? { [VARIABLE_RAPPORT]: rapport } : null);
       if (famille === "tests") {
         sortiesTests.push(r);
         rapports.push(lireRapport(rapport));
       }
       const resultat = { famille, commande: r.commande, code: r.code, duree: r.duree };
-      if (r.depasse) resultat.depasse = true;
+      if (r.depasse) Object.assign(resultat, { depasse: true, delai: options.delai });
       if (r.code !== 0) resultat.lignes = sansCouleurs(r.texte).replace(/\s+$/, "").split(/\r?\n/).slice(-LIGNES_ECHEC);
       resultats.push(resultat);
     }
@@ -385,11 +465,15 @@ function enregistrerSansArret(racine, preuve) {
 }
 
 /** Ajoute la construction à la preuve à jour, sans relancer contrôles ni tests. */
-function construire(racine) {
+function construire(racine, { delai, delaiOption }) {
   const preuve = lirePreuve(racine);
+  if (enCours(racine, preuve)) {
+    console.log(`preuve: ${texteEnCours(preuve)} ; la construction n'a pas été lancée.`);
+    return 2;
+  }
   const avant = etatFichiers(racine);
   if (!preuve || empreinte(avant) !== preuve.empreinte) {
-    console.log(`preuve: ${preuve ? "périmée" : "aucune"} : rien n'a été lancé ; lancez : pulse-aidd preuve lancer --portee suite --construire ${OUTIL_BASH}`);
+    console.log(`preuve: ${preuve ? "périmée" : "aucune"} : rien n'a été lancé ; lancez : pulse-aidd preuve lancer --portee suite --construire${finRelance({ delaiOption: delaiOption || (preuve && preuve.delaiOption) })}`);
     return 2;
   }
   if (!preuve.ok) {
@@ -401,9 +485,17 @@ function construire(racine) {
     console.log("preuve: aucune commande (section « Commandes du projet » de docs/technical.md introuvable) ; rien n'a été lancé.");
     return 2;
   }
-  const { resultats } = lancerFamilles(racine, familles, ["construction"], { portee: preuve.portee });
+  delete preuve.constructionInachevee; // une construction précédente, arrêtée en route
+  // Notée à côté de la preuve d'avant, qui reste valable si la construction s'arrête en route.
+  const noter = (resultats) =>
+    enregistrerSansArret(racine, { ...preuve, constructionInachevee: { prevues: familles.construction.length, resultats } });
+  donnerSigneDeVie(racine);
+  noter([]);
+  const { resultats } = lancerFamilles(racine, familles, ["construction"], { portee: preuve.portee, delai }, noter);
   preuve.resultats = [...preuve.resultats.filter((c) => c.famille !== "construction"), ...resultats];
   preuve.construire = true;
+  // La relance refait aussi contrôles et tests : elle garde le plus long des délais appliqués.
+  if (delaiOption) preuve.delaiOption = Math.max(delaiOption, preuve.delai || DELAI_S);
   preuve.absentes = [...preuve.absentes.filter((f) => f !== "construction"), ...(familles.construction.length ? [] : ["construction"])];
   preuve.ok = !["controles", "tests", "construction"].some((f) => enEchec(preuve, f));
   enregistrer(racine, preuve); // empreinte gardée : un fichier compté modifié par la construction rend la preuve périmée
@@ -430,6 +522,8 @@ function lancer(racine, options) {
     portee: options.portee,
     fichiersTest: options.portee === "tache" ? options.fichiers : [],
     construire: options.construire,
+    delai: options.delai,
+    delaiOption: options.delaiOption,
     absentes,
     testerAbsente,
     sansFichierTest,
@@ -437,6 +531,7 @@ function lancer(racine, options) {
   // Preuve partielle, réécrite après chaque commande : un lancement arrêté en route reste visible (« lancement interrompu »).
   const partielle = (resultats) =>
     enregistrerSansArret(racine, { ...base, date: new Date().toISOString(), empreinte: empreinte(avant), interrompu: true, prevues: aLancer(familles, retenues, options).length, tests: null, resultats, ok: false, fichiers: avant });
+  donnerSigneDeVie(racine);
   partielle([]);
   const { resultats, sortiesTests, rapport } = lancerFamilles(racine, familles, retenues, options, partielle);
   const comptes = sortiesTests.map((r) => compteTests(r.texte));
@@ -472,54 +567,56 @@ function lancer(racine, options) {
 /**
  * La relance à indiquer : toute la suite si elle est exigée (ou sans ancienne preuve), sinon la portée de l'ancienne
  * preuve (portée tâche : les fichiers de test de la tâche à examiner, qui n'est peut-être plus celle de l'ancienne
- * preuve) ; construction gardée.
+ * preuve) ; construction et --delai gardés.
  */
 function relance(exigences, preuve) {
   const tache = !exigences.includes("suite") && preuve && preuve.portee === "tache";
   const construire = exigences.includes("construction") || Boolean(preuve && preuve.construire);
-  return `relancez : pulse-aidd preuve lancer ${tache ? "--portee tache <fichiers de test de la tâche>" : "--portee suite"}${construire ? " --construire" : ""} ${OUTIL_BASH}`;
+  return `relancez : pulse-aidd preuve lancer ${tache ? "--portee tache <fichiers de test de la tâche>" : "--portee suite"}${construire ? " --construire" : ""}${finRelance(preuve)}`;
+}
+
+/** Le jugement de la preuve pour ces exigences, sans rien lancer : { code: 0 | 1, texte } (lu aussi par garde-preuve.js). */
+function juger(racine, exigences) {
+  const refus = (texte) => ({ code: 1, texte });
+  const preuve = lirePreuve(racine);
+  if (!preuve) return refus(`preuve: aucune ; ${relance(exigences, null)}`);
+  // Avant l'empreinte : les tests ou la construction en cours peuvent écrire des fichiers.
+  if (enCours(racine, preuve)) return refus(`preuve: ${texteEnCours(preuve)}`);
+  const actuels = etatFichiers(racine);
+  if (empreinte(actuels) !== preuve.empreinte)
+    return refus(`preuve: périmée (fichiers modifiés depuis : ${citer(differences(preuve.fichiers, actuels))}) ; ${relance(exigences, preuve)}`);
+  // Une preuve rouge se corrige avant tout (sa dernière ligne dit la relance après une cause hors des fichiers réparée).
+  if (!preuve.ok) return refus(resume(preuve));
+  // « Tester » vaut « aucune » : pas de suite, choix du projet ; --exiger suite est satisfaite par les contrôles.
+  if (exigences.includes("suite") && preuve.portee !== "suite" && !preuve.absentes.includes("tests"))
+    return refus(`preuve: portée insuffisante (tests des fichiers de la tâche seulement ; demandée : toute la suite) ; ${relance(exigences, preuve)}`);
+  if (exigences.includes("construction") && (!preuve.construire || preuve.absentes.includes("construction")))
+    return refus(
+      preuve.construire
+        ? "preuve: portée insuffisante (aucune commande « Construire » dans docs/technical.md ; demandée : construction) : lisez la preuve sans --exiger construction"
+        : `preuve: portée insuffisante (construction ${preuve.constructionInachevee ? "interrompue avant sa fin" : "non lancée"} ; demandée : construction) ; ajoutez-la : pulse-aidd preuve construire${finRelance(preuve)}`,
+    );
+  return { code: 0, texte: resume(preuve) };
 }
 
 function etat(racine, exigences) {
-  const preuve = lirePreuve(racine);
-  if (!preuve) {
-    console.log(`preuve: aucune ; ${relance(exigences, null)}`);
-    return 1;
-  }
-  const actuels = etatFichiers(racine);
-  if (empreinte(actuels) !== preuve.empreinte) {
-    console.log(`preuve: périmée (fichiers modifiés depuis : ${citer(differences(preuve.fichiers, actuels))}) ; ${relance(exigences, preuve)}`);
-    return 1;
-  }
-  // Une preuve rouge se corrige avant tout (sa dernière ligne dit la relance après une cause hors des fichiers réparée).
-  if (!preuve.ok) {
-    console.log(resume(preuve));
-    return 1;
-  }
-  // « Tester » vaut « aucune » : pas de suite, choix du projet ; --exiger suite est satisfaite par les contrôles.
-  if (exigences.includes("suite") && preuve.portee !== "suite" && !preuve.absentes.includes("tests")) {
-    console.log(`preuve: portée insuffisante (tests des fichiers de la tâche seulement ; demandée : toute la suite) ; ${relance(exigences, preuve)}`);
-    return 1;
-  }
-  if (exigences.includes("construction") && (!preuve.construire || preuve.absentes.includes("construction"))) {
-    console.log(
-      preuve.construire
-        ? "preuve: portée insuffisante (aucune commande « Construire » dans docs/technical.md ; demandée : construction) : lisez la preuve sans --exiger construction"
-        : `preuve: portée insuffisante (construction non lancée ; demandée : construction) ; ajoutez-la : pulse-aidd preuve construire ${OUTIL_BASH}`,
-    );
-    return 1;
-  }
-  console.log(resume(preuve));
-  return preuve.ok ? 0 : 1;
+  const { code, texte } = juger(racine, exigences);
+  console.log(texte);
+  return code;
 }
+
+/** Vrai quand le projet a une section « Commandes du projet » : il y a quelque chose à prouver. */
+const aDesCommandes = (racine) => Boolean(commandesParFamille(racine));
 
 /** Les options de la ligne de commande, ou { usage } / { refus } (message). */
 function lireOptions(args) {
   const [action, ...reste] = args;
   if (action === "lancer") {
     const options = { portee: "suite", fichiers: [], construire: false };
+    let delai = null;
     for (let i = 0; i < reste.length; i++) {
       if (reste[i] === "--construire") options.construire = true;
+      else if (reste[i] === "--delai") delai = reste[++i] || "";
       else if (reste[i] === "--portee" && reste[i + 1] === "suite") options.portee = reste[++i];
       else if (reste[i] === "--portee" && reste[i + 1] === "tache") {
         options.portee = reste[++i];
@@ -529,10 +626,19 @@ function lireOptions(args) {
     const refuse = options.fichiers.find((f) => !FICHIER_TEST_SUR.test(f) || /(^|\/)\.\.(\/|$)/.test(f) || f.startsWith("/"));
     if (refuse !== undefined)
       return { refus: `fichier de test refusé : ${refuse} (donnez un chemin relatif au projet, sans « .. », sans espace, sans lecteur, sans tiret au début)` };
-    return { action, options };
+    const applique = delaiApplique(delai);
+    return applique.refus ? applique : { action, options: { ...options, ...applique } };
   }
   if (action === "criteres" || action === "capture") return { action, reste };
-  if (action === "construire") return reste.length ? { usage: `Option inconnue : ${reste[0]}` } : { action };
+  if (action === "construire") {
+    let delai = null;
+    for (let i = 0; i < reste.length; i++) {
+      if (reste[i] === "--delai") delai = reste[++i] || "";
+      else return { usage: `Option inconnue : ${reste[i]}` };
+    }
+    const applique = delaiApplique(delai);
+    return applique.refus ? applique : { action, options: applique };
+  }
   if (action === "etat") {
     const exigences = [];
     for (let i = 0; i < reste.length; i++) {
@@ -560,9 +666,9 @@ function principal(args) {
     return 1;
   }
   if (lu.action === "lancer") return lancer(racine, lu.options);
-  if (lu.action === "construire") return construire(racine);
+  if (lu.action === "construire") return construire(racine, lu.options);
   if (lu.action === "criteres" || lu.action === "capture") {
-    const outils = { git, lirePreuve, etatFichiers, empreinte, fichiersDeTest };
+    const outils = { git, lirePreuve, etatFichiers, empreinte, fichiersDeTest, finRelance, enCours, ATTENDRE };
     const { criteres, capture } = require("./preuve-criteres");
     return lu.action === "criteres" ? criteres(racine, lu.reste, outils) : capture(racine, lu.reste, outils);
   }
@@ -578,4 +684,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { FICHIER_DE_TEST };
+module.exports = { FICHIER_DE_TEST, juger, aDesCommandes };

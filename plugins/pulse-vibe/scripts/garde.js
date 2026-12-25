@@ -2,7 +2,8 @@
 // Pulse – point d'entrée unique des garde-fous (hook PreToolUse) : un seul processus Node par appel d'outil.
 //
 // Lit l'entrée une fois et la passe au garde-fou des commandes (garde-commandes.js, Bash et PowerShell seulement),
-// au verrou des tests figés (tests-figes.js), au garde-fou des specs validées (garde-spec.js : accord demandé), au
+// au verrou des tests figés (tests-figes.js), au garde-fou des specs validées (garde-spec.js : accord demandé), à
+// celui de la preuve avant le commit d'une tâche (garde-preuve.js : accord demandé), au
 // garde-fou anti-secrets (garde-secrets.js), puis au contrôle des paquets installés (paquets.js : le seul qui interroge
 // le réseau, et seulement pour une commande d'installation) ; enfin documents.js relève, sans rien décider, les constats
 // d'une spec ou d'un plan avant leur écriture, pour que fin-de-tour.js signale seulement les nouveaux. Retient la décision la plus stricte :
@@ -12,7 +13,7 @@
 // du dossier courant jusqu'à la racine du dépôt), l'outil passe sans contrôle.
 // Fail-open : en cas d'erreur, l'outil passe. Désactivation de chaque garde-fou : voir son en-tête.
 // Niveaux (doctrine des hooks, CLAUDE.md du dépôt) : refuser l'irréversible (envoi forcé, secret écrit ou lu, suppression
-// totale, test figé) ; exiger l'accord de la personne (spec validée, commande qui supprime, envoie ou publie, paquet
+// totale, test figé) ; exiger l'accord de la personne (spec validée, tâche enregistrée sans preuve verte, commande qui supprime, envoie ou publie, paquet
 // douteux) ; silencieux pour documents.js. Chaque règle a ses exemples dans tests/regles/ (chaque-regle.test.js).
 "use strict";
 
@@ -81,7 +82,7 @@ function principal() {
   const decisions = [];
   // Les commandes d'abord (rapide) : un refus est la décision la plus stricte, on s'arrête là.
   // documents.noterAvant ne décide rien : il relève les constats d'une spec ou d'un plan avant leur écriture (fin-de-tour.js).
-  for (const module of ["./garde-commandes", "./tests-figes", "./garde-spec", "./garde-secrets", "./paquets", "./documents"]) {
+  for (const module of ["./garde-commandes", "./tests-figes", "./garde-spec", "./garde-preuve", "./garde-secrets", "./paquets", "./documents"]) {
     try {
       const d = require(module).evaluer(entree);
       decisions.push(d);

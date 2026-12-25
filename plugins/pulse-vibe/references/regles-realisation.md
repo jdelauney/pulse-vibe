@@ -17,6 +17,6 @@ Ce qui s'est passé doit se retrouver dans les fichiers du projet, sans dépendr
   - une tâche est enregistrée sans rapport de relecture (« enregistrée sans relecture, à la demande de la personne ») ;
   - la tâche a été faite en mode autonome ;
   - le test par la personne est reporté (mode autonome), non concluant mais accepté, ou si un constat Critique, Haute ou Moyenne reste sans correction avec l'accord de la personne ;
-  - une correction (`/pulse:fix`, `/pulse:auto-fix`) touche une tâche du plan : tâche concernée, « correction : <problème en quelques mots> » ;
+  - une correction (`/pulse:fix`, `/pulse:auto-fix`) touche une tâche du plan : tâche concernée, « correction : <problème> » (« démenti : … » si elle était `[x]`) ;
   - une tâche est annulée (`/pulse:annuler`).
 - **Commit** : le numéro de tâche dans le message (`feat(T3): …`, `fix(T3): …`) relie l'historique Git au plan.

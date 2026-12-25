@@ -79,6 +79,20 @@ test("journal du plan : écarts, tests figés touchés, durée ; familles répé
   assert.strictEqual(spawnSync(process.execPath, [SCRIPT, "--repetes"], { cwd: projet({}), encoding: "utf8" }).stdout.trim(), "repetes: aucun");
 });
 
+test("fiabilité : une tâche terminée puis corrigée compte une fois, sans allonger la durée ; une tâche en cours ne compte pas", () => {
+  const plan = `${PLAN}\n## Journal\n\n| Date | Tâche | Commit | Remarque |\n|---|---|---|---|\n| 2026-10-14 | T1 | abc | — |\n| 2026-10-15 | T2 | def | correction : bouton muet |\n| 2026-11-20 | T1 | — | démenti : total faux avec une remise |\n| 2026-11-25 | US-001 T1 | — | démenti : arrondi |\n| 2026-11-26 | T3 | — | démenti : pas finie |\n| 2026-11-27 | — | — | rien à voir avec un démenti : note |\n`;
+  const lancer = (d) => spawnSync(process.execPath, [SCRIPT], { cwd: d, encoding: "utf8" }).stdout;
+  const d = projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": plan.replace("| 2026-11-27 | — | — | rien à voir avec un démenti : note |\n", "") });
+  const [l] = bilan(d);
+  assert.deepStrictEqual([l.dementies, l.jours], [["T1"], 2]);
+  assert.match(lancer(d), /^fiabilite: 2 tâches terminées · 1 démentie ensuite \(US-001 T1\)$/m);
+  assert.deepStrictEqual(bilan(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": plan }))[0].dementies, ["T1"], "« démenti : » en tête de la remarque seulement");
+  const dix = `# Plan\n\n${Array.from({ length: 12 }, (_, i) => `- [x] **T${i + 1} – A** · US-002\n`).join("")}\n## Journal\n\n| 2026-11-20 | T12 | — | démenti : x |\n`;
+  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-002-b.md": dix })), /^fiabilite: 12 tâches terminées · 1 démentie ensuite \(US-002 T12\) · 91 % ont tenu$/m);
+  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": PLAN })), /^fiabilite: 2 tâches terminées · aucune démentie ensuite$/m);
+  assert.doesNotMatch(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": "- [ ] **T1 – A** · US-001\n" })), /fiabilite/);
+});
+
 // ---------------------------------------------------------------- Résumé de fin d'une US (pulse-aidd bilan <US-XXX>)
 
 const { resumeUs, lireDernierRapport, premiereEtape } = require(SCRIPT);
