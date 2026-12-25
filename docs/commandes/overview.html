@@ -131,7 +131,7 @@
 <figure class="capture"><img src="../assets/captures/overview-donnees.png" alt="la vue Base de données : les tables Créneau et Réservation, leurs colonnes en mots, et les tables techniques repliées." loading="lazy" width="1440" height="900"><figcaption>Les tables de la base, colonnes en mots ; les tables de la connexion sont repliées.</figcaption></figure>
 <p>Chaque fiche de fonctionnalité gagne une partie « Dans le code » : les écrans, les actions et les informations que ses tests ou son plan relient à elle. Un écran relié à aucune fonctionnalité apparaît dans « Écarts ».</p>
 <h3>Les vues rédigées par Pulse</h3>
-<p>Pulse rédige les vues détaillées de trois user stories au plus à chaque lancement, en commençant par le parcours principal. Il vous dit lesquelles attendent : relancez la commande avec leur numéro pour les obtenir. Une phrase tirée d'un scénario que le code ne montre pas encore est marquée « prévu dans la spec », en pointillés.</p>
+<p>Pulse rédige les vues détaillées de toutes vos user stories et une séquence pour chaque action de l'application, en commençant par le parcours principal. Sur un gros projet, il travaille en plusieurs fois, sans rien vous demander : la page se complète au fur et à mesure, et le lancement dure plus longtemps. Pour une seule user story, ajoutez son numéro. Une phrase tirée d'un scénario que le code ne montre pas encore est marquée « prévu dans la spec », en pointillés.</p>
 <figure class="capture"><img src="../assets/captures/overview-sequence.png" alt="la séquence « Réserver un créneau » : la personne, l'écran, l'application et la base, quatre flèches numérotées, la dernière en pointillés, prévue dans la spec." loading="lazy" width="1440" height="900"><figcaption>Une séquence : qui parle à qui quand on réserve. En pointillés, ce que la spec prévoit et que le code ne montre pas encore.</figcaption></figure>
 <h3>Classes et dépendances du code</h3>
 <p>Deux vues montrent comment le code est construit, sans rien juger :</p>
@@ -180,8 +180,8 @@
 <div class="conversation" data-titre="Exemple : visiter son application">
 <p data-role="vous">/pulse:overview</p>
 <p data-role="claude">La visite de votre application est ouverte dans votre navigateur.
-Elle montre maintenant la carte de l'application, le cycle de vie d'une réservation et une visite guidée pour 3 user stories.
-La vue « Écarts » signale 4 points : commencez par elle. Les vues détaillées de US-005 viendront avec /pulse:overview US-005.</p>
+Elle montre maintenant la carte de l'application, le cycle de vie d'une réservation et une visite guidée par user story.
+La vue « Écarts » signale 4 points : commencez par elle.</p>
 </div>
 </section>
 

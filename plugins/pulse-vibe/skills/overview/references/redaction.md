@@ -8,7 +8,7 @@ Vous écrivez le brouillon `aidd_docs/overview.brouillon.json` à partir du rés
 - **Un fait, une source citée.** Chaque élément porte `sources` : des identifiants du résumé (`regle:US-002-R1`) ou des lignes du projet (`{ "chemin": "src/…/reserver.action.ts", "ligne": 12 }`, chemin relatif au projet). Écrivez seulement ce que ces sources montrent ; un fait sans source reste hors du brouillon.
 - **« prevu »** : ajoutez `"prevu": true` à tout élément tiré d'un exemple ou d'une règle de la spec que le code ne montre pas encore (un enchaînement déduit des scénarios, un état seulement décrit). La page le dessine en pointillés.
 - **Les noms du métier** : reprenez les mots du glossaire et des US (« créneau », « réservation ») ; les noms de fichiers, de fonctions ou de tables restent dans les sources.
-- Remplissez les vues de la section « Vues attendues » du résumé, avec leurs identifiants ; une vue absente du résumé n'est pas à écrire. Une vue qui n'a rien à montrer (un processus sans enchaînement entre deux exemples) reste hors du brouillon.
+- Remplissez les vues de la section « Vues attendues » du résumé, avec leurs identifiants ; une vue absente du résumé n'est pas à écrire. Sur un gros projet, les vues arrivent en plusieurs lots : chaque brouillon porte celles du lot en cours. Une vue qui n'a rien à montrer (un processus sans enchaînement entre deux exemples) reste hors du brouillon.
 
 ## Format du brouillon
 
