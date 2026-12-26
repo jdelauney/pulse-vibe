@@ -30,4 +30,4 @@ Toujours **privé**, au nom du projet (minuscules, tirets), et **vide** : le pro
 
 ### 1c. Noter
 
-Inscrire l'adresse dans « Adresses » de `CLAUDE.md` (« Dépôt distant : <adresse> ») et dans `README.md` s'il a une section pour cela ; l'enregistrer (`chore: dépôt distant relié`) et l'envoyer. Si `docs/technical.md` existe et que « Dépôt distant » y est vide, le compléter. Si la pile est déjà choisie et que le projet est encore sans CI, mentionner `/pulse:cicd` (facultatif) : des contrôles automatiques à chaque envoi et sur chaque demande de fusion.
+Inscrire l'adresse dans « Adresses » de `CLAUDE.md` (« Dépôt distant : <adresse> ») et dans la commande `git clone` de `README.md`, si elle y figure ; l'enregistrer (`chore: dépôt distant relié`) et l'envoyer. Si `docs/technical.md` existe et que « Dépôt distant » y est vide, le compléter. Si la pile est déjà choisie et que le projet est encore sans CI, mentionner `/pulse:cicd` (facultatif) : des contrôles automatiques à chaque envoi et sur chaque demande de fusion.

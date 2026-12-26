@@ -5,6 +5,7 @@ Dans le projet de la personne, ce que produit chaque commande :
 | Fichier | Produit par | Contenu |
 |---|---|---|
 | `CLAUDE.md` | `/pulse:init` | Règles du projet, lues à chaque session |
+| `README.md` | `/pulse:init`, puis `/pulse:tech`, `/pulse:cicd`, `/pulse:commit`, `/pulse:spirc`, `/pulse:deploy` | La présentation de l'application pour qui découvre le dépôt : description, fonctionnalités terminées, installation, utilisation, badges, images (`docs/images/`). Rien sur la méthode |
 | `docs/brief.md` | `/pulse:brainstorm` | L'idée racontée simplement, comme une histoire |
 | `docs/prd.md` | `/pulse:prd` | Le besoin produit, le périmètre de la première version (Indispensable, Essentiel, Optionnel, En attente) |
 | `docs/technical.md` | `/pulse:tech` | La pile retenue et ses raisons, l'organisation des fichiers, les commandes du projet, les données et le contrôle d'accès, les secrets, l'hébergement. Source unique pour tout ce qui dépend de la technologie |

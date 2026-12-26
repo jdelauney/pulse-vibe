@@ -108,7 +108,7 @@ Présenter chaque option en carte (« Présenter une option » de la démarche),
 
 D'abord les autorisations, que « Commandes du projet » vient de fixer, dont la règle qui empêche de lire les fichiers de clés : lancer `pulse-aidd reference autorisations.md` et l'appliquer.
 
-Projet existant : seulement compléter `.gitignore` et `.env.example` si des manques ont été constatés (avec accord), puis passer à l'étape 8.
+Projet existant : seulement compléter `.gitignore`, `.env.example` et `README.md` (`pulse-aidd reference readme-projet.md`, § 5) si des manques ont été constatés (avec accord), puis passer à l'étape 8.
 
 Projet neuf : présenter la « Mise en place » en 3 à 5 lignes, puis demander (AskUserQuestion) : « Préparer le code de départ maintenant (Recommandé) » / « Plus tard, avec la première tâche ».
 
@@ -117,7 +117,7 @@ Projet neuf : présenter la « Mise en place » en 3 à 5 lignes, puis demander 
   2. Compléter `.gitignore` selon la pile (dépendances installées, fichiers construits, caches, fichiers d'environnement locaux) et `.env.example` avec les **noms** des variables de « Secrets et variables d'environnement », sans valeurs.
   3. Vérifier que la commande « lancer en local » de « Commandes du projet » fonctionne ; corriger « Commandes du projet » et le bloc `pulse_pile` si le squelette en fournit d'autres.
   4. **Le thème** : si `docs/design.md` existe, traduire son identité en valeurs de thème dans le code (section « Dans le code » de `docs/design.md`), avec accord.
-  5. Expliquer en quelques lignes ce qui a été ajouté. Les actions qui relèvent de la personne (créer un compte, saisir une clé secrète dans le fichier local) sont guidées pas à pas ; la personne écrit une clé secrète directement dans le fichier local, **jamais** dans la conversation.
+  5. Compléter `README.md` (`pulse-aidd reference readme-projet.md`, § 5), puis expliquer en quelques lignes ce qui a été ajouté. Les actions qui relèvent de la personne (créer un compte, saisir une clé secrète dans le fichier local) sont guidées pas à pas ; la personne écrit une clé secrète directement dans le fichier local, **jamais** dans la conversation.
   6. **En ligne dès le premier jour** : si l'hébergeur retenu publie depuis un dépôt distant, proposer (AskUserQuestion) « Mettre en ligne la page de départ maintenant (Recommandé) » / « Plus tard ». Expliquer : « Mettre en ligne une page presque vide, c'est découvrir aujourd'hui les réglages de l'hébergeur, plutôt qu'à la fin, avec tout le projet en jeu. » Maintenant : enregistrer le squelette avec la section « Processus » de l'étape commit (`pulse-aidd etape commit --sans-communes`, puis `pulse-aidd reference regles-taches.md` et `pulse-aidd reference regles-realisation.md` (trois appels séparés, chaque sortie lue en entier)) (message `chore: squelette du projet` ; aucune tâche de plan, donc rien à relire ni à cocher), puis appliquer la section « 3. Première mise en ligne » de `pulse-aidd etape deploy --sans-communes` ; elle se termine par `pulse-aidd sonder`.
 - **Plus tard** : l'indiquer dans « Mise en place » (« À réaliser avec la première tâche du premier plan ») : l'installation se fera avec cette tâche.
 

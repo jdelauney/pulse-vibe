@@ -35,7 +35,31 @@ test("crée la structure Pulse, sans aucune technologie, avec la mémoire branch
   assert.match(claude, /\n## Résumé du projet\n\nUne todolist\.\n/);
   assert.match(claude, /Pile non choisie : lancer `\/pulse:tech`/);
   assert.match(claude, /@aidd_docs\/memory\/glossary\.md/);
-  assert.doesNotMatch(claude + lire(d, "README.md"), /\{\{NOM_DU_PROJET\}\}|\{\{TESTER_EN_LOCAL\}\}/);
+  assert.doesNotMatch(claude + lire(d, "README.md"), /\{\{NOM_DU_PROJET\}\}/);
+});
+
+test("README créé : il présente l'application, sans rien de la méthode Pulse ni texte à compléter", () => {
+  for (const [description, debut] of [["Une todolist.", /^# Mon Été\n\nUne todolist\.\n\n> 🚧 /], [null, /^# Mon Été\n\n> 🚧 /]]) {
+    const parent = tmp();
+    const r = lancer(NOUVEAU, ["Mon Été", ...(description ? ["--description", description] : []), "--oui", "--sans-git"], parent);
+    assert.strictEqual(r.status, 0, r.stderr);
+    const readme = lire(path.join(parent, "mon-ete"), "README.md").replace(/\r\n/g, "\n");
+    assert.match(readme, debut);
+    assert.doesNotMatch(readme, /pulse|aidd_docs|docs\/|user stor|\{\{/i);
+  }
+});
+
+test("README de l'application : une seule référence, lancée à chaque moment où une information devient vraie", () => {
+  const reference = fs.readFileSync(path.join(RACINE, "references", "readme-projet.md"), "utf8").replace(/\r\n/g, "\n");
+  const modele = reference.split("````markdown\n")[1].split("\n````")[0];
+  assert.deepStrictEqual(modele.match(/^## .+$/gm), ["## Fonctionnalités", "## Technologies", "## Installation", "## Utilisation", "## Mise en ligne", "## Licence"]);
+  assert.doesNotMatch(modele, /pulse|aidd_docs/i, "le modèle ne parle que de l'application");
+  for (const f of ["skills/tech/SKILL.md", "skills/cicd/SKILL.md", "skills/commit/SKILL.md", "skills/deploy/references/premiere.md", "skills/init/references/controles.md"])
+    assert.match(fs.readFileSync(path.join(RACINE, f), "utf8"), /`pulse-aidd reference readme-projet\.md`/, f);
+  for (const f of ["skills/spirc/references/fin.md", "skills/deploy/references/premiere.md"])
+    assert.match(fs.readFileSync(path.join(RACINE, f), "utf8"), /`pulse-aidd reference readme-images\.md`/, f);
+  for (const s of ["tech", "cicd", "commit", "spirc", "deploy", "init", "nouveau"])
+    assert.match(fs.readFileSync(path.join(RACINE, "skills", s, "SKILL.md"), "utf8").match(/^allowed-tools:.*$/m)[0], /Edit\(\.\/README\.md\)/, s);
 });
 
 test("aucune technologie nommée dans les fichiers créés", () => {
