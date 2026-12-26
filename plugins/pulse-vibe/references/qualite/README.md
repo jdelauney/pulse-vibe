@@ -17,4 +17,4 @@ Ces références décrivent **comment écrire** le code, quelle que soit **la te
 
 **Règle de choix** (un appel par famille) : `clean-code` toujours ; `composants` et `experience` si la tâche touche l'interface ; `securite` pour un point d'entrée serveur, une action, une route ou la base ; `organisation` pour un nouveau fichier ou dossier. Exemple : `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite securite`, chaque sortie lue en entier (deux familles ensemble dépassent 30 000 caractères). Déduire les familles des fichiers de la tâche.
 
-Chaque famille se termine par sa checklist ; `pulse-aidd qualite <famille> --checklists` affiche les checklists seules, pour relire. `pulse-aidd qualite --tout` charge toutes les familles d'un coup.
+Chaque famille se termine par sa checklist ; `pulse-aidd qualite <famille> --checklists` affiche les checklists seules, pour relire. `pulse-aidd qualite --tout` les charge toutes.

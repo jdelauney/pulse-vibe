@@ -210,7 +210,7 @@ test("le rapport du mode direct se lit avec mesurer.js, comme celui de claude pl
 test("choisirCas : tous les cas, ou ceux que nomme --case (motifs avec *, séparés par des virgules)", () => {
   const tous = direct.choisirCas(CAS, null);
   assert.ok(tous.includes("plan-controle") && !tous.includes("_communs"));
-  assert.deepStrictEqual(direct.choisirCas(CAS, "plan-*"), ["plan-controle", "plan-ecart"]);
+  assert.deepStrictEqual(direct.choisirCas(CAS, "plan-*"), ["plan-composants", "plan-controle", "plan-ecart"]);
   assert.deepStrictEqual(direct.choisirCas(CAS, "statut-prochaine-etape"), ["statut-prochaine-etape"]);
   assert.deepStrictEqual(direct.choisirCas(CAS, "plan-ecart, fix-regression"), ["fix-regression", "plan-ecart"]);
 });

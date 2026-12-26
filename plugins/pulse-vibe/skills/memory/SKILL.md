@@ -75,7 +75,7 @@ Modifier seulement après l'accord de la personne.
 
 1. **Comprendre** ce qui est à retenir (l'argument, ou à défaut la conversation en cours). Si c'est flou, poser **une** question.
 2. **Écarter** ce qui sort du rôle de la mémoire : une préférence passagère, une note de travail, une chose que le code montre déjà, un secret. L'expliquer en une phrase.
-3. **Choisir la destination** avec le tableau « Où va chaque information » des règles. Pour une décision, vérifier les **3 conditions** d'un fichier de décision : si elles sont réunies, préparer ce fichier d'après son modèle (`pulse-aidd modele aidd-memory-decision.md`) ; sinon, préparer une ligne datée.
+3. **Choisir la destination** avec le tableau « Où va chaque information » des règles. Pour une décision, vérifier les **3 conditions** d'un fichier de décision : seulement si elles sont réunies, préparer ce fichier d'après son modèle (`pulse-aidd modele aidd-memory-decision.md`) ; sinon, préparer une ligne datée.
 4. **Vérifier les doublons et contradictions** : si la mémoire dit déjà la même chose, la garder telle quelle ; si elle dit le contraire, proposer de **remplacer** l'ancienne ligne, qui descend dans l'archive avec la date et la raison (`pulse-aidd reference memory/controle-archive.md`).
 5. **Montrer** la ligne exacte (ou le fichier de décision) et sa destination. Une décision suit le format des règles (date, « Pourquoi : », source) ; un fait qui vise un fichier précis porte son ancrage `(fichiers : … ; AAAA-MM-JJ)`. Demander : « Ajouter (Recommandé) » / « Modifier » / « Abandonner ».
 6. Écrire, puis « Brancher et synchroniser ».
@@ -94,7 +94,7 @@ La mémoire chargée à chaque session occupe le contexte de chaque conversation
 ### Brancher et synchroniser (fin de chaque action)
 
 1. Lancer `pulse-aidd memoire`.
-2. Si la sortie indique que **le bloc mémoire est absent** de `CLAUDE.md` : afficher alors le modèle du bloc (`pulse-aidd modele claude-bloc-memoire.md`) et le placer au premier de ces endroits qui existe : à la place de l'ancienne section « Gestion de la mémoire (AIDD) », dans la section « Architecture », en fin de fichier. Laisser le reste de `CLAUDE.md` intact. Relancer `pulse-aidd memoire`.
+2. Si la sortie indique que **le bloc mémoire est absent** de `CLAUDE.md` : afficher seulement alors le modèle du bloc (`pulse-aidd modele claude-bloc-memoire.md`) et le placer au premier de ces endroits qui existe : à la place de l'ancienne section « Gestion de la mémoire (AIDD) », dans la section « Architecture », en fin de fichier. Laisser le reste de `CLAUDE.md` intact. Relancer `pulse-aidd memoire`.
 3. Si la sortie indique **un seul marqueur** : remettre la paire de marqueurs telle que dans le modèle, puis relancer.
 4. Vérifier que la liste affichée correspond aux fichiers de `aidd_docs/memory/`.
 5. Si la sortie signale la limite de taille et que l'action n'était pas `compacter` : proposer `/pulse:memory compacter`.
