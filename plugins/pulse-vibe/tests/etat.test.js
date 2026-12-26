@@ -520,6 +520,17 @@ test("contrôles à remettre à jour : un CLAUDE.md qui cite encore /pulse:expre
   assert.match(controles, /`CLAUDE\.md` cite `\/pulse:express`[^\n]*→[^\n]*`pulse-aidd modele CLAUDE\.md`[^\n]*s'appelle maintenant `\/pulse:nouveau`/);
 });
 
+test("contrôles à remettre à jour : un README qui décrit la méthode au lieu de l'application", () => {
+  const MAJ = "/pulse:init — remettre les contrôles du projet à jour";
+  const a = (readme) => etat(projet({ "README.md": readme })).aussi.includes(MAJ);
+  assert.ok(a("# Essai\n\nProjet construit avec la méthode Pulse (PulseIA).\n"));
+  assert.ok(a("# Essai\n\n## Documents du projet\n\n| Document | Contenu |\n|---|---|\n| `aidd_docs/memory/project.md` | La mémoire |\n"));
+  assert.ok(!a("# Essai\n\nUn carnet de réservations.\n\n## Fonctionnalités\n\n- **Réserver** : une table en deux gestes.\n"), "README de l'application");
+  assert.ok(!a("# Essai\n\nMerci à la méthode Pulse, voir `aidd_docs/`.\n"), "une simple mention écrite par la personne");
+  const controles = fs.readFileSync(path.join(RACINE, "skills", "init", "references", "controles.md"), "utf8");
+  assert.match(controles, /`README\.md` décrit la méthode Pulse au lieu de l'application[^\n]*`pulse-aidd reference readme-projet\.md`/);
+});
+
 test("R13 lit le verdict du rapport à jour, pas le résultat d'origine du verifier", () => {
   const r = (opts, verdict = "✅ Validé") => etat(projet({ ...EN_COURS, [`${REVUES}/T2-2026-10-07.md`]: RAPPORT(verdict, opts) }, PILE_CHOISIE));
   assert.strictEqual(r({ verif: "❌ Échoue" }).regle, "R13", "verifier d'origine ❌, contrôle ✅ : le Verdict en tête fait foi");

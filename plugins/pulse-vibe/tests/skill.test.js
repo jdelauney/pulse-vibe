@@ -128,6 +128,15 @@ test("en-tête : valeurs sur plusieurs lignes (> et |) et entre guillemets lues"
   assert.strictEqual(m.description, "Résume un fichier texte en cinq points. À utiliser quand la personne demande un résumé.".length);
 });
 
+test("jetons estimés : ÷ 2,4 pour un texte français, ÷ 2,8 pour un texte anglais", (t) => {
+  const d = dossierTemporaire(t);
+  ecrire(d, "agents/fr.md", "Écrire la règle déjà validée. ".repeat(80)); // 2 400 caractères
+  ecrire(d, "agents/en.md", "Write the rule once it is ok. ".repeat(80));
+  const taille = (nom) => mesurer(path.join(d, "agents", nom))[0].agentMd;
+  assert.deepStrictEqual(taille("fr.md"), { car: 2400, jetons: 1000 });
+  assert.deepStrictEqual(taille("en.md"), { car: 2400, jetons: 858 });
+});
+
 test("K5 : Processus placé après 20 000 caractères → bloquant ; sa position est mesurée", (t) => {
   const d = dossierTemporaire(t);
   const long = CORPS.replace("## Processus", `${"Une phrase de contexte qui allonge la skill. ".repeat(450)}\n\n## Processus`);

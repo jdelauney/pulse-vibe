@@ -18,7 +18,6 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const TPL = path.join(__dirname, "..", "..", "..", "templates");
-const TESTER_EN_LOCAL = "Voir « Commandes du projet » dans `docs/technical.md` (rempli par `/pulse:tech`).";
 
 // ---------------------------------------------------------------- arguments
 
@@ -122,15 +121,15 @@ function ecrireFichiers(dest, opts) {
     texte
       .replace(/\{\{NOM_DU_PROJET\}\}/g, opts.nom)
       .replace(/\{\{DATE\}\}/g, new Date().toISOString().slice(0, 10))
-      .replace(/\{\{Description en une phrase, complétée après \/pulse:brainstorm\.\}\}/g, description || "{{Description en une phrase, complétée après /pulse:brainstorm.}}")
-      .replace(/\{\{Description en une phrase\.\}\}/g, description || "À compléter après `/pulse:brainstorm`.");
+      .replace(/\{\{Description en une phrase, complétée après \/pulse:brainstorm\.\}\}/g, description || "{{Description en une phrase, complétée après /pulse:brainstorm.}}");
 
   e.ecrire("CLAUDE.md", remplir(lireModele("CLAUDE.md")));
   // Hors de Claude Code (relais pulse-aidd du paquet pulseia, qui pose PULSE_OUTIL) : AGENTS.md, lu par Codex, Cursor, OpenCode et Copilot, renvoie à CLAUDE.md.
   if (process.env.PULSE_OUTIL && process.env.PULSE_OUTIL !== "claude") e.ecrire("AGENTS.md", lireModele("AGENTS.md"));
   e.fusionnerGitignore(lireModele("gitignore.template"));
   e.ecrire(".env.example", lireModele("env.example.template"));
-  e.ecrire("README.md", remplir(lireModele("README-projet.md")).replace("{{TESTER_EN_LOCAL}}", TESTER_EN_LOCAL));
+  // Le README présente l'application à un visiteur du dépôt, sans rien de la méthode (references/readme-projet.md).
+  e.ecrire("README.md", lireModele("README-projet.md").replace("{{NOM_DU_PROJET}}", () => opts.nom).replace("{{Description en une phrase.}}\n\n", () => (description ? `${description}\n\n` : "")));
   for (const vide of ["aidd_docs/tasks/.gitkeep", "aidd_docs/memory/internal/.gitkeep", "aidd_docs/memory/external/.gitkeep"]) {
     e.ecrire(vide, "");
   }

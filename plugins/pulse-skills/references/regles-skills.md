@@ -7,7 +7,7 @@ Utilisé par `/pulse-skills:skill-creator`, `/pulse-skills:audit-skill`, `/pulse
 - **Niveau** : *universelle* = vaut pour toute skill ; *convention* = recommandée : « conseil », ou « à corriger » dans un plugin Pulse (`pulse`, `pulse-next`, `pulse-skills`).
 - **Gravité** : *bloquant* = skill fausse ou risquée, à corriger avant usage (code 1 de `pulse-aidd skill verifier`) ; *à corriger* = perte de qualité ou de contexte mesurable ; *conseil* = amélioration.
 - **Vérification** : *script* = `pulse-aidd skill verifier <chemin>` donne les constats, `pulse-aidd skill mesurer <chemin>` donne les tailles ; *jugement* = la question à trancher en lisant la skill.
-- **Jetons estimés** : caractères ÷ 3,5, une estimation.
+- **Jetons estimés** : caractères ÷ 2,4 (anglais : 2,8).
 - **Bloquant**, en tout : description absente ou de plus de 1 024 caractères (K2) ; geste sensible autorisé d'avance ou motif trop large (K4) ; fin du Processus au-delà des 5 000 premiers jetons estimés, sans ligne de rechargement (K5) ; sortie de commande de plus de 30 000 caractères non lue en entier depuis le fichier enregistré, fichier au-delà de l'outil Read (K7) ; outil cité dans les consignes d'un agent sans lui être disponible (K11).
 
 ## K1 – Une skill, un travail

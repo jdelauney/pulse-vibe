@@ -573,12 +573,17 @@ test("migrations.md : notes de mise à niveau, lues par /pulse:init seulement", 
   assert.match(lire(REF, "contexte", "security.md"), /pulse-aidd pile reference migrations\.md/);
 });
 
-test("README du projet : « Tester en local » fourni par le pack, lignes des recettes à outil", () => {
+test("README de l'application : technologies, installation et utilisation fournies par le pack, lignes des recettes à outil", () => {
   const readme = lire(REF, "readme.md");
-  for (const attendu of ["npm install", "npx playwright install chromium", "npm run dev", "http://localhost:3000", "vercel link", "mailpit", "http://localhost:8025"]) assert.ok(readme.includes(attendu), attendu);
+  for (const attendu of ["npm install", "npx playwright install chromium", "npm run dev", "http://localhost:3000", "npm run db:migrate", "DATABASE_URL_DIRECT", "mailpit", "http://localhost:8025"]) assert.ok(readme.includes(attendu), attendu);
   const ecoute = texteRecette("paiement").match(/^stripe listen .*$/m)[0];
   assert.ok(readme.includes(ecoute), "même commande stripe listen que la recette paiement");
-  assert.match(lire(REF, "contexte", "tech.md"), /« Tester en local » par le bloc de base de `pulse-aidd pile reference readme\.md`/);
+  assert.match(lire(REF, "contexte", "tech.md"), /Pour `README\.md`, remplir badges, technologies, installation et utilisation d'après `pulse-aidd pile reference readme\.md`/);
+  // Les commandes annoncées existent dans le squelette (db:up et db:down : variantes avec Docker), et rien ne renvoie à la méthode.
+  const blocs = [...readme.matchAll(/^(`{3,4})markdown\n([\s\S]*?)^\1$/gm)].map((m) => m[2]).join("\n");
+  const scripts = Object.keys(JSON.parse(lire(RACINE, "templates", "squelette", "package.json")).scripts);
+  for (const [, nom] of blocs.matchAll(/npm run ([a-z:0-9]+)/g)) assert.ok(scripts.includes(nom) || ["db:up", "db:down"].includes(nom), `npm run ${nom}`);
+  assert.doesNotMatch(blocs, /pulse|docs\/technical|recette/i);
   assert.match(lire(REF, "contexte", "implement.md"), /pulse-aidd pile reference readme\.md/);
 });
 

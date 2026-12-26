@@ -29,6 +29,8 @@ Lancer `pulse-aidd bilan --repetes` : chaque famille de constats revenue deux fo
 
 Ajouter, si c'est le cas : `/pulse:perf code <fichiers>` pour chaque tâche qui porte une ligne « Performance », les ajouts à la mémoire, les idées notées « En attente » dans le PRD, les tâches restées `[~]` et pourquoi, les questions encore ouvertes, le travail encore mis de côté (`pulse-aidd attente liste`).
 
+**L'image du README** : US terminée qui a changé un écran, `README.md` sans image, et première fois dans ce plan : la proposer selon `pulse-aidd reference readme-images.md`, l'application encore ouverte ; acceptée, l'enregistrer (`docs: image de l'application`).
+
 **Le ménage**, dans le dossier de travail : `pulse-aidd realisation fin` (retire le marqueur), puis `pulse-aidd menage --appliquer`. Il efface les seuls fichiers de travail de Pulse (captures comprises, une fois l'US envoyée) ; le dire en une ligne avec les chiffres de `efface` (« J'ai retiré 12 fichiers de travail de Pulse (4 Mo). Votre application n'a pas changé. »), rien pour 0.
 
 **Dans un worktree** : lancer `pulse-aidd reference worktree-dossier.md` et appliquer « 3. Terminer : rassembler le travail » (fusion, demande de fusion ou worktree gardé).
