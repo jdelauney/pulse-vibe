@@ -17,7 +17,7 @@ Lignes de `pulse-aidd skill empreinte`.
 
 ## Mesures
 
-Tailles données par `pulse-aidd skill mesurer` (jetons estimés = caractères ÷ 3,5).
+Tailles données par `pulse-aidd skill mesurer` (jetons estimés = caractères ÷ 2,4 en français, ÷ 2,8 en anglais).
 
 | Skill ou agent | Chargé au lancement | Fin du Processus | Plus grande lecture | Description |
 |---|---|---|---|---|

@@ -1920,8 +1920,8 @@ test("tech : démarche de choix et organisation chargées à l'étape qui les se
   assert.doesNotMatch(lire(RACINE, "skills", "tech", "references", "choix-techniques.md"), /« Les besoins qui guident le choix » :/);
 });
 
-test("spirc et ui : après une compaction, recharger les règles (contexte) puis les consignes (etape --sans-communes), chaque sortie lue en entier, fichier enregistré compris", () => {
-  for (const commande of ["spirc", "ui"]) {
+test("spirc, ui et tech : après une compaction, recharger les règles (contexte) puis les consignes (etape --sans-communes), chaque sortie lue en entier, fichier enregistré compris", () => {
+  for (const commande of ["spirc", "ui", "tech"]) {
     const texte = lire(RACINE, "skills", commande, "SKILL.md");
     const ligne = texte.split("\n").find((l) => /compact(ion|age)/.test(l) && l.includes(`pulse-aidd etape ${commande} --sans-communes`)) || "";
     const contexte = ligne.indexOf(`\`pulse-aidd contexte ${commande}\``);
@@ -1932,7 +1932,7 @@ test("spirc et ui : après une compaction, recharger les règles (contexte) puis
     assert.match(ligne, /toutes ses sections/, `${commande} : toutes les sections s'appliquent`);
     // Dans les ~5 000 premiers jetons, ceux que garde une compaction.
     const corps = texte.split(/^---$/m).slice(2).join("---");
-    assert.ok(corps.indexOf(ligne) + ligne.length < 17500, `${commande} : ligne de rechargement dans le début gardé`);
+    assert.ok(corps.indexOf(ligne) + ligne.length < 12000, `${commande} : ligne de rechargement dans le début gardé`);
   }
 });
 

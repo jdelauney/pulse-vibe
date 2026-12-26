@@ -6,7 +6,7 @@ Utilisé par `/pulse-skills:optimize-skill`. Les deux parties s'ajoutent, dans c
 
 - Un point par changement, numéroté, les bloquants d'abord, puis les points à corriger, puis les conseils. Chaque point vient d'un constat du rapport et cite sa règle `K<n>`.
 - Un point touche un fichier et une règle : la personne peut choisir point par point.
-- **Gain attendu** : mesuré avec les tailles de `pulse-aidd skill mesurer` (caractères, et jetons estimés = caractères ÷ 3,5), au lancement ou à la lecture qui change ; un gain qui ne se mesure pas (un risque évité) se dit en une phrase.
+- **Gain attendu** : mesuré avec les tailles de `pulse-aidd skill mesurer` (caractères, et jetons estimés = caractères ÷ 2,4 en français, ÷ 2,8 en anglais), au lancement ou à la lecture qui change ; un gain qui ne se mesure pas (un risque évité) se dit en une phrase.
 - **Risque pour la qualité** : ce qui pourrait se perdre, et ce qui le garde. Chaque point garde chaque question clé, validation, point d'arrêt, refus et garde-fou (K12) ; un texte déplacé dans `references/` se charge à l'étape qui le sert, avec sa condition (K6). Une description changée d'une skill que Claude peut lancer change ce qui la déclenche : le dire.
 - **Gardé tel quel** : ce qui reste, et pourquoi (une question clé, une validation, un garde-fou, un texte qui sert à chaque lancement, une correction jugée trop risquée).
 

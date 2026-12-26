@@ -64,7 +64,13 @@ const SEUIL_RECOUPEMENT = 6; // lignes identiques non vides
 const SEUIL_NEGATIONS = 3;
 const PULSE_AIDD = path.join(__dirname, "..", "bin", "pulse-aidd");
 
-const jetons = (car) => Math.ceil(car / 3.5);
+// Caractères par jeton, mesurés le 2026-12-26 sur trois fichiers de Pulse et leur traduction (Opus 5.6 et Sonnet 5.6, mêmes
+// comptes) : 63 220 caractères pour 26 248 jetons en français, 58 540 pour 20 786 en anglais.
+const CAR_PAR_JETON = { francais: 2.4, autre: 2.8 };
+const PART_ACCENTS = 0.005; // un texte français porte environ 3 % de lettres accentuées, un texte anglais presque aucune
+const carParJeton = (texte) => ((texte.match(/[à-ÿœ]/gi) || []).length > texte.length * PART_ACCENTS ? CAR_PAR_JETON.francais : CAR_PAR_JETON.autre);
+/** Les jetons estimés de `car` caractères d'un texte, selon la langue de ce texte. */
+const jetons = (texte, car = texte.length) => Math.ceil(car / carParJeton(texte));
 const unix = (p) => p.split(path.sep).join("/");
 
 /** Le texte d'un fichier, comparable d'un système à l'autre : sans BOM, fins de ligne LF, accents composés (NFC). */
@@ -278,14 +284,14 @@ function mesurerSkill(u) {
   let processusFin = null;
   if (section) {
     const avant = injections.filter((inj) => inj.index < section.fin && inj.car !== null).reduce((s, inj) => s + inj.car, 0);
-    processusFin = jetons(section.fin + avant);
+    processusFin = jetons(entete.corps, section.fin + avant);
   }
   const references = ["references", "assets"].flatMap((d) =>
     fichiersDe(path.join(u.dossier, d)).map((f) => {
       const fichier = unix(path.relative(u.dossier, f));
-      if (estBinaire(f)) return { fichier, chemin: f, car: null, lignes: null };
+      if (estBinaire(f)) return { fichier, chemin: f, car: null, jetons: null, lignes: null };
       const t = lireTexte(f);
-      return { fichier, chemin: f, car: t.length, lignes: t.split("\n").length - (t.endsWith("\n") ? 1 : 0) };
+      return { fichier, chemin: f, car: t.length, jetons: jetons(t), lignes: t.split("\n").length - (t.endsWith("\n") ? 1 : 0) };
     }),
   );
   // Les textes lus par le modèle : le corps du SKILL.md et les références .md de la skill.
@@ -310,7 +316,7 @@ function mesurerSkill(u) {
       nom: u.nom,
       chemin: montrer(u.dossier),
       fichier: u.fichier,
-      skillMd: { car: texte.length, jetons: jetons(texte.length) },
+      skillMd: { car: texte.length, jetons: jetons(texte) },
       frontmatter: entete.taille,
       description: desc === null ? null : desc.length,
       descriptionTexte: desc,
@@ -334,7 +340,7 @@ function mesurerAgent(u) {
       nom: u.nom,
       chemin: montrer(u.fichier),
       fichier: u.fichier,
-      agentMd: { car: texte.length, jetons: jetons(texte.length) },
+      agentMd: { car: texte.length, jetons: jetons(texte) },
       description: desc === null ? null : desc.length,
       descriptionTexte: desc,
       permanente: true,
@@ -432,7 +438,7 @@ const HORS_PROJET = /^pulse-aidd skill usage\b/;
 const estSensible = (commande) => HORS_PROJET.test(commande) || /^pulse-aidd (secrets (generer|envoyer|elaguer|redeployer)|search-console deconnecter|pile hebergeur|installer-ci --forcer|ligne-etat --(installer|retirer)|autorisations( --bac-a-sable)? --ecrire|copies --(mettre-a-jour|copier)|deplacer-commits)\b/.test(commande);
 // Des programmes à tout faire : « Bash(<programme> *) » autorise aussi leurs gestes sensibles.
 const LARGES = new Set(["git", "npm", "npx", "pnpm", "yarn", "bun", "bunx", "node", "deno", "python", "python3", "py", "pip", "pip3", "bash", "sh", "zsh", "pwsh", "powershell", "cmd", "gh", "glab", "docker", "kubectl", "sudo", "rm", "curl", "wget", "make", "cargo", "go", "vercel", "netlify", "pulse-aidd", "find", "xargs", "env", "eval", "ssh", "scp", "rsync", "mv", "cp"]);
-const DONNEES = /\.(json|ya?ml|csv|tsv|xml)$/i;
+const DONNEES = /\.(json|ya?ml|csv|tsv|xml|css)$/i; // données et feuilles de style : reprises par un script ou une page, rarement lues par le modèle
 const CONFIGURATION = [".claude/settings.json", ".claude/settings.local.json", "~/.claude/settings.json", "~/.claude/settings.local.json", ".git/config", ".git/hooks/pre-commit"];
 // Un outil est cité entre accents graves (`Write`, `Bash(git status)`) ou à côté du mot « outil » ou « tool » ;
 // ailleurs, « Write a report » ou « Edit nothing » sont des verbes.
@@ -526,7 +532,7 @@ function ligneRechargement(m) {
   const lignes = e.corps.split("\n");
   for (let i = 0; i < lignes.length; i++) {
     position += lignes[i].length + 1;
-    if (jetons(position) > LIMITE_PROCESSUS) return null;
+    if (jetons(e.corps, position) > LIMITE_PROCESSUS) return null;
     if (!/compact(ion|age|ed)/i.test(lignes[i])) continue;
     const commandes = [...lignes[i].matchAll(/`([^`\n]+)`/g)].map((c) => c[1]);
     const sonSkillMd = (c) => c.split(/[\s/\\]+/).some((x, k, t) => x === "SKILL.md" && t[k - 1] === m.nom);
@@ -547,8 +553,8 @@ function constatsTrame(m, ajouter, convention) {
     }
     const tot = injections.find((inj) => inj.index < section.fin);
     if (tot) ajouter("K5", convention, tot.ligne, `injection !\`${tot.commande}\` avant la fin du Processus : la placer en dernière section, avec une ligne de repli`);
-  } else if (jetons(corps.length) > LIMITE_PROCESSUS) {
-    ajouter("K5", "a-corriger", e.ligneCorps, `aucune section Processus repérable dans un SKILL.md de ${jetons(corps.length)} jetons estimés : la fin du déroulé risque d'être perdue après une compaction`);
+  } else if (jetons(corps) > LIMITE_PROCESSUS) {
+    ajouter("K5", "a-corriger", e.ligneCorps, `aucune section Processus repérable dans un SKILL.md de ${jetons(corps)} jetons estimés : la fin du déroulé risque d'être perdue après une compaction`);
   }
   const lignesCorps = corps.split("\n");
   const titres = titresHorsCode(lignesCorps).map((t, i) => t && t[1] === "##" && lignesCorps[i].replace(/^##\s+/, "")).filter(Boolean);
@@ -563,11 +569,11 @@ function constatsLecture(m, ajouter) {
     // Dit « lu par le script seul » à côté de son lien : le modèle ne le lit pas.
     const nom = path.basename(r.fichier);
     if (textes.some((t) => t.texte.split("\n").some((l) => l.includes(nom) && LU_PAR_SCRIPT.test(l)))) continue;
-    // Un fichier de données (JSON, YAML, CSV) sert souvent à un script seul : à corriger, pas bloquant.
+    // Un fichier de données (JSON, YAML, CSV) ou une feuille de style sert souvent à un script seul : à corriger, pas bloquant.
     if (DONNEES.test(r.fichier))
       ajouter("K7", "a-corriger", 1, `${r.car} caractères, ${r.lignes} lignes : lu par le modèle, il coûte à chaque lecture, et l'outil Read le coupe au-delà de ${milliers(LIMITE_READ_LIGNES)} lignes ou d'environ ${milliers(LIMITE_READ_JETONS)} jetons ; s'il sert seulement à un script, l'écrire à côté de son lien (« lu par le script seul »)`, r.chemin);
     // L'outil Read montre au plus 2 000 lignes et refuse un fichier d'environ 25 000 jetons : au-delà, la lecture est coupée.
-    else if (r.lignes > LIMITE_READ_LIGNES || jetons(r.car) >= LIMITE_READ_JETONS)
+    else if (r.lignes > LIMITE_READ_LIGNES || r.jetons >= LIMITE_READ_JETONS)
       ajouter("K7", "bloquant", 1, `${r.car} caractères, ${r.lignes} lignes : l'outil Read en montre au plus ${milliers(LIMITE_READ_LIGNES)} lignes et refuse au-delà d'environ ${milliers(LIMITE_READ_JETONS)} jetons ; scinder le fichier`, r.chemin);
     else ajouter("K7", "a-corriger", 1, `${r.car} caractères (plus de ${LIMITE_LECTURE}) : l'outil Read le lit en entier, mais il coûte à chaque lecture, et affiché par une commande il dépasserait la limite (aperçu seul) ; le scinder si possible`, r.chemin);
   }
