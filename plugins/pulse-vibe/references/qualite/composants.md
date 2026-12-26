@@ -19,6 +19,8 @@
 
 ## 2. Niveaux de composants
 
+Ce découpage s'appelle **LRS** (Layer React Structure) : composants Smart et Dumb, rangés par niveau façon Atomic Design.
+
 | Niveau | Rôle | Exemples | Règle |
 |---|---|---|---|
 | **Élément** | Brique de base générique | bouton, champ, message d'erreur, état vide | Réutilisable partout, ignore tout du métier |

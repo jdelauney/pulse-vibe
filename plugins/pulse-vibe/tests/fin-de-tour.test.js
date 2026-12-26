@@ -588,3 +588,21 @@ test("erreur corrigée et constat dans le même tour : le rappel rejoint la rais
   assert.strictEqual(sortie.decision, "block");
   assert.match(sortie.reason, /parseFloat[\s\S]*erreur vient d'être corrigée/);
 });
+
+test("nouveau composant hors du dossier de son niveau : bloqué ; déjà dans le dernier commit ou bien rangé : rien", () => {
+  const git = (d, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });
+  const essai = (fichier, { commite = false } = {}) => {
+    const d = projet();
+    const entree = { session_id: session() };
+    ecrire(d, fichier, "export const A = () => null;\n");
+    if (commite) {
+      git(d, "add", "-A");
+      assert.strictEqual(git(d, "commit", "-q", "-m", "x").status, 0);
+    }
+    noter(d, entree, fichier);
+    return JSON.stringify(lancer(d, entree));
+  };
+  assert.match(essai("src/features/window/main-window.tsx"), /LRS/);
+  assert.doesNotMatch(essai("src/features/window/main-window.tsx", { commite: true }), /LRS/);
+  assert.doesNotMatch(essai("src/features/window/sections/main-window.tsx"), /LRS/);
+});

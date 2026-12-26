@@ -5,7 +5,7 @@
 // règles contrôlées du projet, clés secrètes, défauts « IA » graves, contrôles 🔴 du pack de pile (controles-pack.js), nouveaux constats « à corriger » d'une spec ou
 // d'un plan (documents.js), et contrôles automatiques de « Commandes du projet »
 // pendant une réalisation (pendantUneTache) ; un contrôle en échec bloque seulement si sa sortie nomme
-// un fichier du tour. Chaque fichier suit les règles de sa propre racine Git (tour.parRacine).
+// un fichier du tour ; composant né pendant la tâche hors du dossier de son niveau (structure.js). Chaque fichier suit les règles de sa propre racine Git (tour.parRacine).
 // Bloque au plus deux fois de suite, puis demande de dire à la personne ce qui reste à corriger.
 // Niveaux (doctrine des hooks, CLAUDE.md du dépôt) : exiger pour un constat sur un fichier du tour (fin bloquée,
 // deux fois au plus) ; informer ensuite, et pour le rappel d'une erreur corrigée.
@@ -52,14 +52,22 @@ function ligneDe(regle, contenu) {
   return i + 1;
 }
 
+/** Vrai pour un fichier absent du dernier commit : né pendant la tâche en cours. */
+const nouveauFichier = (racine, fichier) =>
+  spawnSync("git", ["cat-file", "-e", `HEAD:./${fichier.replace(/\\/g, "/")}`], { cwd: racine, windowsHide: true }).status !== 0;
+
 function constatsFichiers(racine, fichiers) {
   const { lireRegles, enfreintes } = require("./regles");
   const { trouverSecrets, estFichierEnv } = require("./motifs");
   const regles = lireRegles(racine);
+  const structure = require("./structure");
+  const lrs = structure.lrsAttendue(racine);
   const constats = [];
   for (const fichier of fichiers) {
     const contenu = lireTexte(racine, fichier);
     if (contenu === null) continue;
+    // Nouveau composant hors du dossier de son niveau (structure.js) ; l'existant garde sa place.
+    if (lrs && structure.sansNiveau(fichier) && nouveauFichier(racine, fichier)) constats.push(structure.message(fichier));
     for (const r of regles)
       for (const m of enfreintes([r], [{ fichier, contenu }])) {
         const ligne = ligneDe(r, contenu);

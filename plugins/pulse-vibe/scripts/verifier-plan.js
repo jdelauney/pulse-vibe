@@ -8,7 +8,7 @@
 //                   « Tests », dépendance vers une tâche inconnue ou en boucle, spec absente ou en brouillon,
 //                   champ du modèle resté à remplir, mise en ligne dans le plan d'une autre US que la dernière
 //                   Indispensable du parcours, cas limite sans ce que vit la personne, sans preuve ou rattaché à une
-//                   tâche absente du plan ;
+//                   tâche absente du plan, composant à créer hors du dossier de son niveau (LRS, structure.js) ;
 //   avertissement : section « Cas limites et états à couvrir » absente, fichier « à modifier » absent (et créé par aucune tâche), fichier « à créer » déjà présent,
 //                   tâche de plus de 3 fichiers (sauf une tâche de recette ou d'entité générée) ou 3 critères, plan de plus de 4 tâches, mise en ligne manquante.
 // Affiche des lignes « clé: valeur », puis un constat par ligne (« - à corriger · T4 · … ») :
@@ -28,6 +28,7 @@ const fs = require("fs");
 const path = require("path");
 const { lireUs } = require("./etat.js");
 const { formaterConstats, lancerControle, normaliserUs, numero } = require("./constats.js");
+const structure = require("./structure.js");
 
 const { spawnSync } = require("child_process");
 
@@ -254,8 +255,10 @@ function verifierPlan(racine, idUs, { specAValider = false } = {}) {
 
   // Fichiers et taille des tâches (avertissements : une mise en place peut créer des fichiers sans les lister).
   const creesAilleurs = new Set(toutesLesTaches(racine).flatMap((t) => fichiersDeTache(t.details.fichiers).creer));
+  const lrs = structure.lrsAttendue(racine);
   for (const t of taches) {
     const f = fichiersDeTache(t.details.fichiers);
+    if (lrs && t.statut === "a-faire") for (const x of f.creer) if (structure.sansNiveau(x)) corriger(t.id, structure.message(x));
     if (t.statut === "a-faire") {
       for (const x of f.modifier) if (!fs.existsSync(path.join(racine, x)) && !creesAilleurs.has(x)) avertir(t.id, `« ${x} » est à modifier, mais il est absent du projet et aucune tâche ne le crée`);
       for (const x of f.creer) if (fs.existsSync(path.join(racine, x))) avertir(t.id, `« ${x} » est à créer, mais il existe déjà : à modifier ?`);

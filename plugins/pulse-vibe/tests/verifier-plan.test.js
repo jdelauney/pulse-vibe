@@ -334,3 +334,15 @@ test("--apres : les fichiers spéciaux que pose le bac à sable de Claude Code n
   assert.strictEqual(horsFichier(path.join(d, "supprime.js")), false, "un fichier supprimé reste compté");
   fs.rmSync(d, { recursive: true, force: true });
 });
+
+test("composant à créer hors du dossier de son niveau (LRS) : à corriger ; bien rangé, existant ou organisation choisie : rien", () => {
+  const avec = (fichiers, extra = {}, statut = " ") =>
+    constats(projet({ [planFichier]: PLAN([TACHE("T1", { fichiers, statut, verification: "US-002 critères 1 et 2 – ouvrir la liste" })]), ...extra })).filter((c) => /LRS/.test(c));
+  const plat = "à créer : `apps/desktop/src/features/window/main-window.tsx`";
+  assert.match(avec(plat).join("\n"), /^à corriger · T1 · « apps\/desktop\/src\/features\/window\/main-window\.tsx »/);
+  assert.deepStrictEqual(avec("à créer : `src/features/window/ui/sections/main-window.tsx`"), []);
+  assert.deepStrictEqual(avec("à modifier : `src/features/window/main-window.tsx`", { "src/features/window/main-window.tsx": "x" }), []);
+  assert.deepStrictEqual(avec(plat, {}, "x"), [], "une tâche terminée garde sa place");
+  assert.deepStrictEqual(avec(plat, { "docs/technical.md": "- **Composants** : un dossier par écran, à plat (choix de l'équipe)\n" }), []);
+  assert.strictEqual(avec(plat, { "docs/technical.md": "- **Composants** : LRS, un dossier par niveau\n" }).length, 1);
+});
