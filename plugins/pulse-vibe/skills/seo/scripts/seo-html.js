@@ -1,7 +1,9 @@
 // Pulse – lecteur de HTML pour le référencement (seo.js), sans dépendance.
 // Lit le HTML brut, tel que le reçoit un robot qui n'exécute pas JavaScript.
 //
-//   analyserHtml(html)  → { lang, titres, metas, liens, ancres, images, jsonLd, h1, texteVisible, texteCache, nosnippet, tailleOctets }
+//   analyserHtml(html)  → { lang, titres, metas, liens, ancres, images, jsonLd, h1, textes, formulaires, texteVisible, texteCache,
+//                           nosnippet, tailleOctets }
+//                         textes : chaque morceau de texte affiché, hors code (<pre>, <code>…), avec sa balise parente
 //   lireSitemap(xml)    → { estIndex, espaceDeNoms, urls: [{ loc, lastmod }], erreurs }
 //   decoderEntites(t)   → texte avec les entités HTML remplacées
 //
@@ -13,6 +15,7 @@ const VIDES = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input
 const TEXTE_BRUT = new Set(["script", "style", "textarea", "title", "noscript", "xmp"]);
 const PERMIS_DANS_HEAD = new Set(["html", "head", "title", "meta", "link", "script", "style", "base", "noscript", "template"]);
 const ETRANGERS = new Set(["svg", "math"]);
+const CODE = new Set(["pre", "code", "kbd", "samp"]);
 
 const ENTITES = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", laquo: "«", raquo: "»", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”",
@@ -148,6 +151,8 @@ function analyserHtml(html) {
     images: [],
     jsonLd: [],
     h1: [],
+    textes: [],
+    formulaires: [],
     nosnippet: 0,
     texteVisible: "",
     texteCache: "",
@@ -165,6 +170,8 @@ function analyserHtml(html) {
     if (section !== "body") return;
     const decode = decoderEntites(t);
     (cacheCourant() ? cache : visible).push(decode);
+    // Un bloc « S:… » caché est un envoi progressif de React : le navigateur l'affiche.
+    if (decode.trim() && !pile.some((e) => e.code || e.etranger || (e.cache && !e.progressif))) page.textes.push({ texte: espaces(decode), balise: pile.length ? pile[pile.length - 1].nom : null });
     for (const e of pile) if (e.capture) e.capture.texte += decode;
   };
 
@@ -179,7 +186,7 @@ function analyserHtml(html) {
         jsonLdEnAttente.brut = j.texte;
         jsonLdEnAttente = null;
       }
-      if (j.nom === "textarea") ajouterTexte(j.texte);
+      if (j.nom === "textarea") (cacheCourant() ? cache : visible).push(decoderEntites(j.texte)); // un champ prérempli, pas un texte de la page
       continue;
     }
     if (j.type === "fermante") {
@@ -219,8 +226,16 @@ function analyserHtml(html) {
       jsonLdEnAttente = { brut: "", section };
       page.jsonLd.push(jsonLdEnAttente);
     }
+    const formulaire = pile.findLast((e) => e.formulaire);
+    if (formulaire && ["input", "select", "textarea"].includes(nom)) {
+      formulaire.formulaire.champs.push({ balise: nom, type: (attrs.type || (nom === "input" ? "text" : nom)).toLowerCase(), nom: attrs.name || attrs.id || "", autocomplete: (attrs.autocomplete || "").toLowerCase() });
+    }
     if (VIDES.has(nom) || j.autoFermee) continue;
-    const entree = { nom, cache: Object.hasOwn(attrs, "hidden") || nom === "template", etranger: ETRANGERS.has(nom), capture: null };
+    const entree = { nom, cache: Object.hasOwn(attrs, "hidden") || nom === "template", etranger: ETRANGERS.has(nom), code: CODE.has(nom), progressif: Object.hasOwn(attrs, "hidden") && /^S:/.test(attrs.id || ""), capture: null };
+    if (nom === "form") {
+      entree.formulaire = { action: attrs.action ?? null, role: (attrs.role || "").toLowerCase(), champs: [] };
+      page.formulaires.push(entree.formulaire);
+    }
     if (nom === "a") {
       const ancre = { href: attrs.href ?? null, rel: (attrs.rel || "").toLowerCase(), texte: "" };
       page.ancres.push(ancre);

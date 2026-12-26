@@ -88,7 +88,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const cause = (e) => (e && e.cause && e.cause.code) || (e && e.name === "TimeoutError" ? "délai dépassé" : (e && e.message) || String(e));
 
 /** Client HTTP poli : une requête à la fois, un délai entre deux requêtes, redirections suivies à la main (pour les compter). */
-function creerClient(delai) {
+function creerClient(delai, agentParDefaut = AGENT_PULSE) {
   let derniere = 0;
   let total = 0;
   async function requete(url, agent, methode) {
@@ -104,7 +104,7 @@ function creerClient(delai) {
     });
   }
   /** Rend { url (finale), demandee, statut, entetes, type, tampon, chaine, boucle, erreur }. */
-  async function lire(url, { agent = AGENT_PULSE, methode = "GET", suivre = true } = {}) {
+  async function lire(url, { agent = agentParDefaut, methode = "GET", suivre = true } = {}) {
     const chaine = [];
     const vus = new Set();
     let courant = url;
@@ -148,8 +148,9 @@ function lireFicheProjet(chemin) {
   }
 }
 
-async function auditer(opts) {
-  const client = creerClient(opts.delai);
+/** L'audit et ce qu'il a lu : { rapport, pages, ctx, client }. /pulse:audit-website y ajoute ses contrôles sans relire le site. */
+async function explorer(opts) {
+  const client = creerClient(opts.delai, opts.agent);
   const fiche = lireFicheProjet(opts.fiche);
   const politique = opts.politique || fiche.politique;
   const constats = [];
@@ -171,7 +172,7 @@ async function auditer(opts) {
   faire("L1", "L3");
   ajouter(R.reglesAccueil(accueil, ctx));
   const rapport = { adresse: opts.adresse, origine: ctx.origine, date: ctx.maintenant.toISOString(), mode: opts.essentiel ? "essentiel" : "complet", ia: opts.ia, politique: politique || null, local: ctx.local, prive: ctx.prive, previsualisation: ctx.previsualisation, pages: [], constats, controles: [] };
-  if (accueil.erreur || accueil.statut !== 200) return terminer(rapport, controles, client);
+  if (accueil.erreur || accueil.statut !== 200) return { rapport: terminer(rapport, controles, client), pages: [accueil], ctx, client };
 
   // L2 – variantes http et www (site en ligne seulement)
   if (!opts.essentiel && !ctx.local && !/^\d+\.\d+\.\d+\.\d+$/.test(finale.hostname)) {
@@ -370,8 +371,10 @@ async function auditer(opts) {
     rapport.robotsIaVerifiesLe = liste.verifieLe;
   }
 
-  return terminer(rapport, controles, client, opts);
+  return { rapport: terminer(rapport, controles, client, opts), pages, ctx, client };
 }
+
+const auditer = async (opts) => (await explorer(opts)).rapport;
 
 function terminer(rapport, controles, client, opts = {}) {
   let liste = rapport.constats;
@@ -476,4 +479,4 @@ async function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { auditer, rendreTexte, lireArguments, cheminDuSite };
+module.exports = { auditer, explorer, creerClient, regrouper, PASTILLE, rendreTexte, lireArguments, cheminDuSite };
