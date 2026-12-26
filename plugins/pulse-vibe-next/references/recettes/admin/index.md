@@ -1,6 +1,6 @@
 # Recette : admin
 
-> Quand l'utiliser : des pages réservées à qui administre le site (FAQ, articles, demandes reçues).
+> Quand l'utiliser : des pages réservées aux personnes qui administrent le site (FAQ, articles, demandes reçues).
 
 ## Prérequis
 
@@ -14,7 +14,7 @@
 |---|---|
 | `ADMIN_EMAILS` | Les adresses des personnes qui administrent le site, séparées par des virgules (`camille@exemple.fr,leo@exemple.fr`). Vide ou absente : personne n'administre le site. Une adresse compte seulement une fois vérifiée. |
 
-Ajoutez le nom à `.env.example`, **sans valeur** :
+Ajouter le nom à `.env.example`, **sans valeur** :
 
 <!-- ajout: .env.example -->
 ```
@@ -22,7 +22,7 @@ Ajoutez le nom à `.env.example`, **sans valeur** :
 ADMIN_EMAILS=
 ```
 
-Mettez votre adresse dans `.env.local` (développement) et dans les réglages de l'hébergeur (production). Pour les tests de bout en bout, ajoutez en local seulement l'adresse de test `admin@pulse-e2e.test` (domaine réservé aux essais : personne ne peut y recevoir d'e-mail en dehors de Mailpit).
+La valeur va dans `.env.local` (développement) et dans les réglages de l'hébergeur (production). Pour les tests de bout en bout, ajouter, en local seulement, l'adresse de test `admin@pulse-e2e.test` (domaine réservé aux essais : seul Mailpit y reçoit des e-mails).
 
 ## Fichiers créés ou modifiés
 
@@ -95,18 +95,18 @@ Fonctionnalité: Administration du site
 Le code des tests : `pulse-aidd pile recette admin tests`
 ## Points de sécurité
 
-- **Adresse vérifiée exigée** : `estAdministrateur` refuse une adresse non confirmée, en plus de la recette `email` qui refuse déjà la connexion sans confirmation. Sans cela, il suffirait de créer un compte avec l'adresse de l'administrateur.
+- **Adresse vérifiée exigée** : `estAdministrateur` refuse une adresse non confirmée, en plus de la recette `email`, qui refuse déjà la connexion sans confirmation.
 - **Vérification côté serveur, à chaque appel** : `actionAdmin` relit la session pour chaque action, `adminConnecte()` pour chaque page. Masquer un lien ne protège rien.
 - **Administration discrète** : une personne sans droit reçoit la page « introuvable », pas « accès refusé » ; les pages sont `noindex` et hors cache (`cheminsPrives`).
-- **Liste hors du code** : `ADMIN_EMAILS` vit dans `.env.local` et chez l'hébergeur ; retirer une adresse retire le droit au prochain chargement, sans migration.
-- **Adresse de test** : `admin@pulse-e2e.test` (domaine `.test`, réservé aux essais) reste dans `.env.local` ; personne ne peut confirmer une adresse de ce domaine en ligne.
+- **Liste hors du code** : `ADMIN_EMAILS` vit dans `.env.local` et chez l'hébergeur ; retirer une adresse retire le droit au redémarrage du serveur (en ligne : au redéploiement), sans migration.
+- **Adresse de test** : `admin@pulse-e2e.test` reste dans `.env.local` ; en ligne, personne ne peut confirmer une adresse en `.test`.
 
 ## Pièges connus
 
-- **Adresse ajoutée, droit absent** : le serveur lit `ADMIN_EMAILS` au démarrage. Relancez `npm run dev` ; en ligne, redéployez.
+- **Adresse ajoutée, droit absent** : le serveur lit `ADMIN_EMAILS` au démarrage. Relancer `npm run dev` ; en ligne, redéployer.
 - **Majuscules et espaces** : `Camille@Exemple.fr , leo@exemple.fr` fonctionne : la comparaison les ignore.
 - **`notFound()` sous `<Suspense>`** : la page répond 200 (la réponse est déjà partie) avec le contenu « introuvable ». Les tests vérifient donc le texte, pas le statut.
-- **Plusieurs rôles** (rédaction, modération) : cette recette n'en a qu'un. Au-delà, un rôle en base (extension `admin` de better-auth) devient préférable.
+- **Plusieurs rôles** (rédaction, modération) : cette recette n'en a qu'un. S'il en faut plusieurs : préférer un rôle en base (extension `admin` de better-auth).
 
 ## Sources
 

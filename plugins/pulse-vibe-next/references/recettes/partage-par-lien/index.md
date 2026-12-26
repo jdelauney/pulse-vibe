@@ -5,10 +5,10 @@
 ## Prérequis
 
 - La recette `connexion` est faite : `actionConnectee` (`src/lib/safe-action.ts`), `utilisateurConnecte()`, la table `user`, le groupe `app/(connecte)/`, `proxy.ts` et l'aide de test `e2e/aides/connexion.ts`.
-- La recette `liste` est faite : la table `factures`, `LIBELLES_STATUT`, `formaterDate`, `formaterMontant`, la page « Mes factures » et le composant `native-select`. Pour partager un autre contenu, remplacez `factures` par la table du projet : seules l'étape 3 (jointure) et l'étape 5 (affichage) changent.
+- La recette `liste` est faite : la table `factures`, `LIBELLES_STATUT`, `formaterDate`, `formaterMontant`, la page « Mes factures » et le composant `native-select`. Pour partager un autre contenu, remplacer `factures` par la table du projet : seules l'étape 3 (jointure) et l'étape 5 (affichage) changent.
 - Squelette du pack avec `src/config/site.ts` (`adresseDuSite()`) et, dans `next.config.ts`, les listes `cheminsPrives` et `cheminsNonIndexes` (pulse-next 0.60.0 ou plus : sinon, note de migration de cette version).
 - Aucun paquet de plus : le jeton et son empreinte passent par Web Crypto, présent dans Node.
-- Vérifiée automatiquement par la CI du pack (chaîne `connexion,liste,partage-par-lien` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration (PGlite, et MariaDB pour sa variante), construction. Le parcours de bout en bout `e2e/partage.spec.ts` est essayé à la main (dates dans « Sources »).
+- Vérifiée par la CI du pack (chaîne `connexion,liste,partage-par-lien` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration (PGlite, et MariaDB pour sa variante), construction. Le parcours de bout en bout `e2e/partage.spec.ts` est essayé à la main (« Points à vérifier »).
 
 ## Variables d'environnement
 
@@ -115,8 +115,8 @@ Le code des tests : `pulse-aidd pile recette partage-par-lien tests`
 
 ## Points de sécurité
 
-- **Jeton** : 128 bits tirés par `crypto.getRandomValues`, jamais un identifiant de la base ni un `slug` lisible. Deviner un lien demanderait des milliards de milliards d'essais : aucune limite d'essais n'est nécessaire.
-- **Empreinte** : la base garde le SHA-256 du jeton. Une fuite de la base, une sauvegarde ou un journal ne donnent aucun lien valable. Un jeton long et aléatoire n'a pas besoin d'un hachage lent (bcrypt, argon2), réservé aux mots de passe.
+- **Jeton** : 128 bits tirés par `crypto.getRandomValues`, jamais un identifiant de la base ni un `slug` lisible. Un tel jeton ne se devine pas : aucune limite d'essais n'est nécessaire.
+- **Empreinte** : la base garde le SHA-256 du jeton. Une fuite de la base, une sauvegarde ou un journal ne donnent aucun lien valable. Un hachage lent (bcrypt, argon2) reste réservé aux mots de passe.
 - **Fermeture immédiate** : chaque ouverture relit la base (aucun `"use cache"`), et `Cache-Control: private, no-store` empêche un cache partagé de garder une copie.
 - **Même réponse** pour un lien inconnu, fermé ou expiré : la page ne dit jamais si un jeton a existé.
 - **Hors des moteurs** : `noindex` dans la page et `X-Robots-Tag` sur tout le préfixe ; hors du sitemap ; pas de `Disallow` dans `robots.txt`.
@@ -125,11 +125,9 @@ Le code des tests : `pulse-aidd pile recette partage-par-lien tests`
 
 ## Pièges connus
 
-- **Lien perdu** : la base ne peut pas le redonner. Fermez-le et créez-en un autre.
-- **`Disallow: /partage/` dans `robots.txt`** : le préfixe devient public, et Google peut quand même indexer l'adresse vue ailleurs, sans pouvoir lire son `noindex`.
 - **Lien collé dans une messagerie** : certaines ouvrent l'adresse pour en faire un aperçu. Le lien reste valable ; l'aperçu ne montre que le titre « Facture partagée ».
-- **`notFound()` pour un lien fermé** : sous `<Suspense>`, la page répond 200 de toute façon (la réponse est déjà partie). D'où un message dans la page, la même pour tous les cas.
-- **Identifiant de facture non valable dans l'adresse** (`/factures/abc/partage`) : `partagesDeFacture` l'écarte avant la base ; sans ce contrôle, PostgreSQL répond par une erreur de type `uuid`.
+- **`notFound()` pour un lien fermé** : sous `<Suspense>`, la page répond 200 de toute façon (la réponse est déjà partie). D'où un message dans la page, le même pour tous les cas.
+- **Identifiant de facture non valable dans l'adresse** (`/factures/abc/partage`) : `partagesDeFacture` l'écarte avant toute requête ; sans ce contrôle, PostgreSQL répond par une erreur de type `uuid`.
 - **Autre contenu que des factures** : renommer `factures` dans la jointure de `lireFacturePartagee` et dans `factureDe`, et garder la condition de propriété dans la jointure.
 
 ## Sources

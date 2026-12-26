@@ -1,8 +1,8 @@
 ### 5. Une page de détail publique (`[slug]`)
 
-Adresse lisible par un `slug` (« /realisations/table-en-chene »), lecture partagée en `"use cache"`, `generateStaticParams` (au moins une valeur : exigence de Cache Components), `notFound()` au premier niveau, **avant** tout `<Suspense>`, sans `loading.tsx` dans ce segment. Le contenu se lit en base : domaine `realisations` dans `core/`, `db/` et `features/`.
+La page a une adresse lisible par un `slug` (« /realisations/table-en-chene »), une lecture partagée en `"use cache"` et `generateStaticParams` (au moins une valeur : exigence de Cache Components). `notFound()` s'exécute au premier niveau, **avant** tout `<Suspense>`, sans `loading.tsx` dans ce segment. Le contenu se lit en base : domaine `realisations` dans `core/`, `db/` et `features/`.
 
-Le métier est une classe (`Realisation`) qui reçoit ses données en lecture seule ; `RealisationVue` est la forme simple qui traverse les frontières (le cache, l'écran). Le type, la classe et la table (les contenus non publiés restent hors du public) :
+La classe `Realisation` reçoit ses données en lecture seule ; `RealisationVue` est la forme simple qui traverse les frontières (le cache, l'écran). Le type, la classe et la table :
 
 <!-- fichier: src/core/realisations/realisation.entity.ts -->
 ```ts
@@ -78,9 +78,9 @@ export const realisations = mysqlTable("realisations", {
 
 <!-- commande: npm run db:generate -->
 
-Puis `npm run db:generate` (migration dans `drizzle/`) et `npm run db:migrate`.
+Lancer `npm run db:generate` (migration dans `drizzle/`), puis `npm run db:migrate`.
 
-Le repository est une classe (`DrizzleRealisationRepository`) qui reçoit la base par le constructeur. Aucun cas d'usage n'écrit ici : toutes ses méthodes servent l'affichage et renvoient des objets simples (`RealisationVue`). Il porte la condition « publiée » dans chaque requête ; `existePubliee` ne lit qu'une colonne indexée (elle sert au proxy de l'étape 6) :
+Le repository (`DrizzleRealisationRepository`) reçoit la base par le constructeur. Toutes ses méthodes servent l'affichage et renvoient des données simples (`RealisationVue`). Il porte la condition « publiée » dans chaque requête : les contenus non publiés restent hors du public. `existePubliee`, qui sert au proxy de l'étape 6, ne lit qu'une colonne indexée :
 
 <!-- fichier: src/db/realisations/realisation.repository.ts -->
 ```ts

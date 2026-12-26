@@ -74,7 +74,7 @@ export const partages = mysqlTable(
 );
 ```
 
-Générez la migration, relisez le fichier SQL créé dans `drizzle/`, puis appliquez-la :
+Générer la migration, relire le fichier SQL créé dans `drizzle/`, puis appliquer la migration :
 
 <!-- commande: npm run db:generate -->
 ```bash

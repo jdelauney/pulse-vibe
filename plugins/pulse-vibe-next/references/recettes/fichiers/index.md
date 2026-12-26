@@ -4,17 +4,17 @@
 
 ## Prérequis
 
-- Le squelette du pack est en place (`pulse-aidd pile squelette`) : `src/db/db-client.ts` (`getDb()`, type `Db`), `src/config/env.ts` (objet `env`, t3 env), `src/core/shared/result.ts` (`Result`, `ok()`, `echec()`), `src/lib/errors/{erreur-service,reponse-erreur}.ts`, `tests/helpers/base-de-test.ts` (`creerBaseDeTest()`).
-- `next.config.ts` avec la CSP et son objet `sources` (squelette de pulse-next 0.9.0 ou plus). Projet créé avec une version plus ancienne : lancez d'abord `/pulse:security entetes`, qui pose les en-têtes du squelette.
-- La recette `connexion` est faite (`pulse-aidd pile recette connexion`). Elle fournit :
+- Le squelette du pack (`pulse-aidd pile squelette`) : `src/db/db-client.ts` (`getDb()`, type `Db`), `src/config/env.ts` (objet `env`, t3 env), `src/core/shared/result.ts` (`Result`, `ok()`, `echec()`), `src/lib/errors/{erreur-service,reponse-erreur}.ts`, `tests/helpers/base-de-test.ts` (`creerBaseDeTest()`).
+- `next.config.ts` avec la CSP et son objet `sources` (squelette de pulse-next 0.9.0 ou plus). Projet créé avec une version plus ancienne : lancer d'abord `/pulse:security entetes`, qui pose les en-têtes du squelette.
+- La recette `connexion` (`pulse-aidd pile recette connexion`), qui fournit :
   - `utilisateurConnecte()` dans `src/features/compte/queries/utilisateur-connecte.query.ts` (renvoie `{ id, nom }`, ou redirige vers `/connexion` sans session) ;
   - `actionConnectee` dans `src/lib/safe-action.ts` (`ctx.utilisateur` = `{ id, nom }`) ;
   - la table `user` dans `src/db/compte/auth.table.ts` ;
   - le groupe de routes `app/(connecte)/` et le renvoi rapide `proxy.ts` (racine du projet) ;
   - l'aide de test `e2e/aides/connexion.ts` (`connecterNouvelUtilisateur(page)`).
-- **Le stockage, choisi avant tout code.** Vercel : un service compatible S3 (stockage `s3`), car ses fonctions n'ont pas de disque durable. Docker ou serveur : demandez à la personne où ranger les fichiers envoyés : « dans un dossier de votre serveur (rien d'autre à ouvrir ; pensez à le sauvegarder) ou chez un service de stockage en ligne compatible S3 (un compte de plus, payant selon l'usage ; la place et la conservation sont gérées par lui) ? ». Notez la réponse sous la ligne « **Hébergement** » de `docs/technical.md` : `**Stockage des fichiers** : dossier` ou `s3` (sans elle : `dossier`), puis relisez la recette : `pulse-aidd pile recette` montre seulement les blocs balisés `stockage:` du choix noté.
-- Stockage `dossier` : ni compte ni paquet ; les fichiers vont dans `FICHIERS_DOSSIER`, hors de `public/`, par deux routes signées du site.
-- Stockage `s3` : paquets `npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner` (dernières versions ; recette vérifiée avec 3.1176.0 pour les deux). Un service compatible S3, choisi par la personne ; son prix (place, requêtes, téléchargements) se relève chez lui. Le bucket privé, la clé limitée à ce bucket et la règle CORS se créent chez lui (étape 1).
+- **Le stockage, à choisir avant tout code.** Vercel : un service compatible S3 (stockage `s3`), car ses fonctions n'ont pas de disque durable. Docker ou serveur : demander à la personne où ranger les fichiers envoyés : « dans un dossier de votre serveur (rien d'autre à ouvrir ; pensez à le sauvegarder) ou chez un service de stockage en ligne compatible S3 (un compte de plus, payant selon l'usage ; la place et la conservation sont gérées par lui) ? ». Noter la réponse sous la ligne « **Hébergement** » de `docs/technical.md` : `**Stockage des fichiers** : dossier` ou `s3` (ligne absente : `dossier`). Puis relire la recette : `pulse-aidd pile recette` montre seulement les blocs `stockage:` du choix noté.
+- Stockage `dossier` : ni compte ni paquet ; les fichiers vont dans `FICHIERS_DOSSIER`, hors de `public/`, par deux routes du site à jeton signé.
+- Stockage `s3` : paquets `npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner` (dernières versions ; recette vérifiée avec 3.1176.0 pour les deux). La personne choisit le service, après avoir relevé chez lui son prix (place, requêtes, téléchargements). Le bucket privé, la clé limitée à ce bucket et la règle CORS se créent chez ce service (étape 1).
 
 ## Variables d'environnement
 
@@ -35,8 +35,8 @@ Variables `S3_…` : stockage `s3` ; `FICHIERS_…` : stockage `dossier`. Les li
 
 | Fichier | Rôle |
 |---|---|
-| `src/config/env.ts`, `.env.example` (modifiés) | Les variables `S3_…` (stockage `s3`), ou les deux du dossier (stockage `dossier`) |
-| `next.config.ts` (modifié) | Stockage `s3` : l'adresse du service dans `connect-src` de la CSP |
+| `src/config/env.ts`, `.env.example`, `tests/helpers/env-de-test.ts` (modifiés) | Les variables `S3_…` (stockage `s3`), ou les deux du dossier (stockage `dossier`) |
+| `next.config.ts` (modifié) | Stockage `s3` : l'adresse du service dans `connect-src` de la CSP. Tous : la page et les téléchargements hors des caches (étape 11) |
 | `.gitignore` (modifié, dossier) ; `Dockerfile`, `compose.production.yml` (modifiés, docker) | Dossier : hors de Git ; un volume pour docker. Docker et `s3` : l'adresse du service donnée à la construction |
 | `src/core/fichiers/fichier.entity.ts` | Types autorisés, taille maximale, statuts, `FichierVue` (données simples) et classe `Fichier` (règle de l'envoi conforme) |
 | `src/core/fichiers/fichier.errors.ts` | Codes des erreurs attendues |
@@ -50,7 +50,7 @@ Variables `S3_…` : stockage `s3` ; `FICHIERS_…` : stockage `dossier`. Les li
 | `drizzle/<numéro>_<nom>.sql` | Migration générée |
 | `src/db/fichiers/fichier.repository.ts` | Classe `DrizzleFichierRepository` : écritures et lectures, condition de propriété |
 | `src/adapters/storage/storage.adapter.ts` | Classe `StockageS3Adapter` (stockage `s3` : client S3) ou `StockageDisqueAdapter` (stockage `dossier` : disque, jetons signés), adresses signées, pannes en `ErreurService` ; `stockageFichiers(env)` choisit la classe |
-| `app/api/fichiers/envoi/route.ts`, `app/api/fichiers/lecture/route.ts` (dossier) | Reçoivent et rendent un fichier, sur présentation d'un jeton signé de 5 minutes |
+| `app/api/fichiers/envoi/route.ts`, `app/api/fichiers/lecture/route.ts` (dossier) | Reçoivent et rendent un fichier, sur présentation d'un jeton signé de 5 minutes ; la route d'envoi s'inscrit dans `tests/securite.test.ts` (modifié) |
 | `src/features/fichiers/constants/fichiers.ts`, `constants/erreur-messages.ts` | Message d'échec, message de chaque code d'erreur |
 | `src/features/fichiers/schemas/fichier.schema.ts` | Types et taille autorisés (Zod) |
 | `src/features/fichiers/actions/preparer-envoi.action.ts`, `confirmer-envoi.action.ts`, `supprimer-fichier.action.ts` | Les trois actions |
@@ -78,11 +78,11 @@ Le parcours d'un envoi :
 
 1. Le navigateur demande une adresse d'envoi à l'action `preparerEnvoiAction`, avec le nom, le type et la taille du fichier.
 2. Le serveur vérifie la session, le type et la taille. Il réserve une ligne en base (statut `en_attente`), puis signe une adresse **PUT** valable 5 minutes, pour ce type et cette taille exacts.
-3. Stockage `s3` : le navigateur envoie le fichier **directement au service S3** ; le fichier ne passe pas par le site (sur Vercel, le corps d'une Server Action est limité à 1 Mo). Stockage `dossier` : à la route `/api/fichiers/envoi` du site, qui contrôle le jeton, le type et la taille avant d'écrire sur le disque.
+3. Stockage `s3` : le navigateur envoie le fichier **directement au service S3**, sans passer par le site (sur Vercel, le corps d'une Server Action est limité à 1 Mo). Stockage `dossier` : il l'envoie à la route `/api/fichiers/envoi` du site, qui contrôle le jeton, le type et la taille avant d'écrire sur le disque.
 4. Le navigateur appelle `confirmerEnvoiAction` : le serveur demande au stockage ce qu'il a reçu, compare, puis passe la ligne en `envoye`.
 5. Pour lire, le lien `/api/fichiers/<id>` vérifie la session et la propriétaire, puis redirige vers une adresse **GET** signée de 5 minutes.
 
-Le domaine s'appelle `fichiers` : `src/core/fichiers/` (le métier : l'entité `Fichier`, les règles, les ports, les use-cases), `src/db/fichiers/` (le stockage en base), `src/features/fichiers/` (l'écran, les actions, les lectures). L'adapter du stockage vit dans `src/adapters/storage/`. Le métier, la base et le stockage sont des classes ; chaque action assemble les objets dont elle a besoin.
+Le domaine `fichiers` : `src/core/fichiers/` (le métier), `src/db/fichiers/` (le stockage en base), `src/features/fichiers/` (l'écran, les actions, les lectures). L'adapter du stockage vit dans `src/adapters/storage/`.
 
 - Étape 1 – Le stockage et les variables : `pulse-aidd pile recette fichiers etape 1`
 - Étape 2 – Le métier : entité, erreurs, règles et ports : `pulse-aidd pile recette fichiers etape 2`
@@ -286,7 +286,7 @@ Fonctionnalité: Fichiers
 - [ ] **Tn – Relier le projet au stockage des fichiers** · US-XXX
   - Objectif : le projet a son stockage privé (bucket S3 en Europe si possible, ou dossier du serveur), une table pour ses fichiers et un adapter de stockage
   - Dépend de : —
-  - Fichiers : à créer : `src/core/fichiers/fichier.entity.ts` (classe `Fichier`), `fichier.errors.ts`, `fichier.rules.ts` (classe `ReglesFichier`), `fichier-repository.port.ts` et `stockage-fichiers.port.ts` (interfaces), `src/db/fichiers/fichier.table.ts`, `src/db/fichiers/fichier.repository.ts` (classe `DrizzleFichierRepository`), `src/adapters/storage/storage.adapter.ts` (classe `StockageS3Adapter` ou `StockageDisqueAdapter` ; dossier : `app/api/fichiers/envoi/route.ts`, `app/api/fichiers/lecture/route.ts`), `src/adapters/storage/__tests__/storage.adapter.test.ts`, `src/db/fichiers/__tests__/fichier.repository.test.ts`, migration dans `drizzle/` · à modifier : `src/config/env.ts`, `.env.example`
+  - Fichiers : à créer : `src/core/fichiers/fichier.entity.ts` (classe `Fichier`), `fichier.errors.ts`, `fichier.rules.ts` (classe `ReglesFichier`), `fichier-repository.port.ts` et `stockage-fichiers.port.ts` (interfaces), `src/db/fichiers/fichier.table.ts`, `src/db/fichiers/fichier.repository.ts` (classe `DrizzleFichierRepository`), `src/adapters/storage/storage.adapter.ts` (classe `StockageS3Adapter` ou `StockageDisqueAdapter` ; dossier : `app/api/fichiers/envoi/route.ts`, `app/api/fichiers/lecture/route.ts`), `src/adapters/storage/__tests__/storage.adapter.test.ts`, `src/db/fichiers/__tests__/fichier.repository.test.ts`, migration dans `drizzle/` · à modifier : `src/config/env.ts`, `.env.example`, `tests/helpers/env-de-test.ts` ; dossier : `.gitignore`, `tests/securite.test.ts`
   - Vérification : US-XXX critères 4 et 6 – `npm test` passe ; `npm run db:migrate` crée la table `fichiers`
   - Tests : « Camille ouvre sa facture », « Léo ne peut pas ouvrir la facture de Camille », « La liste de Léo ne contient pas la facture de Camille », « La base refuse à Léo de confirmer ou d'effacer la ligne de Camille », « Un fichier « en_attente » n'apparaît ni dans la liste ni au téléchargement » (intégration) ; « Un refus du stockage lève une erreur de service « stockage » sans la clé de l'objet », « Un objet absent n'est pas une panne : le stockage répond « rien reçu » », « L'adresse d'envoi signe le type et la taille exacts », « L'adresse de lecture force le téléchargement sous un nom nettoyé » (unitaires)
   - Action manuelle : stockage `s3`, créer chez le service le bucket privé, la clé limitée au bucket et la règle CORS, puis remplir `.env` ; stockage `dossier`, tirer `FICHIERS_SECRET`
@@ -300,7 +300,7 @@ Fonctionnalité: Fichiers
 - [ ] **Tn+2 – Retrouver et télécharger ses fichiers** · US-XXX
   - Objectif : une personne voit ses fichiers et les télécharge par un lien temporaire
   - Dépend de : Tn+1
-  - Fichiers : à créer : `src/features/fichiers/queries/lister-fichiers.query.ts`, `queries/trouver-fichier.query.ts`, `components/sections/liste-fichiers.tsx`, `components/containers/liste-fichiers.container.tsx`, `app/api/fichiers/[id]/route.ts`, `app/(connecte)/fichiers/page.tsx`, `e2e/fichiers.spec.ts` · à modifier : `proxy.ts`
+  - Fichiers : à créer : `src/features/fichiers/queries/lister-fichiers.query.ts`, `queries/trouver-fichier.query.ts`, `components/sections/liste-fichiers.tsx`, `components/containers/liste-fichiers.container.tsx`, `app/api/fichiers/[id]/route.ts`, `app/(connecte)/fichiers/page.tsx`, `e2e/fichiers.spec.ts` · à modifier : `proxy.ts`, `next.config.ts` (étape 11)
   - Vérification : US-XXX critères 4 et 5 – envoyer un fichier, le voir dans la liste, le télécharger ; connecté avec un autre compte, `/api/fichiers/<id>` répond « Fichier introuvable. »
   - Tests : « Camille envoie une photo et la voit dans sa liste », « L'envoi échoue en route : un message clair, la page reste en place » (bout en bout) ; « Un lien de téléchargement copié ne sert plus après 5 minutes » (manuel : ouvrir le lien copié en navigation privée après 6 minutes)
   - Action manuelle : stockage `s3`, saisir les variables `S3_…` chez l'hébergeur et ajouter l'adresse du site en ligne à la règle CORS ; stockage `dossier`, les deux variables dans le `.env` du serveur
@@ -311,23 +311,23 @@ Le code des tests : `pulse-aidd pile recette fichiers tests`
 
 - **S1, S2 – Secrets** : `S3_SECRET_ACCESS_KEY` et `FICHIERS_SECRET` restent côté serveur (`server-only`, sans `NEXT_PUBLIC_`). Le navigateur reçoit seulement des adresses signées de 5 minutes. Les pannes du stockage sortent sans secret ni clé d'objet (`ErreurService` à `cause` technique).
 - **S3 – Contrôle d'accès** : chaque requête du repository et chaque action filtrent par `utilisateurId` (venu de la session) ; la clé d'objet commence par l'identifiant de la propriétaire.
-- **S5, S7 – Fichiers** : type (liste blanche) et taille (5 Mo) contrôlés par le schéma Zod de l'action ; la signature PUT fige le type et la taille ; `ConfirmerEnvoi` compare ce que le stockage a reçu et efface tout écart.
+- **S5, S7 – Fichiers** : type (liste blanche) et taille (5 Mo) contrôlés par le schéma Zod de l'action ; la signature PUT fige le type et la taille ; `ConfirmerEnvoi` compare ce que le stockage a reçu, type réel lu dans les premiers octets compris, et efface tout écart.
 - **S6 – Affichage** : le nom du fichier s'affiche comme du texte ; il n'entre jamais dans la clé d'objet ; il est nettoyé avant l'en-tête de téléchargement.
-- **S7 – Stockage privé** : bucket privé, clé limitée à ce bucket ; le Route Handler vérifie la session et la propriétaire avant de signer une adresse GET de 5 minutes. Le fichier est téléchargé (`attachment`), jamais affiché sur le domaine du site. Stockage `dossier` : dossier hors de `public/`, lu et écrit par deux routes à jeton signé de 5 minutes (un envoi n'écrit qu'une fois) ; clé contrôlée avant l'accès au disque. Type réel lu dans le contenu avant confirmation.
-- **S9 – Données personnelles** : la suppression d'un compte efface ses lignes (`onDelete: "cascade"`) ; prévoyez aussi la suppression de ses fichiers (préfixe `<id utilisateur>/` du bucket, ou sous-dossier du même nom).
+- **S7 – Stockage privé** : bucket privé, clé limitée à ce bucket ; le Route Handler vérifie la session et la propriétaire avant de signer une adresse GET de 5 minutes. Le fichier est téléchargé (`attachment`), jamais affiché sur le domaine du site. Stockage `dossier` : dossier hors de `public/`, lu et écrit par deux routes à jeton signé de 5 minutes (un envoi n'écrit qu'une fois) ; clé contrôlée avant l'accès au disque.
+- **S9 – Données personnelles** : la suppression d'un compte efface ses lignes (`onDelete: "cascade"`) ; supprimer aussi ses fichiers (préfixe `<id utilisateur>/` du bucket, ou sous-dossier du même nom).
 
 ## Pièges connus
 
-- **Erreur CORS à l'envoi** : l'adresse de la page (protocole et port compris) doit figurer dans `AllowedOrigins`. Une règle met jusqu'à 30 secondes à s'appliquer. Chaque prévisualisation Vercel a sa propre adresse : ajoutez celles qui servent.
+- **Erreur CORS à l'envoi** : l'adresse de la page (protocole et port compris) doit figurer dans `AllowedOrigins`. Une règle met jusqu'à 30 secondes à s'appliquer. Chaque prévisualisation Vercel a sa propre adresse : ajouter celles qui servent.
 - **403 `SignatureDoesNotMatch`** : le navigateur doit envoyer exactement le `Content-Type` signé (`choisi.type`) et le fichier annoncé (même taille).
-- **Bucket introuvable, ou erreur de nom d'hôte à l'envoi** : le service attend peut-être le nom du bucket dans le chemin de l'adresse : `S3_FORCE_PATH_STYLE=true`. Vérifiez aussi `S3_ENDPOINT` (adresse du service, sans le nom du bucket) et `S3_REGION` (celle du bucket).
-- **Envoi bloqué, console « Refused to connect … violates the following Content Security Policy directive: connect-src »** : l'adresse du service manque à `connect-src`. Vérifiez l'étape « La CSP autorise le service S3 », la présence de `S3_ENDPOINT` et `S3_BUCKET` au moment de la construction (Vercel : Production et Preview ; docker : étape 14), puis reconstruisez. L'hôte bloqué, affiché dans le message, doit être identique à celui écrit dans `connect-src`.
-- **Secret de la clé perdu** : le service l'affiche souvent une seule fois. Créez une nouvelle clé, remplacez-la partout, puis supprimez l'ancienne.
-- **Objet orphelin à la suppression** : `SupprimerFichier` efface la ligne, puis l'objet (la personne ne voit plus jamais un fichier cassé). Si l'effacement de l'objet échoue ensuite, l'objet reste sans ligne : il occupe de la place et rien ne le retrouve. Journalisez l'échec avec la clé (l'erreur de service ne la contient pas) ; une tâche de ménage effacera les objets sans ligne. L'ordre inverse laisserait une ligne vers un objet disparu.
-- **Lignes « en_attente »** : un envoi abandonné laisse une ligne sans fichier. Elle reste invisible ; une tâche de ménage pourra les effacer plus tard.
-- **Type déclaré par le navigateur** : `File.type` vient de l'extension ; le contenu n'est pas inspecté. Le téléchargement forcé (`attachment`) évite qu'un fichier piégé s'exécute dans le site.
-- **Les variables du stockage deviennent obligatoires** : `env` les valide au chargement ; la construction, le site et les tests de bout en bout les exigent. Renseignez-les dans `.env` (une valeur factice suffit tant qu'aucun envoi réel n'a lieu). Construction de vérification sans elles (CI) : `SKIP_ENV_VALIDATION=1 npm run build`.
-- **Stockage `dossier`, `FICHIERS_DOSSIER` relatif** : il se lit depuis le dossier où tourne le site (hébergement serveur : `versions/<date>`, remplacé à chaque mise en ligne) ; en production, un chemin complet, hors des versions. Les fichiers ne sont pas dans la copie de la base : sauvegardez le dossier (ou le volume `fichiers`) à part.
+- **Bucket introuvable, ou erreur de nom d'hôte à l'envoi** : si le service attend le nom du bucket dans le chemin de l'adresse, mettre `S3_FORCE_PATH_STYLE=true`. Vérifier aussi `S3_ENDPOINT` (adresse du service, sans le nom du bucket) et `S3_REGION` (celle du bucket).
+- **Envoi bloqué, console « Refused to connect … violates the following Content Security Policy directive: connect-src »** : l'adresse du service manque à `connect-src`. Vérifier l'étape « La CSP autorise le service S3 », la présence de `S3_ENDPOINT` et `S3_BUCKET` au moment de la construction (Vercel : Production et Preview ; docker : étape 14), puis reconstruire. L'hôte affiché dans le message doit être identique à celui écrit dans `connect-src`.
+- **Secret de la clé perdu** : le service l'affiche souvent une seule fois. Créer une nouvelle clé, la remplacer partout, puis supprimer l'ancienne.
+- **Objet orphelin à la suppression** : `SupprimerFichier` efface la ligne, puis l'objet : l'ordre inverse laisserait à l'écran une ligne vers un objet disparu. Si l'effacement de l'objet échoue, l'objet reste sans ligne : il occupe de la place et rien ne le retrouve. Journaliser l'échec avec l'identifiant du fichier, sans la clé d'objet (elle contient l'identifiant de la personne) ; une tâche de ménage effacera les objets sans ligne.
+- **Lignes « en_attente »** : un envoi abandonné laisse une ligne sans fichier. Elle reste invisible ; une tâche de ménage pourra l'effacer.
+- **Type déclaré par le navigateur** : `File.type` vient de l'extension. `ConfirmerEnvoi` le compare au type lu dans les premiers octets du fichier ; le reste du contenu n'est pas inspecté. Le téléchargement forcé (`attachment`) évite qu'un fichier piégé s'exécute dans le site.
+- **Les variables du stockage deviennent obligatoires** : `env` les valide au chargement ; la construction, le site et les tests de bout en bout les exigent. Les renseigner dans `.env` (une valeur factice suffit tant qu'aucun envoi réel n'a lieu). Construction de vérification sans elles (CI) : `SKIP_ENV_VALIDATION=1 npm run build`.
+- **Stockage `dossier`, `FICHIERS_DOSSIER` relatif** : il se lit depuis le dossier où tourne le site (hébergement serveur : `versions/<date>`, remplacé à chaque mise en ligne) ; en production, donner un chemin complet, hors des versions. Les fichiers ne sont pas dans la copie de la base : sauvegarder le dossier (ou le volume `fichiers`) à part.
 - **Langues** : avec la recette `langues`, la page va sous `app/[locale]/(connecte)/fichiers/` ; `app/api/fichiers/` reste à sa place.
 
 ## Sources
@@ -336,12 +336,12 @@ Le code des tests : `pulse-aidd pile recette fichiers tests`
 - Next.js 16.4, documentation embarquée : `01-app/01-getting-started/15-route-handlers.md` ; `01-app/02-guides/server-actions.md` (corps limité à 1 Mo) ; `01-app/03-api-reference/04-functions/refresh.md`
 - next-safe-action 8.7.3 : `dist/index.d.mts` (`returnServerError`), `dist/hooks.d.mts` (`useAction`, `executeAsync`)
 - `verifier-recettes.js` (connexion → fichiers), le 2026-11-24 : Vercel avec `s3`, serveur avec `dossier` et avec `s3`.
-- Vérifications locales du 2026-10-08 (squelette du pack + recettes `connexion`, `liste`, `email` + cette recette, dans l'architecture hexagonale) : `npm run check`, `npm run typecheck`, `npm test` et `npm run build` (sans les variables du stockage, puis avec des valeurs factices) passent ; `next start` : `/fichiers` et `/api/fichiers/<id>` sans session répondent 307 vers `/connexion`, et `/api/fichiers/pas-un-uuid` répond 404.
+- Essai local du 2026-10-08 (avec `connexion`, `liste` et `email`) : contrôles, types, tests et construction passent ; `next start` : `/fichiers` et `/api/fichiers/<id>` sans session répondent 307 vers `/connexion`, et `/api/fichiers/pas-un-uuid` répond 404.
 
 ## Points à vérifier
 
 - Un envoi réel vers un service S3 (test de bout en bout et parcours manuel) : non exécuté lors de la rédaction (pas de compte).
 - PUT d'une autre taille ou d'un autre type que signés : 403, rien de stocké (constaté sur RustFS le 2026-12-09) ; à constater chez le service choisi.
-- Le nom d'erreur `NotFound` d'un objet absent (`HeadObjectCommand`) : le test de l'adapter le double. Une clé sans le droit de lister le bucket reçoit souvent un refus (403) à la place : d'où ce droit dans les prérequis.
-- `refresh()` dans une action appelée depuis `startTransition` (hors `<form action>`) : la liste doit se mettre à jour ; sinon, appelez `router.refresh()` après `confirmerEnvoiAction`.
-- Essai réel du 2026-10-06 (ancienne organisation, base PGlite, stockage factice) : le test « L'envoi échoue en route » passait 3 fois sur 3, sur ordinateur et sur téléphone ; il a révélé qu'une coupure réseau faisait basculer la page sur l'écran d'erreur (corrigé : `try/catch` autour du `fetch`). Parcours Playwright à rejouer dans la nouvelle organisation.
+- Le nom d'erreur `NotFound` d'un objet absent (`HeadObjectCommand`) : le test de l'adapter le double. Une clé sans le droit de lister le bucket reçoit souvent un refus (403) à la place : d'où ce droit à l'étape 1.
+- `refresh()` dans une action appelée depuis `startTransition` (hors `<form action>`) : la liste doit se mettre à jour ; sinon, appeler `router.refresh()` après `confirmerEnvoiAction`.
+- Les parcours Playwright (`e2e/fichiers.spec.ts`), à rejouer : « L'envoi échoue en route » n'a été essayé que le 2026-10-06, dans l'ancienne organisation du code. Une coupure réseau faisait basculer la page sur l'écran d'erreur ; le `try/catch` autour du `fetch` l'évite.

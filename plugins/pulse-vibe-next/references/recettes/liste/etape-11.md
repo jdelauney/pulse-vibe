@@ -1,6 +1,6 @@
 ### 11. La page, le chargement et l'erreur
 
-Avec Cache Components, tout ce qui lit la requête (session, `searchParams`) ou la base sans cache se place **sous `<Suspense>`**. La page elle-même reste synchrone : elle passe la promesse `searchParams` au container sans l'attendre. Le titre, le formulaire et les squelettes partent tout de suite ; la liste arrive ensuite. La recette n'utilise pas `loading.tsx` : la documentation recommande `<Suspense>` au plus près de la lecture.
+Avec Cache Components, tout ce qui lit la requête (session, `searchParams`) ou la base sans cache se place **sous `<Suspense>`**. La page reste synchrone : elle passe la promesse `searchParams` au container sans l'attendre. Le titre, le formulaire et les squelettes partent tout de suite ; la liste arrive ensuite. Pas de `loading.tsx` : la documentation recommande `<Suspense>` au plus près de la lecture.
 
 <!-- fichier: app/(connecte)/factures/page.tsx -->
 ```tsx
@@ -88,7 +88,7 @@ export default function ErreurFactures({
 }
 ```
 
-Ajoutez enfin l'adresse de la page au `matcher` de `proxy.ts` (racine du projet, recette `connexion`) :
+Dans `proxy.ts` (recette `connexion`), si la recette `langues` ou `csp-stricte` est appliquée : ajouter `"/factures"` à `PAGES_CONNECTEES`. Sinon, ajouter l'adresse de la page au `matcher` :
 
 <!-- remplacer: proxy.ts -->
 ```ts
@@ -106,5 +106,5 @@ Les réponses de cette page dépendent de la session : dans `next.config.ts`, aj
   "/factures/:path*",
 ```
 
-Avec la recette `langues` : voir `connexion`, étape 12.
+Si la recette `langues` est appliquée : y ajouter aussi `"/:langue/factures/:path*"`.
 

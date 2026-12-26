@@ -1,6 +1,6 @@
 ### 3. better-auth côté serveur
 
-**Les mots de passe compromis.** Un mot de passe déjà paru dans une fuite de données est refusé à l'inscription, au changement et au choix d'un nouveau mot de passe. Le service Have I Been Pwned le sait sans recevoir le mot de passe : l'adapter envoie seulement les 5 premiers caractères de son empreinte SHA-1 (k-anonymat), puis compare le reste lui-même. Le port décrit ce que le compte attend ; un test passe une doublure, sans appel réseau.
+**Les mots de passe compromis.** Un mot de passe déjà paru dans une fuite de données est refusé à l'inscription, au changement et au choix d'un nouveau mot de passe. L'adapter envoie à Have I Been Pwned seulement les 5 premiers caractères de l'empreinte SHA-1 du mot de passe (k-anonymat), puis compare le reste lui-même. Un test passe une doublure du port, sans appel réseau.
 
 <!-- fichier: src/core/compte/mot-de-passe-compromis.port.ts -->
 ```ts
@@ -66,7 +66,7 @@ export class HibpMotDePasseAdapter implements DetecteurMotsDePasseCompromis {
 }
 ```
 
-La règle se branche sur better-auth (son crochet `hooks.before`, qui s'applique aussi aux appels `auth.api` des actions). Si le service ne répond pas, le mot de passe est accepté et l'incident journalisé : une panne de Have I Been Pwned ne bloque jamais une inscription.
+La règle se branche sur le crochet `hooks.before` de better-auth, qui s'applique aussi aux appels `auth.api` des actions. Si le service ne répond pas, le mot de passe est accepté et l'incident journalisé : une panne de Have I Been Pwned ne bloque jamais une inscription.
 
 <!-- fichier: src/adapters/auth/mot-de-passe-compromis.ts -->
 ```ts
@@ -116,7 +116,7 @@ export async function refuserMotDePasseCompromis(
 }
 ```
 
-**better-auth.** Il enregistre ses comptes et ses sessions dans la base du projet : son adapter est le seul à importer `src/db/`. Cette exception est déclarée dans `biome.json` (override `src/adapters/auth/**`, architecture.md §3) ; les autres adapters laissent la base aux repositories. L'objet `schema` de l'adaptateur Drizzle se construit ici, à partir des quatre tables.
+**better-auth.** better-auth enregistre ses comptes et ses sessions dans la base du projet : son adapter est le seul à importer `src/db/` (exception déclarée dans `biome.json`, override `src/adapters/auth/**`, architecture.md §3). Il construit l'objet `schema` de l'adaptateur Drizzle à partir des quatre tables.
 
 <!-- fichier: src/adapters/auth/auth.adapter.ts -->
 ```ts
@@ -246,6 +246,6 @@ Base MariaDB : l'adaptateur parle MySQL.
       provider: "mysql",
 ```
 
-`disabledPaths` compare le chemin exact : chaque écriture de better-auth y est nommée (liste lue dans `auth.api` de better-auth 1.7.25). Les chemins à paramètre (`/callback/:id`, sans fournisseur configuré) ne s'y ferment pas. Le test « seuls les chemins de lecture restent ouverts » échoue si une nouvelle version de better-auth ajoute un chemin : le fermer, ou l'ajouter aux chemins ouverts si une recette s'en sert.
+`disabledPaths` compare le chemin exact : chaque écriture de better-auth y est nommée (liste lue dans `auth.api` de better-auth 1.7.25). Les chemins à paramètre (`/callback/:id`, sans fournisseur configuré) ne s'y ferment pas. Si une nouvelle version de better-auth ajoute un chemin, le test « seuls les chemins de lecture restent ouverts » échoue : ajouter ce chemin aux chemins ouverts du test si une recette s'en sert, sinon le fermer dans `disabledPaths`.
 
 Pour lire la session ailleurs (Route Handler, par exemple) : `await getAuth().api.getSession({ headers: request.headers })`.

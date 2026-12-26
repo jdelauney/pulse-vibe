@@ -1,6 +1,6 @@
 ### 5. Les versions de langue pour Google
 
-Chaque page déclare sa propre adresse et celles de ses traductions, elle-même comprise, plus `x-default` (la version française) : Google ignore des liens qui ne sont pas réciproques.
+Chaque page déclare sa propre adresse et celles de ses traductions, elle-même comprise, plus `x-default` (la version française) : Google ignore les liens non réciproques.
 
 <!-- fichier: src/lib/i18n/referencement.ts -->
 ```ts
@@ -26,7 +26,7 @@ export function versionsDeLangue(chemin: string): Record<string, string> {
 }
 ```
 
-L'accueil du squelette devient la page d'exemple : ses métadonnées dépendent de la langue de l'adresse, donc `generateMetadata` remplace `metadata` et l'`alternates` de `metadonneesDePage()`. Chaque autre page publique suit le même modèle, avec son propre chemin (`"/tarifs"`).
+L'accueil du squelette devient la page d'exemple : ses métadonnées dépendent de la langue de l'adresse, donc `generateMetadata` remplace `metadata`, et son `alternates` remplace celui de `metadonneesDePage()`. Chaque autre page publique suit ce modèle, avec son propre chemin (`"/tarifs"`).
 
 <!-- fichier: app/[locale]/page.tsx -->
 ```tsx

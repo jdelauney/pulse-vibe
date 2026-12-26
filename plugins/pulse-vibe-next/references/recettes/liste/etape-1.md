@@ -1,6 +1,6 @@
 ### 1. Le métier : entité, erreurs, règles
 
-Le métier ne dépend de rien d'autre que `src/core/`. Les statuts et les tris y vivent : la table, le repository et l'écran les lisent au même endroit. La facture est une classe (`Facture`) : elle reçoit ses données en lecture seule et les rend sous forme d'objet simple (`FactureVue`) par `versVue()`, la forme qui traverse les frontières (base, écran). La règle du montant porte sur une saisie, pas sur une facture : elle vit dans une classe de règles (`ReglesMontantFacture`).
+Le métier importe seulement `src/core/`. Les statuts et les tris y vivent : la table, le repository et l'écran les lisent au même endroit. La classe `Facture` reçoit ses données en lecture seule ; `versVue()` les rend en objet simple (`FactureVue`), la forme qui passe vers la base et l'écran. La règle du montant porte sur une saisie, pas sur une facture : elle vit dans une classe de règles (`ReglesMontantFacture`).
 
 <!-- fichier: src/core/factures/facture.entity.ts -->
 ```ts

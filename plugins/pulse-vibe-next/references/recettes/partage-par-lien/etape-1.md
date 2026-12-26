@@ -1,6 +1,6 @@
 ### 1. Le métier : jeton, durée, création d'un partage
 
-Le lien contient un **jeton** de 128 bits tiré au hasard : impossible à deviner, même avec des millions d'essais. La base garde seulement son **empreinte** (SHA-256) : une copie de la base ne donne aucun lien valable. Le jeton se montre une seule fois, à la création ; la personne le copie et l'envoie.
+Le lien contient un **jeton** de 128 bits tiré au hasard, impossible à deviner. La base garde seulement son **empreinte** (SHA-256) : une copie de la base ne donne aucun lien valable. Le jeton se montre une seule fois, à la création ; la personne le copie et l'envoie.
 
 Le jeton et son empreinte passent par Web Crypto (`crypto.getRandomValues`, `crypto.subtle`), présent dans Node et dans le navigateur : le métier ne dépend d'aucun paquet.
 
@@ -38,7 +38,7 @@ export async function empreinteDuJeton(jeton: string): Promise<string> {
 }
 ```
 
-La durée se choisit à la création : 7 jours, 30 jours ou sans limite. Un lien sans limite reste valable jusqu'à sa révocation.
+La durée se choisit à la création : 7 jours, 30 jours ou sans limite. Un lien sans limite reste valable jusqu'à sa révocation (« Fermer ce lien » à l'écran).
 
 <!-- fichier: src/core/partages/partage.entity.ts -->
 ```ts

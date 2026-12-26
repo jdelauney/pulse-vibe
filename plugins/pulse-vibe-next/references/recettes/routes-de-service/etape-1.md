@@ -1,6 +1,6 @@
 ### 1. Les secrets
 
-Chaque route de service a son propre secret : une fuite n'en ouvre qu'une. Ils sont **facultatifs** dans `env.ts`, pour que le site se construise sans eux ; une route dont le secret manque répond 503 et l'écrit au journal, sans jamais laisser passer la requête.
+Chaque route de service a son propre secret : une fuite n'en ouvre qu'une. Ils sont **facultatifs** dans `env.ts`, pour que le site se construise sans eux ; une route dont le secret manque répond 503 et note au journal le nom de la variable.
 
 | Nom | Rôle |
 |---|---|
@@ -8,7 +8,7 @@ Chaque route de service a son propre secret : une fuite n'en ouvre qu'une. Ils s
 | `REVALIDATION_SECRET` | Rafraîchissement du cache à la demande, appelé par un outil d'édition ou un script |
 | `WEBHOOK_SECRET` | Signature des événements envoyés par un service extérieur |
 
-Les trois sont générés (`pulse-aidd secrets generer <NOM>`) : 32 caractères au moins, lettres, chiffres, `-` et `_`, sans espace ni retour à la ligne (ils voyagent dans un en-tête). Le secret du webhook se saisit ensuite chez le service qui envoie les événements ; s'il fournit lui-même son secret, c'est celui-là qui va dans `WEBHOOK_SECRET`.
+Les trois sont générés (`pulse-aidd secrets generer <NOM>`) : 32 caractères au moins, lettres, chiffres, `-` et `_`, sans espace ni retour à la ligne (ils voyagent dans un en-tête). Le secret du webhook se saisit ensuite chez le service qui envoie les événements ; si ce service impose le sien, mettre ce dernier dans `WEBHOOK_SECRET` ; s'il fait moins de 32 caractères, abaisser à sa longueur le `min(32)` de cette variable.
 
 <!-- ajout: src/config/env.ts après: server: { -->
 ```ts

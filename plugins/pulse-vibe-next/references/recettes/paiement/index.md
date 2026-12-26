@@ -6,8 +6,8 @@
 
 - Le squelette du pack est en place (`pulse-aidd pile squelette`) : `src/db/db-client.ts` (`getDb()`, type `Db`), `src/config/env.ts` (objet `env`, t3 env), `src/core/shared/result.ts` (`Result`, `ok()`, `echec()`), `src/lib/errors/{erreur-service,reponse-erreur}.ts`, `src/lib/logger.ts`, `tests/helpers/base-de-test.ts` (`creerBaseDeTest()`).
 - La recette `connexion` est faite (`pulse-aidd pile recette connexion`). Elle fournit :
-  - `utilisateurConnecte()` dans `src/features/compte/queries/utilisateur-connecte.query.ts` (renvoie `{ id, nom }`, ou redirige vers `/connexion` sans session) ;
-  - `actionConnectee` dans `src/lib/safe-action.ts` (`ctx.utilisateur` = `{ id, nom }`) ;
+  - `utilisateurConnecte()` dans `src/features/compte/queries/utilisateur-connecte.query.ts` (renvoie `{ id, nom, email }`, ou redirige vers `/connexion` sans session) ;
+  - `actionConnectee` dans `src/lib/safe-action.ts` (`ctx.utilisateur` = `{ id, nom, email }`) ;
   - la table `user` dans `src/db/compte/auth.table.ts` ;
   - le groupe de routes `app/(connecte)/` et le renvoi rapide `proxy.ts` (racine du projet) ;
   - la variable `BETTER_AUTH_URL`.
@@ -50,15 +50,13 @@ STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 ```
 
-Le secret de webhook du poste et celui du site en ligne sont **différents** : chacun garde le sien.
-
 ## Fichiers créés ou modifiés
 
 | Fichier | Rôle |
 |---|---|
-| `src/config/env.ts`, `.env.example` (modifiés) | Les deux variables Stripe |
+| `src/config/env.ts`, `.env.example`, `tests/helpers/env-de-test.ts` (modifiés) | Les deux variables Stripe |
 | `src/core/paiement/commande.entity.ts` | Classe `Commande` (et `CommandeVue`), statuts, offre, événement de paiement, résultat de confirmation |
-| `src/core/paiement/paiement.errors.ts` | Code de l'erreur attendue (signature invalide) |
+| `src/core/paiement/paiement.errors.ts` | Codes des erreurs attendues (signature invalide, offre déjà payée) |
 | `src/core/paiement/commande-repository.port.ts` | Interface `CommandeRepository` : ce que les use-cases attendent de la base |
 | `src/core/paiement/passerelle-paiement.port.ts` | Interface `PasserellePaiement` : ce que les use-cases attendent de Stripe |
 | `src/core/paiement/use-cases/ouvrir-paiement.use-case.ts` | Classe `OuvrirPaiement` : crée la commande, ouvre la page de paiement, relie les deux |
@@ -77,7 +75,10 @@ Le secret de webhook du poste et celui du site en ligne sont **différents** : c
 | `src/features/paiement/components/containers/statut-paiement.container.tsx` | Lit la session et la commande |
 | `app/api/stripe/webhook/route.ts` | Réception des webhooks (délègue à `features/paiement/webhooks/`) |
 | `app/(connecte)/paiement/page.tsx`, `app/(connecte)/paiement/merci/page.tsx` | Pages « Paiement » et « Merci » |
+| `src/lib/helpers/format/format.ts` (sans la recette `liste`) | `formaterMontant()` |
 | `proxy.ts` (modifié) | `"/paiement/:path*"` dans le `matcher` |
+| `next.config.ts` (modifié) | `"/paiement/:path*"` dans `cheminsPrives` (sans cache) |
+| `tests/securite.test.ts` (modifié) | Route du webhook dans `ROUTES_SANS_ORIGINE` |
 | `src/core/paiement/use-cases/__tests__/ouvrir-paiement.use-case.test.ts`, `confirmer-paiement.use-case.test.ts` | Tests unitaires des use-cases (doublures qui implémentent les interfaces) |
 | `src/adapters/payment/__tests__/payment.adapter.test.ts` | Tests de `StripePaiementAdapter` (Stripe doublé, signatures réelles) |
 | `src/db/paiement/__tests__/commande.repository.test.ts` | Tests d'intégration sur la base de test |
@@ -302,21 +303,21 @@ Fonctionnalité: Paiement
 - [ ] **Tn – Enregistrer les commandes** · US-XXX
   - Objectif : la base garde les commandes et les événements Stripe déjà traités
   - Dépend de : —
-  - Fichiers : à créer : `src/core/paiement/commande.entity.ts`, `paiement.errors.ts`, `commande-repository.port.ts`, `src/db/paiement/commande.table.ts`, `evenement-stripe.table.ts`, `commande.repository.ts`, `src/db/paiement/__tests__/commande.repository.test.ts`, migration dans `drizzle/` · à modifier : `src/config/env.ts`, `.env.example`
+  - Fichiers : à créer : `src/core/paiement/commande.entity.ts`, `paiement.errors.ts`, `commande-repository.port.ts`, `src/db/paiement/commande.table.ts`, `evenement-stripe.table.ts`, `commande.repository.ts`, `src/db/paiement/__tests__/commande.repository.test.ts`, migration dans `drizzle/` · à modifier : `src/config/env.ts`, `.env.example`, `tests/helpers/env-de-test.ts`
   - Vérification : US-XXX critères 1 à 3 et 9 – `npm test` passe ; `npm run db:migrate` crée les tables `commande` et `evenement_stripe`
   - Tests : « Paiement de 19 € confirmé… », « Le même événement reçu deux fois… », « Un montant différent… », « Léo ne voit pas la commande de Camille » (intégration)
   - Action manuelle : créer le compte Stripe, rester en mode test, copier la clé secrète de test dans `.env`
 - [ ] **Tn+1 – Payer sur la page de Stripe** · US-XXX
   - Objectif : une personne connectée clique sur « Payer » et arrive sur la page de paiement de Stripe
   - Dépend de : Tn
-  - Fichiers : à créer : `src/core/paiement/passerelle-paiement.port.ts`, `src/core/paiement/use-cases/ouvrir-paiement.use-case.ts`, `src/adapters/payment/payment.adapter.ts`, `src/features/paiement/constants/offre.ts`, `actions/payer.action.ts`, `components/sections/bouton-payer.tsx`, `components/containers/bouton-payer.container.tsx`, `components/containers/offre-paiement.container.tsx`, `app/(connecte)/paiement/page.tsx`, `src/core/paiement/use-cases/__tests__/ouvrir-paiement.use-case.test.ts`, `src/adapters/payment/__tests__/payment.adapter.test.ts` · à modifier : `proxy.ts`
-  - Vérification : US-XXX critère 6 – « Payer 19,00 € » ouvre la page Stripe avec « Accès complet » et 19,00 €
+  - Fichiers : à créer : `src/core/paiement/passerelle-paiement.port.ts`, `src/core/paiement/use-cases/ouvrir-paiement.use-case.ts`, `src/adapters/payment/payment.adapter.ts`, `src/features/paiement/constants/offre.ts`, `actions/payer.action.ts`, `components/sections/bouton-payer.tsx`, `components/containers/bouton-payer.container.tsx`, `components/containers/offre-paiement.container.tsx`, `app/(connecte)/paiement/page.tsx`, `src/core/paiement/use-cases/__tests__/ouvrir-paiement.use-case.test.ts`, `src/adapters/payment/__tests__/payment.adapter.test.ts`, `src/lib/helpers/format/format.ts` (sans la recette `liste`) · à modifier : `proxy.ts`, `next.config.ts`
+  - Vérification : US-XXX critères 6, 7 et 10 – « Payer 19,00 € » ouvre la page Stripe avec « Accès complet » et 19,00 €
   - Tests : « Camille ouvre le paiement… », « Deux onglets… », « Offre déjà payée… », « La session est ouverte avec le prix du serveur… », « Un refus de Stripe lève une erreur de service « paiement »… » (unitaires) ; le parcours Stripe se vérifie à la main (« Camille paie avec la carte de test 4242… »)
 - [ ] **Tn+2 – Confirmer le paiement par webhook** · US-XXX
   - Objectif : un paiement réussi passe la commande en « payée », une seule fois, et la page « Merci » l'affiche
   - Dépend de : Tn+1
-  - Fichiers : à créer : `src/core/paiement/use-cases/confirmer-paiement.use-case.ts`, `src/features/paiement/webhooks/stripe-paiement.webhook.ts`, `queries/commande-par-session.query.ts`, `components/sections/statut-paiement.tsx`, `components/containers/statut-paiement.container.tsx`, `app/api/stripe/webhook/route.ts`, `app/(connecte)/paiement/merci/page.tsx`, `src/core/paiement/use-cases/__tests__/confirmer-paiement.use-case.test.ts`, `src/features/paiement/webhooks/__tests__/stripe-paiement.webhook.test.ts`
-  - Vérification : US-XXX critères 1 à 5 – avec `stripe listen`, payer avec 4242 : « Paiement reçu » ; avec 4000 0000 0000 0002 : refus, commande en attente
+  - Fichiers : à créer : `src/core/paiement/use-cases/confirmer-paiement.use-case.ts`, `src/features/paiement/webhooks/stripe-paiement.webhook.ts`, `queries/commande-par-session.query.ts`, `components/sections/statut-paiement.tsx`, `components/containers/statut-paiement.container.tsx`, `app/api/stripe/webhook/route.ts`, `app/(connecte)/paiement/merci/page.tsx`, `src/core/paiement/use-cases/__tests__/confirmer-paiement.use-case.test.ts`, `src/features/paiement/webhooks/__tests__/stripe-paiement.webhook.test.ts` · à modifier : `tests/securite.test.ts`
+  - Vérification : US-XXX critères 1 à 5, 7 et 8 – avec `stripe listen`, payer avec 4242 : « Paiement reçu » ; avec 4000 0000 0000 0002 : refus, commande en attente
   - Tests : « Un message correctement signé est accepté », « Un message à la signature fausse est refusé », « Un message refusé n'écrit ni son contenu ni sa signature dans le journal », « Une panne de la base répond 500… », « Un paiement encaissé est transmis aux commandes », « Un événement sans paiement encaissé est ignoré » (unitaires, doublures) ; « Un paiement différé (non payé) ne confirme rien » (unitaire)
   - Attention : lire le corps avec `lireCorpsBorne` avant toute autre lecture ; un `JSON.parse` puis `JSON.stringify` casse la signature
   - Action manuelle : lancer `stripe listen` et copier le secret `whsec_…` dans `.env`
@@ -325,7 +326,7 @@ Fonctionnalité: Paiement
   - Dépend de : Tn+2
   - Fichiers : aucun
   - Vérification : US-XXX critère 1 – payer avec 4242 sur le site en ligne : « Paiement reçu »
-  - Action manuelle : créer la destination de webhook dans Stripe ; saisir `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` dans Vercel ; redéployer
+  - Action manuelle : créer la destination de webhook dans Stripe ; saisir `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` chez l'hébergeur (Vercel, ou `.env` du serveur) ; redéployer
 
 ## Tests
 Le code des tests : `pulse-aidd pile recette paiement tests`
@@ -335,22 +336,20 @@ Le code des tests : `pulse-aidd pile recette paiement tests`
 - **S3, S4 – Accès** : `payerAction` est une action connectée ; la commande porte `utilisateurId` venu de la session ; le repository filtre par `utilisateurId` ; la page « Merci » lit seulement une commande de la personne connectée.
 - **S5 – Validation** : le prix vient de `OFFRE`, côté serveur ; le webhook compare le montant payé (`amount_total`) et sa devise (`currency`) à ceux de la commande. Les adresses de retour de Stripe partent de `BETTER_AUTH_URL`, jamais d'un en-tête de la requête.
 - **S10 – Doublons et abus** : une offre déjà payée est refusée, et une page de paiement encore ouverte est rendue au lieu d'en ouvrir une seconde ; avec la recette `limite`, 5 ouvertures du paiement par 10 minutes et par compte (étape 7 de `limite`). L'identifiant d'événement est la clé primaire de `evenement_stripe`, écrit dans la même transaction que la mise à jour ; seule une commande `en_attente` passe en `payee`.
-- **S11 – Messages d'erreur** : un webhook mal signé reçoit « Signature invalide. », sans détail, et le journal ne reçoit ni le corps ni la signature, seulement l'identifiant de l'événement pour un message accepté (Stripe ne transmet pas les numéros de carte). Une panne répond par un message générique (`reponseErreur()`).
-- Le statut « payée » vient **seulement** du webhook signé, jamais de l'arrivée sur `/paiement/merci`.
+- **S11 – Messages d'erreur** : un webhook mal signé reçoit « Signature invalide. », sans détail. Le journal ne reçoit ni le corps ni la signature ; pour un message accepté, il note l'identifiant, le type et le résultat de l'événement. Une panne répond par un message générique (`reponseErreur()`).
 
 ## Pièges connus
 
 - **Signature toujours invalide** : le corps a été lu deux fois ou transformé. Lire le corps avec `lireCorpsBorne` une fois et le passer tel quel à l'adapter.
-- **Mauvais secret de webhook** : `stripe listen` donne le secret du poste ; la destination du site en ligne a le sien.
+- **Mauvais secret de webhook** : `stripe listen` donne le secret du poste ; la destination du site en ligne a le sien, **différent**.
 - **« Paiement en cours de confirmation » qui reste affiché en local** : `stripe listen` doit tourner pendant le paiement.
 - **Événements en double ou dans le désordre** : Stripe peut renvoyer un événement (jusqu'à trois jours en mode réel, trois fois en quelques heures en bac à sable) et ne garantit pas l'ordre. La table `evenement_stripe` absorbe les doublons.
 - **Paiements différés** (prélèvement, virement) : `checkout.session.completed` arrive avec `payment_status` à `unpaid` ; la commande passe en `payee` à l'événement `checkout.session.async_payment_succeeded`.
 - **`payment_method_types`** : retiré de la création de session dans stripe 23. Les moyens de paiement se règlent dans le tableau de bord Stripe.
-- **Client Stripe créé à la première utilisation** : la construction ne contacte jamais Stripe.
-- **Les deux variables Stripe deviennent obligatoires** : `env` les valide au chargement. Renseignez-les dans `.env` (une valeur factice commençant par `sk_` et `whsec_` suffit tant qu'aucun paiement réel n'a lieu) avant de construire ou de lancer le site. Construction de vérification sans elles (CI) : `SKIP_ENV_VALIDATION=1 npm run build`.
+- **Les deux variables Stripe deviennent obligatoires** : `env` les valide au chargement. Renseignez-les dans `.env` (une valeur factice commençant par `sk_` et `whsec_` suffit tant qu'aucun paiement n'est essayé, même en mode test) avant de construire ou de lancer le site. Construction de vérification sans elles (CI) : `SKIP_ENV_VALIDATION=1 npm run build`.
 - **Commande « en_attente » restée seule** : si Stripe échoue après la création de la commande, la ligne reste « en_attente », sans session. Elle est invisible pour la personne et ne passe jamais « payee » ; une tâche de ménage pourra l'effacer plus tard.
 - **Événement ignoré, puis renvoyé** : un événement dont le montant ne correspond pas est noté comme reçu, la commande reste « en_attente ». Si Stripe le renvoie, la réponse est « deja_traite » : la commande ne change pas. Corrigez la cause (montant, commande) puis relancez un **nouveau** paiement.
-- **Un webhook en panne répond 500 ou 503** : Stripe renvoie le message plus tard ; la table `evenement_stripe` garantit qu'il ne compte qu'une fois.
+- **Un webhook en panne répond 500 ou 503** : Stripe renvoie le message plus tard.
 - **Langues** : avec la recette `langues`, `success_url` et `cancel_url` restent les adresses françaises (sans préfixe), toujours valides ; les pages vont sous `app/[locale]/(connecte)/paiement/` et `app/api/stripe/` reste à sa place.
 
 ## Sources

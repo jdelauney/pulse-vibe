@@ -1,6 +1,6 @@
 ### 9. Les contrôles de filtre et de pagination (containers client)
 
-Ils lisent et écrivent l'état de l'adresse (`useQueryStates`) : ce sont des containers. `shallow: false` demande au serveur de refaire la liste à chaque changement d'adresse. `startTransition` donne l'indicateur « Mise à jour… ». Chaque changement de filtre ramène à la page 1.
+Ces contrôles lisent et écrivent l'état de l'adresse (`useQueryStates`) : ce sont des containers. `shallow: false` fait refaire la liste par le serveur à chaque changement d'adresse. `startTransition` donne l'indicateur « Mise à jour… ». Chaque changement de filtre ramène à la page 1.
 
 <!-- fichier: src/features/factures/components/containers/filtres-factures.container.tsx -->
 ```tsx

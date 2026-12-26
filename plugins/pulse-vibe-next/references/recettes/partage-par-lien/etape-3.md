@@ -1,6 +1,6 @@
 ### 3. Le repository
 
-Toute la lecture et l'écriture des liens. Deux conditions reviennent partout :
+Le repository porte toute la lecture et l'écriture des liens. Deux conditions reviennent partout :
 
 - **la propriété** : la personne connectée ne crée, ne voit et ne révoque que les liens de ses propres factures (`utilisateurId` vient de la session) ;
 - **l'ouverture** : un lien compte seulement s'il n'est ni révoqué ni expiré, vérifié par la base à chaque lecture. Une révocation vaut donc tout de suite, sans cache à vider.

@@ -271,7 +271,7 @@ export async function exigerLimiteParAdresse(
 }
 ```
 
-8. Le test de panne d'Upstash et le test des variables (section « Tests »), puis `npm test`.
+8. Ajouter le test de panne d'Upstash et le test des variables (section « Tests »), puis lancer `npm test`.
 9. Dans Vercel, saisir les trois variables pour Production et Preview, puis redéployer. Une même base peut servir en local et en ligne : les compteurs sont alors partagés.
 
 #### Si Upstash est indisponible
@@ -281,5 +281,5 @@ La recette **laisse passer** la requête et écrit une erreur dans le journal. D
 - Upstash répond trop lentement : au bout de `timeout` (2 secondes), la bibliothèque répond elle-même `success: true` (raison `timeout`).
 - Upstash est injoignable (erreur réseau) : `verifierLimite` attrape l'erreur, la journalise et autorise.
 
-Le site reste ainsi utilisable pendant une panne. La base se comporte de la même façon. Pour un formulaire très exposé, refuser à la place est possible : remplacer le `return { autorise: true }` du `catch` de `verifierLimite` par un refus. C'est une décision de la personne.
+La base se comporte de la même façon. Si la personne décide de refuser les envois pendant une panne (formulaire très exposé), remplacer le `return { autorise: true }` du `catch` de `verifierLimite` par un refus.
 

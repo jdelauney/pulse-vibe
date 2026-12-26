@@ -1,6 +1,6 @@
 ### 6. Les messages
 
-Dictionnaires dans `src/lib/i18n/messages/` ; les mêmes clés dans les deux langues ; un espace de noms par écran ou par composant.
+Écrire les mêmes clés dans les deux langues, avec un espace de noms par écran ou par composant.
 
 `src/lib/i18n/messages/fr.json` :
 

@@ -1,6 +1,6 @@
 ### 11. Supprimer son compte
 
-Deux temps : dans « Mon compte », la personne demande la suppression et reçoit un lien par e-mail ; le lien ouvre une page qui dit ce qui va disparaître et demande une dernière confirmation. Le compte part alors avec toutes ses données, la session se ferme, et une page le confirme.
+En deux temps : dans « Mon compte », la personne demande la suppression et reçoit un lien par e-mail ; le lien ouvre une page qui dit ce qui va disparaître et demande une dernière confirmation. Après cette confirmation, le compte et toutes ses données sont effacés, la session se ferme, et une page l'annonce.
 
 <!-- fichier: src/features/compte/actions/demander-suppression-compte.action.ts -->
 ```ts
@@ -283,4 +283,4 @@ export default function PageCompteSupprime() {
 }
 ```
 
-`/compte/supprimer` est couverte par le `matcher` de `proxy.ts` (`/compte/:path*`). Lien ouvert sans session : la personne passe par la connexion, puis rouvre le lien de l'e-mail.
+Le `matcher` de `proxy.ts` (`/compte/:path*`) couvre déjà `/compte/supprimer`. Si le lien est ouvert sans session, la personne passe par la connexion, puis rouvre le lien de l'e-mail.

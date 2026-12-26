@@ -1,6 +1,6 @@
 ### 3. La table et la migration
 
-Une ligne par règle et par adresse IP. `drizzle.config.ts` lit déjà `src/db/*/*.table.ts`.
+Une ligne par règle et par identifiant : adresse IP, compte ou empreinte d'adresse e-mail. `drizzle.config.ts` lit déjà `src/db/*/*.table.ts`.
 
 <!-- fichier: src/db/limite/limite.table.ts base: neon,postgres -->
 ```ts

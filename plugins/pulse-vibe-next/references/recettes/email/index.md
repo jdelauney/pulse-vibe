@@ -4,8 +4,8 @@
 
 ## Prérequis
 
-- Recettes `connexion` et `envoi-email` appliquées : `creerAuth`, `getAuth`, actions `inscrire` et `connecter`, `CompteContainer`, aides Playwright `e2e/aides/connexion.ts` (recette `connexion`) ; `EnvoyeurEmail`, `getEnvoyeurEmail()`, Mailpit et l'aide Playwright `e2e/aides/mailpit.ts` (recette `envoi-email`). Les composants `Field`, `Input`, `Button` et le client d'action du squelette sont ceux de `connexion`.
-- Vérifiée automatiquement par la CI du pack, à chaque modification et chaque semaine, aux dernières versions (chaîne `connexion,envoi-email,email` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration, construction. Les tests de bout en bout (`e2e/email.spec.ts`, avec Mailpit) se lancent à la main ; l'envoi par un vrai serveur SMTP reste un essai à la main.
+- Recettes `connexion` et `envoi-email` appliquées : `creerAuth`, `getAuth`, actions `inscrire` et `connecter`, `CompteContainer`, aides Playwright `e2e/aides/connexion.ts` (recette `connexion`) ; `EnvoyeurEmail`, `getEnvoyeurEmail()`, Mailpit et l'aide Playwright `e2e/aides/mailpit.ts` (recette `envoi-email`). Les composants `Field`, `Input`, `Button` et le client d'action sont ceux de `connexion`.
+- Vérifiée automatiquement par la CI du pack (chaîne `connexion,envoi-email,email` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration, construction. Les tests de bout en bout (`e2e/email.spec.ts`, avec Mailpit) se lancent à la main ; l'envoi par un vrai serveur SMTP reste un essai à la main.
 
 ## Variables d'environnement
 
@@ -47,9 +47,9 @@ Le parcours une fois la recette en place :
 1. Camille s'inscrit : l'écran affiche « Compte créé. Ouvrez l'e-mail… ». Aucune session n'est ouverte.
 2. Elle clique sur le lien de l'e-mail (`/api/auth/verify-email?token=…`, valable 1 heure) : better-auth confirme l'adresse et l'envoie sur `/adresse-verifiee` (« Adresse vérifiée, vous pouvez vous connecter »), sans ouvrir de session. Elle se connecte.
 3. Si elle se connecte avant de confirmer, la connexion est refusée et un nouvel e-mail de confirmation part.
-4. Mot de passe oublié : elle reçoit un lien `/api/auth/reset-password/<jeton>` ; better-auth la renvoie sur `/nouveau-mot-de-passe?token=…` (ou `?error=INVALID_TOKEN` si le lien a expiré), où elle choisit un nouveau mot de passe.
+4. Si elle a oublié son mot de passe : elle reçoit un lien `/api/auth/reset-password/<jeton>` ; better-auth la renvoie sur `/nouveau-mot-de-passe?token=…` (ou `?error=INVALID_TOKEN` si le lien a expiré), où elle choisit un nouveau mot de passe.
 5. Dans « Mon compte », elle change d'adresse : la nouvelle reçoit un lien de confirmation, l'ancienne une alerte. L'adresse change au clic.
-6. Dans « Mon compte », elle demande la suppression de son compte : un lien arrive, ouvre `/compte/supprimer`, qui demande une dernière confirmation. Le compte et ses données sont effacés, puis `/compte-supprime` le confirme.
+6. Dans « Mon compte », elle demande la suppression de son compte : elle reçoit un lien vers `/compte/supprimer`, qui demande une dernière confirmation. Le compte et ses données sont effacés, puis `/compte-supprime` l'annonce.
 
 - Étape 1 – Mailpit lancé : `pulse-aidd pile recette email etape 1`
 - Étape 2 – L'envoi, de la recette `envoi-email` : `pulse-aidd pile recette email etape 2`
@@ -213,10 +213,10 @@ Fonctionnalité: E-mails du compte
 - [ ] **Tn+1 – Confirmer l'adresse à l'inscription** · US-XXX
   - Objectif : une personne confirme son adresse par e-mail avant sa première connexion
   - Dépend de : Tn
-  - Fichiers : à modifier : `src/adapters/auth/auth.adapter.ts`, `src/features/compte/actions/inscrire.action.ts`, `src/features/compte/actions/connecter.action.ts`, `src/features/compte/components/sections/formulaire-inscription.tsx`, `src/features/compte/components/containers/inscription.container.tsx`, `src/adapters/auth/__tests__/auth.adapter.test.ts` · à créer : `src/adapters/auth/__tests__/auth-email.test.ts`, `src/features/compte/components/containers/adresse-verifiee.container.tsx`, `app/(public)/adresse-verifiee/page.tsx`
+  - Fichiers : à modifier : `src/adapters/auth/auth.adapter.ts`, `src/features/compte/actions/inscrire.action.ts`, `src/features/compte/actions/connecter.action.ts`, `src/features/compte/components/sections/formulaire-inscription.tsx`, `src/features/compte/components/containers/inscription.container.tsx`, `src/adapters/auth/__tests__/auth.adapter.test.ts`, `e2e/aides/connexion.ts` · à créer : `src/adapters/auth/__tests__/auth-email.test.ts`, `src/features/compte/components/containers/adresse-verifiee.container.tsx`, `app/(public)/adresse-verifiee/page.tsx`
   - Vérification : US-XXX critères 1 et 2 – s'inscrire, ouvrir l'e-mail dans Mailpit, cliquer : « Adresse vérifiée, vous pouvez vous connecter » s'affiche ; se connecter
   - Tests : « Adresse non confirmée : la connexion est refusée… », « Le lien confirme l'adresse sans ouvrir de session… », « La propriétaire de l'adresse est prévenue par e-mail » (intégration)
-  - Attention : les comptes créés avant cette tâche n'ont pas d'adresse confirmée ; les supprimer de la base de développement
+  - Attention : les comptes créés avant cette tâche n'ont pas d'adresse confirmée ; les supprimer de la base de développement ; adapter `e2e/aides/connexion.ts` dans cette tâche (`pulse-aidd pile recette email tests`), sinon les parcours existants échouent à la connexion
 - [ ] **Tn+2 – Remplacer un mot de passe oublié** · US-XXX
   - Objectif : une personne qui a oublié son mot de passe en choisit un nouveau
   - Dépend de : Tn+1
@@ -234,7 +234,7 @@ Fonctionnalité: E-mails du compte
 - [ ] **Tn+4 – Parcours de bout en bout avec Mailpit** · US-XXX
   - Objectif : les parcours avec e-mail sont vérifiés automatiquement
   - Dépend de : Tn+3
-  - Fichiers : à créer : `e2e/email.spec.ts` · à modifier : `e2e/aides/connexion.ts`
+  - Fichiers : à créer : `e2e/email.spec.ts`
   - Vérification : US-XXX critères 1, 3, 6 et 7 – Mailpit lancé, `npm run test:e2e` passe
   - Tests : « Camille s'inscrit, confirme son adresse, puis se connecte », « Camille choisit un nouveau mot de passe depuis l'e-mail reçu », « Camille change d'adresse… », « Camille supprime son compte » (bout en bout)
 - [ ] **Tn+5 – Envoyer les e-mails du site en ligne** · US-XXX
@@ -242,35 +242,35 @@ Fonctionnalité: E-mails du compte
   - Dépend de : Tn+4
   - Fichiers : aucun
   - Vérification : US-XXX critère 1 – s'inscrire sur le site en ligne avec sa propre adresse : l'e-mail arrive
-  - Action manuelle : les variables de la recette `envoi-email` saisies dans Vercel (sa tâche « Envoyer les e-mails du site en ligne »), puis redéployer
+  - Action manuelle : vérifier que les variables de la recette `envoi-email` sont saisies chez l'hébergeur (sa tâche « Envoyer les e-mails du site en ligne »), puis redéployer
 
 ## Tests
 Le code des tests : `pulse-aidd pile recette email tests`
 ## Points de sécurité
 
 - **S1, S2 – Secrets et clés côté client** : ceux du serveur d'e-mail, réglés par la recette `envoi-email`.
-- **S5 – Validation des entrées** : chaque formulaire passe par un schéma Zod dans son action ; `disabledPaths` ferme toutes les adresses HTTP d'écriture de better-auth (lien, mot de passe, adresse, suppression) ; restent ouverts les deux liens reçus par e-mail.
+- **S5 – Validation des entrées** : chaque formulaire passe par un schéma Zod dans son action. `disabledPaths` ferme toutes les adresses HTTP d'écriture de better-auth (lien, mot de passe, adresse, suppression) ; seuls les deux liens reçus par e-mail restent ouverts.
 - **S6 – Affichage sans injection** : chaque valeur insérée dans le HTML d'un e-mail passe par `echapperHtml`, dans `EmailsCompte`.
 - **S9 – Données personnelles** : le journal de la recette `envoi-email` note l'identifiant du message et le nombre de destinataires, sans adresse, sujet ni lien (le lien contient un jeton). L'e-mail de confirmation d'adresse, qui part vers une adresse pas encore prouvée, ne reprend pas le nom saisi : personne ne fait porter son texte par le domaine du site. L'`ErreurService` ne garde, de l'erreur du serveur SMTP, que `code`, `command` et `responseCode` : ni son texte, ni l'adresse du destinataire, ni le lien.
-- **S10 – Abus et coûts** : inscription et « mot de passe oublié » déclenchent des e-mails à la demande d'un inconnu ; changement d'adresse et suppression, à la demande d'une personne connectée. Appliquez la recette `limite` avant l'ouverture au public.
+- **S10 – Abus et coûts** : inscription et « mot de passe oublié » déclenchent des e-mails à la demande d'un inconnu ; changement d'adresse et suppression, à la demande d'une personne connectée. Appliquer la recette `limite` avant l'ouverture au public.
 - **S11 – Messages d'erreur** : inscription, « mot de passe oublié » et changement d'adresse répondent la même chose qu'un compte existe ou non ; l'envoi part après la réponse (`after()`). Une connexion refusée est journalisée avec son motif, sans l'adresse.
 - Liens courts : 1 heure pour la confirmation d'adresse, le mot de passe et la suppression ; ceux du mot de passe et de la suppression servent une seule fois. Le lien de confirmation n'ouvre pas de session : un lien volé ne donne pas accès au compte. Un nouveau mot de passe ferme les autres sessions.
-- **Changement d'adresse** : l'adresse change seulement quand la nouvelle confirme ; l'ancienne reçoit une alerte, que la nouvelle soit libre ou non.
-- **Suppression du compte** : demandée connecté, confirmée par un lien reçu à l'adresse du compte, puis par un dernier clic. Sessions, comptes et chaque table métier liée à `user.id` en cascade partent avec lui. Le jeton du lien est lié au compte qui l'a demandé : présenté par une autre session, il est refusé (`INVALID_TOKEN`, lu dans better-auth 1.7.29 et prouvé par un test).
+- **Changement d'adresse** : effectif seulement au clic sur le lien reçu à la nouvelle adresse ; l'ancienne reçoit une alerte, que la nouvelle soit libre ou non.
+- **Suppression du compte** : demandée une fois connecté, confirmée par un lien reçu à l'adresse du compte, puis par un dernier clic. Les sessions, les comptes et les lignes de chaque table métier liée à `user.id` en cascade s'effacent aussi. Le jeton du lien est lié au compte qui l'a demandé : présenté par une autre session, il est refusé (`INVALID_TOKEN`, lu dans better-auth 1.7.29 et prouvé par un test).
 - **S5 – Adresses de retour des liens** : better-auth vérifie le `callbackURL` des liens de confirmation d'adresse et de mot de passe : un chemin du site, ou une adresse de `trustedOrigins` (`BETTER_AUTH_URL`) ; tout autre site est refusé (`INVALID_CALLBACK_URL`), et les chemins `//…` ou `/\…` aussi (lu dans better-auth 1.7.29).
 
 ## Pièges connus
 
-- **Serveur d'e-mail (port, Mailpit, mot de passe d'application, indésirables)** : pièges de la recette `envoi-email`.
-- **Mailpit éteint** : l'envoi échoue en silence côté écran (better-auth journalise « Failed to run background task », avec l'`ErreurService` du transport). Lancez `mailpit` avant `npm run dev` et avant `npm run test:e2e`.
-- **Comptes créés avant la recette** : leur adresse n'est pas confirmée ; ils ne peuvent plus se connecter. En développement, supprimez-les. En ligne, la connexion leur envoie un e-mail de confirmation (`sendOnSignIn`).
-- **`authClient.requestPasswordReset`, `changeEmail` ou `deleteUser` répond 404** : ces adresses sont fermées par `disabledPaths`. Passez par les actions de `src/features/compte/actions/`.
-- **Lien de suppression ouvert sans session** (autre navigateur, téléphone) : la page renvoie vers la connexion ; une fois connecté, rouvrir le lien de l'e-mail (valable 1 heure).
+- **Serveur d'e-mail** (port, mot de passe d'application, indésirables) : pièges de la recette `envoi-email`.
+- **Mailpit éteint** : l'envoi échoue en silence côté écran (better-auth journalise « Failed to run background task », avec l'`ErreurService` du transport). Lancer `mailpit` avant `npm run dev` et avant `npm run test:e2e`.
+- **Comptes créés avant la recette** : leur adresse n'est pas confirmée ; ils ne peuvent plus se connecter. En développement, les supprimer. En ligne, la connexion leur envoie un e-mail de confirmation (`sendOnSignIn`).
+- **`authClient.requestPasswordReset`, `changeEmail` ou `deleteUser` répond 404** : ces adresses sont fermées par `disabledPaths`. Passer par les actions de `src/features/compte/actions/`.
+- **Lien de suppression ouvert sans session** (autre navigateur, téléphone) : la page renvoie vers la connexion ; se connecter, puis rouvrir le lien (valable 1 heure).
 - **Données d'une table métier restées après une suppression** : sa colonne `utilisateurId` doit référencer `user.id` avec `onDelete: "cascade"` (recette `connexion`, étape 2). Un fichier rangé ailleurs (service S3 ou dossier du serveur, recette `fichiers`) reste à effacer par `user.deleteUser.beforeDelete`.
 - **`after()` hors d'une requête** : `tacheDeFond` reste absent dans `creerAuth` pour les tests ; seul `getAuth()` le fournit.
 - **`creerAuth` sans `envoyeur`** : l'option est obligatoire. `getAuth()` passe `getEnvoyeurEmail()` ; un test qui appelle `creerAuth` passe une doublure (`envoyeur: { async envoyer() {} }`).
-- **`npm run check` signale `noRestrictedImports` dans `src/core/compte/`** : les contenus d'e-mails (`EmailsCompte`) n'importent rien hors de `src/core/`. Gardez-les sans Next, sans Nodemailer, sans `@src/lib`.
-- **Langues** : avec la recette `langues`, les nouvelles pages vont sous `app/[locale]/(public)/` (et `app/[locale]/(connecte)/`), et leur `PageProps` prend la clé `"/[locale]/…"`.
+- **`npm run check` signale `noRestrictedImports` dans `src/core/compte/`** : les contenus d'e-mails (`EmailsCompte`) importent seulement `src/core/` : ni Next, ni Nodemailer, ni `@src/lib`.
+- **Langues** : si la recette `langues` est appliquée, les nouvelles pages vont sous `app/[locale]/(public)/` (et `app/[locale]/(connecte)/`), et leur `PageProps` prend la clé `"/[locale]/…"`.
 
 ## Sources
 

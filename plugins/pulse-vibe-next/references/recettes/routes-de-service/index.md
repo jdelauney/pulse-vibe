@@ -17,7 +17,7 @@
 | `REVALIDATION_SECRET` | Rafraîchissement du cache à la demande |
 | `WEBHOOK_SECRET` | Signature des événements du service extérieur |
 
-Trois secrets générés de 32 caractères au moins (`pulse-aidd secrets generer <NOM>`), une valeur par environnement, facultatifs : une route dont le secret manque répond 503. Étape 1 pour `env.ts` et `.env.example`.
+Générer chaque secret (`pulse-aidd secrets generer <NOM>`, 32 caractères au moins), avec une valeur par environnement. Les trois sont facultatifs : une route dont le secret manque répond 503. L'étape 1 les ajoute à `env.ts` et à `.env.example`.
 
 ## Fichiers créés ou modifiés
 
@@ -126,7 +126,7 @@ Le code des tests : `pulse-aidd pile recette routes-de-service tests`
 
 ## Points de sécurité
 
-- **Un secret par route**, comparé en temps constant (`secretEgal`, `porteurValide`). Secret absent : la route reste fermée (503), jamais ouverte (« Bearer undefined » ne passe pas).
+- **Un secret par route**, comparé en temps constant (`secretEgal`, `porteurValide`). Secret absent : la route reste fermée (503 ; « Bearer undefined » ne passe pas).
 - **Signature sur le corps brut**, lu sans dépasser 64 Ko, **avant** toute lecture en JSON ; horodatage à 5 minutes près contre le rejeu ; identifiant gardé contre le double traitement.
 - **Réponses sans détail** : 401, 413, 400 ou 503 sans texte ; le journal dit quel secret manque, jamais une valeur ni le corps reçu.
 - **GET de la tâche planifiée** : Vercel n'appelle qu'en GET. La route ne fait rien sans le secret ; un robot ou un lien reçoivent 401.

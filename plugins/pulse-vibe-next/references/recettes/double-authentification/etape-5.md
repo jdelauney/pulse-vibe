@@ -1,6 +1,6 @@
 ### 5. Les actions
 
-`connecter` (version de la recette `email`) envoie le code quand better-auth le demande, puis mène à la page du code. Le cookie `two_factor` vient d'être posé dans la réponse : `enTetesDeSession()` le lit par `cookies()`. Si la recette `limite` est appliquée, gardez sa ligne `await exigerLimite("connexion");` en tête, et ajoutez celles des nouvelles actions (étape 7 de `limite`).
+`connecter` (version de la recette `email`) envoie le code quand better-auth le demande, puis mène à la page du code. Le cookie `two_factor` vient d'être posé dans la réponse : `enTetesDeSession()` le lit par `cookies()`. Si la recette `limite` est appliquée, garder sa ligne `await exigerLimite("connexion");` en tête et ajouter celles des nouvelles actions (étape 7 de `limite`).
 
 <!-- fichier: src/features/compte/actions/connecter.action.ts -->
 ```ts

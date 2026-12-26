@@ -28,7 +28,7 @@ describe("Fichiers", () => {
 });
 ```
 
-Les trois use-cases partagent les mêmes classes en mémoire, rangées dans un petit fichier d'aide ; chaque use-case a son fichier de tests.
+Les trois use-cases partagent les mêmes classes en mémoire, dans un fichier d'aide ; chacun a son fichier de tests.
 
 <!-- fichier: src/core/fichiers/use-cases/__tests__/sut-fichiers.ts -->
 ```ts
@@ -312,7 +312,7 @@ describe("Fichiers", () => {
 });
 ```
 
-Stockage `s3` : l'adapter se teste avec le client du SDK doublé : l'erreur du service est choisie par le test, et les adresses signées (calculées en local, sans réseau) sont relues.
+Stockage `s3` : l'adapter se teste avec le client du SDK doublé. Le test choisit l'erreur du service et relit les adresses signées (calculées en local, sans réseau).
 
 <!-- fichier: src/adapters/storage/__tests__/storage.adapter.test.ts stockage: s3 -->
 ```ts
@@ -729,7 +729,7 @@ describe("Fichiers", () => {
 
 ### Bout en bout (Playwright)
 
-Le premier test envoie un vrai fichier : stockage `s3`, vers un bucket de test, distinct de celui de production (en local et en CI) ; stockage `dossier`, dans le dossier local. Le second coupe l'envoi du fichier (`page.route`, toute requête PUT : service S3 ou route du site) : il tourne sans compte chez un service S3.
+Le premier test envoie un vrai fichier. Stockage `s3` : vers un bucket de test, distinct de celui de production (en local et en CI) ; stockage `dossier` : dans le dossier local. Le second test coupe l'envoi du fichier (`page.route`, toute requête PUT : service S3 ou route du site) : il tourne sans compte chez un service S3.
 
 <!-- fichier: e2e/fichiers.spec.ts -->
 ```ts

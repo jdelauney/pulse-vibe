@@ -114,7 +114,7 @@ describe("actionAdmin", () => {
 
 ### Bout en bout (Playwright)
 
-L'adresse de test `admin@pulse-e2e.test` doit figurer dans `ADMIN_EMAILS` de `.env.local` (jamais en production). Mailpit tourne (recette `envoi-email`).
+Avant de lancer : mettre l'adresse de test `admin@pulse-e2e.test` dans `ADMIN_EMAILS` de `.env.local` (jamais en production) et lancer Mailpit (recette `envoi-email`).
 
 <!-- fichier: e2e/aides/admin.ts -->
 ```ts

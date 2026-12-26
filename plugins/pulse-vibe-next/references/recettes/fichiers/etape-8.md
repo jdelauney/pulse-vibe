@@ -1,6 +1,6 @@
 ### 8. Les actions et les lectures
 
-L'identifiant de la propriétaire vient **de la session** (`ctx.utilisateur.id`), jamais de la saisie. Chaque action assemble les objets (racine de composition) : le use-case reçoit le repository et l'adapter par son constructeur. Elle traduit un échec en message, puis appelle `refresh()`.
+L'identifiant de la propriétaire vient **de la session** (`ctx.utilisateur.id`), jamais de la saisie. Chaque action assemble les objets : le use-case reçoit le repository et l'adapter par son constructeur. L'action traduit un échec en message, puis appelle `refresh()`.
 
 <!-- fichier: src/features/fichiers/actions/preparer-envoi.action.ts -->
 ```ts

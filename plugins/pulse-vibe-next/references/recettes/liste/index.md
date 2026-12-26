@@ -1,23 +1,23 @@
 # Recette : liste
 
-> Quand l'utiliser : la personne connectée consulte ses propres éléments (ici ses factures) en liste filtrable, triable, paginée, et en ajoute.
+> Quand l'utiliser : la personne connectée consulte ses propres éléments (ici ses factures) dans une liste filtrable, triable et paginée, et en ajoute.
 
 ## Prérequis
 
 - Le squelette du pack est en place (`pulse-aidd pile squelette`) : `next.config.ts` contient `cacheComponents: true`, `partialPrefetching: true` et `reactCompiler: true` ; `src/db/db-client.ts` exporte `getDb()` et le type `Db` ; `src/core/shared/result.ts` fournit `Result`, `ok()` et `echec()` ; `tests/helpers/base-de-test.ts` fournit `creerBaseDeTest()` ; `vitest.config.ts` tourne en environnement `node`, avec les alias `@src` et `@app`, et remplace `server-only` par un module vide.
 - La recette `connexion` est faite (`pulse-aidd pile recette connexion`). Elle fournit :
-  - `utilisateurConnecte()` dans `src/features/compte/queries/utilisateur-connecte.query.ts` (`server-only`, `React.cache`) : renvoie `{ id, nom }`, ou redirige vers `/connexion` sans session ; elle s'appelle dans un container placé sous `<Suspense>` ;
-  - `actionConnectee` dans `src/lib/safe-action.ts`, qui fournit `ctx.utilisateur` = `{ id, nom }` et garde la forme d'erreurs de validation par défaut de next-safe-action (forme « formatée » : `{ champ: { _errors: [...] } }`) ;
+  - `utilisateurConnecte()` dans `src/features/compte/queries/utilisateur-connecte.query.ts` (`server-only`, `React.cache`) : renvoie `{ id, nom, email }`, ou redirige vers `/connexion` sans session ; à appeler dans un container placé sous `<Suspense>` ;
+  - `actionConnectee` dans `src/lib/safe-action.ts`, qui fournit `ctx.utilisateur` = `{ id, nom, email }` et garde la forme par défaut des erreurs de validation de next-safe-action (forme « formatée » : `{ champ: { _errors: [...] } }`) ;
   - `getAuth()` dans `src/adapters/auth/auth.adapter.ts` et la table `user` dans `src/db/compte/auth.table.ts` ;
   - le groupe de routes `app/(connecte)/` et le renvoi rapide `proxy.ts` (racine du projet) ;
   - l'aide de test `e2e/aides/connexion.ts` (fonctions `connecterNouvelUtilisateur(page)` et `champ(page, libellé)`).
-- Paquets du squelette : `next`, `react`, `next-safe-action`, `zod`, `@tanstack/react-form`, `nuqs`, `drizzle-orm`, `sonner` (recette vérifiée avec les versions du squelette du 2026-10-08). Pour les tests : `vitest`, `@electric-sql/pglite`, `@playwright/test`. Si l'un manque, l'installer à sa dernière version : `npm install <paquet>`.
-- Composants shadcn (Base UI) : le squelette fournit déjà `button`, `card`, `field`, `input`, `label`, `separator`, `skeleton`, `sonner`. Ajoutez ceux de la liste : `npx shadcn@latest add native-select table badge`.
-- Le layout racine (`app/layout.tsx`) contient déjà `NuqsAdapter` (`nuqs/adapters/next/app`) et `<Toaster />` (`@src/components/ui/sonner`) ; ajoutez `<Toaster />` après `{children}` s'il manque.
+- Paquets du squelette : `next`, `react`, `next-safe-action`, `zod`, `@tanstack/react-form`, `nuqs`, `drizzle-orm`, `sonner` (recette vérifiée avec les versions du squelette du 2026-10-08). Pour les tests : `vitest`, `@electric-sql/pglite`, `@playwright/test`. Si un paquet manque : `npm install <paquet>` (dernière version).
+- Composants shadcn (Base UI) : le squelette fournit `button`, `card`, `field`, `input`, `label`, `separator`, `skeleton`, `sonner`. Ajouter ceux de la recette : `npx shadcn@latest add native-select table badge`.
+- Le layout racine (`app/layout.tsx`) contient `NuqsAdapter` (`nuqs/adapters/next/app`) et `<Toaster />` (`@src/components/ui/sonner`). Si `<Toaster />` manque : l'ajouter après `{children}`.
 
 ## Variables d'environnement
 
-Aucune nouvelle variable. La recette utilise la base déjà configurée par le squelette (`DATABASE_URL`).
+Aucune nouvelle variable : la recette utilise la base du squelette (`DATABASE_URL`).
 
 ## Fichiers créés ou modifiés
 
@@ -49,6 +49,7 @@ Aucune nouvelle variable. La recette utilise la base déjà configurée par le s
 | `app/(connecte)/factures/page.tsx` | La page, avec ses zones `<Suspense>` |
 | `app/(connecte)/factures/error.tsx` | État d'erreur de la page |
 | `proxy.ts` (modifié) | Ajoute `/factures` au renvoi rapide vers `/connexion` |
+| `next.config.ts` (modifié) | Ajoute `/factures` à `cheminsPrives` : aucun cache |
 | `src/core/factures/__tests__/facture.rules.test.ts` | Tests unitaires des règles du montant |
 | `src/core/factures/__tests__/creer-facture.use-case.test.ts` | Tests unitaires du use-case (doublure en mémoire) |
 | `src/lib/helpers/pagination/__tests__/pagination.test.ts` | Tests unitaires de la pagination |
@@ -62,7 +63,7 @@ Aucune nouvelle variable. La recette utilise la base déjà configurée par le s
 
 <!-- commande: npx shadcn@latest add native-select table badge -->
 
-Exemple fil rouge : les **factures** d'une personne connectée. Remplacez `factures` par le mot du glossaire du projet, et `US-XXX` par le numéro de l'US. Le domaine `factures` a ses trois dossiers miroirs : `src/core/factures/` (les règles), `src/db/factures/` (le stockage), `src/features/factures/` (l'écran, l'action, la lecture).
+Exemple : les **factures** d'une personne connectée. Remplacer `factures` par le mot du glossaire du projet, et `US-XXX` par le numéro de l'US. Le domaine `factures` a ses trois dossiers miroirs : `src/core/factures/` (les règles), `src/db/factures/` (le stockage), `src/features/factures/` (l'écran, l'action, la lecture).
 
 - Étape 1 – Le métier : entité, erreurs, règles : `pulse-aidd pile recette liste etape 1`
 - Étape 2 – Le use-case « créer une facture » : `pulse-aidd pile recette liste etape 2`
@@ -231,22 +232,22 @@ Fonctionnalité: Consulter et créer mes factures
 - [ ] **T2 – Table et repository des factures** · US-XXX
   - Objectif : la base enregistre les factures de chaque personne et les renvoie filtrées, triées et paginées
   - Dépend de : T1
-  - Fichiers : à créer : `src/db/factures/facture.table.ts`, migration dans `drizzle/`, `src/db/factures/facture.repository.ts`, `src/db/factures/__tests__/facture.repository.test.ts`
+  - Fichiers : à créer : `src/core/factures/facture-repository.port.ts`, `src/db/factures/facture.table.ts`, migration dans `drizzle/`, `src/db/factures/facture.repository.ts`, `src/db/factures/__tests__/facture.repository.test.ts`
   - Vérification : US-XXX critères 1 à 4 – la migration crée la table `factures` avec `utilisateur_id`, `montant_centimes` et `cree_le` en `timestamp with time zone` ; `npm test` passe sur la base PGlite
   - Tests : « Camille ne voit pas les factures de Léo » (intégration) ; « Filtre « Payée » » (intégration) ; « La recherche ignore les majuscules » (intégration) ; « Le signe % est cherché comme un caractère » (intégration) ; « Le signe _ est cherché comme un caractère » (intégration) ; « La barre oblique inverse est cherchée comme un caractère » (intégration) ; « Tri par montant décroissant » (intégration) ; « 12 factures : 10 en page 1, 2 en page 2 » (intégration)
   - Attention : relire le SQL généré avant `npm run db:migrate` ; chaque requête du repository commence par la condition `utilisateurId` (S3)
 - [ ] **T3 – Création d'une facture : use-case, schéma, action, formulaire** · US-XXX
-  - Objectif : la personne crée une facture et voit le message de confirmation
+  - Objectif : le formulaire crée une facture et affiche le message de confirmation (sa page arrive à la T4)
   - Dépend de : T2
-  - Fichiers : à créer : `src/core/factures/facture-repository.port.ts`, `src/core/factures/use-cases/creer-facture.use-case.ts`, `src/core/factures/__tests__/creer-facture.use-case.test.ts`, `src/features/factures/constants/factures.ts`, `src/features/factures/constants/erreur-messages.ts`, `src/features/factures/schemas/facture.schema.ts`, `src/features/factures/schemas/__tests__/facture.schema.test.ts`, `src/features/factures/actions/creer-facture.action.ts`, `src/features/factures/components/sections/formulaire-facture.tsx`, `src/features/factures/components/containers/creation-facture.container.tsx`
-  - Vérification : US-XXX critère 6 – `npm test` passe ; une facture créée apparaît dans la liste sans recharger la page ; un montant « 0 » affiche son message sous le champ
+  - Fichiers : à créer : `src/core/factures/use-cases/creer-facture.use-case.ts`, `src/core/factures/__tests__/creer-facture.use-case.test.ts`, `src/features/factures/constants/factures.ts`, `src/features/factures/constants/erreur-messages.ts`, `src/features/factures/schemas/facture.schema.ts`, `src/features/factures/schemas/__tests__/facture.schema.test.ts`, `src/features/factures/actions/creer-facture.action.ts`, `src/features/factures/components/sections/formulaire-facture.tsx`, `src/features/factures/components/containers/creation-facture.container.tsx`
+  - Vérification : US-XXX critère 6 – `npm test` et `npm run typecheck` passent
   - Tests : « Un montant invalide est refusé avec un message » (unitaire) ; « Une création envoyée sans être connecté est refusée » (manuel)
   - Attention : le propriétaire vient de `ctx.utilisateur.id`, jamais de la saisie (S3, S4) ; le fichier d'action commence par `"use server"` et n'exporte que son action
 - [ ] **T4 – Page liste avec filtres, pagination et états** · US-XXX
   - Objectif : la personne consulte, filtre, trie et pagine ses factures
   - Dépend de : T3
-  - Fichiers : à créer : `src/features/factures/schemas/filtres.schema.ts`, `src/features/factures/queries/lister-factures.query.ts`, `src/features/factures/components/sections/tableau-factures.tsx`, `src/features/factures/components/containers/filtres-factures.container.tsx`, `src/features/factures/components/containers/pagination-factures.container.tsx`, `src/features/factures/components/containers/liste-factures.container.tsx`, `app/(connecte)/factures/page.tsx`, `app/(connecte)/factures/error.tsx` · à modifier : `proxy.ts` (matcher), `app/layout.tsx` seulement si `<Toaster />` manque
-  - Vérification : US-XXX critères 2 à 5 et 7 – `npm run check` et `npm run build` passent ; filtrer change l'adresse et la liste ; recharger garde les filtres
+  - Fichiers : à créer : `src/features/factures/schemas/filtres.schema.ts`, `src/features/factures/queries/lister-factures.query.ts`, `src/features/factures/components/sections/tableau-factures.tsx`, `src/features/factures/components/containers/filtres-factures.container.tsx`, `src/features/factures/components/containers/pagination-factures.container.tsx`, `src/features/factures/components/containers/liste-factures.container.tsx`, `app/(connecte)/factures/page.tsx`, `app/(connecte)/factures/error.tsx` · à modifier : `proxy.ts` (matcher), `next.config.ts` (`cheminsPrives`), `app/layout.tsx` seulement si `<Toaster />` manque
+  - Vérification : US-XXX critères 2 à 7 – `npm run check` et `npm run build` passent ; une facture créée apparaît dans la liste sans recharger la page ; un montant « 0 » affiche son message sous le champ ; filtrer change l'adresse et la liste ; recharger garde les filtres
   - Tests : « Première visite : la liste invite à créer une facture » (manuel) ; « Base indisponible : un message propose de réessayer » (manuel)
   - Attention : chaque lecture de la requête ou de la base reste sous `<Suspense>`
 - [ ] **T5 – Parcours de bout en bout** · US-XXX
@@ -273,24 +274,24 @@ Le code des tests : `pulse-aidd pile recette liste tests`
 - **Composant client avec nuqs hors de `<Suspense>`** : la construction échoue (« URL data in a Client Component outside of Suspense »). Gardez `FiltresFacturesContainer` et `PaginationFacturesContainer` sous un `<Suspense>` (la pagination l'est par `ListeFacturesContainer`).
 - **Adresse qui change mais liste figée** : ajoutez `shallow: false` aux options de `useQueryStates`, sinon le serveur ne refait pas la liste.
 - **Parseurs importés depuis `nuqs` dans `filtres.schema.ts`** : la construction casse côté serveur. Importez-les depuis `nuqs/server` dans tout fichier partagé.
-- **Écran pas à jour après la création** : la liste est lue sans cache, donc l'action appelle `refresh()`. Si un jour la lecture passe en `"use cache"` avec `cacheTag`, remplacez `refresh()` par `updateTag(<étiquette>)` (étiquette rangée dans `constants/cache-tags.ts`). `revalidateTag(…, "max")` ne met pas l'écran à jour dans la même réponse.
-- **Fonction utilitaire exportée depuis un fichier d'`actions/`** : dans un fichier `"use server"`, chaque fonction exportée devient une adresse publique. Gardez l'accès à la base dans le repository et n'exportez de `creer-facture.action.ts` que l'action next-safe-action.
+- **Écran pas à jour après la création** : la liste est lue sans cache, donc l'action appelle `refresh()`. Si la lecture passe en `"use cache"` avec `cacheTag` : remplacer `refresh()` par `updateTag(<étiquette>)` (étiquette rangée dans `constants/cache-tags.ts`). `revalidateTag(…, "max")` ne met pas l'écran à jour dans la même réponse.
+- **Fonction utilitaire exportée depuis un fichier d'`actions/`** : chaque fonction exportée d'un fichier `"use server"` devient une adresse publique. Garder l'accès à la base dans le repository ; exporter de `creer-facture.action.ts` la seule action next-safe-action.
 - **Statuts ou tris importés depuis `constants/` dans la table ou le repository** : Biome refuse l'import (`src/db/` ignore les features). Les listes partagées par la base et l'écran vivent dans `src/core/factures/facture.entity.ts`.
-- **Pagination rendue par le tableau** : Biome refuse l'import d'un container dans une section. C'est le container de la liste qui compose le tableau et la pagination.
-- **`loading.tsx` à la place de `<Suspense>`** : il ne couvre pas une lecture faite dans un `layout.tsx`. Placez `<Suspense>` au plus près de la lecture, comme dans la page ci-dessus.
-- **`error.tsx` en Next.js 16.4** : utilisez la propriété `retry()` (elle relit les données) ; `reset()` réaffiche sans relire.
+- **Pagination rendue par le tableau** : Biome refuse l'import d'un container dans une section. Le container de la liste compose le tableau et la pagination.
+- **`loading.tsx` à la place de `<Suspense>`** : il ne couvre pas une lecture faite dans un `layout.tsx`. Placer `<Suspense>` au plus près de la lecture, comme à l'étape 11.
+- **`error.tsx` en Next.js 16.4** : utiliser la prop `retry()`, qui relit les données ; `reset()` réaffiche sans relire.
 - **Montants** : calculez en centimes entiers ; `eurosEnCentimes` découpe la saisie au lieu de multiplier un nombre à virgule (`0.29 * 100` donne `28.999999999999996`).
 - **Dates** : formatez avec `timeZone: "Europe/Paris"` ; le serveur Vercel tourne en UTC.
-- **Pagination instable** : ajoutez toujours une colonne unique (`id`) en fin de tri, sinon deux factures de même montant peuvent changer de page.
+- **Pagination instable** : finir chaque tri par une colonne unique (`id`), sinon deux factures de même montant peuvent changer de page.
 - **Filtre changé sur la page 3** : remettez `page: 1` avec chaque changement de filtre, sinon la page affichée peut être vide.
-- **Biome signale `children=` sur `form.Field`** (règle `noChildrenProp`) : passez la fonction entre les balises, comme dans le formulaire ci-dessus.
+- **Biome signale `children=` sur `form.Field`** (règle `noChildrenProp`) : passer la fonction entre les balises, comme à l'étape 8.
 - **`FieldError` vide** : il attend des objets `{ message }`. Les erreurs du serveur passent par `erreursDeChamps`, qui les met sous cette forme.
 - **Deux messages pour un montant « abc »** : un `refine` Zod s'exécute même après l'échec du `regex`. Le `refine` du schéma ignore donc les saisies hors format.
 - **Test qui échoue sur « 120,50 € »** : `Intl` insère une espace insécable avant « € ». Comparez après `replace(/\s/g, " ")`, ou avec `/120,50\s€/` dans Playwright.
-- **Test d'intégration qui plante sur `server-only`** : vérifiez l'alias `server-only` de `vitest.config.ts` (squelette), ou ajoutez `vi.mock("server-only", () => ({}))` en tête du fichier de test.
+- **Test d'intégration qui plante sur `server-only`** : rétablir l'alias `server-only` de `vitest.config.ts` (squelette), ou ajouter `vi.mock("server-only", () => ({}))` en tête du fichier de test.
 - **Test d'intégration refusé par `tsc` (« not assignable to type 'Db' »)** : utilisez la base de `creerBaseDeTest()` du squelette, déjà typée `Db`.
 - **`next build` échoue sur une route API pendant le pré-rendu** : lisez `request.headers` sur sa propre ligne, avant `getAuth()`, comme dans `total-impaye/route.ts`. La lecture de la requête arrête le pré-rendu.
-- **TanStack Query et Cache Components** : un composant qui utilise `useQuery` au premier affichage va sous `<Suspense>`, sinon la construction signale une lecture de l'heure courante.
+- **Construction qui signale une lecture de l'heure courante** : placer sous `<Suspense>` le composant qui utilise `useQuery`.
 - **Zustand** : créez le magasin dans un fournisseur (`useState(() => creer…())`) ; un magasin global serait partagé entre les visiteurs côté serveur.
 
 ## Sources
@@ -316,7 +317,7 @@ Le code des tests : `pulse-aidd pile recette liste tests`
 - Drizzle : types de colonnes https://orm.drizzle.team/docs/column-types/pg ; `$count` https://orm.drizzle.team/docs/query-utils ; PGlite https://orm.drizzle.team/docs/connect-pglite ; migrations https://orm.drizzle.team/docs/migrations
 - Zustand avec Next.js (magasin par fournisseur) : https://zustand.docs.pmnd.rs/learn/guides/nextjs
 - Essai réel le 2026-10-06 sur le squelette du pack (Next.js 16.4.0, nuqs 2.10.1, shadcn 4.21.3 « base-nova », Biome 2.5.15, PGlite 0.5.8, Playwright 1.63.0, TanStack Query 5.104.1, Zustand 5.0.15) : `npm run check`, `npm run typecheck`, `npm test`, `npm run build` sans variables, puis Playwright sur ordinateur et téléphone (filtres, tri, recherche, création, route 401, action refusée sans session).
-- Rejoué le 2026-10-08 dans l'architecture du pack (`app/` à la racine, alias `@src/`, règles de couches de Biome, shadcn 4.21.4), après la recette `connexion` : `npm run db:generate`, `npm run check`, `npm run typecheck`, `npm test`, `npm run build` avec des valeurs factices. Les parcours Playwright restent à rejouer sur cette organisation.
+- Rejoué le 2026-10-08 dans l'architecture du pack (`app/` à la racine, alias `@src/`, règles de couches de Biome, shadcn 4.21.4), après la recette `connexion` : `npm run db:generate`, `npm run check`, `npm run typecheck`, `npm test`, `npm run build` avec des valeurs factices.
 
 ## Points à vérifier
 

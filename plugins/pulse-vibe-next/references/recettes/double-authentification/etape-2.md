@@ -73,11 +73,11 @@ Le plugin, avant `nextCookies()` (qui reste le dernier) : le commentaire puis la
 
 Ce que font ces options (code de better-auth 1.7.25, `dist/plugins/two-factor/`) :
 
-- Connexion d'une personne qui a activé la double authentification : better-auth vérifie le mot de passe, n'ouvre pas de session, pose un cookie `two_factor` (10 minutes) et répond `twoFactorRedirect: true`. La session s'ouvre seulement avec le bon code (`verifyTwoFactorOTP`).
+- Connexion d'une personne dont la double authentification est active : better-auth vérifie le mot de passe, n'ouvre pas de session, pose un cookie `two_factor` (10 minutes) et répond `twoFactorRedirect: true`. La session s'ouvre seulement avec le bon code (`verifyTwoFactorOTP`).
 - `sendOTP` part par `advanced.backgroundTasks` (après la réponse, comme les autres e-mails) ; un échec d'envoi est journalisé par better-auth.
-- `allowedAttempts` : après 5 essais faux, le code ne vaut plus rien, même juste (`TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`) ; « Renvoyer le code » en donne un nouveau.
+- `allowedAttempts` : après 5 essais faux, le code est refusé, même juste (`TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`) ; « Renvoyer le code » en donne un nouveau.
 - Activation (`method: "otp"`) et désactivation demandent le mot de passe ; elles remplacent la session en cours.
-- Le blocage du compte après 10 codes faux de better-auth (`accountLockout`) ne vaut que pour l'application d'authentification : avec un code par e-mail, il ne compte rien (code de better-auth 1.7.29, `otp/index.mjs` : il lit une ligne de la table `two_factor` que `method: "otp"` ne crée pas). Chaque « Renvoyer le code » redonne 5 essais : sans limite par compte, essayer les codes depuis plusieurs adresses IP n'a pas de fin.
+- Le blocage du compte après 10 codes faux de better-auth (`accountLockout`) ne vaut que pour une application d'authentification, pas pour un code par e-mail (code de better-auth 1.7.29, `otp/index.mjs` : il lit une ligne de la table `two_factor` que `method: "otp"` ne crée pas). Chaque « Renvoyer le code » redonne 5 essais : sans limite par compte, un attaquant qui change d'adresse IP essaie des codes sans fin.
 
 Pour compter les essais par compte (recette `limite`, règle `codeParCompte`), le compte qui attend son code se lit dans le cookie `two_factor`, à la fin du même fichier :
 

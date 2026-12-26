@@ -1,6 +1,6 @@
 ### 10. La liste : container serveur et tableau
 
-Le tableau est une section : il affiche ce qu'il reçoit, y compris les deux états vides (aucune facture, aucune facture pour ces filtres) et la page vide.
+Le tableau est une section : il affiche ce qu'il reçoit, dont les deux états vides (aucune facture, aucune facture pour ces filtres) et la page vide.
 
 <!-- fichier: src/features/factures/components/sections/tableau-factures.tsx -->
 ```tsx

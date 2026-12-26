@@ -39,7 +39,7 @@ describe("Règles du montant", () => {
 });
 ```
 
-Le use-case se teste avec une doublure du port, une classe en mémoire qui l'implémente : aucune base.
+Le use-case se teste sans base, avec une classe en mémoire qui implémente le port.
 
 <!-- fichier: src/core/factures/__tests__/creer-facture.use-case.test.ts -->
 ```ts
@@ -215,7 +215,7 @@ describe("Schéma de création de facture", () => {
 
 ### Intégration du repository (Vitest et la base de test)
 
-Chaque test reçoit une base vide avec les vraies migrations : `creerBaseDeTest()` du squelette (PGlite, Postgres en mémoire ; MariaDB : la base Docker des tests). La base est passée au repository ; le test n'ouvre jamais la base réelle.
+Chaque test reçoit une base vide avec les vraies migrations, par `creerBaseDeTest()` du squelette (PGlite, Postgres en mémoire ; MariaDB : la base Docker des tests), et la passe au repository : la base réelle n'est jamais ouverte.
 
 <!-- fichier: src/db/factures/__tests__/facture.repository.test.ts -->
 ```ts

@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 }
 ```
 
-La route de better-auth, qui contrôle elle-même l'origine des requêtes, s'inscrit dans `tests/securite.test.ts` :
+Inscrire cette route dans `tests/securite.test.ts` : better-auth contrôle lui-même l'origine des requêtes.
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts

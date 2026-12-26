@@ -1,6 +1,6 @@
 ### 2. Chaque page rendue à la visite, avec le nonce
 
-Le nonce change à chaque visite : une page prérendue à la construction ne peut pas le porter. Le layout racine rend donc **toutes les pages à chaque visite** : `instant = false` (sans lui, la construction s'arrête sur « blocking-prerender-dynamic »), puis `await connection()`. C'est le prix de la recette, décrit dans son index.
+Le nonce change à chaque visite : une page prérendue à la construction ne peut pas le porter. Le layout racine rend donc **toutes les pages à chaque visite** : `instant = false` (sans cette ligne, la construction s'arrête sur « blocking-prerender-dynamic »), puis `await connection()`.
 
 Le layout lit aussi le nonce (`x-nonce`, posé par `proxy.ts`) et le donne à Base UI : `CSPProvider` le pose sur les `<style>` que ses composants écrivent (zone de défilement, liste déroulante).
 
@@ -38,4 +38,4 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </CSPProvider>
 ```
 
-Une page qui utilisait `"use cache"` garde son cache de données : seul le HTML est rendu à chaque visite.
+Une page qui utilise `"use cache"` garde son cache de données : seul le HTML est rendu à chaque visite.

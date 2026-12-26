@@ -1,6 +1,6 @@
 ### 8. Le webhook
 
-Dans un Route Handler de Next.js 16, le corps brut s'obtient avec `lireCorpsBorne(requete, TAILLE_MAX)` (texte tel quel, jamais au-delà de 512 Ko), lu **une seule fois**, avant toute autre lecture. Le fichier du webhook assemble les objets : l'adapter vérifie la signature, puis le use-case `ConfirmerPaiement` traite l'événement. Une signature fausse répond 400, sans rien écrire du message dans le journal. Une panne (base, Stripe) répond avec `reponseErreur()` : Stripe renvoie alors le message plus tard.
+Lire le corps brut **une seule fois**, avant toute autre lecture, avec `lireCorpsBorne(requete, TAILLE_MAX)` (texte tel quel, jamais au-delà de 512 Ko). Le fichier du webhook assemble les objets : l'adapter vérifie la signature, puis le use-case `ConfirmerPaiement` traite l'événement. Une signature fausse répond 400, sans rien écrire du message dans le journal. Une panne (base, Stripe) répond avec `reponseErreur()` : Stripe renvoie alors le message plus tard.
 
 <!-- fichier: src/features/paiement/webhooks/stripe-paiement.webhook.ts -->
 ```ts
@@ -69,7 +69,7 @@ export async function POST(requete: Request) {
 }
 ```
 
-La route du webhook, appelée par Stripe et protégée par sa signature, s'inscrit dans `tests/securite.test.ts` :
+Inscrire la route du webhook, que la signature de Stripe protège, dans `tests/securite.test.ts` :
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts

@@ -38,10 +38,10 @@ export const actionAdmin = actionPublique.use(async ({ next }) => {
 });
 ```
 
-La session est relue ici, comme dans `actionConnectee` : une action envoyée hors de l'écran (outil, script) passe par la même vérification.
+Comme `actionConnectee`, `actionAdmin` relit la session : une action envoyée hors de l'écran (outil, script) passe par la même vérification.
 
 
-Le test de sécurité du projet reconnaît ce client d'action (déjà fait dans un projet créé avec pulse-next 0.74.0 ou plus récent) :
+Déclarer ce client d'action au test de sécurité du projet (déjà fait dans un projet créé avec pulse-next 0.74.0 ou plus récent) :
 
 <!-- remplacer-ligne: tests/helpers/motifs-securite.mjs début: /^(actionPublique -->
 ```js

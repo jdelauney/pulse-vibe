@@ -1,6 +1,6 @@
 ### 2. L'accueil
 
-Titre affiché tel quel (le modèle ne s'applique pas au segment qui le définit), nom du site pour Google.
+Le titre s'affiche tel quel (le modèle ne s'applique pas au segment qui le définit) ; `WebSite` donne le nom du site à Google.
 
 <!-- sans-verification: modèle d'accueil, le contenu de la page reste celui du projet (le squelette a déjà ces métadonnées) -->
 ```tsx
@@ -31,5 +31,5 @@ export default function Accueil() {
 }
 ```
 
-Pour un commerce avec une adresse physique, ajouter sur l'accueil ou la page « À propos » `<JsonLd donnees={commerceLocal({ … })} />`, avec les informations **affichées** sur la page. Sinon, `organisation({ nom, adresse, logo })` (logo carré d'au moins 112 pixels).
+Pour un commerce avec une adresse physique, ajouter sur l'accueil ou la page « À propos » `<JsonLd donnees={commerceLocal({ … })} />`, avec les informations **affichées** sur la page. Sans adresse physique, utiliser `organisation({ nom, adresse, logo })` (logo carré d'au moins 112 pixels).
 

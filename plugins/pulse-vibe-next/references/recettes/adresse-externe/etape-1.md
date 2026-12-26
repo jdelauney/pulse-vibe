@@ -1,8 +1,8 @@
 ### 1. Les adresses interdites
 
-Une adresse donnée par une personne (aperçu de lien, import d'une image, flux RSS) peut viser **le réseau du serveur lui-même** : `http://localhost:5432`, la console d'administration d'un routeur, ou `http://169.254.169.254/`, l'adresse où un hébergeur range les clés de la machine. Le serveur irait les chercher pour elle : c'est une **SSRF** (falsification de requête côté serveur).
+Une adresse donnée par une personne (aperçu de lien, import d'une image, flux RSS) peut viser **le réseau du serveur lui-même** : `http://localhost:5432`, la console d'administration d'un routeur, ou `http://169.254.169.254/`, l'adresse où un hébergeur range les clés de la machine. Le serveur irait lire ces adresses pour cette personne : c'est une **SSRF** (falsification de requête côté serveur).
 
-Le nom d'un site ne suffit pas à juger : `interne.exemple.fr` peut pointer vers `10.0.0.5`, et un nom peut changer d'adresse entre deux résolutions. La règle se juge donc sur **l'adresse IP obtenue**, juste avant la connexion.
+Le nom d'un site ne suffit pas à juger : `interne.exemple.fr` peut pointer vers `10.0.0.5`, et un nom peut changer d'adresse entre deux résolutions. La règle juge donc **l'adresse IP obtenue**, juste avant la connexion.
 
 `net.BlockList` de Node reconnaît aussi une adresse IPv4 écrite en IPv6 (`::ffff:127.0.0.1`).
 

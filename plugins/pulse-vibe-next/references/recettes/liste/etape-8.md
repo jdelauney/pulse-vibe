@@ -1,6 +1,11 @@
 ### 8. Le formulaire : section et container
 
-La section porte les champs et le schéma Zod (`validators.onDynamic`, dans le navigateur : à la sortie du champ, puis à chaque frappe après le premier envoi ; un envoi refusé place le focus sur le premier champ en erreur). Elle reçoit tout par props : `envoyer(valeurs)` (qui répond `true` si l'action a réussi, `false` sinon : voir architecture.md §4), `erreursChamps` (erreurs de champ renvoyées par le serveur, affichées sous les champs concernés, jusqu'à la modification du champ), `erreurServeur` (affiché sous les champs) et `enCours` (bouton désactivé pendant l'envoi). Si la validation du navigateur passe, `onSubmit` appelle `envoyer` ; le formulaire se vide après une création réussie.
+La section porte les champs et le schéma Zod. La validation du navigateur (`validators.onDynamic`) se fait à la sortie du champ, puis à chaque frappe après le premier envoi ; un envoi refusé place le focus sur le premier champ en erreur. Si la validation passe, `onSubmit` appelle `envoyer` ; le formulaire se vide après une création réussie. La section reçoit tout par props :
+
+- `envoyer(valeurs)` : répond `true` si l'action a réussi, `false` sinon (architecture.md §4) ;
+- `erreursChamps` : erreurs renvoyées par le serveur, chacune affichée sous son champ jusqu'à la modification de ce champ ;
+- `erreurServeur` : message affiché sous l'ensemble des champs ;
+- `enCours` : bouton désactivé pendant l'envoi.
 
 <!-- fichier: src/features/factures/components/sections/formulaire-facture.tsx -->
 ```tsx

@@ -82,7 +82,7 @@ Le niveau d'un composant se décide par **ce qu'il importe**.
 | `composites/` | quelques éléments combinés (carte, ligne de tableau) | `elements/`, `components/ui`, `components/shared/elements`, `lib/`, `core/` (types, constantes) | idem + `sections/` |
 | `elements/` | une seule chose (badge de statut, montant formaté) | `components/ui`, `lib/`, `core/` (types, constantes) | tout autre composant de feature |
 
-- Une page de `app/` rend des containers (ou des sections sans données), chacun sous `<Suspense>` s'il lit des données.
+- Une page de `app/` rend des containers (ou des sections sans données), chacun sous `<Suspense>` s'il lit des données. Exception : une page publique à `slug` appelle `notFound()` au premier niveau, sans `<Suspense>` autour (fiche, règle 42).
 - Les composants d'affichage peuvent importer les types et les constantes pures de `src/core/` (ex. les statuts d'une entité).
 - Les composants d'affichage reçoivent toutes leurs données par des props typées ; l'état visuel (`useState` pour ouvert/fermé) leur reste permis.
 - Seuls les containers appellent les `hooks/` de leur feature.

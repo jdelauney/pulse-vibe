@@ -1,6 +1,6 @@
 ### 2. Le use-case « créer une facture »
 
-Créer une facture applique une règle métier (le montant positif) : l'écriture passe donc par un use-case (architecture.md §5, point 2), une classe qui reçoit son stockage par le constructeur. Le port est une interface qui décrit seulement ce dont le use-case a besoin ; le repository de l'étape 5 l'implémente.
+Créer une facture applique une règle métier (le montant positif) : l'écriture passe donc par un use-case (architecture.md §5, point 2), une classe qui reçoit son repository par le constructeur. Le port, une interface, décrit seulement ce dont le use-case a besoin ; le repository de l'étape 5 l'implémente.
 
 <!-- fichier: src/core/factures/facture-repository.port.ts -->
 ```ts

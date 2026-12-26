@@ -1,6 +1,6 @@
 ### 16. La CSP autorise Turnstile
 
-Le widget charge un script et s'affiche dans un cadre venant de `https://challenges.cloudflare.com`. Dans `next.config.ts`, objet `sources` :
+Le widget charge un script et s'affiche dans un cadre venant de `https://challenges.cloudflare.com`. Dans l'objet `sources` de `next.config.ts`, remplacer :
 
 <!-- remplacer: next.config.ts -->
 ```ts
@@ -13,7 +13,7 @@ Le widget charge un script et s'affiche dans un cadre venant de `https://challen
   ],
 ```
 
-et, après `"connect-src"` :
+Puis ajouter, après `"connect-src"` :
 
 <!-- ajout: next.config.ts après: "connect-src": ["'self'"], -->
 ```ts

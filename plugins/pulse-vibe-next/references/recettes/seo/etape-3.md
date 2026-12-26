@@ -1,6 +1,6 @@
 ### 3. Chaque page publique
 
-Les pages publiques vivent dans `app/(public)/` ; les métadonnées de chaque page passent par `metadonneesDePage()`. Les pages d'authentification font exception : fiche, règle 47.
+Les pages publiques vivent dans `app/(public)/` ; les métadonnées de chaque page passent par `metadonneesDePage()`. Les pages d'authentification font exception, sitemap compris : fiche, règle 47.
 
 <!-- fichier: app/(public)/tarifs/page.tsx -->
 ```tsx
@@ -24,5 +24,5 @@ export default function Tarifs() {
 }
 ```
 
-Puis ajouter la page à `PAGES_PUBLIQUES` de `app/sitemap.ts` (`{ chemin: "/tarifs" }`). Les pages d'authentification font exception : fiche, règle 47. Une page qui a sa propre image de partage la passe en `image` (`{ url, width: 1200, height: 630, alt }`).
+Puis ajouter la page à `PAGES_PUBLIQUES` de `app/sitemap.ts` (`{ chemin: "/tarifs" }`). Une page qui a sa propre image de partage la passe en `image` (`{ url, width: 1200, height: 630, alt }`).
 

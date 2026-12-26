@@ -8,7 +8,7 @@
 - Paquets du squelette : `next-safe-action`, `zod`, `@tanstack/react-form`, `sonner`. Si l'un manque, l'installer à sa dernière version : `npm install <paquet>`.
 - Pour l'exemple de contact : la zone de texte de shadcn, `npx shadcn@latest add textarea`.
 - Option Turnstile : un compte Cloudflare (offre gratuite) et un widget créé dans **Turnstile**, pour le domaine du site et `localhost`.
-- Vérifiée automatiquement par la CI du pack, à chaque modification et chaque semaine, aux dernières versions (chaîne `connexion,limite,formulaire-public` de `verifier-recettes.js`), option Turnstile comprise : contrôles, types, tests unitaires et d'intégration, construction. Sans clés, l'option est inactive : la version vérifiée se comporte comme la base. Les tests de bout en bout (`e2e/formulaire-public.spec.ts`, et `e2e/turnstile.spec.ts` avec les clés de test de Cloudflare) se lancent à la main.
+- Vérifiée par la CI du pack aux dernières versions (chaîne `connexion,limite,formulaire-public` de `verifier-recettes.js`), option Turnstile comprise : contrôles, types, tests unitaires et d'intégration, construction. La CI n'a pas de clés Turnstile : l'option y reste inactive. Les tests de bout en bout (`e2e/formulaire-public.spec.ts`, et `e2e/turnstile.spec.ts` avec les clés de test de Cloudflare) se lancent à la main.
 
 ## Variables d'environnement
 
@@ -26,14 +26,14 @@ Dans `src/config/env.ts`, ajouter dans `server: { … }` :
     FORMULAIRE_SECRET: z.string().min(32),
 ```
 
-Dans `.env.example`, le nom sans valeur (les variables Turnstile s'y ajoutent seulement avec l'option) :
+Dans `.env.example`, ajouter le nom sans valeur (les variables Turnstile s'y ajoutent seulement avec l'option) :
 
 <!-- ajout: .env.example -->
 ```
 FORMULAIRE_SECRET=
 ```
 
-`FORMULAIRE_SECRET` devient obligatoire : une valeur de test dans `VARIABLES_VALIDES` de `tests/helpers/env-de-test.ts` (aide du squelette) :
+`FORMULAIRE_SECRET` devient obligatoire : ajouter une valeur de test dans `VARIABLES_VALIDES` de `tests/helpers/env-de-test.ts` (aide du squelette) :
 
 <!-- ajout: tests/helpers/env-de-test.ts après: export const VARIABLES_VALIDES: Record<string, string> = { -->
 ```ts
@@ -66,10 +66,10 @@ FORMULAIRE_SECRET=
 
 <!-- commande: npx shadcn@latest add textarea -->
 
-Un formulaire public reçoit trois protections, contrôlées sur le serveur avant l'action, de la moins coûteuse à la plus coûteuse :
+Un formulaire public reçoit trois protections, contrôlées sur le serveur avant l'action, dans cet ordre (la moins coûteuse d'abord) :
 
 1. **Le champ piège** : un champ invisible pour une personne. Un robot qui remplit tous les champs se trahit.
-2. **Le jeton de délai** : le navigateur reçoit, à l'ouverture du formulaire, un jeton signé par le serveur. Il prouve que le formulaire a été ouvert sur le site, et quand. Envoyé moins de 3 secondes après l'ouverture, c'est probablement un robot ; après 2 heures, la page se recharge. Le jeton reste valable 2 heures et peut resservir : c'est un frein contre les robots simples, pas contre un robot qui ouvre la page. Si les envois indésirables continuent malgré la limite, passez à Turnstile.
+2. **Le jeton de délai** : le navigateur reçoit, à l'ouverture du formulaire, un jeton signé par le serveur, qui prouve que le formulaire a été ouvert sur le site, et quand. Un envoi moins de 3 secondes après l'ouverture est refusé (probablement un robot) ; après 2 heures, il l'est aussi, et la personne recharge la page. Entre les deux, le jeton peut resservir : il freine les robots simples, pas un robot qui ouvre la page. Si les envois indésirables continuent malgré la limite, passer à Turnstile.
 3. **La limite par adresse IP** de la recette `limite` (5 envois par minute).
 
 Turnstile, en option, ajoute une vérification de Cloudflare pour les formulaires visés par les robots.
@@ -94,9 +94,9 @@ Turnstile, en option, ajoute une vérification de Cloudflare pour les formulaire
 - Étape 17 – Essayer Turnstile : `pulse-aidd pile recette formulaire-public etape 17`
 ## CSRF
 
-- Les actions serveur de Next.js n'acceptent que des requêtes `POST` venues du site : Next.js compare l'en-tête `Origin` à l'adresse du site (`Host`) et refuse la requête si elles diffèrent. Avec `form-action 'self'` (déjà dans la CSP du squelette) et les cookies `SameSite`, aucun jeton CSRF supplémentaire n'est nécessaire.
+- Les actions serveur de Next.js n'acceptent que des requêtes `POST` venues du site : Next.js refuse la requête si l'en-tête `Origin` diffère de l'adresse du site (`Host`). Avec `form-action 'self'` (déjà dans la CSP du squelette) et les cookies `SameSite`, aucun jeton CSRF supplémentaire n'est nécessaire.
 - Une route API qui reçoit un formulaire vérifie elle-même l'en-tête `Origin` (modèle : recette `mesure-reelle`).
-- `experimental.serverActions.allowedOrigins` (dans `next.config.ts`) sert seulement si le site est servi derrière un autre domaine (proxy) ; sinon, le laisser absent.
+- `experimental.serverActions.allowedOrigins` (dans `next.config.ts`) : à ajouter seulement si le site est servi derrière un autre domaine (proxy).
 - Source : https://nextjs.org/docs/app/guides/data-security (section « Allowed origins »).
 
 ## Scénarios Gherkin à ajouter à la spec
@@ -226,10 +226,10 @@ Fonctionnalité: Protection des formulaires publics
 - [ ] **Tn+2 (facultative) – Ajouter Turnstile** · US-XXX
   - Objectif : les formulaires visés par les robots passent aussi par la vérification de Cloudflare
   - Dépend de : Tn+1
-  - Fichiers : à créer : `src/core/shared/verification-robot.port.ts`, `src/adapters/turnstile/turnstile.adapter.ts`, `src/adapters/turnstile/__tests__/turnstile.adapter.test.ts`, `src/adapters/turnstile/__tests__/variables-turnstile.test.ts`, `src/components/shared/elements/widget-turnstile.tsx`, `e2e/turnstile.spec.ts` · à modifier : `src/lib/formulaire-public.ts`, `src/hooks/use-protection-formulaire.ts`, la section et le container du formulaire, `src/config/env.ts`, `.env.example`, `next.config.ts`
+  - Fichiers : à créer : `src/core/shared/verification-robot.port.ts`, `src/adapters/turnstile/turnstile.adapter.ts`, `src/adapters/turnstile/__tests__/turnstile.adapter.test.ts`, `src/adapters/turnstile/__tests__/variables-turnstile.test.ts`, `src/components/shared/elements/widget-turnstile.tsx`, `e2e/turnstile.spec.ts` · à modifier : `src/lib/formulaire-public.ts`, `src/hooks/use-protection-formulaire.ts`, la section et le container du formulaire, `src/features/contact/actions/__tests__/envoyer-message.action.test.ts`, `src/config/env.ts`, `src/config/env-public.ts`, `.env.example`, `next.config.ts`
   - Vérification : US-XXX critère 5 – `npm test` passe ; essai avec les clés de test de l'étape 17
   - Tests : « Turnstile actif et réponse absente : refusé », « Cloudflare injoignable… », « clé secrète sans clé de site… » (intégration) ; « widget bloqué : la page explique quoi faire » (bout en bout, avec les clés de test)
-  - Action manuelle : créer le widget Turnstile, saisir les deux clés dans `.env` et dans Vercel, puis redéployer
+  - Action manuelle : créer le widget Turnstile, saisir les deux clés dans `.env` et dans Vercel (Production ; clés de test en Preview), puis redéployer
 
 ## Tests
 Le code des tests : `pulse-aidd pile recette formulaire-public tests`
@@ -244,14 +244,13 @@ Le code des tests : `pulse-aidd pile recette formulaire-public tests`
 
 ## Pièges connus
 
-- **Turnstile sur une prévisualisation Vercel** : le widget y tourne sous une autre adresse que `SITE_URL`, et la réponse est refusée. Sur les prévisualisations, utilisez les clés de test de Cloudflare.
-- **Nom de formulaire différent entre le container et l'action** : le jeton est refusé à chaque envoi. La constante du schéma (`FORMULAIRE_CONTACT`) sert aux deux.
-- **Vrai champ nommé `champ_verification`** : chaque envoi serait refusé. Ce nom reste réservé au champ piège.
+- **Turnstile sur une prévisualisation Vercel** : le widget y tourne sous une autre adresse que `SITE_URL`, et la réponse est refusée. Y saisir les clés de test de Cloudflare.
+- **Nom de formulaire différent entre le container et l'action** : le jeton est refusé à chaque envoi. Utiliser la constante du schéma (`FORMULAIRE_CONTACT`) dans les deux.
+- **Vrai champ nommé `champ_verification`** : chaque envoi est refusé. Réserver ce nom au champ piège.
 - **Tests de bout en bout trop rapides** : le délai se mesure avec l'horloge du serveur (`page.clock` ne la change pas) ; le test attend 3 secondes (`page.waitForTimeout(3_200)`).
 - **`getByRole("alert")` trouve deux éléments dans Playwright** : Next.js ajoute son propre élément `role="alert"` (annonce de navigation). Filtrer par le texte attendu : `page.getByRole("alert").filter({ hasText: "…" })`.
 - **Limite atteinte pendant les tests de bout en bout** : en local, toutes les requêtes ont la même adresse ; espacer les essais ou relever `REGLES.formulairePublic` le temps des essais.
-- **Jeton gardé dans une page en cache** : le jeton est demandé par le navigateur à l'ouverture, jamais écrit dans la page ; la route reste en `no-store`.
-- **Turnstile : second envoi refusé après une erreur** : une réponse du widget ne sert qu'une fois. Le container appelle `protection.apresEnvoi()` après chaque envoi, qui relance le widget.
+- **Turnstile : second envoi refusé après une erreur** : une réponse du widget ne sert qu'une fois. Après chaque envoi, le container appelle `protection.apresEnvoi()`, qui relance le widget.
 - **Turnstile activé sans la CSP** : le widget reste vide et la console affiche « Refused to load the script » ; appliquer l'étape 16.
 - **Clé de site Turnstile changée sans reconstruire** : `NEXT_PUBLIC_TURNSTILE_SITE_KEY` est lue à la construction ; redéployer après l'avoir changée.
 - **Widget Turnstile bloqué** (bloqueur de publicités, réseau d'entreprise) : la section affiche « La vérification anti-robot n'a pas pu se charger… » et le bouton reste désactivé ; la personne recharge la page ou autorise le site dans son bloqueur.
@@ -263,7 +262,7 @@ Le code des tests : `pulse-aidd pile recette formulaire-public tests`
 - Next.js 16.4 : Route Handlers et `connection()` (documentation embarquée, `01-app/03-api-reference/04-functions/connection.md`) ; sécurité des actions serveur https://nextjs.org/docs/app/guides/data-security
 - Node.js `crypto` : `createHmac`, `timingSafeEqual` https://nodejs.org/api/crypto.html
 - Cloudflare Turnstile : vérification côté serveur (adresse `siteverify`, `remoteip` facultatif, réponse de 2048 caractères au plus, valable 5 minutes, à usage unique) https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ ; rendu explicite https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/ ; CSP (`script-src` et `frame-src`) https://developers.cloudflare.com/turnstile/reference/content-security-policy/ ; clés de test https://developers.cloudflare.com/turnstile/troubleshooting/testing/
-- Vérifications locales le 2026-10-08, sur le squelette du pack avec la recette `limite` (Next.js 16.4.0, next-safe-action 8.7.3, TanStack Form 1.33.5, Zod 4.6.5, Vitest 5.0.3, Playwright 1.63.0) : `npm run check`, `npm run typecheck`, `npm test`, `npm run build`, puis `npm run test:e2e` en configuration de production (ordinateur et téléphone) ; Turnstile essayé avec les clés de test de Cloudflare (accepté, refusé, widget relancé après l'envoi, aucune violation de la CSP)
+- Essai local du 2026-10-08, avec la recette `limite` (Next.js 16.4.0, next-safe-action 8.7.3, TanStack Form 1.33.5, Zod 4.6.5, Vitest 5.0.3, Playwright 1.63.0) : `npm run check`, `npm run typecheck`, `npm test`, `npm run build`, puis `npm run test:e2e` en configuration de production (ordinateur et téléphone) ; Turnstile essayé avec les clés de test de Cloudflare (accepté, refusé, widget relancé après l'envoi, aucune violation de la CSP)
 
 ## Points à vérifier
 

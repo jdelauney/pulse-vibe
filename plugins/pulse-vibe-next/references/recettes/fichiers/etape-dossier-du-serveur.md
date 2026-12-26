@@ -1,6 +1,6 @@
 ### Dossier du serveur (stockage dossier)
 
-Stockage `dossier` (docker, serveur), à la place de l'étape 6 : la classe `StockageDisqueAdapter` implémente le même port. Les fichiers vont dans `FICHIERS_DOSSIER`, hors de `public/` : rien ne les sert sans passer par le site. Les adresses d'envoi et de lecture sont des routes du site, avec un jeton signé (HMAC-SHA256, clé `FICHIERS_SECRET`) qui fige la clé, le type, la taille ou le nom, et expire au bout de 5 minutes. La clé d'objet est contrôlée avant tout accès au disque : jamais de chemin qui sorte du dossier. Le type reçu est gardé à côté du fichier (`<clé>.type`).
+Stockage `dossier` (docker, serveur), à la place de l'étape 6 : la classe `StockageDisqueAdapter` implémente le même port. Les fichiers vont dans `FICHIERS_DOSSIER`, hors de `public/` : rien ne les sert sans passer par le site. Les adresses d'envoi et de lecture sont des routes du site, avec un jeton signé (HMAC-SHA256, clé `FICHIERS_SECRET`) qui expire au bout de 5 minutes. Il fige la clé d'objet, avec le type et la taille (envoi) ou le nom (lecture). La clé d'objet est contrôlée avant tout accès au disque : aucun chemin ne sort du dossier. Le type reçu est gardé à côté du fichier (`<clé>.type`).
 
 <!-- fichier: src/adapters/storage/storage.adapter.ts stockage: dossier -->
 ```ts
@@ -246,7 +246,7 @@ export function stockageFichiers(
 }
 ```
 
-Les deux routes ne font que présenter le jeton à l'adapter. La taille annoncée par le navigateur est exigée et contrôlée avant tout (5 Mo au plus) ; le corps est lu seulement pour un jeton valable, et jamais au-delà de la taille signée (`lireOctetsBornes` du squelette) : un envoi sans fin ne remplit pas la mémoire du serveur. Le téléchargement part toujours en pièce jointe, jamais affiché sur le domaine du site.
+Les deux routes présentent le jeton à l'adapter. À l'envoi, la taille annoncée par le navigateur est exigée et contrôlée d'abord (5 Mo au plus) ; le corps est lu seulement pour un jeton valable, jamais au-delà de la taille signée (`lireOctetsBornes` du squelette) : un envoi sans fin ne remplit pas la mémoire du serveur. Le téléchargement part toujours en pièce jointe, jamais affiché sur le domaine du site.
 
 <!-- fichier: app/api/fichiers/envoi/route.ts stockage: dossier -->
 ```ts

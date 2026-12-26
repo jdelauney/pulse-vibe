@@ -98,7 +98,7 @@ describe("Nonce des <style> créés par le code", () => {
 
 ### Bout en bout (Playwright)
 
-Sur le site construit (`npm run build` puis `npm run start`, comme en CI) : en développement, la politique du nonce n'est pas servie.
+À lancer sur le site construit (`npm run build` puis `npm run start`, comme en CI) : en développement, la politique du nonce n'est pas servie.
 
 <!-- fichier: e2e/csp-stricte.spec.ts -->
 ```ts

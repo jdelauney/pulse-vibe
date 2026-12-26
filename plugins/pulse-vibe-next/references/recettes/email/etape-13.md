@@ -2,14 +2,14 @@
 
 Avec la vérification d'adresse, `src/adapters/auth/__tests__/auth.adapter.test.ts` change à cinq endroits :
 
-1. Importez `user` en plus de `account` :
+1. Importer `user` en plus de `account` :
 
 <!-- remplacer-ligne: src/adapters/auth/__tests__/auth.adapter.test.ts début: import { account } from -->
 ```ts
 import { account, user } from "@src/db/compte/auth.table";
 ```
 
-2. `creerAuth` reçoit maintenant `envoyeur` (un `EnvoyeurEmail`) : doublez l'envoi dans `optionsDeTest`, aucun e-mail ne part pendant les tests.
+2. `creerAuth` exige `envoyeur` (un `EnvoyeurEmail`) : passer une doublure dans `optionsDeTest`, pour qu'aucun e-mail ne parte pendant les tests.
 
 <!-- remplacer: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -22,7 +22,7 @@ const optionsDeTest = {
 };
 ```
 
-3. Dans `inscrireCamille`, confirmez l'adresse après l'inscription :
+3. Dans `inscrireCamille`, confirmer l'adresse après l'inscription :
 
 <!-- remplacer: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -43,7 +43,7 @@ const optionsDeTest = {
   }
 ```
 
-4. Le test « une deuxième inscription avec la même adresse est refusée » change : la deuxième inscription reçoit désormais la même réponse. Remplacez-le :
+4. Le test « une deuxième inscription avec la même adresse est refusée » change : la deuxième inscription reçoit la même réponse que la première. Le remplacer :
 
 <!-- remplacer: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -58,7 +58,7 @@ const optionsDeTest = {
   });
 ```
 
-puis renommez-le :
+puis le renommer :
 
 <!-- remplacer-ligne: src/adapters/auth/__tests__/auth.adapter.test.ts début: it("US-XXX-2 – une deuxième inscription avec la même adresse est refusée" -->
 ```ts

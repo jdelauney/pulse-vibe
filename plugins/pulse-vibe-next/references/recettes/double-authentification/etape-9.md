@@ -1,3 +1,3 @@
 ### 9. Mettre en ligne
 
-Appliquez la migration de l'étape 1 à la base de production (`npm run db:migrate`, ou `npm run mise-en-ligne`), puis redéployez. Aucune variable nouvelle : le code part par le serveur d'e-mail de la recette `email`. Sur le site en ligne, activez la double authentification sur votre compte, reconnectez-vous : le code arrive dans votre boîte.
+Appliquer la migration de l'étape 1 à la base de production (`npm run db:migrate`, ou `npm run mise-en-ligne`), puis redéployer. Aucune variable nouvelle : le code part par le serveur d'e-mail de la recette `envoi-email`. Sur le site en ligne, activer la double authentification sur son compte, puis se reconnecter : le code arrive par e-mail.

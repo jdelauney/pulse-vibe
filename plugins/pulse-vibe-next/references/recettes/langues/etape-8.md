@@ -76,7 +76,7 @@ export default async function RootLayout({
 }
 ```
 
-Le sélecteur se découpe en deux (architecture §4). L'élément d'affichage reçoit tout par props : le nom de chaque langue, la langue courante, l'adresse de la page. Le container client lit la langue (`useLocale`), l'adresse (`usePathname`) et les textes (`useTranslations`) : seul un composant client connaît l'adresse courante, et le layout, qui reste un composant serveur prérendu, ne la connaît pas. Le container se range dans la feature `langues` (le layout est de `app/`, qui peut tout importer) ; l'élément reste dans `src/components/shared/elements/`.
+Le sélecteur se découpe en deux (architecture §4). L'élément d'affichage (`src/components/shared/elements/`) reçoit tout par props : le nom de chaque langue, la langue courante, l'adresse de la page. Le container (feature `langues`) lit la langue (`useLocale`), l'adresse (`usePathname`) et les textes (`useTranslations`) ; il est client, car le layout, composant serveur prérendu, ne connaît pas l'adresse courante.
 
 <!-- fichier: src/components/shared/elements/choix-langue.tsx -->
 ```tsx

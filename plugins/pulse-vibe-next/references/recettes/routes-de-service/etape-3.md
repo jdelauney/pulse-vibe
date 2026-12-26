@@ -111,7 +111,7 @@ npm run db:generate
 npm run db:migrate
 ```
 
-Deux envois simultanés du même événement passent tous les deux `dejaRecu` ; le second échoue à l'insertion (clé primaire), la route répond 500, et le service le renvoie : il sera alors « déjà reçu ». Le traitement lui-même reste donc sans effet s'il est fait deux fois (une commande marquée payée le reste).
+Deux envois simultanés du même événement peuvent passer tous les deux `dejaRecu`, et être traités deux fois ; le second échoue à l'insertion (clé primaire), la route répond 500, et le service renvoie l'événement, alors « déjà reçu ». Écrire donc chaque traitement pour qu'un second passage ne change rien (une commande marquée payée le reste).
 
 <!-- fichier: src/db/evenements/evenement.repository.ts -->
 ```ts

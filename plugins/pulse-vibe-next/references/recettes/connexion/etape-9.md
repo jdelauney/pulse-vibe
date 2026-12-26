@@ -1,6 +1,10 @@
 ### 9. Les formulaires : sections (TanStack Form + Field)
 
-Chaque formulaire est une section : les champs, et le **même** schéma Zod que l'action en `validators.onDynamic`, validé à la sortie du champ puis à chaque frappe après le premier envoi (`revalidateLogic`) ; un envoi refusé place le focus sur le premier champ en erreur. Elle reçoit tout par props : `envoyer(valeurs)` (qui répond `true` si l'action a réussi, `false` sinon : voir architecture.md §4), `erreurServeur` (affiché sous les champs) et `enCours` (bouton désactivé pendant l'envoi). Un `form.Field` par champ ; les `id` sont préfixés par `useId()` (voir « Pièges connus »).
+Chaque formulaire est une section :
+
+- un `form.Field` par champ, son `id` préfixé par `useId()` : Next.js garde les pages déjà visitées, cachées, dans la page, et deux formulaires y auraient les mêmes `id` ;
+- le **même** schéma Zod que l'action en `validators.onDynamic`, validé à la sortie du champ, puis à chaque frappe après le premier envoi (`revalidateLogic`) ; un envoi refusé place le focus sur le premier champ en erreur ;
+- tout le reste par props : `envoyer(valeurs)` (répond `true` si l'action a réussi, `false` sinon : architecture.md §4), `erreurServeur` (affiché sous les champs) et `enCours` (bouton désactivé pendant l'envoi).
 
 <!-- fichier: src/features/compte/components/sections/formulaire-inscription.tsx -->
 ```tsx
@@ -257,7 +261,7 @@ export function FormulaireConnexion({
 }
 ```
 
-Le formulaire de mot de passe se vide après un changement réussi : `envoyer` répond `true` dans ce cas (la réponse n'est lue que par ce formulaire ; les deux autres l'ignorent).
+Le formulaire de mot de passe se vide après un changement réussi : `envoyer` répond `true` dans ce cas. Les deux autres formulaires ignorent cette réponse.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-mot-de-passe.tsx -->
 ```tsx

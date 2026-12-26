@@ -1,6 +1,6 @@
-### 6. Un vrai 404 pour un `slug` inconnu (facultatif)
+### 6. Un vrai 404 pour un `slug` inconnu
 
-Avec Cache Components, une adresse inconnue de ce segment répond **200 avec `noindex`** à Googlebot et aux robots IA (la coquille prérendue part avant `notFound()`) ; Google l'écarte des résultats, mais la compte comme « soft 404 ». Pour un vrai 404, vérifier l'existence dans `proxy.ts` (à la racine), qui agit avant le rendu. Un `slug` hors du format (`^[a-z0-9-]{1,100}$`) répond 404 sans requête. Sinon, le proxy appelle `existePubliee` de `DrizzleRealisationRepository` : c'est la seule lecture de base permise dans le proxy, une requête légère (colonne indexée), jamais le contenu entier. Si la base est indisponible, le proxy journalise un message fixe (`logger.warn`, sans donnée de la requête) et laisse la page répondre : un « soft 404 » vaut mieux qu'une erreur 500 pour tout le segment.
+Avec Cache Components, une adresse inconnue de ce segment répond **200 avec `noindex`** à Googlebot et aux robots IA (la coquille prérendue part avant `notFound()`) ; Google l'écarte des résultats, mais la compte comme « soft 404 ». Pour un vrai 404, vérifier l'existence dans `proxy.ts` (à la racine), qui agit avant le rendu. Un `slug` hors du format (`^[a-z0-9-]{1,100}$`) répond 404 sans requête. Pour les autres, le proxy appelle `existePubliee` de `DrizzleRealisationRepository` : la seule lecture de base permise dans le proxy, sur une colonne indexée, jamais le contenu entier. Si la base est indisponible, le proxy journalise un message fixe (`logger.warn`, sans donnée de la requête) et laisse la page répondre : un « soft 404 » vaut mieux qu'une erreur 500 pour tout le segment.
 
 <!-- fichier: proxy.ts -->
 ```ts
@@ -48,5 +48,5 @@ export const config = {
 };
 ```
 
-Le bloc des réalisations passe en premier et rend la main : une page publique n'est jamais renvoyée vers la connexion. Gardez une seule fonction `proxy` et réunissez les listes de `matcher` (le fichier montre `compte` et `factures` ; gardez les lignes de votre projet).
+Le bloc des réalisations passe en premier et rend la main : une page publique n'est jamais renvoyée vers la connexion. Garder une seule fonction `proxy` et réunir les listes de `matcher` (le fichier montre `compte` et `factures` ; garder les lignes du projet).
 
