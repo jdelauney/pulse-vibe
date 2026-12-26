@@ -129,7 +129,7 @@ function ecrireFichiers(dest, opts) {
   e.fusionnerGitignore(lireModele("gitignore.template"));
   e.ecrire(".env.example", lireModele("env.example.template"));
   // Le README présente l'application à un visiteur du dépôt, sans rien de la méthode (references/readme-projet.md).
-  e.ecrire("README.md", lireModele("README-projet.md").replace("{{NOM_DU_PROJET}}", () => opts.nom).replace("{{Description en une phrase.}}\n\n", () => (description ? `${description}\n\n` : "")));
+  e.ecrire("README.md", lireModele("README-projet.md").replace("{{NOM_DU_PROJET}}", () => opts.nom).replace("\n\n{{Description en une phrase.}}", () => (description ? `\n\n${description}` : "")));
   for (const vide of ["aidd_docs/tasks/.gitkeep", "aidd_docs/memory/internal/.gitkeep", "aidd_docs/memory/external/.gitkeep"]) {
     e.ecrire(vide, "");
   }

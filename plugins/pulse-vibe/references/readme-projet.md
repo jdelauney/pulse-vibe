@@ -72,7 +72,7 @@ Les sections, dans cet ordre ; chacune apparaît **quand elle a un contenu vrai*
 - **Technologies, Installation, Utilisation** : les fichiers du projet (manifeste, « Pile retenue » et « Commandes du projet » de `docs/technical.md`, `.env.example`). Chaque commande citée existe dans le projet. Le README se suffit à lui-même : les étapes y figurent en entier, de l'ordinateur neuf à l'application ouverte.
 - **Variables** : leur nom et leur rôle, jamais une valeur secrète.
 - **Licence** : seulement si un fichier de licence existe. Le choix appartient à la personne : dépôt public sans licence, le dire en une ligne (« Sans licence, personne n'a le droit de réutiliser ce code »).
-- Le bandeau « 🚧 Application en cours de construction » se retire avec la première fonctionnalité écrite.
+- Aucun bandeau ni mention « en construction » : le README dit ce qui existe. Un README qui en porte un le perd à sa prochaine mise à jour.
 - Liens et images du dépôt : chemins relatifs. Plus de 100 lignes sous le titre : un sommaire après la présentation.
 
 ## 3. Les badges
