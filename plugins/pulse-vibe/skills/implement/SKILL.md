@@ -84,11 +84,11 @@ Marquer la tâche `[~]` dans le plan, puis annoncer en 4 lignes au plus : « **T
 
 ### 3. Vérifier
 
-**Tests d'abord** : « Vert : réaliser » (étape 5) et « Trier les échecs » de « Tests d'abord », jusqu'au verdict ✅ Vert ou à l'arrêt après deux cycles.
+**Tests d'abord**, devant vous comme en coulisse : déléguer à **`pulse:test-runner`**, « Vert : réaliser » (étape 5), puis « Trier les échecs » de « Tests d'abord », jusqu'à son verdict ✅ Vert ou à l'arrêt après deux cycles.
 
 Relire chaque critère d'acceptation de la tâche et vérifier que le code le réalise (en coulisse : dans ses changements, au-delà de son rapport ; un critère non rempli repart à l'implementer comme une erreur, avec les mêmes deux essais).
 - **En coulisse** : s'appuyer sur « Vérifications lancées » et « Tests » du rapport de l'implementer et sur le contrôle de fin de tour ; ne pas relancer. Une erreur signalée : relancer l'implementer avec la liste (« Déléguer à l'implementer », une correction), deux essais au plus.
-- **Devant vous** : lancer les contrôles automatiques de « Commandes du projet » (lint, format, types, tests, selon ce qui existe ; « aucune » : le signaler) et corriger, deux essais au plus.
+- **Devant vous** : lancer les contrôles automatiques de « Commandes du projet » (lint, format, types, et les tests quand le test-runner ne les a pas lancés, selon ce qui existe ; « aucune » : le signaler) et corriger, deux essais au plus.
 
 Une erreur qui reste se cite dans le rapport de réalisation, et le bloc de fin propose de taper `/pulse:auto-fix`. Un critère qui se vérifie seulement en cliquant va dans le test manuel.
 

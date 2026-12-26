@@ -207,12 +207,21 @@ function evaluer(entree) {
   }
 }
 
+/** Rappelle, pendant une réalisation, que le verdict des tests vient du test-runner : rouge avant le code, vert après. */
+function rappelVerdict(cwd) {
+  const e = require("./realisation").lire(cwd);
+  if (!e || !["implement", "spirc"].includes(e.commande)) return "";
+  return "Verdict des tests : `pulse:test-runner`, en phase « rouge attendu » avant d'écrire le code (à lui déléguer maintenant s'il ne l'a pas encore rendu), puis « vert attendu » une fois le code écrit. Vos propres lancements ne le remplacent pas, même devant la personne.";
+}
+
 function main(args, cwd) {
   const [action, ...chemins] = args;
   if (action === "figer") {
     if (!chemins.length) return console.log("Indiquez les fichiers de test à figer : rien n'a été noté.");
     const r = figer(cwd, chemins);
     console.log(r ? `figes: ${r.length}` : "Pas de dépôt Git ici : rien n'a été noté.");
+    const rappel = r && r.length ? rappelVerdict(cwd) : "";
+    if (rappel) console.log(rappel);
   } else if (action === "liberer") {
     const r = liberer(cwd, chemins);
     console.log(r ? `figes: ${r.length}` : "Pas de dépôt Git ici : rien n'a été noté.");

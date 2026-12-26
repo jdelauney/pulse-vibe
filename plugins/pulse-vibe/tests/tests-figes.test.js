@@ -169,3 +169,19 @@ test("longue pause : reprendre la même tâche remet le verrou, une autre tâche
   real("etape", "T3", "realisation");
   assert.deepStrictEqual(tf.lire(d).fichiers, ["tests/facture.test.ts"]);
 });
+
+test("figer rappelle le verdict du test-runner pendant une réalisation (implement, spirc), et se tait ailleurs", () => {
+  const d = projet("rappel");
+  const figer = () => spawnSync("node", [SCRIPT, "figer", "tests/facture.test.ts"], { cwd: d, encoding: "utf8" }).stdout;
+  assert.strictEqual(figer().trim(), "figes: 1", "hors réalisation (/pulse:fix) : rien de plus");
+  for (const commande of ["implement", "spirc"]) {
+    spawnSync("node", [path.join(__dirname, "..", "scripts", "realisation.js"), "debut", "US-001", "--commande", commande, "--rythme", "complet", "--devant"], { cwd: d, encoding: "utf8" });
+    assert.match(figer(), /^figes: 1\r?\n.*`pulse:test-runner`.*« rouge attendu ».*« vert attendu »/, commande);
+  }
+});
+
+test("tests d'abord devant la personne : le test-runner reste seul juge du rouge et du vert", () => {
+  const lire = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
+  assert.match(lire("references", "tests-dabord.md"), /se confirment par le `pulse:test-runner`, même devant vous \(`-d`\) et pour une petite tâche/);
+  assert.match(lire("skills", "implement", "SKILL.md"), /\*\*Tests d'abord\*\*, devant vous comme en coulisse : déléguer à \*\*`pulse:test-runner`\*\*/);
+});
