@@ -1,6 +1,6 @@
 # Les règles des skills (K1 à K14)
 
-Utilisé par `/pulse-skills:skill-creator`, `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` et l'agent `pulse-skills:skill-auditor`. Tirées de l'optimisation de Pulse. Elles valent pour toute skill Claude Code (dossier avec son `SKILL.md`) : du projet (`.claude/skills/`), de l'utilisateur (`~/.claude/skills/`) ou d'un plugin (`skills/`, avec ses `agents/`). Un autre format (règles Cursor, `AGENTS.md`) est « hors format ».
+Utilisé par `/pulse-skills:skill-creator`, `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` et l'agent `pulse-skills:skill-auditor`. Ces règles valent pour toute skill Claude Code : du projet (`.claude/skills/`), de l'utilisateur (`~/.claude/skills/`) ou d'un plugin (`skills/`, avec ses `agents/`). Un autre format (règles Cursor, `AGENTS.md`) est « hors format ».
 
 ## Lire une règle
 
@@ -14,17 +14,17 @@ Utilisé par `/pulse-skills:skill-creator`, `/pulse-skills:audit-skill`, `/pulse
 
 Universelle · à corriger · jugement, aidé du script.
 
-Donner à chaque skill un seul travail, que son nom et sa description disent. Deux skills qui font le même travail se fusionnent ; deux skills qui se recoupent disent chacune ce qui les distingue.
+Donner à chaque skill un seul travail, que son nom et sa description disent. Fusionner deux skills qui font le même travail ; si elles se recoupent en partie, écrire dans chacune ce qui la distingue.
 
 - Script : `recoupement:` de `mesurer` sur un dossier (6 lignes identiques ou plus entre deux skills).
-- Jugement : « Quelle autre skill fait déjà ce travail ? Celle-ci sert-elle encore ? » Avec l'usage observé (`pulse-aidd skill usage`, après l'accord de la personne), une skill jamais lancée est signalée « non observée sur la période » et reste en place ; une skill d'incident, de sécurité, de reprise ou de migration garde sa place pour ce seul motif.
+- Jugement : « Quelle autre skill fait déjà ce travail ? Celle-ci sert-elle encore ? » Avec l'usage observé (`pulse-aidd skill usage`, après l'accord de la personne), une skill jamais lancée est signalée « non observée sur la période » et reste en place ; une skill d'incident, de sécurité, de reprise ou de migration garde sa place, même jamais lancée.
 - Avant → après : `/pulse:implement` sans tâche refaisait la boucle de `/pulse:spirc` → implement réalise une tâche, et renvoie à spirc pour le reste.
 
 ## K2 – La description : capacité, puis déclencheurs
 
 Universelle · bloquant si absente ou de plus de 1 024 caractères ; à corriger sans « À utiliser quand » pour une skill invocable par le modèle ; conseil au-delà de 300 caractères chargés en permanence · script et jugement.
 
-Commencer par ce que la skill fait, en une phrase. Skill que le modèle peut lancer : ajouter « À utiliser quand … » (ou « Use when … ») et les mots de la personne. Viser 50 à 300 caractères. La description d'une skill invocable par le modèle, et celle de chaque agent, restent chargées en permanence : chaque caractère compte. Une skill lancée seulement par la personne garde une description courte de capacité. Une description qui contient « : » s'écrit entre guillemets.
+Commencer par ce que la skill fait, en une phrase. Si le modèle peut lancer la skill : ajouter « À utiliser quand … » (ou « Use when … ») et les mots de la personne. Viser 50 à 300 caractères. La description d'une skill invocable par le modèle, et celle de chaque agent, restent chargées en permanence. Pour une skill lancée seulement par la personne : décrire la capacité en peu de mots. Mettre entre guillemets une description qui contient « : ».
 
 - Script : présence, longueur, « À utiliser quand », deux-points hors guillemets ; en-tête illisible = description absente.
 - Jugement : « Les phrases de la personne déclenchent-elles cette skill, et elle seule ? »
@@ -34,7 +34,7 @@ Commencer par ce que la skill fait, en une phrase. Skill que le modèle peut lan
 
 Convention · conseil (à corriger dans un plugin Pulse) · script (présence de `disable-model-invocation`) et jugement.
 
-Mettre `disable-model-invocation: true` à une skill qui a des effets : elle écrit, envoie, coûte ou charge beaucoup de contexte. La personne la lance par `/<nom>`. Une skill sans effet, utile au modèle en plein travail, reste invocable, avec une description qui la déclenche (K2). Une skill qu'une autre appelle comme étape reste invocable, ou se charge par un outil (dans Pulse : `pulse-aidd etape <commande> --sans-communes`).
+Mettre `disable-model-invocation: true` à une skill qui écrit, envoie, coûte ou charge beaucoup de contexte : la personne la lance par `/<nom>`. Une skill sans effet, utile au modèle en plein travail, reste invocable par lui, avec une description qui la déclenche (K2). Une skill qu'une autre appelle comme étape reste invocable par le modèle, ou se charge par un outil (dans Pulse : `pulse-aidd etape <commande> --sans-communes`).
 
 - Avant → après : `/pulse:explain` invocable aurait chargé 27 Ko à chaque « explique » d'une réalisation → lancée par la personne.
 
@@ -42,7 +42,7 @@ Mettre `disable-model-invocation: true` à une skill qui a des effets : elle éc
 
 Universelle · bloquant (geste sensible autorisé d'avance, motif trop large) ; à corriger (`Write`, `Edit(**)` : sans chemin précis) · script et jugement.
 
-Écrire dans `allowed-tools` des motifs précis : `Bash(git status *)`, `Write(docs/**)`. Laisser passer par la demande d'accord de Claude Code les envois (`git push`), suppressions (`rm`, `git clean`, `git branch -D`), fusions, envois forcés, changements de configuration (`git config`, `git remote`, `.claude/settings.json`) et gestes de production (mise en ligne, secrets). Chaque commande que la skill ou ses références font lancer est couverte par un motif, et chaque motif sert.
+Écrire dans `allowed-tools` des motifs précis : `Bash(git status *)`, `Write(docs/**)`. Laisser passer par la demande d'accord de Claude Code les envois (`git push`), suppressions (`rm`, `git clean`, `git branch -D`), fusions, envois forcés, changements de configuration (`git config`, `git remote`, `.claude/settings.json`) et gestes de production (mise en ligne, secrets). Chaque commande que la skill ou ses références font lancer, hors gestes sensibles, est couverte par un motif, et chaque motif sert.
 
 - Script : motifs trop larges (`Bash`, `Bash(*)`, `Bash(git *)`, `Bash(pulse-aidd *)`…) et motifs qui couvrent un geste sensible.
 - Avant → après : `Bash(git branch -M main)` dans deploy, qui écrase une `main` existante → `git branch -m`, qui échoue proprement.
@@ -51,7 +51,7 @@ Universelle · bloquant (geste sensible autorisé d'avance, motif trop large) ; 
 
 Position du Processus : universelle, bloquant (à corriger avec une ligne de rechargement placée tôt) · trame des sections : convention · script et jugement.
 
-Placer le Processus tôt : sa fin tient dans les 5 000 premiers jetons estimés du `SKILL.md`, car une compaction en garde seulement le début. Sinon, écrire dans ce début une ligne qui parle de compaction et cite la commande qui réaffiche les consignes (son `SKILL.md` ; dans Pulse, son étape avec `--sans-communes`). Trame recommandée : Objectif, Règles, Contexte, Rôle (facultatif), Processus, Exemples, Références. Une injection dynamique (``!`commande` ``) ferme le fichier, après le Processus, suivie d'une ligne de repli qui dit comment recharger ce qu'elle apporte (« Si ce contexte est absent, lancer … et lire sa sortie »).
+Placer le Processus tôt : sa fin tient dans les 5 000 premiers jetons estimés du `SKILL.md`, car une compaction garde seulement le début de ce fichier. Sinon, écrire dans ce début une ligne qui parle de compaction et cite la commande qui réaffiche les consignes (son `SKILL.md` ; dans Pulse, son étape avec `--sans-communes`). Trame recommandée : Objectif, Règles, Contexte, Rôle (facultatif), Processus, Exemples, Références. Une injection dynamique (``!`commande` ``) ferme le fichier, après le Processus, suivie d'une ligne de repli (« Si ce contexte est absent, lancer … et lire sa sortie »).
 
 - Script : `processus-fin:` de `mesurer` ; sections présentes ; injection placée avant la fin du Processus.
 - Jugement : « Après une compaction, la skill sait-elle quoi faire ? »
@@ -61,7 +61,7 @@ Placer le Processus tôt : sa fin tient dans les 5 000 premiers jetons estimés 
 
 Universelle · à corriger · jugement, aidé des tailles de `mesurer`.
 
-Garder dans le `SKILL.md` le déroulé. Mettre le détail d'un mode ou d'une étape dans `references/`, chargé à l'étape qui le sert, avec sa condition (« Pour une première mise en ligne : lire `premiere.md` »). Ranger les modèles dans `assets/`, lus au moment d'écrire. Chaque texte chargé au lancement sert à chaque lancement.
+Garder dans le `SKILL.md` le déroulé et ce qui sert à chaque lancement. Mettre le détail d'un mode ou d'une étape dans `references/`, chargé à l'étape qu'il sert, avec sa condition (« Pour une première mise en ligne : lire `premiere.md` »). Ranger les modèles dans `assets/`, lus au moment d'écrire.
 
 - Jugement : « Ce texte sert-il à chaque lancement ? Sinon, à quelle étape ? »
 - Avant → après : `/pulse:deploy` chargeait la première mise en ligne et la production à chaque mise à jour (52 861 octets) → une référence par mode, lue dans ce mode (21 766 octets).
@@ -70,7 +70,7 @@ Garder dans le `SKILL.md` le déroulé. Mettre le détail d'un mode ou d'une ét
 
 Universelle · bloquant au-delà de ce qu'un outil montre ; à corriger : lecture longue mais entière, injection trop longue, règle coupée · script et jugement.
 
-Claude Code enregistre une sortie de commande de plus de 30 000 caractères dans un fichier et en montre un aperçu : bloquant, sauf si la ligne qui la cite dit de lire en entier ce fichier enregistré (à corriger : un coût). Un fichier lu par l'outil Read passe en entier jusqu'à 2 000 lignes et environ 25 000 jetons : bloquant au-delà, à corriger au-delà de 30 000 caractères. Une injection (``!`commande` ``) se charge en entier, à chaque lancement : à corriger au-delà de 30 000. Scinder en appels séparés. Lire les règles en entier, sans `head`, `tail` ni tube qui les coupe.
+Claude Code enregistre une sortie de commande de plus de 30 000 caractères dans un fichier et en montre un aperçu : bloquant, ou à corriger (un coût) si la ligne qui cite la commande dit de lire ce fichier enregistré en entier. Un fichier lu par l'outil Read passe en entier jusqu'à 2 000 lignes et environ 25 000 jetons : bloquant au-delà, à corriger au-delà de 30 000 caractères. Une injection (``!`commande` ``) se charge en entier, à chaque lancement : à corriger au-delà de 30 000 caractères. Dans chaque cas, scinder en appels séparés. Lire les règles en entier, sans `head`, `tail` ni tube qui les coupe.
 
 - Script : chaque fichier de `references/` et `assets/` (données JSON, YAML, CSV : à corriger ; « lu par le script seul » à côté de son lien : rien), chaque injection et chaque commande `pulse-aidd` d'affichage citée (autre injection : « non mesurée ») ; `head` ou `tail`.
 - Jugement : les autres commandes citées (sortie sous 30 000 ?).
@@ -80,7 +80,7 @@ Claude Code enregistre une sortie de commande de plus de 30 000 caractères dans
 
 Universelle · à corriger · script (`recoupement:` sur un dossier) et jugement.
 
-Écrire une règle partagée par plusieurs skills dans une référence commune ; chaque skill y renvoie. Une règle propre à une skill reste dans ses `references/`.
+Écrire une règle partagée par plusieurs skills dans une référence commune, et y renvoyer depuis chaque skill. Garder une règle propre à une skill dans les `references/` de cette skill.
 
 - Avant → après : délégation à l'implementer recopiée dans spirc et implement (2,2 Ko chacune) → `references/deleguer.md`, lu par les deux.
 
@@ -96,7 +96,7 @@ Dire quoi faire. Garder une interdiction pour la sécurité ou l'irréversible, 
 
 Convention · conseil (à corriger dans un plugin Pulse) · jugement.
 
-Confier à un script ce qui se compte, se contrôle ou se déplace : contrôles, comptages, déplacements de fichiers, gestes Git. Le script refuse d'avance plutôt que de défaire après, et sort avec un code clair : 0 fait, 1 usage, 2 refus avant tout changement, 3 échec rattrapé (état d'avant remis). La skill lance le script et suit son verdict.
+Confier à un script les contrôles, comptages, déplacements de fichiers et gestes Git. Le script refuse d'avance plutôt que de défaire après, et sort avec un code clair : 0 fait, 1 usage, 2 refus avant tout changement, 3 échec rattrapé (état d'avant remis). La skill lance le script et suit son verdict.
 
 - Avant → après : `/pulse:pr` déplaçait les commits à la main → `pulse-aidd deplacer-commits <branche>`, qui vérifie avant et après.
 
@@ -104,7 +104,7 @@ Confier à un script ce qui se compte, se contrôle ou se déplace : contrôles,
 
 Outils cités : universelle, bloquant · le reste : convention · script et jugement.
 
-Donner à chaque agent les outils que ses consignes citent (entre accents graves, ou avec le mot « outil ») : dans `tools` (`*` : tous), ou absents de `disallowedTools`. Convention : `model` écrit (`haiku`, `sonnet`, `opus`) et une liste Bash « seulement pour … » qui nomme chaque commande. Le message de délégation donne des chemins, pas des recopies. Une preuve produite par un agent (tests lancés, contrôle passé) est réutilisée par les suivants.
+Donner à chaque agent les outils que ses consignes citent (entre accents graves, ou avec le mot « outil ») : listés dans `tools` si l'agent a ce champ (`*` : tous), et absents de `disallowedTools`. Convention : `model` écrit (`haiku`, `sonnet`, `opus`) et une liste Bash « seulement pour … » qui nomme chaque commande. Le message de délégation donne des chemins, pas des recopies. Une preuve produite par un agent (tests lancés, contrôle passé) est réutilisée par les suivants.
 
 - Avant → après : designer et ui-critic devaient lancer `pulse-aidd contraste`, absent de leur liste Bash → ajouté.
 
@@ -129,6 +129,6 @@ Convention · conseil (à corriger dans un plugin Pulse) · jugement.
 
 Universelle · à corriger · script (`mesurer`).
 
-Mesurer avant de changer, puis après : taille chargée au lancement, taille de chaque forme lue (référence, injection, sortie de commande). Un plafond de taille baisse avec le gain ; il monte seulement avec la mesure et la raison.
+Mesurer avant et après chaque changement : taille chargée au lancement, taille de chaque forme lue (référence, injection, sortie de commande). Baisser le plafond de taille avec le gain ; le monter seulement avec la mesure et la raison.
 
 - Avant → après : « plus léger » → `/pulse:tech` chargeait 81 629 octets, 43 337 après (−47 %), plafond du test abaissé à la mesure.

@@ -15,7 +15,7 @@ Faire vivre à la personne ce que vit son visiteur, puis l'améliorer, chiffres 
 
 Appliquer les « Règles communes Pulse » et la référence « La vitesse vécue par les visiteurs » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte perf` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-Trois règles tiennent toute la commande : la **source** de chaque chiffre (§ 3), la **médiane** et l'instabilité (§ 4), **trois priorités au plus** (« mesurer », étape 5). Une demande qui sort de la vitesse se renvoie d'après le § 8 (Frontières).
+Trois règles valent pour toute la commande : la **source** de chaque chiffre (référence, § 3), la **médiane** et l'instabilité (§ 4), **trois priorités au plus** (« mesurer », étape 5). Demande hors de la vitesse : la renvoyer d'après le § 8 (Frontières).
 
 ## Contexte
 
@@ -37,33 +37,34 @@ Fichiers de cette commande : [references/performance.md](references/performance.
 1. `docs/technical.md` : pile, « Commandes du projet », « Hébergement et mise en ligne » (ligne « Site en ligne »). Absent : proposer `/pulse:tech` et s'arrêter.
 2. Le site à mesurer, construit pour la production (sauf pour `code`) :
    - **en ligne** : l'adresse de « Adresses » dans `CLAUDE.md` ou de « Site en ligne » ;
-   - **sinon, en local** : la commande « Construire », puis servir le résultat en mode production d'après les consignes du pack de pile ou la documentation officielle de la pile (le mode développement fausse les chiffres). Lancer ce serveur en arrière-plan sur un port libre, noter son numéro de processus, et l'arrêter à la fin de la commande, lui seul.
-   - Ni l'un ni l'autre possible (rien à construire encore) : proposer `/pulse:deploy` ou la première tâche du plan, et s'arrêter.
+   - **sinon, en local** : la commande « Construire », puis servir le résultat en mode production d'après les consignes du pack de pile ou la documentation officielle de la pile (le mode développement fausse les chiffres). Lancer ce serveur en arrière-plan sur un port libre et noter son numéro de processus ; « Fin » l'arrête.
+   - Ni site en ligne ni code à construire : proposer `/pulse:deploy` ou la première tâche du plan, et s'arrêter.
 3. `docs/performance.md` : s'il existe, le lire (pages suivies, budget, dernière mesure, priorités) ; sinon, il sera créé à partir du modèle `performance.md`.
 4. **La source** : lancer `pulse-aidd perf cle`.
    - Clé présente et site en ligne : PageSpeed Insights.
-   - Sinon, proposer (AskUserQuestion) : « Mesurer sur ce poste, sans clé (Recommandé pour commencer) » / « Créer ma clé Google d'abord (5 minutes) ». La clé : au moment de la créer, charger `pulse-aidd reference perf/cle.md` et guider une étape à la fois ; la personne colle la clé elle-même dans la fenêtre de son système. Si une clé apparaît dans la conversation, appliquer « Clé compromise » de cette référence.
-   - Une mesure sur ce poste se compare seulement avec une autre mesure de ce poste : le dire une fois.
+   - Sinon, proposer (AskUserQuestion) : « Mesurer sur ce poste, sans clé (Recommandé pour commencer) » / « Créer ma clé Google d'abord (5 minutes) ». Pour créer la clé : charger `pulse-aidd reference perf/cle.md` et guider une étape à la fois ; la personne colle la clé elle-même dans la fenêtre de son système. Si une clé apparaît dans la conversation, appliquer « Clé compromise » de cette référence.
+   - Mesure sur ce poste : dire une fois qu'elle se compare seulement avec une autre mesure de ce poste.
 
 ## Processus
 
 ### mesurer
 
-1. **Les pages.** « Pages suivies » de `docs/performance.md` existe : la reprendre telle quelle, et proposer d'ajouter une page seulement si un nouveau gabarit est apparu. Sinon : trouver les pages publiques (plan du site `sitemap.xml`, liens de la page d'accueil, « Organisation des fichiers » de `docs/technical.md`, consignes du pack de pile), proposer 3 à 5 pages, **une par gabarit** (accueil, liste, détail, formulaire public), et faire valider la liste (AskUserQuestion, « Recommandé » sur la proposition). Les pages réservées aux personnes connectées restent hors mesure : le dire en une phrase.
+1. **Les pages.** Si « Pages suivies » existe dans `docs/performance.md` : la reprendre telle quelle, et proposer d'ajouter une page seulement si un nouveau gabarit est apparu. Sinon : trouver les pages publiques (plan du site `sitemap.xml`, liens de la page d'accueil, « Organisation des fichiers » de `docs/technical.md`, consignes du pack de pile), proposer 3 à 5 pages, **une par gabarit** (accueil, liste, détail, formulaire public), et faire valider la liste (AskUserQuestion, « Recommandé » sur la proposition). Dire en une phrase que les pages réservées aux personnes connectées restent hors mesure.
 2. **Annoncer la durée** : environ 30 secondes par passage, 3 passages par page.
 3. **Mesurer** : `pulse-aidd perf mesurer <adresse>[,<adresse>…] --passages 3 --json docs/performance/mesures/<AAAA-MM-JJ>.json` (ajouter `--source local` pour une mesure sur ce poste ; `--appareil ordinateur` seulement sur demande). Si le fichier du jour existe déjà, suffixer `-2`, `-3`. Une page marquée « Instable » : la remesurer seule avec `--passages 5` avant d'en parler.
-4. **Vrais visiteurs** (clé présente, site en ligne) : `pulse-aidd perf terrain <adresse du site>`. « Pas encore de données » : l'expliquer comme une étape normale et proposer `/pulse:perf suivre` pour une mesure réelle.
-5. **Choisir 3 priorités au plus**, à partir des diagnostics du passage médian, de la table « Lire les diagnostics de Lighthouse 13 » et des consignes du pack de pile : le plus grand gain d'abord ; un diagnostic présent sur plusieurs pages compte une fois ; le socle normal du framework se signale sans devenir une priorité.
+4. **Vrais visiteurs** (clé présente, site en ligne) : `pulse-aidd perf terrain <adresse du site>`. Si la réponse est « Pas encore de données » : l'expliquer comme une étape normale et proposer `/pulse:perf suivre` pour une mesure réelle.
+5. **Choisir 3 priorités au plus**, à partir des diagnostics du passage médian, de la table « Lire les diagnostics de Lighthouse 13 » et des consignes du pack de pile : le plus grand gain d'abord ; compter une fois un diagnostic présent sur plusieurs pages ; signaler le socle normal du framework sans en faire une priorité.
 6. **Présenter**, dans cet ordre :
-   1. une phrase de verdict par page, avec les feux de l'affichage du contenu principal (LCP), de la stabilité (CLS) et des blocages pendant le chargement (TBT) ;
+   1. une phrase de verdict par page, avec les feux du contenu principal (LCP), de la stabilité (CLS) et des blocages (TBT) ;
    2. la source et la fiabilité (« Simulation de Google, téléphone moyen en 4G lente, médiane de 3 passages, écart 0,2 s ») ;
    3. les vrais visiteurs, dans un tableau à part, s'il y en a ;
    4. les 3 priorités : ce que vit le visiteur, la cause en mots simples, l'élément désigné en langage clair, le gain attendu, qui décide ;
    5. en secondaire : poids et nombre de requêtes, scores d'accessibilité et de SEO technique (contrôles automatiques seulement), réponse du serveur ;
-   6. la phrase juste sur Google de la référence (§ 1).
-   Le profil « Développeur » reçoit aussi les identifiants des diagnostics et les valeurs brutes.
-7. **Lexique** : LCP, CLS, INP, Core Web Vitals, simulation (laboratoire), vrais visiteurs (terrain), avec les images du quotidien de la référence.
-8. **Écrire `docs/performance.md`** (modèle `performance.md`) : « Pages suivies », « Dernière mesure », « Vrais visiteurs », « Priorités », une ligne d'« Historique ». Garder le budget existant. Montrer le résumé, puis écrire.
+   6. la « phrase juste sur Google » de la référence (§ 1).
+
+   Pour le profil « Développeur » : ajouter les identifiants des diagnostics et les valeurs brutes.
+7. **Lexique** : y noter LCP, CLS, INP, Core Web Vitals, simulation (laboratoire) et vrais visiteurs (terrain), avec les images du quotidien de la référence.
+8. **Écrire `docs/performance.md`** (modèle `performance.md`) : « Pages suivies », « Dernière mesure », « Vrais visiteurs », « Priorités », une ligne d'« Historique ». Garder le budget existant. Montrer le résumé avant d'écrire.
 
 Prochaine étape : `/pulse:perf corriger` s'il y a une priorité, sinon `/pulse:perf suivre`.
 
@@ -71,11 +72,11 @@ Prochaine étape : `/pulse:perf corriger` s'il y a une priorité, sinon `/pulse:
 
 **Prérequis** : une mesure avec des priorités (`docs/performance.md`, « Priorités », et son JSON dans `docs/performance/mesures/`). Sinon, faire « mesurer » d'abord.
 
-1. **Choisir** : présenter les priorités « à faire » (AskUserQuestion, plusieurs choix possibles, toutes recommandées si Pulse les corrige seul). Une priorité qui relève d'un choix de la personne (outil tiers, police, vidéo d'accueil, hébergement) : présenter 2 ou 3 options avec leurs conséquences, et laisser décider.
+1. **Choisir** : présenter les priorités « à faire » (AskUserQuestion, plusieurs choix possibles, toutes recommandées si Pulse les corrige seul). Pour une priorité qui relève d'un choix de la personne (outil tiers, police, vidéo d'accueil, hébergement) : présenter 2 ou 3 options avec leurs conséquences, et laisser décider.
 2. **Point de comparaison** :
    - source PageSpeed Insights : la dernière mesure sert d'« avant » ;
    - source locale : mesurer d'abord l'« avant » sur ce poste, construction de production actuelle, `--passages 5 --json docs/performance/mesures/<AAAA-MM-JJ>-avant.json`.
-3. **Corriger** : appliquer les règles de qualité (`pulse-aidd qualite clean-code`, puis `pulse-aidd qualite composants`, chaque sortie lue en entier), les consignes « Pack de pile » et la documentation officielle de la pile ; changer seulement ce que demande la priorité. Lancer ensuite les contrôles automatiques et la commande « Construire » de « Commandes du projet » : une erreur se corrige avant d'aller plus loin.
+3. **Corriger** : appliquer les règles de qualité (`pulse-aidd qualite clean-code`, puis `pulse-aidd qualite composants`, chaque sortie lue en entier), les consignes « Pack de pile » et la documentation officielle de la pile ; changer seulement ce que demande la priorité. Lancer ensuite les contrôles automatiques et la commande « Construire » de « Commandes du projet », et corriger toute erreur avant d'aller plus loin.
 4. **Mesurer l'« après »** :
    - source locale : servir la nouvelle construction, puis `pulse-aidd perf mesurer … --source local --passages 5 --json docs/performance/mesures/<AAAA-MM-JJ>-apres.json` ;
    - source PageSpeed Insights : enregistrer (`pulse-aidd etape commit --sans-communes`, puis `pulse-aidd reference regles-taches.md` et `pulse-aidd reference regles-realisation.md` (trois appels séparés, chaque sortie lue en entier), argument `push`), mettre en ligne avec l'accord de la personne (`pulse-aidd etape deploy --sans-communes`), vérifier avec `pulse-aidd sonder <adresse>`, puis mesurer avec `--passages 5`.
@@ -87,7 +88,7 @@ Prochaine étape : `/pulse:perf suivre` si la mesure réelle ou le budget manque
 
 ### suivre
 
-Trois volets, proposés un par un (AskUserQuestion), chacun facultatif.
+Proposer trois volets facultatifs, un par un (AskUserQuestion).
 
 1. **Mesure réelle chez les visiteurs.** Avec un pack de pile : `pulse-aidd pile recette mesure-reelle` ; sinon, la documentation officielle de la pile et de la bibliothèque `web-vitals`. Présenter les options de la recette avec leurs limites, et laisser choisir. Mettre à jour la mention de confidentialité du site (modèle : `pulse-aidd modele confidentialite.md`) avec l'outil choisi et ce qu'il recueille. Le code passe ensuite par `/pulse:commit` et `/pulse:deploy`.
 2. **Tendance des vrais visiteurs** (clé présente, site en ligne) : `pulse-aidd perf terrain <adresse du site> --historique`. Résumer en une phrase par mesure.
@@ -98,19 +99,19 @@ Trois volets, proposés un par un (AskUserQuestion), chacun facultatif.
 
 ### code
 
-Au début, charger `pulse-aidd reference perf/code.md` (procédure, seuil, rapport) ; dire en une phrase : « On mesure d'abord ; on garde une optimisation seulement si elle se voit dans les chiffres. »
+Au début, charger `pulse-aidd reference perf/code.md` (procédure, seuil, rapport), puis dire : « On mesure d'abord ; on garde une optimisation seulement si elle se voit dans les chiffres. »
 
 1. **La cible et la métrique** : la cible donnée, sinon la demander (« Qu'est-ce qui vous paraît lent ? »). L'objectif vient de la spec quand elle en donne un (ligne « Performance » d'une tâche du plan), sinon de la personne (AskUserQuestion, une proposition chiffrée recommandée).
-2. **Mesurer** : lancer le sous-agent `pulse:perf-auditor`, mode `mesurer`, avec la cible, la métrique et l'objectif (sans sous-agent : `pulse-aidd agent perf-auditor`, consignes appliquées soi-même, sans modifier le projet). Présenter en 3 lignes la mesure de départ (médiane, écart), le goulot et l'optimisation proposée. « Rien d'utile à optimiser » : le dire et passer à l'étape 5.
+2. **Mesurer** : lancer le sous-agent `pulse:perf-auditor`, mode `mesurer`, avec la cible, la métrique et l'objectif (sans sous-agent : `pulse-aidd agent perf-auditor`, consignes appliquées soi-même, sans modifier le projet). Présenter en 3 lignes la mesure de départ (médiane, écart), le goulot et l'optimisation proposée. S'il répond « Rien d'utile à optimiser » : le dire et passer à l'étape 5.
 3. **Appliquer**, avec l'accord de la personne : une seule optimisation, par `pulse:implementer` (une correction, famille `clean-code`, l'optimisation et son fichier dans le message), puis les contrôles automatiques et les tests de « Commandes du projet ».
-4. **Contrôler** : `pulse:perf-auditor`, mode `controler`, avec le rapport de départ. « Retirer » (gain sous le seuil pour un code plus compliqué, gain dans le bruit, test en échec) : le dire avec les chiffres, puis remettre le code d'avant avec l'accord de la personne.
+4. **Contrôler** : `pulse:perf-auditor`, mode `controler`, avec le rapport de départ. S'il répond « Retirer » (gain sous le seuil pour un code plus compliqué, gain dans le bruit, test en échec) : le dire avec les chiffres, puis remettre le code d'avant avec l'accord de la personne.
 5. **Écrire** le rapport `docs/performance/code-<AAAA-MM-JJ>.md` (modèle : `perf/code.md` § 4) et une ligne d'« Historique » dans `docs/performance.md` s'il existe. Proposer `/pulse:commit`.
 
-Une seconde optimisation repasse par les étapes 2 à 5 : une à la fois.
+Une seconde optimisation repasse par les étapes 2 à 5.
 
 ### Fin
 
-Arrêter le serveur local lancé pour la mesure (son numéro de processus), s'il y en a un. Terminer avec le bloc de fin de commande, en citant la source et la médiane des mesures présentées.
+Si un serveur local a été lancé pour la mesure : l'arrêter, lui seul (son numéro de processus). Terminer avec le bloc de fin de commande, en citant la source et la médiane des mesures présentées.
 
 ## Exemples
 
@@ -125,4 +126,4 @@ Arrêter le serveur local lancé pour la mesure (son numéro de processus), s'il
 
 !`pulse-aidd contexte perf --partie 2`
 
-Ce contexte contient aussi « La vitesse vécue par les visiteurs », « Modèle : docs/performance.md » et « Modèle : docs/lexique.md » ; la clé Google (`pulse-aidd reference perf/cle.md`), la vérification en CI (`pulse-aidd reference perf/ci-vitesse.md`) et le modèle de confidentialité (`pulse-aidd modele confidentialite.md`) se lancent à leur étape. Si ce contexte est absent, lancer `pulse-aidd contexte perf` et lire sa sortie en entier, fichier enregistré compris.
+Ce contexte contient aussi « La vitesse vécue par les visiteurs », « Modèle : docs/performance.md » et « Modèle : docs/lexique.md » ; les autres références et modèles se chargent à leur étape. Si ce contexte est absent, lancer `pulse-aidd contexte perf` et lire sa sortie en entier, fichier enregistré compris.

@@ -32,7 +32,7 @@ Arguments reçus : `$ARGUMENTS`
 
 ## Rôle
 
-La conversation principale orchestre : elle retrouve le contrat, présente les résultats en langage simple et décide avec la personne de la suite. Les agents en sont les moyens :
+La conversation principale orchestre : elle retrouve le contrat, présente les résultats en langage simple et décide avec la personne de la suite. Les agents :
 - `pulse:test-runner` lance les tests et classe chaque échec (code, test, environnement, instable) ;
 - `pulse:test-writer` écrit les tests d'un code existant (mode « code existant ») ou corrige les tests en cause (mode « corriger »).
 
@@ -48,7 +48,7 @@ La conversation principale orchestre : elle retrouve le contrat, présente les r
    ```
 
    puis chaque échec en une ligne simple : ce qui ne marche pas, la cause (code, test, environnement, instable), la tâche concernée si on la trouve.
-3. Demander (AskUserQuestion), seulement s'il y a des échecs : « Corriger maintenant (Recommandé) » / « Seulement noter les échecs ».
+3. S'il y a des échecs, demander (AskUserQuestion) : « Corriger maintenant (Recommandé) » / « Seulement noter les échecs ».
    - Échec **dû au code** : un par un, en appliquant l'étape **fix** (`pulse-aidd etape fix --sans-communes`, étapes 1 à 4 : cause d'abord, correction minimale, preuve), avec le test et le message d'échec.
    - Échec **dû au test** ou test **instable** : `pulse:test-writer`, mode « corriger », avec la liste du test-runner ; puis relancer le test-runner sur ces tests. Deux cycles au plus.
    - Échec **dû à l'environnement** : guider la personne pas à pas.
@@ -56,14 +56,14 @@ La conversation principale orchestre : elle retrouve le contrat, présente les r
 
 ### Écrire
 
-1. **Retrouver le contrat** : pour une US ou une tâche, sa spec (section « Scénarios »), le fichier de l'US (critères d'acceptation) et le plan (lignes `Fichiers` et `Tests`). Pour un fichier ou un dossier : la tâche dont la ligne `Fichiers` le cite, sinon demander quel comportement il doit avoir. Seulement pour une spec sans scénarios (spec plus ancienne) : lancer `pulse-aidd tests gherkin`, rédiger selon cette méthode les scénarios manquants, les montrer, les faire valider, puis les ajouter à la spec.
+1. **Retrouver le contrat** : pour une US ou une tâche, sa spec (section « Scénarios »), le fichier de l'US (critères d'acceptation) et le plan (lignes `Fichiers` et `Tests`). Pour un fichier ou un dossier : la tâche dont la ligne `Fichiers` le cite, sinon demander quel comportement il doit avoir. Seulement pour une spec sans scénarios (spec plus ancienne) : lancer `pulse-aidd tests gherkin`, rédiger selon cette méthode les scénarios manquants, les montrer, les faire valider, puis les ajouter à la spec, même verrouillée : ils décrivent le code existant sans changer le besoin.
 2. Déléguer à **`pulse:test-writer`**, mode « code existant » : le contrat (scénarios, critères, lignes `Tests`), les fichiers de code concernés, les mots du glossaire utiles. L'agent lit lui-même `docs/technical.md`. Plusieurs tâches indépendantes : un test-writer par tâche, en parallèle (plusieurs appels Agent dans le même message).
 3. Déléguer à **`pulse:test-runner`**, phase « suite complète », avec la liste des nouveaux tests (la suite les comprend).
 4. Présenter :
    - les tests écrits, groupés par règle, en une ligne chacun ;
    - les **défauts probables du code** (un test fidèle au scénario qui échoue) : chacun expliqué simplement, avec la proposition `/pulse:fix` ; un tel test reste dans la suite ;
    - les tests à corriger : test-writer en mode « corriger », deux cycles au plus ;
-   - les scénarios à préciser : à trancher avec la personne s'ils touchent au besoin, puis mettre à jour la spec.
+   - les scénarios à préciser : une précision sans changement de besoin s'écrit dans la spec, avec l'accord de la personne ; un changement de ce que l'outil doit faire devient une nouvelle US (`/pulse:spec`).
 5. Ajouter une ligne au journal du plan concerné (date, tâche, commit à venir, « tests ajoutés : <n> ; défauts trouvés : <n> »).
 
 ### Fin
@@ -84,4 +84,4 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:fix "<éche
 
 !`pulse-aidd contexte test`
 
-Ce contexte contient aussi « Modèle : docs/lexique.md » et, avec un pack de pile, ses consignes de test. « Tests automatiques » et la méthode Gherkin se lancent à la demande (prérequis, et étape 1 d'« Écrire »). Si ce contexte est absent, lancer `pulse-aidd contexte test` et lire sa sortie en entier, fichier enregistré compris.
+Ce contexte contient aussi « Modèle : docs/lexique.md » et, avec un pack de pile, ses consignes de test. « Tests automatiques » et la méthode Gherkin se lancent à l'étape qui les cite. Si ce contexte est absent, lancer `pulse-aidd contexte test` et lire sa sortie en entier, fichier enregistré compris.

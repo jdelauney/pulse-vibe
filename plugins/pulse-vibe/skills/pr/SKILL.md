@@ -36,17 +36,17 @@ Argument : `$ARGUMENTS`
 
 - Dépôt Git (`git rev-parse --is-inside-work-tree`), sinon proposer `/pulse:init`.
 - Dépôt distant (`git remote get-url origin`), sinon expliquer qu'une proposition se fait sur un dépôt en ligne et proposer `/pulse:deploy` (première mise en ligne).
-- **Branche principale** : la lire (Conventions Git § 5), après `git fetch origin`, à chaque fois plutôt que la supposer.
+- **Branche principale** : la lire à chaque fois, après `git fetch origin` (Conventions Git § 5).
 
 ## Processus
 
 ### A. Créer la branche de travail (`branche [<US-XXX>]`)
 
-À faire **avant** de coder, typiquement avant `/pulse:spirc <US-XXX>`.
+À faire **avant** de coder, donc avant `/pulse:spirc <US-XXX>`.
 
 1. Modifications non enregistrées (`git status --short`) : proposer de taper d'abord `/pulse:commit`, sauf si la personne veut les emporter sur la nouvelle branche (elles suivent automatiquement).
-2. **Nom** : à partir du plan désigné (ou de la spec, ou de la demande de la personne ; argument absent : lister les plans de `aidd_docs/tasks/` et demander, règle commune « Argument absent »), selon Conventions Git § 5 : `feat/us-xxx-<nom>` par défaut (l'identifiant de l'US et son nom, en minuscules), `fix/…` pour une correction. Le faire valider (AskUserQuestion, le nom proposé avec « (Recommandé) », « Autre nom »).
-3. Partir de la branche principale à jour (Claude Code va vous demander l'accord pour `git pull` : c'est ce qui récupère la dernière version du dépôt distant) : `git switch <principale>`, `git pull`, puis `git switch -c <nom>`. Si la branche existe déjà : proposer d'y revenir (`git switch <nom>`) plutôt que d'en créer une autre.
+2. **Nom** : le tirer du plan désigné, de la spec ou de la demande de la personne (argument absent : lister les plans de `aidd_docs/tasks/` et demander, règle commune « Argument absent »), selon Conventions Git § 5 : `feat/us-xxx-<nom>` par défaut (l'identifiant de l'US et son nom, en minuscules), `fix/…` pour une correction. Le faire valider (AskUserQuestion, le nom proposé avec « (Recommandé) », « Autre nom »).
+3. Partir de la branche principale à jour (Claude Code va vous demander l'accord pour `git pull` : c'est ce qui récupère la dernière version du dépôt distant) : `git switch <principale>`, `git pull`, puis `git switch -c <nom>`. Si la branche existe déjà : proposer d'y revenir (`git switch <nom>`).
 4. Expliquer : « Vous êtes maintenant sur `<nom>`. Vos commits y seront rangés ; le site en ligne change seulement quand sa proposition est acceptée sur le site du dépôt. »
 
 Prochaine étape : `/pulse:spirc <US-XXX>`, puis `/pulse:pr` quand le travail est prêt.
@@ -59,14 +59,14 @@ Prochaine étape : `/pulse:spirc <US-XXX>`, puis `/pulse:pr` quand le travail es
 - **Sur la branche principale** :
   - Des commits n'ont pas encore été envoyés (`git fetch origin`, puis `git log --oneline origin/<principale>..HEAD`) : proposer de les **déplacer sur une nouvelle branche** (nom comme en A.2). Expliquer : « Vos commits seront rangés sur la branche `<nom>` ; la branche principale reviendra à l'état du dépôt en ligne. Tout est conservé. » Après accord explicite (AskUserQuestion), annoncer : « Claude Code va vous demander l'accord pour déplacer la branche principale : c'est ce qui range vos commits sur `<nom>`. » Puis `pulse-aidd deplacer-commits <nom> --principale <principale>` et montrer sa sortie. Code 2 : rien n'a changé, expliquer le refus (`divergence` : proposer `git pull` d'abord). Code 3 avec `etat: echec` ou `etat: controle-final-echoue` : la principale est revenue à son départ et les commits restent sur `branche-gardee` ; expliquer et proposer de taper `/pulse:get-help`. Code 3 avec `etat: etat-incertain` : la principale est à vérifier avant tout autre geste (la ligne `principale` donne son commit de départ) ; le dire et proposer de taper `/pulse:get-help`.
   - Tous les commits déjà envoyés : la demande se fait depuis une branche de travail ; l'expliquer et proposer `/pulse:pr branche` pour la prochaine fois.
-- Branche identique à la base : le dire et s'arrêter, la demande attend de nouveaux commits.
+- Branche identique à la base : dire que la demande attend de nouveaux commits, et s'arrêter.
 
 #### 2. Rassembler
 
 - **Base** : l'argument s'il y en a un, sinon Conventions Git § 6. La dire en une phrase avec sa raison (« vers `main`, la branche principale du dépôt »).
 - **Outil** : déduit de l'adresse du dépôt distant (Conventions Git § 6) ; vérifier la connexion (`gh auth status` ou `glab auth status`).
 - **Changement** : `git log --oneline <base>..HEAD` et `git diff --stat <base>...HEAD`. Relever les tâches citées dans les commits (`(Tn)`), leur plan dans `aidd_docs/tasks/<epic>/`, l'US liée, la section « Vérification » du plan et les rapports de relecture `Tn-*.md` du dossier `revues/` de ce plan.
-- Une demande existe déjà pour cette branche (`gh pr view` ou `glab mr view`) : donner son adresse et proposer d'y envoyer les nouveaux commits par le § 4, points 1 et 2 (contrôle des secrets, puis envoi) ; garder cette demande unique.
+- Une demande existe déjà pour cette branche (`gh pr view` ou `glab mr view`) : donner son adresse et proposer d'y envoyer les nouveaux commits par le § 4, points 1 et 2 (contrôle des secrets, puis envoi), sans créer d'autre demande.
 
 #### 3. Rédiger
 
@@ -86,8 +86,8 @@ Prochaine étape : `/pulse:spirc <US-XXX>`, puis `/pulse:pr` quand le travail es
 
 #### 5. Expliquer la suite
 
-- L'adresse de la proposition, et ce qu'est un **brouillon** : on la passe « prête » (Ready for review) quand on veut la faire relire.
-- Si l'hébergeur le propose, une **adresse de prévisualisation** apparaît souvent dans la proposition : tester les « Étapes pour tester » dessus, sans toucher au site en ligne.
+- Donner l'adresse de la proposition et expliquer ce qu'est un **brouillon** : on la passe « prête » (Ready for review) quand on veut la faire relire.
+- Si une **adresse de prévisualisation** de l'hébergeur apparaît dans la proposition : tester les « Étapes pour tester » dessus, sans toucher au site en ligne.
 - Pour l'accepter : bouton « Merge » sur le site du dépôt. Ensuite, dans Claude Code : `git switch <principale>` puis `git pull` ; pour publier et vérifier la version en ligne : `/pulse:deploy`.
 - D'autres commits sur la même branche ? `/pulse:commit push` : la proposition se met à jour toute seule.
 

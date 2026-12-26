@@ -1,6 +1,6 @@
 # Pack Pulse Next.js – pour /pulse:perf code
 
-Les outils de mesure de la pile, pour la procédure de `perf/code.md`. Scripts de mesure dans un dossier temporaire hors du projet ; base de test PGlite, jamais la base Neon.
+Outils de mesure de la pile, pour la procédure de `perf/code.md`. Écrire les scripts de mesure dans un dossier temporaire hors du projet ; mesurer sur la base de test PGlite, jamais sur la base Neon.
 
 | Métrique | Mesurer avec | Remarque |
 |---|---|---|

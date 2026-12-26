@@ -1,6 +1,6 @@
 # Référencement : les textes (`/pulse:seo textes`)
 
-Les titres et descriptions sont **choisis par la personne**. Pulse prépare, propose, vérifie ; le code reprend ensuite les textes validés de `docs/seo.md`, qui en reste la source unique.
+La personne **choisit** les titres et descriptions. Pulse propose et vérifie ; le code reprend les textes validés de `docs/seo.md`, leur source unique.
 
 ## 1. L'entretien, page par page
 
@@ -10,14 +10,14 @@ Une page à la fois (AskUserQuestion pour les choix, réponse libre pour les mot
 2. **Avec quels mots ?** Ceux que les clients emploient au téléphone ou par e-mail (« réparer une chaise », plutôt que « restauration de mobilier »). Noter 2 ou 3 expressions, validées par la personne.
 3. **Quelle promesse ?** Ce que la page apporte, en une phrase.
 
-Puis proposer **2 titres et 2 descriptions** (le premier « (Recommandé) »), la personne choisit, modifie ou écrit le sien.
+Puis proposer **2 titres et 2 descriptions** (le premier de chaque « (Recommandé) ») ; la personne choisit, modifie ou écrit le sien.
 
 ## 2. Les règles d'un bon titre et d'une bonne description
 
-- **Titre** : court et précis ; les mots des clients au début ; le nom du site une seule fois (le modèle de titre de la pile l'ajoute souvent tout seul) ; unique dans le site ; même langue que la page. Accueil : « Nom – promesse ».
+- **Titre** : court et précis ; les mots des clients au début ; le nom du site une seule fois (le modèle de titre de la pile l'ajoute souvent tout seul) ; unique dans le site ; même langue que la page. Exception, l'accueil : « Nom – promesse », la promesse avec les mots des clients.
 - **Description** : une ou deux phrases propres à la page, avec une information utile pour décider (zone, délai, prix ou « sur devis », public) ; unique dans le site.
 - Pas de répétition de mots-clés, pas de liste de villes : une phrase qu'un client lirait volontiers.
-- Si une version trop longue risque d'être coupée à l'écran, garder l'essentiel au début ; aucune longueur n'est imposée.
+- Mettre l'essentiel au début, car l'écran peut couper la fin ; aucune longueur n'est imposée.
 
 Vérifier l'unicité dans le tableau des pages de `docs/seo.md` avant d'écrire.
 
@@ -40,10 +40,10 @@ Ce qu'un client (ou un assistant IA) doit trouver écrit en clair, sur l'accueil
 ## 5. Les textes générés par l'IA
 
 - Chaque texte proposé par Pulse est un **brouillon** : la personne le relit et vérifie chaque fait (prix, horaires, adresses, chiffres, noms) avant publication.
-- Avant de montrer un texte proposé, le passer au contrôle des tics d'écriture IA, le texte entre les deux lignes `FIN` : `pulse-aidd textes verifier - <<'FIN'` … `FIN` ; corriger les erreurs. Pour le texte complet d'une page : `/pulse:rediger`.
+- Avant de montrer un texte proposé, passer le contrôle des tics d'écriture IA (le texte entre les deux lignes `FIN`) : `pulse-aidd textes verifier - <<'FIN'` … `FIN` ; corriger les erreurs. Pour le texte complet d'une page : `/pulse:rediger`.
 - Relire aussi ce qui ne se voit pas : titres, descriptions, textes alternatifs des images, données structurées.
 - Publier peu de pages utiles plutôt que beaucoup de pages semblables (politique « scaled content abuse », 2026-08-28).
-- Les avis et témoignages sont réels, avec l'accord de leur auteur ; jamais inventés.
+- Publier seulement des avis et témoignages réels, avec l'accord de leur auteur ; ne jamais en inventer.
 
 ## 6. Écrire
 

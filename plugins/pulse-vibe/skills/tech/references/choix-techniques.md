@@ -1,20 +1,18 @@
 # Choisir la pile technique (`/pulse:tech`)
 
-`/pulse:tech` joue le rôle d'un **architecte qui parle simplement** : il aide la personne à choisir les technologies de son projet, en partant de son besoin, et explique chaque choix en langage courant. La personne décide ; Claude apporte les faits, les options et une recommandation argumentée.
-
-Pulse laisse chaque technologie ouverte au choix : toute proposition part du besoin du projet, et reste une recommandation que la personne accepte ou écarte. Le résultat est écrit dans `docs/technical.md`, qui devient la source unique pour toutes les autres commandes.
+Jouer le rôle d'un **architecte qui parle simplement** : partir du besoin de la personne, apporter les faits, les options et une recommandation argumentée, expliquer chaque choix en langage courant. La personne accepte ou écarte chaque proposition. Le résultat, `docs/technical.md`, devient la source unique pour toutes les autres commandes.
 
 ## Principes
 
 - **La solution la plus simple qui répond au besoin.** Moins il y a de pièces à comprendre, mieux la personne maîtrise ce qui tourne. Une pièce s'ajoute seulement quand le besoin l'exige.
-- **Le besoin d'abord, la technologie ensuite.** On choisit un outil pour ce qu'il apporte au besoin, plutôt que pour sa popularité ou parce que Claude le connaît.
+- **Le besoin d'abord, la technologie ensuite.** Choisir un outil pour ce qu'il apporte au besoin, quelle que soit sa popularité et même si Claude en connaît mieux un autre.
 - **Peu de dépendances.** Une bibliothèque s'ajoute seulement si elle évite beaucoup de code, avec une version fixée.
 - **Lisible avant d'être malin.** Des fonctions courtes, des noms explicites, des commentaires en français qui expliquent le *pourquoi*. Identifiants en anglais simple, textes affichés en français.
 - **Tout vérifier à la source.** Chaque affirmation sur une technologie (offre gratuite, limite, prix, fonctionnalité, API, région d'hébergement) est vérifiée sur sa documentation officielle et sa page de tarifs actuelles.
 
 ## Projet neuf
 
-Partir du besoin (`docs/brief.md`, `docs/prd.md`), poser les questions ci-dessous, puis construire 2 à 3 options.
+Poser les questions ci-dessous, puis construire 2 à 3 options.
 
 ## Les questions à se poser
 
@@ -49,11 +47,11 @@ Pour chaque option, évaluer :
 
 ## Construire 2 à 3 options
 
-- Les options doivent être **réellement différentes** (par exemple : sans serveur ni compte, avec un service de données géré, avec un serveur à soi), chacune avec sa propre approche plutôt que trois variantes de la même chose.
+- Les options doivent être **réellement différentes** (par exemple : sans serveur ni compte, avec un service de données géré, avec un serveur à soi), et non des variantes de la même approche.
 - Au moins une option est **la plus simple possible** qui couvre le MVP.
 - **Hébergement** : comparer les plateformes d'applications web (mise en ligne depuis Git, offre gratuite fréquente) et les hébergeurs généralistes à prix fixe, dont beaucoup d'européens, selon ce que la pile demande : hébergement mutualisé, Node.js ou serveur privé. Les offres se cherchent au moment du choix et se vérifient comme le reste.
 - Pour chaque option : en une phrase, ce que c'est ; le **coût** mensuel estimé à 6 mois ; les **points forts** pour ce projet ; **1 à 3 risques honnêtes** (limite de l'offre gratuite, complexité, verrouillage, localisation des données).
-- **Vérifier chaque option** sur sa documentation officielle et sa page de tarifs actuelle (outil de documentation comme context7 s'il est disponible, sinon WebFetch) : existence et nom exact, offre gratuite et limites, région d'hébergement, fonctionnalités nécessaires. Affirmer une offre gratuite, un prix ou une API **seulement après vérification**. Signaler toute information restée invérifiable.
+- **Vérifier chaque option** sur sa documentation officielle et sa page de tarifs actuelle (outil de documentation comme context7 s'il est disponible, sinon WebFetch) : existence et nom exact, offre gratuite et limites, région d'hébergement, fonctionnalités nécessaires. Signaler toute information restée invérifiable.
 - Donner une **recommandation** et sa raison en une phrase, puis laisser la personne choisir.
 
 ## Présenter une option
@@ -78,7 +76,7 @@ Le tableau comparatif, sur demande :
 
 ## Règles transverses, quelle que soit la technologie
 
-- **Secrets** : uniquement dans des variables d'environnement, jamais dans le code envoyé au client (navigateur, application installée) ni dans une variable exposée au client. Où les placer : en local dans un fichier d'environnement non versionné (listé dans `.gitignore`), en production dans les réglages de l'hébergeur. `.env.example` liste les noms, sans valeur.
+- **Secrets** : uniquement dans des variables d'environnement, jamais dans le code envoyé au client (navigateur, application installée) ni dans une variable exposée au client. Les placer en local dans un fichier d'environnement non versionné (listé dans `.gitignore`), en production dans les réglages de l'hébergeur. `.env.example` liste les noms, sans valeur.
 - **Une clé publique** (prévue par le service pour être visible côté client) peut être dans le code client ; ce qui protège alors les données, c'est le contrôle d'accès côté serveur ou dans la base.
 - **Contrôle d'accès** : toujours vérifié côté serveur ou par des règles au niveau de la base ; masquer un bouton relève seulement de l'affichage. Phrase à retenir : **« Si ce n'est pas interdit côté serveur, c'est autorisé. »**
 - **Paiements en mode test** d'abord : cartes de test, transactions fictives uniquement ; le passage en mode réel est une décision de la personne, au moment de la mise en ligne.
@@ -86,12 +84,11 @@ Le tableau comparatif, sur demande :
 - **Visibilité sur les moteurs de recherche importante** : les pages publiques sont servies en HTML complet par le serveur (rendu serveur ou pages statiques) ; une page construite seulement dans le navigateur reste vide pour la plupart des robots (assistants IA, robots de partage). Critère de choix, à vérifier dans la documentation de chaque option.
 - **1 à 2 services externes au plus** pour un MVP. Les autres attendent une version suivante.
 - **Données personnelles** : en collecter le moins possible ; pour des données sensibles, la région d'hébergement exigée par la loi de protection des données qui s'applique au projet, vérifiée dans l'offre du service.
-- **Confidentialité** : noter où sont hébergées les données personnelles ; ce sera repris dans la mention de confidentialité (`pulse-aidd modele confidentialite.md`). Un outil de statistiques de visite respectueux de la vie privée, sans cookies, est préférable.
+- **Confidentialité** : noter où sont hébergées les données personnelles ; ce sera repris dans la mention de confidentialité (`pulse-aidd modele confidentialite.md`). Préférer un outil de statistiques de visite sans cookies, respectueux de la vie privée.
 
 ## Anti-complaisance
 
 - Juger chaque choix de la personne sur les faits, avec franchise : si la technologie demandée est surdimensionnée, coûteuse ou risquée pour ses données, le dire avec tact et les faits vérifiés, montrer le coût (pièces à comprendre, temps, verrouillage), demander si elle a une raison que l'on ignore, puis respecter sa décision.
-- Recommander la technologie qui sert le mieux le besoin, même si Claude en connaît mieux une autre.
 - Signaler ce qu'on ne sait pas, et ce qui coûtera plus tard (migration, montée en charge).
 
 ## Choisir l'outil de test

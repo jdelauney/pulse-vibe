@@ -1,23 +1,23 @@
 # Préparer un audit de sécurité outillé (`/pulse:security preparer`)
 
-Produit deux fichiers utiles à un audit plus poussé (développeur, outil d'analyse dynamique, outil de recherche de secrets). Concerne surtout les applications qui ont un serveur, une base ou des comptes ; sans serveur, l'expliquer et proposer seulement la configuration de recherche de secrets.
+Produire deux fichiers utiles à un audit plus poussé (développeur, outil d'analyse dynamique, outil de recherche de secrets). Application sans serveur : expliquer que l'audit outillé concerne surtout les applications qui ont un serveur, une base ou des comptes, et proposer seulement la configuration de recherche de secrets.
 
 Lire d'abord « Pile retenue », « Commandes du projet » et « Données et contrôle d'accès » de `docs/technical.md`. La façon de repérer les points d'entrée dépend de la technologie retenue : consulter sa documentation officielle pour savoir comment elle déclare ses routes, fonctions serveur ou actions.
 
 ## 1. Repérer les points d'entrée
 
 - Code serveur réellement présent (`git ls-files`, puis lecture) : chaque route, fonction serveur ou action. Pour chacune : l'adresse, la méthode attendue (GET, POST…), le corps attendu, et si elle exige un utilisateur connecté (et comment : jeton, cookie de session).
-- Segments variables dans les adresses (identifiant, nom) : à noter, ce sont les cibles du test du cambrioleur.
-- Actions sans adresse fixe (appelées par le framework) : à lister à part, avec le fichier où elles sont définies.
+- Segments variables dans les adresses (identifiant, nom) : les noter, ce sont les cibles du test du cambrioleur.
+- Actions sans adresse fixe (appelées par le framework) : les lister à part, avec le fichier où elles sont définies.
 - Connexion : les adresses du service d'authentification retenu (selon sa documentation).
 - Webhooks : les adresses appelées par un service externe, et la vérification de signature attendue.
-- Pages publiques principales et page d'administration éventuelle.
+- Pages publiques principales, et page d'administration s'il y en a une.
 - Adresse locale : celle affichée par la commande « lancer en local » de « Commandes du projet ».
 - Services externes utilisés : variables de `.env.example` et « Pile retenue ».
 
 ## 2. Écrire `endpoints.txt` (racine du projet)
 
-Format ci-dessous ; y lister seulement les points d'entrée **réellement trouvés** dans le projet. Les chemins entre `< >` sont à remplacer par les vrais.
+Suivre le format ci-dessous, avec tous les points d'entrée **réellement trouvés** dans le projet, et eux seuls. Remplacer les chemins entre `< >` par les vrais.
 
 ```
 # ============================================================
@@ -46,11 +46,11 @@ http://localhost:<port>/<chemin du formulaire de contact> POST {"name":"Test","e
 # <nomDeLAction> (<fichier où elle est définie>) – exige un utilisateur connecté
 ```
 
-Règles : tous les points d'entrée trouvés ; méthode indiquée pour POST/PUT/PATCH/DELETE ; valeurs de test réalistes et **fictives** ; lignes protégées commentées avec `#` ; sections vides supprimées.
+Règles : méthode indiquée pour POST/PUT/PATCH/DELETE ; valeurs de test réalistes et **fictives** ; lignes protégées commentées avec `#` ; sections vides supprimées.
 
 ## 3. Configurer la recherche de secrets dans l'historique
 
-Le garde-fou Pulse bloque les nouveaux secrets ; un outil de recherche de secrets parcourt **tout l'historique Git**. Si gitleaks est disponible (ou un outil équivalent), écrire sa configuration à la racine du projet (pour gitleaks : `.gitleaks.toml`), qui écarte les fausses alertes et garde les vraies :
+Le garde-fou Pulse bloque les nouveaux secrets ; un outil de recherche de secrets parcourt **tout l'historique Git**. Si gitleaks ou un outil équivalent est disponible, écrire à la racine du projet sa configuration (pour gitleaks : `.gitleaks.toml`), qui écarte les fausses alertes et garde les vraies :
 
 ```toml
 title = "<Projet> – configuration gitleaks"
@@ -74,7 +74,7 @@ regexes = [
 - Seules des clés **publiques** (prévues par le service pour être visibles côté client, selon sa documentation) peuvent être exclues, **par motif précis**, jamais par fichier entier.
 - **Ne jamais exclure** une clé secrète, même de test, une clé privée, une clé d'accès complet à une base, ni le dossier `docs/`, ni `.env.example`, ni le fichier d'environnement (une clé y est vite collée par erreur).
 
-Lancer ensuite, si l'outil est installé (pour gitleaks : `gitleaks detect --config .gitleaks.toml --redact`). Sinon : `pulse-aidd verifier` couvre seulement les fichiers actuels, hors historique.
+Lancer ensuite, si l'outil est installé (pour gitleaks : `gitleaks detect --config .gitleaks.toml --redact`). Sinon, lancer `pulse-aidd verifier` et dire qu'il couvre seulement les fichiers actuels, hors historique.
 
 ## 4. Rapport
 

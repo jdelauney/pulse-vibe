@@ -1,6 +1,6 @@
 # Le code existant : ce qui sert, ce qui ne sert plus
 
-Un projet repris garde souvent d'anciennes versions à côté du code qui sert. Les nommer une fois évite de prendre modèle sur la mauvaise. Ce relevé se lit seulement : le code reste tel quel, et une suppression se décide plus tard, avec la personne.
+Un projet repris garde souvent d'anciennes versions à côté du code qui sert : les nommer évite de prendre modèle sur la mauvaise. Faire ce relevé en lecture seule ; une suppression se décide plus tard, avec la personne.
 
 ## 1. Classer les zones
 

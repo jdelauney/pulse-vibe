@@ -21,14 +21,14 @@ Arguments reçus : `$ARGUMENTS` (l'US dont on ajuste le plan, facultative, puis 
 
 ### Prérequis
 
-- **Le plan** : celui de l'US désignée en premier argument (règles des tâches). Absent : demander lequel, en premier celui qui a une tâche `[~]`. Aucun plan : proposer `/pulse:plan`.
+- **Le plan** : celui de l'US désignée en premier argument (règles des tâches). Sans US désignée : demander quel plan ajuster, en premier celui qui a une tâche `[~]`. Aucun plan : proposer `/pulse:plan`.
 - Remarques vides : demander (AskUserQuestion) « Qu'aimeriez-vous changer dans le plan ? » avec des réponses types : « Une tâche est floue » / « Je veux changer l'ordre » / « Je veux ajouter quelque chose » / « Une tâche est de trop ».
 
 ## Processus
 
 ### 1. Classer chaque remarque
 
-Lire le plan, sa spec et son US (même dossier : `SPEC-US-XXX-<nom>.md`, `US-XXX-<nom>.md`), `docs/user-stories.md` et `docs/prd.md` utiles. Pour chaque remarque, déterminer son type :
+Lire le plan, sa spec et son US (même dossier : `SPEC-US-XXX-<nom>.md`, `US-XXX-<nom>.md`), et les passages utiles de `docs/user-stories.md` et `docs/prd.md`. Pour chaque remarque, déterminer son type :
 
 | Type | Exemple | Où se fait le changement |
 |---|---|---|
@@ -36,7 +36,7 @@ Lire le plan, sa spec et son US (même dossier : `SPEC-US-XXX-<nom>.md`, `US-XXX
 | **Ordre ou découpage** | « Je veux voir la liste avant le formulaire » | le plan |
 | **Changement de périmètre** | « Ajoutons l'export PDF à la première version » | `docs/prd.md` (MoSCoW) d'abord, avec l'accord ; puis proposer `/pulse:spec "…"` (nouvelle US et sa spec) et `/pulse:plan` ; ou la priorité d'une US existante dans le référentiel |
 | **Souci technique** | « Je ne veux pas créer de compte chez ce fournisseur » | la conception technique du plan, ou `docs/technical.md` → proposer `/pulse:tech` si la pile retenue change |
-| **Exigence manquante** | « Il faut pouvoir annuler une suppression » | la spec du plan est verrouillée : l'exigence devient une nouvelle US, avec sa spec et son plan → proposer `/pulse:spec "…"` ; une exigence qui relève d'une autre US va dans celle-ci |
+| **Exigence manquante** | « Il faut pouvoir annuler une suppression » | la spec du plan est verrouillée : l'exigence devient une nouvelle US, avec sa spec et son plan → proposer `/pulse:spec "…"` ; une exigence qui relève d'une autre US va dans la spec de celle-ci si elle est encore en brouillon, sinon dans une nouvelle US |
 
 Les **faits** se cherchent dans les documents et le code ; seules les **décisions** se posent à la personne. Si une remarque est ambiguë, poser une ronde de questions (règle commune 5).
 
@@ -51,10 +51,10 @@ La ligne « Envoi » (version parallèle, branche principale ou local) se change
 Si les fichiers ou les dépendances des tâches changent, revérifier la ligne « En parallèle avec » (règle 9 des « Règles de découpage ») de ce plan et des plans qu'elle cite.
 
 **Ce qu'on garde tel quel** :
-- une tâche `[x]` (terminée et enregistrée) : elle reste telle quelle ; un changement devient une **nouvelle tâche** ;
+- une tâche `[x]` (terminée et enregistrée) : un changement devient une **nouvelle tâche** ;
 - une tâche `[~]` : la modifier seulement avec l'accord explicite de la personne, en signalant le code déjà écrit ;
 - les numéros des tâches existantes : une nouvelle tâche prend le numéro qui suit le plus grand `Tn` de tous les plans (règles des tâches), même si elle s'insère plus tôt dans l'ordre ;
-- le « Journal », complété d'une ligne (date, tâche « — », « plan modifié : <résumé> ») une fois les changements validés.
+- le « Journal », seulement complété d'une ligne (date, tâche « — », « plan modifié : <résumé> ») une fois les changements validés.
 
 Un plan qui dépasse 4 tâches (hors mise en place et mise en ligne) : le signaler et proposer de découper l'US en deux (`/pulse:us`).
 

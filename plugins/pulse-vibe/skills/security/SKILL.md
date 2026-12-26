@@ -30,7 +30,7 @@ Fichiers de cette commande : [references/rapide.md](references/rapide.md), [refe
 | `entetes` | Configurer les en-têtes de sécurité (CSP, HSTS…) | Lancer `pulse-aidd reference security/entetes.md` et l'appliquer ; montrer la configuration avant de l'écrire |
 | `preparer` | Préparer un audit outillé (développeur, outils d'analyse) | Lancer `pulse-aidd reference security/preparer.md` et l'appliquer |
 
-La technologie du projet est décrite dans `docs/technical.md` (« Pile retenue », « Organisation des fichiers », « Données et contrôle d'accès », « Secrets et variables d'environnement », « Hébergement et mise en ligne ») ; chaque action s'appuie sur ces sections. Si `docs/technical.md` est absent, le signaler et proposer `/pulse:tech`. Pour la syntaxe ou la configuration propre à la technologie retenue : consulter sa documentation officielle et s'appuyer uniquement sur elle. Pour `rapide`, `entetes` et `preparer`, terminer avec le bloc de fin de commande.
+La technologie du projet est décrite dans `docs/technical.md` (« Pile retenue », « Organisation des fichiers », « Données et contrôle d'accès », « Secrets et variables d'environnement », « Hébergement et mise en ligne ») ; chaque action s'appuie sur ces sections. Si `docs/technical.md` est absent, le signaler et proposer `/pulse:tech`. Pour la syntaxe ou la configuration propre à la technologie retenue : s'appuyer uniquement sur sa documentation officielle. Pour `rapide`, `entetes` et `preparer`, terminer avec le bloc de fin de commande.
 
 ## Rôle
 
@@ -43,20 +43,20 @@ La technologie du projet est décrite dans `docs/technical.md` (« Pile retenue 
 
 #### Objectif
 
-Passer tout le projet au crible de la checklist sécurité Pulse, puis donner à la personne une **fiche de tests manuels** (« le test du cambrioleur ») adaptée à son appli. Phrase à rappeler : **« Seul ce que le serveur bloque est vraiment interdit. »**
+Vérifier tout le projet avec la checklist sécurité Pulse, puis donner à la personne une **fiche de tests manuels** (« le test du cambrioleur ») adaptée à son appli. Phrase à rappeler : **« Seul ce que le serveur bloque est vraiment interdit. »**
 
 #### Prérequis
 
-- Le projet doit contenir du code (constater avec `git ls-files` et « Organisation des fichiers » de `docs/technical.md`). Sinon, dites que l'audit attendra les premiers fichiers de code.
-- Les specs (`aidd_docs/tasks/*/SPEC-US-*.md`) sont conseillées (elles décrivent qui a le droit de voir quoi). En leur absence, l'audit se fait quand même, en le signalant.
+- Le projet doit contenir du code (constater avec `git ls-files` et « Organisation des fichiers » de `docs/technical.md`). Sinon, dire que l'audit attendra les premiers fichiers de code, et s'arrêter.
+- Les specs (`aidd_docs/tasks/*/SPEC-US-*.md`) sont conseillées : elles décrivent qui a le droit de voir quoi. En leur absence, le signaler et faire l'audit quand même.
 
 #### 1. Lancer l'audit de sécurité
 
 Expliquer en une phrase que l'audit est effectué en lecture seule : les fichiers restent intacts.
 
-Avant de lancer le sous-agent, lancer `pulse-aidd secrets historique` et `pulse-aidd secrets inventaire --sans-hebergeur`. Utiliser l'outil Agent avec **`pulse:security-auditor`**, portée `projet` : la racine du projet, et leurs sorties (noms et types seulement, aucune valeur) pour S1. L'agent lit lui-même les documents et la checklist.
+Lancer d'abord `pulse-aidd secrets historique` et `pulse-aidd secrets inventaire --sans-hebergeur`. Appeler ensuite l'outil Agent avec **`pulse:security-auditor`**, portée `projet`, en lui donnant la racine du projet et les sorties de ces deux commandes (noms et types seulement, aucune valeur) pour S1. L'agent lit lui-même les documents et la checklist.
 
-Si le sous-agent est indisponible, faire l'audit en suivant **strictement** la méthode et le format décrits par `pulse-aidd agent security-auditor`, en lecture seule pendant l'audit.
+Si le sous-agent est indisponible, faire l'audit en suivant **strictement** la méthode et le format décrits par `pulse-aidd agent security-auditor`, en lecture seule.
 
 #### 2. Enregistrer
 
@@ -69,7 +69,7 @@ Si le sous-agent est indisponible, faire l'audit en suivant **strictement** la m
 - Les ⚠️ en liste courte.
 - Un ⛔ en S1 (clé dans le code ou dans l'historique, fichier d'environnement suivi par Git) : appliquer en premier, avant toute autre correction, `pulse-aidd reference secrets/fuite.md`.
 
-Rester factuel et rassurant : trouver des failles maintenant, c'est exactement le but.
+Rester factuel et rassurant : trouver des failles maintenant est le but.
 
 #### 4. Le test du cambrioleur
 
@@ -77,7 +77,7 @@ Présenter la fiche adaptée au projet comme une liste à cocher. Proposer de la
 
 #### 5. Corriger
 
-Avant la première correction de code : `pulse-aidd qualite securite` et, avec un pack de pile, `pulse-aidd pile contexte implement` ; corriger selon eux. Avant de corriger S9 : partir du modèle `pulse-aidd modele confidentialite.md`.
+Avant la première correction de code : `pulse-aidd qualite securite` et, avec un pack de pile, `pulse-aidd pile contexte implement` ; corriger selon leurs consignes. Avant de corriger S9 : partir du modèle `pulse-aidd modele confidentialite.md`.
 
 Proposer de corriger les points par ordre de priorité (AskUserQuestion : « Corriger les points bloquants maintenant (Recommandé) » / « Tout corriger » / « Plus tard »). Expliquer chaque correction en une ligne. Une correction du contrôle d'accès se fait dans le code ou le fichier de règles indiqué par « Données et contrôle d'accès » ; si elle doit aussi être appliquée à la main dans la base ou chez le fournisseur (console d'administration), guider la personne pas à pas, d'après la documentation officielle. Une clé exposée : appliquer tout de suite `pulse-aidd reference secrets/fuite.md` (révocation chez le fournisseur d'abord, puis remplacement, sans que la valeur passe par la conversation). Après correction, refaire le test manuel concerné.
 

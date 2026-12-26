@@ -15,7 +15,7 @@ Expliquer simplement un fichier, une fonction ou une ligne de code, en le relian
 
 Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte explain` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-Cette commande **travaille en lecture seule** sur le code ; elle écrit seulement dans le lexique `docs/lexique.md`, sans demander d'autorisation, et signale chaque ajout en une ligne (« 📘 Ajouté au lexique : **…** »). Son but : apprendre à **lire** le code, compétence clé pour relire ce que l'IA produit.
+**Lecture seule** sur le code : écrire seulement dans le lexique `docs/lexique.md`, sans demander d'autorisation, et signaler chaque ajout en une ligne (« 📘 Ajouté au lexique : **…** »). But : apprendre à **lire** le code, pour relire ce que l'IA produit.
 
 ## Contexte
 
@@ -33,7 +33,7 @@ Ce qu'il faut expliquer : `$ARGUMENTS`
 
 1. **En une phrase** : « Ce fichier / cette fonction sert à… », du point de vue de l'utilisateur de l'appli.
 2. **Par blocs** : découper en blocs logiques (10 au maximum pour un long fichier). Pour chaque bloc, citer un extrait court (8 lignes au plus) puis expliquer ce qu'il fait, simplement. Pour une ligne ou une fonction courte, expliquer ligne par ligne.
-3. **Relier aux notions de base** quand elles apparaissent, avec une analogie si utile :
+3. **Relier aux notions de base** quand elles apparaissent, avec leur analogie :
    - variable / constante (une boîte avec une étiquette) ;
    - condition (un aiguillage) ;
    - boucle (répéter pour chaque élément d'une liste) ;

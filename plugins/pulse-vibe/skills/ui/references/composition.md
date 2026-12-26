@@ -1,15 +1,15 @@
 # Composer un écran
 
-**Une page premium se compose section par section, comme une affiche ou un magazine : chaque section a sa mise en page, choisie pour ce qu'elle doit montrer.** Sert au designer (maquettes) et à la critique. Les valeurs de typographie et de mouvement sont dans `regles-ui.md` (§ 2 et § 6) ; l'ordre des sections d'une vitrine dans `motifs.md` § 7.
+**Une page premium se compose section par section, comme une affiche ou un magazine : chaque section a sa mise en page, choisie pour ce qu'elle doit montrer.** Utilisé par le designer (maquettes) et la critique. Les valeurs de typographie et de mouvement sont dans `regles-ui.md` (§ 2 et § 6) ; l'ordre des sections d'une vitrine dans `motifs.md` § 7.
 
 ## 1. Le niveau visé
 
 Une page se publierait dans une sélection de sites remarquables (Awwwards, Siteinspire, Godly) quand :
 - **un parti pris se voit dès le premier écran** : un titre d'affiche, une image forte, ou les deux, à une échelle qui surprend ;
 - **les sections changent de forme** au fil du défilement : chaque section garde la même grille et la même palette, et prend une autre composition ;
-- **l'échelle crée la hiérarchie** : grands écarts de taille entre l'affiche, les titres et le texte, plutôt que des tailles voisines ;
+- **l'échelle crée la hiérarchie** : grands écarts de taille entre l'affiche, les titres et le texte ;
 - **le mouvement accompagne la lecture** : une entrée chorégraphiée, des révélations au défilement, une réponse soignée à chaque survol, focus et pression ;
-- **chaque détail vient d'une décision** : un alignement, un filet, une légende, un chiffre en grand, plutôt qu'un bloc tiré d'un gabarit.
+- **chaque détail vient d'une décision** : un alignement, un filet, une légende, un chiffre en grand.
 
 En registre outil, le niveau premium passe par la justesse : composition maître-détail nette, typographie précise, densité tenue, micro-interactions rapides ; les compositions spectaculaires restent à la vitrine.
 
@@ -48,7 +48,7 @@ Choisir, pour chaque section, une composition de ce catalogue d'après ce qu'ell
 
 ## 5. Déclarer et justifier
 
-- La page déclare son registre sur sa balise racine : `<html lang="fr" data-registre="vitrine">` (ou `outil`) ; les contrôles du rendu s'en servent.
+- La page déclare son registre sur sa balise racine, pour les contrôles du rendu : `<html lang="fr" data-registre="vitrine">` (ou `outil`).
 - Le `note.md` de chaque maquette contient un **plan de composition** : pour chaque section, son nom, la composition choisie et la raison en une ligne.
 
 ## 6. Les images

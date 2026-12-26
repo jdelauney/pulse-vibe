@@ -1,6 +1,6 @@
 # Motifs d'écrans
 
-**Des solutions éprouvées pour les situations qui reviennent d'un écran à l'autre.** Elles décrivent des comportements, quelle que soit la technologie ; le pack de pile donne le composant correspondant. Les durées d'animation, les contrastes et l'accessibilité sont dans `regles-ui.md` ; le comportement des états, des formulaires et du clavier dans `qualite/experience.md`.
+**Ces motifs décrivent des comportements, quelle que soit la technologie.** Le pack de pile donne le composant correspondant. Les durées d'animation, les contrastes et l'accessibilité sont dans `regles-ui.md` ; le comportement des états, des formulaires et du clavier dans `qualite/experience.md`.
 
 ## 1. Messages et retours
 
@@ -36,7 +36,7 @@ Chaque choix passe par un vrai contrôle de formulaire, utilisable au clavier et
 
 ## 5. Indicateurs
 
-Un indicateur (un chiffre clé suivi dans le temps) se compose d'un libellé, d'une valeur et d'une évolution, et éventuellement d'un petit graphique. L'évolution s'écrit aussi en mots ou avec un signe (« +12 % depuis mars »), en plus de la couleur. 5 au plus sur un écran, seulement s'ils servent une décision de l'écran (voir « Bandeau gros chiffres » dans `anti-patterns.md`).
+Un indicateur (un chiffre clé suivi dans le temps) se compose d'un libellé, d'une valeur et d'une évolution ; un petit graphique est facultatif. L'évolution s'écrit aussi en mots ou avec un signe (« +12 % depuis mars »), en plus de la couleur. 5 au plus sur un écran, seulement s'ils servent une décision de l'écran (voir « Bandeau gros chiffres » dans `anti-patterns.md`).
 
 ## 6. Navigation
 
@@ -47,7 +47,7 @@ Un indicateur (un chiffre clé suivi dans le temps) se compose d'un libellé, d'
 
 ## 7. Page vitrine
 
-Un ordre de persuasion, dont chaque étape reste facultative ; chaque étape prend sa propre composition (`composition.md`), la suivante une autre :
+Suivre cet ordre de persuasion, dont chaque étape est facultative. Donner à chaque étape une composition (`composition.md`) différente de la précédente :
 
 1. **Ouverture** : la promesse en une ligne, dans les mots du public, et un bouton principal.
 2. **Une preuve** : des logos de clients, ou un chiffre vérifiable (l'un ou l'autre).
@@ -74,5 +74,5 @@ Un ordre de persuasion, dont chaque étape reste facultative ; chaque étape pre
 ## 9. Icônes, logo et images de partage
 
 - **Un seul jeu d'icônes** : dessinées sur la même grille (24 × 24 le plus souvent), même épaisseur de trait, couleur héritée du texte ; tailles 16, 20 et 24 px. Nom accessible et icônes décoratives : `regles-ui.md` § 7.
-- **Logo** : une version principale, une version d'une seule couleur et une icône d'onglet (favicon) ; essayé sur fond clair et sur fond sombre ; un dégradé éventuel reste sur une forme, le texte du logo reste uni.
+- **Logo** : une version principale, une version d'une seule couleur et une icône d'onglet (favicon) ; l'essayer sur fond clair et sur fond sombre ; réserver un dégradé à une forme, et garder uni le texte du logo.
 - **Image de partage** (l'aperçu affiché quand on partage un lien) : 1 200 × 630 px, avec le nom et la promesse lisibles en petit.

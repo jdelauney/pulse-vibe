@@ -1,6 +1,6 @@
 # Les gestes de la personne, pas à pas
 
-La personne n'est pas développeuse : elle ne devine rien. Chaque action qu'on lui demande se donne comme une recette, et ce que l'assistant peut faire lui-même, il le fait.
+La personne n'est pas développeuse : lui donner chaque action comme une recette, et faire soi-même tout ce qui peut l'être.
 
 ## 1. Faire soi-même d'abord
 
@@ -9,7 +9,7 @@ La personne n'est pas développeuse : elle ne devine rien. Chaque action qu'on l
 
 ## 2. Le gabarit d'une action demandée
 
-Une action se présente toujours ainsi, dans la conversation ou dans un fichier :
+Présenter chaque action ainsi, dans la conversation comme dans un fichier :
 
 1. **Pourquoi**, en une phrase (« Les tests de parcours complets ont besoin d'un compte de test pour se connecter. »).
 2. **Où** : l'application (navigateur, VS Code, site du fournisseur), et le fichier en lien cliquable (`[.env.e2e](.env.e2e)`).

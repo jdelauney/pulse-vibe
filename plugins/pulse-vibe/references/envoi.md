@@ -11,14 +11,14 @@ Demander (AskUserQuestion) « Comment envoyer le travail de US-XXX sur le dépô
 - « Directement sur la version principale » : chaque tâche enregistrée est envoyée sur `<principale>` ; si le déploiement automatique est en place, **chaque tâche est mise en ligne**. → « **Envoi** : branche principale » ;
 - « Ne rien envoyer pour l'instant » : tout reste local. → « **Envoi** : local ».
 
-En mode découverte (règles de réalisation), la question n'est pas posée (sauf dans la ronde de départ de `/pulse:spirc`, avec cette réponse recommandée) : l'envoi prend « Directement sur la version principale », annoncé en une phrase. Chaque tâche y part après le test par la personne (en mode autonome, après le test groupé) ; la personne n'a aucune demande de fusion à accepter elle-même sur le site du dépôt. Chaque envoi passe toujours par la demande d'autorisation de Claude Code : la personne garde l'accord, envoi par envoi.
+En mode découverte (règles de réalisation), l'envoi prend « Directement sur la version principale », sans question, annoncé en une phrase ; seule la ronde de départ de `/pulse:spirc` pose la question, avec cette réponse recommandée. Chaque tâche part alors après le test par la personne (en mode autonome, après le test groupé), sans demande de fusion à accepter sur le site du dépôt. Chaque envoi passe toujours par la demande d'autorisation de Claude Code.
 
 Écrire la ligne dans la vue d'ensemble du plan (elle fait partie du commit suivant). Le **mode PR** désigne « **Envoi** : version parallèle » ; un plan plus ancien l'écrit « **Envoi** : PR », qui se lit pareil. Pour changer de mode ensuite : `/pulse:refine US-XXX "changer l'envoi"`.
 
 **Préparer la branche (mode PR)**, avant de coder la première tâche :
-- dans un worktree : sa branche est déjà `feat/us-xxx-<nom>`, elle est prête ;
-- sinon, si la branche courante est une autre que `feat/us-xxx-<nom>` : appliquer l'étape **pr** section A (`pulse-aidd etape pr --sans-communes`) avec cette US (la branche existe déjà : y revenir).
-- À chaque reprise du plan (`/pulse:implement`, `/pulse:spirc`) : vérifier qu'on est bien sur cette branche, sinon y revenir (`git switch feat/us-xxx-<nom>`, si toutes les modifications sont enregistrées).
+- dans un worktree : rien à faire, sa branche est déjà `feat/us-xxx-<nom>` ;
+- sinon, si la branche courante n'est pas `feat/us-xxx-<nom>` : appliquer l'étape **pr** section A (`pulse-aidd etape pr --sans-communes`) avec cette US (si la branche existe déjà : y revenir).
+- À chaque reprise du plan (`/pulse:implement`, `/pulse:spirc`) : vérifier que cette branche est la branche courante ; sinon, une fois toutes les modifications enregistrées, y revenir (`git switch feat/us-xxx-<nom>`).
 
 ## 2. Envoyer après chaque tâche enregistrée
 

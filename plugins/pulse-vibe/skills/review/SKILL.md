@@ -9,7 +9,7 @@ allowed-tools: Bash(pulse-aidd contexte review) Bash(pulse-aidd contexte review 
 
 ## Objectif
 
-Faire examiner la tâche par deux assistants qui ne l'ont pas écrite (l'un relit le code, l'autre essaie l'application en marche), faire tester la personne elle-même, puis corriger. Expliquer la phrase d'« Examiner une tâche ».
+Faire examiner la tâche par deux assistants qui ne l'ont pas écrite (l'un relit le code, l'autre essaie l'application en marche), faire tester la personne elle-même, puis corriger. La première fois, expliquer cet examen avec la phrase d'« Examiner une tâche ».
 
 ## Règles
 
@@ -46,7 +46,7 @@ Pour une tâche qui a déjà un rapport, lancer `pulse-aidd revue <Tn>` : `test`
 
 ### 2. Lancer l'examen
 
-Appliquer le § 2 de la référence « Examiner une tâche » : `pulse:reviewer` et `pulse:verifier` en parallèle, pour chaque tâche. Une US, avant des examens en parallèle : lire `pulse-aidd preuve etat --exiger suite` et lancer au besoin une seule preuve, de toute la suite (la relance indiquée ; `--construire` si une des tâches touche une page, une route ou la configuration ; outil Bash : `timeout` 600000) ; les verifiers la relisent. Avec `tout` : seulement `pulse:reviewer` (message : examen sans verifier), sur l'ensemble du projet par rapport à toutes les US terminées ; la vérification en marche se fait tâche par tâche.
+Appliquer le § 2 de la référence « Examiner une tâche » : `pulse:reviewer` et `pulse:verifier` en parallèle, pour chaque tâche. Une US, avant des examens en parallèle : lire `pulse-aidd preuve etat --exiger suite` et, si la preuve n'est pas à jour, lancer une seule preuve, de toute la suite (la relance indiquée ; `--construire` si une des tâches touche une page, une route ou la configuration ; outil Bash : `timeout` 600000) ; les verifiers la relisent. Avec `tout` : seulement `pulse:reviewer` (message : examen sans verifier) ; la vérification en marche se fait tâche par tâche.
 
 ### 3. Enregistrer le rapport
 
@@ -60,17 +60,17 @@ Avec `tout` : le verdict, les constats par gravité et les 3 plus importants en 
 
 ### 5. Le test manuel par la personne
 
-Appliquer « 3 bis. Écrire la fiche de test de la personne » de la référence « Examiner une tâche » : fiche `SMOKE-TEST-…` écrite (ou réécrite après une correction), application lancée, lien vers la fiche donné avec sa première étape ; puis demander (AskUserQuestion) : « Le test est-il concluant ? » → « Oui, tout fonctionne » / « Non, il y a un problème ». Dans ce cas, demander lequel.
+Appliquer « 3 bis. Écrire la fiche de test de la personne » de la référence « Examiner une tâche » : fiche `SMOKE-TEST-…` écrite (ou réécrite après une correction), application lancée, lien vers la fiche donné avec sa première étape ; puis demander (AskUserQuestion) : « Le test est-il concluant ? » → « Oui, tout fonctionne » / « Non, il y a un problème ». Si non, demander lequel.
 
 Noter dans la section « Test par la personne » du rapport la date, le résultat et la remarque ; le résultat reprend les choix du modèle : « ✅ concluant » ou « ❌ non concluant : <ce qui ne va pas> ».
 
 ### 6. Corriger
 
-Traiter les constats selon « Les constats de relecture » des règles de relecture : Critique, Haute et Moyenne à corriger, Basse confrontés au code, décision notée dans « Suite donnée aux constats ». Un test manuel en échec compte comme un constat Critique.
+Traiter les constats selon « Les constats de relecture » des règles de relecture : Critique, Haute et Moyenne à corriger, Basse à confronter au code, décision notée dans « Suite donnée aux constats ». Un test manuel en échec compte comme un constat Critique.
 
-Avec un pack de pile, avant la première correction faite par cette conversation elle-même (un agent qui corrige charge le pack lui-même), lancer `pulse-aidd pile contexte implement`, lu en entier, et coder les corrections selon elles.
+Avec un pack de pile, avant la première correction faite par cette conversation elle-même (un agent qui corrige charge le pack lui-même), lancer `pulse-aidd pile contexte implement`, lu en entier, et suivre ces consignes pour chaque correction.
 
-Pour chaque correction : la faire, puis l'expliquer en une ligne. Ensuite lancer la relecture de contrôle (§ 4 de la référence « Examiner une tâche ») ; après un test de la personne ❌, remettre aussi la ligne « Résultat » de « Test par la personne » à la valeur du modèle, comme le décrit ce § 4. Limiter à **deux cycles** de correction maximum : si un point bloquant persiste, l'expliquer simplement, le noter dans la ligne « Blocage » du rapport (« persiste après 2 cycles : /pulse:get-help ») et proposer de taper `/pulse:get-help`.
+Pour chaque correction : la faire, puis l'expliquer en une ligne. Ensuite lancer la relecture de contrôle (§ 4 de la référence « Examiner une tâche ») ; après un test de la personne ❌, remettre aussi la ligne « Résultat » de « Test par la personne » à la valeur du modèle, comme le décrit ce § 4. **Deux cycles** de correction au plus : si un point bloquant persiste, l'expliquer simplement, le noter dans la ligne « Blocage » du rapport (« persiste après 2 cycles : /pulse:get-help ») et proposer de taper `/pulse:get-help`.
 
 ### 7. Conclure
 
@@ -90,4 +90,4 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:commit`. Av
 
 !`pulse-aidd contexte review --partie 2`
 
-Ce contexte contient « Examiner une tâche » ; le modèle de rapport s'affiche au § 3. Avec un pack de pile, ses consignes de relecture servent au reviewer : le reviewer les charge lui-même (`pulse-aidd pile contexte review`) ; pour confronter un constat Basse à une règle du pack, la lire avec `pulse-aidd pile reference fiche.md`. Si ce contexte est absent, lancer `pulse-aidd contexte review` et lire sa sortie en entier, fichier enregistré compris.
+Ce contexte contient « Examiner une tâche » ; le modèle de rapport s'affiche au § 3. Les consignes de relecture d'un pack de pile servent au reviewer : le reviewer les charge lui-même (`pulse-aidd pile contexte review`) ; pour confronter un constat Basse à une règle du pack, la lire avec `pulse-aidd pile reference fiche.md`. Si ce contexte est absent, lancer `pulse-aidd contexte review` et lire sa sortie en entier, fichier enregistré compris.

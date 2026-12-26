@@ -1,6 +1,6 @@
 # Rédiger les vues de la visite
 
-Vous écrivez le brouillon `aidd_docs/overview.brouillon.json` à partir du résumé de `pulse-aidd overview collecter --pour-claude`, puis `pulse-aidd overview vues` le confronte au projet. Seuls les éléments dont chaque source existe arrivent dans la page ; le niveau (décrit, repéré dans le code, à confirmer) est calculé par Pulse.
+Vous écrivez le brouillon `aidd_docs/overview.brouillon.json` à partir du résumé de `pulse-aidd overview collecter --pour-claude`, puis `pulse-aidd overview vues` le confronte au projet. Seuls les éléments dont chaque source existe arrivent dans la page ; Pulse calcule leur niveau (décrit, repéré dans le code, à confirmer).
 
 ## Règles d'écriture
 
@@ -8,7 +8,7 @@ Vous écrivez le brouillon `aidd_docs/overview.brouillon.json` à partir du rés
 - **Un fait, une source citée.** Chaque élément porte `sources` : des identifiants du résumé (`regle:US-002-R1`) ou des lignes du projet (`{ "chemin": "src/…/reserver.action.ts", "ligne": 12 }`, chemin relatif au projet). Écrivez seulement ce que ces sources montrent ; un fait sans source reste hors du brouillon.
 - **« prevu »** : ajoutez `"prevu": true` à tout élément tiré d'un exemple ou d'une règle de la spec que le code ne montre pas encore (un enchaînement déduit des scénarios, un état seulement décrit). La page le dessine en pointillés.
 - **Les noms du métier** : reprenez les mots du glossaire et des US (« créneau », « réservation ») ; les noms de fichiers, de fonctions ou de tables restent dans les sources.
-- Remplissez les vues de la section « Vues attendues » du résumé, avec leurs identifiants ; une vue absente du résumé n'est pas à écrire. Sur un gros projet, les vues arrivent en plusieurs lots : chaque brouillon porte celles du lot en cours. Une vue qui n'a rien à montrer (un processus sans enchaînement entre deux exemples) reste hors du brouillon.
+- **Les vues à écrire** : seulement celles de la section « Vues attendues » du résumé, avec leurs identifiants. Sur un gros projet, chaque brouillon porte les vues du lot en cours. Une vue qui n'a rien à montrer (un processus sans enchaînement entre deux exemples) reste hors du brouillon.
 
 ## Format du brouillon
 
@@ -50,6 +50,6 @@ Bon (trajet) : `formulaire` « Le client saisit son e-mail », `action` « L'adr
 ## Après `pulse-aidd overview vues`
 
 - Code 0 : tout est accepté ; passez à la fin de la commande.
-- Code 2 : la sortie liste les refus, un par ligne, avec la correction attendue. Réécrivez le brouillon avec `"reprise": true` et **ces éléments seulement**, corrigés, dans leur vue (`type` et `id` repris) : les éléments acceptés restent, un élément de même `id` (ou de mêmes `de` et `vers`) est remplacé ; des étapes ou des messages fournis remplacent toute la liste (écrivez-la en entier). Un élément dont la source reste introuvable sort du brouillon.
+- Code 2 : la sortie liste les refus, un par ligne, avec la correction attendue. Réécrivez le brouillon avec `"reprise": true` et **ces éléments seulement**, corrigés, dans leur vue (`type` et `id` repris) : les éléments acceptés restent, un élément de même `id` (ou de mêmes `de` et `vers`) est remplacé ; des étapes ou des messages fournis remplacent toute la liste (écrivez-la en entier). Retirez du brouillon un élément dont la source reste introuvable.
 - Code 1 : le brouillon est illisible (la ligne et la colonne sont indiquées) ; réécrivez-le en entier.
 - Deux reprises au plus ; ensuite, terminez la commande avec ce qui est accepté.

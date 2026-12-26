@@ -42,13 +42,13 @@ drizzle/                          migrations
 - `src/lib/auth-client.ts` (client Better Auth, exécuté dans le navigateur) reste dans `lib/` ; `src/adapters/auth/` porte la configuration serveur de Better Auth (`server-only`).
 - Les tables se placent un niveau sous `src/db/` : `src/db/<domaine>/<sujet>.table.ts` (motif lu par `drizzle.config.ts`).
 - `npm run db:generate` demande au moins une table : la première US qui stocke des données la crée.
-- Créés au besoin : `app/@modal/`, `app/[...catchAll]/`, `src/db/seed/`, `tests/fixtures/`.
+- Créés seulement quand une tâche les emploie : `app/@modal/`, `app/[...catchAll]/`, `src/db/seed/`, `tests/fixtures/`.
 
 ## 2. Le domaine en miroir et les imports entre features
 
-- Un domaine porte le même nom, tiré du glossaire, dans `src/core/`, `src/db/` et `src/features/` (ex. `factures`). Créer un domaine : créer les dossiers miroirs qui reçoivent du contenu.
+- Un domaine porte le même nom, tiré du glossaire, dans `src/core/`, `src/db/` et `src/features/` (ex. `factures`). Pour un nouveau domaine : créer seulement les dossiers miroirs qui reçoivent un fichier.
 - Rôle de chaque arbre : `core` = les règles ; `db` = le stockage ; `features` = l'affichage et le déclenchement (actions, lectures, écrans).
-- **Pas de fichier de réexportation** (`index.ts` qui réexporte, `export *`) : on importe directement le fichier qui définit ce qu'on utilise. Biome le vérifie (`noBarrelFile`, `noReExportAll`).
+- **Pas de fichier de réexportation** (`index.ts` qui réexporte, `export *`) : importer directement le fichier qui définit l'élément utilisé. Biome le vérifie (`noBarrelFile`, `noReExportAll`).
 - Une feature importe d'une autre feature seulement ses `actions/`, `queries/` et `components/`. Un besoin commun à deux features va dans `src/core/shared/`, `src/components/shared/` ou `src/lib/`.
 
 ## 3. Sens des dépendances
@@ -83,10 +83,10 @@ Le niveau d'un composant se décide par **ce qu'il importe**.
 | `elements/` | une seule chose (badge de statut, montant formaté) | `components/ui`, `lib/`, `core/` (types, constantes) | tout autre composant de feature |
 
 - Une page de `app/` rend des containers (ou des sections sans données), chacun sous `<Suspense>` s'il lit des données.
-- Les composants d'affichage peuvent importer les types et les constantes pures de `src/core/` (ex. les statuts d'une entité) ; les données elles-mêmes arrivent en props.
-- Les composants d'affichage reçoivent tout par props, typées ; l'état visuel (`useState` pour ouvert/fermé) leur reste permis.
-- Les `hooks/` d'une feature servent ses containers ; les composants d'affichage reçoivent le résultat en props.
-- **Formulaire** : la section porte les champs (TanStack Form + `Field`) et la validation Zod dans le navigateur ; elle reçoit `envoyer(valeurs)` et `erreurServeur` en props. `envoyer` a toujours la même forme, `(valeurs) => Promise<boolean>` : `true` quand l'action a réussi (la section peut alors vider le formulaire), `false` sinon. Le container (client) appelle `useAction(action)` et les lui passe.
+- Les composants d'affichage peuvent importer les types et les constantes pures de `src/core/` (ex. les statuts d'une entité).
+- Les composants d'affichage reçoivent toutes leurs données par des props typées ; l'état visuel (`useState` pour ouvert/fermé) leur reste permis.
+- Seuls les containers appellent les `hooks/` de leur feature.
+- **Formulaire** : la section porte les champs (TanStack Form + `Field`) et la validation Zod dans le navigateur ; elle reçoit `envoyer(valeurs)` et `erreurServeur` en props. `envoyer` a toujours la même forme, `(valeurs) => Promise<boolean>` : `true` quand l'action a réussi (la section peut alors vider le formulaire), `false` sinon. Le container (client) appelle `useAction(action)` et passe ces deux props à la section.
 
 ## 5. Écrire
 
@@ -116,7 +116,7 @@ page (app/) → <Suspense> → container (serveur) → queries/<lecture>.query.t
 
 ## 7. Webhooks
 
-`app/api/<service>/route.ts` → `features/<d>/webhooks/<x>.webhook.ts` (vérifie la signature avec l'adapter du service) → use-case. Une erreur technique se renvoie avec `reponseErreur(erreur, contexte)` de `src/lib/errors/reponse-erreur.ts`. Une adresse appelée par le navigateur (ex. une balise de mesure) suit le même chemin ; la vérification de l'origine (`Origin`) filtre les requêtes venues d'autres sites ; elle n'authentifie pas l'expéditeur comme le fait une signature.
+`app/api/<service>/route.ts` → `features/<d>/webhooks/<x>.webhook.ts` (vérifie la signature avec l'adapter du service) → use-case. Une erreur technique se renvoie avec `reponseErreur(erreur, contexte)` de `src/lib/errors/reponse-erreur.ts`. Une adresse appelée par le navigateur (ex. une balise de mesure) suit le même chemin, avec un contrôle de l'origine (`Origin`) à la place de la signature : il filtre les requêtes venues d'autres sites, sans authentifier l'expéditeur.
 
 ## 8. Erreurs
 
@@ -155,4 +155,4 @@ Une aide de test propre à une feature se range dans le `__tests__/` de ses test
 
 ## 11. Modèles de code
 
-Un exemple complet de chaque couche (domaine `factures`) : `pulse-aidd pile reference modeles-code.md`, au moment d'écrire une entité, un use-case, un repository, une action ou un container.
+Avant d'écrire une entité, un use-case, un repository, une action ou un container, lire l'exemple complet de chaque couche (domaine `factures`) : `pulse-aidd pile reference modeles-code.md`.

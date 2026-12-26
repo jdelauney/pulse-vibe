@@ -1,6 +1,6 @@
 # Pack Pulse Next.js – mise en ligne sur un serveur avec Docker
 
-Hébergement `docker` : le site tourne dans un conteneur sur un serveur loué (VPS), à côté de sa base PostgreSQL (ou avec Neon). Lu par `/pulse:tech` (valeurs de `docs/technical.md`) et par `/pulse:deploy` (pas à pas). Guider la personne une étape à la fois ; elle fait l'action, puis la vérification se fait avant l'étape suivante. Les commandes du serveur se tapent dans une session SSH (`ssh <compte>@<adresse du serveur>`, depuis le terminal de l'ordinateur ; sous Windows aussi).
+Hébergement `docker` : le site tourne dans un conteneur sur un serveur loué (VPS), à côté de sa base PostgreSQL (ou avec Neon). Guider une étape à la fois : la personne fait l'action, puis vérifier avant l'étape suivante. Elle tape les commandes du serveur dans une session SSH (`ssh <compte>@<adresse du serveur>`, depuis le terminal de l'ordinateur ; sous Windows aussi).
 
 ## Valeurs de docs/technical.md
 
@@ -24,7 +24,7 @@ Hébergement `docker` : le site tourne dans un conteneur sur un serveur loué (V
 
 1. Chez le fournisseur : créer le serveur avec Ubuntu, en ajoutant la **clé SSH** de l'ordinateur (sans clé : `ssh-keygen -t ed25519`, puis la clé publique `~/.ssh/id_ed25519.pub`). Vérifier : `ssh <compte>@<adresse>` ouvre une session sans mot de passe.
 2. Mises à jour de sécurité automatiques et pare-feu : `sudo apt update && sudo apt upgrade -y`, `sudo apt install -y unattended-upgrades`, puis `sudo ufw allow OpenSSH`, `sudo ufw allow 80,443/tcp`, `sudo ufw allow 443/udp`, `sudo ufw enable`. Vérifier : `sudo ufw status` liste ces ports.
-3. Docker (dépôt officiel, https://docs.docker.com/engine/install/ubuntu/) : suivre « Install using the apt repository », puis `sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`. Ajouter le compte au groupe docker : `sudo usermod -aG docker $USER`, puis fermer et rouvrir la session SSH (ce groupe donne les droits d'administration du serveur : seulement le compte du site). Vérifier : `docker version` affiche une partie « Server » et `docker compose version` répond.
+3. Docker (dépôt officiel, https://docs.docker.com/engine/install/ubuntu/) : suivre « Install using the apt repository », puis `sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`. Ajouter le compte au groupe docker : `sudo usermod -aG docker $USER`, puis fermer et rouvrir la session SSH (ce groupe donne les droits d'administration du serveur : y mettre seulement le compte du site). Vérifier : `docker version` affiche une partie « Server » et `docker compose version` répond.
 4. Le code : `git clone <adresse du dépôt> site` dans le dossier personnel, puis `cd site`. Dépôt privé : une clé de déploiement en lecture seule (GitHub → le dépôt → Settings → Deploy keys → Add deploy key, la clé publique créée sur le serveur par `ssh-keygen -t ed25519`). Vérifier : `git pull` répond « Already up to date ».
 
 ## Variables : le fichier .env du serveur
@@ -36,19 +36,19 @@ La personne crée `~/site/.env` sur le serveur (`nano .env`), d'après `.env.exa
 - Base Neon : `DATABASE_URL` (adresse « pooled » de la branche principale), `DATABASE_URL_DIRECT` (adresse directe), `NEON_API_KEY` et `NEON_PROJECT_ID` (copie par une branche Neon avant chaque migration, comme sur Vercel) ; sans `COMPOSE_PROFILES=base`.
 - Base MariaDB (`**Base** : mariadb`) : les lignes de `pulse-aidd pile reference base-mariadb.md` (« Hébergement docker ») à la place des lignes PostgreSQL et Neon.
 - HTTPS par Caddy (rien d'autre devant le site) : ajouter `caddy` au profil (`COMPOSE_PROFILES=base,caddy`, ou `caddy` seul avec Neon) et `DOMAINE=<domaine sans https://>`.
-- Proxy du fournisseur devant le site : `APP_ECOUTE=0.0.0.0` et `APP_PORT=<port réglé chez lui>`. Docker ouvre ce port même si le pare-feu `ufw` le ferme (https://docs.docker.com/engine/network/packet-filtering-firewalls/) : sans règle, n'importe qui joint le site sans le proxy, écrit lui-même `X-Forwarded-For` et contourne la limite par adresse IP. Limiter le port au proxy : `sudo iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport <APP_PORT> ! -s <adresse du proxy> -j DROP`, gardée au redémarrage (`sudo apt install -y iptables-persistent`, puis `sudo netfilter-persistent save`). Vérifier depuis un autre ordinateur : `curl -m 5 http://<adresse du serveur>:<APP_PORT>` n'aboutit pas. Puis `PARE_FEU_DOCKER=oui` dans `.env` : sans elle, `./scripts/deployer.sh` refuse `APP_ECOUTE=0.0.0.0`.
+- Proxy du fournisseur devant le site : `APP_ECOUTE=0.0.0.0` et `APP_PORT=<port réglé chez lui>`. Docker ouvre ce port même si le pare-feu `ufw` le ferme (https://docs.docker.com/engine/network/packet-filtering-firewalls/) : sans règle, n'importe qui joint le site sans passer par le proxy, falsifie `X-Forwarded-For` et contourne la limite par adresse IP. Limiter le port au proxy : `sudo iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport <APP_PORT> ! -s <adresse du proxy> -j DROP`, puis garder cette règle au redémarrage (`sudo apt install -y iptables-persistent`, puis `sudo netfilter-persistent save`). Vérifier depuis un autre ordinateur : `curl -m 5 http://<adresse du serveur>:<APP_PORT>` n'aboutit pas. Puis ajouter `PARE_FEU_DOCKER=oui` dans `.env` : sans cette ligne, `./scripts/deployer.sh` refuse `APP_ECOUTE=0.0.0.0`.
 - Une valeur qui contient `$` s'écrit entre apostrophes (`'…'`) : Docker Compose lit `$` comme une variable.
 - Puis `chmod 600 .env`. Vérifier : `docker compose -f compose.production.yml config --quiet` ne dit rien (fichier lisible, variables complètes).
 
 ## Première mise en ligne
 
 1. `./scripts/deployer.sh` : la première construction prend plusieurs minutes (tests compris). Elle finit par « ✅ Site en ligne ». Vérifier depuis l'ordinateur : `pulse-aidd sonder https://<domaine> --texte "<nom du projet>"`, puis `pulse-aidd sonder https://<domaine>/api/sante`.
-2. Proxy du fournisseur au lieu de Caddy : régler chez lui la redirection du domaine vers le port `APP_PORT` du serveur, et le certificat HTTPS ; puis la même vérification.
-3. Un échec : `./scripts/deployer.sh journal` (le site), ou `docker compose -f compose.production.yml logs migrations` (les migrations) ; le message dit la cause. Le site d'avant reste en ligne.
+2. Proxy du fournisseur au lieu de Caddy : régler chez le fournisseur la redirection du domaine vers le port `APP_PORT` du serveur, et le certificat HTTPS ; puis refaire la vérification de l'étape 1.
+3. En cas d'échec : `./scripts/deployer.sh journal` (le site), ou `docker compose -f compose.production.yml logs migrations` (les migrations) ; le message dit la cause. Le site d'avant reste en ligne.
 
 ## Mises en ligne suivantes
 
-Envoyer le code sur `main` (`/pulse:deploy`), puis sur le serveur : `cd ~/site && ./scripts/deployer.sh`. Rien ne part en ligne tout seul : chaque mise en ligne se lance sur le serveur. Une variable du `.env` modifiée sert après `./scripts/deployer.sh` (le site redémarre avec elle).
+Envoyer le code sur `main` (`/pulse:deploy`), ce qui ne met rien en ligne, puis lancer sur le serveur : `cd ~/site && ./scripts/deployer.sh`. Une variable du `.env` modifiée sert après `./scripts/deployer.sh` (le site redémarre avec elle).
 
 ## Retour arrière
 

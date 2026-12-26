@@ -1,6 +1,6 @@
 # Pack Pulse Next.js – mise en ligne sur un serveur, sans Docker
 
-Hébergement `serveur` : Node.js tourne directement sur un serveur loué (VPS, ou serveur géré par le fournisseur), lancé par un service systemd. Lu par `/pulse:tech` (valeurs de `docs/technical.md`) et par `/pulse:deploy` (pas à pas). Guider la personne une étape à la fois ; elle fait l'action, puis la vérification se fait avant l'étape suivante. Les commandes du serveur se tapent dans une session SSH (`ssh <compte>@<adresse du serveur>`, depuis le terminal de l'ordinateur ; sous Windows aussi).
+Hébergement `serveur` : Node.js tourne directement sur un serveur loué (VPS, ou serveur géré par le fournisseur), lancé par un service systemd. Guider une étape à la fois : la personne fait l'action, puis vérifier avant l'étape suivante. Elle tape les commandes du serveur dans une session SSH (`ssh <compte>@<adresse du serveur>`, depuis le terminal de l'ordinateur ; sous Windows aussi).
 
 ## Valeurs de docs/technical.md
 
@@ -16,7 +16,7 @@ Hébergement `serveur` : Node.js tourne directement sur un serveur loué (VPS, o
 
 ## Pourquoi construire sur le serveur
 
-`./scripts/deployer.sh` construit le site sur le serveur, à chaque mise en ligne : le même système que celui qui le fait tourner (certains modules, comme celui qui optimise les images, sont compilés pour un système précis), et rien à copier depuis l'ordinateur. Il y faut 2 Go de mémoire au moins ; la version en ligne continue de répondre pendant la construction, puis le site redémarre sur la nouvelle version en quelques secondes.
+`./scripts/deployer.sh` construit le site à chaque mise en ligne, sur le système qui le fait tourner : certains modules, comme celui qui optimise les images, sont compilés pour un système précis. La construction demande 2 Go de mémoire au moins ; la version en ligne continue de répondre pendant la construction, puis le site redémarre sur la nouvelle version en quelques secondes.
 
 ## Ce qu'il faut
 
@@ -29,7 +29,7 @@ Hébergement `serveur` : Node.js tourne directement sur un serveur loué (VPS, o
 Le site tourne sous un compte sans droits d'administration : le compte SSH chez un serveur géré, un compte dédié sur un VPS.
 
 1. **VPS** : chez le fournisseur, créer le serveur avec Ubuntu, en ajoutant la **clé SSH** de l'ordinateur (sans clé : `ssh-keygen -t ed25519`, puis la clé publique `~/.ssh/id_ed25519.pub`). Puis, avec le compte administrateur : `sudo apt update && sudo apt upgrade -y`, `sudo apt install -y unattended-upgrades git curl`, le pare-feu (`sudo ufw allow OpenSSH`, `sudo ufw allow 80,443/tcp`, `sudo ufw enable`), et le compte du site : `sudo adduser --disabled-password site`, sa clé SSH (`sudo mkdir -p /home/site/.ssh && sudo cp ~/.ssh/authorized_keys /home/site/.ssh/ && sudo chown -R site:site /home/site/.ssh`), et `sudo loginctl enable-linger site` (le site redémarre avec le serveur, sans session ouverte). Vérifier : `ssh site@<adresse>` ouvre une session sans mot de passe.
-   **Serveur géré** (le fournisseur tient le système) : le compte SSH fourni sert de compte du site ; le fournisseur tient le système à jour. Vérifier : `ssh <compte>@<adresse>` ouvre une session, et `systemctl --user status` répond.
+   **Serveur géré** (le fournisseur tient le système à jour) : le compte SSH fourni sert de compte du site. Vérifier : `ssh <compte>@<adresse>` ouvre une session, et `systemctl --user status` répond.
 2. **Node.js**, sous le compte du site, par nvm (https://github.com/nvm-sh/nvm) : `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash`, puis fermer et rouvrir la session. Vérifier : `nvm --version` répond.
 3. **Le code** : `git clone <adresse du dépôt> site`, puis `cd site`. Dépôt privé : une clé de déploiement en lecture seule (GitHub → le dépôt → Settings → Deploy keys → Add deploy key, la clé publique créée sur le serveur par `ssh-keygen -t ed25519`). Vérifier : `git pull` répond « Already up to date ».
 4. **La base**, si elle est sur le serveur (sinon Neon : rien à installer) : avec le compte administrateur, `sudo apt install -y postgresql`, puis `sudo -u postgres createuser --pwprompt app` (mot de passe tiré au hasard : `openssl rand -hex 32`, saisi deux fois, gardé pour le `.env`) et `sudo -u postgres createdb --owner app app`. PostgreSQL écoute alors sur le serveur seul. Serveur géré : la base se crée dans l'interface du fournisseur ; noter son adresse. Vérifier : `psql "postgresql://app:<mot de passe>@localhost:5432/app" -c "select 1"`, tapé par la personne.
@@ -53,11 +53,11 @@ La personne crée `~/site/.env` sur le serveur (`nano .env`), d'après `.env.exa
 ## Première mise en ligne
 
 1. `./scripts/deployer.sh` : il finit par « ✅ Site en ligne ». Vérifier depuis l'ordinateur : `pulse-aidd sonder https://<domaine> --texte "<nom du projet>"`, puis `pulse-aidd sonder https://<domaine>/api/sante`.
-2. Un échec : le message dit l'étape ; `./scripts/deployer.sh journal` montre le journal du site. Le site d'avant reste en ligne.
+2. En cas d'échec : le message dit l'étape ; `./scripts/deployer.sh journal` montre le journal du site. Le site d'avant reste en ligne.
 
 ## Mises en ligne suivantes
 
-Envoyer le code sur `main` (`/pulse:deploy`), puis sur le serveur : `cd ~/site && ./scripts/deployer.sh`. Rien ne part en ligne tout seul : chaque mise en ligne se lance sur le serveur. Une variable du `.env` modifiée sert après le redémarrage : `systemctl --user restart <nom>` (le nom du paquet, dans `package.json`), ou la mise en ligne suivante.
+Envoyer le code sur `main` (`/pulse:deploy`), ce qui ne met rien en ligne, puis lancer sur le serveur : `cd ~/site && ./scripts/deployer.sh`. Une variable du `.env` modifiée sert après le redémarrage : `systemctl --user restart <nom>` (le nom du paquet, dans `package.json`), ou la mise en ligne suivante.
 
 ## Retour arrière
 

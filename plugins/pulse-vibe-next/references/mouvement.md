@@ -1,6 +1,6 @@
 # Le mouvement : du brandkit au code
 
-**Le système de mouvement de l'identité se traduit une fois, puis chaque composant l'emploie.** Les règles (durées, courbes, micro-interactions, chorégraphie, « réduire les animations ») sont dans `regles-ui.md` § 6 du cœur ; les valeurs dans la ligne « Mouvement » de `docs/design.md` § 8 ; la chorégraphie de chaque écran dans `docs/design.md` § 10 et le `note.md` de la maquette retenue. Le CSS suffit aux micro-interactions ; la bibliothèque `motion` sert aux entrées, aux révélations et aux sorties.
+**Traduire une fois le système de mouvement de l'identité, puis l'employer dans chaque composant.** Les règles (durées, courbes, micro-interactions, chorégraphie, « réduire les animations ») sont dans `regles-ui.md` § 6 du cœur ; les valeurs dans la ligne « Mouvement » de `docs/design.md` § 8 ; la chorégraphie de chaque écran dans `docs/design.md` § 10 et le `note.md` de la maquette retenue. Le CSS suffit aux micro-interactions ; la bibliothèque `motion` sert aux entrées, aux révélations et aux sorties.
 
 ## 1. Les valeurs
 
@@ -38,7 +38,7 @@ Chaque élément interactif répond au survol, au focus et à la pression (`regl
 
 Bibliothèque retenue : **`motion`** (anciennement Framer Motion), licence MIT, React 18 et 19 ; version 14.14.0 vérifiée le 2026-11-23 sur le registre npm et sur https://motion.dev/docs/react. L'installer quand la maquette retenue prévoit une séquence d'ouverture, des révélations au défilement ou des sorties animées : `npm install motion` (dernière version publiée).
 
-- **Préférence « réduire les animations »** : un seul `MotionConfig reducedMotion="user"` autour du contenu, dans `app/layout.tsx` : `motion` y coupe les déplacements et garde les fondus, ce que demande `regles-ui.md` § 6. Ce fournisseur est un composant client, `src/components/shared/elements/mouvement-config.tsx` (`"use client"`, il reçoit `children`).
+- **Préférence « réduire les animations »** : mettre un seul `MotionConfig reducedMotion="user"` autour du contenu, dans `app/layout.tsx` ; `motion` coupe alors les déplacements et garde les fondus (`regles-ui.md` § 6). Ce fournisseur est un composant client, `src/components/shared/elements/mouvement-config.tsx` (`"use client"`, il reçoit `children`).
 - **Composants clients au plus bas** (`react.md` § 1) : la page et les sections restent serveur et passent en `children` aux composants de mouvement, qui seuls portent `"use client"` :
 
 ```tsx
@@ -67,7 +67,7 @@ export function ElementRevele({ children }: { children: React.ReactNode }) {
 }
 ```
 
-- **Ouverture** (titre d'affiche, image principale) : `initial={{ y: 24 }}` et `animate={{ y: 0 }}`, sans `opacity: 0`, pour que l'élément qui mesure la vitesse d'affichage (LCP) se voie dès le premier rendu ; le texte d'appui et l'action suivent en `Revelation`.
+- **Ouverture** (titre d'affiche, image principale) : `initial={{ y: 24 }}` et `animate={{ y: 0 }}`, sans `opacity: 0`, pour que l'élément dont dépend la mesure de la vitesse d'affichage (LCP) se voie dès le premier rendu ; le texte d'appui et l'action suivent en `Revelation`.
 - **Effet lié au défilement** (un ou deux par page) : `useScroll` et `useTransform` de `motion/react`, sur `transform` seulement, 10 % de la hauteur de l'image au plus ; une colonne fixe de défilement narratif se fait en CSS (`sticky top-…`).
 - **Sorties** (menu, panneau, notification) : `AnimatePresence` de `motion/react` autour de l'élément qui disparaît, `exit` avec `MOUVEMENT.sortie` et `MOUVEMENT.moyenne`. Les composants shadcn animent déjà leurs fenêtres et menus : les garder tels quels.
 - Animer `transform` et `opacity` ; une mise en page qui change (largeur, hauteur, position) s'anime avec la propriété `layout` de `motion`, qui passe par `transform`.

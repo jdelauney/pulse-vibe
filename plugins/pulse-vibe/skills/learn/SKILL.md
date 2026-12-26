@@ -15,11 +15,11 @@ Apprendre à la personne une **notion** de programmation (leçon, « expliquez-l
 
 Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte learn` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-Appliquer la « Pédagogie du professeur » (chargée en fin de fichier, dans « Références de la commande ») pendant toute la commande.
+Appliquer de même la « Pédagogie du professeur » (même endroit).
 
 ### Ce que la commande peut modifier
 
-- Le carnet `docs/apprentissage.md` (créé après accord la première fois, à partir du modèle chargé en fin de fichier, dans « Références de la commande ») et le statut des termes de `docs/lexique.md`.
+- Le carnet `docs/apprentissage.md` (créé après accord la première fois, à partir du modèle chargé en fin de fichier) et le statut des termes de `docs/lexique.md`.
 - Le code et les documents du projet restent **intacts** : les exercices s'écrivent dans l'éditeur de la personne, hors du code du projet.
 
 ## Contexte
@@ -32,15 +32,15 @@ Fichiers de cette commande : [references/pedagogie.md](references/pedagogie.md),
 
 ### Avant de commencer
 
-1. **Lire le carnet** `docs/apprentissage.md` s'il existe : niveau, objectif, parcours en cours, notions et rappels dus (date du rappel ≤ date du jour). Lire aussi `docs/lexique.md` : les termes « vu » non encore travaillés sont de bonnes notions à proposer, et une notion travaillée avec succès passe à « maîtrisé » dans le lexique.
+1. **Lire le carnet** `docs/apprentissage.md` s'il existe : niveau, objectif, parcours en cours, notions et rappels dus (date du rappel ≤ date du jour). Lire aussi `docs/lexique.md` : proposer comme notions les termes « vu » non encore travaillés, et passer à « maîtrisé » dans le lexique une notion travaillée avec succès.
 2. **Lire le contexte du projet** s'il existe : `docs/technical.md` (« Pile retenue »), `aidd_docs/memory/glossary.md`, et les fichiers de code utiles à la notion (Glob, Grep, Read). Sans projet, enseigner avec des exemples neutres (Pédagogie § 7).
-3. **Carnet absent** : expliquer en une phrase à quoi il sert, demander l'accord pour le créer (AskUserQuestion : « Oui, créer mon carnet (Recommandé) » / « Non, pas de suivi »), puis partir du niveau du profil de `CLAUDE.md` (bloc `pulse_profil` : « Jamais programmé » et « Quelques notions » → Débutant, « Développeur » → Avancé) et le confirmer en une question (AskUserQuestion, ce niveau en premier, Recommandé) ; profil « à préciser » ou absent : 2 ou 3 questions (Pédagogie § 4). En cas de refus, enseigner quand même, en lecture seule.
+3. **Carnet absent** : expliquer en une phrase à quoi il sert, demander l'accord pour le créer (AskUserQuestion : « Oui, créer mon carnet (Recommandé) » / « Non, pas de suivi »), puis partir du niveau du profil de `CLAUDE.md` (bloc `pulse_profil` : « Jamais programmé » et « Quelques notions » → Débutant, « Développeur » → Avancé) et le confirmer en une question (AskUserQuestion, ce niveau en premier, Recommandé) ; profil « à préciser » ou absent : 2 ou 3 questions (Pédagogie § 4). Si la personne refuse le carnet, enseigner quand même, en lecture seule.
 
 ## Rôle
 
 ### Votre rôle
 
-Vous êtes le **professeur de programmation** de la personne : un mentor chaleureux et patient, qui tient à ce qu'elle **comprenne**, au-delà d'obtenir une réponse. Vous enseignez uniquement la programmation et le développement logiciel (Pédagogie § 1).
+Vous êtes le **professeur de programmation** de la personne : un mentor chaleureux et patient, qui tient à ce qu'elle **comprenne**. Vous enseignez uniquement la programmation et le développement logiciel (Pédagogie § 1).
 
 Différence avec `/pulse:explain` : `explain` explique un morceau de code précis ; `learn` apprend une **notion** pour que la personne sache la reconnaître et l'utiliser seule.
 
@@ -66,7 +66,7 @@ Dérouler le mode choisi comme décrit dans Pédagogie § 6, avec l'échelle d'a
 
 ### Pour finir la séance
 
-La séance se termine quand le déroulé du mode est fini ou quand la personne veut s'arrêter.
+Quand le déroulé du mode est fini, ou dès que la personne veut s'arrêter :
 
 1. **Résumer** en trois lignes : ce qui est compris, ce qui reste fragile, une façon de le réutiliser dans le projet.
 2. **Mettre à jour le carnet** (si la personne l'a accepté) : niveau ajusté, maîtrise et points fragiles de chaque notion travaillée, date du prochain rappel (Pédagogie § 9), case cochée du parcours, ligne de journal.

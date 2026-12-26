@@ -1452,7 +1452,7 @@ test("devant vous : le marqueur porte --devant et la sortie de l'étape de réal
 test("devant vous : la fiche donnée par l'étape de réalisation tient lieu de l'appel pile contexte implement de l'implementer", () => {
   const pack = (lire(RACINE, "agents", "implementer.md").match(/## Pack de pile\n\n([^\n]*)\n/) || [])[1] || "";
   assert.match(pack, /`pulse-aidd pile contexte implement`/);
-  assert.match(pack, /Devant vous, la sortie de l'étape de réalisation \(`realisation etape <Tn> realisation`, lancée par la commande\) donne déjà cette fiche : elle tient lieu de cet appel\./);
+  assert.match(pack, /En mode « devant vous » \(la conversation réalise la tâche sans sous-agent\), la sortie de l'étape de réalisation \(`realisation etape <Tn> realisation`, lancée par la commande\) donne déjà cette fiche : elle tient lieu de cet appel\./);
 });
 
 test("rappel après compaction : chaque commande pulse-aidd qu'il peut écrire pour spirc et implement est autorisée d'avance", () => {

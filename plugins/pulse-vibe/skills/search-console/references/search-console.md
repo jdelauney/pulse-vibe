@@ -2,7 +2,7 @@
 
 > Référence de `/pulse:search-console`. Faits vérifiés sur la documentation officielle (dates entre parenthèses) ; les points non confirmés sont signalés « ⚠️ à vérifier ».
 
-« Search Console, c'est le tableau de bord que Google vous tend : ce qu'il a trouvé sur votre site, et ce que les gens ont tapé pour vous trouver. » `/pulse:seo` dit ce qui **pourrait** freiner le site ; Search Console dit ce qui **se passe** vraiment.
+`/pulse:seo` dit ce qui **pourrait** freiner le site ; Search Console dit ce qui **se passe** vraiment.
 
 ## 1. Calendrier à annoncer d'emblée
 
@@ -13,7 +13,7 @@
 | Jour 28 | Premier vrai rapport (`lire`) |
 | Puis tous les 28 jours | `suivre` : 28 jours comparés aux 28 jours précédents |
 
-Avant environ 28 jours et quelques centaines d'impressions, les CTR et les positions ne permettent aucune conclusion (règle Pulse). Le dire, au lieu de commenter des chiffres trop petits.
+Avant environ 28 jours et quelques centaines d'impressions, les CTR et les positions ne permettent aucune conclusion (règle Pulse) : le dire, au lieu de commenter les chiffres.
 
 ## 2. Accéder aux données
 
@@ -29,11 +29,11 @@ L'export ne contient ni sitemap ni inspection : le rapport le dit.
 
 ### 2.2 Connexion enregistrée (lecture seule)
 
-La connexion Google en lecture seule se met en place une fois, avec `pulse-aidd reference search-console/relier.md`, § 1f.
+Mise en place, une fois : `pulse-aidd reference search-console/relier.md`, § 1f.
 
-Où va l'accès : le script le range **hors du projet**, dans le dossier de configuration Pulse de la personne (`%APPDATA%\pulse\search-console.json` sous Windows, `~/.config/pulse/search-console.json` ailleurs), lisible par elle seule. Il ne passe jamais par la conversation, ni par le projet, ni par l'hébergeur : c'est un accès personnel, valable pour tous ses projets. Le secret client d'une application de bureau n'est pas confidentiel selon Google ; il reste rangé au même endroit.
+Où va l'accès : le script le range **hors du projet**, dans le dossier de configuration Pulse de la personne (`%APPDATA%\pulse\search-console.json` sous Windows, `~/.config/pulse/search-console.json` ailleurs), lisible par elle seule. Cet accès personnel, valable pour tous ses projets, ne passe jamais par la conversation, ni par le projet, ni par l'hébergeur. Le secret client d'une application de bureau, non confidentiel selon Google, est rangé au même endroit.
 
-Durée : l'accès cesse s'il n'est pas utilisé pendant 6 mois, si la personne le retire (Compte Google → Sécurité → applications tierces), ou après 100 reconnexions avec le même client (les plus anciennes sont retirées). Pour le retirer de ce poste : `pulse-aidd search-console deconnecter` (révoque aussi chez Google).
+Durée : l'accès cesse s'il n'est pas utilisé pendant 6 mois, si la personne le retire (Compte Google → Sécurité → applications tierces), ou après 100 reconnexions avec le même client (les plus anciennes sont retirées). Pour retirer l'accès de ce poste : `pulse-aidd search-console deconnecter` (révoque aussi chez Google).
 
 ### Codes de sortie de `pulse-aidd search-console`
 
@@ -58,13 +58,13 @@ Durée : l'accès cesse s'il n'est pas utilisé pendant 6 mois, si la personne l
 
 - **Heure du Pacifique** : les journées de Search Console suivent l'heure de Californie.
 - **Données définitives** : les 2 à 3 derniers jours manquent toujours ; Pulse arrête la période 3 jours avant aujourd'hui pour éviter une fausse baisse.
-- **Requêtes masquées** : Google omet les requêtes rares (confidentialité). La somme des requêtes est donc inférieure au total ; sur un petit site, l'écart peut dépasser la moitié. C'est normal.
+- **Requêtes masquées** : Google omet les requêtes rares (confidentialité). La somme des requêtes est donc inférieure au total ; sur un petit site, l'écart normal peut dépasser la moitié.
 - **IA dans les chiffres** : les apparitions dans AI Overviews et AI Mode comptent dans le type « Web » ; un AI Overview occupe **une seule position**, partagée par tous ses liens.
 - **CTR** : il dépend surtout de la position et du type de résultat. Pulse compare chaque requête à la médiane du site au même rang, au lieu d'un seuil fixe.
 
 ## 4. États d'indexation
 
-L'inspection (`inspecter`, ou l'échantillon de `lire`) montre l'état de la version **déjà indexée**, page par page ; ce n'est ni un test en direct, ni la couverture du site. La vue complète est dans le rapport « Indexation des pages » de l'interface (1 000 exemples au plus ; « Valider la correction » prend environ deux semaines). La demande d'indexation se fait dans l'interface, une page à la fois (Inspection de l'URL → Demander l'indexation).
+L'inspection (`inspecter`, ou l'échantillon de `lire`) montre l'état de la version **déjà indexée**, page par page ; ce n'est ni un test en direct, ni la couverture du site. La vue complète est dans le rapport « Indexation des pages » de l'interface (1 000 exemples au plus ; « Valider la correction » prend environ deux semaines). La demande d'indexation se fait dans l'interface, une page à la fois (Inspection de l'URL → Demander l'indexation) : c'est la seule voie rapide pour Google. L'Indexing API est réservée aux offres d'emploi et aux vidéos en direct ; les outils d'« indexation instantanée » qui l'utilisent enfreignent les règles de Google.
 
 | État (interface française) | Que faire |
 |---|---|
@@ -88,7 +88,7 @@ Seuils choisis par Pulse, à confirmer sur de vrais petits sites :
 - **Proche de la première page** : position moyenne entre 8 et 20, au moins 20 impressions → enrichir la page qui répond, ajouter des liens vers elle depuis les autres pages.
 - **Bien placée, peu cliquée** : position 1 à 5, CTR inférieur à la moitié de la médiane du site au même rang (au moins 3 requêtes de comparaison) → revoir le titre et la description (`/pulse:seo textes`).
 - **Page du sitemap sans impression** : vérifier qu'elle est liée depuis l'accueil et qu'elle répond à une vraie question ; l'inspecter.
-- Les requêtes contenant le nom de la marque se lisent à part (filtre de marque de l'interface, s'il est disponible pour le site).
+- **Requêtes de marque** (elles contiennent le nom de la marque) : les lire à part, avec le filtre de marque de l'interface s'il est disponible pour le site.
 - Une page qui change d'adresse reçoit une redirection permanente (301).
 
 Chaque action devient une demande Pulse (`/pulse:spirc "…"`) ou un passage par `/pulse:seo`.
@@ -96,7 +96,7 @@ Chaque action devient une demande Pulse (`/pulse:spirc "…"`) ou un passage par
 ## 6. L'IA générative dans Search Console (2026)
 
 - **Rapport « Performances dans l'IA générative »** (annoncé le 2026-06-03, pour toutes les propriétés depuis le 2026-08-11 selon les sources secondaires) : **impressions seulement** dans AI Overviews et AI Mode, par page, pays, appareil et date ; ni clics ni requêtes. Bouton d'export. Absent de l'API à ce jour. Ces impressions figurent aussi dans le rapport général.
-- **Réglage « Search generative AI »** (Paramètres → Search generative AI, pour tous les sites depuis le 2026-08-31) : « Inclure » (valeur par défaut), « Exclure » (le site disparaît des AI Overviews, d'AI Mode et des fonctions IA de Discover : ni liens, ni impressions, ni trafic venant de ces fonctions), ou « Hériter de la propriété parente ». C'est une **décision de la personne**, qui fait partie de sa politique des robots IA (`/pulse:seo ia`) : la présenter, la faire appliquer par elle dans l'interface, et noter le choix.
+- **Réglage « Search generative AI »** (Paramètres → Search generative AI, pour tous les sites depuis le 2026-08-31) : « Inclure » (valeur par défaut), « Exclure » (le site disparaît des AI Overviews, d'AI Mode et des fonctions IA de Discover : ni liens, ni impressions, ni trafic venant de ces fonctions), ou « Hériter de la propriété parente ». C'est une **décision de la personne**, qui fait partie de sa politique des robots IA (`/pulse:seo ia`) : présenter le réglage, laisser la personne l'appliquer dans l'interface, et noter son choix.
 
 ## 7. Pédagogie
 
@@ -112,8 +112,7 @@ Termes à expliquer selon le profil, avec leur image :
 | Requête | les mots tapés dans Google |
 | Impression, clic, CTR, position | voir § 3 |
 
-- Chaque chiffre est suivi de son sens concret, puis d'une action ou de « rien à faire, c'est normal ».
-- La seule voie d'indexation rapide pour Google est la demande dans l'interface, page par page ; l'Indexing API est réservée aux offres d'emploi et aux vidéos en direct, et les outils d'« indexation instantanée » qui l'utilisent enfreignent les règles de Google.
+Chaque chiffre est suivi de son sens concret, puis d'une action ou de « rien à faire, c'est normal ».
 
 ## 8. Rapports et données personnelles
 

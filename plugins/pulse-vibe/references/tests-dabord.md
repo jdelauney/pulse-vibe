@@ -13,7 +13,7 @@ Utilisé par `/pulse:implement` et `/pulse:spirc` avec l'option `-t` (ou la rép
 | Écrire le code qui fait passer les tests | sous-agent `pulse:implementer` (ou la conversation, devant vous avec `-d`) | les fichiers de test |
 | Orchestrer, aiguiller les échecs, parler à la personne | la commande | — |
 
-Le rouge et le vert se confirment par le `pulse:test-runner`, même devant vous (`-d`) et pour une petite tâche : lancer les tests soi-même aide à avancer, son verdict seul fait passer à la suite.
+Le rouge et le vert se confirment par le `pulse:test-runner`, même devant vous (`-d`) et pour une petite tâche : lancer les tests soi-même aide à avancer, mais seul le verdict du test-runner fait passer à la suite.
 
 Si un sous-agent est indisponible : faire son travail soi-même en suivant **strictement** ses consignes (`pulse-aidd agent <nom>`), et le signaler. Le test-writer et l'implementer restent de préférence deux contextes distincts : des tests écrits par celui qui code finissent par vérifier le code plutôt que le besoin.
 
@@ -47,7 +47,7 @@ Une tâche dont la ligne `Tests` du plan vaut « aucun » (mise en place, mise e
 | Test **instable** | `pulse:test-writer` | corriger la cause (`tests/strategie.md` §4) |
 
 - **Après toute correction ultérieure de la tâche** (constats de relecture, test manuel non concluant) : relancer le test-runner en phase « vert attendu » **avant** la relecture de contrôle.
-- **Deux cycles de correction au plus**. Un échec qui persiste arrête la tâche (`[~]`) et s'explique simplement (tapez `/pulse:get-help` pour préparer une demande d'aide).
+- **Deux cycles de correction au plus**. Un échec qui persiste arrête la tâche (`[~]`) et s'explique simplement à la personne, qui peut taper `/pulse:get-help` pour préparer une demande d'aide.
 - Un test contesté qui révèle un **écart de besoin** (le scénario ou le critère semble faux) se tranche avec la personne, quel que soit le mode. Si elle change le contrat : mettre à jour le scénario dans la spec, le critère dans l'US et la tâche dans le plan, puis reprendre au rouge.
 - Les constats du test-runner sur la **qualité des tests** suivent « Les constats de relecture » (règles de relecture).
 
@@ -56,5 +56,5 @@ Une tâche dont la ligne `Tests` du plan vaut « aucun » (mise en place, mise e
 - **Rapport de revue** : section « Tests automatiques », remplie avec le verdict et les tableaux du test-runner (rouge, puis vert).
 - **Rapport de réalisation** : la ligne « Contrôles » donne les tests écrits, lancés et leur résultat (`tests : 6 écrits, 6 lancés, tous réussis`).
 - **Journal du plan** : remarque « tests d'abord » sur la ligne de la tâche ; « tests figés modifiés puis restaurés » si c'est arrivé.
-- **Fin de la tâche** : `pulse-aidd tests-figes liberer` après son commit (la liste se vide aussi à `pulse-aidd realisation fin`, et ne vit que 6 heures sans mise à jour ; reprendre la même tâche la remet en vigueur). La commande qui orchestre est seule à lever le verrou : le garde-fou le refuse aux sous-agents qui écrivent.
+- **Fin de la tâche** : `pulse-aidd tests-figes liberer` après son commit. La liste des tests figés se vide aussi à `pulse-aidd realisation fin`, et expire après 6 heures sans mise à jour ; reprendre la même tâche la remet en vigueur. Seule la commande qui orchestre lève le verrou : le garde-fou le refuse aux sous-agents qui écrivent.
 - **Commit** : les tests font partie du commit de la tâche (`feat(T3): …`). Des tests ajoutés seuls, sur du code existant (`/pulse:test ecrire`) : `test(T3): …` ou `test: …`.

@@ -15,7 +15,7 @@ Quand Pulse n'arrive pas à débloquer une situation, préparer une **demande d'
 
 Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte get-help` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-Cette commande écrit seulement la fiche `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md`. Elle ne publie rien : c'est la personne qui choisit où l'envoyer.
+Écrire seulement la fiche `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md`, sans rien publier : la personne choisit où l'envoyer.
 
 ## Contexte
 
@@ -31,11 +31,11 @@ La conversation principale orchestre : elle comprend le blocage, nettoie les sec
 
 ### 1. Comprendre
 
-Reprendre ce que la conversation, la description reçue et le projet disent déjà (dernier blocage expliqué par `/pulse:fix`, `/pulse:review`, `/pulse:implement` ou `/pulse:spirc`). Poser seulement ce qui manque : ce que la personne voulait faire et ce qui se passe à la place (réponse libre, en texte), puis, si besoin, le partage de l'adresse du dépôt (AskUserQuestion).
+Reprendre ce que la conversation, la description reçue et le projet disent déjà (dernier blocage expliqué par `/pulse:fix`, `/pulse:review`, `/pulse:implement` ou `/pulse:spirc`). Poser seulement ce qui manque : ce que la personne voulait faire et ce qui se passe à la place (réponse libre, en texte), puis, si un dépôt distant est relié, si elle accepte de partager son adresse (AskUserQuestion).
 
 ### 2. Rassembler
 
-Relever d'abord la **ligne décisive** de l'erreur (message, console ou journal) et les corrections déjà tentées dans la conversation, qu'un sous-agent ne voit pas, puis la dernière relecture de la tâche en cours (`pulse-aidd revue <Tn>`). S'il y a du code, les transmettre au sous-agent **`pulse:explorer`** et lui confier (sans code, faire ces recherches soi-même) :
+Relever d'abord la **ligne décisive** de l'erreur (message, console ou journal) et les corrections déjà tentées dans la conversation, qu'un sous-agent ne voit pas, puis la dernière relecture de la tâche en cours (`pulse-aidd revue <Tn>`). S'il y a du code, transmettre ces éléments au sous-agent **`pulse:explorer`** et lui confier les recherches suivantes (sans code, les faire soi-même) :
 - la pile et ses versions (« Pile retenue » de `docs/technical.md`, fichier de dépendances) ;
 - l'US et la tâche concernées (plan `[~]`, fichier de l'US) ;
 - le Journal du plan et `git log --oneline -10` ;
@@ -46,7 +46,7 @@ Relever d'abord la **ligne décisive** de l'erreur (message, console ou journal)
 
 ### 3. Nettoyer
 
-Remplacer toute clé, tout mot de passe, toute adresse de base de données et toute donnée réelle par une valeur fictive (`sk_test_XXXX`, `client@example.com`), et le dire en une ligne. Le garde-fou anti-secrets de Pulse vérifie aussi la fiche à l'écriture. Si la personne a collé une vraie clé ou un vrai mot de passe pendant l'échange, ou si le garde-fou bloque l'écriture de la fiche : la valeur est exposée ; appliquer tout de suite `pulse-aidd reference secrets/fuite.md` avant d'envoyer la demande.
+Remplacer toute clé, tout mot de passe, toute adresse de base de données et toute donnée réelle par une valeur fictive (`sk_test_XXXX`, `client@example.com`), et le dire en une ligne. Le garde-fou anti-secrets de Pulse vérifie aussi la fiche à l'écriture. Si la personne a collé une vraie clé ou un vrai mot de passe pendant l'échange, ou si le garde-fou bloque l'écriture de la fiche, la valeur est exposée : appliquer tout de suite `pulse-aidd reference secrets/fuite.md` avant d'envoyer la demande.
 
 ### 4. Écrire
 
@@ -59,7 +59,7 @@ Proposer (AskUserQuestion) où l'envoyer, la personne choisit :
 - **une plateforme de freelances**, pour une aide payante et rapide ;
 - **une personne de son entourage** qui programme : lui transmettre la fiche complète.
 
-Expliquer en une ligne comment l'envoyer (copier le message court, joindre ou coller la fiche complète). Rappeler que la fiche est sans secret, mais que la personne garde la main sur ce qu'elle partage.
+Expliquer en une ligne comment l'envoyer (copier le message court, joindre ou coller la fiche complète). Rappeler que la fiche est sans secret et que la personne décide de ce qu'elle partage.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : une fois la réponse reçue, `/pulse:fix "<la piste proposée>"` pour l'appliquer avec Pulse.
 

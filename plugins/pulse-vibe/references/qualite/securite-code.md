@@ -1,6 +1,6 @@
 # Sécurité du code
 
-Ce qu'il faut atteindre (points S1 à S13) : `references/checklist-securite.md` ; ici, comment l'écrire dans le code. Où sont les données, qui peut lire et écrire quoi, où c'est vérifié : « Données et contrôle d'accès » de `docs/technical.md`. API exacte de la technologie retenue (validation, session, authentification) : documentation officielle, consultée à chaque fois.
+Points à atteindre (S1 à S13) : `references/checklist-securite.md` ; ici, comment les écrire dans le code. Emplacement des données, droits de lecture et d'écriture, lieu de leur vérification : « Données et contrôle d'accès » de `docs/technical.md`. API exacte de la technologie retenue (validation, session, authentification) : documentation officielle, consultée à chaque fois.
 
 ## Principe directeur
 
@@ -29,7 +29,7 @@ Refuser ce qui est vide, trop long, du mauvais type ou mal formé, **avant** tou
 - **Liste blanche des champs** : lire seulement les champs attendus, un par un. Un champ inattendu (`role`, `isAdmin`, `userId`, `price`) est ignoré, jamais copié tel quel dans l'enregistrement.
 - **Type** : une chaîne attendue est bien une chaîne ; un nombre est un nombre fini dans un intervalle.
 - **Longueur** minimale et maximale, après suppression des espaces en début et en fin ; **format** (email, téléphone, date, identifiant, valeur d'une liste fermée) ; **taille totale de la requête** bornée.
-- Les règles de chaque champ tiennent dans une table (`RULES = { email: { requis: vrai, max: 254, format: EMAIL }, … }`) lue par une seule fonction de validation, qui renvoie les données nettoyées ou un message simple (« Merci de remplir tous les champs obligatoires. », « Un des champs est trop long. ») ; un champ facultatif laissé vide passe le contrôle de format.
+- Les règles de chaque champ tiennent dans une table (`RULES = { email: { requis: vrai, max: 254, format: EMAIL }, … }`) lue par une seule fonction de validation, qui renvoie les données nettoyées ou un message simple (« Merci de remplir tous les champs obligatoires. », « Un des champs est trop long. ») ; un champ facultatif laissé vide saute le contrôle de format.
 - Si la base le permet, doubler par des contraintes (non nul, longueur, format, unicité).
 
 Des saisies comme `<script>` ou `' OR 1=1 --` sont acceptées et enregistrées **telles quelles** : la protection vient des requêtes paramétrées (une saisie reste une valeur, jamais concaténée dans le texte d'une requête) et de l'affichage en texte (section 11).
@@ -43,29 +43,29 @@ Des saisies comme `<script>` ou `' OR 1=1 --` sont acceptées et enregistrées *
 
 ## 3. Règles d'accès au niveau des données
 
-Si la base retenue le permet (règles par ligne, politiques d'accès, vues filtrées), **les activer sur chaque table** exposée, avec des règles explicites : qui peut lire, créer, modifier, supprimer. Une personne voit et modifie seulement ses lignes, sauf rôle autorisé. Ces règles sont la dernière barrière si un contrôle applicatif est oublié. Une table sans règle reste fermée à la clé publique.
+Si la base retenue le permet (règles par ligne, politiques d'accès, vues filtrées), **les activer sur chaque table** exposée, avec des règles explicites : qui peut lire, créer, modifier, supprimer. Une personne voit et modifie seulement ses lignes, sauf rôle autorisé. Elles servent de dernière barrière si un contrôle applicatif est oublié. Une table sans règle reste fermée à la clé publique.
 
 ## 4. Champ piège et délai minimal (S10)
 
 **Champ piège (honeypot)** : invisible pour les humains et les technologies d'assistance, exclu de la tabulation et du remplissage automatique, placé hors de l'écran, plutôt qu'en champ de type caché ou en affichage supprimé, que certains robots repèrent. Son nom n'évoque aucun champ que le navigateur ou un gestionnaire de mots de passe remplit tout seul (nom, société, adresse, e-mail, téléphone).
 
-**Délai minimal** : le serveur connaît l'heure d'ouverture du formulaire, de préférence par un **jeton signé par le serveur** à l'ouverture (horodatage + nom du formulaire + signature HMAC), infalsifiable par le navigateur ; à défaut, une durée mesurée côté client (les horloges diffèrent), falsifiable. Moins de 2 à 3 secondes, ou une valeur illisible = robot probable.
+**Délai minimal** : le serveur connaît l'heure d'ouverture du formulaire, de préférence par un **jeton signé par le serveur** à l'ouverture (horodatage + nom du formulaire + signature HMAC), infalsifiable par le navigateur ; à défaut, une durée mesurée côté client (les horloges diffèrent), falsifiable. Un envoi en moins de 2 à 3 secondes, ou une valeur illisible, signale un robot probable.
 
 Robot repéré : requête abandonnée, valeur du piège jetée sans être enregistrée, refus noté au journal. Réponse : un **message neutre qui dit quoi faire** (« Rechargez la page et réessayez. »), qui laisse une issue à une personne dont le navigateur aurait rempli le piège, ou **un faux succès**, pour que le robot ignore qu'il est repéré. Ces deux mesures arrêtent seulement les robots naïfs : les combiner avec la limite de fréquence.
 
 ## 5. Limitation de fréquence (S10)
 
-Empêcher qu'un inconnu déclenche mille emails ou appels payants. Clé de comptage : `action + adresse IP` pour un visiteur, `action + identifiant` pour une personne connectée.
+Clé de comptage : `action + adresse IP` pour un visiteur, `action + identifiant` pour une personne connectée.
 
-- **Honnêteté** : un compteur en mémoire est **propre à chaque instance** du serveur et repart à zéro à chaque redémarrage. C'est un **frein**, suffisant pour un formulaire public modeste.
+- **Limite d'un compteur simple** : un compteur en mémoire est **propre à chaque instance** du serveur et repart à zéro à chaque redémarrage. C'est un **frein**, suffisant pour un formulaire public modeste.
 - **Version fiable**, obligatoire pour un point d'entrée qui coûte : un **stockage partagé** (table de la base, cache partagé), compteur incrémenté de façon **atomique** dans une fenêtre de temps, accessible uniquement par le code serveur. En cas de panne du stockage : **refuser** par prudence.
-- La plateforme d'hébergement ou le fournisseur d'authentification proposent parfois leurs propres limites : vérifier leur documentation avant de les promettre.
+- La plateforme d'hébergement ou le fournisseur d'authentification proposent parfois leurs propres limites : vérifier leur documentation avant de s'y fier.
 - Seuils raisonnables (par exemple 5 envois par 10 minutes pour un formulaire de contact) : plusieurs personnes peuvent partager une IP.
 - Les IP sont des données personnelles (S9) : purge automatique, mention dans la page de confidentialité, jamais dans les journaux.
 
 ## 6. Origine des requêtes et CSRF (S4, S10)
 
-Une requête qui **modifie** quelque chose (création, modification, suppression, envoi) utilise une méthode d'écriture ; les simples lectures d'adresse servent à consulter.
+Une requête qui **modifie** quelque chose (création, modification, suppression, envoi) utilise une méthode d'écriture ; `GET` sert seulement à consulter.
 
 - **Authentification par cookie** (envoyé automatiquement par le navigateur) : risque CSRF réel. Vérifier l'origine de la requête (en-tête d'origine comparé à la liste des adresses autorisées) **et** utiliser telle quelle la protection CSRF intégrée de la technologie retenue si elle existe ; sinon, un jeton anti-CSRF.
 - **Authentification par jeton envoyé explicitement** dans un en-tête par le code client : risque CSRF classique faible ; vérifier l'origine reste utile pour les formulaires publics et les points d'entrée qui coûtent.
@@ -84,7 +84,7 @@ Une requête qui **modifie** quelque chose (création, modification, suppression
 
 ## 8. Anti-robot (S10)
 
-S'appuyer sur les mesures ci-dessous plutôt que sur un calcul imposé au navigateur ou un défi maison : long à rendre correct, facile à rater. Ordre recommandé :
+S'appuyer sur ces mesures, dans l'ordre, plutôt que sur un calcul imposé au navigateur ou un défi maison, difficile à rendre correct :
 
 1. Champ piège + délai minimal + limite de fréquence : suffisent dans la plupart des cas.
 2. Si le spam persiste, après accord de la personne : un **service de challenge** reconnu, dont la réponse est **vérifiée côté serveur** avec la clé secrète, selon sa documentation.
