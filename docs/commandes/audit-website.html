@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr" data-racine="../" data-commande="audit-website">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/pulse:audit-website – Wiki Pulse</title>
+<meta name="description" content="Faire le bilan d'un site en ligne, le vôtre ou celui d'un autre, en lecture seule : contenu, sécurité, affichage sur téléphone, accessibilité, vitesse, Google et assistants IA, e-mails du domaine ; 3 priorités au plus, avec une preuve et la commande qui corrige.">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/animations.css">
+<script src="../js/donnees.js" defer></script>
+<script src="../js/gabarit.js" defer></script>
+<script src="../js/animations.js" defer></script>
+<script src="../js/console.js" defer></script>
+</head>
+<body>
+<main id="contenu" class="conteneur-large">
+<div class="mise-en-page">
+<nav class="laterale" aria-label="Les commandes" data-laterale></nav>
+<article class="typographie">
+
+<header class="entete-page">
+<!-- auto:etape -->
+<p class="pastille pastille-etape" data-couleur="4">Étape 6 · Être trouvé</p>
+<!-- /auto:etape -->
+<h1><code>/pulse:audit-website</code></h1>
+<!-- auto:chapo -->
+<p class="chapo">Faire le bilan d'un site en ligne, le vôtre ou celui d'un autre, en lecture seule : contenu, sécurité, affichage sur téléphone, accessibilité, vitesse, Google et assistants IA, e-mails du domaine ; 3 priorités au plus, avec une preuve et la commande qui corrige.</p>
+<!-- /auto:chapo -->
+</header>
+
+<ul class="sommaire" aria-label="Sur cette page" data-sommaire></ul>
+
+<section id="description">
+<h2>Description</h2>
+<p>C'est le contrôle technique de votre site : Pulse regarde tout, ne répare rien, et vous repartez avec la liste. Il lit les pages comme les reçoit un visiteur, puis en ouvre quelques-unes dans un navigateur, en taille téléphone et en taille ordinateur.</p>
+<p>Vous obtenez une phrase de verdict et <strong>trois priorités au plus</strong>. Chacune dit ce que vit le visiteur, où, avec quelle preuve, et quelle commande corrige.</p>
+<table>
+<thead><tr><th>Domaine</th><th>Ce que Pulse regarde</th></tr></thead>
+<tbody>
+<tr><td>Contenu</td><td>Texte mal affiché, textes d'essai oubliés, liens cassés, téléphone ou e-mail qui mène ailleurs que ce qui est écrit.</td></tr>
+<tr><td>Sécurité</td><td>Clé secrète visible par tous, formulaire non protégé, certificat bientôt expiré, consignes de protection données au navigateur.</td></tr>
+<tr><td>Écran et accessibilité</td><td>Page plus large que le téléphone, images absentes, erreurs au chargement, usage au clavier, lisibilité pour tous.</td></tr>
+<tr><td>Vitesse</td><td>Trois pages mesurées comme sur un téléphone, trois fois chacune.</td></tr>
+<tr><td>Être trouvé</td><td>Ce que Google et les assistants IA peuvent lire et comprendre.</td></tr>
+<tr><td>E-mails du domaine</td><td>Les réglages qui empêchent quelqu'un d'écrire en se faisant passer pour vous.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="pourquoi">
+<h2>Pourquoi l'utiliser</h2>
+<ul>
+<li><strong>Vous savez par quoi commencer.</strong> Trois priorités, pas une liste de cent alertes.</li>
+<li><strong>Chaque constat a sa preuve.</strong> Vous pouvez aller voir la page et vérifier vous-même.</li>
+<li><strong>Il marche sur tous les sites.</strong> Le vôtre, fait avec Pulse ou non, ou celui d'un client avant de le reprendre.</li>
+<li><strong>Il dit ce qu'il n'a pas vu.</strong> Un contrôle qui n'a pas pu se faire est écrit « non vérifié », avec sa raison.</li>
+<li><strong>Vous mesurez vos progrès.</strong> Au bilan suivant, Pulse montre ce qui est corrigé, nouveau ou encore là.</li>
+</ul>
+</section>
+
+<section id="quand">
+<h2>Quand l'utiliser</h2>
+<!-- auto:parcours -->
+<ol class="parcours" aria-label="Le parcours Pulse, cette commande à l'étape mise en avant">
+  <li data-couleur="1"><span class="parcours-numero">1</span> Démarrer</li>
+  <li data-couleur="1"><span class="parcours-numero">2</span> Décrire</li>
+  <li data-couleur="2"><span class="parcours-numero">3</span> Préparer</li>
+  <li data-couleur="3"><span class="parcours-numero">4</span> Construire</li>
+  <li data-couleur="4"><span class="parcours-numero">5</span> Mettre en ligne</li>
+  <li data-couleur="4" aria-current="step"><span class="parcours-numero">6</span> Être trouvé</li>
+  <li data-couleur="0"><span class="parcours-numero">7</span> À tout moment</li>
+</ol>
+<!-- /auto:parcours -->
+<ul>
+<li><strong>Votre site vient d'être mis en ligne</strong> et vous voulez un regard d'ensemble.</li>
+<li><strong>Vous reprenez un site existant</strong>, ou vous préparez un rendez-vous avec son propriétaire.</li>
+<li><strong>Vous avez corrigé des défauts</strong> et remis le site en ligne : relancez la commande pour comparer.</li>
+<li><strong>Quelques mois ont passé</strong> : des liens se cassent et des réglages expirent sans prévenir.</li>
+</ul>
+<aside class="encadre encadre-conseil"><p><strong>Conseil :</strong> pour un seul sujet, allez droit au but : <a href="seo.html"><code>/pulse:seo</code></a> pour Google, <a href="perf.html"><code>/pulse:perf</code></a> pour la vitesse, <a href="security.html"><code>/pulse:security</code></a> pour la protection de votre code.</p></aside>
+</section>
+
+<section id="arguments">
+<h2>Comment la lancer</h2>
+<!-- auto:forme -->
+<pre class="commande"><code>/pulse:audit-website [&lt;adresse&gt;] [--rapide] [--pages &lt;n&gt;] [--liens-externes] [--comparer &lt;rapport.json&gt;]</code></pre>
+<p class="legende">Entre crochets <code>[ ]</code> : facultatif. Entre chevrons <code>&lt; &gt;</code> : à remplacer par votre valeur. La barre <code>|</code> sépare les choix possibles. Adresse vide : celle du projet.</p>
+<!-- /auto:forme -->
+<ul>
+<li><strong>Une adresse</strong> : le site à regarder. Sans adresse, Pulse prend celle de votre projet, sinon il vous la demande.</li>
+<li><strong><code>--rapide</code></strong> : sans navigateur ni mesure de vitesse, en moins d'une minute.</li>
+<li><strong><code>--pages</code></strong> suivi d'un nombre : combien de pages lire au plus (30 si vous ne dites rien, 200 au maximum).</li>
+<li><strong><code>--liens-externes</code></strong> : vérifie aussi les liens vers d'autres sites.</li>
+<li><strong><code>--comparer</code></strong> suivi d'un bilan précédent : rarement utile, car Pulse retrouve seul le dernier.</li>
+</ul>
+<p>Pulse vous demande ensuite si le site est à vous. Sur votre propre site, il cherche aussi les fichiers internes laissés ouverts à tous. Sur celui d'un autre, il s'en abstient.</p>
+<pre class="commande"><code>/pulse:audit-website</code></pre>
+<pre class="commande"><code>/pulse:audit-website https://boulangerie-martin.fr --rapide</code></pre>
+<pre class="commande"><code>/pulse:audit-website https://carnet-salon.fr --pages 100 --liens-externes</code></pre>
+</section>
+
+<section id="produit">
+<h2>Ce qu'elle produit</h2>
+<table>
+<thead><tr><th>Fichier</th><th>À quoi il sert</th></tr></thead>
+<tbody>
+<tr><td><code>docs/audits/site/&lt;site&gt;-&lt;date&gt;.md</code></td><td>Le bilan à lire : verdict, priorités, tableau par domaine, autres constats, ce qui va bien, ce qui n'a pas été vérifié.</td></tr>
+<tr><td><code>docs/audits/site/&lt;site&gt;-&lt;date&gt;.json</code></td><td>Le même bilan pour Pulse : il sert à la comparaison suivante.</td></tr>
+</tbody>
+</table>
+<p>Un bilan n'en remplace jamais un autre : un deuxième le même jour prend le numéro 2.</p>
+</section>
+
+<section id="risques">
+<h2>Risques et précautions</h2>
+<ul>
+<li><strong>Le site n'est pas modifié.</strong> Pulse ne clique sur rien et n'envoie aucun formulaire.</li>
+<li><strong>Le site d'un autre est respecté.</strong> Pulse se présente sous son nom, suit les consignes que le site donne aux robots, et s'arrête si le site lui demande de ralentir.</li>
+<li><strong>Aucune clé n'est recopiée.</strong> Si une clé secrète est visible, le bilan dit de quel genre et où, jamais sa valeur.</li>
+<li><strong>Un bilan automatique ne voit pas tout.</strong> L'accessibilité, surtout, demande aussi un essai par une personne.</li>
+</ul>
+<aside class="encadre encadre-attention"><p><strong>Attention :</strong> si le bilan annonce une clé secrète visible ou un fichier interne ouvert, commencez par là. Remplacez la clé chez son fournisseur, puis retirez-la du site : <a href="secrets.html"><code>/pulse:secrets fuite</code></a> vous guide.</p></aside>
+</section>
+
+<section id="problemes">
+<h2>Problèmes et solutions</h2>
+<details class="probleme"><summary>« Le site n'a pas pu être lu »</summary><p>Le site est en panne, l'adresse est mal écrite, ou il refuse les robots. Ouvrez-le dans votre navigateur. S'il ne s'affiche pas et qu'il est à vous, tapez <a href="fix.html"><code>/pulse:fix en-ligne</code></a>.</p></details>
+<details class="probleme"><summary>L'écran et la vitesse sont « non vérifiés »</summary><p>Pulse a besoin de Google Chrome, Microsoft Edge ou Chromium sur votre ordinateur. Installez l'un d'eux, puis relancez la commande. Le reste du bilan est valable.</p></details>
+<details class="probleme"><summary>Le bilan signale quelque chose que j'ai voulu</summary><p>C'est possible, par exemple une page que vous cachez à Google. Dites-le à Pulse : c'est vous qui décidez.</p></details>
+<details class="probleme"><summary>« Le site demande de ralentir »</summary><p>Le site limite le nombre de pages lues. Pulse s'arrête et marque le reste « non vérifié ». Réessayez plus tard, avec moins de pages : <code>--pages 10</code>.</p></details>
+<details class="probleme"><summary>La vitesse change d'un bilan à l'autre</summary><p>Une mesure varie toujours un peu, selon votre ordinateur et votre connexion. Pour suivre la vitesse de près, utilisez <a href="perf.html"><code>/pulse:perf</code></a>.</p></details>
+</section>
+
+<section id="exemples">
+<h2>Exemples</h2>
+<div class="conversation" data-titre="Exemple : le bilan d'un site que l'on reprend">
+<p data-role="vous">/pulse:audit-website https://boulangerie-martin.fr</p>
+<p data-role="claude">C'est le contrôle technique du site : je regarde tout, je ne répare rien.
+Ce site est-il à vous, ou en avez-vous la charge ?</p>
+<p data-role="vous">Non, c'est le site d'un autre</p>
+<p data-role="outil">pulse-aidd audit-website https://boulangerie-martin.fr --dossier docs/audits/site</p>
+<p data-role="claude">🟠 Le site fonctionne, avec 2 défauts importants à corriger. 14 pages lues.
+1. Le bouton « Commander » de l'accueil mène à une page qui n'existe plus.
+2. Sur téléphone, la page des tarifs est plus large que l'écran : il faut la faire glisser de côté.
+Non vérifié : les liens vers d'autres sites.
+📄 Fichiers : docs/audits/site/boulangerie-martin.fr-2026-12-27.md
+Voulez-vous un résumé à envoyer au propriétaire ?</p>
+</div>
+<div class="conversation" data-titre="Exemple : vérifier après les corrections">
+<p data-role="vous">/pulse:audit-website</p>
+<p data-role="outil">pulse-aidd audit-website https://carnet-salon.fr --mon-site --comparer docs/audits/site/carnet-salon.fr-2026-11-30.json --dossier docs/audits/site</p>
+<p data-role="claude">✅ Bon état : aucun défaut important trouvé dans ce qui a été vérifié.
+Depuis le 30 novembre : 3 défauts corrigés, aucun nouveau, 1 restant.</p>
+</div>
+</section>
+
+<section id="liees">
+<h2>Commandes liées</h2>
+<ul>
+<li><a href="fix.html"><code>/pulse:fix</code></a> : corriger un lien cassé ou un texte mal affiché.</li>
+<li><a href="seo.html"><code>/pulse:seo</code></a> : être trouvé sur Google et par les assistants IA.</li>
+<li><a href="perf.html"><code>/pulse:perf</code></a> : corriger la vitesse, avec un avant et un après.</li>
+<li><a href="security.html"><code>/pulse:security</code></a> : vérifier la protection du code, que ce bilan ne voit pas.</li>
+<li><a href="ui.html"><code>/pulse:ui</code></a> : reprendre un écran, sur téléphone et au clavier.</li>
+</ul>
+</section>
+
+<nav class="suite" aria-label="Commande précédente et suivante" data-suite></nav>
+</article>
+</div>
+</main>
+</body>
+</html>

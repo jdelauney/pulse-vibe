@@ -29,7 +29,7 @@ const ETAPES = [
   { id: "preparer", numero: 3, nom: "Préparer", couleur: 2, commandes: ["spec", "plan", "refine", "guide"] },
   { id: "construire", numero: 4, nom: "Construire", couleur: 3, commandes: ["implement", "spirc", "review", "test", "auto-fix", "commit", "pr"] },
   { id: "en-ligne", numero: 5, nom: "Mettre en ligne", couleur: 4, commandes: ["cicd", "deploy", "security", "securiser", "secrets"] },
-  { id: "visible", numero: 6, nom: "Être trouvé", couleur: 4, commandes: ["seo", "rediger", "perf", "search-console"] },
+  { id: "visible", numero: 6, nom: "Être trouvé", couleur: 4, commandes: ["seo", "rediger", "perf", "search-console", "audit-website"] },
   { id: "toujours", numero: 7, nom: "À tout moment", couleur: 0, commandes: ["status", "overview", "explain", "learn", "fix", "annuler", "get-help", "memory"] },
   { id: "skills", horsParcours: true, nom: "Vos propres skills", couleur: 0, commandes: ["skill-creator", "audit-skill", "optimize-skill"] },
 ];

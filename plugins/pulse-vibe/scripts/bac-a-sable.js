@@ -12,7 +12,7 @@
 // localhost quand le projet a des tests de bout en bout ; lecture permise des fichiers de variables que lisent la
 // construction et les tests (.env, .env.local, .env.<mode>.local). Sans elle, le bac à sable applique aux commandes la
 // règle Read(./.env…) que Pulse écrit pour l'IA, et la construction ne trouve plus ses variables (essai du 2026-11-19) ;
-// les garde-fous refusent toujours une commande qui nomme ces fichiers ; captures des maquettes et relevé d'un site lancés
+// les garde-fous refusent toujours une commande qui nomme ces fichiers ; captures des maquettes, relevé et audit d'un site lancés
 // hors du bac à sable (excludedCommands), parce que le navigateur y est refusé. Les réglages déjà présents sont gardés.
 //
 //   pulse-aidd autorisations --bac-a-sable           plateforme, état, domaines qui manquent
@@ -30,7 +30,7 @@ const ECRITURE = ["~/.npm", "~/.cache"];
 const LECTURE = [".env", ".env.local", ".env.development.local", ".env.production.local", ".env.test.local"];
 // Commandes lancées hors du bac à sable : elles ouvrent le navigateur du poste, qui y est refusé (sockets Unix bloquées sous
 // Linux et WSL2, essai du 2026-11-20) ; hors du bac à sable, le navigateur garde son propre bac à sable.
-const HORS_BAC = ["pulse-aidd maquettes capturer *", "pulse-aidd ecran mesurer *", "pulse-aidd identite site *"];
+const HORS_BAC = ["pulse-aidd maquettes capturer *", "pulse-aidd ecran mesurer *", "pulse-aidd identite site *", "pulse-aidd audit-website *"];
 
 const actif = (env = process.env) => env.SANDBOX_RUNTIME === "1";
 

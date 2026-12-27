@@ -56,7 +56,7 @@ Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli auto
 
 | Commande | Rôle |
 |---|---|
-| `/pulse:init` | Préparer le projet, puis remettre ses contrôles à jour après une mise à jour de Pulse |
+| `/pulse:init` | Préparer le projet, puis remettre ses contrôles à jour avec Pulse |
 | `/pulse:spirc US-XXX` | Réaliser une user story tâche par tâche : réalisation, relecture, commit |
 | `/pulse:spirc version` | Toute la première version : specs et plans préparés avec vous, puis réalisés à la suite |
 | `/pulse:commit` | Enregistrer le travail |
@@ -64,7 +64,7 @@ Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli auto
 
 Le carnet de route, tâche par tâche : [docs/guide/index.md](docs/guide/index.md) (créé avec le premier plan).
 
-- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; bloqué, besoin d'une personne, `/pulse:get-help` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; voir l'application d'ensemble, `/pulse:overview` ; détailler une fonction, `/pulse:spec` ; la découper en tâches, `/pulse:plan` ; enregistrer, `/pulse:commit` ; mettre en ligne, `/pulse:deploy` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
+- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; bloqué, besoin d'une personne, `/pulse:get-help` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; voir l'application d'ensemble, `/pulse:overview` ; détailler une fonction, `/pulse:spec` ; la découper en tâches, `/pulse:plan` ; enregistrer, `/pulse:commit` ; mettre en ligne, `/pulse:deploy` ; auditer un site en ligne, `/pulse:audit-website` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
 
 ## Contraintes
 

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: audit-website-defauts
+tags: [site, audit]
+context:
+  scaffold_script: projet.sh

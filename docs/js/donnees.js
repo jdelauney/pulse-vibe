@@ -73,7 +73,8 @@ window.PULSE_WIKI = {
         "seo",
         "rediger",
         "perf",
-        "search-console"
+        "search-console",
+        "audit-website"
       ]
     },
     {
@@ -144,6 +145,13 @@ window.PULSE_WIKI = {
       "description": "Auditer une skill, un dossier de skills ou un plugin selon les règles d'optimisation ; les constats s'écrivent dans un rapport, les skills auditées restent telles quelles",
       "forme": "[chemin d'une skill, d'un dossier de skills ou d'un plugin]",
       "note": "par défaut : les skills et agents du projet, .claude/"
+    },
+    {
+      "nom": "audit-website",
+      "etape": "visible",
+      "description": "Faire le bilan d'un site en ligne, le vôtre ou celui d'un autre, en lecture seule - contenu, sécurité, affichage sur téléphone, accessibilité, vitesse, Google et assistants IA, e-mails du domaine ; 3 priorités au plus, avec une preuve et la commande qui corrige",
+      "forme": "[<adresse>] [--rapide] [--pages <n>] [--liens-externes] [--comparer <rapport.json>]",
+      "note": "adresse vide : celle du projet"
     },
     {
       "nom": "auto-fix",

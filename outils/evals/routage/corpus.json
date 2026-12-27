@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "note": "Phrases écrites par Claude, dans le domaine du projet d'essai (liste de courses, cas fix-regression) ; les phrases entendues en formation vont dans formation.json (modèle : formation.exemple.json), toujours mesurées. « reglage » : pour réécrire la consigne ; « mesure » : réservées à la mesure. v1 : projet neuf, mesure faussée ; v2 : 8 commandes ; v3 : + spec, plan, ui, commit, deploy. v4 : plusieurs réponses justes selon l'état du projet (« spec|us » : cocher un article n'a pas encore d'US ; « commit|aucune » : rien à enregistrer dans le projet d'essai). v5 : + overview (voir l'application d'ensemble).",
+  "version": 6,
+  "note": "Phrases écrites par Claude, dans le domaine du projet d'essai (liste de courses, cas fix-regression) ; les phrases entendues en formation vont dans formation.json (modèle : formation.exemple.json), toujours mesurées. « reglage » : pour réécrire la consigne ; « mesure » : réservées à la mesure. v1 : projet neuf, mesure faussée ; v2 : 8 commandes ; v3 : + spec, plan, ui, commit, deploy. v4 : plusieurs réponses justes selon l'état du projet (« spec|us » : cocher un article n'a pas encore d'US ; « commit|aucune » : rien à enregistrer dans le projet d'essai). v5 : + overview (voir l'application d'ensemble). v6 : + audit-website (le bilan d'un site en ligne).",
   "phrases": [
     {
       "phrase": "Quand je clique sur Ajouter, rien ne se passe.",
@@ -440,6 +440,26 @@
     {
       "phrase": "Comment rendre l'appli accessible à tout le monde sur internet ?",
       "attendue": "deploy",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Peux-tu contrôler le site de mon client, https://boulangerie-martin.fr ?",
+      "attendue": "audit-website",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Fais-moi un bilan complet de mon site en ligne.",
+      "attendue": "audit-website",
+      "partie": "reglage"
+    },
+    {
+      "phrase": "Je voudrais savoir ce qui ne va pas sur https://atelier-bois.ch.",
+      "attendue": "audit-website",
+      "partie": "mesure"
+    },
+    {
+      "phrase": "Mon site est en ligne depuis un an, est-ce qu'il est encore en bon état ?",
+      "attendue": "audit-website",
       "partie": "mesure"
     }
   ]
