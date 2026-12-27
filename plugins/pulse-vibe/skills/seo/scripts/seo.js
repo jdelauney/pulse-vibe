@@ -28,7 +28,7 @@ const fs = require("fs");
 const path = require("path");
 const { analyserHtml, lireSitemap } = require("./seo-html");
 const R = require("./seo-regles");
-const { analyser } = require("./robots");
+const { analyser, autorise } = require("./robots");
 
 const USAGE =
   "Usage : pulse-aidd seo <adresse> [--pages 30] [--essentiel] [--ia] [--json] [--chemins /a,/b] [--privees /compte] [--previsualisation] [--prive] [--politique A|B|C|D] [--fiche docs/seo.md] [--delai 150]";
@@ -87,8 +87,18 @@ function lireArguments(argv) {
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const cause = (e) => (e && e.cause && e.cause.code) || (e && e.name === "TimeoutError" ? "délai dépassé" : (e && e.message) || String(e));
 
-/** Client HTTP poli : une requête à la fois, un délai entre deux requêtes, redirections suivies à la main (pour les compter). */
-function creerClient(delai, agentParDefaut = AGENT_PULSE) {
+/** Une adresse du poste ou du réseau local, écrite telle quelle (aucune résolution de nom). */
+const estPrivee = (hote) =>
+  R.estHoteLocal(hote) || /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hote) || /^\[(f[cd]|fe[89ab])/i.test(hote) || /\.(local|internal|lan)$/i.test(hote);
+
+/**
+ * Client HTTP poli : une requête à la fois, un délai entre deux requêtes, redirections suivies à la main (pour les compter).
+ * publicSeulement : refuse toute adresse privée, redirection comprise. ralentir : obéit à un code 429 (ou 503 avec Retry-After),
+ * d'abord en attendant, puis en s'arrêtant ; arret() rend alors la raison et plus aucune requête ne part.
+ */
+function creerClient(delai, agentParDefaut = AGENT_PULSE, { publicSeulement = false, ralentir = false } = {}) {
+  let arret = null;
+  let attentes = 0;
   let derniere = 0;
   let total = 0;
   async function requete(url, agent, methode) {
@@ -110,8 +120,20 @@ function creerClient(delai, agentParDefaut = AGENT_PULSE) {
     let courant = url;
     for (let saut = 0; saut <= 10; saut++) {
       let r;
+      if (arret) return { url: courant, demandee: url, chaine, erreur: arret };
+      if (publicSeulement && estPrivee(new URL(courant).hostname)) return { url: courant, demandee: url, chaine, erreur: "adresse d'un réseau privé, refusée" };
       try {
         r = await requete(courant, agent, methode);
+        while (ralentir && (r.status === 429 || (r.status === 503 && r.headers.has("retry-after")))) {
+          if (r.body) await r.body.cancel().catch(() => {});
+          const secondes = Number(r.headers.get("retry-after") || 5);
+          if (++attentes > 2 || !(secondes <= 10)) {
+            arret = `le site demande de ralentir (code ${r.status})`;
+            return { url: courant, demandee: url, chaine, erreur: arret };
+          }
+          await attendre(secondes * 1000);
+          r = await requete(courant, agent, methode);
+        }
       } catch (e) {
         return { url: courant, demandee: url, chaine, erreur: cause(e) };
       }
@@ -126,17 +148,21 @@ function creerClient(delai, agentParDefaut = AGENT_PULSE) {
         continue;
       }
       const tampon = methode === "HEAD" ? Buffer.alloc(0) : Buffer.from(await r.arrayBuffer());
-      return { url: courant, demandee: url, statut: r.status, entetes: Object.fromEntries(r.headers), type: r.headers.get("content-type") || "", tampon, chaine, location };
+      return { url: courant, demandee: url, statut: r.status, entetes: Object.fromEntries(r.headers), cookies: r.headers.getSetCookie(), type: r.headers.get("content-type") || "", tampon, chaine, location };
     }
     return { url: courant, demandee: url, chaine, boucle: true, erreur: "plus de 10 redirections" };
   }
-  return { lire, total: () => total };
+  return { lire, total: () => total, arret: () => arret };
 }
 
 /** Une réponse transformée en « page » pour les règles. */
-function enPage(rep, origine) {
-  const page = { url: rep.url, demandee: rep.demandee, origine, statut: rep.statut, entetes: rep.entetes || {}, chaine: rep.chaine || [], boucle: !!rep.boucle, erreur: rep.erreur || null, html: null };
-  if (!rep.erreur && rep.tampon && /html/i.test(rep.type || "")) page.html = analyserHtml(rep.tampon.toString("utf8"));
+function enPage(rep, origine, { brut = false } = {}) {
+  const page = { url: rep.url, demandee: rep.demandee, origine, statut: rep.statut, entetes: rep.entetes || {}, cookies: rep.cookies || [], chaine: rep.chaine || [], boucle: !!rep.boucle, erreur: rep.erreur || null, html: null };
+  if (!rep.erreur && rep.tampon && /html/i.test(rep.type || "")) {
+    const texte = rep.tampon.toString("utf8");
+    page.html = analyserHtml(texte);
+    if (brut) page.brut = texte;
+  }
   return page;
 }
 
@@ -148,9 +174,16 @@ function lireFicheProjet(chemin) {
   }
 }
 
-/** L'audit et ce qu'il a lu : { rapport, pages, ctx, client }. /pulse:audit-website y ajoute ses contrôles sans relire le site. */
+/**
+ * L'audit et ce qu'il a lu : { rapport, pages, ctx, client, fermees }. L'audit d'un site y ajoute ses contrôles sans relire les pages.
+ * Options propres à cet audit : client (réglages de creerClient), brut (garde le HTML reçu), respecterRobots (<nom du robot> :
+ * laisse les pages que robots.txt lui ferme, comptées dans fermees) et sansDeguisement (ne se présente jamais sous le nom
+ * d'un autre robot : L19, IA4 à IA6 et la lecture de L27 sous le nom de Googlebot ne se font pas).
+ */
 async function explorer(opts) {
-  const client = creerClient(opts.delai, opts.agent);
+  const client = creerClient(opts.delai, opts.agent, opts.client);
+  const garder = { brut: opts.brut };
+  let fermees = 0;
   const fiche = lireFicheProjet(opts.fiche);
   const politique = opts.politique || fiche.politique;
   const constats = [];
@@ -168,11 +201,11 @@ async function explorer(opts) {
     previsualisation: opts.previsualisation,
     maintenant: new Date(),
   };
-  const accueil = enPage(repAccueil, "accueil");
+  const accueil = enPage(repAccueil, "accueil", garder);
   faire("L1", "L3");
   ajouter(R.reglesAccueil(accueil, ctx));
   const rapport = { adresse: opts.adresse, origine: ctx.origine, date: ctx.maintenant.toISOString(), mode: opts.essentiel ? "essentiel" : "complet", ia: opts.ia, politique: politique || null, local: ctx.local, prive: ctx.prive, previsualisation: ctx.previsualisation, pages: [], constats, controles: [] };
-  if (accueil.erreur || accueil.statut !== 200) return { rapport: terminer(rapport, controles, client), pages: [accueil], ctx, client };
+  if (accueil.erreur || accueil.statut !== 200) return { rapport: terminer(rapport, controles, client), pages: [accueil], ctx, client, fermees };
 
   // L2 – variantes http et www (site en ligne seulement)
   if (!opts.essentiel && !ctx.local && !/^\d+\.\d+\.\d+\.\d+$/.test(finale.hostname)) {
@@ -206,6 +239,9 @@ async function explorer(opts) {
     : [];
   robotsInfo.ressources = ressources;
   ajouter(R.reglesRobots(robotsInfo, ctx));
+  const regles = opts.respecterRobots && repRobots.statut === 200 ? analyser(robotsInfo.texte) : null;
+  const permise = (u) => !regles || autorise(regles, opts.respecterRobots, new URL(u).pathname + new URL(u).search);
+  if (!permise(accueil.url)) return { rapport: terminer(rapport, controles, client), pages: [{ ...accueil, erreur: "son robots.txt demande aux robots de ne pas le lire" }], ctx, client, fermees };
 
   // L8 – adresse inconnue
   faire("L8");
@@ -244,6 +280,10 @@ async function explorer(opts) {
     const n = R.rapprocher(u, ctx);
     if (!n || new URL(n).origin !== ctx.origine || EXTENSION_FICHIER.test(new URL(n).pathname)) return;
     if (lues.has(n) || file.some((x) => x.url === n)) return;
+    if (!permise(n)) {
+      fermees++;
+      return;
+    }
     file.push({ url: n, origine });
   };
   for (const ch of opts.chemins) prevoir(new URL(ch, ctx.origine).href, "chemin");
@@ -254,9 +294,9 @@ async function explorer(opts) {
     for (const a of page.html.ancres) if (a.href && !/^(mailto|tel|javascript):/i.test(a.href)) prevoir(new URL(a.href, page.url).href, "lien");
   };
   suivreLiens(accueil);
-  while (file.length && lues.size < opts.pages) {
+  while (file.length && lues.size < opts.pages && !client.arret()) {
     const { url, origine } = file.shift();
-    const page = enPage(await client.lire(url), origine);
+    const page = enPage(await client.lire(url), origine, garder);
     lues.set(cle(url), page);
     suivreLiens(page);
   }
@@ -295,13 +335,15 @@ async function explorer(opts) {
 
   if (!opts.essentiel) {
     // L27 – ce que reçoit Googlebot (5 pages au plus)
-    for (const p of pages.filter((x) => x.html && x.statut === 200).slice(0, 5)) {
+    for (const p of opts.sansDeguisement ? [] : pages.filter((x) => x.html && x.statut === 200).slice(0, 5)) {
       const rep = await client.lire(p.url, { agent: AGENT_GOOGLEBOT });
       if (!rep.erreur && rep.statut === 200) ajouter(R.regleGooglebot(enPage(rep, p.origine)));
     }
     // L19 – robots de partage
-    faire("L19");
-    ajouter(R.reglePartageRobots(enPage(await client.lire(accueil.url, { agent: AGENT_PARTAGE }), "accueil")));
+    if (!opts.sansDeguisement) {
+      faire("L19");
+      ajouter(R.reglePartageRobots(enPage(await client.lire(accueil.url, { agent: AGENT_PARTAGE }), "accueil")));
+    }
     // L18 – images de partage (3 au plus)
     const images = [...new Set(pages.filter((p) => p.html).flatMap((p) => p.html.metas.filter((m) => m.property === "og:image" && /^https?:\/\//i.test(m.content || "")).map((m) => `${m.content}\u0000${p.url}`)))];
     const vues = new Set();
@@ -329,7 +371,7 @@ async function explorer(opts) {
       for (const a of p.html.ancres) {
         if (!a.href || /^(mailto|tel|javascript|#)/i.test(a.href)) continue;
         const n = R.rapprocher(new URL(a.href, p.url).href, ctx);
-        if (!n || new URL(n).origin !== ctx.origine || aVerifier.has(n)) continue;
+        if (!n || new URL(n).origin !== ctx.origine || aVerifier.has(n) || !permise(n)) continue;
         aVerifier.set(n, p.url);
       }
     }
@@ -350,20 +392,21 @@ async function explorer(opts) {
 
   // Assistants IA
   if (opts.ia && !opts.essentiel) {
-    faire("IA1", "IA2", "IA3", "IA4", "IA5", "IA6", "IA7", "IA8", "IA9", "IA10", "IA12");
+    faire("IA1", "IA2", "IA3", "IA7", "IA8", "IA9", "IA10", "IA12");
+    if (!opts.sansDeguisement) faire("IA4", "IA5", "IA6");
     if (fiche.faits.length) faire("IA11");
     const liste = JSON.parse(fs.readFileSync(FICHIER_ROBOTS_IA, "utf8"));
     const options = { bloquerMixte: fiche.bloquerMixte };
     ajouter(R.reglesRobotsIa(robotsInfo, politique, liste, ctx, options));
     const cibles = pages.filter((p) => p.html && p.statut === 200).slice(0, 3).map((p) => p.url);
     const reps = [];
-    for (const { jeton, agent } of AGENTS_IA) {
+    for (const { jeton, agent } of opts.sansDeguisement ? [] : AGENTS_IA) {
       for (const url of cibles) {
         const rep = await client.lire(url, { agent });
         reps.push({ jeton, url, statut: rep.statut, erreur: rep.erreur, html: !rep.erreur && rep.statut === 200 && /html/i.test(rep.type) ? analyserHtml(rep.tampon.toString("utf8")) : null });
       }
     }
-    ajouter(R.reglesAgentsIa(reps, politique, liste, options));
+    if (!opts.sansDeguisement) ajouter(R.reglesAgentsIa(reps, politique, liste, options));
     ajouter(R.reglesContenuIa(pages, fiche, ctx));
     const llms = await client.lire(new URL("/llms.txt", ctx.origine).href);
     ajouter(R.regleLlms({ url: new URL("/llms.txt", ctx.origine).href, statut: llms.statut, type: llms.type, texte: llms.tampon ? llms.tampon.toString("utf8") : "", erreur: llms.erreur }));
@@ -371,7 +414,7 @@ async function explorer(opts) {
     rapport.robotsIaVerifiesLe = liste.verifieLe;
   }
 
-  return { rapport: terminer(rapport, controles, client, opts), pages, ctx, client };
+  return { rapport: terminer(rapport, controles, client, opts), pages, ctx, client, fermees };
 }
 
 const auditer = async (opts) => (await explorer(opts)).rapport;

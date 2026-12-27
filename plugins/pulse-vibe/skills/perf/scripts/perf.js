@@ -391,7 +391,7 @@ function commandeNpx(args) {
   if (process.env.PULSE_PERF_LIGHTHOUSE) return { cmd: process.execPath, args: [process.env.PULSE_PERF_LIGHTHOUSE, ...args.slice(2)], shell: false };
   const dossier = path.dirname(process.execPath);
   for (const cli of [path.join(dossier, "node_modules", "npm", "bin", "npx-cli.js"), path.join(dossier, "..", "lib", "node_modules", "npm", "bin", "npx-cli.js")]) {
-    if (existe(cli)) return { cmd: process.execPath, args: [cli, ...args], shell: false };
+    if (fs.existsSync(cli)) return { cmd: process.execPath, args: [cli, ...args], shell: false };
   }
   // Repli : npx par l'interpréteur de Windows ; chaque argument avec espace ou & est mis entre guillemets.
   const surWindows = process.platform === "win32";
@@ -894,4 +894,4 @@ async function principal() {
 
 if (require.main === module) principal().catch(erreurInattendue);
 
-module.exports = { extraire, agreger, mediane, classer, classerScore, lireTerrain, lireHistorique, comparer, lireBudget, verifierBudget, lireLimite, cheminsSuivis, masquer, estAdresse, SEUILS };
+module.exports = { extraire, agreger, mediane, classer, classerScore, lireTerrain, lireHistorique, comparer, lireBudget, verifierBudget, lireLimite, cheminsSuivis, masquer, estAdresse, commandeNpx, SEUILS };

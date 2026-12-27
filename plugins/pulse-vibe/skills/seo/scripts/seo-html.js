@@ -1,7 +1,7 @@
 // Pulse – lecteur de HTML pour le référencement (seo.js), sans dépendance.
 // Lit le HTML brut, tel que le reçoit un robot qui n'exécute pas JavaScript.
 //
-//   analyserHtml(html)  → { lang, titres, metas, liens, ancres, images, jsonLd, h1, textes, formulaires, texteVisible, texteCache,
+//   analyserHtml(html)  → { lang, titres, metas, liens, ancres, images, jsonLd, h1, textes, formulaires, ressources, texteVisible, texteCache,
 //                           nosnippet, tailleOctets }
 //                         textes : chaque morceau de texte affiché, hors code (<pre>, <code>…), avec sa balise parente
 //   lireSitemap(xml)    → { estIndex, espaceDeNoms, urls: [{ loc, lastmod }], erreurs }
@@ -153,6 +153,7 @@ function analyserHtml(html) {
     h1: [],
     textes: [],
     formulaires: [],
+    ressources: [], // ce que la page charge ; active : script, style ou cadre
     nosnippet: 0,
     texteVisible: "",
     texteCache: "",
@@ -202,6 +203,8 @@ function analyserHtml(html) {
     if (section === "head" && (nom === "body" || !PERMIS_DANS_HEAD.has(nom))) section = "body";
     if (nom === "html" && attrs.lang !== undefined) page.lang = attrs.lang;
     if (Object.hasOwn(attrs, "data-nosnippet")) page.nosnippet++;
+    const charge = nom === "link" ? ((attrs.rel || "").toLowerCase().split(/\s+/).includes("stylesheet") ? attrs.href : null) : ["script", "iframe", "img", "audio", "video", "source"].includes(nom) ? attrs.src : null;
+    if (charge) page.ressources.push({ genre: nom === "link" ? "style" : nom, url: charge, active: ["script", "iframe", "link"].includes(nom) });
     if (nom === "meta") {
       page.metas.push({
         name: (attrs.name || "").toLowerCase() || null,

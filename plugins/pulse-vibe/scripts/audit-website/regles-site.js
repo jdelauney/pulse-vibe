@@ -208,4 +208,4 @@ function reglesLiensExternes(reponses) {
   return { constats: casses, incertains };
 }
 
-module.exports = { CONTROLES, reglesPageSite, reglesDonneesSite, reglesLiensExternes };
+module.exports = { CONTROLES, constat: c, estPersonnel, reglesPageSite, reglesDonneesSite, reglesLiensExternes };
