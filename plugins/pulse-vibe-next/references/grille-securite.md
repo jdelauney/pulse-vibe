@@ -1,6 +1,6 @@
 # Pack Pulse Next.js – grille de sécurité
 
-Grille de l'audit d'une application du pack (Next.js, Drizzle, better-auth, next-safe-action), pour `/pulse:security`, `/pulse-next:securiser`, le relecteur et l'agent d'audit de sécurité. Chaque point donne la règle, sa preuve (commande, test, `sonder`) et l'outil du squelette (`src/lib/securite/`). `npm test` vérifie déjà les règles de `tests/securite.test.ts` dans tout le code : un point qu'il couvre se prouve par sa réussite.
+Grille de l'audit d'une application du pack (Next.js, Drizzle, better-auth, next-safe-action). Chaque point donne la règle, sa preuve et l'outil du squelette (`src/lib/securite/`). `npm test` vérifie déjà les règles de `tests/securite.test.ts` dans tout le code : un point couvert par ce test se prouve par sa réussite.
 
 | # | Point | Règle | Preuve | Outil |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Grille de l'audit d'une application du pack (Next.js, Drizzle, better-auth, next
 ## Choix assumés (à expliquer, pas à corriger)
 
 - **`'unsafe-inline'` dans `script-src` et `style-src`** : Next.js insère des scripts et des styles dans chaque page. Un nonce recalcule chaque page à chaque visite : plus de prérendu ni de cache. La CSP limite quand même les scripts au site et aux sources listées. Une application sensible qui accepte ce coût passe par la recette `csp-stricte`.
-- **Pas de COEP** : il bloquerait l'anti-robot, les contenus intégrés et les images d'autres sites, pour une protection qui ne sert qu'aux pages qui partagent la mémoire entre fenêtres.
+- **Pas de COEP** : il bloquerait l'anti-robot, les contenus intégrés et les images d'autres sites, pour une protection utile seulement aux pages qui partagent leur mémoire entre fenêtres.
 - **Cache `immutable` de `_next/static`** : chaque fichier porte une empreinte dans son nom ; une nouvelle version change le nom. Un scanner le signale en « information » seulement.
 - **HSTS sans `includeSubDomains` ni `preload`** : décidés à la mise en ligne, après vérification de chaque sous-domaine.
 - **Faux positifs des scanners** : traversée de répertoire sur `/_next/static` (le serveur répond 404 à `..`) ; injection SQL sur un champ piège ou un jeton de formulaire (valeur ignorée par conception, aucune requête construite à la main : point 9).

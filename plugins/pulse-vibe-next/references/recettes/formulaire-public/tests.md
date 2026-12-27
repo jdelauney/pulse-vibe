@@ -215,7 +215,7 @@ describe("Formulaire public", () => {
 });
 ```
 
-Bout en bout : le délai minimal se mesure côté serveur, le test attend donc vraiment 3 secondes.
+Bout en bout : le délai minimal se mesure côté serveur ; le test attend donc vraiment 3 secondes.
 
 <!-- fichier: e2e/formulaire-public.spec.ts -->
 ```ts
@@ -438,7 +438,7 @@ describe("Variables Turnstile", () => {
 });
 ```
 
-Le widget en vrai : ces tests tournent seulement quand le site est construit avec les clés (en local, les clés de test « toujours accepté » de Cloudflare dans `.env`, puis `npm run build` et `npm run test:e2e`).
+Le widget en vrai : ces tests tournent seulement quand le site est construit avec les clés (en local : écrire dans `.env` les clés de test « toujours accepté » de Cloudflare, puis lancer `npm run build` et `npm run test:e2e`).
 
 <!-- fichier: e2e/turnstile.spec.ts -->
 ```ts
@@ -482,7 +482,7 @@ test.describe("Formulaire public avec Turnstile", () => {
 });
 ```
 
-Et dans le test de l'action, une version réglable du faux `env.ts` et un test de plus. Un réglage relu à chaque test :
+Dans le test de l'action, le faux `env.ts` devient réglable et un test s'ajoute. D'abord un réglage relu à chaque test :
 
 <!-- ajout: src/features/contact/actions/__tests__/envoyer-message.action.test.ts après: const SECRET = "secret-de-test-assez-long-pour-hmac-0123"; -->
 ```ts
@@ -491,7 +491,7 @@ const reglages = vi.hoisted(() => ({
 }));
 ```
 
-le faux `env.ts`, qui le lit :
+Le faux `env.ts`, qui lit ce réglage :
 
 <!-- remplacer: src/features/contact/actions/__tests__/envoyer-message.action.test.ts -->
 ```ts
@@ -507,14 +507,14 @@ vi.mock("@src/config/env", () => ({
 }));
 ```
 
-sa remise à zéro avant chaque test :
+La remise à zéro du réglage avant chaque test :
 
 <!-- ajout: src/features/contact/actions/__tests__/envoyer-message.action.test.ts après: journal.warn.mockClear(); -->
 ```ts
   reglages.turnstile = undefined;
 ```
 
-et le test :
+Le test :
 
 <!-- ajout: src/features/contact/actions/__tests__/envoyer-message.action.test.ts après: describe("Formulaire public", () => { -->
 ```ts

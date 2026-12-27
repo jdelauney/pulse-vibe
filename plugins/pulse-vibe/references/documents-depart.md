@@ -7,7 +7,7 @@ Utilisé par `/pulse:nouveau` et `/pulse:brainstorm` quand la personne arrive av
 - les fichiers ou dossiers cités dans l'argument de la commande ;
 - sinon, le dossier `docs/depart/` du projet, s'il existe.
 
-La personne crée ce dossier elle-même, si elle le souhaite : Pulse le lit, sans le créer. Lire chaque fichier (textes, PDF, images, pages HTML). Un fichier illisible : le dire en une ligne et continuer avec les autres. Un fichier qui semble contenir une clé ou un mot de passe : le signaler, sans recopier la valeur.
+Seule la personne crée ce dossier ; Pulse le lit. Lire chaque fichier (textes, PDF, images, pages HTML). Si un fichier est illisible : le dire en une ligne et continuer avec les autres. Si un fichier semble contenir une clé ou un mot de passe : le signaler, sans recopier la valeur.
 
 ## 2. En tirer les réponses
 
@@ -15,9 +15,9 @@ Pour chaque question de l'entretien, chercher la réponse dans les documents. Pu
 
 « ✔ D'après vos documents (`cahier-des-charges.pdf`) : l'outil sert aux bénévoles de l'association pour réserver une salle. C'est bien ça ? »
 
-- Confirmé : la question est réglée, elle ne se repose pas.
+- Confirmé : la question est réglée.
 - Corrigé ou complété : garder la réponse de la personne.
-- Absent des documents : poser la question, comme d'habitude.
+- Absent des documents : poser la question.
 
 Une information des documents vaut une **réponse de la personne** (« décidé par vous », `raisonnement.md` § 5) seulement après sa confirmation.
 

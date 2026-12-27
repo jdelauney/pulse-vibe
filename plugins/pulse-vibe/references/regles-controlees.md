@@ -1,6 +1,6 @@
 # Les règles contrôlées du projet
 
-Utilisé quand une convention du projet s'ajoute à la mémoire (`/pulse:memory`, l'étape « Mémoire » de `/pulse:spirc`). Une règle sans contrôle est une consigne ; avec son contrôle, elle est vérifiée à chaque enregistrement.
+Utilisé quand une convention du projet s'ajoute à la mémoire (`/pulse:memory`, l'étape « Mémoire » de `/pulse:spirc`). Sans contrôle, une règle est une consigne ; avec un contrôle, elle est vérifiée à chaque enregistrement.
 
 Une convention qu'une simple recherche dans le code peut vérifier porte son **contrôle**, à la fin de sa ligne dans « Conventions propres au projet » de `technical.md` :
 
@@ -17,5 +17,5 @@ Une convention qu'une simple recherche dans le code peut vérifier porte son **c
 - Couleurs en variables. — Contrôle : interdit `/#[0-9a-fA-F]{3,8}\b/` dans `*.css` sauf `app/globals.css`
 ```
 
-- `pulse-aidd verifier`, le contrôle avant chaque commit et la vérification automatique en ligne refusent alors un fichier qui enfreint la règle, en la citant. Quand l'agent rend la main, Pulse vérifie aussi les règles sur les fichiers écrits pendant le tour.
-- Proposer un contrôle quand la règle s'y prête, avec la ligne exacte, et seulement si le motif ne peut pas viser du code légitime ; sinon, la règle reste une consigne (catalogue : `controles-proposes.md`).
+- `pulse-aidd verifier`, le contrôle avant chaque commit et la vérification automatique en ligne refusent alors un fichier qui enfreint la règle, en la citant. En fin de tour, Pulse vérifie aussi les fichiers écrits pendant le tour.
+- Proposer un contrôle, avec sa ligne exacte, seulement si le motif ne peut pas viser du code légitime ; sinon, la règle reste une consigne (catalogue : `controles-proposes.md`).

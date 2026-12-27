@@ -2,7 +2,7 @@
 
 Utilisée par `/pulse:spec` (exigences), `/pulse:review` et `/pulse:spirc` (vérification), `/pulse:security` (audit).
 
-Chaque point a un identifiant pour pouvoir y faire référence dans les rapports. Certains points s'appliquent seulement **si l'application a un serveur, une base ou des comptes** : sinon, les marquer « non concerné ». La façon de vérifier dépend de la pile retenue : lire « Pile retenue », « Données et contrôle d'accès » et « Secrets et variables d'environnement » de `docs/technical.md`, et la documentation officielle de la technologie.
+Les rapports citent chaque point par son identifiant. Un point dont la condition (**serveur, base, comptes**…) est absente de l'application se marque « non concerné ». La façon de vérifier dépend de la pile retenue : lire « Pile retenue », « Données et contrôle d'accès » et « Secrets et variables d'environnement » de `docs/technical.md`, et la documentation officielle de la technologie.
 
 ## S1 – Secrets hors du code
 - Les clés, mots de passe et chaînes de connexion restent hors du code et de l'historique Git.
@@ -38,7 +38,7 @@ Chaque point a un identifiant pour pouvoir y faire référence dans les rapports
 
 ## S6 – Affichage sans injection (XSS)
 - Les données saisies par un utilisateur sont **affichées comme du texte**, avec le mécanisme d'affichage sûr de la technologie retenue.
-- On n'interprète **jamais** du HTML construit avec une saisie. Si du contenu riche est indispensable, il est nettoyé par une bibliothèque reconnue.
+- On n'interprète **jamais** du HTML construit avec une saisie. Un contenu riche indispensable est nettoyé par une bibliothèque reconnue.
 - Test : créer un élément dont le titre est `<img src=x onerror=alert(1)>` et vérifier qu'il s'affiche comme du texte.
 
 ## S7 – Fichiers (si l'application stocke des fichiers envoyés)
@@ -50,7 +50,7 @@ Chaque point a un identifiant pour pouvoir y faire référence dans les rapports
 - Chaque bibliothèque est connue, existe sous ce nom exact (vérifié dans sa documentation officielle ou son registre), et sa **version est fixée** (un numéro précis plutôt que « dernière version »).
 - Si l'outil de gestion des dépendances de la pile produit un **fichier de verrouillage**, il est versionné dans Git.
 - L'**outil d'audit des vulnérabilités** de la pile (voir sa documentation) signale zéro faille critique ou élevée.
-- Elle est chargée depuis une source officielle. Chaque bibliothèque est réellement utile.
+- Chaque bibliothèque est réellement utile et chargée depuis une source officielle.
 
 ## S9 – Données personnelles
 - On collecte seulement les données **nécessaires** (minimisation).
@@ -61,10 +61,10 @@ Chaque point a un identifiant pour pouvoir y faire référence dans les rapports
 ## S10 – Abus et coûts
 - Les formulaires publics sont protégés contre le spam (champ piège invisible, limite de fréquence, ou confirmation).
 - Les fonctions qui coûtent de l'argent (email, IA, SMS) sont protégées contre un déclenchement en boucle par un inconnu (limitation de fréquence côté serveur).
-- Les opérations sensibles évitent les doublons (même opération enregistrée deux fois, double paiement) grâce à une contrainte d'unicité dans la base.
+- Les opérations sensibles évitent les doublons (même opération enregistrée deux fois, double paiement) par une contrainte d'unicité dans la base.
 
 ## S11 – Messages d'erreur
-- Les erreurs affichées à l'utilisateur sont compréhensibles et gardent l'interne pour le serveur (clé, requête à la base, chemin de fichier).
+- Les erreurs affichées à l'utilisateur sont compréhensibles ; le détail interne (clé, requête à la base, chemin de fichier) reste côté serveur.
 - Les journaux (logs) sont exempts de données personnelles et de jetons.
 
 ## S12 – En-têtes de sécurité (si l'application est servie par le web)
@@ -84,7 +84,7 @@ Chaque point a un identifiant pour pouvoir y faire référence dans les rapports
 À adapter au projet par `/pulse:security`. Chaque test se coche ✅ (protégé) ou ❌ (faille).
 
 1. **Sans être connecté** : en navigation privée, ouvrez chaque page de l'appli. Voyez-vous des données ?
-2. **Changer de compte** : connectez-vous avec le compte test « Client B ». Voyez-vous une donnée du « Client A » ? Essayez en changeant un numéro dans l'adresse.
+2. **Changer de compte** : connectez-vous avec le compte test « Client B ». Voyez-vous une donnée du « Client A », y compris en changeant un numéro dans l'adresse ?
 3. **Action interdite** : avec un compte simple, essayez une action réservée (page admin, modification, suppression).
 4. **Secrets** : sur le dépôt en ligne, ouvrez les fichiers du projet. Voyez-vous une clé, un mot de passe ou un fichier d'environnement ?
 5. **Formulaire malmené** : envoyez un formulaire vide, un texte énorme, et `<img src=x onerror=alert(1)>`.

@@ -1,6 +1,6 @@
 # Valeurs de `docs/technical.md` pour la pile Pulse Next.js
 
-À recopier dans `docs/technical.md` par `/pulse:tech` quand la personne choisit cette pile, en adaptant le texte au projet, avec la seule base de développement choisie. Les versions exactes sont celles du `package.json` posé par le squelette (dernières versions publiées depuis 3 jours, délai `min-release-age=3` du `.npmrc` : le temps qu'une version piégée soit retirée ; vérifiées par la construction et les tests du pack) : les relever avec `npm ls --depth=0` après `npm install`.
+Quand la personne choisit cette pile, `/pulse:tech` recopie ces valeurs dans `docs/technical.md`, adaptées au projet, avec la seule base de développement choisie. Relever les versions exactes avec `npm ls --depth=0` après `npm install` : ce sont celles du `package.json` du squelette (dernières versions publiées depuis 3 jours, délai `min-release-age=3` du `.npmrc` : le temps qu'une version piégée soit retirée).
 
 ## Pile retenue
 
@@ -90,7 +90,7 @@ drizzle/                  migrations
 4. `npm install` (il écrit `package-lock.json`, enregistré avec le code : les versions exactes de toutes les dépendances), puis `npx playwright install chromium`. Docker : copier `.env.example` en `.env` (adresses prêtes), puis `npm run db:up`.
 5. Vérifier : `npm run dev` (la page d'accueil affiche le nom du projet), `npm run check`, `npm run typecheck`, `npm test`.
 6. Si `docs/design.md` existe : appliquer le thème (`pulse-aidd pile reference theme.md`).
-7. Avant la première version qui lit la base en ligne : relier Neon à Vercel et préparer la sauvegarde avant migration (consignes « Pour mettre en ligne » du pack, `pulse-aidd pile reference contexte/deploy.md`).
+7. Avant la première version qui lit la base en ligne : relier Neon à Vercel et préparer la sauvegarde avant migration (consignes « Pour la première mise en ligne » du pack, `pulse-aidd pile reference contexte/deploy-premiere.md`).
 
 ## Retour arrière
 

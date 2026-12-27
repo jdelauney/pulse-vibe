@@ -24,7 +24,7 @@ Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans «
 
 Règles de la boucle :
 - **Guider, en restant bref.** Un écran court, une seule action recommandée.
-- **Citer uniquement de vraies commandes** `/pulse:*`, celles qui existent.
+- **Citer uniquement des commandes** `/pulse:*` **qui existent**.
 - **Attendre une réponse explicite** de la personne avant de lancer quoi que ce soit.
 - **Travailler sur un état frais** : relire l'état après chaque action.
 
@@ -40,19 +40,19 @@ Fichiers de cette commande : [assets/banniere.txt](assets/banniere.txt), [script
 
 **Environnement** : `git --version`, `node --version`, `git config user.name`, `git config user.email`.
 
-**État du projet** : lancer `pulse-aidd etat`. Il lit les fichiers du projet et Git, et répond en lignes « clé: valeur » : `prochaine` (la commande conseillée), `raison`, `regle`, au besoin `fondation` (ce qui reste à préparer), `attente`, `ancien` et `dossier` (une décision en attente), `aussi` (les alternatives utiles), `etapes` (l'avancement de la méthode) et `mvp` (tâches terminées des US Indispensables). `/pulse:status` affiche la même décision.
+**État du projet** : lancer `pulse-aidd etat`. Il lit les fichiers du projet et Git, et répond en lignes « clé: valeur » : `prochaine` (la commande conseillée), `raison`, `regle`, `fondation` (présente s'il reste quelque chose à préparer), `attente`, `ancien` et `dossier` (présentes si une décision est en attente), `aussi` (les alternatives utiles), `etapes` (l'avancement de la méthode) et `mvp` (tâches terminées des US Indispensables). `/pulse:status` affiche la même décision.
 
-**Projet existant** : du code est présent (fichiers source, manifeste de dépendances, configuration d'outils, dans n'importe quel langage) sans `CLAUDE.md` Pulse : appliquer § 4 « Reprendre un projet existant », puis suivre le verdict de `pulse-aidd etat` (`/pulse:tech`, puis `/pulse:memory creer`). La pile s'observe dans le code plutôt que de la demander.
+**Projet existant** : du code est présent (fichiers source, manifeste de dépendances, configuration d'outils, dans n'importe quel langage) sans `CLAUDE.md` Pulse : appliquer § 4 « Reprendre un projet existant », puis suivre le verdict de `pulse-aidd etat` (`/pulse:tech`, puis `/pulse:memory creer`). Observer la pile dans le code, sans la demander.
 
 ### 2. Décider (la première règle qui s'applique)
 
-1. **Git absent** → s'arrêter : expliquer que Git enregistre l'historique des versions, donner https://git-scm.com/downloads. **Node.js absent, ou en version inférieure à 22.19** (`node --version`) → s'arrêter de la même façon : expliquer que Node.js fait tourner les garde-fous de Pulse (secrets, commandes risquées) et ses outils (vitesse, référencement), donner https://nodejs.org (version LTS, 22.19 ou plus), puis proposer de relancer `/pulse:init` une fois Node.js installé, après avoir **fermé puis relancé Claude Code** (pas seulement le terminal : Claude Code lit la liste des programmes installés à son démarrage).
-2. **Sinon, appliquer le verdict de `pulse-aidd etat`** : la ligne `prochaine` est l'action recommandée, avec sa `raison` ; les lignes `aussi` donnent 1 ou 2 alternatives. Avec `ancien: oui`, demander d'abord si la décision en attente est toujours d'actualité ; sinon, l'effacer (`pulse-aidd travail-fini <dossier>`, avec la valeur de la ligne `dossier` ; sans cette ligne, `pulse-aidd travail-fini`). Quand une ligne `fondation` est présente, l'action se fait ici même (§ 4) :
+1. **Git absent** → s'arrêter : expliquer que Git enregistre l'historique des versions, donner https://git-scm.com/downloads. **Node.js absent, ou en version inférieure à 22.19** (`node --version`) → s'arrêter de la même façon : expliquer que Node.js fait tourner les garde-fous de Pulse (secrets, commandes risquées) et ses outils (vitesse, référencement), donner https://nodejs.org (version LTS, 22.19 ou plus), puis demander, une fois Node.js installé, de **fermer puis relancer Claude Code** (pas seulement le terminal : Claude Code lit la liste des programmes installés à son démarrage) et de relancer `/pulse:init`.
+2. **Sinon, appliquer le verdict de `pulse-aidd etat`** : la ligne `prochaine` est l'action recommandée, avec sa `raison` ; les lignes `aussi` donnent 1 ou 2 alternatives. Avec `ancien: oui`, demander d'abord si la décision en attente est toujours d'actualité ; si elle ne l'est plus, l'effacer (`pulse-aidd travail-fini <dossier>`, avec la valeur de la ligne `dossier` ; sans cette ligne, `pulse-aidd travail-fini`). Quand une ligne `fondation` est présente, l'action se fait ici même (§ 4) :
 
    | `fondation` | Action dans cette commande |
    |---|---|
    | `dossier` | « Préparer un nouveau projet » (dossier vide ou presque) ou « Reprendre un projet existant » (du code est présent) |
-   | `profil` | la question du niveau (`pulse-aidd reference preparer-projet.md`, point 2), puis remplir le bloc `pulse_profil` de `CLAUDE.md` ; s'il manque, l'ajouter dans « Communication » de « Contraintes », seulement à ce moment d'après le modèle (`pulse-aidd modele CLAUDE.md`) |
+   | `profil` | la question du niveau (`pulse-aidd reference preparer-projet.md`, point 2), puis remplir le bloc `pulse_profil` de `CLAUDE.md` ; bloc absent : lire alors le modèle (`pulse-aidd modele CLAUDE.md`) et ajouter le bloc dans « Communication » de « Contraintes » |
    | `memoire` | `pulse-aidd etape memory --sans-communes` (action `creer`) |
    | `git` | `pulse-aidd reference preparer-projet.md`, point 5 (un historique propre au projet) ; si le dépôt existe sans aucune version, faire le premier enregistrement : ajouter les fichiers par leur nom, en montrer la liste, puis `git commit -m "chore: initialisation du projet avec Pulse"` |
    | `pile` | `pulse-aidd etape tech --sans-communes` ; si `docs/technical.md` contient déjà « Pile retenue » et « Commandes du projet », son étape « Écrire », point 2, suffit |
@@ -92,12 +92,12 @@ Puis demander (AskUserQuestion) : l'action recommandée (`prochaine`) en premier
 
 #### Préparer un nouveau projet (dossier vide ou presque)
 
-1. Lancer `pulse-aidd reference preparer-projet.md` et l'appliquer. Réserver les questions techniques à plus tard : la pile se choisit avec `/pulse:tech`, une fois le besoin compris.
+1. Lancer `pulse-aidd reference preparer-projet.md` et l'appliquer. Garder les questions techniques pour `/pulse:tech`, une fois le besoin compris.
 2. **Choisir le parcours** (AskUserQuestion) : « Démarrer vite avec /pulse:nouveau (Recommandé) » : une seule conversation pour l'idée, les écrans, l'apparence et les contraintes, puis l'identité visuelle et les outils, jusqu'à la première US prête à réaliser ; ou « Parcours complet, étape par étape » : brief, PRD, choix techniques, identité, user stories, chacun avec son entretien approfondi. Démarrer vite : lancer `pulse-aidd etape nouveau --sans-communes`, puis appliquer à l'identique ses sections « 1. Annoncer le parcours » à « 7. Les outils », et sa « Fin » hors bloc de fin de commande ; l'idée déjà donnée se cite au lieu de se reposer. Complet : reprendre la boucle (prochaine étape : `/pulse:brainstorm`).
 
 #### Régler les autorisations
 
-**Régler les autorisations** : lancer `pulse-aidd reference autorisations.md` et l'appliquer (fichier [.claude/settings.json](.claude/settings.json), créé s'il manque ; règles existantes gardées, seules les absentes s'ajoutent).
+**Régler les autorisations** : lancer `pulse-aidd reference autorisations.md` et l'appliquer (fichier [.claude/settings.json](.claude/settings.json), créé s'il manque ; garder les règles existantes, ajouter seulement celles qui manquent).
 
 #### Relier le projet
 
@@ -106,9 +106,9 @@ Lancer `pulse-aidd reference depot-distant.md` et suivre sa section « 1. Relier
 #### Reprendre un projet existant (du code sans Pulse)
 
 1. Expliquer : « Votre projet a déjà du code. Je vais lui ajouter les règles et la mémoire de Pulse, en gardant tout ce qui existe. »
-2. Si `CLAUDE.md` existe **sans** Pulse : le garder et le compléter. Montrer les sections à ajouter, d'après le modèle lu seulement dans ce cas (`pulse-aidd modele CLAUDE.md` : Résumé du projet avec ses adresses, Stack technique avec ses marqueurs, Architecture avec la mémoire et ses marqueurs, Commandes, Contraintes) et demander l'accord avant de les ajouter. Garder les règles existantes ; signaler une contradiction et laisser la personne trancher.
+2. Si `CLAUDE.md` existe **sans** Pulse : le garder et le compléter. Lire dans ce cas le modèle (`pulse-aidd modele CLAUDE.md`), montrer les sections à ajouter (Résumé du projet avec ses adresses, Stack technique avec ses marqueurs, Architecture avec la mémoire et ses marqueurs, Commandes, Contraintes) et demander l'accord avant de les ajouter. Garder les règles existantes ; signaler une contradiction et laisser la personne trancher.
 3. Lancer `pulse-aidd nouveau "<nom>" --ici --oui --sans-git` pour créer les autres éléments manquants (il garde tous les fichiers existants).
-4. Pas de dépôt distant : seulement dans ce cas, lancer `pulse-aidd reference depot-distant.md` et suivre sa section « 1. Relier le projet à un dépôt distant ».
+4. Seulement s'il n'y a pas de dépôt distant : lancer `pulse-aidd reference depot-distant.md` et suivre sa section « 1. Relier le projet à un dépôt distant ».
 5. Prochaine étape recommandée : `/pulse:tech` (documenter les outils observés dans le code), puis `/pulse:memory creer` (les conventions et les pièges propres au code).
 
 #### Remettre les contrôles du projet à jour
@@ -117,7 +117,7 @@ Quand une ligne `aussi` propose de remettre les contrôles du projet à jour : l
 
 #### Lancer une étape de la méthode
 
-Les commandes Pulse ne peuvent pas s'appeler entre elles directement. Pour lancer l'étape choisie **dans la foulée** : lancer `pulse-aidd etape <commande> --sans-communes` (ex. `pulse-aidd etape brainstorm --sans-communes`), puis appliquer sa section « Processus » à l'identique, **hors** son bloc de fin de commande. Ensuite, **relire l'état** et montrer l'écran suivant.
+Une commande Pulse ne peut pas en appeler une autre directement. Pour enchaîner **dans la foulée** sur l'étape choisie : lancer `pulse-aidd etape <commande> --sans-communes` (ex. `pulse-aidd etape brainstorm --sans-communes`), puis appliquer sa section « Processus » à l'identique, **hors** son bloc de fin de commande. Ensuite, **relire l'état** et montrer l'écran suivant.
 
 Après une étape longue (brainstorm, spirc), proposer plutôt : « Faites `/clear` puis lancez `<commande>` : vous repartirez avec une conversation légère. »
 

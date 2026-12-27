@@ -39,7 +39,7 @@ test("crée la structure Pulse, sans aucune technologie, avec la mémoire branch
 });
 
 test("README créé : il présente l'application, sans rien de la méthode Pulse ni texte à compléter", () => {
-  for (const [description, debut] of [["Une todolist.", /^# Mon Été\n\nUne todolist\.\n\n> 🚧 /], [null, /^# Mon Été\n\n> 🚧 /]]) {
+  for (const [description, debut] of [["Une todolist.", /^# Mon Été\n\nUne todolist\.\s*$/], [null, /^# Mon Été\s*$/]]) {
     const parent = tmp();
     const r = lancer(NOUVEAU, ["Mon Été", ...(description ? ["--description", description] : []), "--oui", "--sans-git"], parent);
     assert.strictEqual(r.status, 0, r.stderr);

@@ -1,6 +1,6 @@
 ### 8. Les deux nouveaux formulaires : sections et containers
 
-Chaque section reçoit `envoyer`, `erreurServeur`, `message` et `enCours` par props ; son container appelle `useAction`. Le jeton du lien arrive au container (`token`), jamais à la section : il n'est pas un champ.
+Chaque section reçoit `envoyer`, `erreurServeur`, `message` et `enCours` par props ; son container appelle `useAction`. Le jeton du lien (`token`) va au container, jamais à la section : ce n'est pas un champ.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-mot-de-passe-oublie.tsx -->
 ```tsx
@@ -298,7 +298,7 @@ export function NouveauMotDePasseContainer({ token }: { token: string }) {
 }
 ```
 
-La page « Nouveau mot de passe » lit l'adresse (`?token=…` ou `?error=…`) : c'est une lecture de la requête, faite par un container serveur sous `<Suspense>`. Il compose le container du formulaire de sa feature.
+Pour la page « Nouveau mot de passe », un container serveur sous `<Suspense>` lit l'adresse (`?token=…` ou `?error=…`), puis rend le container du formulaire.
 
 <!-- fichier: src/features/compte/components/containers/lien-mot-de-passe.container.tsx -->
 ```tsx

@@ -72,8 +72,8 @@ Les sections, dans cet ordre ; chacune apparaît **quand elle a un contenu vrai*
 - **Technologies, Installation, Utilisation** : les fichiers du projet (manifeste, « Pile retenue » et « Commandes du projet » de `docs/technical.md`, `.env.example`). Chaque commande citée existe dans le projet. Le README se suffit à lui-même : les étapes y figurent en entier, de l'ordinateur neuf à l'application ouverte.
 - **Variables** : leur nom et leur rôle, jamais une valeur secrète.
 - **Licence** : seulement si un fichier de licence existe. Le choix appartient à la personne : dépôt public sans licence, le dire en une ligne (« Sans licence, personne n'a le droit de réutiliser ce code »).
-- Le bandeau « 🚧 Application en cours de construction » se retire avec la première fonctionnalité écrite.
-- Liens et images du dépôt : chemins relatifs. Plus de 100 lignes sous le titre : un sommaire après la présentation.
+- Aucun bandeau ni mention « en construction » : le README dit ce qui existe. Retirer celui d'un README existant à sa prochaine mise à jour.
+- Liens et images du dépôt : chemins relatifs. Au-delà de 100 lignes sous le titre : ajouter un sommaire après la présentation.
 
 ## 3. Les badges
 
@@ -87,7 +87,7 @@ Dépôt privé : ces formes conviennent (le badge de la CI s'affiche pour les pe
 
 ## 4. Les images (facultatives)
 
-Une capture ou une courte vidéo s'ajoute avec l'accord de la personne, proposée en fin de réalisation et à la première mise en ligne. Un écran montré qui a changé : le signaler, pour refaire ou retirer son image.
+Une capture ou une courte vidéo s'ajoute avec l'accord de la personne, proposée en fin de réalisation et à la première mise en ligne. Si un écran montré a changé : le signaler, pour refaire ou retirer son image.
 
 ## 5. Quand le mettre à jour
 

@@ -6,7 +6,7 @@ Elle reste hors des moteurs de recherche de trois façons :
 
 - `robots: { index: false, follow: false }` dans ses métadonnées ;
 - l'en-tête `X-Robots-Tag: noindex` sur tout le préfixe `/partage/`, posé par `next.config.ts`, qui vaut aussi pour un fichier ou une image servis sous ce préfixe ;
-- absente du sitemap, et **absente de `robots.txt`** : un `Disallow: /partage/` publierait le préfixe et empêcherait les robots de lire le `noindex`.
+- la page est absente du sitemap et **absente de `robots.txt`** : un `Disallow: /partage/` publierait le préfixe et empêcherait les robots de lire le `noindex`.
 
 `referrer: "no-referrer"` : un lien cliqué dans la facture n'envoie pas l'adresse de la page, donc pas le jeton, au site visité.
 
@@ -98,7 +98,7 @@ export default function PagePartage(props: PageProps<"/partage/[jeton]">) {
 }
 ```
 
-Dans `next.config.ts`, ajoutez le préfixe à `cheminsNonIndexes` (en-tête `X-Robots-Tag`) :
+Dans `next.config.ts`, ajouter le préfixe à `cheminsNonIndexes` (en-tête `X-Robots-Tag`) :
 
 <!-- ajout: next.config.ts après: const cheminsNonIndexes: string[] = [ -->
 ```ts
@@ -106,7 +106,7 @@ Dans `next.config.ts`, ajoutez le préfixe à `cheminsNonIndexes` (en-tête `X-R
   "/partage/:path*",
 ```
 
-… et à `cheminsPrives` : aucun cache partagé (hébergeur, proxy d'entreprise) ne garde une copie de la page, qui resterait lisible après la révocation.
+Puis à `cheminsPrives` : sans cela, un cache partagé (hébergeur, proxy d'entreprise) garderait une copie de la page, lisible après la révocation.
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts

@@ -16,7 +16,7 @@
 
 ## Les étapes
 
-<!-- Une étape = un petit parcours. Chaque geste est précis : où se trouve le bouton (en haut à droite, sous le titre…), son texte exact, ce qu'il faut taper, mot pour mot. Les critères que l'assistant n'a pas pu prouver lui-même viennent en premier. -->
+<!-- Une étape = un petit parcours. Pour chaque geste : où se trouve le bouton (en haut à droite, sous le titre…), son texte exact, ce qu'il faut taper, mot pour mot. Placer en premier les critères que l'assistant n'a pas pu prouver lui-même. -->
 
 ### Étape 1 – {{ce que vous faites, en quelques mots}}
 

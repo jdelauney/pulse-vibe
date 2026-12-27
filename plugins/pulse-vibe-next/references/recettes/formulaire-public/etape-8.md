@@ -224,5 +224,5 @@ export default function PageContact() {
 }
 ```
 
-Pour un autre formulaire public : un nom de formulaire (lettres minuscules, chiffres, tirets), `actionFormulairePublic(<nom>)` dans l'action, `useProtectionFormulaire(<nom>)` dans le container, `<ChampPiege ref={…} />` dans la section. Pour une autre règle de limite : `actionFormulairePublic(<nom>, "inscription")`.
+Pour un autre formulaire public, choisir un nom (lettres minuscules, chiffres, tirets), puis écrire `actionFormulairePublic(<nom>)` dans l'action, `useProtectionFormulaire(<nom>)` dans le container, `<ChampPiege ref={…} />` dans la section. Pour une autre règle de limite : `actionFormulairePublic(<nom>, "inscription")`.
 

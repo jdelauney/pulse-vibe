@@ -57,7 +57,7 @@ export const fichiers = mysqlTable("fichiers", {
 });
 ```
 
-`drizzle.config.ts` lit déjà `src/db/*/*.table.ts` : rien à déclarer ailleurs. Générez la migration, relisez le SQL créé dans `drizzle/`, puis appliquez-la :
+`drizzle.config.ts` lit déjà `src/db/*/*.table.ts` : rien à déclarer ailleurs. Générer la migration, relire le SQL créé dans `drizzle/`, puis appliquer la migration :
 
 <!-- commande: npm run db:generate -->
 ```bash

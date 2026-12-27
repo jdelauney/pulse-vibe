@@ -11,12 +11,12 @@
 
 <!-- deplacer: app/(connecte) vers: app/[locale]/(connecte) -->
 
-3. Supprimer `app/page.tsx` : il est remplacé par `app/[locale]/page.tsx` (étape 5) ; reporter d'abord dans ce dernier le contenu propre au projet.
+3. Reporter dans `app/[locale]/page.tsx` (étape 5) le contenu propre au projet de `app/page.tsx`, puis supprimer `app/page.tsx`.
 
 <!-- supprimer: app/page.tsx -->
 
 4. Laisser dans `app/` : `api/`, `global-error.tsx`, `globals.css`, `favicon.ico`, et les fichiers du référencement (`robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx`).
-5. Supprimer `app/layout.tsx` : il est remplacé à l'étape suivante.
+5. Supprimer `app/layout.tsx`, que l'étape 8 remplace ; noter d'abord ce que le projet ou une autre recette y a ajouté, pour le reporter dans le nouveau layout.
 
 <!-- supprimer: app/layout.tsx -->
 

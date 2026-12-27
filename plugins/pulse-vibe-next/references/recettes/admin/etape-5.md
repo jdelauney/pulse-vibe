@@ -51,5 +51,5 @@ export default function PageAdministration() {
 }
 ```
 
-Les pages des données gérées par l'administration se placent sous `app/(admin)/admin/<adresse>/` : leur adresse commence par `/admin/` (le générateur d'entité le demande pour `"acces": "admin"`).
+Les pages des données gérées par l'administration se placent sous `app/(admin)/admin/<adresse>/`, pour que leur adresse commence par `/admin/` (exigé par le générateur d'entité avec `"acces": "admin"`).
 

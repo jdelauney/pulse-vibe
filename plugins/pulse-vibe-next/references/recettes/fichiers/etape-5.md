@@ -1,6 +1,6 @@
 ### 5. Le repository
 
-`DrizzleFichierRepository` est une classe qui implémente le port des use-cases (patron Repository) : la base arrive par le constructeur (`getDb()` dans l'application, `creerBaseDeTest()` dans les tests). Chaque requête commence par la **condition de propriété** (`utilisateurId`, venu de la session). `trouver` renvoie l'entité `Fichier`, car un use-case s'en sert. `listerEnvoyes` et `trouverEnvoye` servent seulement l'affichage : ils renvoient des objets simples et ignorent les lignes `en_attente`.
+`DrizzleFichierRepository` implémente le port des use-cases (patron Repository) ; la base arrive par le constructeur (`getDb()` dans l'application, `creerBaseDeTest()` dans les tests). Chaque requête commence par la **condition de propriété** (`utilisateurId`, venu de la session). `trouver` renvoie l'entité `Fichier`, car un use-case s'en sert. `listerEnvoyes` et `trouverEnvoye` servent seulement l'affichage : ils renvoient des objets simples et ignorent les lignes `en_attente`.
 
 <!-- fichier: src/db/fichiers/fichier.repository.ts -->
 ```ts

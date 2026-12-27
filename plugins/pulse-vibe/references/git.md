@@ -1,11 +1,11 @@
 # Conventions Git (/pulse:commit, /pulse:pr)
 
-Ces conventions s'appliquent **par défaut** ; celles que fixe le projet passent avant : « Conventions propres au projet » de `aidd_docs/memory/technical.md`, un fichier `CONTRIBUTING.md`, ou les habitudes visibles dans `git log`. Dans un projet existant, ses conventions priment (règle commune 13).
+Ces conventions s'appliquent **par défaut** ; celles que fixe le projet passent avant (règle commune 13) : « Conventions propres au projet » de `aidd_docs/memory/technical.md`, un fichier `CONTRIBUTING.md`, ou les habitudes visibles dans `git log`.
 
 ## 1. Un commit = un sujet
 
 - Un commit regroupe **une seule raison de changer** : une tâche du plan, une mise à jour de la mémoire, une correction isolée. Deux sujets mélangés font deux commits.
-- On ajoute **seulement** les fichiers du sujet (`git add <fichiers>`), jamais `git add -A` à l'aveugle (le garde-fou des commandes refuse l'indexation globale dès que le dépôt a un premier commit). Un fichier déjà préparé par la personne (`git diff --cached`) est respecté ; un fichier hors du sujet, qu'elle n'a pas cité, s'ajoute seulement avec son accord.
+- On ajoute **seulement** les fichiers du sujet (`git add <fichiers>`), jamais `git add -A` à l'aveugle (le garde-fou des commandes refuse l'indexation globale dès que le dépôt a un premier commit). Garder un fichier déjà préparé par la personne (`git diff --cached`) ; ajouter un fichier hors du sujet, qu'elle n'a pas cité, seulement avec son accord.
 - Pourquoi : un commit propre se relit, s'annule et s'explique facilement (« revenir sur la tâche T4 » sans perdre le reste).
 
 ## 2. Le message
@@ -20,7 +20,7 @@ Format :
 Réf. : <US-03, ticket…>   (facultatif)
 ```
 
-- **Description** : en français, à l'impératif (« ajoute », « corrige »), en minuscules, sans point final, **72 caractères au plus** pour toute la première ligne. Elle dit ce que la personne de l'appli y gagne, plutôt que le détail technique.
+- **Description** : en français, à l'impératif (« ajoute », « corrige »), en minuscules, sans point final, **72 caractères au plus** pour toute la première ligne. Elle dit ce qu'y gagne la personne qui utilise l'appli, plutôt que le détail technique.
 - **`(<Tâche>)`** : le numéro de tâche du plan (`T3`). Sans tâche, omettre la parenthèse, ou mettre une zone courte du projet (`docs`, `memoire`).
 - **Corps** : seulement s'il apporte le **pourquoi** (une contrainte, un choix, un piège évité). Une ligne vide le sépare de la description.
 - **Réf.** : les US concernées (identifiants `US-XXX` du référentiel `docs/user-stories.md`), ou un ticket.
@@ -50,13 +50,13 @@ Un contrôle automatique (garde-fou anti-secrets, lint, format…) peut refuser 
 
 - **Secret détecté** : retirer la clé du code, la placer dans le fichier d'environnement local, puis recommencer ; jamais de contournement.
 - **Correction mécanique** (formatage, import inutilisé…) dans les **fichiers de ce commit** : corriger, ajouter de nouveau ces fichiers, recommencer. **3 essais au plus.**
-- Arrêter et expliquer le blocage si la correction demande un choix, touche d'autres fichiers, ne progresse pas, ou échoue une troisième fois. Le commit attend alors la solution.
-- Faire passer les contrôles en corrigeant ce commit lui-même : **jamais** `--no-verify`, jamais élargir le changement pour faire passer un contrôle.
+- Arrêter et expliquer le blocage si la correction demande un choix, touche d'autres fichiers, ne progresse pas, ou échoue une troisième fois.
+- Faire passer un contrôle en corrigeant ce commit lui-même : **jamais** `--no-verify`, jamais de changement élargi à d'autres fichiers.
 
 ## 4. Envoyer (push)
 
 - `git push` envoie la branche courante ; la première fois pour une branche : `git push -u origin <branche>`.
-- **Jamais d'envoi forcé** : le garde-fou le refuse (`--force`, `--force-with-lease`). Envoi refusé parce que le dépôt distant a des changements plus récents : `git pull`, puis un nouvel envoi.
+- **Jamais d'envoi forcé** : le garde-fou le refuse (`--force`, `--force-with-lease`). Si l'envoi est refusé parce que le dépôt distant a des changements plus récents : `git pull`, puis un nouvel envoi.
 - Le garde-fou anti-secrets bloque un envoi si un fichier d'environnement local est suivi par Git.
 
 ## 5. Les branches
@@ -80,11 +80,11 @@ Exemples : `feat/us-03-filtre-par-date`, `fix/formulaire-vide`. À éviter : `ma
 
 ## 6. Les demandes de fusion (PR)
 
-- Toujours créée **en brouillon** : la personne la passe « prête » elle-même.
+- Toujours créer la demande **en brouillon** : la personne la passe « prête » elle-même.
 - **Base** : celle donnée par la personne, sinon la convention du projet, sinon la branche principale du dépôt distant.
 - **Outil** : déduit de l'adresse du dépôt distant (`git remote get-url origin`) : `github.com` → `gh pr create --draft` ; `gitlab` → `glab mr create --draft`. Outil absent ou non connecté (`gh auth status`, `glab auth status`) : donner le lien de création à ouvrir et le texte à coller, en laissant toute installation à la personne.
 - **Description** : le modèle du dépôt s'il en a un (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/`), sinon le modèle Pulse.
-- La fusion se fait sur le site du dépôt, par la personne ; la commande ne fusionne jamais.
+- Seule la personne fusionne, sur le site du dépôt.
 
 ## 7. Annuler
 

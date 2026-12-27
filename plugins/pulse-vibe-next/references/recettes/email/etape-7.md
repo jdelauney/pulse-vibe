@@ -1,6 +1,6 @@
 ### 7. Les formulaires existants
 
-Dans `src/features/compte/components/sections/formulaire-inscription.tsx`, ajoutez la prop `message` (réponse de l'action) au type `Props` :
+Dans `src/features/compte/components/sections/formulaire-inscription.tsx`, ajouter la prop `message` (réponse de l'action) au type `Props` :
 
 <!-- ajout: src/features/compte/components/sections/formulaire-inscription.tsx après: erreurServeur?: string; -->
 ```tsx
@@ -20,7 +20,7 @@ export function FormulaireInscription({
 }: Props) {
 ```
 
-et affichez-la juste avant `{erreurServeur && (` :
+et l'afficher juste avant `{erreurServeur && (` :
 
 <!-- ajout: src/features/compte/components/sections/formulaire-inscription.tsx après: ))} -->
 ```tsx
@@ -31,16 +31,14 @@ et affichez-la juste avant `{erreurServeur && (` :
         )}
 ```
 
-Le container `inscription.container.tsx` la transmet :
+Le container `inscription.container.tsx` transmet `message`, après `erreurServeur={result.serverError}` :
 
 <!-- ajout: src/features/compte/components/containers/inscription.container.tsx après: erreurServeur={result.serverError} -->
 ```tsx
       message={result.data?.message}
 ```
 
-(à placer après `erreurServeur={result.serverError}`).
-
-Dans `src/features/compte/components/sections/formulaire-connexion.tsx`, après le lien « Créer un compte » :
+Dans `src/features/compte/components/sections/formulaire-connexion.tsx`, ajouter après le lien « Créer un compte » :
 
 <!-- ajout: src/features/compte/components/sections/formulaire-connexion.tsx après: <Link href="/inscription">Créer un compte</Link> -->
 ```tsx

@@ -2,7 +2,7 @@
 
 La page `/factures/<id>/partage` est connectée : `proxy.ts` et `cheminsPrives` la couvrent déjà par `/factures/:path*` (recette `liste`). Elle montre la facture, le formulaire de création et les liens encore ouverts, chacun avec son bouton « Fermer ce lien ».
 
-Le lien créé s'affiche **une seule fois**, dans un champ à copier : la base ne garde que son empreinte et ne peut pas le redonner. Perdu, il se ferme et se recrée.
+Le lien créé s'affiche **une seule fois**, dans un champ à copier : la base ne garde que son empreinte et ne peut pas redonner le lien. Un lien perdu se ferme, et la personne en crée un autre.
 
 <!-- fichier: src/features/partages/components/containers/creation-partage.container.tsx -->
 ```tsx
@@ -238,7 +238,7 @@ export default function PagePartageFacture(
 }
 ```
 
-Dans le tableau des factures, un lien « Partager » s'ajoute sous le nom du client : une colonne de plus déborderait de l'écran d'un téléphone.
+Dans le tableau des factures, ajouter un lien « Partager » sous le nom du client : une colonne de plus déborderait de l'écran d'un téléphone.
 
 <!-- remplacer-ligne: src/features/factures/components/sections/tableau-factures.tsx début: <TableCell className="font-medium">{facture.client}</TableCell> -->
 ```tsx

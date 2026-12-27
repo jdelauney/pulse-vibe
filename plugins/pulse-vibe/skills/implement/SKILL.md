@@ -24,16 +24,16 @@ Identifiant de cette session : `${CLAUDE_SESSION_ID}` (à passer à `pulse-aidd 
 
 ### Raccourcis (facultatifs)
 
-Les choix de la façon de travailler se font par une question au démarrage (§ 0). Les habitués peuvent les donner d'avance, avant l'US, regroupables (`-sw` = `-s -w`). Une lettre inconnue : la signaler et demander ce que la personne voulait. `-s` et `-d` ensemble se contredisent : demander lequel garder.
-- `-s` **en coulisse** : la réalisation est confiée au sous-agent `pulse:implementer`, qui code dans son propre contexte ; cette commande prépare, contrôle et explique.
-- `-d` **devant vous** : la réalisation se fait dans cette conversation, sous les yeux de la personne, pour apprendre en voyant chaque étape.
+La façon de travailler se choisit par une question au démarrage (§ 0), ou d'avance par ces lettres, placées avant l'US et regroupables (`-sw` = `-s -w`). Une lettre inconnue : la signaler et demander ce que la personne voulait. `-s` et `-d` ensemble se contredisent : demander lequel garder.
+- `-s` **en coulisse** : confier la réalisation au sous-agent `pulse:implementer`, qui code dans son propre contexte.
+- `-d` **devant vous** : réaliser dans cette conversation, sous les yeux de la personne.
 - `-w` **dossier à part (worktree)** : travailler dans un dossier à part, sur sa propre branche (référence « Travailler dans un worktree »).
 - `-t` **tests d'abord** : `pulse:test-writer` écrit les tests de la tâche, qu'on voit échouer ; le code doit les faire passer, contrôlé par `pulse:test-runner` (référence « Tests d'abord »).
 
 ### Prérequis
 
 - **Le plan** : celui de l'US désignée (règles « User stories, specs et plans »). Introuvable : lister les plans (celui qui a une tâche `[~]` en premier) et demander lequel. Aucun plan : proposer `/pulse:plan`.
-- **La tâche** : elle doit appartenir au plan, sinon indiquer le plan qui la contient et demander. **Sans tâche** : dire en une phrase que tout le plan s'enchaîne avec `/pulse:spirc <US-XXX>`, à taper par la personne, puis demander (AskUserQuestion) : « Je tape /pulse:spirc US-XXX pour enchaîner tout le plan (Recommandé) » / « Réaliser seulement <Tn> – <titre> ici » (la première tâche `[~]`, sinon `[ ]`, du plan).
+- **La tâche** : elle doit appartenir au plan ; sinon, indiquer le plan qui la contient et demander. **Sans tâche** : dire en une phrase que tout le plan s'enchaîne avec `/pulse:spirc <US-XXX>`, à taper par la personne, puis demander (AskUserQuestion) : « Je tape /pulse:spirc US-XXX pour enchaîner tout le plan (Recommandé) » / « Réaliser seulement <Tn> – <titre> ici » (la première tâche `[~]`, sinon `[ ]`, du plan).
 - La spec et l'US du même dossier et `docs/technical.md` sont nécessaires ; sinon, proposer la commande manquante (sans `docs/technical.md` : `/pulse:tech`, et attendre le choix de la pile pour installer ou coder).
 - Des modifications non enregistrées qui concernent **une autre tâche** (`git status`) : proposer de taper d'abord `/pulse:review` puis `/pulse:commit` pour celle-là. Un commit = une seule tâche.
 - Tâche déjà `[~]` : lire de haut en bas, la première ligne qui s'applique décide.
@@ -48,7 +48,7 @@ Les choix de la façon de travailler se font par une question au démarrage (§ 
 
 ## Rôle
 
-Cette commande prépare, contrôle, explique et parle à la personne ; devant vous, elle réalise elle-même. Ses moyens :
+Cette commande prépare, contrôle, explique et parle à la personne ; en mode « devant vous », elle réalise elle-même. Ses moyens :
 - `pulse:implementer` : réalise la tâche en coulisse, puis corrige les erreurs qu'on lui renvoie ;
 - `pulse:test-writer` et `pulse:test-runner` (tests d'abord).
 
@@ -76,7 +76,7 @@ Marquer la tâche `[~]` dans le plan, puis annoncer en 4 lignes au plus : « **T
 
 ### 2. Réaliser
 
-**Tests d'abord** : lancer `pulse-aidd reference tests-dabord.md` et appliquer « Rouge : écrire les tests », puis réaliser comme ci-dessous avec ce que prévoit son étape 4.
+**Tests d'abord** : lancer `pulse-aidd reference tests-dabord.md` et appliquer « Rouge : écrire les tests », puis réaliser comme ci-dessous, avec ce que prévoit l'étape 4 de cette référence.
 
 **En coulisse** : déléguer à **`pulse:implementer`** selon « Déléguer à l'implementer » (message, puis retour).
 
@@ -86,8 +86,8 @@ Marquer la tâche `[~]` dans le plan, puis annoncer en 4 lignes au plus : « **T
 
 **Tests d'abord**, devant vous comme en coulisse : déléguer à **`pulse:test-runner`**, « Vert : réaliser » (étape 5), puis « Trier les échecs » de « Tests d'abord », jusqu'à son verdict ✅ Vert ou à l'arrêt après deux cycles.
 
-Relire chaque critère d'acceptation de la tâche et vérifier que le code le réalise (en coulisse : dans ses changements, au-delà de son rapport ; un critère non rempli repart à l'implementer comme une erreur, avec les mêmes deux essais).
-- **En coulisse** : s'appuyer sur « Vérifications lancées » et « Tests » du rapport de l'implementer et sur le contrôle de fin de tour ; ne pas relancer. Une erreur signalée : relancer l'implementer avec la liste (« Déléguer à l'implementer », une correction), deux essais au plus.
+Relire chaque critère d'acceptation de la tâche et vérifier que le code le réalise (en coulisse : dans les changements de l'implementer, au-delà de son rapport ; un critère non rempli lui est renvoyé comme une erreur, dans les mêmes deux essais).
+- **En coulisse** : s'appuyer sur « Vérifications lancées » et « Tests » du rapport de l'implementer et sur le contrôle de fin de tour ; ne pas relancer ces contrôles. Une erreur signalée : relancer l'implementer avec la liste (« Déléguer à l'implementer », une correction), deux essais au plus.
 - **Devant vous** : lancer les contrôles automatiques de « Commandes du projet » (lint, format, types, et les tests quand le test-runner ne les a pas lancés, selon ce qui existe ; « aucune » : le signaler) et corriger, deux essais au plus.
 
 Une erreur qui reste se cite dans le rapport de réalisation, et le bloc de fin propose de taper `/pulse:auto-fix`. Un critère qui se vérifie seulement en cliquant va dans le test manuel.
@@ -96,13 +96,13 @@ Une erreur qui reste se cite dans le rapport de réalisation, et le bloc de fin 
 
 Présenter, en expliquant chaque terme technique :
 1. **Ce qui a changé** : un fichier par ligne, avec son rôle.
-2. **💡 La notion du jour** : **une** notion de programmation présente dans le code écrit, un extrait de 3 à 8 lignes expliqué simplement ; de préférence une notion absente du lexique, puis l'y ajouter (règle commune § 1, « Le lexique »).
+2. **💡 La notion du jour** : **une** notion de programmation présente dans le code écrit, un extrait de 3 à 8 lignes expliqué simplement ; choisir de préférence une notion absente du lexique, puis l'y ajouter (règle commune § 1, « Le lexique »).
 3. **🧪 À vous de tester** : écrire la fiche de test de la tâche, `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (modèle `pulse-aidd modele smoke-test.md` ; règles `pulse-aidd reference tests/test-manuel.md` § 1), lancer l'application en arrière-plan, puis donner le lien vers la fiche, sa durée et sa première étape. Avec un pack de pile, lancer `pulse-aidd impact --changements --phrase --us <US-XXX>` et recopier sa phrase `a-reessayer` quand elle nomme une page ; dans les autres cas (« aucune autre page », bilan « inconnu » ou « aucun »), n'en rien dire.
 4. **Le rapport de réalisation** (règles communes § 4), construit à partir des rubriques « Vérifications lancées » et « Tests » du rapport de l'implementer (en coulisse) ou des contrôles du § 3 (devant vous). Il dit que la preuve indépendante viendra de `/pulse:review`.
 
 La tâche **reste `[~]`** : elle sera terminée après relecture et commit.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review`, où deux assistants indépendants relisent la tâche et l'essaient en marche, puis `/pulse:commit`. Dans un dossier à part, la session y reste ; une fois le plan terminé, `/pulse:commit` propose de rassembler le travail.
+Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review`, où deux assistants indépendants relisent la tâche et l'essaient en marche, puis `/pulse:commit`. Dans un dossier à part, y rester ; une fois le plan terminé, `/pulse:commit` propose de rassembler le travail.
 
 ## Exemples
 
@@ -116,4 +116,4 @@ Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review`, o�
 
 !`pulse-aidd contexte implement --partie 2`
 
-Ce contexte contient aussi « Tests automatiques », « Travailler dans un worktree », « Déléguer à l'implementer » et « Modèle : docs/lexique.md ». Se lancent à leur étape : « L'envoi du travail » (`pulse-aidd reference envoi.md`, au choix de l'envoi), « Tests d'abord » (`pulse-aidd reference tests-dabord.md`, avec `-t`), la suite de la référence worktree (`pulse-aidd reference worktree-dossier.md`, avec un dossier à part), les consignes de l'implementer (`pulse-aidd agent implementer`, devant vous, § 2) et la fiche de test (`pulse-aidd modele smoke-test.md` et `pulse-aidd reference tests/test-manuel.md`, à « À vous de tester »). Si ce contexte est absent, lancer `pulse-aidd contexte implement` et lire sa sortie en entier, fichier enregistré compris.
+Ce contexte contient aussi « Tests automatiques », « Travailler dans un worktree », « Déléguer à l'implementer » et « Modèle : docs/lexique.md ». Les autres références et modèles se lancent à l'étape qui les cite. Si ce contexte est absent, lancer `pulse-aidd contexte implement` et lire sa sortie en entier, fichier enregistré compris.

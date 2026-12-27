@@ -78,7 +78,7 @@ export const creerFactureSchema = z.object({
 export type CreerFactureEntree = z.input<typeof creerFactureSchema>;
 ```
 
-Un seul fichier décrit les paramètres de l'adresse. Il importe depuis `nuqs/server`, ce qui le rend utilisable **côté serveur et côté client**.
+Un seul fichier décrit les paramètres de l'adresse. Il importe depuis `nuqs/server`, utilisable **côté serveur et côté client**.
 
 <!-- fichier: src/features/factures/schemas/filtres.schema.ts -->
 ```ts

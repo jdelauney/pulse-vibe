@@ -39,6 +39,9 @@ flowchart LR
 {{arborescence}}
 ```
 
+- **Composants** : {{LRS, un dossier par niveau : `containers/`, `sections/`, `composites/`, `elements/` ; ou le choix de la personne}}
+- **Logique** : {{en classes (SOLID) ; dossier de chaque couche}}
+
 ## Commandes du projet
 
 <!-- Chaque commande entre accents graves, une par paire (`npm test`) ; « aucune » sans accents graves. -->

@@ -4,14 +4,14 @@
 
 ## Prérequis
 
-- Squelette seul. La recette `email` (e-mails du compte) et toute fonctionnalité qui envoie un e-mail s'appuient sur elle.
-- Paquet à installer : `npm install nodemailer` (dernière version ; recette vérifiée avec 10.6.1). Nodemailer 10 fournit ses propres types : si `@types/nodemailer` est présent, le désinstaller (`npm uninstall @types/nodemailer`).
+- Squelette seul. La recette `email` (e-mails du compte) et toute fonctionnalité qui envoie un e-mail s'appuient sur `envoi-email`.
+- Paquet à installer : `npm install nodemailer` (dernière version ; recette vérifiée avec 10.6.1). Si `@types/nodemailer` est présent, le désinstaller (`npm uninstall @types/nodemailer`) : il entre en conflit avec les types fournis par Nodemailer 10.
 - **Mailpit** sur le poste. Il capture tous les e-mails envoyés en local : rien ne part vers de vraies adresses.
   - Windows : `winget install --id axllent.mailpit --exact` (ou l'archive `mailpit-windows-amd64.zip` de https://github.com/axllent/mailpit/releases, à décompresser dans un dossier du PATH).
   - macOS : `brew install mailpit`, puis `brew services start mailpit` pour le lancer en tâche de fond.
   - Linux (et macOS) : `sudo sh < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)`.
   - Lancement : `mailpit` dans un terminal. Il reçoit les e-mails sur le port SMTP **1025** et les affiche sur **http://localhost:8025**.
-- Pour le site en ligne, une adresse d'envoi chez le fournisseur d'e-mail choisi par la personne : une adresse créée pour le projet (jamais sa boîte personnelle), de préférence sur le nom de domaine du projet. Lui demander (souvent dans son aide « configurer un logiciel de messagerie » ou « SMTP ») :
+- Pour le site en ligne, une adresse d'envoi chez le fournisseur d'e-mail choisi par la personne : une adresse créée pour le projet (jamais sa boîte personnelle), de préférence sur le nom de domaine du projet. Relever chez ce fournisseur (souvent dans son aide « configurer un logiciel de messagerie » ou « SMTP ») :
   - l'**adresse du serveur SMTP** (`SMTP_HOST`) ;
   - le **port 587** (`SMTP_PORT`, chiffrement STARTTLS ; 465 si le fournisseur l'indique) ;
   - l'**identifiant** (`SMTP_USER`, souvent l'adresse e-mail complète) ;
@@ -59,7 +59,7 @@ SMTP_PASSWORD=
 MAIL_FROM=
 ```
 
-Dans Vercel, saisissez-les pour Production et Preview. Les variables sont obligatoires : un réglage oublié arrête le site au démarrage avec son nom, au lieu de laisser partir des e-mails qui n'arrivent jamais.
+En ligne, saisissez-les chez l'hébergeur : dans Vercel (Production et Preview), ou dans le `.env` du serveur. `SMTP_HOST`, `SMTP_PORT` et `MAIL_FROM` sont obligatoires : si l'une manque, le site s'arrête au démarrage avec un message qui la nomme. `SMTP_USER` et `SMTP_PASSWORD` sont facultatives, car Mailpit n'en demande pas : en ligne, vérifier qu'elles sont saisies.
 
 ## Fichiers créés ou modifiés
 
@@ -164,13 +164,13 @@ Fonctionnalité: Envoi des e-mails
   - Dépend de : Tn et la première tâche qui envoie un e-mail
   - Fichiers : aucun
   - Vérification : US-XXX critère 1 – déclencher l'envoi sur le site en ligne avec sa propre adresse : l'e-mail arrive
-  - Action manuelle : saisir `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` dans Vercel (Production et Preview), puis redéployer
+  - Action manuelle : saisir `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` dans Vercel (Production et Preview) ou dans le `.env` du serveur, puis redéployer
 
 ## Tests
 Le code des tests : `pulse-aidd pile recette envoi-email tests`
 ## Points de sécurité
 
-- **S1 – Secrets hors du code** : `SMTP_PASSWORD` vit dans `.env` et dans Vercel ; la personne saisit le mot de passe elle-même, hors de la conversation.
+- **S1 – Secrets hors du code** : `SMTP_PASSWORD` vit dans `.env` et chez l'hébergeur ; la personne saisit le mot de passe elle-même, hors de la conversation.
 - **S2 – Clés côté client** : aucune variable `NEXT_PUBLIC_` ; `src/adapters/email/email.adapter.ts` et `nodemailer.adapter.ts` commencent par `import "server-only"`.
 - **S6 – Affichage sans injection** : le HTML d'un e-mail se compose dans `src/core/<domaine>/`, et chaque valeur saisie par quelqu'un (nom, message) y passe par une fonction d'échappement (`echapperHtml` de la recette `email`, par exemple).
 - **S9 – Données personnelles** : le journal note l'identifiant du message et le nombre de destinataires, sans adresse ni sujet (un sujet peut citer un nom ou un texte saisi). L'`ErreurService` ne garde, de l'erreur du serveur SMTP, que `code`, `command` et `responseCode` : ni son texte, ni l'adresse du destinataire.
@@ -184,7 +184,6 @@ Le code des tests : `pulse-aidd pile recette envoi-email tests`
 - **Mailpit lancé, rien n'arrive (`ETIMEDOUT`)** : Nodemailer demande `localhost` au DNS, et certaines box répondent une autre adresse. Mettez `SMTP_HOST=127.0.0.1`.
 - **Mot de passe d'application** : beaucoup de fournisseurs demandent d'activer d'abord la validation en deux étapes du compte. Changer le mot de passe du compte peut révoquer d'un coup tous ses mots de passe d'application. Chez certains, ce mot de passe ouvre aussi la lecture de la boîte : réservez cette adresse au projet. L'expéditeur reste en général l'adresse du compte d'envoi : gardez `MAIL_FROM` sur elle.
 - **E-mails rangés dans les indésirables** : avec un domaine à soi, configurez SPF, DKIM et DMARC chez le fournisseur ; gardez `MAIL_FROM` sur ce domaine.
-- **`@types/nodemailer`** : il entre en conflit avec les types fournis par Nodemailer 10 ; désinstallez-le.
 - **`npm run check` signale `noRestrictedImports` dans `src/core/`** : les contenus d'e-mails et les use-cases reçoivent un `EnvoyeurEmail` et importent seulement `@src/core/email/email.port`. `getEnvoyeurEmail()` s'appelle dans une action, une route ou `auth.adapter.ts`.
 - **Un test qui appelle `getEnvoyeurEmail()`** : il lirait `env` et ouvrirait une connexion. Passez une doublure qui implémente `EnvoyeurEmail` (`{ async envoyer() {} }`, ou une classe qui garde les messages).
 - **Destinataires en partie refusés** : Nodemailer considère l'e-mail parti si une adresse au moins est acceptée ; `ServiceEmail` journalise alors le nombre de refus (« E-mail refusé pour une partie des destinataires »).

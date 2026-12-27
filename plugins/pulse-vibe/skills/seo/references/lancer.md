@@ -1,6 +1,6 @@
 # Référencement : le lancement (`/pulse:seo lancer`)
 
-Après la mise en ligne sur le **domaine définitif**. La personne agit elle-même sur chaque site (ses comptes, ses accès) ; Pulse guide pas à pas, une étape à la fois, et note chaque résultat dans la section « Suivi » de `docs/seo.md`.
+À suivre après la mise en ligne sur le **domaine définitif**. La personne agit elle-même sur chaque site (ses comptes, ses accès) ; Pulse guide une étape à la fois et note chaque résultat dans la section « Suivi » de `docs/seo.md`.
 
 ## 1. Une seule adresse pour le site
 
@@ -12,7 +12,7 @@ Après la mise en ligne sur le **domaine définitif**. La personne agit elle-mê
 
 Suivre `pulse-aidd reference search-console/relier.md`, étapes 1a à 1e puis 1g. L'accès aux données (1f) se propose plus tard avec `/pulse:search-console lire`.
 
-Puis, dans Search Console, **Inspection de l'URL** de l'accueil → « Demander une indexation ». Expliquer : l'outil d'inspection reçoit parfois une version plus complète que Googlebot ; un test vert donne une bonne indication, pas une preuve absolue. Noter dans « Suivi » : date, type de propriété, méthode de vérification, état du sitemap, Bing.
+Puis, dans Search Console, **Inspection de l'URL** de l'accueil → « Demander une indexation ». Expliquer qu'un test vert est une bonne indication, pas une preuve : l'outil d'inspection reçoit parfois une version plus complète que Googlebot. Noter dans « Suivi » : date, type de propriété, méthode de vérification, état du sitemap, Bing.
 
 ## 3. La carte de partage et les données structurées
 
@@ -35,4 +35,4 @@ Puis, dans Search Console, **Inspection de l'URL** de l'accueil → « Demander 
 
 ## 6. Pour aller plus loin
 
-Le suivi détaillé (requêtes, pages, évolution d'un mois sur l'autre) : `/pulse:search-console`. Il lit l'export CSV des rapports, sans aucun secret, ou une connexion Google en lecture seule.
+Suivi détaillé (requêtes, pages, évolution d'un mois sur l'autre) : `/pulse:search-console`, par export CSV sans aucun secret, ou par connexion Google en lecture seule.

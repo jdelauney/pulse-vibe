@@ -1,6 +1,6 @@
 # Modèles de code (domaine `factures`)
 
-Les modèles de chaque couche, sur un domaine d'exemple, à suivre au moment d'écrire une entité, un use-case, un repository, une action ou un container. Le métier, le stockage et les services sont des classes (SOLID, patrons nommés : `pulse-aidd qualite clean-code`, §5 bis) ; actions, queries et composants suivent les conventions de Next.js et de React. Les règles qu'ils appliquent sont dans « Architecture du code » (`pulse-aidd pile reference architecture.md`).
+Suivre ces modèles pour écrire une entité, un use-case, un repository, une action ou un container. Le métier, le stockage et les services sont des classes (SOLID, patrons nommés : `pulse-aidd qualite clean-code`, §5 bis) ; actions, queries et composants suivent les conventions de Next.js et de React. Leurs règles sont dans « Architecture du code » (`pulse-aidd pile reference architecture.md`).
 
 ```ts
 // src/core/factures/facture.entity.ts

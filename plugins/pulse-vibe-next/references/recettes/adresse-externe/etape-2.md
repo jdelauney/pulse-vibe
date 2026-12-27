@@ -2,13 +2,13 @@
 
 `recupererAdresse()` remplace `fetch()` pour toute adresse venue de l'extérieur. Dans l'ordre :
 
-1. seulement `http` et `https`, sans identifiant dans l'adresse, sur les ports 80 et 443 (d'autres sur demande) (`adresseWeb` du squelette) ; liste de sites permis, si vous la donnez ;
+1. seulement `http` et `https`, sans identifiant dans l'adresse, sur les ports 80 et 443, plus ceux de l'option `portsPermis` (forme de l'adresse : `adresseWeb` du squelette) ; si l'option `sitesPermis` est donnée, seulement ces sites ;
 2. le nom est résolu, **chaque** adresse obtenue est vérifiée, et la connexion se fait sur l'adresse vérifiée : pas de seconde résolution, donc pas de changement d'adresse entre la vérification et la connexion (« DNS rebinding ») ;
 3. délai de 5 secondes pour tout l'échange ;
 4. réponse lue sans dépasser 1 Mo ;
 5. 3 redirections au plus, chacune revérifiée comme la première adresse.
 
-Elle passe par `node:http` et `node:https`, dont l'option `lookup` décide de l'adresse de connexion ; `fetch()` ne la propose pas sans paquet de plus. Le résolveur et la règle des adresses se remplacent dans les tests.
+`recupererAdresse()` passe par `node:http` et `node:https`, dont l'option `lookup` décide de l'adresse de connexion ; `fetch()` ne la propose pas sans paquet de plus. Le résolveur et la règle des adresses se remplacent dans les tests.
 
 <!-- fichier: src/lib/securite/recuperer-adresse.ts -->
 ```ts

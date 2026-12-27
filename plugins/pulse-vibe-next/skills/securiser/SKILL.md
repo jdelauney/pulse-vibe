@@ -15,7 +15,7 @@ Amener une application Next.js déjà construite avec le pack (même une ancienn
 
 Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-- Rien ne se modifie avant l'accord de la personne sur la liste de l'étape 3. `relever` s'arrête après l'étape 3.
+- Attendre l'accord de la personne sur la liste de l'étape 3 avant toute modification. `relever` s'arrête après l'étape 3.
 - Chaque correction a son test, ou sa preuve par `sonder` ; une correction sans preuve reste « à vérifier » dans la fiche.
 - Un serveur lancé par la commande s'arrête à la fin, lui seul (étape 5).
 
@@ -23,7 +23,7 @@ Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans «
 
 Action demandée : `$ARGUMENTS` (vide = tout le parcours)
 
-Le projet déclare le pack (« **Pack de pile Pulse** : next » dans `docs/technical.md`). Sinon : le dire, et proposer `/pulse:security`, qui vaut pour toute technologie. Références du pack, chacune lue en entier au moment de son étape : `pulse-aidd pile reference grille-securite.md` (17 points, preuves, choix assumés), `pulse-aidd pile reference migrations.md` (notes de mise à niveau, chacune avec son signe), `pulse-aidd pile reference fiche-securite.md` (modèle de la fiche).
+Si `docs/technical.md` ne déclare pas le pack (« **Pack de pile Pulse** : next ») : le dire, et proposer `/pulse:security`, qui vaut pour toute technologie. Références du pack, chacune lue en entier au moment de son étape : `pulse-aidd pile reference grille-securite.md` (17 points, preuves, choix assumés), `pulse-aidd pile reference migrations.md` (notes de mise à niveau, chacune avec son signe), `pulse-aidd pile reference fiche-securite.md` (modèle de la fiche).
 
 ## Rôle
 
@@ -43,9 +43,9 @@ Le projet déclare le pack (« **Pack de pile Pulse** : next » dans `docs/techn
 4. **Corriger**, par tâches courtes : une note de migration ou un point de la grille par demande à l'agent, avec les fichiers, le test qui prouve la correction et la commande à lancer. Après chaque groupe : `npm run check`, `npm run typecheck`, `npm test`.
 5. **Prouver** sur une construction de production locale :
    - `npm run build`, puis le serveur de production en arrière-plan (`npm run start -- --port <port>`) sur un port libre, choisi à chaque essai ; noter son numéro de processus ;
-   - `pulse-aidd sonder http://localhost:<port> --entetes` sur `/`, un fichier de `/_next/static/` (lu dans le code de la page d'accueil), `/favicon.ico`, `/robots.txt` et une adresse inconnue : les huit en-têtes partout, sans `x-powered-by` ;
+   - `pulse-aidd sonder http://localhost:<port> --entetes` sur `/`, un fichier de `/_next/static/` (lu dans le code de la page d'accueil), `/favicon.ico`, `/robots.txt` et une adresse inconnue : vérifier les huit en-têtes partout, sans `x-powered-by` ;
    - arrêter ce serveur, lui et ses processus enfants (sous Windows : `taskkill /PID <numéro> /T /F` ; ailleurs : `kill` du groupe), puis `npm run test:e2e`, qui lance son propre serveur.
-6. **Rendre** la fiche `docs/securite-next.md` d'après `fiche-securite.md`, puis le bloc de fin de commande. Après la mise en ligne, la vérification de la fiche se refait sur l'adresse du site (une seule ligne `strict-transport-security`).
+6. **Rendre** la fiche `docs/securite-next.md` d'après `fiche-securite.md`, puis le bloc de fin de commande. Dire à la personne de refaire la vérification de la fiche sur l'adresse du site après la mise en ligne (une seule ligne `strict-transport-security`).
 
 ## Exemples
 
@@ -56,4 +56,4 @@ Le projet déclare le pack (« **Pack de pile Pulse** : next » dans `docs/techn
 
 !`pulse-pile-next contexte securiser`
 
-Ce contexte contient les règles communes et les consignes de sécurité du pack. Si ce contexte est absent, lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris.
+Si ce contexte est absent, lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris.

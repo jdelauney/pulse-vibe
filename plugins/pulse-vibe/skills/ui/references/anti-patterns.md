@@ -2,7 +2,7 @@
 
 **Le test : peut-on dire sans hésiter « une IA a fait ça » ? Si oui, recommencer.** Deuxième test : la palette se devine-t-elle à partir du seul nom de la catégorie ? Si oui, recommencer.
 
-Un anti-pattern est un défaut fréquent, reconnaissable à l'œil. Gravités : 🔴 bloquant, 🟠 important, 🟢 finition. « Ce qui se voit » décrit le signal observable dans la page ou dans le code.
+Gravités : 🔴 bloquant, 🟠 important, 🟢 finition. « Ce qui se voit » décrit le signal observable dans la page ou dans le code.
 
 | Anti-pattern | Gravité | Ce qui se voit | À la place |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Un anti-pattern est un défaut fréquent, reconnaissable à l'œil. Gravités : 
 | Aucun état pressé | 🟢 | Le bouton reste identique quand on appuie | Un état `:active` (`regles-ui.md` § 4 et § 6) |
 | Liens bleus par défaut | 🟢 | Liens bleu vif soulignés, hors palette | La couleur d'accent et un soulignement décalé |
 
-**Palette devinable : clichés par secteur et autres pistes.** Une autre piste part de la personnalité de l'identité ; c'est une piste à essayer.
+**Palette devinable : clichés par secteur et autres pistes.** Une autre piste est à essayer, à partir de la personnalité de l'identité.
 
 | Secteur | Cliché | Autre piste |
 |---|---|---|
@@ -61,4 +61,4 @@ Un anti-pattern est un défaut fréquent, reconnaissable à l'œil. Gravités : 
 | Écologie | Vert | Un ocre, un bleu ardoise |
 | Enfance | Couleurs primaires vives | Des tons pastel contrastés |
 
-Une règle peut être enfreinte **volontairement** si `docs/design.md` le justifie (section « À faire / à éviter ») ; la raison y est écrite.
+Une règle peut être enfreinte **volontairement** si `docs/design.md` en écrit la raison (section « À faire / à éviter »).

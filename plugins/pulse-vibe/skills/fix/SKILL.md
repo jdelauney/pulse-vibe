@@ -11,7 +11,7 @@ allowed-tools: Bash(pulse-aidd contexte fix) Bash(pulse-aidd contexte fix --part
 
 Trouver la **vraie cause** d'un problème précis, la reproduire par un test quand c'est possible, la corriger avec le plus petit changement possible, le **prouver**, puis expliquer à la personne ce qui s'est passé et comment l'éviter. Phrase à dire : « Une erreur est une étape normale. On va d'abord comprendre pourquoi, avant de toucher au code. »
 
-Pour une liste d'erreurs de lint ou de types sur tout le projet : `/pulse:auto-fix`. Pour un comportement **nouveau** (c'est une demande, plutôt qu'une erreur) : le noter dans `docs/prd.md` (« En attente ») ou proposer `/pulse:spirc <US-XXX> "<demande>"`.
+Pour une liste d'erreurs de lint ou de types sur tout le projet : `/pulse:auto-fix`. Pour un comportement **nouveau** (une demande, pas une erreur) : le noter dans `docs/prd.md` (« En attente ») ou proposer `/pulse:spirc <US-XXX> "<demande>"`.
 
 ## Règles
 
@@ -25,7 +25,9 @@ Site en ligne en panne (`en-ligne`) : `pulse-aidd reference fix/en-ligne.md`, lu
 
 ## Rôle
 
-La conversation principale comprend le problème, trouve la cause et choisit la correction avec la personne ; le test qui la reproduit, à `pulse:test-writer` et `pulse:test-runner` ; la correction elle-même est confiée à `pulse:fixer` (outil Agent, `model: "sonnet"`), avec le message de sa section « Correction de comportement ». Agent indisponible : `pulse-aidd agent fixer` et appliquer cette section dans la conversation. La preuve (contrôles relancés, action refaite par la personne) reste dans cette conversation.
+- La conversation principale comprend le problème, trouve la cause, choisit la correction avec la personne et apporte la preuve (contrôles relancés, action refaite par la personne).
+- `pulse:test-writer` écrit le test qui reproduit l'erreur, `pulse:test-runner` le vérifie (étape 4).
+- La correction est confiée à `pulse:fixer` (outil Agent, `model: "sonnet"`), selon sa section « Correction de comportement » (étape 5).
 
 ## Processus
 
@@ -38,14 +40,14 @@ Si l'argument est vide ou flou, poser **une seule ronde** de questions (AskUserQ
 - « Qu'attendiez-vous, et que s'est-il passé à la place ? » ;
 - « Y a-t-il un message en rouge ? » : guider pour l'obtenir : touche F12 → onglet « Console », copier la ligne rouge ; pour du code serveur : le journal du serveur (en local : le terminal de la commande « lancer en local » ; en ligne : les journaux de l'hébergeur) ; pour la base : le message renvoyé.
 
-**Lire dans les fichiers** ce qu'ils permettent de savoir, plutôt que le demander. **Travailler avec des données fictives** ; ne jamais demander de vraie donnée ni de vraie clé : si la personne en colle une, le signaler et la faire remplacer.
+**Chercher d'abord dans les fichiers** ; demander seulement le reste. **Travailler avec des données fictives** ; ne jamais demander de vraie donnée ni de vraie clé : si la personne en colle une, le signaler et la faire remplacer.
 
 ### 2. Trouver la cause (avant toute correction)
 
 1. **Reproduire ou localiser** : relier le message au fichier et à la ligne ; sinon, suivre le parcours de l'action (bouton → gestion de l'événement → fonction → stockage ou appel serveur → contrôle d'accès).
-2. **Diagnostics** : les contrôles automatiques de « Commandes du projet » de `docs/technical.md` (lint, types…), filtrés sur le fichier concerné, et `pulse-aidd verifier` ; la commande « construire » si l'erreur apparaît seulement en ligne ; pour un accès refusé ou des données invisibles, les règles décrites dans « Données et contrôle d'accès » (et le fichier où elles sont écrites). Si aucune commande de contrôle n'existe (toutes à « aucune »), le dire et proposer d'en ajouter avec `/pulse:tech`. Pour le sens exact d'un message ou d'un code d'erreur propre à la technologie retenue : consulter sa documentation officielle et s'appuyer sur elle.
+2. **Diagnostics** : les contrôles automatiques de « Commandes du projet » de `docs/technical.md` (lint, types…), filtrés sur le fichier concerné, et `pulse-aidd verifier` ; la commande « construire » si l'erreur apparaît seulement en ligne ; pour un accès refusé ou des données invisibles, les règles décrites dans « Données et contrôle d'accès » (et le fichier où elles sont écrites). Si aucune commande de contrôle n'existe (toutes à « aucune »), le dire et proposer d'en ajouter avec `/pulse:tech`. Message ou code d'erreur propre à la technologie retenue : en chercher le sens exact dans sa documentation officielle.
 3. **Chercher les erreurs de même cause** (un même oubli répété ailleurs).
-4. **Distinguer symptôme et cause** : énoncer la cause en une phrase (« le script est chargé avant que le bouton existe dans la page »). Si deux hypothèses restent possibles, les vérifier une par une, avant toute correction.
+4. **Distinguer symptôme et cause** : énoncer la cause en une phrase (« le script est chargé avant que le bouton existe dans la page »). Si plusieurs hypothèses restent possibles, les vérifier une par une.
 
 Repères fréquents :
 
@@ -59,9 +61,9 @@ Repères fréquents :
 
 ### 3. Choisir la correction
 
-Lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite <famille>` pour chaque famille utile des fichiers à corriger, chaque sortie lue en entier (`composants` pour l'interface, `securite` pour un point d'entrée serveur, une action, une route ou la base, `organisation` pour un fichier créé ; règle commune 12), puis évaluer 1 à 3 solutions selon : **corrige la cause** (plutôt que le symptôme), **préserve ce qui fonctionne**, **le plus petit changement**, **cohérent avec le code existant** et les règles de qualité. Écarter toute « correction » qui affaiblit la sécurité ou les contrôles : désactiver une règle de contrôle d'accès ou du lint, ignorer ou contourner un avertissement de type, ouvrir l'accès à tous, déplacer une clé côté client, interpréter comme du HTML une saisie qui doit s'afficher comme du texte.
+Lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite <famille>` pour chaque famille utile des fichiers à corriger, chaque sortie lue en entier (`composants` pour l'interface, `securite` pour un point d'entrée serveur, une action, une route ou la base, `organisation` pour un fichier créé ; règle commune 12), puis évaluer 1 à 3 solutions selon : **corrige la cause**, **préserve ce qui fonctionne**, **le plus petit changement**, **cohérent avec le code existant** et les règles de qualité. Écarter toute « correction » qui affaiblit la sécurité ou les contrôles : désactiver une règle de contrôle d'accès ou du lint, ignorer ou contourner un avertissement de type, ouvrir l'accès à tous, déplacer une clé côté client, interpréter comme du HTML une saisie qui doit s'afficher comme du texte.
 
-Si la correction **change le comportement attendu** (une règle métier, un écran) : cela devient une décision, au-delà d'une correction. La poser à la personne (AskUserQuestion), et proposer de mettre à jour la user story. Sinon (comportement attendu inchangé, même si le stockage ou le calcul changent), enchaîner avec la meilleure solution, annoncée en une phrase.
+Si la correction **change le comportement attendu** (une règle métier, un écran) : c'est une décision ; la poser à la personne (AskUserQuestion), et proposer de mettre à jour la user story. Sinon (comportement attendu inchangé, même si le stockage ou le calcul changent), enchaîner avec la meilleure solution, annoncée en une phrase.
 
 ### 4. Reproduire par un test
 
@@ -69,8 +71,8 @@ Appliquer `pulse-aidd reference fix/test-regression.md`, lu en entier : un test 
 
 ### 5. Corriger
 
-- **Confier la correction à `pulse:fixer`** (outil Agent, `model: "sonnet"`) quand elle tient en 5 fichiers au plus. Le message donne : l'erreur ou le symptôme, la cause trouvée, la solution retenue, les fichiers, les familles de qualité de l'étape 3, les tests figés de l'étape 4 et la commande qui prouve la correction (ce test, un contrôle de « Commandes du projet », ou le parcours à refaire). Plus de 5 fichiers : une demande par groupe de 5 au plus, chaque fichier à un seul groupe ; chaque message redonne toute la cause et toute la solution retenue, les groupes se lancent l'un après l'autre, et la relecture du résultat se fait à la fin. Agent indisponible : `pulse-aidd agent fixer`, puis appliquer sa section « Correction de comportement » dans cette conversation.
-- Relire son rapport et ses changements (`git diff -- <fichiers>`) : ils s'en tiennent à la solution retenue. S'il écrit « Une autre solution paraît nécessaire », ou signale une autre solution, revenir à l'étape 3 avec la personne.
+- **Confier la correction à `pulse:fixer`** quand elle tient en 5 fichiers au plus. Le message donne : l'erreur ou le symptôme, la cause trouvée, la solution retenue, les fichiers, les familles de qualité de l'étape 3, les tests figés de l'étape 4 et la commande qui prouve la correction (ce test, un contrôle de « Commandes du projet », ou le parcours à refaire). Plus de 5 fichiers : une demande par groupe de 5 au plus, chaque fichier dans un seul groupe ; chaque message redonne toute la cause et toute la solution retenue, les groupes se lancent l'un après l'autre, et la relecture du résultat se fait à la fin. Agent indisponible : `pulse-aidd agent fixer`, puis appliquer sa section « Correction de comportement » dans cette conversation.
+- Relire son rapport et ses changements (`git diff -- <fichiers>`) : ils s'en tiennent à la solution retenue. Si le fixer signale une autre solution (« Une autre solution paraît nécessaire »), revenir à l'étape 3 avec la personne.
 - Une action manuelle est nécessaire (appliquer une règle d'accès dans la console de la base ou du fournisseur, saisir une variable chez l'hébergeur) : guider la personne pas à pas.
 
 ### 6. Prouver

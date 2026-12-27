@@ -1,6 +1,6 @@
 # Pack Pulse Next.js – les sections techniques du README de l'application
 
-Les valeurs de cette pile pour `README.md`, dans le modèle de `pulse-aidd reference readme-projet.md`. `/pulse:tech` les écrit une fois le squelette en place ; une recette qui demande un outil sur le poste ajoute sa ligne quand elle est réalisée. Adapter à ce que le projet contient réellement (versions de `package.json`, variables de `.env.example`).
+Valeurs de cette pile pour `README.md`, dans le modèle de `pulse-aidd reference readme-projet.md`. `/pulse:tech` les écrit une fois le squelette en place ; la réalisation d'une recette qui demande un outil sur le poste ajoute la ligne de cette recette. Adapter ces valeurs à ce que le projet contient réellement (versions de `package.json`, variables de `.env.example`).
 
 ## Badges
 
@@ -69,7 +69,7 @@ Puis ouvrir http://localhost:3000.
 | `npm run test:e2e` | Lance les tests dans un navigateur (une seule fois avant : `npx playwright install chromium`) |
 ````
 
-L'étape 3 s'écrit avec la première migration (dossier `drizzle/` présent).
+Écrire l'étape 3 seulement une fois la première migration créée (dossier `drizzle/` présent).
 
 Avec PostgreSQL dans Docker en développement : le prérequis Neon devient « [Docker Desktop](https://www.docker.com/products/docker-desktop/), ouvert pendant le travail » ; « PostgreSQL (Neon) » devient « PostgreSQL (Docker en développement, Neon en ligne) » ; les étapes 2 et 3 deviennent :
 
@@ -89,7 +89,7 @@ Avec MariaDB (`**Base** : mariadb`) : les mêmes étapes 2 et 3 (`npm run db:up`
 
 ## Lignes ajoutées par les recettes
 
-Sous « Utilisation », après le tableau des commandes, et leur variable dans le tableau des variables.
+Ajouter la ligne sous « Utilisation », après le tableau des commandes, et la variable qu'elle cite dans le tableau des variables.
 
 Recette `envoi-email` :
 

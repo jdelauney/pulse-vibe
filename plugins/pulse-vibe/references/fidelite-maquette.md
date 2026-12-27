@@ -6,12 +6,12 @@ Utilisé par `pulse:implementer`, `pulse:verifier`, `/pulse:spirc` et `/pulse:im
 
 1. Avant le premier fichier de l'écran, lire **en entier** `desktop.html` et `mobile.html` de `retenue/` : le HTML et tout le CSS (balises `<style>`, attributs `style`, feuilles liées), et `note.md` (états montrés, origine).
 2. Reprendre sa **structure** : les mêmes zones, dans le même ordre, avec la même disposition (colonnes, grille, alignements, ce qui reste fixe ou défile), et le même passage de la mise en page ordinateur à celle du téléphone.
-3. Reprendre ses **valeurs** : tailles et graisses de texte, interlignes, espacements, largeurs, arrondis, bordures, ombres, couleurs. Par la variable de `docs/design.md` quand elle existe, sinon la valeur exacte de la maquette.
+3. Reprendre ses **valeurs** : tailles et graisses de texte, interlignes, espacements, largeurs, arrondis, bordures, ombres, couleurs. Écrire la variable de `docs/design.md` quand elle existe, sinon la valeur exacte de la maquette.
 4. Reprendre ses **textes** (titres, libellés, boutons, messages) et ses **états** montrés (vide, chargement, erreur) qui relèvent de la tâche.
 5. Les parties communes (en-tête, navigation, pied de page) suivent `docs/design/coquille.html` quand il existe : elles s'écrivent une fois, dans la mise en page commune de la pile, et chaque écran les reçoit de là.
    Une image `data-provisoire` reste un emplacement tant que `docs/design/images/` ne la contient pas : la nommer dans le rapport, « Images à fournir ».
 6. Écrire le tout avec les composants et les classes de la pile retenue. Un composant existant sert quand son rendu correspond à la maquette ; sinon, l'adapter dans le périmètre de la tâche, ou le signaler.
-7. Un écart inévitable (limite de la pile, accessibilité, donnée absente) : prendre la solution la plus proche de la maquette et le nommer dans le rapport.
+7. Si un écart est inévitable (limite de la pile, accessibilité, donnée absente) : prendre la solution la plus proche de la maquette et le nommer dans le rapport.
 8. Dans le rapport, section « Maquette » : les fichiers lus, les zones réalisées, les écarts (ou « aucun »).
 
 ## 2. Comparer l'écran à la maquette (verifier)
@@ -25,5 +25,5 @@ Utilisé par `pulse:implementer`, `pulse:verifier`, `/pulse:spirc` et `/pulse:im
 
 - **Déléguer** : donner à l'implementer le chemin de `retenue/`, les zones de la maquette que la tâche réalise, et la consigne « reproduire la maquette retenue : `pulse-aidd reference fidelite-maquette.md` § 1 ». « Conforme à la maquette » seul ne suffit pas.
 - **Contrôler chaque tâche maquettée avant son commit**, même en rythme rapide : `pulse:verifier`, avec le critère « L'écran reproduit la maquette retenue » (§ 2). En rythme rapide, c'est son seul critère, et la seule fois où l'application se lance pendant la tâche.
-- **Regarder soi-même les captures** avant de reprendre le verdict : ouvrir les quatre images (outil Read) et les comparer deux à deux. Un écart visible absent de son tableau fait passer le critère à ❌. Sans captures enregistrées, faire la comparaison du § 2 soi-même avec l'outil de navigateur ; sinon ❓.
+- **Regarder soi-même les captures** avant de reprendre le verdict : ouvrir les quatre images (outil Read) et les comparer deux à deux. Un écart visible absent du tableau du verifier fait passer le critère à ❌. Sans captures enregistrées, faire soi-même la comparaison du § 2 avec l'outil de navigateur ; sans cet outil, le critère passe en ❓.
 - **Écart** : relancer l'implementer avec la liste des écarts, zone par zone, puis comparer de nouveau ; deux cycles au plus, comme pour les constats de relecture. Noter le résultat dans le journal du plan (« maquette reproduite, captures regardées » ou les écarts restants).

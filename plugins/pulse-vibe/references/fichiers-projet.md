@@ -15,7 +15,7 @@ Dans le projet de la personne, ce que produit chaque commande :
 | `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` | `/pulse:us` | Une user story : règles métier, exemple, critères d'acceptation |
 | `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md` | `/pulse:spec` | La spécification d'une user story (une US = une spec) : l'intention seule (écrans, informations, règles, scénarios, « terminé quand »), verrouillée une fois validée |
 | `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` | `/pulse:plan` | Le plan d'une spec (une spec = un plan) : les tâches ordonnées, avec leur statut (à faire, en cours, terminé) |
-| `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre>.md` | `/pulse:review`, `/pulse:implement`, `/pulse:spirc` | La fiche de test d'une tâche (ou `SMOKE-TEST-US-XXX-<nom>.md` : toute l'US, à la fin, en test groupé), faite par la personne : chaque geste dans l'application et ce qu'elle doit voir, sans commande à taper |
+| `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre>.md` | `/pulse:review`, `/pulse:implement`, `/pulse:spirc` | La fiche de test d'une tâche (ou `SMOKE-TEST-US-XXX-<nom>.md` : toute l'US, à la fin, en test groupé), suivie par la personne : chaque geste dans l'application et ce qu'elle doit voir, sans commande à taper |
 | `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/` | `/pulse:review`, `/pulse:spirc` | Les rapports de relecture des tâches de ce plan, un par tâche : `<Tâche>-<AAAA-MM-JJ>.md` |
 | `aidd_docs/securite/<AAAA-MM-JJ>-<US-XXX>.md` | `/pulse:spirc` | Le rapport de l'audit de sécurité de fin de réalisation (un plan, ou toute une série), avec le contrôle après correction |
 | `docs/revue-projet-<AAAA-MM-JJ>.md` | `/pulse:review tout` | La relecture de l'ensemble du projet |
@@ -29,13 +29,13 @@ Dans le projet de la personne, ce que produit chaque commande :
 | `docs/seo/audits/` | `/pulse:seo audit` | Les audits de référencement : `seo-<AAAA-MM-JJ>.md` |
 | `docs/audits-skills/<nom>-<AAAA-MM-JJ>.md` | `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` | L'audit des skills (une skill, un dossier ou un plugin) selon les règles K1 à K14 ; pour une optimisation, son plan et son bilan avant / après |
 | `docs/audits-skills/sauvegardes/<nom>-<AAAA-MM-JJ>/` | `/pulse-skills:optimize-skill` | La skill d'avant l'optimisation, fichiers sous leur nom d'origine, sans les fichiers binaires (images, polices). À supprimer quand le résultat convient, avant `/pulse:commit` ; une skill personnelle se sauvegarde dans `~/.claude/skills-sauvegardes/` |
-| `.claude/skills/<nom>/` | `/pulse-skills:skill-creator`, `/pulse-skills:optimize-skill` | Une skill du projet : son `SKILL.md`, et au besoin `references/`, `assets/`, `scripts/` |
+| `.claude/skills/<nom>/` | `/pulse-skills:skill-creator`, `/pulse-skills:optimize-skill` | Une skill du projet : son `SKILL.md`, et, si elle en a, `references/`, `assets/`, `scripts/` |
 | `docs/referencement/search-console-<AAAA-MM-JJ>.md` | `/pulse:search-console` | Ce que Google voit du site sur une période : chiffres, requêtes à potentiel, pages sans impression, 3 actions ; `docs/referencement/donnees/<AAAA-MM-JJ>.json` garde l'instantané qui sert à la comparaison suivante |
 | `docs/performance.md`, `docs/performance/mesures/` | `/pulse:perf` | La vitesse du site : pages suivies, dernière mesure (simulation) et vrais visiteurs, priorités, budget, historique ; chaque mesure détaillée dans un fichier JSON daté |
 | `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md` | `/pulse:get-help` | Une demande d'aide prête à transmettre, sans secret |
 | `docs/apprentissage.md` | `/pulse:learn` | Le carnet d'apprentissage de la personne : niveau, notions vues, points fragiles, prochains rappels. Facultatif |
 | `docs/lexique.md` | toutes les commandes | Les termes techniques déjà expliqués, avec leur image du quotidien et leur statut (vu, maîtrisé) |
-| `docs/guide/` | `/pulse:guide` (automatique) | Le guide de réalisation : les commandes à copier, tâche par tâche, un sous-dossier par groupe et un fichier par plan. Généré automatiquement, à laisser tel quel |
+| `docs/guide/` | `/pulse:guide` (automatique) | Le guide de réalisation : les commandes à copier, tâche par tâche, un sous-dossier par groupe et un fichier par plan. À laisser tel quel |
 | `aidd_docs/tasks/in-progress.md` | `/pulse:nouveau`, `/pulse:brainstorm`, `/pulse:prd`, `/pulse:us`, `/pulse:spirc`, `/pulse:implement`, `/pulse:tech`, `/pulse:ui`, `/pulse:spec`, `/pulse:plan`, `/pulse:search-console` | La décision qui attend la personne, pour la retrouver après une fermeture ou un `/clear`. Supprimé dès la décision prise ; non enregistré dans Git |
 | `aidd_docs/memory/project.md`, `technical.md` | `/pulse:init`, `/pulse:memory` | La mémoire durable : vision, choix, conventions, pièges |
 | `aidd_docs/memory/glossary.md` | `/pulse:brainstorm`, `/pulse:memory` | Les mots du métier et leur définition commune |

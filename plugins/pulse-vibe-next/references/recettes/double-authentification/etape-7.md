@@ -1,6 +1,6 @@
 ### 7. La page du code et « Mon compte »
 
-La page du code est publique : la personne n'a pas encore de session. Elle n'a rien à lire dans la requête (le cookie `two_factor` est lu par l'action) : elle reste statique.
+La page du code est publique : la personne n'a pas encore de session. La page reste statique : c'est l'action qui lit le cookie `two_factor`.
 
 <!-- fichier: app/(public)/connexion/code/page.tsx -->
 ```tsx
@@ -28,7 +28,7 @@ export default function PageCodeConnexion() {
 }
 ```
 
-Dans « Mon compte » (`compte.container.tsx`, version de la recette `email`), l'import du container, puis sa section avant « Supprimer mon compte » :
+Dans « Mon compte » (`compte.container.tsx`, version de la recette `email`), ajouter l'import du container, puis sa section avant « Supprimer mon compte » :
 
 <!-- ajout: src/features/compte/components/containers/compte.container.tsx après: import { ChangementAdresseContainer } from "./changement-adresse.container"; -->
 ```tsx

@@ -20,11 +20,11 @@ Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans «
 ### Prérequis
 
 - `docs/prd.md` est nécessaire (à défaut `docs/brief.md`, en le signalant). Sinon, proposer `/pulse:prd`.
-- Si `docs/user-stories.md` existe : demander s'il faut le compléter ou le refaire. Le compléter garde les numéros des US existantes. Le refaire conserve les fichiers de `aidd_docs/tasks/` qui ont déjà une spec ou un plan : le signaler et demander.
+- Si `docs/user-stories.md` existe : demander s'il faut le compléter ou le refaire. Le compléter garde les numéros des US existantes. Le refaire conserve les fichiers de `aidd_docs/tasks/` qui ont déjà une spec ou un plan : les nommer, et demander l'accord de la personne avant de refaire.
 
 ## Processus
 
-Appliquer « Penser avant d'écrire » (en fin de fichier). Les règles déjà tranchées (brief, glossaire, PRD) se reprennent sans les redemander. La rédaction (format, découpage, contrôle qualité) reste à Pulse.
+Appliquer « Penser avant d'écrire » (en fin de fichier). Reprendre sans les redemander les règles déjà tranchées (brief, glossaire, PRD). La rédaction (format, découpage, contrôle qualité) reste à Pulse.
 
 **Clarifier le périmètre** : les questions secondaires (ce que l'utilisateur fait, ce qu'il voit) suivent la règle commune 5 ; les cas limites importants sont les questions clés de cette commande (étape 4). Les choix techniques se tranchent plus tard, avec `/pulse:tech` et le plan.
 

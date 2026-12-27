@@ -2,7 +2,7 @@
 
 Une tâche planifiée appelle une route du site à heure fixe (ici, chaque nuit, l'effacement des événements reçus il y a plus de 30 jours). Sur Vercel, l'appel est un **GET** avec l'en-tête `Authorization: Bearer <CRON_SECRET>`, ajouté par Vercel. La route compare ce secret en temps constant (`porteurValide`) : un lien, un robot ou une image qui l'appellent reçoivent 401, et rien n'est effacé.
 
-L'écriture passe par le use-case, jamais directement dans la route : la route ne fait que vérifier l'appel.
+La route vérifie seulement l'appel ; l'effacement passe par le use-case.
 
 <!-- fichier: app/api/taches/purge/route.ts -->
 ```ts

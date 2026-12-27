@@ -24,9 +24,9 @@ Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans «
 
 ### Principes
 
-- **Le plan est la seule source** : le guide est produit par un script à partir des plans de `aidd_docs/tasks/<epic>/`, entièrement, à chaque fois. Il reprend exactement les tâches et les statuts du plan.
+- **Le plan est la seule source** : un script reproduit le guide entier à chaque fois, à partir des plans de `aidd_docs/tasks/<epic>/`, avec exactement leurs tâches et leurs statuts.
 - **Mise à jour automatique** : un hook du plugin régénère le guide dès qu'un plan de `aidd_docs/tasks/` est modifié (par `/pulse:plan`, `/pulse:commit`, `/pulse:refine`…), en silence.
-- **Écriture** : `docs/guide/`, par le script ; le plan se modifie seulement pour le remettre au format, avec l'accord de la personne. Les documents et le code restent en lecture seule.
+- **Écriture** : le script seul écrit `docs/guide/` ; modifier un plan seulement pour le remettre au format, avec l'accord de la personne. Les autres documents et le code restent en lecture seule.
 - **La personne lance elle-même chaque commande** : le guide se copie-colle.
 
 ## Contexte
@@ -40,12 +40,15 @@ Argument : `$ARGUMENTS`
 ## Processus
 
 1. Lancer `pulse-aidd guide`.
-   - **Plan absent ou non reconnu** : la sortie l'explique. Vérifier dans le plan signalé que les tâches suivent le format du modèle (`- [ ] **Tn – Titre** · US-XXX` sous `## Tâches`, et la ligne « **Priorité** : … » dans la vue d'ensemble) ; sinon, proposer de remettre le plan au format (avec accord, en gardant intact le contenu des tâches), puis relancer.
+   - **Plan absent ou non reconnu** : la sortie l'explique. Vérifier dans le plan signalé que les tâches suivent le format du modèle (`- [ ] **Tn – Titre** · US-XXX` sous `## Tâches`, et la ligne « **Priorité** : … » dans la vue d'ensemble) ; sinon, proposer de remettre le plan au format en gardant intact le contenu des tâches ; après accord, le faire, puis relancer `pulse-aidd guide`.
 2. Lire `docs/guide/index.md` et la page du plan en cours.
 3. **Contrôler la cohérence** avec le projet, en lecture seule :
    - une tâche `[~]` sans trace de travail (ligne `en-cours-sans-trace` de `pulse-aidd etat --tableau`) ou une tâche `[ ]` déjà réalisée dans le code : le signaler, et proposer `/pulse:refine` pour corriger le plan ;
    - une action manuelle qui manque probablement dans le plan (ex. appliquer un schéma dans la console du fournisseur de données, saisir une variable d'environnement chez l'hébergeur, selon `docs/technical.md`) : la signaler de la même façon.
-4. **Présenter** : la **prochaine commande à copier** : lancer `pulse-aidd etat` et donner sa `prochaine` (la même que `/pulse:status`) ; si elle diffère de « Où en êtes-vous ? » du guide (site en ligne, versions pas encore envoyées), dire que c'est l'étape à jour. Ensuite, la progression en une ligne et les actions manuelles ⚠️ à prévoir, l'apport propre au guide.
+4. **Présenter** :
+   - la **prochaine commande à copier** : lancer `pulse-aidd etat` et donner sa `prochaine` (la même que `/pulse:status`) ; si elle diffère de « Où en êtes-vous ? » du guide (site en ligne, versions pas encore envoyées), dire que l'étape à jour est `prochaine` ;
+   - la progression en une ligne ;
+   - les actions manuelles ⚠️ à prévoir.
 5. Avec l'argument `expliquer` : parcourir avec la personne la page du plan en cours, une tâche à la fois : ce que fait chaque commande, et pourquoi cet ordre (réaliser → relire et tester → enregistrer).
 
 Terminer avec le bloc de fin de commande. Prochaine étape : la `prochaine` de `pulse-aidd etat` (étape 4).

@@ -1,8 +1,8 @@
 ### 3. Le nonce sur les `<style>` des bibliothèques
 
-sonner (les messages « toast ») écrit son `<style>` dès son chargement, par `document.createElement("style")`, sans moyen de lui donner un nonce. Bloqué, il laisse les messages sans mise en forme, et la console affiche « Refused to apply inline style ».
+sonner (les messages « toast ») écrit son `<style>` dès son chargement, par `document.createElement("style")`, sans option de nonce. Si ce `<style>` est bloqué, les messages perdent leur mise en forme et la console affiche « Refused to apply inline style ».
 
-Ce module pose le nonce de la page sur chaque `<style>` **créé par du code** du site. Le HTML lu par le navigateur (`innerHTML`, `dangerouslySetInnerHTML`), lui, ne passe pas par `createElement` : un `<style>` injecté par une faille reste bloqué. Le nonce se lit sur un script de Next.js : le navigateur vide l'attribut `nonce`, mais la propriété `.nonce` garde sa valeur. En développement, aucun script n'a de nonce : le module ne fait rien.
+Le module ci-dessous pose le nonce de la page sur chaque `<style>` **créé par du code** du site. Le HTML lu par le navigateur (`innerHTML`, `dangerouslySetInnerHTML`) ne passe pas par `createElement` : un `<style>` injecté par une faille reste bloqué. Le nonce se lit sur un script de Next.js : le navigateur vide l'attribut `nonce`, mais la propriété `.nonce` garde sa valeur. En développement, aucun script n'a de nonce : le module ne fait rien.
 
 <!-- fichier: src/lib/securite/style-nonce.ts -->
 ```ts
@@ -37,7 +37,7 @@ if (typeof document !== "undefined") {
 }
 ```
 
-Le module doit se charger **avant** sonner : en premier import du composant qui l'importe.
+Charger ce module **avant** sonner, en premier import de `src/components/ui/sonner.tsx` :
 
 <!-- ajout: src/components/ui/sonner.tsx après: "use client" -->
 ```tsx
@@ -46,7 +46,7 @@ Le module doit se charger **avant** sonner : en premier import du composant qui 
 import "@src/lib/securite/style-nonce"
 ```
 
-Une bibliothèque ajoutée plus tard qui écrit ses styles (vaul, input-otp, motion) : importez-la dans un composant qui charge ce module en premier, ou après lui. Pour repérer celles du projet :
+Si une bibliothèque ajoutée plus tard écrit ses styles (vaul, input-otp, motion) : importer ce module avant elle, en premier import du composant qui l'utilise. Pour savoir si une bibliothèque est concernée :
 
 ```bash
 grep -rl "createElement(.style.)" node_modules/<paquet> --include=*.js --include=*.mjs

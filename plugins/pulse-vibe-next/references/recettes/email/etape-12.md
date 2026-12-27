@@ -1,6 +1,6 @@
 ### 12. « Mon compte »
 
-`CompteContainer` (recette `connexion`) reçoit les deux nouvelles sections : changer d'adresse, supprimer son compte. Remplacez le fichier :
+`CompteContainer` (recette `connexion`) reçoit les deux nouvelles sections : changer d'adresse, supprimer son compte. Remplacer le fichier :
 
 <!-- fichier: src/features/compte/components/containers/compte.container.tsx -->
 ```tsx

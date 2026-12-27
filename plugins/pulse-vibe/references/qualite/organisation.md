@@ -1,6 +1,6 @@
 # Organisation des fichiers et nommage
 
-En cas de doute : **un fichier se trouve là où l'on s'attend à le trouver, et son nom dit ce qu'il contient**. Les noms de dossiers, de fichiers et l'extension `.ts` des exemples sont des exemples ; l'extension réelle vient du langage retenu.
+En cas de doute : **un fichier se trouve là où l'on s'attend à le trouver, et son nom dit ce qu'il contient**. Les noms et l'extension `.ts` des exemples ne sont pas imposés ; l'extension réelle vient du langage retenu.
 
 ## 1. Quand appliquer ce guide
 
@@ -11,7 +11,7 @@ Ordre de priorité, du plus fort au plus faible :
 3. **« Organisation des fichiers » de `docs/technical.md`** : la référence unique du projet.
 4. **Ce guide** : il sert à **décider** « Organisation des fichiers » d'un projet neuf (`/pulse:tech`) et à compléter les trois sources précédentes là où elles se taisent.
 
-Un dossier ou un fichier décrit ici naît au moment d'y écrire du code utile, avec son premier contenu.
+Créer un dossier ou un fichier décrit ici seulement avec son premier code utile.
 
 ## 2. Nommage des fichiers et des dossiers
 
@@ -32,13 +32,13 @@ item.rules.test.ts        le test reprend le nom du fichier testé, .test en der
 
 ### Exceptions : quand le langage ou l'outil impose autre chose
 
-Une exception vaut seulement si elle est **imposée** (le code fonctionne uniquement ainsi, ou l'outil l'exige) ; une simple habitude suit la règle générale.
+Une exception vaut seulement si le langage ou l'outil l'**impose** ; une simple habitude suit la règle générale.
 
 | Cas | Convention à suivre | Exemple |
 |---|---|---|
 | Modules Python importables | snake_case, tiret bas à la place du point | `item_rules.py`, `test_item_rules.py` |
 | Java, Kotlin, C# | nom du fichier = nom de la classe, en PascalCase | `ItemRepository.java` |
-| Go | minuscules, tiret bas si besoin, `_test` pour les tests | `item_repository.go`, `item_repository_test.go` |
+| Go | minuscules, tiret bas entre les mots, `_test` pour les tests | `item_repository.go`, `item_repository_test.go` |
 | Fichiers au nom fixé par le framework | le nom exact demandé par la documentation | `page.tsx`, `layout.tsx`, `+page.svelte`, `manage.py` |
 | Fichiers conventionnels de la racine | le nom d'usage | `README.md`, `LICENSE`, `Dockerfile`, `Makefile`, `CLAUDE.md` |
 | Fichiers de configuration et fichiers « point » | le nom attendu par l'outil | `.gitignore`, `.env.example`, `tsconfig.json`, `vite.config.ts` |
@@ -48,7 +48,7 @@ Dans ces langages, le suffixe passe dans le nom selon la convention du langage (
 
 ## 3. Catalogue des suffixes
 
-Liste **fermée extensible** : le suffixe se choisit dans ce catalogue. Un projet qui a besoin d'un nouveau suffixe l'ajoute à « Organisation des fichiers » de `docs/technical.md`, avec son rôle et sa couche, avant de l'utiliser.
+Choisir le suffixe dans ce catalogue. Un projet qui a besoin d'un autre suffixe l'ajoute d'abord à « Organisation des fichiers » de `docs/technical.md`, avec son rôle et sa couche.
 
 | Suffixe | Rôle | Couche (voir §5) | Exemple |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Liste **fermée extensible** : le suffixe se choisit dans ce catalogue. Un proje
 
 - **Publié ou privé** : seuls le résultat de la construction et `public/` sont publiés. `docs/`, `aidd_docs/`, `scripts/`, `tests/` et les fichiers `.env*` restent toujours privés.
 - Les fichiers de configuration des outils restent à la racine quand l'outil les y attend.
-- Si le framework impose un autre emplacement pour le code (routes à la racine, dossier `app/` hors de `src/`), on suit le framework et on le note dans « Organisation des fichiers ».
+- Si le framework impose un autre emplacement pour le code (routes à la racine, dossier `app/` hors de `src/`), suivre le framework et le noter dans « Organisation des fichiers ».
 
 ## 5. Le code : des paliers progressifs, découpés par fonctionnalité
 
@@ -123,7 +123,7 @@ src/features/item/
 
 ### Palier 3 — hexagonal
 
-Quand le projet dépend de plusieurs services externes interchangeables (base de données, paiement, e-mail, IA) ou qu'on doit pouvoir les remplacer par des doublures dans les tests.
+Quand le projet dépend de plusieurs services externes (base de données, paiement, e-mail, IA) interchangeables, ou à remplacer par des doublures dans les tests.
 
 ```
 src/
@@ -162,7 +162,7 @@ Une couche importe seulement ce qui est **en dessous** d'elle. Le domaine est au
 | `app/` | tout : c'est là qu'on assemble | — |
 | `shared/` | `shared/` et les bibliothèques, en respectant les mêmes règles entre ses couches | une feature, `app/` |
 
-Le domaine qui a besoin de la base ou d'un service passe par un port dans `application/ports/`, implémenté dans `infrastructure/`. Au palier 1, sans couches, la même idée vaut entre fichiers : les règles (`.rules`) restent indépendantes de l'interface et de l'accès aux données.
+Si le domaine a besoin de la base ou d'un service, il passe par un port dans `application/ports/`, implémenté dans `infrastructure/`. Au palier 1, sans couches, la même règle vaut entre fichiers : les règles (`.rules`) restent indépendantes de l'interface et de l'accès aux données.
 
 ### L'index public d'une feature
 
@@ -177,11 +177,11 @@ Le domaine qui a besoin de la base ou d'un service passe par un port dans `appli
 - **Tests unitaires et d'intégration près du fichier testé**, même nom avec `.test` (`item.rules.ts` → `item.rules.test.ts`), dans le même dossier **ou** dans son sous-dossier `__tests__/`, qui garde les dossiers courts quand ils grandissent. Un projet choisit l'une des deux formes et s'y tient (« Organisation des fichiers »).
 - **Tests de bout en bout** (parcours complet dans l'application) dans `tests/e2e/`, nommés par parcours : `create-item.e2e.test.ts`.
 - Données et doublures de test partagées : `tests/fixtures/` ; une doublure propre à une feature reste à côté de ses tests.
-- Si l'outil de test du langage impose un autre emplacement (`tests/` obligatoire, préfixe `test_` en Python), on suit l'outil et on le note dans « Organisation des fichiers ».
+- Si l'outil de test du langage impose un autre emplacement (`tests/` obligatoire, préfixe `test_` en Python), suivre l'outil et le noter dans « Organisation des fichiers ».
 
 ## 8. Anti-patterns
 
-Pièges fréquents, chacun corrigé par sa règle : dossier `utils/`, `helpers/` ou `components/` fourre-tout, ou découpage d'abord par type (§5) ; suffixe inventé (`.manager`, `.helper`, `.handler`) au lieu du catalogue (§3) ; dossiers créés vides « pour la suite » (§1) ; fichiers existants renommés ou déplacés pour suivre ce guide (§1).
+Pièges fréquents, avec leur règle : dossier `utils/`, `helpers/` ou `components/` fourre-tout, ou découpage d'abord par type (§5) ; suffixe inventé (`.manager`, `.helper`, `.handler`) au lieu du catalogue (§3) ; dossiers créés vides « pour la suite » (§1) ; fichiers existants renommés ou déplacés pour suivre ce guide (§1).
 
 ## 9. Checklist
 

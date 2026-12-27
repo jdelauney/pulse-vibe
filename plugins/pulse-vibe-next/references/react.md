@@ -1,8 +1,8 @@
 # React dans la pile Next.js
 
-**Les réflexes React du code généré, et ce qu'on fait ici.** React 19.3 avec React Compiler, Next.js 16 (App Router, Cache Components). Le rôle de chaque composant (container, section, composite, élément) est dans « Architecture du code » § 4 ; le comportement vu par la personne dans `pulse-aidd qualite experience` ; l'apparence (thème, rôles de couleur, composants shadcn) dans `theme.md` et `/pulse:ui`. Doute sur une API : `node_modules/next/dist/docs/` et la documentation officielle de React.
+React 19.3 avec React Compiler, Next.js 16 (App Router, Cache Components). Le rôle de chaque composant (container, section, composite, élément) est dans « Architecture du code » § 4 ; le comportement vu par la personne dans `pulse-aidd qualite experience` ; l'apparence (thème, rôles de couleur, composants shadcn) dans `theme.md` et `/pulse:ui`. En cas de doute sur une API, lire `node_modules/next/dist/docs/` et la documentation officielle de React.
 
-Chaque règle part d'un réflexe : **par défaut**, ce qu'il produit ; **ici**, ce qu'on fait ; **parce que**, la raison.
+Chaque règle part d'un réflexe du code généré : **par défaut**, ce qu'il produit ; **ici**, ce qu'il faut faire ; **parce que**, la raison.
 
 ## 1. Serveur par défaut, client au plus bas
 
@@ -17,9 +17,9 @@ export default function PageFactures() { /* liste, filtres, bouton « Archiver �
 export default function PageFactures() {
   return <Suspense fallback={<ListeFacturesSquelette />}><ListeFacturesContainer /></Suspense>;
 }
-// src/features/factures/components/elements/bouton-archiver.tsx
+// src/features/factures/components/containers/archiver-facture.container.tsx : l'action se branche dans un container
 "use client";
-export function BoutonArchiver({ id }: { id: string }) { /* useAction(archiverFacture) */ }
+export function ArchiverFactureContainer({ id }: { id: string }) { /* useAction(archiverFacture), puis <BoutonArchiver surClic={…} /> de elements/ */ }
 ```
 
 Un composant serveur peut être passé en `children` à un composant client : il reste serveur.

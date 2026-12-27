@@ -20,7 +20,7 @@ export const MESSAGES_PARTAGE: Record<ErreurPartage, string> = {
 export const CHEMIN_PARTAGE = "/partage";
 ```
 
-L'identifiant reçu est vérifié avant toute requête : un texte qui n'a pas la forme d'un identifiant n'interroge pas la base.
+L'identifiant reçu est vérifié avant toute requête : un texte qui n'en a pas la forme n'interroge pas la base.
 
 <!-- fichier: src/features/partages/schemas/partage.schema.ts -->
 ```ts

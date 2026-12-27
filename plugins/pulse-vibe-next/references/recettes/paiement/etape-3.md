@@ -1,6 +1,10 @@
 ### 3. Les use-cases
 
-`OuvrirPaiement` combine la base et Stripe (deux ports) et refuse de faire payer deux fois : une offre déjà payée est refusée, une page de paiement encore ouverte est rendue telle quelle (deux onglets, un double clic). Pour une offre qui s'achète plusieurs fois (des crédits), retirez le refus `deja-payee`. `OuvrirPaiement` et `ConfirmerPaiement` garde la règle « seul un paiement encaissé compte » : les deux passent par un use-case, une classe qui reçoit ses dépendances (des interfaces) par le constructeur et expose `executer` (architecture.md §5, point 2). La partie atomique de la confirmation (noter l'événement et passer la commande en `payee` d'un seul bloc) reste dans le repository, car une transaction doit envelopper les deux écritures.
+`OuvrirPaiement` combine la base et Stripe (deux ports) et refuse de faire payer deux fois : une offre déjà payée est refusée, une page de paiement encore ouverte est rendue telle quelle (deux onglets, un double clic). Pour une offre qui s'achète plusieurs fois (des crédits), retirer le refus `deja-payee`.
+
+`ConfirmerPaiement` garde la règle « seul un paiement encaissé compte ».
+
+Chacun est un use-case (architecture.md §5, point 2) : une classe qui reçoit ses dépendances (des interfaces) par le constructeur et expose `executer`. La partie atomique de la confirmation (noter l'événement et passer la commande en `payee` d'un seul bloc) reste dans le repository, car une transaction doit envelopper les deux écritures.
 
 <!-- fichier: src/core/paiement/use-cases/ouvrir-paiement.use-case.ts -->
 ```ts

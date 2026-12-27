@@ -7,7 +7,7 @@
 - Recettes `connexion`, `envoi-email` et `email` appliquées : `creerAuth` avec son `envoyeur` (un `EnvoyeurEmail` de `envoi-email`), `EmailsCompte`, `utilisateurConnecte()` (avec `email`), « Mon compte » de la recette `email` (sections `aria-labelledby`), Mailpit et les aides Playwright `e2e/aides/connexion.ts` (recette `email`) et `e2e/aides/mailpit.ts` (recette `envoi-email`).
 - Aucun paquet nouveau : le plugin `twoFactor` est inclus dans `better-auth` (`better-auth/plugins/two-factor` ; recette vérifiée avec better-auth 1.7.25).
 - Recette `limite` conseillée : elle borne les essais de code et les renvois (étape 7 de `limite`).
-- Vérifiée automatiquement par la CI du pack, à chaque modification et chaque semaine, aux dernières versions (chaîne `connexion,envoi-email,email,double-authentification` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration, construction. Le test de bout en bout (`e2e/double-authentification.spec.ts`, avec Mailpit) se lance à la main.
+- Vérifiée par la CI du pack aux dernières versions (chaîne `connexion,envoi-email,email,double-authentification` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration, construction. Le test de bout en bout (`e2e/double-authentification.spec.ts`, avec Mailpit) se lance à la main.
 
 ## Variables d'environnement
 
@@ -115,7 +115,7 @@ Fonctionnalité: Double authentification
   - Dépend de : T1
   - Fichiers : à modifier : `src/features/compte/queries/utilisateur-connecte.query.ts`, `src/features/compte/schemas/compte.schema.ts`, `src/features/compte/actions/connecter.action.ts`, `src/features/compte/components/containers/compte.container.tsx` · à créer : `src/features/compte/actions/verifier-code.action.ts`, `renvoyer-code.action.ts`, `activer-double-authentification.action.ts`, `desactiver-double-authentification.action.ts`, `src/features/compte/components/sections/formulaire-code.tsx`, `formulaire-double-authentification.tsx`, `src/features/compte/components/containers/code-connexion.container.tsx`, `double-authentification.container.tsx`, `app/(public)/connexion/code/page.tsx`
   - Vérification : US-XXX critère 1 – `npm run check`, `npm run typecheck` et `npm run build` passent ; parcours à la main avec Mailpit
-  - Attention : avec la recette `limite`, gardez `exigerLimite("connexion")` en tête de `connecter` et ajoutez les lignes des nouvelles actions (étape 7 de `limite`)
+  - Attention : avec la recette `limite`, garder `exigerLimite("connexion")` en tête de `connecter` et ajouter les lignes des nouvelles actions (étape 7 de `limite`)
 - [ ] **T3 – Parcours de bout en bout** · US-XXX
   - Objectif : le parcours complet est vérifié automatiquement
   - Dépend de : T2
@@ -128,25 +128,23 @@ Le code des tests : `pulse-aidd pile recette double-authentification tests`
 ## Points de sécurité
 
 - **S4 – Session** : avec la double authentification active, aucune session ne s'ouvre au mot de passe seul ; le cookie `two_factor` (signé, 10 minutes) désigne seulement la connexion en attente du code.
-- **S5 – Validation des entrées** : le code passe par `schemaCodeConnexion` (6 chiffres) dans l'action ; les chemins HTTP `/two-factor/…` sont fermés (`disabledPaths`), le test des chemins ouverts de la recette `connexion` le vérifie.
+- **S5 – Validation des entrées** : le code passe par `schemaCodeConnexion` (6 chiffres) dans l'action ; les chemins HTTP `/two-factor/…` sont fermés (`disabledPaths`) ; le test des chemins ouverts de la recette `connexion` le vérifie.
 - **Code** : 6 chiffres tirés au hasard, valable 5 minutes, 5 essais, gardé haché dans la base (`storeOTP: "hashed"`) ; dans le corps de l'e-mail seulement, jamais dans son objet (visible sur un écran verrouillé). Activer et désactiver demandent le mot de passe.
 - **S9 – Journaux** : un code refusé est journalisé avec son motif et l'identifiant de la requête, jamais le code ni l'adresse.
-- **S10 – Abus** : sans la recette `limite`, rien ne borne les renvois de code. Avec elle : 5 codes par minute et 3 renvois par 10 minutes par adresse IP, 5 réglages par minute par compte. Avec elle, 10 essais de code par quart d'heure et par compte, quelle que soit l'adresse IP : better-auth ne bloque pas le compte pour un code envoyé par e-mail, et chaque renvoi redonne 5 essais.
+- **S10 – Abus** : sans la recette `limite`, rien ne borne les renvois de code. Avec elle : par adresse IP, 5 codes par minute et 3 renvois par 10 minutes ; par compte, 5 réglages par minute et 10 essais de code par quart d'heure. Cette dernière limite est nécessaire : better-auth ne bloque pas le compte pour un code envoyé par e-mail, et chaque renvoi redonne 5 essais.
 - **Limite connue** : le code part à l'adresse du compte. Quelqu'un qui lit déjà la boîte e-mail de la personne peut aussi changer son mot de passe (« mot de passe oublié ») ; la double authentification protège d'abord contre un mot de passe deviné ou réutilisé ailleurs.
 
 ## Pièges connus
 
 - **Page « Code de connexion » avec « Le temps de connexion est dépassé »** : le cookie `two_factor` dure 10 minutes. Reprendre depuis la page de connexion.
 - **Code jamais reçu** : Mailpit éteint en local, ou serveur d'e-mail en panne en ligne (better-auth journalise « Failed to send two-factor OTP »). « Renvoyer le code » en envoie un nouveau.
-- **`authClient.twoFactor.*` répond 404** : ces chemins sont fermés par `disabledPaths`. Passez par les actions `verifierCode`, `renvoyerCode`, `activerDoubleAuthentification` et `desactiverDoubleAuthentification`.
-- **Deux champs « Mot de passe actuel » sur « Mon compte »** : le réglage s'appelle « Mot de passe du compte », pour que chaque libellé reste unique sur la page (Playwright, lecteurs d'écran).
+- **`authClient.twoFactor.*` répond 404** : ces chemins sont fermés par `disabledPaths`. Passer par les actions `verifierCode`, `renvoyerCode`, `activerDoubleAuthentification` et `desactiverDoubleAuthentification`.
 - **Langues** : avec la recette `langues`, la page du code va sous `app/[locale]/(public)/connexion/code/`.
 
 ## Sources
 
 - better-auth 1.7.25, code du paquet (lu le 2026-11-16) : `dist/plugins/two-factor/index.mjs` (`enableTwoFactor` avec `method: "otp"`, `disableTwoFactor`, crochet après `/sign-in/email` qui supprime la session et pose le cookie `two_factor`, `twoFactorCookieMaxAge`) ; `dist/plugins/two-factor/otp/index.mjs` (`otpOptions` : `period` en minutes, `digits`, `allowedAttempts`, `storeOTP`, `sendOTP` envoyé par `runInBackgroundOrAwait`) ; `dist/plugins/two-factor/verify-two-factor.mjs` ; `dist/plugins/two-factor/error-code.mjs` (codes d'erreur) ; tables : `npx auth@1.7.25 generate` avec le plugin
 - https://www.better-auth.com/docs/plugins/2fa
-- Rejoué le 2026-11-23 (better-auth 1.7.27) par `verifier-recettes.js` (chaîne `connexion,envoi-email,email,double-authentification`) : contrôles, types, tests, construction.
 
 ## Points à vérifier
 

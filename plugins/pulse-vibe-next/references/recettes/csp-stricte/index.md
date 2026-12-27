@@ -1,23 +1,23 @@
 # Recette : csp-stricte
 
-> Quand l'utiliser : application sensible qui accepte d'être rendue à chaque visite pour bloquer tout script injecté.
+> Quand l'utiliser : application sensible, dont chaque page peut être rendue à chaque visite, pour bloquer tout script injecté.
 
 ## Le prix, à expliquer avant de l'appliquer
 
 Cette recette est **facultative**. Elle coûte :
 
-- **Plus aucune page prérendue** : chaque page est rendue par le serveur à chaque visite, aucune n'est gardée par le cache de l'hébergeur. Le premier affichage est plus lent, le serveur travaille plus (sur Vercel : plus d'appels de fonctions, donc une facture qui peut monter).
+- **Plus aucune page prérendue** : chaque page est rendue par le serveur à chaque visite, aucune n'est gardée par le cache de l'hébergeur. Le premier affichage est plus lent et le serveur travaille plus (sur Vercel, la facture peut monter).
 - **Une règle de plus pour la suite** : une bibliothèque qui écrit ses styles doit passer par le module de l'étape 3, un script doit passer par `next/script` (jamais une balise `<script>` écrite à la main).
 
 En échange, un script injecté par une faille (XSS) ne s'exécute plus : il lui manque le nonce de la visite. La CSP du squelette, sans cette recette, bloque déjà les scripts venus d'autres sites, mais pas un script écrit dans la page.
 
-Dites-le à la personne avec ces mots, et appliquez la recette seulement si elle l'accepte.
+Expliquer ce prix et cet échange à la personne avec ces mots ; appliquer la recette seulement si elle l'accepte.
 
 ## Prérequis
 
 - Squelette du pack avec, dans `next.config.ts`, la CSP construite dans `const csp`, et `src/lib/securite/zod-sans-eval.ts` (pulse-next 0.70.0 ou plus : sinon, note de migration de cette version).
-- La recette `connexion` pour le `proxy.ts` de l'étape 1 ; sans elle, la version courte donnée à la même étape.
-- **Pas encore avec la recette `langues`** : son proxy passe la main à next-intl, qui ne transmet pas le nonce. Non essayé.
+- La recette `connexion` pour le `proxy.ts` de l'étape 1 ; sans elle, prendre la version courte de la même étape.
+- **À appliquer seulement sans la recette `langues`** : son proxy passe la main à next-intl, qui ne transmet pas le nonce (combinaison non essayée).
 - Aucun paquet de plus : Web Crypto pour le nonce, `CSPProvider` de Base UI (déjà dans le squelette).
 - Vérifiée automatiquement par la CI du pack (chaîne `connexion,csp-stricte` de `verifier-recettes.js`) : contrôles, types, tests unitaires, construction. Le parcours de bout en bout `e2e/csp-stricte.spec.ts` est essayé à la main (dates dans « Sources »).
 
@@ -90,7 +90,7 @@ Le code des tests : `pulse-aidd pile recette csp-stricte tests`
 - **Deux politiques dans le même en-tête** : le navigateur applique les deux. Celle de `next.config.ts` garde les sources (`connect-src`, `frame-src`, `frame-ancestors 'none'`…) ; celle du nonce refuse tout script et tout `<style>` sans nonce.
 - **Nonce de 128 bits**, tiré à chaque visite par Web Crypto ; jamais gardé, jamais réutilisé.
 - **Attributs `style="…"` permis** (`style-src-attr 'unsafe-inline'`) : React en écrit partout ; sans sélecteur ni `@import`, ils ne peuvent rien exfiltrer. Un gestionnaire `onload="…"` reste bloqué.
-- **Le module `style-nonce`** ne couvre que les `<style>` créés par du code ; le HTML injecté (`innerHTML`, `dangerouslySetInnerHTML`) reste bloqué.
+- **Module `style-nonce`** : il couvre seulement les `<style>` créés par du code ; ceux du HTML injecté (`innerHTML`, `dangerouslySetInnerHTML`) restent bloqués.
 - **Pages connectées** : toujours `private, no-store` (rendues à chaque visite, le nonce ne se partage pas).
 
 ## Pièges connus
@@ -99,11 +99,11 @@ Le code des tests : `pulse-aidd pile recette csp-stricte tests`
 - **Page qui reste prérendue (○ dans la sortie de `npm run build`)** : ses scripts n'ont pas de nonce et la page ne réagit plus. Toutes les pages doivent être ƒ.
 - **Nonce absent des scripts alors que l'en-tête en a un** : la politique du nonce doit venir en premier dans l'en-tête ; Next.js lit le premier `script-src`.
 - **`<script>` écrit à la main dans une page** : bloqué. Passer par `next/script`, qui reçoit le nonce.
-- **Bibliothèque qui écrit son `<style>` à son chargement** (sonner, vaul) : importée avant `style-nonce`, ses styles sont bloqués sans erreur visible ailleurs que dans la console.
-- **Composant qui affiche des messages en dehors du layout** (`global-error.tsx`) : il ne charge pas `style-nonce` ; ses `<style>` créés seraient bloqués.
+- **Bibliothèque qui écrit son `<style>` à son chargement** (sonner, vaul) : si elle est importée avant `style-nonce`, ses styles sont bloqués, avec une erreur dans la seule console.
+- **Composant qui affiche des messages en dehors du layout** (`global-error.tsx`) : il ne charge pas `style-nonce` ; les `<style>` qu'il crée sont bloqués.
 - **Navigateurs anciens** (Safari avant 15.4, Firefox avant 108) : ils ignorent `style-src-attr` et bloquent les attributs `style`. La mise en page s'y dégrade.
 - **Blocage « script-src eval » à chaque formulaire** : zod essaie `Function("")` ; `src/lib/securite/zod-sans-eval.ts` du squelette manque (note de migration de pulse-next 0.70.0).
-- **Développement** : la politique du nonce n'est pas servie (`npm run dev`). Vérifier sur le site construit.
+- **Développement** (`npm run dev`) : la politique du nonce n'est pas servie. Vérifier sur le site construit.
 
 ## Sources
 

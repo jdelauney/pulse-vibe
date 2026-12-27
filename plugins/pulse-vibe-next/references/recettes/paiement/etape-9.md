@@ -134,7 +134,7 @@ export async function StatutPaiementContainer({
 }
 ```
 
-Les pages restent fines : elles rendent les containers, celui qui lit des données sous `<Suspense>`. `formaterMontant` vient de `src/lib/helpers/format/format.ts` (recette `liste`) ; sans cette recette, créez ce fichier :
+Chaque page rend seulement un container, sous `<Suspense>` car il lit des données. `formaterMontant` vient de `src/lib/helpers/format/format.ts` (recette `liste`) ; sans cette recette, créer ce fichier :
 
 <!-- fichier: src/lib/helpers/format/format.ts -->
 ```ts

@@ -1,6 +1,6 @@
 ### 5. Le hook de protection
 
-Appelé par le container. Il demande le jeton, garde la référence du champ piège, et donne `champs()` : les valeurs de protection à ajouter aux données envoyées (`{ ...valeurs, ...protection.champs() }`). Cela fonctionne avec TanStack Form comme avec un formulaire simple.
+Le container appelle ce hook. Le hook demande le jeton, garde la référence du champ piège et donne `champs()` : les valeurs de protection à ajouter aux données envoyées (`{ ...valeurs, ...protection.champs() }`), avec TanStack Form comme avec un formulaire simple.
 
 <!-- fichier: src/hooks/use-protection-formulaire.ts -->
 ```ts

@@ -7,7 +7,7 @@
 - Squelette du pack avec `src/lib/securite/adresse-web.ts` (pulse-next 0.60.0 ou plus : sinon, note de migration de cette version).
 - La recette `connexion` est faite pour l'exemple de l'étape 3 (`actionConnectee`). Les étapes 1 et 2 n'en dépendent pas.
 - Aucun paquet de plus : `node:net`, `node:dns`, `node:http` et `node:https`.
-- Vérifiée automatiquement par la CI du pack (chaîne `connexion,adresse-externe` de `verifier-recettes.js`) : contrôles, types, tests unitaires (dont un serveur local qui joue les sites), construction.
+- Vérifiée par la CI du pack (chaîne `connexion,adresse-externe` de `verifier-recettes.js`) : contrôles, types, tests unitaires (dont un serveur local qui joue les sites), construction.
 
 ## Variables d'environnement
 
@@ -83,22 +83,21 @@ Le code des tests : `pulse-aidd pile recette adresse-externe tests`
 
 ## Points de sécurité
 
-- **Jugée sur l'adresse IP**, après la résolution du nom, et la connexion se fait sur l'adresse jugée : ni un nom qui pointe vers le réseau interne, ni un nom qui change d'adresse entre deux résolutions ne passent.
-- **Toutes les adresses d'un nom** sont vérifiées : une seule adresse interne parmi elles, et tout est refusé.
+- **Jugée sur l'adresse IP**, après la résolution du nom, et la connexion se fait sur l'adresse jugée : un nom qui pointe vers le réseau interne ou qui change d'adresse entre deux résolutions est refusé.
+- **Toutes les adresses d'un nom** sont vérifiées : une seule adresse interne parmi elles fait tout refuser.
 - **IPv4 et IPv6**, adresses IPv4 écrites en IPv6 (`::ffff:127.0.0.1`) et formes abrégées (`http://2130706433/`, normalisée en `127.0.0.1`) comprises.
 - **Redirections** : 3 au plus, chacune revérifiée comme une nouvelle adresse.
 - **Limites** : 5 secondes, 1 Mo (512 Ko pour l'aperçu), ports 80 et 443, sans identifiant dans l'adresse.
 - **Même message** pour un refus, un délai dépassé et un site injoignable : la réponse ne sert pas à sonder le réseau.
 - **Contenu reçu** : du texte affiché comme du texte ; jamais inséré en HTML, jamais exécuté.
-- **Liste de sites** (`sitesPermis`) quand l'usage le permet (vidéos d'un seul service, API connue) : la protection la plus forte.
+- **Liste de sites** (`sitesPermis`) : la protection la plus forte ; la donner dès que les sites sont connus d'avance (vidéos d'un seul service, API connue).
 
 ## Pièges connus
 
-- **`fetch(adresse)`** avec une adresse saisie : il suit les redirections et résout le nom lui-même, sans contrôle. Toujours `recupererAdresse`.
-- **Vérifier le nom, puis appeler `fetch`** : le nom peut changer d'adresse entre les deux (« DNS rebinding »). La vérification doit être celle de la connexion, comme ici.
-- **Proxy sortant** (variable `HTTP_PROXY` de certains hébergeurs) : la connexion passe alors par lui, qui résout le nom à sa façon. `node:http` ne lit pas cette variable ; ne pas y ajouter de proxy.
+- **`fetch(adresse)`** avec une adresse saisie : il suit les redirections et résout le nom lui-même, sans contrôle. Appeler toujours `recupererAdresse`.
+- **Proxy sortant** (variable `HTTP_PROXY` de certains hébergeurs) : le proxy résoudrait lui-même le nom, hors de la vérification. `node:http` ne lit pas cette variable ; garder la connexion sans proxy.
 - **Message d'erreur détaillé** (« connexion refusée », « délai dépassé ») renvoyé à la personne : il dirait quels ports sont ouverts sur le réseau interne.
-- **Adresse en `https` vers un certificat invalide** : refusée par Node, comme une panne. Ne pas désactiver la vérification des certificats.
+- **Adresse en `https` vers un certificat invalide** : refusée par Node, comme une panne. Garder la vérification des certificats active.
 
 ## Sources
 

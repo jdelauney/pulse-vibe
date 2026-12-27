@@ -22,7 +22,7 @@ describe("Référencement des pages publiques", () => {
 
 ### Intégration (la base de test)
 
-Le repository est testé sur une base en mémoire (`creerBaseDeTest()`) : une réalisation publiée est trouvée avec sa date, un brouillon et un `slug` inconnu n'existent pas pour le public, la liste ne contient que les publiées, la plus récente d'abord.
+Sur une base en mémoire (`creerBaseDeTest()`) : une réalisation publiée est trouvée avec sa date, un brouillon et un `slug` inconnu n'existent pas pour le public, la liste ne contient que les publiées, la plus récente d'abord.
 
 <!-- fichier: src/db/realisations/__tests__/realisation.repository.test.ts -->
 ```ts
@@ -100,7 +100,7 @@ describe("DrizzleRealisationRepository", () => {
 
 `e2e/referencement.spec.ts` du squelette : robots.txt (200, ligne `Sitemap:` complète), sitemap.xml, adresse inconnue en 404, titre, adresse officielle et image de partage dans `<head>` de l'accueil.
 
-`e2e/realisations.spec.ts` (étapes 5 et 6) prouve le vrai 404 d'un `slug` inconnu, avec le `User-Agent` de Googlebot aussi, et la date `lastmod` du sitemap. Prérequis : une base qui contient les migrations et **une réalisation publiée** (`publiee = true`) de slug `table-en-chene` (insertion SQL ou écran d'administration du projet ; changer `SLUG_PUBLIE` pour un autre slug), avec `DATABASE_URL` renseignée. Cette base est une base de test ou une branche Neon : jamais la production. Le test cible la version construite, celle que reçoivent les robots : `CI=1 npx playwright test e2e/realisations.spec.ts` construit le site, le démarre, puis lance les tests.
+`e2e/realisations.spec.ts` (étapes 5 et 6) prouve le vrai 404 d'un `slug` inconnu, avec le `User-Agent` de Googlebot aussi, et la date `lastmod` du sitemap. Prérequis : une base qui contient les migrations et **une réalisation publiée** (`publiee = true`) de slug `table-en-chene` (insertion SQL ou écran d'administration du projet ; pour un autre slug, changer `SLUG_PUBLIE`), avec `DATABASE_URL` renseignée. Prendre une base de test ou une branche Neon, jamais la production. Le test cible la version construite, celle que reçoivent les robots : `CI=1 npx playwright test e2e/realisations.spec.ts` construit le site, le démarre, puis lance les tests.
 
 <!-- fichier: e2e/realisations.spec.ts -->
 ```ts

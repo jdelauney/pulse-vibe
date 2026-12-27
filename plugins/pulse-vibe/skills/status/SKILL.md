@@ -17,7 +17,7 @@ Répondre à « Où en suis-je ? » : les étapes faites, les tâches à faire, 
 
 Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte status` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-Cette commande **lit et résume**. Elle modifie seulement quatre choses, chaque fois avec l'accord de la personne : elle efface un travail en cours devenu sans objet (ligne `ancien: oui` de `pulse-aidd etat`), retire le repère d'une réalisation interrompue (ligne `realisation: perimee`), supprime les worktrees dont le travail est déjà fusionné (§ Worktrees) et, avec l'argument `ligne`, règle la ligne d'état (§ La ligne d'état).
+Cette commande **lit et résume**. Elle modifie seulement cinq choses, chaque fois avec l'accord de la personne : elle efface un travail en cours devenu sans objet (ligne `ancien: oui` de `pulse-aidd etat`), retire le repère d'une réalisation interrompue (ligne `realisation: perimee`), supprime les worktrees dont le travail est déjà fusionné, supprime une branche déjà fusionnée (§ Worktrees) et, avec l'argument `ligne`, règle la ligne d'état (§ La ligne d'état).
 
 ## Contexte
 
@@ -25,8 +25,8 @@ Argument : `$ARGUMENTS` (vide : le tableau de bord ; `ligne` ou `ligne retirer` 
 
 ## Processus
 
-1. **Tableau** : lancer `pulse-aidd etat --tableau`. Ses lignes donnent tout le tableau de bord, sans autre lecture : l'avancement (`etapes`, `mvp`), la prochaine étape (`prochaine`, `raison`, `regle`, `aussi`), le travail en cours (`attente`, `ancien`, `dossier`, `questions`, `realisation`), puis une ligne par élément du format ci-dessous (`projet`, `pile`, `rythme`, `groupe`, `tache`, `plan`, `git`, `sessions`, `worktree`, `branche-fusionnee`, `menage`, `ci`, `en-ligne`, `referencement`, `seo-suivi`, `revue`, `securite`, `memoire`). Avec la clé `questions`, lire seulement la section « Questions en attente » des plans pour nommer l'US. Une ligne `tableau: illisible` ou `suivi: illisible` : la prochaine étape reste valable ; le dire en une ligne, avec sa raison, et marquer « illisible » les éléments concernés.
-2. **CI** : si `ci:` n'est pas `aucune` et que l'outil est connecté, lire le dernier passage (`gh run list --limit 1`, ou `glab ci status`). Un dernier passage en échec devient la prochaine étape quand `regle` vaut R21 à R24 (le verdict passe alors dans « Aussi »), sinon la tête de « Aussi » : `/pulse:fix` avec le message de l'étape en échec. Une CI en échec ne reste jamais cachée derrière une étape de réalisation.
+1. **Tableau** : lancer `pulse-aidd etat --tableau`. Ses lignes donnent tout le tableau de bord, sans autre lecture : l'avancement (`etapes`, `mvp`), la prochaine étape (`prochaine`, `raison`, `regle`, `aussi`), le travail en cours (`attente`, `ancien`, `dossier`, `questions`, `realisation`), puis une ligne par élément du format ci-dessous (`projet`, `pile`, `rythme`, `groupe`, `tache`, `plan`, `git`, `sessions`, `worktree`, `branche-fusionnee`, `menage`, `ci`, `en-ligne`, `referencement`, `seo-suivi`, `revue`, `securite`, `memoire`). Avec la clé `questions`, lire seulement la section « Questions en attente » des plans pour nommer l'US. Avec une ligne `tableau: illisible` ou `suivi: illisible` : le dire en une ligne avec la raison donnée, marquer « illisible » les éléments concernés, et garder la prochaine étape, qui reste valable.
+2. **CI** : si `ci:` n'est pas `aucune` et que l'outil est connecté, lire le dernier passage (`gh run list --limit 1`, ou `glab ci status`). Un dernier passage en échec devient la prochaine étape quand `regle` vaut R21 à R24 (le verdict passe alors dans « Aussi »), sinon la tête de « Aussi » : `/pulse:fix` avec le message de l'étape en échec. Toujours montrer une CI en échec, même pendant une réalisation.
 3. **Réalisation interrompue** : avec la ligne `realisation: perimee` (une réalisation arrêtée depuis plusieurs heures sans se terminer), le dire en une phrase et demander (AskUserQuestion) « La reprendre : tapez `/pulse:spirc US-XXX` (Recommandé) » (ou `/pulse:implement US-XXX <Tn>` quand le repère nomme une tâche) / « La considérer comme terminée » (`pulse-aidd realisation fin`).
 
 ### Format de réponse
@@ -62,17 +62,19 @@ Mémoire  : ✅ branchée · glossaire 8 mots · 1 décision (ou « ⚠️ non b
    Aussi : <lignes aussi, séparées par « · »>   (ligne absente s'il n'y en a pas)
 ```
 
-La prochaine étape conseillée est celle de `pulse-aidd etat` (lignes `prochaine`, `raison` et `aussi`), la même que celle de `/pulse:init`, signaux de suivi du référencement compris (règle R24 : `/pulse:seo lancer`, `/pulse:search-console relier`, `/pulse:seo audit`, `/pulse:search-console suivre`), puis la CI de l'étape 2. Avec `ancien: oui`, demander d'abord si ce travail est toujours d'actualité ; sinon, l'effacer (`pulse-aidd travail-fini <dossier>`, avec la valeur de la ligne `dossier` ; sans cette ligne, `pulse-aidd travail-fini`).
+La prochaine étape conseillée est celle de `pulse-aidd etat` (lignes `prochaine`, `raison` et `aussi`), la même que celle de `/pulse:init`, signaux de suivi du référencement compris (règle R24 : `/pulse:seo lancer`, `/pulse:search-console relier`, `/pulse:seo audit`, `/pulse:search-console suivre`), puis la CI de l'étape 2. Avec `ancien: oui`, demander d'abord si le travail en cours est toujours d'actualité ; s'il ne l'est plus, l'effacer (`pulse-aidd travail-fini <dossier>`, avec la valeur de la ligne `dossier` ; sans cette ligne, `pulse-aidd travail-fini`).
 
 ### Worktrees
 
-Après l'affichage, seulement si une ligne `worktree` est dans ce cas :
+Après l'affichage, pour chaque ligne `worktree`, selon son cas :
 
-- **`fusionne=oui modifies=0`** : demander (AskUserQuestion) « Supprimer les dossiers à part déjà rassemblés (Recommandé) » / « Les garder », en les nommant. Si oui, pour chacun : `git worktree remove .claude/worktrees/<nom>` puis `git branch -d <branche>` (jamais `--force` ni `-D` : si Git refuse, le dire et en rester là). Une session peut encore travailler dedans : avec `sessions` supérieur à 0, le rappeler dans la question.
+- **`fusionne=oui modifies=0`** : demander (AskUserQuestion) « Supprimer les dossiers à part déjà rassemblés (Recommandé) » / « Les garder », en les nommant. Si oui, pour chacun : `git worktree remove .claude/worktrees/<nom>` puis `git branch -d <branche>` (jamais `--force` ni `-D` : si Git refuse, le dire et en rester là). Avec `sessions` supérieur à 0, rappeler dans la question qu'une session travaille peut-être encore dans ce dossier.
 - **`fusionne=non`** : le garder, et le signaler avec la façon de reprendre : « travail en cours dans le dossier à part `us-xxx-<nom>` : `/pulse:spirc US-XXX` (Pulse propose d'y revenir) pour continuer et le rassembler ».
 - **`fusionne=oui` avec des modifications** : le garder ; le signaler (« des changements y restent, non enregistrés »).
 
-Une ligne `branche-fusionnee` (branche `feat/us-…` sans dossier à part, déjà fusionnée dans la branche du dossier principal, après `git pull` si la demande de fusion a été acceptée sur le site) : proposer de la supprimer (`git branch -d`, jamais `-D`). Une demande de fusion encore ouverte pour un plan terminé (`gh pr view`, `glab mr view`) : rappeler à la personne que cette proposition attend d'être acceptée sur le site du dépôt.
+Une ligne `branche-fusionnee` (branche `feat/us-…` sans dossier à part, déjà fusionnée dans la branche du dossier principal ; une fusion acceptée sur le site se voit seulement après `git pull`) : proposer de supprimer cette branche (`git branch -d`, jamais `-D`).
+
+Une demande de fusion encore ouverte pour un plan terminé (`gh pr view`, `glab mr view`) : rappeler à la personne que cette proposition attend d'être acceptée sur le site du dépôt.
 
 **Travail en parallèle** : quand la prochaine étape conseillée porte sur une US dont la ligne `plan` cite une US `parallele` encore à faire, sans tâche `en-cours` ni ligne `worktree`, ajouter sous la ligne « Prochaine étape » : « 💡 En parallèle, dans une deuxième session Claude Code : `/pulse:spirc US-004` (Pulse proposera un dossier à part) ». Une proposition seulement : la personne la lance elle-même.
 

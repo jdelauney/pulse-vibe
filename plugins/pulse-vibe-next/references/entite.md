@@ -1,12 +1,12 @@
 # Générer une entité (`pulse-aidd pile entite`)
 
-**Tout le code d'un type d'information de la spec, écrit d'un coup** : liste filtrée, triée et paginée, création, modification, suppression, avec leurs tests. Le code est celui de la recette `liste`, déjà vérifié, généralisé à 7 types de champs. L'IA écrit ensuite seulement l'écart avec la spec (règle métier, libellé, écran particulier).
+**Tout le code d'un type d'information de la spec, écrit d'un coup** : liste filtrée, triée et paginée, création, modification, suppression, avec leurs tests. Le code est celui de la recette `liste`, généralisé à 7 types de champs. Écrire ensuite seulement l'écart avec la spec (règle métier, libellé, écran particulier).
 
 Prérequis : le squelette et la recette `connexion` (chaque ligne appartient à la personne connectée) ; pour `"acces": "admin"`, la recette `admin` en plus (l'administration du site gère toutes les lignes).
 
 ## 1. La description
 
-Un fichier JSON, écrit d'après les « Informations manipulées » de la spec, hors des dossiers du code (par exemple `aidd_docs/tasks/<epic>/facture.entite.json`) :
+Écrire un fichier JSON d'après les « Informations manipulées » de la spec, hors des dossiers du code (par exemple `aidd_docs/tasks/<epic>/facture.entite.json`) :
 
 ```json
 {
@@ -50,7 +50,7 @@ Chaque champ : `nom` (camelCase sans accent : `dateEcheance`), `libelle` (le tex
 | `choix` | `valeurs` (2 au moins : `{ "cle": "Libellé" }`), `defaut` (la première valeur sinon) | énumération de la base | liste déroulante ; filtre de la liste ; badge |
 | `oui-non` | `defaut` (`false` sinon) | `boolean` | case à cocher |
 
-Un champ sans `"obligatoire": true` est facultatif : vide, il s'enregistre vide (`null`). Les colonnes `id`, `utilisateur_id` et `cree_le` s'ajoutent d'office : donnez aux champs un autre nom que `id`, `utilisateurId`, `creeLe`, `recherche`, `tri` et `page` (déjà pris par ces colonnes et par l'adresse de la liste). La description est contrôlée avant toute écriture : chaque problème est nommé, en français.
+Un champ sans `"obligatoire": true` est facultatif : vide, il s'enregistre vide (`null`). Les colonnes `id`, `utilisateur_id` et `cree_le` s'ajoutent d'office : donner aux champs un autre nom que `id`, `utilisateurId`, `creeLe`, `recherche`, `tri` et `page` (déjà pris par ces colonnes et par l'adresse de la liste). La description est contrôlée avant toute écriture : chaque problème est nommé, en français.
 
 ## 2. Lancer
 
@@ -59,9 +59,9 @@ pulse-aidd pile entite aidd_docs/tasks/<epic>/facture.entite.json --essai   # la
 pulse-aidd pile entite aidd_docs/tasks/<epic>/facture.entite.json --us US-003
 ```
 
-`--us` place l'étiquette d'US en tête du titre de chaque test de l'entité (« US-003 – … ») ; renommez ensuite les titres d'après les scénarios de la spec (`US-003-2 – …`). Le générateur écrit seulement des fichiers nouveaux : un fichier déjà présent arrête tout (la liste des conflits s'affiche, rien n'est écrit). Les aides communes (`src/lib/helpers/`) déjà présentes sont gardées telles quelles quand elles exportent ce dont l'entité a besoin. Les fichiers écrits passent ensuite par le Biome du projet (`biome check --write`).
+`--us` place l'étiquette d'US en tête du titre de chaque test de l'entité (« US-003 – … ») ; renommer ensuite les titres d'après les scénarios de la spec (`US-003-2 – …`). Le générateur écrit seulement des fichiers nouveaux : un fichier déjà présent arrête tout (la liste des conflits s'affiche, rien n'est écrit). Les aides communes (`src/lib/helpers/`) déjà présentes sont gardées telles quelles quand elles exportent ce dont l'entité a besoin. Les fichiers écrits passent ensuite par le Biome du projet (`biome check --write`).
 
-Puis les gestes affichés, dans l'ordre : composants shadcn qui manquent (`npx shadcn@latest add …`, en répondant non au remplacement de `button.tsx`), migration (`npm run db:generate`, relecture du SQL, `npm run db:migrate`), adresse ajoutée au `matcher` de `proxy.ts`, puis `npm run check`, `npm run typecheck`, `npm test`.
+Faire ensuite les gestes affichés, dans l'ordre : composants shadcn qui manquent (`npx shadcn@latest add …`, en répondant non au remplacement de `button.tsx`), migration (`npm run db:generate`, relecture du SQL, `npm run db:migrate`), adresse ajoutée au `matcher` de `proxy.ts`, puis `npm run check`, `npm run typecheck`, `npm test`.
 
 ## 3. Ce qui est écrit
 
@@ -76,12 +76,12 @@ Puis les gestes affichés, dans l'ordre : composants shadcn qui manquent (`npx s
 | Liste publique | `queries/lister-<pluriel>-publics.query.ts`, `sections/liste-publique-<pluriel>.tsx`, `containers/liste-publique-<pluriel>.container.tsx`, `app/(public)/<route>/page.tsx` et son `error.tsx` ; test du filtre dans celui du repository |
 | Aides communes | `src/lib/helpers/` : `pagination/`, `format/` (`format.ts`, `nombre.ts`), `formulaire/erreurs-de-champs.ts`, `saisie/saisie.ts` (euros ↔ centimes, jour saisi ↔ date) |
 
-Sans règle métier, les actions appellent directement le repository (architecture.md § 5). Une règle de la spec (un montant positif, une transition de statut) s'ajoute ensuite : méthode de l'entité, use-case qui reçoit le port, action qui l'appelle, et ses tests.
+Sans règle métier, les actions appellent directement le repository (architecture.md § 5). Une règle de la spec (un montant positif, une transition de statut) s'ajoute ensuite : méthode de l'entité, use-case qui reçoit le port, action qui appelle ce use-case, et leurs tests.
 
 ## 4. Limites
 
-- Une entité par domaine : `constants/erreur-messages.ts` est propre au domaine ; pour un second sujet du même domaine, le générateur signale ce fichier en conflit. Choisissez alors un autre domaine, ou écrivez le second sujet d'après le premier.
-- Pas de relation entre deux entités (une ligne de facture rattachée à sa facture) : la colonne et son choix s'ajoutent à la main.
+- Une entité par domaine : `constants/erreur-messages.ts` est propre au domaine ; pour un second sujet du même domaine, le générateur signale ce fichier en conflit. Choisir alors un autre domaine, ou écrire le second sujet d'après le premier.
+- Pas de relation entre deux entités (une ligne de facture rattachée à sa facture) : ajouter la colonne et son choix à la main.
 - Les montants sont positifs ou nuls ; un nombre est entier.
 - La liste publique montre les lignes les plus récentes d'abord, sans filtre ni tri à choisir ; elle n'existe pas pour les lignes d'une personne connectée, qui restent privées.
 

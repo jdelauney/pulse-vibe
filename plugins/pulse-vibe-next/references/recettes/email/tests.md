@@ -1,7 +1,7 @@
 
 ### Unitaires
 
-Les contenus d'e-mails sont composés par la classe `EmailsCompte`, sans état : aucune doublure nécessaire.
+`EmailsCompte` est sans état : aucune doublure nécessaire.
 
 <!-- fichier: src/core/compte/__tests__/emails-compte.rules.test.ts -->
 ```ts
@@ -59,11 +59,11 @@ describe("E-mails de compte", () => {
 });
 ```
 
-Le test de l'échec d'envoi (« L'échec de l'envoi lève une erreur de service « email » sans l'adresse ») est celui du transport, dans la recette `envoi-email`.
+Le test « L'échec de l'envoi lève une erreur de service « email » sans l'adresse » se trouve dans la recette `envoi-email` (transport).
 
 ### Intégration (Vitest et la base de test)
 
-better-auth tourne sur une base de test neuve ; `creerAuth` reçoit une doublure de l'envoyeur (une classe qui implémente `EnvoyeurEmail`) qui garde les messages au lieu de les envoyer, et une doublure du service des mots de passe compromis. Les liens et jetons viennent des e-mails gardés, comme pour une vraie personne.
+better-auth tourne sur une base de test neuve. `creerAuth` reçoit deux doublures : un `EnvoyeurEmail` qui garde les messages au lieu de les envoyer, et le service des mots de passe compromis. Les liens et jetons se lisent dans les e-mails gardés.
 
 <!-- fichier: src/adapters/auth/__tests__/auth-email.test.ts -->
 ```ts
@@ -419,11 +419,11 @@ describe("E-mails de compte", () => {
 
 ### Bout en bout (Playwright + Mailpit)
 
-Mailpit doit tourner, et le serveur lancé par Playwright doit utiliser `SMTP_HOST=localhost` et `SMTP_PORT=1025` (valeurs de `.env` en local). En CI, ajoutez le conteneur `axllent/mailpit` comme service, ports 1025 et 8025. Chaque test utilise une adresse unique : les tests restent indépendants sans vider Mailpit.
+Lancer Mailpit ; le serveur lancé par Playwright utilise `SMTP_HOST=localhost` et `SMTP_PORT=1025` (valeurs de `.env` en local). En CI, ajouter le conteneur `axllent/mailpit` comme service, ports 1025 et 8025. Chaque test utilise une adresse unique : inutile de vider Mailpit.
 
 L'aide `e2e/aides/mailpit.ts` (lecture de Mailpit) vient de la recette `envoi-email`.
 
-`e2e/aides/connexion.ts` remplace celui de la recette `connexion` : un nouveau compte confirme son adresse, puis se connecte, avant d'arriver sur « Mon compte ». Les tests qui appellent `connecterNouvelUtilisateur` continuent de fonctionner.
+Remplacer `e2e/aides/connexion.ts` (recette `connexion`) : un nouveau compte confirme son adresse, se connecte, puis arrive sur « Mon compte ». Les tests qui appellent `connecterNouvelUtilisateur` restent inchangés.
 
 <!-- fichier: e2e/aides/connexion.ts -->
 ```ts

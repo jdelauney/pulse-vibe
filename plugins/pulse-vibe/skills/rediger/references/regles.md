@@ -13,7 +13,7 @@ Pour `/pulse:rediger` et l'agent `pulse:redacteur`. Un texte de page (accueil, �
 
 ## Les faits
 
-Le texte emploie seulement les faits fournis par la personne ou présents dans le projet (brief, glossaire, pages existantes). Un fait manquant s'écrit « [à compléter : …] » et se demande à la personne. Un chiffre, un avis client ou une référence ne s'invente jamais.
+Le texte emploie seulement les faits fournis par la personne ou présents dans le projet (brief, glossaire, pages existantes). Écrire « [à compléter : …] » à la place d'un fait manquant et le demander à la personne. Ne jamais inventer un chiffre, un avis client ou une référence.
 
 ## Le contrôle
 
@@ -21,7 +21,7 @@ Le texte emploie seulement les faits fournis par la personne ou présents dans l
 
 - **Erreurs** : corrigées avant de présenter le texte, en suivant la consigne affichée.
 - **Avertissements** : jugés un par un ; corrigés, ou gardés avec une raison (un nom propre après deux-points, un mot employé dans son sens précis).
-- **Un constat faux** (un nom propre, un mot pris au sens littéral comme « naviguez dans le catalogue ») se garde sur sa ligne, avec sa raison : `<!-- garder LEX-007 : sens littéral, menu du site -->`. Le contrôle le range alors dans « gardé », hors du compte des erreurs, et la raison reste visible pour la relecture.
+- **Un constat faux** (un nom propre, un mot pris au sens littéral comme « naviguez dans le catalogue ») se garde sur sa ligne, avec sa raison : `<!-- garder LEX-007 : sens littéral, menu du site -->`. Le contrôle le range alors dans « gardé », hors du compte des erreurs.
 - **Après trois tours**, les erreurs qui restent sont présentées à la personne, avec la phrase et la consigne : elle choisit de corriger ou de garder.
 
 ## La relecture à la main
@@ -38,4 +38,4 @@ Ces règles demandent un jugement : le contrôle les liste sous « À relire ».
 
 ## Humaniser un texte existant
 
-Garder les faits et l'intention de l'original. La nouvelle version fait entre 0,8 et 1,5 fois sa longueur. Même contrôle, même relecture.
+Garder les faits et l'intention de l'original, sur 0,8 à 1,5 fois sa longueur. Appliquer le même contrôle et la même relecture.

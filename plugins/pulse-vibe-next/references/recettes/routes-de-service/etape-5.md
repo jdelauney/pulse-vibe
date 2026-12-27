@@ -1,8 +1,8 @@
 ### 5. Le rafraîchissement du cache à la demande
 
-Une page publique lue en cache (`"use cache"` et `cacheTag`, recette `seo`) se met à jour quand une action du site appelle `updateTag`. Quand le contenu change **ailleurs** (outil d'édition, import, script), ce service appelle cette route avec `REVALIDATION_SECRET`.
+Une page publique lue en cache (`"use cache"` et `cacheTag`, recette `seo`) se met à jour quand une action du site appelle `updateTag`. Quand le contenu change **ailleurs** (outil d'édition, import, script), l'outil qui l'a changé appelle cette route avec `REVALIDATION_SECRET`.
 
-La route accepte seulement les étiquettes de sa liste : un appelant ne vide pas tout le cache du site, et une étiquette inconnue répond 400. `revalidateTag(…, "max")` marque le contenu comme ancien ; la visite suivante le relit, sans attendre.
+La route accepte seulement les étiquettes de sa liste : un appelant ne vide pas tout le cache du site, et une étiquette inconnue répond 400. `revalidateTag(…, "max")` marque le contenu comme ancien ; la visite suivante reçoit encore l'ancien et lance la relecture ; celles d'après voient le nouveau.
 
 <!-- fichier: app/api/revalidation/route.ts -->
 ```ts

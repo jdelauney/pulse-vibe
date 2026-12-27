@@ -1,6 +1,6 @@
 <!-- Modèle Pulse de description de demande de fusion (PR).
 Remplir chaque section en suivant ses consignes, puis supprimer tous les commentaires.
-Titre de la demande (hors de ce texte) : court et parlant, même règles que la description d'un commit, 72 caractères au plus. -->
+Titre de la demande (hors de ce texte) : court et parlant, mêmes règles que la description d'un commit, 72 caractères au plus. -->
 
 ## Type de changement
 
@@ -14,7 +14,7 @@ Titre de la demande (hors de ce texte) : court et parlant, même règles que la 
 
 ## Description
 
-<!-- Le plus court possible. Ce qui change pour les utilisateurs de l'appli, pas le détail technique. Les points importants en **gras**. -->
+<!-- Le plus court possible : ce qui change pour les utilisateurs de l'appli, sans détail technique. Les points importants en **gras**. -->
 
 ## Ce qui change à l'usage
 
@@ -26,7 +26,7 @@ Titre de la demande (hors de ce texte) : court et parlant, même règles que la 
 
 ## Étapes pour tester
 
-<!-- Des cases à cocher, tirées des critères d'acceptation et de la section « Vérification » du plan. Uniquement le test fonctionnel, pas l'installation. Données fictives uniquement. -->
+<!-- Des cases à cocher, tirées des critères d'acceptation et de la section « Vérification » du plan. Le test fonctionnel seul, sans l'installation, avec des données fictives uniquement. -->
 
 - [ ] …
 

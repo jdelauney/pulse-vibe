@@ -6,7 +6,6 @@
 > La tâche « Mettre en ligne la première version » figure uniquement dans le plan de la **dernière US Indispensable du parcours** (`docs/user-stories.md`).
 > Statuts : `[ ]` à faire · `[~]` en cours · `[x]` terminé : c'est le tableau de suivi des tâches.
 > Une tâche qui attend une décision de la personne porte la sous-ligne facultative `En pause : Q<n> (votre décision)`.
-> Chaque tâche est petite (une seule chose visible à tester) et livre de la valeur (découpage vertical).
 
 ## Vue d'ensemble
 
@@ -94,7 +93,13 @@ Organisation générale : voir « Organisation des fichiers » dans `docs/techni
 |---|---|---|
 | | | |
 
-Classes et patrons de conception : {{ex. `Invoice` (entité, porte la règle « en retard ») · `PayInvoice` (cas d'usage, reçoit `InvoiceRepository` par son constructeur) · `DrizzleInvoiceRepository` (Repository)}}
+Composants (LRS, un dossier par niveau ; ou « aucun ») :
+
+| Composant | Niveau | Fichier |
+|---|---|---|
+| {{`FactureListe`}} | {{container, section, composite ou element}} | {{`…/sections/facture-liste.tsx`}} |
+
+Classes et patrons de conception (SOLID, hors des composants) : {{ex. `Invoice` (entité, porte la règle « en retard ») · `PayInvoice` (cas d'usage, reçoit `InvoiceRepository` par son constructeur) · `DrizzleInvoiceRepository` (Repository)}}
 
 ### Cas limites et états à couvrir
 

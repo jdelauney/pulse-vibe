@@ -1,6 +1,6 @@
 ### Option B pour MariaDB – la table, le centile et sa lecture
 
-Base MariaDB seulement, après l'option B : la table prend un identifiant tiré par l'application et une date en UTC à la milliseconde ; `p75ParPage` calcule le 75e centile avec `percentile_cont`, que MariaDB fournit en fonction de fenêtre (`over (partition by …)`) : une ligne par mesure, regroupée par `select distinct`.
+Base MariaDB seulement, en complément de l'option B. La table prend un identifiant tiré par l'application et une date en UTC à la milliseconde. `p75ParPage` calcule le 75e centile avec `percentile_cont`, que MariaDB fournit en fonction de fenêtre (`over (partition by …)`) : elle rend une ligne par mesure, et `select distinct` les regroupe.
 
 <!-- fichier: src/db/vitesse/mesure-vitesse.table.ts base: mariadb -->
 ```ts
@@ -36,7 +36,7 @@ export const mesuresVitesse = mysqlTable(
 
 <!-- commande: npm run db:generate base: mariadb -->
 
-Générez la migration (`npm run db:generate`), relisez le fichier SQL créé dans `drizzle/`, puis appliquez-la (`npm run db:migrate`).
+Générer la migration (`npm run db:generate`), relire le fichier SQL créé dans `drizzle/`, puis l'appliquer (`npm run db:migrate`).
 
 <!-- remplacer: src/db/vitesse/mesure-vitesse.repository.ts base: mariadb -->
 ```ts

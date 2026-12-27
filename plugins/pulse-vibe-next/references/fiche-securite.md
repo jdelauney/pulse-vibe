@@ -1,6 +1,6 @@
 # Modèle : docs/securite-next.md (fiche rendue par /pulse-next:securiser)
 
-Écrire pour la personne : phrases courtes, mots de tous les jours, une ligne par élément. Garder les titres.
+Écrire pour la personne : phrases courtes, mots de tous les jours, une ligne par élément. Garder les titres du modèle.
 
 ```markdown
 # Sécurité de l'application – <date>

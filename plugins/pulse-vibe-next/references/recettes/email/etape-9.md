@@ -54,7 +54,7 @@ export default function PageNouveauMotDePasse({
 }
 ```
 
-La page d'arrivée des liens de confirmation : better-auth y renvoie après le clic (`callbackURL`), avec `?error=…` si le lien a expiré ou ne vaut rien. Le lien confirme l'adresse sans ouvrir de session : la page invite à se connecter.
+La page d'arrivée des liens de confirmation : better-auth y renvoie après le clic (`callbackURL`), avec `?error=…` si le lien a expiré ou n'est pas valable. Le lien n'ouvre pas de session : la page invite à se connecter.
 
 <!-- fichier: src/features/compte/components/containers/adresse-verifiee.container.tsx -->
 ```tsx

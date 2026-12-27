@@ -25,11 +25,11 @@ export const config = {
 
 `getSessionCookie` regarde seulement si le cookie existe (il reconnaît aussi le préfixe `__Secure-` de la production). Il ne le valide pas : la vraie vérification reste dans `utilisateurConnecte()` et `actionConnectee`.
 
-Si la recette `langues` est appliquée, ajoutez plutôt l'adresse à `PAGES_CONNECTEES`, sans `/:path*` (étape 10 de `langues`).
+Si la recette `langues` est appliquée, ajouter l'adresse d'une page connectée à `PAGES_CONNECTEES`, sans `/:path*`, et non au `matcher` (étape 10 de `langues`).
 
 Le test `request.method === "GET"` laisse passer les actions. Une Server Action envoie un POST à l'adresse de la page : redirigée par le proxy, elle s'arrêterait sans aucun message (essai fait : réponse 307, formulaire muet).
 
-Les réponses de ces pages et de l'adresse de better-auth dépendent de la session : dans `next.config.ts`, ajoutez leurs adresses à `cheminsPrives` (aucun cache ne les garde) :
+Les réponses des pages connectées et de la route de better-auth dépendent de la session : dans `next.config.ts`, ajouter leurs adresses à `cheminsPrives` (aucun cache ne les garde) :
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts
@@ -38,5 +38,5 @@ Les réponses de ces pages et de l'adresse de better-auth dépendent de la sessi
   "/api/auth/:path*",
 ```
 
-Chaque page connectée ajoutée ensuite y ajoute aussi son adresse.
+Pour chaque page connectée créée ensuite, ajouter aussi son adresse à `cheminsPrives`.
 

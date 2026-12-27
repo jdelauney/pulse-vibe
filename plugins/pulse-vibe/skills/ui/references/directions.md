@@ -4,13 +4,13 @@
 
 ## Partir d'une idée
 
-Une famille donne un style ; l'idée fait qu'il appartient à ce projet. Pulse la propose, une phrase de description lui suffit.
+Une famille donne un style ; l'idée fait qu'il appartient à ce projet. Pulse propose l'idée, à partir d'une simple phrase de description s'il n'a rien d'autre.
 
 - **Ancrage** : ce que l'outil fait manipuler, et à qui. Prendre la première source qui donne une idée : ce que les documents ou l'entretien disent de particulier ; l'objet central et le geste principal (une tâche qu'on coche, un journal qu'on filtre) ; la situation d'usage (pressé, le soir, dix fois par jour) ; une image choisie pour cet objet (« un tableau de départs »), présentée comme un parti pris, jamais comme un fait sur la personne.
 - **Thèse** : l'ancrage et ce qu'il change à l'écran, puis la famille et le style qui servent. « Une tâche est une ligne qu'on raye : la liste occupe tout l'écran, ce qui est fait reste visible, barré (Technique, riche en données). »
-- **Test d'échange** : appliquée à un outil qui sert à autre chose, la thèse tient-elle encore ? Alors c'est un style : la réécrire.
+- **Test d'échange** : si la thèse tient encore pour un outil qui sert à autre chose, c'est un style, pas une idée : la réécrire.
 - **Décisions** : 4 au moins en vitrine, 2 en outil, tirées de l'ancrage : mise en page, typographie, couleur, forme, mouvement, mots.
-- **Signature** : un seul détail qu'on retient ; en outil, discret et utile au geste.
+- **Signature** : un seul détail qu'on retient ; en outil, il est discret et utile au geste.
 
 ## Choisir une famille
 
@@ -78,7 +78,7 @@ Un impact fort et une identité qu'on retient.
 - **Couleur** : la couleur partout, ou une couleur affirmée ; contrastes extrêmes (noir, blanc, une couleur saturée).
 - **Typographie** : une grotesque très grasse ou étroite, en très grand, pour les titres.
 - **Densité et forme** : asymétrie voulue, grilles cassées, blocs pleins.
-- **Mouvement** : rare et court.
+- **Mouvement** : effets courts et nets ; en vitrine, le système de `regles-ui.md` § 6.
 - **Références** : Gumroad, Mailchimp, la page d'accueil de Figma.
 - Elle bouscule les conventions visuelles ; contrastes, focus et lisibilité restent ceux de `regles-ui.md` § 7.
 

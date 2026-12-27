@@ -19,7 +19,7 @@ allowed-tools: Bash(pulse-aidd contexte memory) Bash(pulse-aidd agent memory-com
 
 Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte memory` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
 
-Appliquer aussi les « Règles de la mémoire projet » (chargées en fin de fichier, dans « Références de la commande ») pendant toute la commande.
+Appliquer de même les « Règles de la mémoire projet » (même endroit).
 
 ## Contexte
 
@@ -38,27 +38,27 @@ Prérequis commun : `CLAUDE.md` doit exister. Sinon, proposer `/pulse:init` et s
 ## Rôle
 
 La conversation principale lit le projet, montre chaque ajout ou correction et écrit après l'accord de la personne.
-- **`pulse:memory-compactor`** (action `compacter`) : resserre la mémoire sous la cible et la remet à jour ; s'il est indisponible, la conversation principale suit **strictement** ses consignes (`pulse-aidd agent memory-compactor`).
+- **`pulse:memory-compactor`** (action `compacter`) : resserre la mémoire sous la cible et la remet à jour.
 
 ## Processus
 
 ### Action `creer`
 
-**Projet qui contient du code sans `docs/technical.md`** : créer les fichiers qui manquent (étape 2) et brancher la mémoire (étape 5) ; puis proposer de taper `/pulse:tech` (il documente les outils observés dans le code), et ensuite de relancer `/pulse:memory creer` pour les conventions ; remplir tout de suite seulement si la personne le demande.
+**Projet qui contient du code sans `docs/technical.md`** : créer les fichiers qui manquent (étape 2) et brancher la mémoire (étape 5) ; puis proposer de taper `/pulse:tech` (il documente les outils observés dans le code), et ensuite de relancer `/pulse:memory creer` pour les conventions. Remplir les fichiers tout de suite (étapes 1, 3 et 4) seulement si la personne le demande.
 
-1. **Lire le projet** : `CLAUDE.md`, les documents de `docs/` (brief, PRD, user stories, spec, plan), `docs/technical.md` s'il existe, le code du projet en suivant son « Organisation des fichiers » (ou, à défaut, les dossiers de code observés : sources, schéma des données, code serveur, configuration), `git log --oneline -20`. Tirer de ces fichiers tout ce qu'ils permettent de savoir, plutôt que le demander.
-2. **Créer ce qui manque**, en gardant l'existant tel quel. Seulement pour un fichier absent, afficher son modèle et le créer d'après lui : `aidd_docs/memory/README.md` (`pulse-aidd modele aidd-memory-readme.md`), `aidd_docs/memory/project.md` (`pulse-aidd modele aidd-memory-project.md`), `aidd_docs/memory/technical.md` (`pulse-aidd modele aidd-memory-technical.md`), `aidd_docs/memory/glossary.md` (`pulse-aidd modele aidd-memory-glossary.md`) ; `aidd_docs/memory/internal/.gitkeep` et `aidd_docs/memory/external/.gitkeep` sont des fichiers vides.
+1. **Lire le projet** : `CLAUDE.md`, les documents de `docs/` (brief, PRD, user stories, spec, plan), `docs/technical.md` s'il existe, le code du projet en suivant son « Organisation des fichiers » (ou, à défaut, les dossiers de code observés : sources, schéma des données, code serveur, configuration), `git log --oneline -20`. Demander seulement ce que ces fichiers ne disent pas.
+2. **Créer ce qui manque**, en gardant l'existant tel quel. Pour chaque fichier absent, et seulement dans ce cas, afficher son modèle et créer le fichier d'après ce modèle : `aidd_docs/memory/README.md` (`pulse-aidd modele aidd-memory-readme.md`), `aidd_docs/memory/project.md` (`pulse-aidd modele aidd-memory-project.md`), `aidd_docs/memory/technical.md` (`pulse-aidd modele aidd-memory-technical.md`), `aidd_docs/memory/glossary.md` (`pulse-aidd modele aidd-memory-glossary.md`) ; créer vides `aidd_docs/memory/internal/.gitkeep` et `aidd_docs/memory/external/.gitkeep`.
 3. **Remplir** les fichiers créés, et ceux encore au modèle (sections vides, `{{…}}`), à partir de ce qui a été lu, selon les règles de la mémoire : la vision et le périmètre depuis le brief et le PRD ; dans `technical.md`, les conventions propres au projet, la sécurité propre et les pièges, observés dans le code et la conception des plans (la pile reste dans `docs/technical.md` et le bloc « Stack technique », écrits par `/pulse:tech`) ; les mots du métier depuis le brief et le code. Écrire uniquement ce que disent les fichiers et omettre le reste (y compris les `{{…}}`) ; signaler ces manques à la fin. Aucune convention propre observée : écrire dans « Conventions propres au projet » la ligne `- Aucune convention propre relevée (AAAA-MM-JJ).`, pour que la prochaine étape conseillée passe à la suite.
 4. **Montrer** le contenu proposé, fichier par fichier, en version courte. Demander (AskUserQuestion) : « Écrire tel quel (Recommandé) » / « Modifier quelque chose ».
-5. **Brancher la mémoire** : voir « Brancher et synchroniser » ci-dessous.
+5. **Brancher la mémoire** : appliquer « Brancher et synchroniser » ci-dessous.
 
 ### Action `actualiser`
 
 Modifier seulement après l'accord de la personne.
 
-1. **Lancer les contrôles** : `pulse-aidd memoire --controle` et `pulse-aidd memoire --a-revoir` (ce qu'ils relèvent, ancrage et archive : `pulse-aidd reference memory/controle-archive.md`). Leurs constats ouvrent la liste, tels quels, faits à revoir en tête.
+1. **Lancer les contrôles** : `pulse-aidd memoire --controle` et `pulse-aidd memoire --a-revoir` (ce qu'ils relèvent, ancrage et archive : `pulse-aidd reference memory/controle-archive.md`). Mettre leurs constats, tels quels, au début de la liste de l'étape 3, faits à revoir en tête.
 2. **Comparer** ensuite chaque fichier de `aidd_docs/memory/` avec le projet réel (`docs/`, code, `git log`), pour ce que les contrôles ne voient pas. Relever :
-   - une affirmation que le code ou les documents contredisent, ou devenue fausse ;
+   - une affirmation devenue fausse, ou que le code ou les documents contredisent ;
    - un fichier ou une commande cités mais introuvables ;
    - un fait présent à deux endroits (garder un seul endroit) ;
    - un choix, une convention ou un piège visibles dans le projet mais absents de la mémoire ;
@@ -75,7 +75,7 @@ Modifier seulement après l'accord de la personne.
 
 1. **Comprendre** ce qui est à retenir (l'argument, ou à défaut la conversation en cours). Si c'est flou, poser **une** question.
 2. **Écarter** ce qui sort du rôle de la mémoire : une préférence passagère, une note de travail, une chose que le code montre déjà, un secret. L'expliquer en une phrase.
-3. **Choisir la destination** avec le tableau « Où va chaque information » des règles. Pour une décision, vérifier les **3 conditions** d'un fichier de décision : seulement si elles sont réunies, l'écrire d'après son modèle (`pulse-aidd modele aidd-memory-decision.md`) ; sinon, une ligne datée suffit.
+3. **Choisir la destination** avec le tableau « Où va chaque information » des règles. Pour une décision, vérifier les **3 conditions** d'un fichier de décision : seulement si elles sont réunies, préparer ce fichier d'après son modèle (`pulse-aidd modele aidd-memory-decision.md`) ; sinon, préparer une ligne datée.
 4. **Vérifier les doublons et contradictions** : si la mémoire dit déjà la même chose, la garder telle quelle ; si elle dit le contraire, proposer de **remplacer** l'ancienne ligne, qui descend dans l'archive avec la date et la raison (`pulse-aidd reference memory/controle-archive.md`).
 5. **Montrer** la ligne exacte (ou le fichier de décision) et sa destination. Une décision suit le format des règles (date, « Pourquoi : », source) ; un fait qui vise un fichier précis porte son ancrage `(fichiers : … ; AAAA-MM-JJ)`. Demander : « Ajouter (Recommandé) » / « Modifier » / « Abandonner ».
 6. Écrire, puis « Brancher et synchroniser ».
@@ -84,17 +84,17 @@ Modifier seulement après l'accord de la personne.
 
 La mémoire chargée à chaque session occupe le contexte de chaque conversation : limites de **200 lignes** et **14 000 caractères** au total pour `aidd_docs/memory/*.md`, compactage proposé à **95 %** de l'une des deux, cibles **140 lignes** et **9 800 caractères** pour garder de la place.
 
-1. **Mettre la version actuelle à l'abri** : `git status --short -- aidd_docs/memory/` doit être vide, pour pouvoir revenir en arrière. Sinon, dire en une phrase que des changements de la mémoire ne sont pas encore enregistrés, proposer de taper `/pulse:commit` d'abord, et s'arrêter.
+1. **Vérifier que la version actuelle est enregistrée**, pour pouvoir revenir en arrière : si `git status --short -- aidd_docs/memory/` affiche des fichiers, dire en une phrase que des changements de la mémoire ne sont pas encore enregistrés, proposer de taper `/pulse:commit` d'abord, et s'arrêter.
 2. **Mesurer** : `pulse-aidd memoire` (lignes et caractères au total) et `wc -l aidd_docs/memory/*.md` (hors `README.md`).
 3. **Déléguer** au sous-agent **`pulse:memory-compactor`** : les limites et les cibles (ci-dessus), le nombre de lignes de chaque fichier et le total de caractères. S'il est indisponible, faire le travail soi-même en suivant **strictement** ses consignes (`pulse-aidd agent memory-compactor`), et le signaler.
 4. **Présenter** en langage simple : lignes avant → après, puis les changements regroupés (resserré, déplacé, corrigé, archivé), en commençant par les retraits et les corrections ; montrer `git diff --stat -- aidd_docs/memory/` et les fichiers créés. Signaler en premier un secret retiré ou une contradiction à trancher (la personne choisit, AskUserQuestion).
-5. **Faire valider** (AskUserQuestion) : « Garder la mémoire compactée (Recommandé) » / « Voir le détail d'abord » / « Revenir à la version d'avant ». Pour revenir : `git restore -- aidd_docs/memory/`, puis supprimer les fichiers créés par l'agent (listés dans sa réponse) en le disant.
+5. **Faire valider** (AskUserQuestion) : « Garder la mémoire compactée (Recommandé) » / « Voir le détail d'abord » / « Revenir à la version d'avant ». Pour revenir : `git restore -- aidd_docs/memory/`, puis supprimer les fichiers créés par l'agent (listés dans sa réponse) et dire lesquels.
 6. « Brancher et synchroniser », puis prochaine étape : `/pulse:commit` (message `docs: mémoire compactée`).
 
 ### Brancher et synchroniser (fin de chaque action)
 
 1. Lancer `pulse-aidd memoire`.
-2. Si la sortie indique que **le bloc mémoire est absent** de `CLAUDE.md` : remplacer l'ancienne section « Gestion de la mémoire (AIDD) » si elle existe, sinon l'ajouter dans la section « Architecture » (sinon en fin de fichier), d'après le modèle affiché seulement à ce moment (`pulse-aidd modele claude-bloc-memoire.md`). Laisser le reste de `CLAUDE.md` intact. Relancer `pulse-aidd memoire`.
+2. Si la sortie indique que **le bloc mémoire est absent** de `CLAUDE.md` : afficher seulement alors le modèle du bloc (`pulse-aidd modele claude-bloc-memoire.md`) et le placer au premier de ces endroits qui existe : à la place de l'ancienne section « Gestion de la mémoire (AIDD) », dans la section « Architecture », en fin de fichier. Laisser le reste de `CLAUDE.md` intact. Relancer `pulse-aidd memoire`.
 3. Si la sortie indique **un seul marqueur** : remettre la paire de marqueurs telle que dans le modèle, puis relancer.
 4. Vérifier que la liste affichée correspond aux fichiers de `aidd_docs/memory/`.
 5. Si la sortie signale la limite de taille et que l'action n'était pas `compacter` : proposer `/pulse:memory compacter`.

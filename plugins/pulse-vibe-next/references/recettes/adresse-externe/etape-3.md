@@ -1,8 +1,8 @@
 ### 3. Un exemple : l'aperçu d'un lien
 
-La personne connectée colle une adresse ; le site affiche le titre de la page. Exemple à adapter (import d'une image, lecture d'un flux) : seule la lecture du contenu change, `recupererAdresse` reste.
+La personne connectée colle une adresse ; le site affiche le titre de la page. Exemple à adapter (import d'une image, lecture d'un flux) : seule la lecture du contenu change ; garder `recupererAdresse`.
 
-Le titre est extrait du texte reçu, coupé à 200 caractères, et s'affiche comme du texte : React l'échappe. Jamais de `dangerouslySetInnerHTML` avec un contenu venu d'un autre site.
+Le titre, extrait du texte reçu et coupé à 200 caractères, s'affiche comme du texte : React l'échappe. Jamais de `dangerouslySetInnerHTML` avec un contenu venu d'un autre site.
 
 <!-- fichier: src/features/apercus/titre-de-page.ts -->
 ```ts
@@ -29,7 +29,7 @@ export function titreDePage(html: string): string | null {
 }
 ```
 
-L'action passe par `actionConnectee` : un visiteur sans compte ne fait pas travailler le serveur. Chaque appel va chercher une page sur un autre site : avec la recette `limite`, ajoutez une règle par compte (par exemple 20 aperçus par minute). Un refus ou une panne donnent le même message, sans détail : la réponse ne dit pas si une adresse interne existe.
+L'action passe par `actionConnectee` : un visiteur sans compte ne fait pas travailler le serveur. Chaque appel va chercher une page sur un autre site : avec la recette `limite`, ajouter une règle par compte (par exemple 20 aperçus par minute). Un refus et une panne donnent le même message, sans détail : la réponse ne dit pas si une adresse interne existe.
 
 <!-- fichier: src/features/apercus/actions/apercu-lien.action.ts -->
 ```ts

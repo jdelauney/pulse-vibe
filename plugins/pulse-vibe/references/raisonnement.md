@@ -1,6 +1,6 @@
 # Penser avant d'écrire (/pulse:brainstorm, /pulse:prd, /pulse:us, /pulse:nouveau)
 
-Le vrai risque d'un projet n'est pas la lenteur : c'est de construire vite une solution mal comprise. Ces commandes aident la personne à **raisonner sur son produit** et à trancher elle-même ce qui le structure, en respectant son temps : peu de questions ouvertes, bien choisies ; tout le reste en questions à choix.
+Le vrai risque d'un projet est de construire vite une solution mal comprise. Ces commandes aident la personne à **raisonner sur son produit** et à trancher elle-même ce qui le structure : peu de questions ouvertes, bien choisies ; tout le reste en questions à choix.
 
 On raisonne sur le **métier** : l'apprentissage de la programmation (notion du jour, quiz) attend la réalisation.
 
@@ -16,7 +16,7 @@ Une question clé déjà tranchée par un document (brief, glossaire, PRD, mémo
 
 ## 2. Des exemples, pas des recommandations
 
-Chaque question clé est suivie de 2 ou 3 exemples de réponses, annoncés ainsi : « Pour vous donner une idée, pas pour choisir à votre place : ». Ils servent à faire comprendre la question.
+Chaque question clé est suivie de 2 ou 3 exemples de réponses, annoncés ainsi : « Pour vous donner une idée, pas pour choisir à votre place : ».
 
 - Ils ont des **formes différentes** : une réponse courte, une détaillée, une qui part dans une autre direction.
 - Ils viennent de préférence d'**autres métiers** que celui de la personne (une boulangerie, un cabinet de kiné, une association sportive), pour qu'elle réponde pour son cas au lieu de recopier.
@@ -29,12 +29,12 @@ Après chaque réponse clé, en 3 lignes au plus :
 2. **Nommer l'hypothèse** que la réponse suppose : « Vous supposez que vos clients accepteront de créer un compte. »
 3. **Dire la conséquence en termes de projet** (US en plus, données personnelles à protéger, coût mensuel, délai), sans vocabulaire technique, et demander si c'est voulu.
 
-Une réponse qui contredit une réponse antérieure ou un document se signale aussitôt, factuellement : « Tout à l'heure, vous disiez X ; maintenant, Y. Lequel compte ? » Restez factuel : la réponse est prise au sérieux et vérifiée.
+Une réponse qui contredit une réponse antérieure ou un document se signale aussitôt, factuellement : « Tout à l'heure, vous disiez X ; maintenant, Y. Lequel compte ? »
 
 ## 4. Ne jamais bloquer
 
 À une question clé, la personne peut toujours répondre :
-- **« Je ne sais pas »** : présenter 2 ou 3 options avec leurs conséquences ; elle choisit (une recommandation est alors permise, en le disant). Sur ce que l'outil doit être, ces options partent de formes courantes, proposées seulement à ce moment : une page qui présente une activité, une prise de rendez-vous, un suivi interne, une vente en ligne ;
+- **« Je ne sais pas »** : présenter 2 ou 3 options avec leurs conséquences ; elle choisit (une recommandation est alors permise, annoncée comme telle). Si la question porte sur ce que l'outil doit être, partir de formes courantes, proposées seulement à ce moment : une page qui présente une activité, une prise de rendez-vous, un suivi interne, une vente en ligne ;
 - **« Décider plus tard »** : noter la question dans les « Questions ouvertes » du document, avec son impact, et continuer.
 
 Une réponse courte ou hésitante est une vraie réponse : la reformuler, sans insister.

@@ -1,6 +1,6 @@
 # La mémoire projet Pulse
 
-La mémoire projet, c'est ce que l'IA doit savoir **à chaque session** sans tout redécouvrir : les choix faits, les mots du métier, les pièges déjà rencontrés. Elle vit dans `aidd_docs/memory/` et appartient au projet (elle est enregistrée dans Git).
+La mémoire projet, c'est ce que l'IA doit savoir **à chaque session** : les choix faits, les mots du métier, les pièges déjà rencontrés. Elle vit dans `aidd_docs/memory/`, enregistrée dans Git.
 
 ## Comment elle se charge
 
@@ -10,7 +10,7 @@ aidd_docs/memory/internal/**     → lus seulement quand la tâche le demande
 aidd_docs/memory/external/**     → lus seulement quand la tâche le demande
 ```
 
-Le bloc mémoire de `CLAUDE.md` se trouve entre `<!-- pulse_memoire:debut -->` et `<!-- pulse_memoire:fin -->`. Il est rempli automatiquement à l'ouverture de chaque session, ou à la demande avec `pulse-aidd memoire`. **Laisser ce remplissage automatique l'écrire.**
+Le bloc mémoire de `CLAUDE.md` se trouve entre `<!-- pulse_memoire:debut -->` et `<!-- pulse_memoire:fin -->`. **Seul le remplissage automatique l'écrit**, à l'ouverture de chaque session ou à la demande avec `pulse-aidd memoire`.
 
 ## Où va chaque information
 
@@ -32,7 +32,7 @@ Une petite décision tient en **une ligne**, dans « Décisions importantes » d
 - **Ce que le code ne montre pas** : une intention, un choix et son *pourquoi*, une convention, un piège. Pointer vers le fichier plutôt que copier le code, un schéma ou l'arborescence.
 - **Un fait, un seul endroit.** S'il existe déjà ailleurs (mémoire ou `docs/`), y renvoyer au lieu de le recopier.
 - **Court** : des puces brèves, les noms de fichiers et de code entre backticks. Les fichiers chargés à chaque session restent sous **200 lignes et 14 000 caractères au total** : à 95 % de l'une des deux limites, le démarrage et `pulse-aidd memoire` le signalent ; proposer alors `/pulse:memory compacter`, dont l'agent resserre la mémoire et déplace le détail vers `internal/` ou `docs/`.
-- **L'état actuel seulement** : des sections remplies, chaque `{{…}}` remplacé, des faits acquis plutôt que des souhaits. Une information devenue fausse est corrigée ou supprimée.
+- **L'état actuel seulement** : des sections remplies, chaque `{{…}}` remplacé, des faits acquis plutôt que des souhaits. Corriger ou supprimer une information devenue fausse.
 - **Secrets et données personnelles réelles restent hors de la mémoire** : clé, mot de passe, nom ou email de client.
 - **En français**, en expliquant chaque terme technique : la personne doit pouvoir relire sa mémoire.
 - **La personne approuve** chaque ajout ou modification : montrer la ligne proposée et sa destination avant d'écrire.
@@ -43,7 +43,7 @@ Une petite décision tient en **une ligne**, dans « Décisions importantes » d
 - **Trancher** : quand plusieurs mots désignent la même chose, retenir le meilleur et lister les autres sous *À éviter*.
 - **Définitions courtes** : une ou deux phrases, ce que la chose **est**, plutôt que ce qu'elle fait.
 - **Seulement les mots du métier de ce projet** ; les termes techniques généraux (variable, base de données, API) restent en dehors.
-- **Uniquement le sens des mots** : les détails techniques vont dans la spec ; le glossaire reste une liste de définitions au propre.
+- **Uniquement le sens des mots** : les détails techniques vont dans la spec.
 - Format d'une entrée :
 
 ```
@@ -58,7 +58,7 @@ Proposer un fichier de décision **seulement si les trois conditions sont réuni
 
 1. **Difficile à défaire** : changer d'avis plus tard coûterait cher.
 2. **Surprenante sans contexte** : quelqu'un qui lit le code se demanderait « pourquoi ont-ils fait ça ? ».
-3. **Fruit d'un vrai choix** : il y avait de vraies alternatives, et on en a retenu une pour des raisons précises.
+3. **Fruit d'un vrai choix** : une option retenue parmi de vraies alternatives, pour des raisons précises.
 
 Sinon, une ligne dans la section « Décisions » suffit, ou rien du tout.
 

@@ -1,6 +1,6 @@
 ### Option A – Speed Insights de Vercel
 
-Seulement sur Vercel : hébergement docker ou serveur, l'option B.
+Seulement sur Vercel. Si l'hébergement est docker ou serveur : prendre l'option B.
 
 1. Dans Vercel : le projet → onglet **Speed Insights** → **Enable** (libellés à vérifier à l'écran).
 2. `npm install @vercel/speed-insights`.
@@ -34,6 +34,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
   ],
 ```
 
-5. `npm run build` (le composant gère seul son `<Suspense>` : la page d'accueil reste statique), `/pulse:commit`, puis mise en ligne (`/pulse:deploy`). En ligne, le script se charge depuis le site lui-même (`/_vercel/speed-insights/script.js`) : la CSP de production reste inchangée. Rien n'est mesuré en développement.
+5. Lancer `npm run build` (la page d'accueil reste statique : le composant gère seul son `<Suspense>`), `/pulse:commit`, puis `/pulse:deploy`. En ligne, le script se charge depuis le site lui-même (`/_vercel/speed-insights/script.js`) : la CSP de production reste inchangée. Rien n'est mesuré en développement.
 6. Les premières données apparaissent dans l'onglet Speed Insights après quelques visites réelles.
 

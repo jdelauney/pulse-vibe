@@ -12,7 +12,7 @@ Faits vérifiés le 2026-10-07 sur les pages des éditeurs. Chaque conseil donn�
 
 ## 2. Trois familles de robots
 
-Les dire toujours avec leur nom de famille :
+Nommer toujours un robot avec sa famille :
 - **ceux qui apprennent** (entraînement) : GPTBot, ClaudeBot, Meta-ExternalAgent, CCBot ; jetons Google-Extended et Applebot-Extended ;
 - **ceux qui cherchent** (index des réponses) : OAI-SearchBot, Claude-SearchBot, PerplexityBot, Meta-WebIndexer, Amzn-SearchBot ; et les moteurs classiques Googlebot, Bingbot, Applebot ;
 - **ceux qui viennent pour quelqu'un** (à la demande) : ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher, Amzn-User. Image : un coursier envoyé par un client.
@@ -23,7 +23,7 @@ Règle de robots.txt à connaître : un robot suit **seulement** le groupe le pl
 
 ## 3. La décision : la politique des robots
 
-Présenter les quatre choix **sans en recommander un** (AskUserQuestion, une question, quatre réponses), avec leurs conséquences honnêtes. Signaler B en le disant : « (le plus courant pour un site vitrine) ». La personne décide. Si une politique existe déjà dans `docs/seo.md`, l'afficher d'abord avec sa date.
+Si une politique existe déjà dans `docs/seo.md`, l'afficher d'abord avec sa date. Présenter les quatre choix **sans en recommander un** (AskUserQuestion, une question, quatre réponses), avec leurs conséquences. Ajouter à B la mention « (le plus courant pour un site vitrine) ». La personne décide.
 
 | Choix | Effet | Ce que la personne gagne | Ce qu'elle doit savoir |
 |---|---|---|---|
@@ -35,8 +35,8 @@ Présenter les quatre choix **sans en recommander un** (AskUserQuestion, une que
 Options, à proposer seulement si la personne s'y intéresse :
 - **Content-Signal** (`Content-Signal: search=yes, ai-input=yes, ai-train=no`) : une préférence déclarée dans robots.txt (proposée par Cloudflare, 2025-09-24), pas une protection.
 - **Amazonbot bloqué** en B : ligne `amazonbot: bloqué` du bloc `pulse-seo`.
-- **`nosnippet`** : retire la page des extraits **et** des réponses IA de Google. À noter comme décision (`nosnippet: oui`), sinon le contrôle IA7 le signale.
-- **llms.txt** : utile seulement pour un site de documentation lu par des assistants de code ; Google ne l'utilise pas, et une étude (Ahrefs, juin 2026) l'a trouvé rarement lu. Jamais présenté comme un levier de visibilité.
+- **`nosnippet`** : retire la page des extraits **et** des réponses IA de Google. Noter cette décision (`nosnippet: oui`), sinon le contrôle IA7 la signale.
+- **llms.txt** : utile seulement pour un site de documentation lu par des assistants de code ; Google ne l'utilise pas, et une étude (Ahrefs, juin 2026) l'a trouvé rarement lu. Ne jamais le présenter comme un levier de visibilité.
 
 ## 4. Appliquer
 
@@ -45,7 +45,7 @@ Options, à proposer seulement si la personne s'y intéresse :
    - avec un pack : ses consignes (« Pack de pile ») ;
    - sans pack : `pulse-aidd seo robots <A|B|C|D> --sitemap <adresse complète du sitemap> [--fermes /api/] [--signal "search=yes, ai-input=yes, ai-train=no"] [--bloquer-amazonbot]` affiche le texte de robots.txt pour cette politique ; le placer là où la pile sert robots.txt (documentation officielle).
    Montrer robots.txt à la personne avant de l'écrire.
-3. C : guider le réglage Search Console d'après `pulse-aidd reference search-console/search-console.md`, § 6. D : `noindex` sur toutes les pages, en plus de la connexion.
+3. Choix C : guider le réglage Search Console d'après `pulse-aidd reference search-console/search-console.md`, § 6. Choix D : mettre `noindex` sur toutes les pages, en plus de la connexion.
 4. **Preuve** : construire, servir, puis `pulse-aidd seo <adresse> --ia` : IA1 vert (robots.txt conforme), IA4 vert (le serveur répond aux robots autorisés).
 
 ## 5. Les contrôles IA du script
@@ -56,14 +56,13 @@ IA1 à IA12, avec la mise en garde sur IA4 : « Les contrôles du script » de `
 
 - Bing Webmaster Tools → AI Performance (citations dans Copilot, depuis février 2026) ; Search Console → impressions dans les fonctions d'IA générative.
 - Statistiques du site : `utm_source=chatgpt.com` (ChatGPT) ; référents `perplexity.ai`, `gemini.google.com`, `copilot.microsoft.com`, `claude.ai`.
-- Test manuel à 1 et 3 mois (référence « lancement », § 5). Les outils payants de suivi posent des questions en série : leurs chiffres varient beaucoup.
-- Les assistants ne s'interrogent pas par script : la personne pose ses questions elle-même.
+- Test manuel à 1 et 3 mois (référence « lancement », § 5). La personne pose ses questions elle-même, jamais un script. Les outils payants de suivi posent des questions en série : leurs chiffres varient beaucoup.
 
 ## 7. Le droit (information générale, pas un avis)
 
 - **Union européenne** : la fouille de textes et de données est permise sauf réserve « par des procédés lisibles par machine » (directive 2019/790, art. 4(3)). Le tribunal régional supérieur de Hambourg (10 décembre 2025, 5 U 104/24) a jugé qu'une phrase dans des conditions d'utilisation ne suffit pas : robots.txt, lui, est lisible par machine. Le code de bonnes pratiques des modèles d'IA à usage général (11 juillet 2025) engage ses signataires à respecter robots.txt.
 - **Suisse** : pas d'équivalent à ce jour ; un projet est en préparation. Une réserve dans robots.txt vaut pour les fournisseurs soumis au droit européen.
-- À retenir : refuser l'entraînement s'écrit dans robots.txt, pas dans les mentions légales ; cela vaut pour l'avenir.
+- À retenir : le refus de l'entraînement s'écrit dans robots.txt, pas dans les mentions légales, et vaut pour l'avenir.
 
 ## 8. Les croyances à corriger
 
@@ -84,4 +83,4 @@ IA1 à IA12, avec la mise en garde sur IA4 : « Les contrôles du script » de `
 
 ## 9. Délais
 
-robots.txt est relu en environ 24 heures (OpenAI, Meta) et jusqu'à 30 jours (Amazon) ; le réglage de Google se traite en quelques jours. Un agent qui s'annonce GPTBot n'est pas forcément OpenAI : les éditeurs publient la liste de leurs adresses IP.
+robots.txt est relu en environ 24 heures (OpenAI, Meta) et jusqu'à 30 jours (Amazon) ; le réglage de Google se traite en quelques jours. Un agent qui s'annonce GPTBot ne vient pas forcément d'OpenAI : le vérifier avec la liste d'adresses IP que publie l'éditeur.

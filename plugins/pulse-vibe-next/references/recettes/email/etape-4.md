@@ -1,6 +1,6 @@
 ### 4. better-auth
 
-Remplacez `src/adapters/auth/auth.adapter.ts` par la version ci-dessous. `creerAuth` reçoit maintenant l'envoi dans ses options (`envoyeur`, un `EnvoyeurEmail`) : l'adapter d'authentification ne connaît pas Nodemailer, et `getAuth()` lui passe `getEnvoyeurEmail()` (recette `envoi-email`). La configuration de better-auth reste celle de la bibliothèque : seul l'expéditeur d'e-mails est une classe.
+Remplacer `src/adapters/auth/auth.adapter.ts` par la version ci-dessous. `creerAuth` y reçoit l'envoyeur d'e-mails dans ses options (`envoyeur`, un `EnvoyeurEmail`), sans connaître Nodemailer ; `getAuth()` lui passe `getEnvoyeurEmail()` (recette `envoi-email`). La configuration de better-auth garde la forme de la bibliothèque : seul l'envoyeur d'e-mails est une classe.
 
 <!-- fichier: src/adapters/auth/auth.adapter.ts -->
 ```ts
@@ -212,7 +212,7 @@ Ce que changent ces options (noms vérifiés dans le code de better-auth 1.7.25)
 - `sendOnSignUp` : e-mail de confirmation à l'inscription. `sendOnSignIn` : nouvel e-mail si la personne se connecte sans avoir confirmé. `autoSignInAfterVerification: false` : le lien confirme l'adresse sans ouvrir de session ; better-auth renvoie vers `/adresse-verifiee`, où la personne se connecte. Un lien volé ne donne donc pas accès au compte.
 - `expiresIn` et `resetPasswordTokenExpiresIn` (1 heure chacun) : durée des liens, en secondes.
 - `revokeSessionsOnPasswordReset` : un nouveau mot de passe ferme les sessions ouvertes ailleurs.
-- `user.changeEmail` : la nouvelle adresse reçoit le lien de confirmation (`sendVerificationEmail`) ; l'adresse ne change qu'au clic. Adresse déjà prise : better-auth répond pareil et n'envoie rien. Le crochet `hooks.after` prévient l'ancienne adresse dans les deux cas.
+- `user.changeEmail` : la nouvelle adresse reçoit le lien de confirmation (`sendVerificationEmail`) ; l'adresse ne change qu'au clic. Si la nouvelle adresse est déjà prise : better-auth répond pareil et ne lui envoie rien. Le crochet `hooks.after` prévient l'ancienne adresse dans les deux cas.
 - `user.deleteUser` : la demande envoie un lien (1 heure) vers `/compte/supprimer?token=…` ; la page demande une dernière confirmation, puis l'action supprime le compte. better-auth efface la ligne `user` ; la base efface avec elle sessions, comptes et chaque table métier qui référence `user.id` avec `onDelete: "cascade"`.
 - `disabledPaths` : toutes les écritures passent par les actions validées ; restent ouverts les deux liens reçus par e-mail (`/verify-email`, `/reset-password/<jeton>`).
 - `tacheDeFond` : dans l'application, better-auth confie l'envoi à `after()` de Next.js ; la réponse part sans attendre le serveur SMTP, et sa durée ne révèle pas si un compte existe. Dans les tests, l'option est absente : l'envoi est attendu.

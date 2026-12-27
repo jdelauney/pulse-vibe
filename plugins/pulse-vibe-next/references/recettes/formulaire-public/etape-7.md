@@ -1,6 +1,6 @@
 ### 7. Les contrôles avant l'action
 
-`actionFormulairePublic(formulaire)` remplace `actionPublique` pour un formulaire public. Ses contrôles lisent les données brutes (`clientInput`), avant le schéma Zod : le champ piège, puis le jeton, puis la limite. Le schéma de l'action retire ensuite les champs de protection, et l'action reçoit des données propres.
+`actionFormulairePublic(formulaire)` remplace `actionPublique` pour un formulaire public. Ses contrôles lisent les données brutes (`clientInput`), avant le schéma Zod : le champ piège, puis le jeton, puis la limite. Le schéma de l'action retire ensuite les champs de protection.
 
 <!-- fichier: src/lib/formulaire-public.ts -->
 ```ts

@@ -1,6 +1,6 @@
 # Pack Pulse Next.js – pour /pulse:secrets
 
-L'index des variables du squelette et des recettes, une ligne chacune : de quoi remplir `docs/secrets.md`. La fiche d'une variable (chemin exact chez le fournisseur, effet, délai de grâce, préfixe attendu, test, traces) : `pulse-aidd pile secrets fiche <NOM>`, au moment où elle sert. Les libellés des tableaux de bord changent : en cas d'écart, la documentation officielle fait foi (règle 15).
+Remplir `docs/secrets.md` d'après cet index des variables du squelette et des recettes. Au moment de traiter une variable, lire sa fiche (chemin exact chez le fournisseur, effet, délai de grâce, préfixe attendu, test, traces) : `pulse-aidd pile secrets fiche <NOM>`. Les libellés des tableaux de bord changent : en cas d'écart, la documentation officielle fait foi (règle 15).
 
 ## Index des variables
 

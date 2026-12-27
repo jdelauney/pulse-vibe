@@ -4,7 +4,7 @@ Référence de `/pulse:perf`, valable pour toutes les technologies. Les correcti
 
 ## 1. Ce que l'on mesure, et pourquoi
 
-La vitesse sert **d'abord les visiteurs** : une page qui s'affiche vite, ne saute pas et réagit tout de suite garde ses visiteurs.
+La vitesse sert **d'abord les visiteurs**.
 
 Phrase juste sur Google, à reprendre telle quelle : « Google tient compte de l'expérience des vrais visiteurs, parmi beaucoup d'autres signaux ; la pertinence du contenu passe avant. Le score de la simulation Lighthouse n'est pas utilisé pour le classement. » Sources : developers.google.com/search/docs/appearance/page-experience (« There is no single signal », « Google Search always seeks to show the most relevant content, even if the page experience is sub-par »).
 
@@ -16,7 +16,7 @@ Trois mesures comptent pour les visiteurs (les **Core Web Vitals**) :
 | CLS (Cumulative Layout Shift) | Stabilité de la page | la page qui saute au moment où l'on veut cliquer |
 | INP (Interaction to Next Paint) | Réaction aux clics | le serveur du restaurant qui vous entend tout de suite, ou pas |
 
-En simulation, l'INP n'existe pas (il faut de vraies interactions) : on lit à sa place le **TBT** (« Blocages pendant le chargement »).
+En simulation, l'INP n'existe pas (il faut de vraies interactions) : lire à sa place le **TBT** (« Blocages pendant le chargement »).
 
 ## 2. Les seuils
 
@@ -32,7 +32,7 @@ En simulation, l'INP n'existe pas (il faut de vraies interactions) : on lit à s
 
 - Feux : 🟢 bon, 🟠 à améliorer, 🔴 mauvais. `pulse-aidd perf` les calcule.
 - Sur le terrain, une page « réussit » les Core Web Vitals quand **les trois** (LCP, INP, CLS) sont bons au **75e centile** des visites, séparément sur mobile et sur ordinateur (web.dev/articles/vitals).
-- Au-dessus de 90, le gain n'est plus perceptible pour les visiteurs : visez le vert, sans courir après le 100.
+- Viser le vert : au-dessus de 90, le gain n'est plus perceptible pour les visiteurs.
 - Score de performance (Lighthouse 10 à 13) : TBT 30 %, LCP 25 %, CLS 25 %, FCP 10 %, Speed Index 10 %.
 
 ## 3. Deux sources, toujours séparées
@@ -46,14 +46,14 @@ En simulation, l'INP n'existe pas (il faut de vraies interactions) : on lit à s
 
 - Chaque chiffre affiché dit sa source : « Simulation : téléphone moyen en 4G lente » ou « Vos vrais visiteurs (Chrome), sur 28 jours ». Un tableau présente une seule source.
 - **Pas de données CrUX** (`pulse-aidd perf terrain` répond « Pas encore de données ») : c'est normal pour un site récent ou peu visité. Proposer la mesure réelle (`/pulse:perf suivre`), qui donne des chiffres dès les premières visites.
-- **Navigations internes** : un site qui change de page sans recharger (application d'une seule page) n'est mesuré qu'au premier chargement par CrUX et la simulation.
-- Le terrain renvoyé par PageSpeed Insights est en sursis (retrait annoncé par Google, sans date) : `pulse-aidd perf` le garde à part dans le JSON (`terrainPsi`) ; lisez le terrain avec `pulse-aidd perf terrain`.
+- **Navigations internes** : CrUX et la simulation mesurent seulement le premier chargement d'un site qui change de page sans recharger (application d'une seule page).
+- Le terrain renvoyé par PageSpeed Insights est en sursis (retrait annoncé par Google, sans date) : `pulse-aidd perf` le garde à part dans le JSON (`terrainPsi`) ; lire le terrain avec `pulse-aidd perf terrain`.
 
 ## 4. Mesurer correctement
 
-**Les pages.** Une page par gabarit, 3 à 5 au total : l'accueil, une liste, un détail, une page publique de formulaire (contact, connexion). La personne valide la liste ; elle s'écrit dans « Pages suivies » de `docs/performance.md`, et chaque mesure reprend ces pages. Les pages réservées aux personnes connectées restent hors de la mesure : le dire.
+**Les pages.** Une page par gabarit, 3 à 5 au total : l'accueil, une liste, un détail, une page publique de formulaire (contact, connexion). Écrire la liste validée par la personne dans « Pages suivies » de `docs/performance.md` ; chaque mesure reprend ces pages. Les pages réservées aux personnes connectées restent hors de la mesure : le dire.
 
-**Ce qui est mesuré.** Le site **construit pour la production** : le site en ligne (PageSpeed Insights ou local), ou la construction locale lancée en mode production (commandes « construire » puis « lancer en production » de `docs/technical.md`). Le mode développement donne des chiffres sans rapport avec la réalité. Les adresses de prévisualisation protégées par l'hébergeur restent inaccessibles à PageSpeed Insights.
+**Ce qui est mesuré.** Le site **construit pour la production** : le site en ligne (PageSpeed Insights ou local), ou la construction locale lancée en mode production (commandes « construire » puis « lancer en production » de `docs/technical.md`). Les adresses de prévisualisation protégées par l'hébergeur restent inaccessibles à PageSpeed Insights.
 
 **Choisir la source.**
 - Clé Google présente et site en ligne : PageSpeed Insights (chiffres comparables d'un poste à l'autre).
@@ -62,8 +62,8 @@ En simulation, l'INP n'existe pas (il faut de vraies interactions) : on lit à s
 **Passages et médiane.**
 - 3 passages par page pour un état des lieux ; 5 pour un avant/après qui doit trancher. Les passages se suivent, un à la fois.
 - `pulse-aidd perf mesurer` préchauffe chaque page (2 requêtes) pour éviter de mesurer un démarrage à froid, puis prend la **médiane** de chaque mesure ; les diagnostics viennent du **passage médian** (score médian).
-- **Instable** : le LCP varie de plus d'1 s ou de plus de 30 % de sa médiane, ou le score de plus de 10 points. Montrer la valeur sans conclure, relancer avec 2 passages de plus ; si l'instabilité reste, chercher un contenu qui change d'un chargement à l'autre (image chargée en différé, carrousel, animation, contenu aléatoire).
-- **Avant/après** (`pulse-aidd perf comparer`) : « mieux » seulement si toutes les mesures d'après battent toutes celles d'avant et que l'écart compte vraiment (50 ms ou 5 % pour une durée, 0,01 pour le CLS, 2 points de score) ; sinon « dans le bruit ».
+- **Instable** : le LCP varie de plus d'1 s ou de plus de 30 % de sa médiane, ou le score de plus de 10 points. Montrer la valeur sans conclure, relancer cette page seule avec `--passages 5` ; si l'instabilité reste, chercher un contenu qui change d'un chargement à l'autre (image chargée en différé, carrousel, animation, contenu aléatoire).
+- **Avant/après** (`pulse-aidd perf comparer`) : « mieux » seulement si toutes les mesures d'après battent toutes celles d'avant et si l'écart compte vraiment (50 ms ou 5 % pour une durée, 0,01 pour le CLS, 2 points de score) ; sinon « dans le bruit ».
 
 **Mobile d'abord**, ordinateur sur demande (`--appareil ordinateur`).
 
@@ -95,12 +95,12 @@ En simulation, l'INP n'existe pas (il faut de vraies interactions) : on lit à s
 | `network-dependency-tree-insight` | (explication) | chaîne de fichiers qui s'attendent les uns les autres | à lire avec `render-blocking-insight` ; souvent sans action propre | — |
 
 - **Le socle d'un framework** : sur une page presque vide, un peu de JavaScript « inutilisé » ou « ancien » venant du framework lui-même est normal. Le dire, et concentrer les efforts sur ce que le projet ajoute (images, polices, scripts tiers, bibliothèques).
-- **Côté serveur** : un TTFB mauvais ou `document-latency-insight` en échec relève du serveur (requêtes en base, démarrage à froid, région). Une ligne « côté serveur » dans le rapport, puis `/pulse:fix` ou une user story.
+- **Côté serveur** : un TTFB mauvais ou `document-latency-insight` en échec relève du serveur (requêtes en base, démarrage à froid, région) : écrire une ligne « côté serveur » dans le rapport, et renvoyer vers `/pulse:fix` ou une user story.
 - Les identifiants s'affichent pour le profil « Développeur » ; pour les autres, la cause en mots simples et l'élément désigné (« la grande photo de l'accueil », « le bouton de discussion en bas à droite »).
 
 ## 6. Le budget
 
-Un budget fixe des limites sur les **mesures** (pas sur le score seul, qui mélange cinq mesures). Il se note dans la section « Budget » de `docs/performance.md`, un tableau `| Mesure | Limite |` lu par `pulse-aidd perf budget` :
+Un budget fixe des limites sur les **mesures** (pas sur le score seul, qui en mélange cinq). Le noter dans la section « Budget » de `docs/performance.md`, un tableau `| Mesure | Limite |` lu par `pulse-aidd perf budget` :
 
 | Mesure | Limite proposée au départ | Unités acceptées |
 |---|---|---|

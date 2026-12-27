@@ -1,12 +1,12 @@
 ### 1. Une seconde politique, avec un nonce à chaque visite
 
-La CSP du squelette (`next.config.ts`) garde `'unsafe-inline'` dans `script-src` : Next.js écrit des scripts dans chaque page, et c'est la seule façon de les autoriser sur une page prérendue. Un script injecté dans la page par une faille (XSS) passerait donc aussi.
+La CSP du squelette (`next.config.ts`) garde `'unsafe-inline'` dans `script-src` : Next.js écrit des scripts dans chaque page, et rien d'autre ne les autorise sur une page prérendue. Un script injecté par une faille (XSS) passerait donc aussi.
 
-Cette recette ajoute une **seconde politique**, servie dans le même en-tête. Le navigateur applique les deux : un script doit satisfaire l'une **et** l'autre. La seconde n'autorise que les scripts et les `<style>` qui portent le **nonce**, un nombre tiré au hasard à chaque visite et connu du seul serveur. La première reste telle quelle, avec les sources ajoutées par les autres recettes (Turnstile, S3, mesure de vitesse) : rien à recopier.
+Cette recette ajoute une **seconde politique**, servie dans le même en-tête. Le navigateur applique les deux : un script doit satisfaire l'une **et** l'autre. La seconde politique n'autorise que les scripts et les `<style>` qui portent le **nonce**, une valeur tirée au hasard par le serveur à chaque visite. La première reste telle quelle, avec les sources ajoutées par les autres recettes (Turnstile, S3, mesure de vitesse) : rien à recopier.
 
 `'strict-dynamic'` laisse passer les scripts chargés par un script qui porte le nonce (morceaux de Next.js, widget Turnstile, mesure de vitesse). `style-src-attr 'unsafe-inline'` garde les attributs `style="…"` que React écrit : ils n'ont ni sélecteur ni `@import`, donc rien à exfiltrer.
 
-En développement, rien ne change : le rechargement à chaud de Next.js écrit des scripts sans nonce.
+En développement, la seconde politique n'est pas servie : le rechargement à chaud de Next.js écrit des scripts sans nonce.
 
 <!-- fichier: src/lib/securite/csp-stricte.ts -->
 ```ts
@@ -50,7 +50,7 @@ export function suiteAvecNonce(
 }
 ```
 
-Le proxy a besoin de la CSP du site : dans `next.config.ts`, exportez-la.
+Le proxy a besoin de la CSP du site : l'exporter dans `next.config.ts`.
 
 <!-- remplacer-ligne: next.config.ts début: const csp = [ -->
 ```ts
@@ -58,7 +58,7 @@ Le proxy a besoin de la CSP du site : dans `next.config.ts`, exportez-la.
 export const csp = [
 ```
 
-`proxy.ts` passe maintenant sur **toutes les pages**, pour leur donner un nonce. Le renvoi vers la connexion ne vaut plus que pour la liste `PAGES_CONNECTEES` : elle reprend les lignes de l'ancien `matcher`, sans `/:path*` (ajoutez `"/factures"`, `"/fichiers"`, `"/paiement"` quand ces recettes sont appliquées, et chaque page connectée ajoutée ensuite).
+`proxy.ts` s'applique maintenant à **toutes les pages**, pour leur donner un nonce. Le renvoi vers la connexion vaut seulement pour la liste `PAGES_CONNECTEES` : y reprendre les lignes de l'ancien `matcher`, sans `/:path*` (ajouter `"/factures"`, `"/fichiers"`, `"/paiement"` quand ces recettes sont appliquées, et chaque page connectée ajoutée ensuite).
 
 <!-- fichier: proxy.ts -->
 ```ts

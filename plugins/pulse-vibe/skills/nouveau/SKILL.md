@@ -12,11 +12,11 @@ allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd nouveau *) Bash(pulse-a
 
 Amener la personne, dans une seule conversation, d'une idée à une première user story prête à réaliser, avec les **mêmes documents** que le parcours complet (brief, PRD, user stories, choix techniques, identité visuelle). Phrase à dire : « On va droit au but : quatre blocs de questions, un seul écran de validation, puis on choisit l'apparence et les outils. Vous pourrez tout affiner ensuite. »
 
-La rapidité vient du regroupement des questions et des déductions que Pulse fait lui-même ; les décisions restent celles de la personne.
+Regrouper les questions et déduire soi-même tout ce qui peut l'être ; les décisions restent celles de la personne.
 
 ## Règles
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte nouveau` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Appliquer aussi « Penser avant d'écrire » et les « Règles de la mémoire projet » (chargés en fin de fichier, dans « Références de la commande ») pendant toute la commande.
+Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte nouveau` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Appliquer de même « Penser avant d'écrire » et les « Règles de la mémoire projet » (même endroit).
 
 ## Contexte
 
@@ -24,10 +24,11 @@ Idée de départ (facultative), ou des documents à lire : `$ARGUMENTS`
 
 ### Prérequis
 
-- `CLAUDE.md` Pulse absent, dans un dossier vide ou presque : vérifier `git --version` et `node --version` (l'un manque, ou Node.js sous 22.19 : proposer `/pulse:init`, qui guide l'installation, et s'arrêter), puis lancer `pulse-aidd reference preparer-projet.md` et l'appliquer, l'idée de l'argument reprise telle quelle. Du code présent, ou `CLAUDE.md` sans Pulse : proposer `/pulse:init` et s'arrêter.
-- `docs/brief.md`, `docs/prd.md` ou `docs/user-stories.md` existent déjà : le projet a commencé. Proposer (AskUserQuestion) « Reprendre là où en est le projet : tapez `/pulse:init` (Recommandé) » / « Repartir de zéro (les documents existants sont remplacés) ». Sur la première réponse, rendre la main. Remplacer seulement avec cet accord explicite.
+- `CLAUDE.md` absent, dans un dossier vide ou presque : vérifier `git --version` et `node --version`. Si l'un manque, ou si Node.js est sous 22.19 : proposer `/pulse:init`, qui guide l'installation, et s'arrêter. Sinon, lancer `pulse-aidd reference preparer-projet.md` et l'appliquer, en reprenant telle quelle l'idée de l'argument.
+- Du code présent, ou `CLAUDE.md` sans Pulse : proposer `/pulse:init` et s'arrêter.
+- `docs/brief.md`, `docs/prd.md` ou `docs/user-stories.md` existent déjà : le projet a commencé. Proposer (AskUserQuestion) « Reprendre là où en est le projet : tapez `/pulse:init` (Recommandé) » / « Repartir de zéro (les documents existants sont remplacés) ». Première réponse : rendre la main. Remplacer les documents seulement si la personne choisit la seconde.
 - `aidd_docs/tasks/in-progress.md` concerne `/pulse:nouveau` (ou son ancien nom `/pulse:express`) : proposer de reprendre à l'étape notée.
-- **Documents de départ** (en argument, ou `docs/depart/`) : appliquer `pulse-aidd reference documents-depart.md` ; demander seulement le reste.
+- **Documents de départ** (en argument, ou `docs/depart/`) : appliquer `pulse-aidd reference documents-depart.md` ; demander seulement ce que ces documents ne disent pas.
 
 ## Processus
 
@@ -68,7 +69,7 @@ Une ambiguïté qui change le périmètre (paiement unique ou abonnement ? une s
 
 ### 4. Un seul écran de validation
 
-La phrase de synthèse, Pulse l'écrit lui-même à partir des quatre blocs (pour qui, quel problème, ce que l'outil change), avec les mots de la personne ; une phrase déjà donnée par l'argument ou les documents de départ se reprend telle quelle. La personne la corrige sur l'écran de validation, comme le reste.
+La phrase de synthèse, Pulse l'écrit lui-même à partir des quatre blocs (pour qui, quel problème, ce que l'outil change), avec les mots de la personne ; reprendre telle quelle une phrase déjà donnée par l'argument ou les documents de départ. La personne la corrige sur cet écran, comme le reste.
 
 ```
 Votre projet en un coup d'œil
@@ -96,7 +97,7 @@ Avec les modèles (en fin de fichier), en appliquant « Qui a décidé quoi » (
 - `docs/user-stories.md` (référentiel ; au moment de l'écrire, lancer `pulse-aidd modele user-stories.md`) et un fichier `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` par US ; si la mémoire projet indique un outil de ticketing, les tickets aussi (« Ticketing » des règles des user stories) ;
 - les réponses du bloc 3 dans la section « Décisions prises » du brief, sur une ligne « Apparence souhaitée : <3 mots> ; références : … », pour l'étape 6.
 
-Les lignes « À confirmer » vont dans « Hypothèses à vérifier » du brief. Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence ; puis, s'il y en a, demander (AskUserQuestion) « Compléter maintenant (Recommandé) » / « Continuer, on verra plus tard ». Continuer : noter ces points dans les « Questions ouvertes » du brief.
+Les lignes « À confirmer » vont dans « Hypothèses à vérifier » du brief. Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence ; puis, s'il y a des constats, demander (AskUserQuestion) « Compléter maintenant (Recommandé) » / « Continuer, on verra plus tard ». Si la personne continue : noter ces points dans les « Questions ouvertes » du brief.
 
 Dans le bloc `pulse_profil` de `CLAUDE.md`, écrire « - **Rythme** : rapide » (ajouter la ligne si elle manque), et le dire en une phrase : « J'ai réglé la réalisation sur le rythme rapide : l'essentiel des tests, et un seul test complet par vous à la fin de chaque user story. Dites « rythme complet » si vous voulez tout le détail. »
 
@@ -104,17 +105,17 @@ Lancer `pulse-aidd memoire`, puis `pulse-aidd travail-fini`.
 
 ### 6. L'identité visuelle
 
-Annoncer : « Maintenant, l'apparence : vous allez en voir deux et choisir. » Lancer `pulse-aidd etape ui --sans-noyau`, puis appliquer la section « identite » avec **2 directions** (au lieu de 2 ou 3), hors son bloc de fin de commande ; l'entretien de l'étape 2 de « identite » part des réponses du bloc 3 et pose seulement ce qui manque. Le code n'existe pas encore : l'étape suivante y applique l'identité.
+Annoncer : « Maintenant, l'apparence : vous allez en voir deux et choisir. » Lancer `pulse-aidd etape ui --sans-noyau`, puis appliquer la section « identite » avec **2 directions** (au lieu de 2 ou 3), sans son bloc de fin de commande ; à l'étape 2 de « identite », partir des réponses du bloc 3 et demander seulement ce qui manque. Le code n'existe pas encore : l'étape suivante y applique l'identité.
 
 ### 7. Les outils (choix techniques)
 
-Annoncer : « Dernière étape : les outils. » Lancer `pulse-aidd etape tech --sans-communes` et appliquer sa section « Processus » à l'identique, hors son bloc de fin de commande. Les besoins de l'étape 3 répondent d'office aux questions de la démarche : poser seulement les questions restantes.
+Annoncer : « Dernière étape : les outils. » Lancer `pulse-aidd etape tech --sans-communes` et appliquer sa section « Processus » à l'identique, sans son bloc de fin de commande. Les besoins de l'étape 3 répondent d'office aux questions de la démarche : poser seulement les questions restantes.
 
 ### Fin
 
 Résumé en 4 lignes : ce qui entre dans la première version, l'apparence choisie, la pile retenue, ce qui reste à faire par la personne (comptes à créer, mise en ligne).
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:spirc version` (specs et plans de toute la première version préparés ensemble, puis réalisés à la suite), ou `/pulse:spirc <première US Indispensable du parcours>` pour une seule US ; à défaut, une fois le plan écrit, `/pulse:implement <US-XXX> <tâche>` pour la réaliser pas à pas. Proposer de faire `/clear` avant : la conversation repartira légère.
+Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:spirc version` (specs et plans de toute la première version préparés ensemble, puis réalisés à la suite), ou `/pulse:spirc <première US Indispensable du parcours>` pour une seule US. Citer aussi, pour une fois le plan écrit, `/pulse:implement <US-XXX> <tâche>` pour la réaliser pas à pas. Proposer de faire `/clear` avant, pour repartir d'une conversation légère.
 
 ## Exemples
 

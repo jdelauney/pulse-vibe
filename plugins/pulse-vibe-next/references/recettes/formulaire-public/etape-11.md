@@ -1,6 +1,6 @@
 ### 11. Le widget Cloudflare et les variables
 
-Dans le tableau de bord Cloudflare : **Turnstile** → ajouter un widget, avec le domaine du site et `localhost`. Copier la clé de site et la clé secrète dans `.env` :
+Dans le tableau de bord Cloudflare : ouvrir **Turnstile** et ajouter un widget, avec le domaine du site et `localhost`. Copier la clé de site et la clé secrète dans `.env` :
 
 ```
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=
@@ -40,7 +40,7 @@ export const envPublic = createEnv({
 });
 ```
 
-(Si le projet a déjà d'autres variables publiques, ajouter seulement les deux lignes `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, et `import { z } from "zod";` s'il manque.) La clé secrète va dans `src/config/env.ts`, dans `server: { … }` :
+Si le projet a déjà d'autres variables publiques, garder le fichier et ajouter seulement les deux lignes `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, et `import { z } from "zod";` s'il manque. La clé secrète va dans `src/config/env.ts`, dans `server: { … }` :
 
 <!-- ajout: src/config/env.ts après: server: { -->
 ```ts
@@ -48,7 +48,7 @@ export const envPublic = createEnv({
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 ```
 
-puis, toujours dans `env.ts`, une vérification qui exige les deux clés ensemble : une seule des deux bloquerait chaque envoi, ou laisserait le serveur sans contrôle. Elle s'ajoute à la liste `verificationsCroisees` du squelette, juste après sa déclaration :
+Toujours dans `env.ts`, ajouter une vérification qui exige les deux clés ensemble : une seule des deux bloquerait chaque envoi, ou laisserait le serveur sans contrôle. Elle s'ajoute à la liste `verificationsCroisees` du squelette, juste après sa déclaration :
 
 <!-- ajout: src/config/env.ts après: const verificationsCroisees: VerificationCroisee[] = []; -->
 ```ts

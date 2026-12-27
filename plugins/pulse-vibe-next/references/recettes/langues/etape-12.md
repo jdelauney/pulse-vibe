@@ -30,7 +30,7 @@
   }
 ```
 
-Le schéma accepte seulement les langues déclarées. Ces messages traduits sont l'exception à la règle « message des erreurs attendues dans `constants/erreur-messages.ts` » : ils dépendent de la langue.
+Le schéma accepte seulement les langues déclarées. Exception à la règle « message des erreurs attendues dans `constants/erreur-messages.ts` » : ces messages viennent des dictionnaires, car ils dépendent de la langue.
 
 <!-- fichier: src/features/contact/schemas/contact.schema.ts -->
 ```ts

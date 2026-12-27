@@ -1,6 +1,6 @@
 # Composants d'interface
 
-**Séparer ce qui affiche de ce qui décide.** Ces règles valent pour toute interface (page web, application installée, application mobile), avec ou sans bibliothèque d'interface. Le mécanisme concret (composant, gabarit, vue, fonction d'affichage) est celui de « Pile retenue » de `docs/technical.md` ; sa syntaxe vient de la documentation officielle.
+**Séparer ce qui affiche de ce qui décide.** Ces règles valent pour toute interface, avec ou sans bibliothèque d'interface. Le mécanisme concret (composant, gabarit, vue, fonction d'affichage) est celui de « Pile retenue » de `docs/technical.md` ; sa syntaxe vient de la documentation officielle.
 
 ## 1. Présentation et orchestration
 
@@ -13,11 +13,13 @@
 | Logique métier | Affiche tel quel (tri, filtre et règles faits en amont) | Prépare les données avant de les transmettre |
 | Vérification | Affichage avec des données factices | Parcours complet : chargement, vide, erreur, succès |
 
-**Questions pour trancher** : il lit ou écrit des données ? → Smart. Il décide quoi faire après un clic ou un envoi ? → Smart. Il se contente de transformer des données en affichage ? → Dumb. Il servirait dans une autre fonctionnalité ? → Dumb partagé, au vocabulaire générique.
+**Questions pour trancher**, pour un composant : il lit ou écrit des données ? → Smart. Il décide quoi faire après un clic ou un envoi ? → Smart. Il se contente de transformer des données en affichage ? → Dumb. Il servirait dans une autre fonctionnalité ? → Dumb partagé, au vocabulaire générique.
 
-**Règle d'or** : commencer Dumb ; créer un Smart seulement lorsqu'il faut lire des données, garder un état métier ou déclencher une action.
+**Par défaut** : commencer Dumb ; créer un Smart seulement lorsqu'il faut lire des données, garder un état métier ou déclencher une action.
 
 ## 2. Niveaux de composants
+
+Ce découpage s'appelle **LRS** (Layer React Structure) : composants Smart et Dumb, rangés par niveau façon Atomic Design.
 
 | Niveau | Rôle | Exemples | Règle |
 |---|---|---|---|
@@ -32,27 +34,27 @@ Une fonction qui parle seulement d'affichage est un composant de présentation ;
 
 ## 3. État
 
-- **Source unique** : chaque donnée a un seul propriétaire (l'état d'une fonctionnalité, ou le serveur), et vit dans un seul composant ; si deux composants la partagent, la remonter à leur parent commun. L'affichage est recalculé depuis elle.
+- **Source unique** : chaque donnée a un seul propriétaire (l'état d'une fonctionnalité, ou le serveur), et vit dans un seul composant ; si deux composants la partagent, la remonter à leur parent commun.
 - **État dérivé calculé à l'affichage** : un total, une liste filtrée ou un libellé se recalcule depuis l'état, plutôt que d'être copié dans une seconde variable à synchroniser.
 - **État local d'abord** : ce qui concerne seulement l'interface (champ en cours de saisie, panneau ouvert) reste dans son composant. Un état partagé par toute l'application (personne connectée, thème) naît quand il est réellement partagé.
-- **Modifications par des actions nommées** (`addItem`, `toggleItem`, `removeItem`) : toute modification de l'état passe par elles.
+- **Toute modification de l'état passe par une action nommée** (`addItem`, `toggleItem`, `removeItem`).
 - **Variantes explicites** pour l'état d'un écran : `{ status: chargement | prêt | erreur, items, errorMessage }` plutôt que plusieurs booléens.
 - Un élément affiché s'identifie par **l'identifiant de sa donnée**, plutôt que par sa position dans la liste (elle change dès qu'on trie, filtre ou supprime).
 
 ## 4. Accès aux données centralisé
 
-- Toutes les lectures et écritures d'une fonctionnalité passent par **un seul module d'accès** (`fetchItems`, `insertItem`, `deleteItem`) ; les composants passent par lui pour toucher au stockage, au réseau ou à la base.
+- Toutes les lectures et écritures d'une fonctionnalité passent par **un seul module d'accès** (`fetchItems`, `insertItem`, `deleteItem`) , seul à toucher au stockage, au réseau ou à la base.
 - Le client d'un service (base, authentification, API) est **créé une seule fois** puis réutilisé par tous les écrans.
 - Le module d'accès renvoie des données prêtes ou une erreur au message compréhensible ; le détail technique reste dans le journal.
-- Le stockage local de l'appareil, s'il sert, passe par deux fonctions génériques (lire avec valeur par défaut, écrire) ; la lecture tolère une donnée absente, abîmée ou dans un ancien format ; la clé est préfixée par le nom du projet.
-- L'authentification suit le même principe : connexion, déconnexion et lecture de la session regroupées dans un seul module.
-- Un bouton caché relève du confort : le contrôle d'accès se vérifie côté serveur ou dans la base (`qualite/securite-code.md`).
+- Si le stockage local de l'appareil sert, il passe par deux fonctions génériques (lire avec valeur par défaut, écrire) ; la lecture tolère une donnée absente, abîmée ou dans un ancien format ; la clé est préfixée par le nom du projet.
+- Regrouper connexion, déconnexion et lecture de la session dans un seul module.
+- Cacher un bouton n'est qu'un confort : le contrôle d'accès se vérifie côté serveur ou dans la base (`qualite/securite-code.md`).
 
 ## 5. Flux de données
 
 - **Les données descendent** : l'écran lit les données et les transmet aux sections, qui les transmettent aux composites, déjà prêtes (tri, filtre et formatage faits en amont).
 - **Les événements montent** : un composant de présentation signale ce qui s'est passé par un callback (`onToggle`, `onSubmit`) ; l'orchestration décide de la suite (action nommée → accès aux données → nouvel état → nouvel affichage).
-- Écouteurs globaux regroupés en un seul endroit ; chaque écouteur est ajouté une seule fois, même après un nouvel affichage.
+- Écouteurs globaux regroupés en un seul endroit ; chacun ajouté une seule fois, même après un nouvel affichage.
 - Pour une longue liste, quand la technologie laisse ce soin au code : un seul écouteur sur le conteneur, qui retrouve l'élément par son identifiant, plutôt qu'un écouteur par ligne.
 
 ## 6. Les états d'une vue
@@ -86,11 +88,11 @@ La casse (des composants, des fichiers) suit la convention de la technologie ret
 
 ## 10. Découpage et regroupement
 
-- **Commencer petit**, sans framework de composants (page en JavaScript simple) : tant qu'un écran reste court et que l'application compte peu d'écrans, un seul fichier rangé en blocs (état, présentation, actions, démarrage) suffit ; la séparation Smart / Dumb existe déjà à l'intérieur. Avec un framework de composants, les dossiers par niveau du § 2 valent dès le premier composant.
+- **Commencer petit**, sans framework de composants (page en JavaScript simple) : tant qu'un écran reste court et que l'application compte peu d'écrans, un seul fichier rangé en blocs (état, présentation, actions, démarrage) suffit ; la séparation Smart / Dumb existe déjà à l'intérieur.
 - **Découper quand un signal apparaît** : fichier de plus de ~200 à 300 lignes, plusieurs écrans ou zones indépendantes, une deuxième fonctionnalité, un accès à des données distantes. Trois responsabilités se séparent alors : la présentation, l'état (et ses actions), l'accès aux données ; l'orchestration fait le lien.
 - **Regrouper par fonctionnalité** ; à part, les éléments partagés et les utilitaires sans interface. **Un point d'entrée** crée l'état une seule fois et branche chaque écran.
-- **Réutiliser avant de créer** : chercher les composants et utilitaires déjà présents ; un élément générique se partage plutôt que de se recopier d'une fonctionnalité à l'autre.
-- Chaque composant se définit au niveau du module, hors de tout autre composant, si la technologie le recréerait à chaque affichage.
+- **Réutiliser avant de créer** : chercher les composants et utilitaires déjà présents ; partager un élément générique plutôt que le recopier.
+- Si la technologie recrée à chaque affichage un composant défini dans un autre, définir chaque composant au niveau du module.
 
 ## 11. Entrées d'un composant et composition
 
@@ -98,14 +100,14 @@ La casse (des composants, des fichiers) suit la convention de la technologie ret
 - **Variantes par une table de correspondance** (`VARIANTS = { default: …, danger: … }` et une entrée `variant`) plutôt qu'une série de booléens (`isRed`, `isLarge`) qui peuvent se contredire.
 - **Composition par contenu imbriqué** plutôt que par une multitude d'entrées de contenu : un `EmptyState` reçoit un titre et, en contenu, le bouton d'action à afficher.
 - Un élément qui enveloppe un élément natif (bouton, champ) transmet les attributs natifs qu'il ne gère pas lui-même (accessibilité, identifiant, type).
-- Valeurs par défaut sûres : un bouton est un bouton simple par défaut ; l'envoi de formulaire se demande explicitement.
+- Valeurs par défaut sûres : un bouton est simple par défaut ; l'envoi de formulaire se demande explicitement.
 - Un composant reçoit seulement ce qu'il affiche : `item`, plutôt que tout l'état de l'application.
 
 ## 12. Tests
 
 - Le **test manuel des états** de chaque vue (`qualite/experience.md` § 1) par la personne reste obligatoire.
 - Tests automatisés **seulement si** un outil de test figure dans « Commandes du projet » de `docs/technical.md`.
-- Tester d'abord la **logique pure** (validation, calculs, préparation des données) : le plus simple et le plus utile.
+- Tester d'abord la **logique pure** (validation, calculs, préparation des données).
 - Un composant de présentation se teste avec des **données factices**, sur ce que la personne perçoit (textes, rôles, noms accessibles), plutôt que sur le style.
 - L'orchestration se couvre par le test manuel, ou par des tests de bout en bout s'ils sont retenus.
 

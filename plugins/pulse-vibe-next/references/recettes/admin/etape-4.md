@@ -32,5 +32,5 @@ export const adminConnecte = cache(async (): Promise<UtilisateurConnecte> => {
 });
 ```
 
-Appelez-la dans un container placé sous `<Suspense>`, jamais au premier niveau d'une page ou d'un layout, comme `utilisateurConnecte()`.
+Comme `utilisateurConnecte()`, `adminConnecte()` s'appelle dans un container placé sous `<Suspense>`, jamais directement dans une page ou un layout.
 

@@ -1,8 +1,8 @@
 # Contrôle rapide de sécurité (`/pulse:security rapide`)
 
-Lecture seule : les fichiers restent intacts. Durée visée : 2 minutes. C'est un aperçu : l'audit complet (`/pulse:security`) reste la référence.
+Lecture seule. Durée visée : 2 minutes. C'est un aperçu : l'audit complet (`/pulse:security`) reste la référence.
 
-Avant de commencer, lire « Pile retenue », « Commandes du projet », « Données et contrôle d'accès » et « Secrets et variables d'environnement » de `docs/technical.md`. S'il n'existe pas, observer le projet (fichiers de configuration, dépendances déclarées) et s'en tenir à ce qu'on y voit. Chaque contrôle se décrit par son intention ; il se réalise avec les outils de la pile retenue, selon leur documentation officielle (chaque commande vérifiée dans cette documentation).
+Avant de commencer, lire « Pile retenue », « Commandes du projet », « Données et contrôle d'accès » et « Secrets et variables d'environnement » de `docs/technical.md`. Si ce fichier n'existe pas, observer le projet (fichiers de configuration, dépendances déclarées) et s'en tenir à ce qui s'y voit. Réaliser chaque contrôle avec les outils de la pile retenue, chaque commande vérifiée dans leur documentation officielle.
 
 Chaque contrôle donne un statut : ✅ bon · ⚠️ à améliorer · ⛔ à corriger tout de suite · — non concerné (par exemple pas de serveur, pas de base, pas de comptes).
 
@@ -40,7 +40,7 @@ Chaque contrôle donne un statut : ✅ bon · ⚠️ à améliorer · ⛔ à cor
 ## 6. Connexion et droits
 
 - Sans comptes ni données partagées : —.
-- Sinon : le contrôle d'accès décrit dans « Données et contrôle d'accès » est vérifié côté serveur ou par des règles au niveau de la base, pour chaque table ou collection ; des règles restreintes sur les données privées, jamais « tout le monde peut tout faire » ; pages et actions d'administration protégées côté serveur, masquer un bouton venant seulement en complément. ⛔ sinon.
+- Sinon : le contrôle d'accès décrit dans « Données et contrôle d'accès » est vérifié côté serveur ou par des règles au niveau de la base, pour chaque table ou collection ; des règles restreintes sur les données privées, jamais « tout le monde peut tout faire » ; pages et actions d'administration protégées côté serveur (masquer un bouton vient seulement en complément). ⛔ sinon.
 
 ## 7. Limitation des appels (rate limiting)
 

@@ -178,7 +178,7 @@ export async function ListeFichiersContainer() {
 }
 ```
 
-Le container qui lit des données se place sous `<Suspense>` dans la page.
+Dans la page, placer sous `<Suspense>` le container qui lit des données :
 
 <!-- fichier: app/(connecte)/fichiers/page.tsx -->
 ```tsx

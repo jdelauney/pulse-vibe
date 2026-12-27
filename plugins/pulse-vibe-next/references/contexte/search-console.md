@@ -17,25 +17,24 @@ export const metadata: Metadata = {
 ```
 
 - Next.js produit `<meta name="google-site-verification" content="…">` (et `<meta name="msvalidate.01" content="…">`) dans le `<head>` de chaque page.
-- Ce code est public : il se commite. Il reste en place pour toujours ; ajouter un commentaire d'une ligne au-dessus (« vérification Search Console : à garder »).
-- Garder les champs existants du layout ; ajouter seulement `verification`.
+- Ce code est public : le commiter et le garder en place, avec un commentaire d'une ligne au-dessus (« vérification Search Console : à garder »).
 - Preuve après la mise en ligne : `pulse-aidd sonder <adresse> --texte "google-site-verification"`, puis la personne clique « Vérifier ».
 
 ## Domaine personnel : enregistrement DNS
 
-- **DNS chez Vercel** (le domaine utilise les serveurs de noms de Vercel) : la personne ajoute l'enregistrement TXT dans le tableau de bord Vercel (Domains → le domaine → DNS Records → Add, type TXT, valeur copiée depuis Search Console ; le nom de la racine du domaine tel que l'écran le propose). Avec son accord, la commande `vercel dns add` fait la même chose (vercel.com/docs/cli/dns) ; le tableau de bord reste le chemin le plus sûr pour la racine du domaine. Propagation : jusqu'à 24 heures.
+- **DNS chez Vercel** (le domaine utilise les serveurs de noms de Vercel) : la personne ajoute l'enregistrement TXT dans le tableau de bord Vercel (Domains → le domaine → DNS Records → Add, type TXT, valeur copiée depuis Search Console ; le nom de la racine du domaine tel que l'écran le propose). Avec son accord, la commande `vercel dns add` fait la même chose (vercel.com/docs/cli/dns) ; pour la racine du domaine, préférer le tableau de bord, plus sûr. Propagation : jusqu'à 24 heures.
 - **DNS chez le registraire** : l'enregistrement TXT s'ajoute chez lui, d'après sa documentation.
 
 ## Une seule adresse indexée
 
-- Les **prévisualisations** Vercel (branches, demandes de fusion) et les anciens déploiements de production reçoivent l'en-tête `X-Robots-Tag: noindex` : c'est voulu, rien à faire. Une branche de prévisualisation reliée à un domaine personnalisé ne le reçoit pas : la garder sur un sous-domaine privé, ou ajouter `noindex` à ses pages.
-- Avec un domaine personnel, l'adresse `<projet>.vercel.app` continue de servir le site : la rediriger vers le domaine. Tableau de bord Vercel : Settings → Domains → l'adresse `vercel.app` → Edit → « Redirect to » le domaine (redirection permanente). Si l'option manque, une redirection permanente par hôte dans `next.config.ts` (`redirects`, avec `has: [{ type: "host", value: "<projet>.vercel.app" }]`).
+- Les **prévisualisations** Vercel (branches, demandes de fusion) et les anciens déploiements de production reçoivent l'en-tête `X-Robots-Tag: noindex` : rien à faire. Une branche de prévisualisation reliée à un domaine personnalisé ne reçoit pas cet en-tête : la garder sur un sous-domaine privé, ou ajouter `noindex` à ses pages.
+- Avec un domaine personnel, l'adresse `<projet>.vercel.app` continue de servir le site : la rediriger vers le domaine. Tableau de bord Vercel : Settings → Domains → l'adresse `vercel.app` → Edit → « Redirect to » le domaine (redirection permanente). Si l'option manque, une redirection permanente par hôte dans `next.config.ts` (`redirects`, avec `has: [{ type: "host", value: "<projet>.vercel.app" }]`) la remplace.
 - Le sitemap (`app/sitemap.ts`) et `robots.ts` tirent l'adresse du site de la même source que `metadataBase` : toujours le domaine définitif (ni une adresse de prévisualisation, ni l'exemple de la documentation). Contrôle : `pulse-aidd sonder <domaine>/sitemap.xml --texte "<domaine>"`.
 
 ## IndexNow (facultatif, pour Bing et les moteurs partenaires)
 
 - Clé publique (8 à 128 caractères `a-z A-Z 0-9 -`) servie par `public/<clé>.txt` (le fichier contient la clé seule) ; elle se commite.
-- L'envoi se fait **après** la mise en ligne prouvée (`pulse-aidd sonder`), à la fin de `/pulse:deploy`, avec la liste des adresses modifiées : `POST https://api.indexnow.org/indexnow` (JSON : `host`, `key`, `urlList`). La construction sur Vercel a lieu avant la mise en ligne : un envoi pendant la construction (`postbuild`) annoncerait des pages pas encore servies.
+- Envoyer **après** la mise en ligne prouvée (`pulse-aidd sonder`), à la fin de `/pulse:deploy`, la liste des adresses modifiées : `POST https://api.indexnow.org/indexnow` (JSON : `host`, `key`, `urlList`). La construction sur Vercel a lieu avant la mise en ligne : un envoi pendant la construction (`postbuild`) annoncerait des pages pas encore servies.
 - Réponses : 200 ou 202 → reçu ; 422 → hôte ou clé incorrects, à corriger ; 429 → trop d'envois, attendre.
 - Google n'utilise pas IndexNow : pour Google, le sitemap suffit.
 

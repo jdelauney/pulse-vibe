@@ -1,12 +1,12 @@
 # Expérience de l'interface
 
-**Ce que vit la personne quand ça charge, quand c'est vide, quand ça rate.** Ces règles disent comment l'interface se comporte et ce qu'elle dit, quelle que soit la technologie. L'apparence de chaque état (couleurs, squelette, focus visible, durées) relève de `/pulse:ui` (`ui/regles-ui.md`, `ui/motifs.md`) ; la structure des composants (présentation, orchestration, état), de `qualite/composants.md`. Le composant réel de chaque règle vient de « Pile retenue » de `docs/technical.md`, ou des consignes du pack de pile.
+**Ce que vit la personne quand ça charge, quand c'est vide, quand ça rate.** Ces règles fixent le comportement et les mots de l'interface, quelle que soit la technologie. L'apparence de chaque état (couleurs, squelette, focus visible, durées) relève de `/pulse:ui` (`ui/regles-ui.md`, `ui/motifs.md`) ; la structure des composants (présentation, orchestration, état), de `qualite/composants.md`. Le composant réel de chaque règle vient de « Pile retenue » de `docs/technical.md`, ou des consignes du pack de pile.
 
 Chaque règle part d'un réflexe fréquent du code généré : **par défaut**, ce qu'il produit ; **ici**, ce qu'on fait ; **parce que**, la raison, pour juger les cas limites.
 
 ## 1. Les états de chaque vue
 
-Par défaut, l'écran traite le cas où les données arrivent et sont là. Ici, chaque vue qui charge des données prévoit ses cinq états, choisis par l'orchestration et affichés par un composant de présentation, parce que la personne passe aussi par les autres, et que ce sont eux qui donnent l'impression d'un outil fini.
+Par défaut, l'écran traite le cas où les données arrivent et sont là. Ici, chaque vue qui charge des données prévoit ses cinq états, choisis par l'orchestration et affichés par un composant de présentation, parce que la personne passe aussi par les autres.
 
 | État | Ce qu'on montre | Exemple |
 |---|---|---|
@@ -21,7 +21,7 @@ Par défaut, l'écran traite le cas où les données arrivent et sont là. Ici, 
 
 ## 2. Messages d'erreur
 
-Par défaut, l'erreur s'affiche en « Une erreur est survenue. » Ici, un message dit **ce qui s'est passé**, **pourquoi** quand on le sait, et **quoi faire maintenant**, avec les mots de la personne, parce qu'un message vague la laisse sans issue et la fait recommencer à l'aveugle.
+Par défaut, l'erreur s'affiche en « Une erreur est survenue. » Ici, un message dit **ce qui s'est passé**, **pourquoi** quand on le sait, et **quoi faire maintenant**, avec les mots de la personne, parce qu'un message vague la laisse sans issue et la fait recommencer à l'aveugle. Cause inconnue (erreur 500) : dire au moins quoi faire (« Une erreur est survenue, réessayez plus tard. »).
 
 - ✗ « Erreur 413. » · ✗ « Une erreur est survenue. » · ✓ « Cette image pèse 14 Mo, au-delà de la limite de 10 Mo. Choisissez une image plus légère. »
 - **Une erreur par cause** : le module d'accès aux données renvoie un code par situation attendue (droit refusé, élément disparu, saisie refusée, service indisponible), et chaque code a son message. Le détail technique reste dans le journal (`qualite/clean-code.md` § 8, S11).
@@ -33,9 +33,9 @@ Par défaut, l'erreur s'affiche en « Une erreur est survenue. » Ici, un messag
 Par défaut, chaque attente affiche une roue qui tourne, même pour 80 ms. Ici, l'attente se montre seulement quand elle se voit, parce qu'un indicateur qui clignote donne une impression de lenteur.
 
 - **Sous 300 ms environ** : rien de plus que le bouton en état « en cours ». **Au-delà** : l'indicateur, avec un texte (« Envoi en cours… »). **Au-delà de 10 secondes** : dire où on en est (« Import : 120 lignes sur 450 »).
-- **Contenu structuré** (liste, fiche, tableau) : un squelette à la forme du contenu, plutôt qu'une roue au centre ; la place est réservée, et rien ne saute à l'arrivée des données.
+- **Contenu structuré** (liste, fiche, tableau) : un squelette à la forme du contenu, plutôt qu'une roue au centre : rien ne saute à l'arrivée des données.
 - **Mise à jour optimiste** pour une action réversible et presque toujours réussie (cocher, renommer, ranger) : l'écran change tout de suite ; en cas d'échec, il revient à l'état d'avant et le dit. ✗ attendre la réponse du serveur pour cocher une case · ✓ la case se coche, et se décoche avec « La tâche n'a pas pu être enregistrée. Réessayez. » si le serveur refuse. Un paiement, un envoi de message ou une suppression attendent la réponse.
-- Le déclencheur d'une action est inactif pendant son traitement, puis réactivé quoi qu'il arrive : elle part une seule fois.
+- Le déclencheur d'une action est inactif pendant son traitement, puis réactivé quoi qu'il arrive : l'action part une seule fois.
 
 ## 4. Annuler plutôt que confirmer
 
@@ -49,17 +49,17 @@ Par défaut, chaque action demande « Êtes-vous sûr ? ». Ici, une action **r�
 
 Par défaut, la validation tombe d'un bloc à l'envoi, ou crie dès la première lettre tapée. Ici, parce que la personne a besoin d'un retour au bon moment, sans être interrompue :
 
-- **Quand valider** : à la sortie du champ, et l'erreur s'affiche seulement pour un champ modifié puis quitté (jamais pendant la première saisie : le texte qui apparaît et disparaît fait bouger le bouton sous le pointeur) ; puis, une fois une erreur affichée ou le formulaire envoyé une première fois, à chaque frappe, pour que l'erreur disparaisse dès que le champ est juste. Toujours aussi côté serveur, avec les mêmes règles (S5).
+- **Quand valider** : d'abord à la sortie d'un champ modifié, jamais pendant la première saisie (le texte qui apparaît et disparaît fait bouger le bouton sous le pointeur). Une fois une erreur affichée ou le formulaire envoyé une première fois : à chaque frappe, pour que l'erreur disparaisse dès que le champ est juste. Toujours valider aussi côté serveur, avec les mêmes règles (S5).
 - **À l'envoi refusé** : le focus va au premier champ en erreur ; un long formulaire affiche en plus, en tête, la liste des erreurs, chacune reliée à son champ.
 - **Rien ne se perd** : saisie gardée après un refus du serveur, une coupure du réseau ou un retour en arrière dans le parcours.
 - **Bouton d'envoi actif** : au clic, le formulaire montre ce qui manque. Il devient inactif seulement pendant le traitement, ou avec la raison écrite à côté (« Acceptez les conditions pour continuer »), parce qu'un bouton grisé sans explication ressemble à une panne.
-- Message d'erreur sous le champ, relié à lui pour les lecteurs d'écran, qui dit la règle (« 8 caractères au moins, dont un chiffre ») plutôt que « Champ invalide ».
+- Message d'erreur sous le champ, relié à lui pour les lecteurs d'écran, qui dit la règle (« 12 caractères au moins ») plutôt que « Champ invalide ».
 - Envoi par l'**envoi du formulaire** (la touche Entrée fonctionne) ; types de champ adaptés (e-mail, téléphone, date) et remplissage automatique.
 - Après un succès : message bref, formulaire vidé, focus dans le premier champ.
 
 ## 6. Clavier et focus
 
-Par défaut, la souris est le seul chemin testé. Ici, tout se fait au clavier, dans l'ordre de l'écran, parce qu'une partie des personnes navigue ainsi et que tout le monde gagne à aller vite.
+Par défaut, la souris est le seul chemin testé. Ici, tout se fait au clavier, dans l'ordre de l'écran, parce qu'une partie des personnes navigue ainsi.
 
 - Tabulation pour avancer, Entrée et Espace pour agir, **Échap** pour fermer une fenêtre, un menu ou un panneau.
 - **Fenêtre modale** : à l'ouverture, le focus va dans la fenêtre (son premier champ, ou son titre) et y reste ; à la fermeture, il revient sur l'élément qui l'a ouverte.

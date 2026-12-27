@@ -1,10 +1,8 @@
 ### Option B – Mesure envoyée au site
 
-Dossiers du domaine `vitesse` : `src/core/vitesse/` (règles), `src/db/vitesse/` (stockage), `src/features/vitesse/` (réception) ; le composant qui mesure va dans `src/components/shared/elements/`.
-
 #### 1. Le métier : entité, règles, port et use-case
 
-Le métier est en classes (entité, règles, use-case) ; le port, une `interface`. Les adresses passent par `ReglesMesure.normaliserChemin` : un segment qui ressemble à un identifiant devient `[id]`.
+Les adresses passent par `ReglesMesure.normaliserChemin` : un segment qui ressemble à un identifiant devient `[id]`.
 
 <!-- fichier: src/core/vitesse/mesure.entity.ts -->
 ```ts
@@ -91,7 +89,7 @@ export class ReglesMesure {
 }
 ```
 
-Enregistrer une mesure applique une règle métier (le chemin sans identifiant) : l'écriture passe donc par un use-case, une classe qui reçoit son repository par le constructeur (architecture.md §5, point 2). Le port décrit ce dont le use-case a besoin ; le repository de l'étape 3 l'implémente.
+Enregistrer une mesure applique une règle métier (le chemin sans identifiant) : l'écriture passe donc par un use-case, une classe qui reçoit son repository par le constructeur (architecture.md §5, point 2). Le port, une `interface`, décrit ce dont le use-case a besoin ; le repository de l'étape 3 l'implémente.
 
 <!-- fichier: src/core/vitesse/mesure-repository.port.ts -->
 ```ts
@@ -175,7 +173,7 @@ export const mesuresVitesse = pgTable(
 );
 ```
 
-Générez la migration, relisez le fichier SQL créé dans `drizzle/`, puis appliquez-la :
+Générer la migration, relire le fichier SQL créé dans `drizzle/`, puis l'appliquer :
 
 <!-- commande: npm run db:generate base: neon,postgres -->
 
@@ -186,7 +184,7 @@ npm run db:migrate
 
 #### 3. Le repository
 
-La classe `DrizzleMesureVitesseRepository` implémente le port ; la base arrive par le constructeur (`getDb()` dans l'application, la base de test dans les tests). MariaDB : table et `p75ParPage` à l'étape suivante.
+La classe `DrizzleMesureVitesseRepository` implémente le port ; la base arrive par le constructeur (`getDb()` dans l'application, la base de test dans les tests). Base MariaDB : la table et `p75ParPage` viennent de l'étape `option-b-pour-mariadb`.
 
 <!-- fichier: src/db/vitesse/mesure-vitesse.repository.ts -->
 ```ts
@@ -253,7 +251,7 @@ export const mesureVitesseSchema = z.object({
 });
 ```
 
-Le fichier `.webhook.ts` accepte seulement les envois des pages du site (`Origin`, sinon `Sec-Fetch-Site: same-origin`), lus ensuite au plus jusqu'à 2 000 octets, au format attendu. Le use-case efface les mesures de plus de 90 jours, au plus une fois par heure et par instance : le webhook garde la date du dernier effacement, le use-case décide (`purgeNecessaire`). Une panne de la base répond avec `reponseErreur()`.
+Le fichier `.webhook.ts` accepte seulement les envois des pages du site (`Origin`, sinon `Sec-Fetch-Site: same-origin`), puis lit le corps, 2 000 octets au plus, et vérifie son format. Le use-case efface les mesures de plus de 90 jours, au plus une fois par heure et par instance : il décide (`purgeNecessaire`) d'après la date du dernier effacement, que garde le webhook. Si la base est en panne, le webhook répond avec `reponseErreur()`.
 
 <!-- fichier: src/features/vitesse/webhooks/recevoir-mesure.webhook.ts -->
 ```ts
@@ -317,7 +315,7 @@ export async function recevoirMesure(request: NextRequest): Promise<Response> {
 }
 ```
 
-La route reste fine : elle délègue (architecture.md §7).
+La route délègue au webhook (architecture.md §7).
 
 <!-- fichier: app/api/vitesse/route.ts -->
 ```ts
@@ -330,7 +328,7 @@ export function POST(request: NextRequest) {
 }
 ```
 
-Route inscrite dans `tests/securite.test.ts` (origine contrôlée par le webhook) :
+Inscrire la route dans `tests/securite.test.ts` (le webhook contrôle l'origine) :
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts
@@ -340,7 +338,7 @@ Route inscrite dans `tests/securite.test.ts` (origine contrôlée par le webhook
 
 #### 5. Le composant qui mesure
 
-`useReportWebVitals` donne les mesures du navigateur ; `navigator.sendBeacon` les envoie même quand le visiteur quitte la page. Rien n'est envoyé en développement. Le composant, sans donnée ni action, est un élément partagé.
+`useReportWebVitals` donne les mesures du navigateur ; `navigator.sendBeacon` les envoie même quand le visiteur quitte la page. Rien n'est envoyé en développement. Le composant ne lit aucune donnée du site et n'appelle aucune action : c'est un élément partagé.
 
 <!-- fichier: src/components/shared/elements/mesure-vitesse.tsx -->
 ```tsx
@@ -397,7 +395,7 @@ import { Toaster } from "@src/components/ui/sonner";
 
 #### 6. Mettre en ligne, puis lire les chiffres
 
-`npm run build`, `/pulse:commit`, `/pulse:deploy` (la migration s'applique à la mise en ligne). Après quelques jours de visites, dans la console Neon → **SQL Editor** (serveur : `psql` ; MariaDB : étape suivante), la personne colle cette requête (75e centile des 28 derniers jours, par page) :
+Lancer `npm run build`, `/pulse:commit`, puis `/pulse:deploy` (la migration s'applique à la mise en ligne). Après quelques jours de visites, la personne colle cette requête (75e centile des 28 derniers jours, par page) dans la console Neon → **SQL Editor** (PostgreSQL d'un serveur : `psql` ; MariaDB : requête de l'étape `option-b-pour-mariadb`) :
 
 ```sql
 select page, mesure,
@@ -409,5 +407,5 @@ group by page, mesure
 order by page, mesure;
 ```
 
-Lecture : LCP, FCP, TTFB et INP en millisecondes, CLS sans unité ; seuils de `pulse-aidd reference perf/performance.md`. Moins d'une cinquantaine de mesures : une indication.
+Lecture : LCP, FCP, TTFB et INP en millisecondes, CLS sans unité ; seuils de `pulse-aidd reference perf/performance.md`. Sous une cinquantaine de mesures, le chiffre est une simple indication.
 

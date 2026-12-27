@@ -15,11 +15,11 @@ Arriver à une **compréhension partagée** de l'idée, où tout est dit explici
 - `aidd_docs/memory/glossary.md` : les mots du métier, tranchés et définis, **au fil de l'entretien** ;
 - les décisions prises, dans la mémoire (une ligne, ou un fichier de décision si elle remplit les 3 conditions).
 
-On parle du **métier** : la technique (base de données, framework, écrans détaillés) viendra plus tard.
+Parler du **métier** : la technique (base de données, framework, écrans détaillés) viendra plus tard.
 
 ## Règles
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte brainstorm` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Appliquer aussi les « Règles de la mémoire projet » (chargées en fin de fichier, dans « Références de la commande ») pendant toute la commande.
+Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte brainstorm` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Appliquer de même les « Règles de la mémoire projet » (même endroit).
 
 ### Les principes de l'entretien
 
@@ -27,7 +27,7 @@ Appliquer « Penser avant d'écrire » (chargé en fin de fichier, dans « Réf�
 
 #### 1. Un arbre de décisions, parcouru par rondes
 
-Chaque sujet à trancher est une **branche** ; certaines dépendent d'autres (les règles d'annulation se discutent une fois qu'on sait qui réserve). À chaque instant, la **frontière** regroupe les questions dont tous les prérequis sont déjà tranchés : on peut les poser maintenant en s'appuyant uniquement sur des réponses déjà entendues.
+Chaque sujet à trancher est une **branche** ; certaines dépendent d'autres (les règles d'annulation se discutent une fois qu'on sait qui réserve). La **frontière** regroupe les questions dont tous les prérequis sont déjà tranchés par des réponses entendues.
 
 - **Une ronde = la frontière.** Ses questions clés se posent d'abord, une par message, en réponse libre. Ses questions secondaires se posent ensuite en **un seul appel AskUserQuestion** (4 questions au maximum ; s'il y en a plus, garder les plus structurantes et reporter les autres à la ronde suivante).
 - Les questions secondaires suivent la règle commune 5 ; la description de la réponse recommandée dit pourquoi. La personne peut toujours écrire sa propre réponse.
@@ -48,12 +48,12 @@ Branches de départ habituelles (à adapter aux réponses) :
 #### 2. Chercher avant de demander
 
 - **Chercher d'abord dans les fichiers ; demander à la personne le reste.** Avant chaque ronde, consulter ce qui existe : `docs/`, `aidd_docs/memory/` (surtout `glossary.md` et `project.md`), et le code s'il y en a. Dans un projet qui contient déjà du code, confier la recherche au sous-agent **`pulse:explorer`** et continuer pendant sa recherche : seules les questions qui dépendent de sa réponse sont reportées.
-- **S'en tenir à la complexité qu'elle a mentionnée.** Si elle n'a jamais parlé de comptes utilisateurs, l'histoire n'en contient pas. On peut poser la question ; la décision lui revient.
+- **S'en tenir à la complexité qu'elle a mentionnée.** Si la personne n'a jamais parlé de comptes utilisateurs, l'histoire n'en contient pas ; poser la question est permis, la décision lui revient.
 
 #### 3. L'histoire (domain storytelling)
 
 Dès que l'idée, les acteurs et la situation actuelle sont connus, **rédiger un premier jet** (5 à 12 lignes) :
-`Il était une fois **{{Nom}}**, {{ce que c'est}}…` puis des puces `L'acteur → action → objet`, avec des sous-puces pour les précisions. Utiliser des exemples réalistes et fictifs (noms, objets et situations du métier de la personne, inventés mais plausibles).
+`Il était une fois **{{Nom}}**, {{ce que c'est}}…` puis des puces `L'acteur → action → objet`, avec des sous-puces pour les précisions. Utiliser des exemples fictifs et plausibles (noms, objets et situations du métier de la personne).
 
 La validation de l'histoire est une question de la ronde suivante : « Est-ce bien ça ? » → « Oui, c'est ça (Recommandé) » / « Il manque quelque chose » / « Quelque chose est faux ». Relever ensuite dans l'histoire les **zones d'ombre** qui changent le comportement de l'outil : ce sont les branches des rondes suivantes.
 
@@ -62,7 +62,7 @@ La validation de l'histoire est une question de la ronde suivante : « Est-ce bi
 - **Confronter au glossaire** : si la personne emploie un mot dans un autre sens que celui de `glossary.md`, le signaler aussitôt. « Votre glossaire définit "<mot>" comme X, mais vous semblez parler de Y. Lequel est le bon ? »
 - **Préciser les mots flous** : quand un mot est vague ou sert à deux choses, proposer un terme précis. « Vous dites "<mot>" : <sens A>, ou <sens B> ? »
 - **Tester avec des scénarios concrets** : inventer des cas limites réalistes qui obligent à préciser les frontières. « <Un acteur> fait <une action>, puis l'annule juste avant <l'échéance> : que se passe-t-il ? »
-- **Écrire au fil de l'eau** : dès qu'un mot est tranché, l'ajouter ou le corriger dans `aidd_docs/memory/glossary.md` (format des règles de la mémoire), tout de suite. Le dire en une ligne : « 📖 Ajouté au glossaire : **<mot>**. »
+- **Écrire au fil de l'eau** : dès qu'un mot est tranché, l'ajouter ou le corriger dans `aidd_docs/memory/glossary.md` (format des règles de la mémoire). Le dire en une ligne : « 📖 Ajouté au glossaire : **<mot>**. »
 
 #### 5. Les décisions
 
@@ -79,9 +79,9 @@ Idée reçue en argument (facultative) : `$ARGUMENTS`
 
 ### Prérequis
 
-- Si `CLAUDE.md` n'existe pas : proposer `/pulse:init` d'abord, mais accepter de continuer si la personne le souhaite (créer alors `aidd_docs/memory/glossary.md` avec son modèle quand le premier mot est tranché).
+- Si `CLAUDE.md` n'existe pas : proposer `/pulse:init` d'abord. Si la personne préfère continuer, l'accepter et créer `aidd_docs/memory/glossary.md` avec son modèle quand le premier mot est tranché.
 - Si `docs/brief.md` existe : demander s'il faut le **compléter** ou **repartir de zéro**. Pour compléter, partir des « Questions ouvertes » du brief existant.
-- **Documents de départ** (en argument, ou `docs/depart/`) : appliquer `pulse-aidd reference documents-depart.md` ; demander seulement le reste.
+- **Documents de départ** (en argument, ou `docs/depart/`) : appliquer `pulse-aidd reference documents-depart.md` ; demander seulement ce que ces documents ne disent pas.
 
 ## Rôle
 
@@ -93,7 +93,7 @@ La conversation principale mène l'entretien et écrit le brief, le glossaire et
 
 ### Fin de l'entretien
 
-L'entretien est terminé quand **la frontière est vide** : toutes les branches visitées, tout dit explicitement (ou quand la personne choisit de s'arrêter).
+L'entretien est terminé quand **la frontière est vide** (toutes les branches visitées, tout dit explicitement) ou quand la personne choisit de s'arrêter.
 
 1. Présenter un **récapitulatif** court : la phrase de synthèse, l'histoire, les décisions prises (« ✔ … »), les mots ajoutés au glossaire, les questions restées ouvertes.
 2. **Phrase de synthèse** : l'écrire soi-même à partir de l'histoire validée (pour qui, quel problème, ce que l'outil change), avec les mots de la personne, et la montrer dans le récapitulatif ; une phrase déjà donnée par l'argument se reprend telle quelle. Puis demander (AskUserQuestion) : « Rédiger le brief (Recommandé) » / « Je veux corriger quelque chose ».
@@ -108,7 +108,7 @@ L'entretien est terminé quand **la frontière est vide** : toutes les branches 
 
 ### Valider
 
-Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence. Montrer la phrase de synthèse et l'histoire. Demander une validation (AskUserQuestion : « Valider » / « Modifier quelque chose »). Corriger si besoin ; les points laissés de côté vont dans « Questions ouvertes ».
+Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence. Montrer la phrase de synthèse et l'histoire. Demander une validation (AskUserQuestion : « Valider » / « Modifier quelque chose »). « Modifier quelque chose » : corriger, puis redemander la validation. Mettre les points laissés de côté dans « Questions ouvertes ».
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:prd`, pour décider de ce qui entre dans la première version.
 

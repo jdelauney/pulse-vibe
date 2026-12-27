@@ -1,6 +1,6 @@
 ### 6. Le champ piège
 
-Placé hors de l'écran, ignoré au clavier (`tabIndex={-1}`) et par les lecteurs d'écran (`aria-hidden`). Son nom n'est celui d'aucun vrai champ : c'est le seul que le serveur contrôle.
+Le champ est placé hors de l'écran, ignoré au clavier (`tabIndex={-1}`) et par les lecteurs d'écran (`aria-hidden`). Aucun vrai champ ne porte son nom : tout contenu y trahit un robot.
 
 <!-- fichier: src/components/shared/elements/champ-piege.tsx -->
 ```tsx

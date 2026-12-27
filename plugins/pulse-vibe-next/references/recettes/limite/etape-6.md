@@ -1,6 +1,6 @@
 ### 6. La garde
 
-`src/lib/limite.ts` assemble la limite (architecture.md §3) : les règles, le choix du limiteur selon `LIMITE_STOCKAGE` (c'est là que `new LimiteurMemoire()`, `new DrizzleLimiteurRepository(getDb())` ou `new UpstashLimiteurAdapter(…)` est créé), et deux fonctions pour les actions. Les actions restent des fonctions : elles ne voient que l'interface `Limiteur`. Chaque refus est journalisé avec la règle et une empreinte courte de l'identifiant (jamais l'adresse IP en clair). Un limiteur injoignable est journalisé sous forme d'`ErreurService("limite", …)` dont la `cause` garde seulement des codes techniques (le texte d'une erreur réseau peut citer une adresse) ; la requête passe.
+`src/lib/limite.ts` assemble la limite (architecture.md §3) : les règles, la création du limiteur choisi par `LIMITE_STOCKAGE` (`new LimiteurMemoire()`, `new DrizzleLimiteurRepository(getDb())` ou, avec l'option Redis, `new UpstashLimiteurAdapter(…)`), et deux fonctions pour les actions (`exigerLimite`, `exigerLimiteParAdresse`). Les actions restent des fonctions : elles ne voient que l'interface `Limiteur`. Chaque refus est journalisé avec la règle et une empreinte courte de l'identifiant (jamais l'adresse IP en clair). Un limiteur injoignable est journalisé sous forme d'`ErreurService("limite", …)` dont la `cause` garde seulement des codes techniques (le texte d'une erreur réseau peut citer une adresse) ; la requête passe.
 
 <!-- fichier: src/lib/limite.ts -->
 ```ts

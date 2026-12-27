@@ -8,7 +8,7 @@
 - Paquet à installer : `npm install next-intl` (dernière version ; recette vérifiée avec 4.14.9).
 - Next.js 16.3 ou plus récent : `next/root-params` y est actif sans réglage.
 - À appliquer **tôt** dans le projet : la recette déplace toutes les pages sous `app/[locale]/`.
-- Vérifiée automatiquement par la CI du pack, à chaque modification et chaque semaine, aux dernières versions (chaîne `connexion,langues` de `verifier-recettes.js`, déplacements de l'étape 7 compris) : contrôles, types, tests unitaires, construction. Le parcours de bout en bout (`e2e/langues.spec.ts`) se lance à la main ; la justesse des traductions (`en.json`) se relit à la main.
+- Vérifiée automatiquement par la CI du pack (chaîne `connexion,langues` de `verifier-recettes.js`, déplacements de l'étape 7 compris) : contrôles, types, tests unitaires, construction. Le parcours de bout en bout (`e2e/langues.spec.ts`) se lance à la main ; la justesse des traductions (`en.json`) se relit à la main.
 
 ## Variables d'environnement
 
@@ -28,10 +28,9 @@ Aucune.
 | `next.config.ts` (modifié) | Extension next-intl |
 | `app/layout.tsx` → `app/[locale]/layout.tsx` | Layout racine, avec la langue |
 | `error.tsx`, `not-found.tsx`, `(public)/`, `(connecte)/` → sous `app/[locale]/` | Pages déplacées |
-| `app/page.tsx` → `app/[locale]/page.tsx` | Accueil, remplacé par la page d'exemple de l'étape 5 |
+| `app/page.tsx` → `app/[locale]/page.tsx` | Accueil : page d'exemple de l'étape 5, qui déclare ses versions de langue |
 | `app/[locale]/[...reste]/page.tsx` | Adresse inconnue : page « introuvable » du site |
 | `app/api/`, `global-error.tsx`, `globals.css`, `favicon.ico`, `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx` | Restent dans `app/` |
-| `app/[locale]/page.tsx` (modifié) | Exemple d'une page publique qui déclare ses versions de langue |
 | `app/sitemap.ts` (modifié) | Une entrée par page et par langue, avec ses versions de langue |
 | `src/components/shared/elements/choix-langue.tsx` | Sélecteur de langue (affichage : tout arrive en props) |
 | `src/features/langues/components/containers/choix-langue.container.tsx` | Container client du sélecteur : lit la langue courante, l'adresse et les textes |
@@ -147,23 +146,23 @@ Fonctionnalité: Langues
 Le code des tests : `pulse-aidd pile recette langues tests`
 ## Points de sécurité
 
-- **S4 – Pages réservées** : le proxy reste un renvoi rapide ; chaque page connectée et chaque action vérifient la session comme avant (`utilisateurConnecte()`, `actionConnectee`).
+- **S4 – Pages réservées** : le proxy reste un renvoi rapide ; chaque page connectée et chaque action vérifient la session (`utilisateurConnecte()`, `actionConnectee`).
 - **S5 – Validation** : une langue inconnue dans l'adresse donne une page 404 (`hasLocale`, puis `notFound()`) ; la langue reçue par une action passe par `z.enum(routing.locales)`.
 - **S6 – Affichage** : les valeurs insérées dans un texte (`t("connecteEnTantQue", { nom })`) s'affichent comme du texte ; `t.rich` et `t.markup` restent réservés aux textes écrits par l'équipe.
-- Les fichiers `src/lib/i18n/messages/*.json` partent vers le navigateur : ils ne contiennent aucun secret.
+- Les fichiers `src/lib/i18n/messages/*.json` partent vers le navigateur : n'y écrire aucun secret.
 
 ## Pièges connus
 
 - **Construction en échec sur `generateStaticParams`** : avec Cache Components, `app/[locale]/layout.tsx` déclare chaque langue dans `generateStaticParams`.
 - **`PageProps<"/…">` ou `LayoutProps<"/">` refusé par `npm run typecheck`** : la clé prend `[locale]` (`PageProps<"/[locale]/…">`, `LayoutProps<"/[locale]">`).
-- **Page oubliée dans `app/`** : elle n'a plus de layout racine. Tout déplacer, sauf `api/`, `global-error.tsx`, `globals.css`, `favicon.ico` et les fichiers du référencement (`robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx`).
+- **Page oubliée dans `app/`** : elle n'a plus de layout racine. Tout déplacer, sauf les fichiers que l'étape 7 laisse dans `app/`.
 - **Avertissement `metadataBase` à la construction** : il vient des routes d'images (`opengraph-image`, `icon`, `apple-icon`) laissées dans `app/`, hors du layout `[locale]`. Les pages gardent leur `metadataBase` et leurs adresses complètes.
 - **Le proxy laisse passer toutes les pages (404 sur `/compte`, `/connexion`)** : le `matcher` écrit dans une chaîne TypeScript garde le double antislash de `.*\\..*`. Avec un seul antislash, il exclut toute adresse non vide.
-- **`next-intl` ne trouve pas `request.ts`** : il le cherche d'office dans `src/i18n/`. Le pack le range dans `src/lib/i18n/` ; `createNextIntlPlugin("./src/lib/i18n/request.ts")` donne le chemin.
+- **`next-intl` ne trouve pas `request.ts`** : il le cherche d'office dans `src/i18n/`. Donner son chemin : `createNextIntlPlugin("./src/lib/i18n/request.ts")`.
 - **`next/root-params` dans une action ou un Route Handler** : indisponible. Passer la langue en paramètre (`getTranslations({ locale, namespace })`).
 - **Tests Playwright redirigés vers `/en`** : le navigateur de test annonce l'anglais par défaut ; régler `locale: "fr-FR"`.
-- **Détection automatique** : un navigateur réglé en anglais qui ouvre `/` part sur `/en` ; le choix fait avec le sélecteur est gardé dans le cookie `NEXT_LOCALE`.
-- **Adresses avec un point** (`/profil/jean.dupont`) : exclues par le `matcher` ; ajouter une entrée de `matcher` dédiée.
+- **Détection automatique (voulue)** : un navigateur réglé en anglais qui ouvre `/` part sur `/en` ; le choix fait avec le sélecteur est gardé dans le cookie `NEXT_LOCALE`.
+- **Adresses avec un point** (`/profil/jean.dupont`) : exclues par le `matcher`. Si le projet en a : ajouter une entrée de `matcher` dédiée.
 - **Versions de langue non réciproques** : chaque version cite toutes les autres et elle-même ; sinon Google ignore ces liens (`pulse-aidd seo`, contrôle L23).
 - **Liens qui perdent `/en`** : `next/link` et `redirect` de `next/navigation` ignorent la langue ; utiliser ceux de `@src/lib/i18n/navigation`.
 - **Liens des e-mails, retour de Stripe, redirections des actions de la recette `connexion`** : ils visent les adresses françaises (sans préfixe), qui restent valides.

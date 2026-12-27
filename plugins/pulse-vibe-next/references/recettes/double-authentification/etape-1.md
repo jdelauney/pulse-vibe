@@ -1,6 +1,6 @@
 ### 1. Les tables
 
-Le plugin `twoFactor` de better-auth ajoute une colonne au compte (`two_factor_enabled`) et une table `two_factor`. Le code envoyé par e-mail n'a pas besoin de cette table, mais better-auth la lit à chaque code vérifié : elle doit exister. Ce qui suit est la sortie de la CLI better-auth 1.7.25 (`npx auth@1.7.25 generate`, plugin `twoFactor`), ajoutée à `src/db/compte/auth.table.ts` (base MariaDB : 1.7.27, `--dialect mysql`).
+Le plugin `twoFactor` de better-auth ajoute une colonne au compte (`two_factor_enabled`) et une table `two_factor`. Le code envoyé par e-mail n'a pas besoin de cette table, mais better-auth la lit à chaque code vérifié : elle doit exister. Les blocs suivants reprennent la sortie de la CLI better-auth 1.7.25 (`npx auth@1.7.25 generate`, plugin `twoFactor`), ajoutée à `src/db/compte/auth.table.ts` (base MariaDB : 1.7.27, `--dialect mysql`).
 
 L'import gagne `integer` (MariaDB : `int`) :
 
@@ -86,7 +86,7 @@ export const twoFactor = mysqlTable(
 );
 ```
 
-Générez la migration, relisez le SQL créé dans `drizzle/` (un `ALTER TABLE "user" ADD COLUMN` et un `CREATE TABLE "two_factor"` ; MariaDB : noms entre accents graves), puis appliquez-la :
+Générer la migration, relire le SQL créé dans `drizzle/` (un `ALTER TABLE "user" ADD COLUMN` et un `CREATE TABLE "two_factor"` ; MariaDB : noms entre accents graves), puis appliquer la migration :
 
 <!-- commande: npm run db:generate -->
 ```bash

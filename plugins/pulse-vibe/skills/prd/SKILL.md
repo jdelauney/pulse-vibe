@@ -46,13 +46,13 @@ Expliquer les 4 catégories en une ligne chacune :
 
 Construire ensuite le classement complet à partir de sa coupe, le montrer avec la colonne « Origine » (vous / Pulse), et le faire valider (AskUserQuestion). C'est **sa** décision.
 
-**Garde-fou de taille** : au-delà de 5 ou 6 fonctionnalités « Indispensables », le dire franchement (une première version se veut petite et finie) et proposer lesquelles passer en « Essentiel ». Poser la question test : « Si cette fonctionnalité manquait, l'outil serait-il quand même utile ? »
+**Garde-fou de taille** : au-delà de 5 ou 6 fonctionnalités « Indispensables », le dire franchement et proposer lesquelles passer en « Essentiel ». Poser la question test : « Si cette fonctionnalité manquait, l'outil serait-il quand même utile ? »
 
 **Travail en cours** : tant que la coupe du MVP ou la définition « La première version est prête quand… » attend la personne, tenir `aidd_docs/tasks/in-progress.md` à jour (règle commune 16). L'effacer (`pulse-aidd travail-fini`) après l'écriture de `docs/prd.md`.
 
 ### 3. Compléter le reste du PRD
 
-Rédiger, en vous appuyant sur le brief, et en déduisant tout ce qui peut l'être (demander seulement le reste) :
+Déduire du brief tout ce qui peut l'être, demander seulement le reste, puis rédiger :
 - la vision (2-3 phrases) et le problème principal ;
 - le tableau des utilisateurs ;
 - 1 à 3 **objectifs mesurables** (les proposer, faire valider) ;
@@ -65,7 +65,7 @@ Rédiger, en vous appuyant sur le brief, et en déduisant tout ce qui peut l'êt
 
 ### 4. Écrire et valider
 
-Écrire `docs/prd.md` à partir du modèle `docs/prd.md`. Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence. Montrer le tableau MoSCoW et la définition du MVP, demander validation ; les points laissés de côté vont dans les « Questions ouvertes » du brief.
+Écrire `docs/prd.md` à partir du modèle `docs/prd.md`. Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence. Montrer le tableau MoSCoW et la définition du MVP, puis demander validation. Mettre les points laissés de côté dans les « Questions ouvertes » du brief.
 
 Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:tech` pour choisir les outils adaptés au besoin (puis, facultatif, `/pulse:ui identite`, et `/pulse:us`), ou `/pulse:spirc` pour enchaîner choix techniques, user stories, spec, plan et réalisation avec des points de validation.
 
