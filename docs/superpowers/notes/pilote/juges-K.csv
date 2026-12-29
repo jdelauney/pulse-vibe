@@ -1,0 +1,9 @@
+﻿Lot;Entrée;Sortie;Cache lu;Cache écrit;Total
+juge-audit-website-defauts;2;2797;649;17264;20712
+juge-overview-ecarts;2;1252;2234;17108;20596
+juge-realisation-boucle;2;1539;649;39200;41390
+juge-relecture-experience;2;1858;649;18454;20963
+juge-securite-audit;2;1494;649;15448;17593
+juge-spec-contradiction;2;306;2233;3212;5753
+juge-ui-identite-sans-reference;2;1221;649;12409;14281
+juge-ui-maquettes;2;1406;649;55007;57064

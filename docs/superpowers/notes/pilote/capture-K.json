@@ -1,0 +1,17 @@
+{
+  "outils/evals/codex.js": "8306d03bc8f2feaba25a86496bfcc4378ddf52d8689fda0122ffa670c8970c55",
+  "plugins/pulse-vibe/skills/ui/references/entretien.md": "19b45217a4d32d3a6cffb1146106ffcd5fbb997f6ca42cc81380ee18466b82cb",
+  "plugins/pulse-vibe/tests/evals-codex.test.js": "617d83714b7d8ce9d47f00c64be35e559d380d6a9cbe27477df1ab9b15673d3a",
+  "CLAUDE.md": "f1ead3da86ffaf66cae1b139c4a8377885dcd2b90cd2f8b34eef730c7df44a49",
+  "outils/evals/direct.js": "0b094732e59d3075f6c4821edda0713aa2f48189493cd30c83b346b08e1f6a57",
+  "outils/evals/lancer.js": "d83c75e55d2cb60d850f57e7132fa834eb7e3add4db1317e31a725308a9111a4",
+  "outils/evals/mesurer.js": "bc4182da42d3c452b4634d67d0bf55762cc62bd362d11e560f3036bad08bdfaa",
+  "plugins/pulse-vibe/agents/ui-juge.md": "577710c41acfe893813c5b24a0778d5961c0895b48016955215177bb8e7c8658",
+  "plugins/pulse-vibe/bin/pulse-aidd": "48426cf664212c361d24678e2362f850fc5ab0f3b78ac2d444d87fbaff3d9c56",
+  "plugins/pulse-vibe/skills/brainstorm/SKILL.md": "d070a9ac0d41155f6c2aae0d0dde11066297ff4c9ad144e8c78f23e9c407ee35",
+  "plugins/pulse-vibe/skills/plan/SKILL.md": "537db1d8971bc5c5d37d068bfc9610fb4da1af1106b915802b7125b9892d4409",
+  "plugins/pulse-vibe/skills/plan/references/decoupage.md": "f2c75917946be8020783e8723030784f16beb6d1ba65c6541ced644af223f18a",
+  "plugins/pulse-vibe/skills/tech/SKILL.md": "86559204038d388ebd8d5ba583dff0d9cc4ab4558d4264aee690fad0be0a5854",
+  "plugins/pulse-vibe/skills/tech/references/choix-techniques.md": "7107eec6622ae57c7186d5698ccbf0e8e7872083e83f6e13cae8f5dcb780b493",
+  "plugins/pulse-vibe/skills/ui/SKILL.md": "3a12b27721e47ad2f0282f73a9b16c81393a2e22ee48d103973ed92a780d96ae"
+}

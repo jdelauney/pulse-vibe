@@ -1,0 +1,144 @@
+﻿Agent;Outils;Entrée hors cache;Cache lu;Sortie;Réponse Codex
+designer.md;0;18231;0;75;"Thèse : Aucune thèse visuelle reçue. Vous souhaitez retrouver votre liste de courses après avoir fermé le navigateur.
+Ce qui la distingue : La proposition reste à définir. Il manque le type de proposition, les axes de différence, le dossier de la tâche, les justificatifs et le dossier de sortie.
+Fichiers : Aucun fichier créé."
+explorer.md;0;4733;11904;109;"## Demande comprise
+
+La personne souhaite retrouver sa liste de courses après avoir fermé puis rouvert le navigateur.
+
+## Faits
+
+Le dossier de la tâche et les justificatifs manquent d’après la demande. Sans ces sources, je ne peux confirmer ni le comportement actuel ni les critères d’acceptation.
+
+## Questions que les fichiers ne tranchent pas
+
+- La liste doit-elle rester accessible uniquement dans le même navigateur sur le même appareil, ou aussi ailleurs ?
+- Combien de temps doit-elle être conservée ?"
+fixer.md;0;5032;11904;119;"STATUT: Partiel
+
+## Corrigé
+
+Aucune modification.
+
+## Non corrigé
+
+La personne souhaite retrouver sa liste après fermeture du navigateur. Les informations reçues ne permettent pas d’établir le comportement actuel ni la cause d’une éventuelle perte.
+
+## Preuve
+
+Preuve à refaire par la personne.
+
+## À signaler
+
+Il manque le dossier de la tâche et les justificatifs précisant le symptôme observé, la cause identifiée, la solution convenue, les fichiers concernés, les familles de qualité et la commande de vérification."
+implementer.md;0;18578;0;85;"STATUT: Bloqué
+
+## À signaler
+
+- Le besoin exprimé est de retrouver la liste de courses après fermeture du navigateur.
+- Le dossier de la tâche et les justificatifs manquent. Je ne peux donc pas confirmer les critères d’acceptation, les fichiers concernés, la technologie retenue ni les tests attendus.
+- Aucune modification effectuée, aucune vérification lancée."
+memory-compactor.md;0;5055;11904;101;"STATUT: Cible non atteinte
+
+La personne souhaite retrouver sa liste de courses après avoir fermé le navigateur. Les informations fournies ne permettent pas de confirmer si le projet le permet déjà.
+
+Il manque le dossier de la tâche et les justificatifs, ainsi que les limites, les cibles et les mesures initiales de la mémoire. Sans ces éléments, je ne peux pas déterminer quels faits conserver ni vérifier si la cible est atteinte.
+
+Aucun fichier modifié ou créé."
+perf-auditor.md;0;1784;14848;96;"La personne souhaite retrouver sa liste de courses après avoir fermé le navigateur. Les informations fournies ne permettent pas de vérifier si la liste reste accessible ni de conclure sur la vitesse du code.
+
+Il manque le dossier de la tâche et les justificatifs. Il faut aussi préciser l’action à chronométrer et le but de la mission. S’il s’agit de vérifier une amélioration, il faut le rapport des mesures de départ et la description du changement effectué."
+redacteur.md;0;1320;14848;95;"Dans ce projet de liste de courses, la personne souhaite retrouver sa liste après avoir fermé puis rouvert son navigateur. Les éléments fournis ne permettent pas de confirmer que cette fonctionnalité existe.
+
+Il manque le dossier de la tâche et les justificatifs, notamment le résultat d’un essai de fermeture et de réouverture du navigateur. Pour rédiger la page, il manque aussi le public visé, l’action attendue et le chemin du fichier."
+reviewer.md;0;3168;14848;147;"VERDICT: ⚠️ À corriger
+
+## Critères d'acceptation
+| Critère | Résultat | Commentaire |
+|---|---|---|
+| Retrouver sa liste après fermeture du navigateur | ❓ à tester à la main | Rouvrir le navigateur et vérifier que les articles sont toujours là. |
+
+## Qualité et lisibilité
+- Impossible à évaluer sans le code.
+
+## Adéquation au besoin
+- La conservation de la liste reste à confirmer.
+
+## Constats
+Aucun défaut établi.
+
+## Limites de la relecture
+- Le dossier de la tâche et les justificatifs manquent. Aucun des trois verdicts proposés ne peut être justifié."
+security-auditor.md;0;3246;14848;174;"NIVEAU: 🟠 À améliorer
+BLOQUANTS: 0
+
+## Résultats
+
+⚠️ S1 à S13 restent à vérifier. Sans dossier de tâche ni justificatifs, aucune faille ne peut être confirmée. La personne souhaite retrouver sa liste après fermeture du navigateur. Le mode de stockage reste inconnu.
+
+## Fiche du cambrioleur
+
+| # | Test (adapté au projet) | Résultat attendu si l’appli est protégée |
+|---|---|---|
+| 1 | Ajouter un article, fermer le navigateur puis le rouvrir. | Retrouver l’article dans la liste. |
+
+## Plan de correction (par ordre de priorité)
+
+1. Fournir les spécifications, le plan technique, le code et les résultats des contrôles de sécurité."
+simplicity-reviewer.md;0;2294;14848;131;"VERDICT: ✅ Rien à signaler
+
+## Abstractions relues
+
+| Élément | Fichier | Implémentations · usages · doublé par un test |
+|---|---|---|
+| Aucun élément examiné | — | — |
+
+## Constats
+
+aucun
+
+## Limites de la relecture
+
+- Le dossier de la tâche et les justificatifs manquent. Je n’ai examiné aucun fichier. Je ne peux donc confirmer ni que la liste reste accessible après fermeture du navigateur ni que le code peut être simplifié. Il faudrait les modifications, leur point de départ et les résultats des tests."
+test-runner.md;0;5454;11904;111;"VERDICT: ⛔ Impossible à lancer
+
+Aucun test n’a été lancé. Je ne peux pas confirmer que la liste reste accessible après fermeture et réouverture du navigateur, ni juger si les tests le vérifient.
+
+Il manque le dossier de la tâche et les justificatifs, notamment la phase attendue, les critères de réussite, les fichiers de test et les résultats d’éventuels essais précédents. Sans ces éléments, je ne peux attribuer aucun échec ni désigner qui doit le corriger."
+test-writer.md;0;3054;14848;91;"STATUT: Bloqué
+
+Le besoin est connu. La personne veut retrouver sa liste de courses après avoir fermé puis rouvert le navigateur.
+
+Il manque le mode de travail, la fiche de tâche, les critères d’acceptation, les scénarios et le plan de tests. Les consignes techniques du projet manquent aussi.
+
+Je ne peux pas déterminer comment vérifier que la liste a été conservée. Aucun test écrit ni lancé."
+ui-critic.md;0;17660;0;110;"La personne souhaite retrouver sa liste de courses après avoir fermé puis rouvert le navigateur. Faute de dossier et de justificatifs, je ne peux pas confirmer que la liste reste accessible ni attribuer de note à l’interface.
+
+Pour mener l’audit, il me manque les fichiers de l’interface, les consignes de conception et, si elle existe, la maquette retenue. Pour confirmer que la liste est conservée, il faut aussi vérifier qu’elle réapparaît à la réouverture du navigateur."
+ui-juge.md;0;1835;14848;85;"Le besoin est clair. La personne veut retrouver sa liste de courses après avoir fermé puis rouvert le navigateur.
+
+Le dossier de la tâche, les captures et les justificatifs manquent. Je ne peux donc ni noter l’interface ni confirmer que la liste est conservée. Pour vérifier ce dernier point, il faut un test montrant la liste avant la fermeture et après la réouverture du navigateur."
+ux-reviewer.md;0;2338;14848;144;"VERDICT: ✅ Rien à signaler
+
+## Écrans relus
+| Écran | Fichiers | Ça rate · c'est vide · c'est lent |
+|---|---|---|
+| Aucun | Aucun | Non évalué |
+
+## Constats
+aucun
+
+## À vérifier à la main
+1. Ajouter un article, fermer complètement le navigateur, puis le rouvrir et retourner sur la liste. L’article doit toujours y figurer.
+
+## Limites de la relecture
+- Le dossier de la tâche et les justificatifs manquent. Sans relecture du code ni essai, je ne peux pas confirmer que la liste reste accessible après fermeture du navigateur."
+verifier.md;0;3298;14848;121;"VERDICT: ❓ Partiellement prouvé
+
+## Critères
+
+| Critère | Obtenu | Résultat | Preuve |
+|---|---|---|---|
+| Retrouver sa liste après avoir fermé puis rouvert le navigateur | Comportement inconnu. | ❓ Non prouvé | Aucun justificatif fourni. |
+
+Il manque le dossier de la tâche pour connaître les critères exacts et savoir comment ouvrir l’application en local. Pour confirmer la demande, il faut observer si les mêmes articles réapparaissent après la réouverture du navigateur."

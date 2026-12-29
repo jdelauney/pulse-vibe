@@ -21,6 +21,7 @@
 "use strict";
 
 const fs = require("fs");
+const modeCodex = require("./codex");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
@@ -101,11 +102,13 @@ const finDeCommande = (contenu) => /^Exit code [0-9]+/.test(texteDe(contenu));
 /** Les appels d'outils de la trace (sous-agents compris), dans l'ordre, et le texte de la dernière réponse.
  *  Un appel dont le résultat est une erreur (refus d'un garde-fou compris) est marqué refuse : il n'a rien fait. */
 function lireTrace(fichier) {
+  const texte = fs.readFileSync(fichier, "utf8");
+  if (modeCodex.estTrace(texte)) return modeCodex.analyser(texte);
   const appels = [];
   const vus = new Set();
   const parId = new Map();
   let reponse = "";
-  for (const ligne of fs.readFileSync(fichier, "utf8").split("\n")) {
+  for (const ligne of texte.split("\n")) {
     let o;
     try {
       o = JSON.parse(ligne);
@@ -144,11 +147,14 @@ const correspond = (appel, { tool, input_match: motif }) => appel.outil === tool
 /** Les vérifications notées sur la trace : réussi true/false, ou null (juge IA, non noté) ; score sur les notées. Les
  * vérifications « command » se lancent avec les outils du dépôt essayé (envCommandes), comme l'essai lui-même. */
 function noter(fichier, verifications, dossierProjet = null, envCommandes = process.env) {
-  const { appels: tous, reponse } = lireTrace(fichier);
+  const { appels: tous, reponse, tours } = lireTrace(fichier);
   const appels = tous.filter((a) => !a.refuse);
   const details = verifications.map((v) => {
     let reussi = null;
-    if (v.type === "tool_used") reussi = appels.some((a) => correspond(a, v));
+    // Une absence ne prouve rien quand le CLI ne publie pas cette famille d’outils.
+    if (tours != null && v.type === "tool_not_used" && !["Write", "Edit", "Bash"].includes(v.tool)) {
+      reussi = appels.some((a) => correspond(a, v)) ? false : null;
+    } else if (v.type === "tool_used") reussi = appels.some((a) => correspond(a, v));
     else if (v.type === "tool_not_used") reussi = !appels.some((a) => correspond(a, v));
     else if (v.type === "tool_order") {
       // strict: true : aucun appel « after » avant le premier « before » (« avant le premier fichier écrit »).
@@ -218,18 +224,18 @@ function depotEssai(depot, env) {
 }
 
 /** Écrit le rapport au format de claude plugin eval que lit mesurer.js : aggregate-result.json et traces/. */
-function ecrireRapport(dossier, resultats, modeles = null) {
+function ecrireRapport(dossier, resultats, modeles = null, mode = "direct") {
   fs.mkdirSync(path.join(dossier, "traces"), { recursive: true });
   const cases = resultats.map(({ cas, essais }) => ({
     name: cas,
     arms: {
       with: essais.map((e, i) => {
         fs.copyFileSync(e.trace, path.join(dossier, "traces", nomTrace(cas, "with", i)));
-        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details };
+        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details, ...(e.prechargements != null ? { prechargements: e.prechargements } : {}) };
       }),
     },
   }));
-  fs.writeFileSync(path.join(dossier, "aggregate-result.json"), JSON.stringify({ mode: "direct", ...(modeles ? { modeles } : {}), cases }, null, 2) + "\n");
+  fs.writeFileSync(path.join(dossier, "aggregate-result.json"), JSON.stringify({ mode, ...(modeles ? { modeles } : {}), cases }, null, 2) + "\n");
 }
 
 /** Les cas à lancer : tous les dossiers qui ont un prompt.md, ou ceux que nomment les motifs (* permis, séparés par des virgules). */
@@ -276,17 +282,22 @@ function verdictCi(bilan, essaisParCas) {
   return raisons;
 }
 
-/** Lance les cas : un dossier temporaire et un appel claude -p par essai ; renvoie le code de sortie. */
-function lancer(extra, env, { depot, dossierCas, resultats }) {
+/** Lance les cas : un dossier temporaire et un appel au CLI choisi par essai ; renvoie le code de sortie. */
+function lancer(extra, env, { depot, dossierCas, resultats, codex = false }) {
   const i = extra.indexOf("--case");
+  if (codex) modeCodex.verifierOptions(extra, env);
   const noms = choisirCas(dossierCas, i >= 0 ? extra[i + 1] : null);
   if (!noms.length) {
     console.error("Aucun cas ne correspond.");
     return 1;
   }
+  if (codex) {
+    env = modeCodex.environnement(env);
+    modeCodex.verifierConnexion(env);
+  }
   const essai = depotEssai(depot, env);
   const essaisParCas = Number(env.RUNS || 1);
-  const sortie = path.join(resultats, `direct-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+  const sortie = path.join(resultats, `${codex ? "codex" : "direct"}-${new Date().toISOString().replace(/[:.]/g, "-")}`);
   fs.mkdirSync(sortie, { recursive: true });
   const bilan = [];
   for (const nom of noms) {
@@ -305,27 +316,39 @@ function lancer(extra, env, { depot, dossierCas, resultats }) {
         }
       }
       const debut = Date.now();
-      const r = spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
-        cwd: projet, env: envEval(env, binsDepot(essai, env)), encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
-      });
+      const envProjet = envEval(env, binsDepot(essai, env));
+      const r = codex
+        ? modeCodex.executer(cas, essai, envProjet, projet)
+        : spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
+            cwd: projet, env: envProjet, encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
+          });
       fs.writeFileSync(trace, r.stdout || "");
       const duree = Math.round((Date.now() - debut) / 1000);
-      const etat = etatEssai(r, trace);
-      const notes = noter(trace, cas.verifications, projet, envEval(env, binsDepot(essai, env)));
+      const etat = codex ? r.etat : etatEssai(r, trace);
+      const notes = codex && etat !== "termine"
+        ? { score: 0, details: [] }
+        : noter(trace, cas.verifications, projet, envProjet);
       if (etat !== "termine") notes.score = 0;
       const echecs = notes.details.filter((d) => d.reussi === false).map((d) => d.nom);
       const nonNotees = notes.details.filter((d) => d.reussi === null).map((d) => d.nom);
       console.log(`${nom} essai ${n} : ${etat === "termine" ? "" : `${etat} · `}score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
         (echecs.length ? ` · échoue : ${echecs.join(", ")}` : "") + (nonNotees.length ? ` · non notées (juge IA) : ${nonNotees.join(", ")}` : ""));
-      essais.push({ trace, duree, etat, notes });
+      essais.push({ trace, duree, etat, notes, ...(codex ? { prechargements: r.prechargements || 0 } : {}) });
     }
     bilan.push({ cas: nom, essais });
   }
-  ecrireRapport(sortie, bilan, [env.MODELE_PARENT && `parent=${env.MODELE_PARENT}`, env.MODELES_AGENTS].filter(Boolean).join(",") || null);
+  const modeles = codex ? (env.MODELE_CODEX || "codex")
+    : [env.MODELE_PARENT && `parent=${env.MODELE_PARENT}`, env.MODELES_AGENTS].filter(Boolean).join(",") || null;
+  ecrireRapport(sortie, bilan, modeles, codex ? "codex" : "direct");
   if (essai !== depot) fs.rmSync(essai, { recursive: true, force: true });
   const mesurer = require("./mesurer");
   console.log(`\n${mesurer.tableau(mesurer.lireResultats(sortie))}\n\nRapport : ${path.relative(depot, sortie)}`);
+  if (codex && bilan.some((b) => b.essais.some((e) => e.etat !== "termine"))) return 1;
   if (!extra.includes("--ci")) return 0;
+  if (codex && bilan.some((b) => b.essais.some((e) => !modeCodex.accepteCi(e.notes.details)))) {
+    console.error("CI : une vérification automatique échoue ou une vérification critique reste à noter sous Codex.");
+    return 1;
+  }
   const raisons = verdictCi(bilan, essaisParCas);
   for (const r of raisons) console.error(`CI : ${r}`);
   return raisons.length ? 1 : 0;

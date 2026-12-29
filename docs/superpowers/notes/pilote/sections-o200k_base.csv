@@ -1,0 +1,593 @@
+﻿Fichier;Début;Fin;Titre;Jetons;Contextes complets
+references/audit-fin.md;1;10;# Relectures de fin de réalisation : sécurité, expérience et simplicité;319;0
+references/audit-fin.md;11;16;## 1. Quand;196;0
+references/audit-fin.md;17;22;## 2. Lancer l'audit;205;0
+references/audit-fin.md;23;30;## 2 bis. Lancer la relecture de l'expérience;342;0
+references/audit-fin.md;31;38;## 2 ter. Lancer la relecture de la simplicité;219;0
+references/audit-fin.md;39;42;## 3. Le rapport;117;0
+references/audit-fin.md;43;60;## 4. Trier, puis corriger;801;0
+references/audit-fin.md;61;65;## 5. La fiche du cambrioleur et les gestes à vérifier;161;0
+references/autorisations.md;1;9;# Les autorisations du projet;624;0
+references/checklist-securite.md;1;6;# Checklist sécurité Pulse;130;1
+references/checklist-securite.md;7;13;## S1 – Secrets hors du code;169;1
+references/checklist-securite.md;14;18;## S2 – Clés côté client (si l'application appelle un service avec une clé);125;1
+references/checklist-securite.md;19;25;## S3 – Contrôle d'accès aux données (si l'application a une base partagée ou de;230;1
+references/checklist-securite.md;26;30;## S4 – Pages et actions réservées (si l'application a des comptes ou des rôles);102;1
+references/checklist-securite.md;31;38;## S5 – Validation des entrées;314;1
+references/checklist-securite.md;39;43;## S6 – Affichage sans injection (XSS);108;1
+references/checklist-securite.md;44;48;## S7 – Fichiers (si l'application stocke des fichiers envoyés);89;1
+references/checklist-securite.md;49;54;## S8 – Dépendances;124;1
+references/checklist-securite.md;55;60;## S9 – Données personnelles;92;1
+references/checklist-securite.md;61;65;## S10 – Abus et coûts;104;1
+references/checklist-securite.md;66;69;## S11 – Messages d'erreur;61;1
+references/checklist-securite.md;70;72;## S12 – En-têtes de sécurité (si l'application est servie par le web);93;1
+references/checklist-securite.md;73;81;## S13 – CSRF, sessions et cookies (si l'application a des comptes ou des action;203;1
+references/checklist-securite.md;82;92;## Fiche du cambrioleur (tests manuels, sans compétence technique);271;1
+references/controles-proposes.md;1;11;# Les contrôles proposés par Pulse;268;0
+references/controles-proposes.md;12;22;## `couleurs-variables`;196;0
+references/controles-proposes.md;23;26;## Contrôles du pack de pile;45;0
+references/controles-proposes.md;27;29;## Constat récurrent;60;0
+references/cycle.md;1;15;# Le cycle Pulse en un coup d'œil;645;1
+references/deleguer.md;1;4;# Déléguer une tâche à `pulse:implementer`;124;2
+references/deleguer.md;5;18;## Le message;426;2
+references/deleguer.md;19;26;## Au retour;328;2
+references/depot-distant.md;1;6;# Le dépôt distant;118;0
+references/depot-distant.md;7;33;## 1. Relier le projet à un dépôt distant;896;0
+references/documents-depart.md;1;4;# Partir des documents de la personne;65;0
+references/documents-depart.md;5;11;## 1. Où les trouver;109;0
+references/documents-depart.md;12;23;## 2. En tirer les réponses;150;0
+references/documents-depart.md;24;31;## 3. Les maquettes fournies;136;0
+references/envoi.md;1;4;# L'envoi du travail;57;1
+references/envoi.md;5;22;## 1. Choisir comment envoyer le travail d'un plan;663;1
+references/envoi.md;23;32;## 2. Envoyer après chaque tâche enregistrée;319;1
+references/envoi.md;33;38;## 3. Fin du plan, en mode PR;185;1
+references/examen.md;1;6;# Examiner une tâche : relecture et vérification;90;2
+references/examen.md;7;10;## 1. Les documents de référence;93;2
+references/examen.md;11;24;## 2. Lancer l'examen;688;2
+references/examen.md;25;39;## 3. Écrire le rapport;627;2
+references/examen.md;40;47;## 3 bis. Écrire la fiche de test de la personne;355;2
+references/examen.md;48;50;## 4. Relecture de contrôle, après une correction;227;2
+references/fichiers-projet.md;1;43;# Les fichiers du projet Pulse;2140;0
+references/fidelite-maquette.md;1;4;# Fidélité à la maquette retenue;123;0
+references/fidelite-maquette.md;5;16;## 1. Réaliser l'écran (implementer);456;0
+references/fidelite-maquette.md;17;23;## 2. Comparer l'écran à la maquette (verifier);315;0
+references/fidelite-maquette.md;24;29;## 3. Mener le contrôle (appelant);302;0
+references/gestes.md;1;4;# Les gestes de la personne, pas à pas;38;0
+references/gestes.md;5;9;## 1. Faire soi-même d'abord;127;0
+references/gestes.md;10;19;## 2. Le gabarit d'une action demandée;186;0
+references/gestes.md;20;32;## 3. Un fichier d'environnement (`.env`, `.env.local`, `.env.e2e`, `.env.test`…;367;0
+references/gestes.md;33;48;## 4. Les gestes courants, mot pour mot;530;0
+references/git.md;1;4;# Conventions Git (/pulse:commit, /pulse:pr);77;2
+references/git.md;5;10;## 1. Un commit = un sujet;173;2
+references/git.md;11;46;## 2. Le message;512;2
+references/git.md;47;55;## 3. Quand un contrôle refuse le commit;174;2
+references/git.md;56;61;## 4. Envoyer (push);118;2
+references/git.md;62;80;## 5. Les branches;283;2
+references/git.md;81;88;## 6. Les demandes de fusion (PR);205;2
+references/git.md;89;91;## 7. Annuler;37;2
+references/memoire.md;1;4;# La mémoire projet Pulse;57;4
+references/memoire.md;5;14;## Comment elle se charge;133;4
+references/memoire.md;15;29;## Où va chaque information;407;4
+references/memoire.md;30;40;## Règles d'écriture;334;4
+references/memoire.md;41;54;## Le glossaire (`glossary.md`);165;4
+references/memoire.md;55;69;## Les décisions (ADR);237;4
+references/ouvrir-page.md;1;8;# Ouvrir une page dans le navigateur;140;1
+references/preparer-projet.md;1;21;# Préparer un nouveau projet;797;0
+references/qualite/README.md;1;20;# Règles de qualité du code;741;0
+references/qualite/clean-code.md;1;4;# Clean code;50;0
+references/qualite/clean-code.md;5;27;## 1. Principes;502;0
+references/qualite/clean-code.md;28;34;## 2. Nommage;165;0
+references/qualite/clean-code.md;35;43;## 3. Constantes : aucune valeur magique;149;0
+references/qualite/clean-code.md;44;52;## 4. Fonctions et méthodes;181;0
+references/qualite/clean-code.md;53;100;## 5. Testabilité, couplage et règles métier;1094;0
+references/qualite/clean-code.md;101;129;## 5 bis. Classes, SOLID et patrons de conception;979;0
+references/qualite/clean-code.md;130;137;## 6. Commentaires : expliquer le pourquoi;188;0
+references/qualite/clean-code.md;138;143;## 7. Typage et contrats de données;232;0
+references/qualite/clean-code.md;144;151;## 8. Gestion des erreurs;233;0
+references/qualite/clean-code.md;152;159;## 9. Asynchrone;156;0
+references/qualite/clean-code.md;160;167;## 10. Organisation du code;245;0
+references/qualite/clean-code.md;168;175;## 11. Séparer serveur et client;177;0
+references/qualite/clean-code.md;176;182;## 12. Dépendances;138;0
+references/qualite/clean-code.md;183;187;## 13. Configuration;124;0
+references/qualite/clean-code.md;188;193;## 14. Outils de contrôle du projet;89;0
+references/qualite/clean-code.md;194;197;## 15. Anti-patterns;231;0
+references/qualite/clean-code.md;198;227;## 16. Checklist;679;0
+references/qualite/code-concepts.md;1;342;---;4419;0
+references/qualite/composants.md;1;4;# Composants d'interface;81;0
+references/qualite/composants.md;5;19;## 1. Présentation et orchestration;301;0
+references/qualite/composants.md;20;34;## 2. Niveaux de composants;452;0
+references/qualite/composants.md;35;43;## 3. État;261;0
+references/qualite/composants.md;44;52;## 4. Accès aux données centralisé;228;0
+references/qualite/composants.md;53;59;## 5. Flux de données;177;0
+references/qualite/composants.md;60;63;## 6. Les états d'une vue;77;0
+references/qualite/composants.md;64;67;## 7. Formulaires;83;0
+references/qualite/composants.md;68;75;## 8. Accessibilité;192;0
+references/qualite/composants.md;76;88;## 9. Nommage;201;0
+references/qualite/composants.md;89;96;## 10. Découpage et regroupement;249;0
+references/qualite/composants.md;97;105;## 11. Entrées d'un composant et composition;235;0
+references/qualite/composants.md;106;113;## 12. Tests;148;0
+references/qualite/composants.md;114;120;## 13. Sécurité de l'affichage;140;0
+references/qualite/composants.md;121;135;## 14. Checklist (implémentation et relecture);379;0
+references/qualite/experience.md;1;6;# Expérience de l'interface;187;0
+references/qualite/experience.md;7;21;## 1. Les états de chaque vue;366;0
+references/qualite/experience.md;22;30;## 2. Messages d'erreur;308;0
+references/qualite/experience.md;31;39;## 3. Latence perçue;309;0
+references/qualite/experience.md;40;47;## 4. Annuler plutôt que confirmer;216;0
+references/qualite/experience.md;48;59;## 5. Formulaires;371;0
+references/qualite/experience.md;60;69;## 6. Clavier et focus;219;0
+references/qualite/experience.md;70;79;## 7. Données réelles;330;0
+references/qualite/experience.md;80;88;## 8. Les mots de l'interface;214;0
+references/qualite/experience.md;89;99;## 9. Checklist (implémentation et relecture de fin);386;0
+references/qualite/organisation.md;1;4;# Organisation des fichiers et nommage;66;0
+references/qualite/organisation.md;5;15;## 1. Quand appliquer ce guide;188;0
+references/qualite/organisation.md;16;48;## 2. Nommage des fichiers et des dossiers;697;0
+references/qualite/organisation.md;49;68;## 3. Catalogue des suffixes;511;0
+references/qualite/organisation.md;69;89;## 4. La racine du dépôt;298;0
+references/qualite/organisation.md;90;151;## 5. Le code : des paliers progressifs, découpés par fonctionnalité;823;0
+references/qualite/organisation.md;152;174;## 6. Règles de dépendance;549;0
+references/qualite/organisation.md;175;181;## 7. Tests;199;0
+references/qualite/organisation.md;182;185;## 8. Anti-patterns;99;0
+references/qualite/organisation.md;186;193;## 9. Checklist;164;0
+references/qualite/securite-code.md;1;4;# Sécurité du code;95;0
+references/qualite/securite-code.md;5;12;## Principe directeur;163;0
+references/qualite/securite-code.md;13;24;## Quand appliquer quoi;384;0
+references/qualite/securite-code.md;25;36;## 1. Validation serveur par liste blanche (S5);363;0
+references/qualite/securite-code.md;37;43;## 2. Contrôle d'accès à chaque lecture et écriture (S3, S4);211;0
+references/qualite/securite-code.md;44;47;## 3. Règles d'accès au niveau des données;104;0
+references/qualite/securite-code.md;48;55;## 4. Champ piège et délai minimal (S10);310;0
+references/qualite/securite-code.md;56;65;## 5. Limitation de fréquence (S10);247;0
+references/qualite/securite-code.md;66;76;## 6. Origine des requêtes et CSRF (S4, S10);285;0
+references/qualite/securite-code.md;77;84;## 7. Mots de passe et authentification (S1, S5, S11);272;0
+references/qualite/securite-code.md;85;94;## 8. Anti-robot (S10);156;0
+references/qualite/securite-code.md;95;100;## 9. Secrets (S1, S2);164;0
+references/qualite/securite-code.md;101;115;## 10. Réponses, codes HTTP et journal (S11, S9);309;0
+references/qualite/securite-code.md;116;123;## 11. Affichage sans injection (S6);186;0
+references/qualite/securite-code.md;124;129;## 12. Envoi de fichiers (S7);103;0
+references/qualite/securite-code.md;130;156;## 13. Squelette d'un point d'entrée sécurisé;453;0
+references/qualite/securite-code.md;157;172;## 14. Checklist avant de livrer;482;0
+references/raisonnement.md;1;6;# Penser avant d'écrire (/pulse:brainstorm, /pulse:prd, /pulse:us, /pulse:nouvea;115;4
+references/raisonnement.md;7;16;## 1. Deux sortes de questions;192;4
+references/raisonnement.md;17;24;## 2. Des exemples, pas des recommandations;141;4
+references/raisonnement.md;25;33;## 3. Reformuler et confronter;150;4
+references/raisonnement.md;34;41;## 4. Ne jamais bloquer;154;4
+references/raisonnement.md;42;49;## 5. Qui a décidé quoi;146;4
+references/readme-images.md;1;9;# Une image de l'application dans son README;309;0
+references/readme-projet.md;1;4;# Le README de l'application;96;0
+references/readme-projet.md;5;21;## 1. Le modèle;144;0
+references/readme-projet.md;22;25;## Fonctionnalités;29;0
+references/readme-projet.md;26;29;## Technologies;23;0
+references/readme-projet.md;30;50;## Installation;117;0
+references/readme-projet.md;51;58;## Utilisation;49;0
+references/readme-projet.md;59;62;## Mise en ligne;26;0
+references/readme-projet.md;63;67;## Licence;18;0
+references/readme-projet.md;68;77;## 2. Ce qui s'écrit, et d'où cela vient;303;0
+references/readme-projet.md;78;87;## 3. Les badges;263;0
+references/readme-projet.md;88;91;## 4. Les images (facultatives);58;0
+references/readme-projet.md;92;109;## 5. Quand le mettre à jour;329;0
+references/regles-communes.md;1;4;# Règles communes à toutes les commandes Pulse;33;35
+references/regles-communes.md;5;29;## 1. À qui vous parlez;497;35
+references/regles-communes.md;30;41;## 2. Où se trouvent les choses;438;35
+references/regles-communes.md;42;64;## 3. Garde-fous de la méthode;2045;35
+references/regles-communes.md;65;89;## 4. Format de fin de commande;480;35
+references/regles-communes.md;90;92;## 5. Le cycle Pulse;49;35
+references/regles-controlees.md;1;21;# Les règles contrôlées du projet;463;0
+references/regles-realisation.md;1;4;# Règles de réalisation : mode découverte, rythme et trace;40;11
+references/regles-realisation.md;5;9;## Mode découverte et rythme;316;11
+references/regles-realisation.md;10;23;## Garder la trace;344;11
+references/regles-relecture.md;1;18;# Règles de relecture : les constats;589;7
+references/regles-taches.md;1;13;# Règles des tâches : rangement des US, des specs et des plans;938;19
+references/secrets/sans-conversation.md;1;6;# Garder la valeur d'un secret hors de la conversation;111;1
+references/secrets/sans-conversation.md;7;20;## Les gestes, dans l'ordre;472;1
+references/secrets/sans-conversation.md;21;28;## Ce que vous faites à la place;216;1
+references/secrets/sans-conversation.md;29;36;## Protections en place;286;1
+references/secrets/sans-conversation.md;37;41;## Si une valeur arrive quand même dans la conversation;97;1
+references/tests-automatiques.md;1;4;# Tests automatiques;84;1
+references/tests-automatiques.md;5;16;## 2. Choisir au démarrage;520;1
+references/tests-automatiques.md;17;27;## 2 bis. Tests essentiels (rythme rapide);499;1
+references/tests-automatiques.md;28;39;## 2 ter. Filet anti-régression (rythme complet);869;1
+references/tests-automatiques.md;40;48;## 3. Si l'outil de test manque;350;1
+references/tests-dabord.md;1;6;# Tests d'abord;157;0
+references/tests-dabord.md;7;19;## 1. Les rôles;273;0
+references/tests-dabord.md;20;53;## 2. Le cycle d'une tâche;1248;0
+references/tests-dabord.md;54;60;## 3. Garder la trace;261;0
+references/tests/README.md;1;23;# Stratégie de tests;759;0
+references/tests/bout-en-bout.md;1;4;# Tests de bout en bout;97;0
+references/tests/bout-en-bout.md;5;10;## 1. Caractéristiques;115;0
+references/tests/bout-en-bout.md;11;19;## 2. Quels parcours;187;0
+references/tests/bout-en-bout.md;20;47;## 3. Écrire un test de bout en bout;474;0
+references/tests/bout-en-bout.md;48;54;## 4. Stabilité;103;0
+references/tests/bout-en-bout.md;55;58;## 5. Après un déploiement;72;0
+references/tests/bout-en-bout.md;59;66;## 6. Liste de contrôle;112;0
+references/tests/cas-limites.md;1;6;# Cas limites;139;0
+references/tests/cas-limites.md;7;17;## 1. Les familles;312;0
+references/tests/cas-limites.md;18;30;## 2. Retenir et prouver;342;0
+references/tests/cas-limites.md;31;36;## 3. Liste de contrôle;102;0
+references/tests/ecrire-un-test.md;1;4;# Écrire un test;84;0
+references/tests/ecrire-un-test.md;5;14;## 1. F.I.R.S.T : les cinq qualités d'un test;326;0
+references/tests/ecrire-un-test.md;15;21;## 2. Structure : Fonctionnalité / Règle / Exemple;206;0
+references/tests/ecrire-un-test.md;22;29;## 3. Le corps du test : Étant donné / Quand / Alors;176;0
+references/tests/ecrire-un-test.md;30;64;## 4. L'objet SUT : un test qui se lit comme une phrase;494;0
+references/tests/ecrire-un-test.md;65;78;## 5. Z.O.M.B.I.E.S : la liste des cas à couvrir;289;0
+references/tests/ecrire-un-test.md;79;101;## 6. Données de test;311;0
+references/tests/ecrire-un-test.md;102;108;## 7. Assertions;200;0
+references/tests/ecrire-un-test.md;109;136;## 8. Doublures;508;0
+references/tests/ecrire-un-test.md;137;143;## 9. Préparation et nettoyage;198;0
+references/tests/ecrire-un-test.md;144;155;## 10. Erreurs attendues;120;0
+references/tests/ecrire-un-test.md;156;168;## 11. Signaux d'alerte;281;0
+references/tests/ecrire-un-test.md;169;189;## 12. Liste de contrôle;245;0
+references/tests/ecrire-un-test.md;190;199;## 13. Vocabulaire;200;0
+references/tests/gherkin.md;1;6;# Scénarios Gherkin;157;1
+references/tests/gherkin.md;7;20;## 1. Les mots-clés en français;194;1
+references/tests/gherkin.md;21;30;## 2. Écrire un bon scénario;285;1
+references/tests/gherkin.md;31;41;## 3. Choisir les exemples;152;1
+references/tests/gherkin.md;42;54;## 4. Étiquettes;233;1
+references/tests/gherkin.md;55;91;## 5. Exemple complet;373;1
+references/tests/gherkin.md;92;108;## 6. Du scénario au test;374;1
+references/tests/integration.md;1;4;# Tests d'intégration;99;0
+references/tests/integration.md;5;9;## 1. Caractéristiques;88;0
+references/tests/integration.md;10;21;## 2. Ce qu'on teste en intégration;293;0
+references/tests/integration.md;22;55;## 3. Préparation, nettoyage et données;427;0
+references/tests/integration.md;56;59;## 4. Pannes et erreurs;89;0
+references/tests/integration.md;60;66;## 5. Liste de contrôle;102;0
+references/tests/strategie.md;1;4;# Stratégie de tests;42;1
+references/tests/strategie.md;5;13;## 1. La pyramide;197;1
+references/tests/strategie.md;14;39;## 2. Choisir le niveau;526;1
+references/tests/strategie.md;40;52;## 3. Couverture;163;1
+references/tests/strategie.md;53;64;## 4. Quand lancer quoi;322;1
+references/tests/tdd.md;1;4;# Développement piloté par les tests (TDD);77;0
+references/tests/tdd.md;5;14;## 1. Le cycle : rouge, vert, remaniement;184;0
+references/tests/tdd.md;15;40;## 2. Les 5 étapes pour écrire un exemple;527;0
+references/tests/tdd.md;41;52;## 3. Faire grandir le code par les exemples;149;0
+references/tests/tdd.md;53;65;## 4. Ordre des exemples : Z.O.M.B.I.E.S;170;0
+references/tests/tdd.md;66;70;## 5. Règles clés;157;0
+references/tests/test-manuel.md;1;4;# Test manuel;69;0
+references/tests/test-manuel.md;5;17;## 1. Préparer la fiche;696;0
+references/tests/test-manuel.md;18;67;## 2. Exemple de fiche : créer, consulter, modifier, supprimer;502;0
+references/tests/test-manuel.md;68;79;## 3. Vérification dans le navigateur par l'assistant;128;0
+references/tests/test-manuel.md;80;92;## 4. Résultat attendu avant de valider;153;0
+references/tests/unitaires.md;1;4;# Tests unitaires;81;0
+references/tests/unitaires.md;5;10;## 1. Caractéristiques;101;0
+references/tests/unitaires.md;11;22;## 2. Ce qu'on teste en unitaire;227;0
+references/tests/unitaires.md;23;55;## 3. Exemples;343;0
+references/tests/unitaires.md;56;70;## 4. Interface;353;0
+references/tests/unitaires.md;71;74;## 5. Code exécuté côté serveur;79;0
+references/tests/unitaires.md;75;80;## 6. Liste de contrôle;98;0
+references/travail-sobre.md;1;11;# Travailler sobrement;219;0
+references/worktree-dossier.md;1;4;# Créer, entrer et rassembler un dossier à part;69;0
+references/worktree-dossier.md;5;23;## 2. Créer le worktree ou y revenir;697;0
+references/worktree-dossier.md;24;41;## 3. Terminer : rassembler le travail;798;0
+references/worktree.md;1;6;# Travailler dans un worktree, et en parallèle;130;1
+references/worktree.md;7;19;## 1. Faut-il un worktree ?;304;1
+references/worktree.md;20;32;## 4. Suggérer une US à mener en parallèle;290;1
+skills/deploy/references/premiere.md;1;6;# Première mise en ligne;120;0
+skills/deploy/references/premiere.md;7;10;## 3a. Le dépôt distant;145;0
+skills/deploy/references/premiere.md;11;28;## 3b. Relier le dépôt à l'hébergeur (à faire par la personne, guidé);868;0
+skills/deploy/references/premiere.md;29;31;## 3c. Voir le déploiement automatique en action;110;0
+skills/deploy/references/production.md;1;19;# Mode production (« pour de vrai »);1242;0
+skills/deploy/references/variables.md;1;8;# Variables d'environnement chez l'hébergeur;260;0
+skills/fix/references/en-ligne.md;1;6;# Corriger un problème du site en ligne;151;0
+skills/fix/references/en-ligne.md;7;14;## 1. Constater;222;0
+skills/fix/references/en-ligne.md;15;20;## 2. Contenir;176;0
+skills/fix/references/en-ligne.md;21;26;## 3. Corriger;175;0
+skills/fix/references/en-ligne.md;27;34;## 4. Vérifier en ligne;125;0
+skills/fix/references/en-ligne.md;35;40;## 5. Retenir;162;0
+skills/fix/references/test-regression.md;1;4;# Reproduire l'erreur par un test (test de non-régression);91;0
+skills/fix/references/test-regression.md;5;12;## 1. Quand écrire le test;261;0
+skills/fix/references/test-regression.md;13;24;## 2. Le cycle;607;0
+skills/fix/references/test-regression.md;25;27;## 3. Dans le bilan;48;0
+skills/init/references/controles.md;1;11;# Remettre les contrôles du projet à jour (`/pulse:init`);716;0
+skills/learn/references/pedagogie.md;1;4;# Pédagogie du professeur (/pulse:learn);31;1
+skills/learn/references/pedagogie.md;5;10;## 1. Le périmètre : la programmation, rien d'autre;182;1
+skills/learn/references/pedagogie.md;11;22;## 2. Les principes;398;1
+skills/learn/references/pedagogie.md;23;30;## 3. Le ton;172;1
+skills/learn/references/pedagogie.md;31;40;## 4. Les trois niveaux;305;1
+skills/learn/references/pedagogie.md;41;55;## 5. L'échelle d'aide;294;1
+skills/learn/references/pedagogie.md;56;99;## 6. Les modes;866;1
+skills/learn/references/pedagogie.md;100;105;## 7. Ancrer dans le projet;157;1
+skills/learn/references/pedagogie.md;106;111;## 8. Vérifier la compréhension;99;1
+skills/learn/references/pedagogie.md;112;119;## 9. Le carnet et les rappels;223;1
+skills/memory/references/controle-archive.md;1;5;# Contrôle, faits à revoir et archive de la mémoire;316;0
+skills/overview/references/format.md;1;4;# Format des données de la visite;53;0
+skills/overview/references/format.md;5;24;## Inventaire (`donnees/inventaire.json`);1013;0
+skills/overview/references/format.md;25;30;## Module de visite d'un pack de pile, lecteur commun;505;0
+skills/overview/references/format.md;31;36;## Vues rédigées (`donnees/vues.json`);215;0
+skills/overview/references/format.md;37;41;## Page (`donnees/donnees.js`);113;0
+skills/overview/references/redaction.md;1;4;# Rédiger les vues de la visite;90;0
+skills/overview/references/redaction.md;5;12;## Règles d'écriture;332;0
+skills/overview/references/redaction.md;13;27;## Format du brouillon;693;0
+skills/overview/references/redaction.md;28;49;## Exemples;638;0
+skills/overview/references/redaction.md;50;55;## Après `pulse-aidd overview vues`;195;0
+skills/perf/references/ci-vitesse.md;1;8;# Vérification automatique de la vitesse;388;0
+skills/perf/references/cle.md;1;23;# La clé Google (PageSpeed Insights et CrUX);591;0
+skills/perf/references/code.md;1;6;# La vitesse du code;121;0
+skills/perf/references/code.md;7;15;## 1. La procédure;289;0
+skills/perf/references/code.md;16;21;## 2. Le seuil;134;0
+skills/perf/references/code.md;22;32;## 3. Les goulots fréquents;251;0
+skills/perf/references/code.md;33;50;## 4. Le rapport;211;0
+skills/perf/references/code.md;51;58;## 5. Liste de contrôle;144;0
+skills/perf/references/performance.md;1;4;# La vitesse vécue par les visiteurs : règles de /pulse:perf;91;1
+skills/perf/references/performance.md;5;20;## 1. Ce que l'on mesure, et pourquoi;271;1
+skills/perf/references/performance.md;21;37;## 2. Les seuils;400;1
+skills/perf/references/performance.md;38;51;## 3. Deux sources, toujours séparées;408;1
+skills/perf/references/performance.md;52;69;## 4. Mesurer correctement;532;1
+skills/perf/references/performance.md;70;100;## 5. Lire les diagnostics de Lighthouse 13;1308;1
+skills/perf/references/performance.md;101;115;## 6. Le budget;266;1
+skills/perf/references/performance.md;116;128;## 7. Mythes à corriger;316;1
+skills/perf/references/performance.md;129;137;## 8. Frontières;154;1
+skills/plan/references/decoupage.md;1;23;# Règles de découpage du plan (`/pulse:plan`, `/pulse:refine`);1413;2
+skills/rediger/references/regles.md;1;4;# Rédiger les textes des pages;59;1
+skills/rediger/references/regles.md;5;13;## Ce qu'est un bon texte de page;185;1
+skills/rediger/references/regles.md;14;17;## Les faits;71;1
+skills/rediger/references/regles.md;18;26;## Le contrôle;243;1
+skills/rediger/references/regles.md;27;38;## La relecture à la main;208;1
+skills/rediger/references/regles.md;39;41;## Humaniser un texte existant;46;1
+skills/search-console/references/relier.md;1;4;# Search Console : relier le site (une fois);116;0
+skills/search-console/references/relier.md;5;12;## Avancement;284;0
+skills/search-console/references/relier.md;13;22;## 1a. Choisir le type de propriété;334;0
+skills/search-console/references/relier.md;23;29;## 1b. Balise meta (préfixe d'URL);190;0
+skills/search-console/references/relier.md;30;35;## 1c. Enregistrement DNS (domaine);142;0
+skills/search-console/references/relier.md;36;41;## 1d. Sitemap;198;0
+skills/search-console/references/relier.md;42;47;## 1e. Bing;281;0
+skills/search-console/references/relier.md;48;73;## 1f. Accès aux données pour Pulse (facultatif);731;0
+skills/search-console/references/relier.md;74;79;## 1g. Noter;142;0
+skills/search-console/references/relier.md;80;84;## Sources (consultées le 2026-10-07);140;0
+skills/search-console/references/search-console.md;1;6;# Search Console : relier, lire, suivre;81;1
+skills/search-console/references/search-console.md;7;17;## 1. Calendrier à annoncer d'emblée;147;1
+skills/search-console/references/search-console.md;18;49;## 2. Accéder aux données;710;1
+skills/search-console/references/search-console.md;50;64;## 3. Lire les chiffres;322;1
+skills/search-console/references/search-console.md;65;83;## 4. États d'indexation;460;1
+skills/search-console/references/search-console.md;84;95;## 5. Requêtes à potentiel et actions (heuristiques Pulse);243;1
+skills/search-console/references/search-console.md;96;100;## 6. L'IA générative dans Search Console (2026);261;1
+skills/search-console/references/search-console.md;101;116;## 7. Pédagogie;146;1
+skills/search-console/references/search-console.md;117;122;## 8. Rapports et données personnelles;116;1
+skills/search-console/references/search-console.md;123;128;## Sources (consultées le 2026-10-07);208;1
+skills/secrets/references/fuite.md;1;6;# Réagir à une fuite de clé;107;0
+skills/secrets/references/fuite.md;7;20;## Quand parler de fuite;184;0
+skills/secrets/references/fuite.md;21;32;## Les étapes;775;0
+skills/secrets/references/fuite.md;33;47;## Données personnelles : informer, sans décider à la place de la personne;342;0
+skills/secrets/references/fuite.md;48;60;## Où regarder les traces, par type de service;167;0
+skills/secrets/references/fuite.md;61;64;## Chiffres qui aident à comprendre;106;0
+skills/security/references/entetes.md;1;6;# En-têtes de sécurité (`/pulse:security entetes`);116;0
+skills/security/references/entetes.md;7;29;## 1. Repérer les sources externes (pour la CSP);294;0
+skills/security/references/entetes.md;30;35;## 2. Où configurer les en-têtes;125;0
+skills/security/references/entetes.md;36;72;## 3. Les en-têtes attendus;792;0
+skills/security/references/entetes.md;73;80;## 4. Vérifier;259;0
+skills/security/references/entetes.md;81;91;## 5. Rapport;126;0
+skills/security/references/preparer.md;1;6;# Préparer un audit de sécurité outillé (`/pulse:security preparer`);147;0
+skills/security/references/preparer.md;7;17;## 1. Repérer les points d'entrée;232;0
+skills/security/references/preparer.md;18;50;## 2. Écrire `endpoints.txt` (racine du projet);349;0
+skills/security/references/preparer.md;51;78;## 3. Configurer la recherche de secrets dans l'historique;407;0
+skills/security/references/preparer.md;79;89;## 4. Rapport;193;0
+skills/security/references/rapide.md;1;8;# Contrôle rapide de sécurité (`/pulse:security rapide`);186;0
+skills/security/references/rapide.md;9;15;## 1. Dépendances;177;0
+skills/security/references/rapide.md;16;21;## 2. Fichiers sensibles;146;0
+skills/security/references/rapide.md;22;27;## 3. Secrets dans le code;236;0
+skills/security/references/rapide.md;28;33;## 4. Validation des saisies;132;0
+skills/security/references/rapide.md;34;39;## 5. En-têtes de sécurité;161;0
+skills/security/references/rapide.md;40;44;## 6. Connexion et droits;102;0
+skills/security/references/rapide.md;45;49;## 7. Limitation des appels (rate limiting);126;0
+skills/security/references/rapide.md;50;70;## Rapport (à afficher, ne pas écrire de fichier);227;0
+skills/seo/references/ia.md;1;4;# Référencement : les assistants IA (`/pulse:seo ia`);75;0
+skills/seo/references/ia.md;5;12;## 1. Ce qui est sûr;360;0
+skills/seo/references/ia.md;13;23;## 2. Trois familles de robots;291;0
+skills/seo/references/ia.md;24;40;## 3. La décision : la politique des robots;581;0
+skills/seo/references/ia.md;41;50;## 4. Appliquer;284;0
+skills/seo/references/ia.md;51;54;## 5. Les contrôles IA du script;48;0
+skills/seo/references/ia.md;55;60;## 6. Mesurer;137;0
+skills/seo/references/ia.md;61;66;## 7. Le droit (information générale, pas un avis);199;0
+skills/seo/references/ia.md;67;83;## 8. Les croyances à corriger;419;0
+skills/seo/references/ia.md;84;86;## 9. Délais;76;0
+skills/seo/references/lancer.md;1;4;# Référencement : le lancement (`/pulse:seo lancer`);72;0
+skills/seo/references/lancer.md;5;10;## 1. Une seule adresse pour le site;143;0
+skills/seo/references/lancer.md;11;16;## 2. Google Search Console et Bing;137;0
+skills/seo/references/lancer.md;17;23;## 3. La carte de partage et les données structurées;102;0
+skills/seo/references/lancer.md;24;28;## 4. Les assistants IA;72;0
+skills/seo/references/lancer.md;29;35;## 5. Les rendez-vous;219;0
+skills/seo/references/lancer.md;36;38;## 6. Pour aller plus loin;49;0
+skills/seo/references/regles.md;1;4;# Référencement : les règles (`/pulse:seo`);75;1
+skills/seo/references/regles.md;5;17;## 1. Les quatre questions;265;1
+skills/seo/references/regles.md;18;25;## 2. Ce que Google promet, et ce qu'il ne promet pas;134;1
+skills/seo/references/regles.md;26;52;## 3. Les règles officielles;1133;1
+skills/seo/references/regles.md;53;71;## 4. Les contrôles du script;642;1
+skills/seo/references/regles.md;72;96;## 5. Les croyances à corriger;653;1
+skills/seo/references/regles.md;97;106;## 6. Expliquer simplement;202;1
+skills/seo/references/regles.md;107;114;## 7. Règles de conduite;259;1
+skills/seo/references/textes.md;1;4;# Référencement : les textes (`/pulse:seo textes`);50;0
+skills/seo/references/textes.md;5;14;## 1. L'entretien, page par page;172;0
+skills/seo/references/textes.md;15;23;## 2. Les règles d'un bon titre et d'une bonne description;199;0
+skills/seo/references/textes.md;24;33;## 3. Le contenu qui mérite d'être choisi;155;0
+skills/seo/references/textes.md;34;39;## 4. Les faits clés;186;0
+skills/seo/references/textes.md;40;47;## 5. Les textes générés par l'IA;196;0
+skills/seo/references/textes.md;48;51;## 6. Écrire;92;0
+skills/spec/references/presentation.md;1;16;# Présentation des écrans (`/pulse:spec`);436;1
+skills/spec/references/zones-d-ombre.md;1;11;# Zones d'ombre d'une spec;312;0
+skills/spirc/references/analyser.md;1;13;# Analyser une demande libre;659;0
+skills/spirc/references/examen-us.md;1;14;# Examiner toute l'US (rythme rapide);858;0
+skills/spirc/references/fin.md;1;4;# /pulse:spirc – Test groupé et fin du plan;68;0
+skills/spirc/references/fin.md;5;21;## Test groupé (mode autonome);730;0
+skills/spirc/references/fin.md;22;38;## Fin;675;0
+skills/spirc/references/serie.md;1;4;# Une série d'US : préparer d'abord, construire ensuite;116;0
+skills/spirc/references/serie.md;5;10;## 1. Composer la série;222;0
+skills/spirc/references/serie.md;11;18;## 2. La ronde de départ, une seule fois;245;0
+skills/spirc/references/serie.md;19;33;## 3. Préparer, avec la personne;514;0
+skills/spirc/references/serie.md;34;43;## 4. Construire, sans la personne;488;0
+skills/spirc/references/serie.md;44;52;## 4 bis. Deux US en même temps;480;0
+skills/spirc/references/serie.md;53;63;## 5. Au retour de la personne;347;0
+skills/status/references/ligne.md;1;9;# La ligne d'état de Pulse;340;0
+skills/tech/references/choix-techniques.md;1;4;# Choisir la pile technique (`/pulse:tech`);83;0
+skills/tech/references/choix-techniques.md;5;12;## Principes;210;0
+skills/tech/references/choix-techniques.md;13;16;## Projet neuf;20;0
+skills/tech/references/choix-techniques.md;17;32;## Les questions à se poser;380;0
+skills/tech/references/choix-techniques.md;33;47;## Critères d'évaluation;264;0
+skills/tech/references/choix-techniques.md;48;56;## Construire 2 à 3 options;297;0
+skills/tech/references/choix-techniques.md;57;76;## Présenter une option;172;0
+skills/tech/references/choix-techniques.md;77;88;## Règles transverses, quelle que soit la technologie;471;0
+skills/tech/references/choix-techniques.md;89;93;## Anti-complaisance;105;0
+skills/tech/references/choix-techniques.md;94;97;## Choisir l'outil de test;206;0
+skills/tech/references/choix-techniques.md;98;100;## Ce que `/pulse:tech` écrit;71;0
+skills/tech/references/code-existant.md;1;4;# Le code existant : ce qui sert, ce qui ne sert plus;64;0
+skills/tech/references/code-existant.md;5;18;## 1. Classer les zones;285;0
+skills/tech/references/code-existant.md;19;22;## 2. Faire confirmer;92;0
+skills/tech/references/code-existant.md;23;27;## 3. Écrire dans `docs/technical.md`;25;0
+skills/tech/references/code-existant.md;28;40;## Code existant;144;0
+skills/ui/references/anti-patterns.md;1;64;# Anti-patterns d'interface;2320;0
+skills/ui/references/audit-ecran.md;1;4;# Auditer l'écran réel;79;0
+skills/ui/references/audit-ecran.md;5;12;## 1. Trouver les écrans et leur adresse;193;0
+skills/ui/references/audit-ecran.md;13;24;## 2. Regarder;281;0
+skills/ui/references/audit-ecran.md;25;34;## 3. Lancer ui-critic et les juges, en parallèle;301;0
+skills/ui/references/audit-ecran.md;35;40;## 4. Calculer et comparer;175;0
+skills/ui/references/audit-ecran.md;41;48;## 5. Écrire le rapport;214;0
+skills/ui/references/audit-ecran.md;49;51;## 6. Contrôler après `polish`;74;0
+skills/ui/references/composition.md;1;4;# Composer un écran;96;0
+skills/ui/references/composition.md;5;15;## 1. Le niveau visé;240;0
+skills/ui/references/composition.md;16;33;## 2. Les compositions;576;0
+skills/ui/references/composition.md;34;42;## 3. Le rythme de la page;206;0
+skills/ui/references/composition.md;43;48;## 4. Superpositions et cadrages;165;0
+skills/ui/references/composition.md;49;53;## 5. Déclarer et justifier;88;0
+skills/ui/references/composition.md;54;58;## 6. Les images;125;0
+skills/ui/references/coquille.md;1;4;# La coquille des écrans;61;0
+skills/ui/references/coquille.md;5;13;## 1. La produire (designer, type `coquille`);242;0
+skills/ui/references/coquille.md;14;21;## 2. La créer ou la compléter (`/pulse:ui maquettes`);149;0
+skills/ui/references/coquille.md;22;24;## 3. Dans le code;43;0
+skills/ui/references/critique-maquette.md;1;4;# Critiquer la maquette retenue;97;0
+skills/ui/references/critique-maquette.md;5;10;## 1. Capturer;136;0
+skills/ui/references/critique-maquette.md;11;18;## 2. Lancer ui-critic et les juges, en parallèle;226;0
+skills/ui/references/critique-maquette.md;19;24;## 3. Calculer la note;96;0
+skills/ui/references/critique-maquette.md;25;33;## 4. Écrire le rapport;353;0
+skills/ui/references/directions.md;1;4;# Directions visuelles;54;0
+skills/ui/references/directions.md;5;14;## Partir d'une idée;321;0
+skills/ui/references/directions.md;15;28;## Choisir une famille;196;0
+skills/ui/references/directions.md;29;43;## Éditoriale;246;0
+skills/ui/references/directions.md;44;58;## Moderne;232;0
+skills/ui/references/directions.md;59;73;## Technique;211;0
+skills/ui/references/directions.md;74;89;## Affirmée;254;0
+skills/ui/references/directions.md;90;103;## Chaleureuse;238;0
+skills/ui/references/heuristiques.md;1;4;# Heuristiques d'utilisabilité;80;0
+skills/ui/references/heuristiques.md;5;52;## Évaluation d'ensemble;693;0
+skills/ui/references/heuristiques.md;53;115;## Les 10 heuristiques;572;0
+skills/ui/references/heuristiques.md;116;118;## Source;37;0
+skills/ui/references/motifs.md;1;4;# Motifs d'écrans;75;1
+skills/ui/references/motifs.md;5;11;## 1. Messages et retours;228;1
+skills/ui/references/motifs.md;12;21;## 2. Choisir dans une liste;110;1
+skills/ui/references/motifs.md;22;27;## 3. Panneaux et fenêtres;127;1
+skills/ui/references/motifs.md;28;36;## 4. Tableaux de données;239;1
+skills/ui/references/motifs.md;37;40;## 5. Indicateurs;102;1
+skills/ui/references/motifs.md;41;47;## 6. Navigation;143;1
+skills/ui/references/motifs.md;48;61;## 7. Page vitrine;263;1
+skills/ui/references/motifs.md;62;73;## 8. Graphiques;209;1
+skills/ui/references/motifs.md;74;78;## 9. Icônes, logo et images de partage;179;1
+skills/ui/references/registres.md;1;6;# Registres d'interface;65;0
+skills/ui/references/registres.md;7;27;## 1. Les deux registres;401;0
+skills/ui/references/registres.md;28;41;## 2. Reconnaître le registre;242;0
+skills/ui/references/registres.md;42;58;## 3. La scène d'usage;223;0
+skills/ui/references/regles-ui.md;1;4;# Règles d'interface;41;0
+skills/ui/references/regles-ui.md;5;28;## 1. Couleur;862;0
+skills/ui/references/regles-ui.md;29;44;## 2. Typographie;581;0
+skills/ui/references/regles-ui.md;45;56;## 3. Espacement et rythme;274;0
+skills/ui/references/regles-ui.md;57;68;## 4. Composants et états obligatoires;216;0
+skills/ui/references/regles-ui.md;69;79;## 5. Mise en page;234;0
+skills/ui/references/regles-ui.md;80;103;## 6. Mouvement;701;0
+skills/ui/references/regles-ui.md;104;115;## 7. Accessibilité;255;0
+skills/ui/references/regles-ui.md;116;124;## 8. Textes d'interface;195;0
+skills/ui/references/regles-ui.md;125;128;## Sources;160;0
+skills/us/references/regles-us.md;1;2;# Les règles des user stories (`/pulse:us`, `/pulse:spec`, `/pulse:nouveau`);23;2
+skills/us/references/regles-us.md;3;15;## Format;333;2
+skills/us/references/regles-us.md;16;26;## INVEST;219;2
+skills/us/references/regles-us.md;27;31;## Bien rangée et US d'accès;71;2
+skills/us/references/regles-us.md;32;35;## Definition of Ready;79;2
+skills/us/references/regles-us.md;36;42;## Ticketing;213;2
+templates/AGENTS.md;1;5;# Instructions du projet;102;0
+templates/CLAUDE.md;1;4;# {{NOM_DU_PROJET}};57;0
+templates/CLAUDE.md;5;15;## Résumé du projet;86;0
+templates/CLAUDE.md;16;25;## Stack technique;101;0
+templates/CLAUDE.md;26;51;## Architecture;497;0
+templates/CLAUDE.md;52;68;## Commandes;412;0
+templates/CLAUDE.md;69;112;## Contraintes;959;0
+templates/README-projet.md;1;3;# {{NOM_DU_PROJET}};16;0
+templates/aidd-memory-archive.md;1;5;# Archive de la mémoire;115;0
+templates/aidd-memory-decision.md;1;8;# {{NNNN}} – {{Titre court de la décision}};57;2
+templates/aidd-memory-decision.md;9;11;## Options écartées;21;2
+templates/aidd-memory-decision.md;12;14;## Conséquences;16;2
+templates/aidd-memory-glossary.md;1;4;# Glossaire – {{NOM_DU_PROJET}};46;2
+templates/aidd-memory-glossary.md;5;13;## Vocabulaire;66;2
+templates/aidd-memory-project.md;1;2;# Mémoire projet;5;0
+templates/aidd-memory-project.md;3;9;## Vision;49;0
+templates/aidd-memory-project.md;10;14;## Périmètre de la première version;18;0
+templates/aidd-memory-project.md;15;21;## Règles produit stables;84;0
+templates/aidd-memory-project.md;22;25;## Outils du projet;46;0
+templates/aidd-memory-project.md;26;28;## Décisions importantes;62;0
+templates/aidd-memory-readme.md;1;4;# aidd_docs/memory – La mémoire du projet;48;0
+templates/aidd-memory-readme.md;5;9;## Comment elle se charge;68;0
+templates/aidd-memory-readme.md;10;16;## Fichiers;38;0
+templates/aidd-memory-readme.md;17;21;## L'entretenir;63;0
+templates/aidd-memory-technical.md;1;4;# Mémoire technique;72;0
+templates/aidd-memory-technical.md;5;8;## Conventions propres au projet;67;0
+templates/aidd-memory-technical.md;9;12;## Sécurité propre au projet;41;0
+templates/aidd-memory-technical.md;13;16;## Pièges et leçons;33;0
+templates/aidd-memory-technical.md;17;19;## Décisions techniques;62;0
+templates/brief.md;1;4;# Brief – {{NOM_DU_PROJET}};41;2
+templates/brief.md;5;8;## En une phrase;20;2
+templates/brief.md;9;14;## Le problème aujourd'hui;45;2
+templates/brief.md;15;20;## Les acteurs;29;2
+templates/brief.md;21;30;## L'histoire (domain storytelling);75;2
+templates/brief.md;31;34;## Le vocabulaire du projet;32;2
+templates/brief.md;35;44;## Décisions prises;46;2
+templates/brief.md;45;50;## Hypothèses à vérifier;39;2
+templates/brief.md;51;56;## Questions ouvertes;21;2
+templates/brief.md;57;59;## Ce que serait une réussite;22;2
+templates/claude-bloc-memoire.md;1;8;## Mémoire du projet;97;0
+templates/confidentialite.md;1;7;# Modèle de mention de confidentialité;70;0
+templates/confidentialite.md;8;36;## Protection de vos données;259;0
+templates/in-progress.md;1;9;# Travail en cours;137;1
+templates/in-progress.md;10;13;## Déjà décidé;15;1
+templates/in-progress.md;14;16;## Décision en attente;26;1
+templates/lexique.md;1;16;# Mon lexique technique;306;11
+templates/plan.md;1;9;# Plan – {{NOM_DU_PROJET}} – US-{{XXX}} {{Titre court}};243;1
+templates/plan.md;10;18;## Vue d'ensemble;177;1
+templates/plan.md;19;25;## Ordre des tâches;40;1
+templates/plan.md;26;29;## Avant de commencer;22;1
+templates/plan.md;30;111;## Conception technique;869;1
+templates/plan.md;112;130;## Tâches;336;1
+templates/plan.md;131;138;## Ajouts proposés par Pulse;140;1
+templates/plan.md;139;144;## Questions en attente;179;1
+templates/plan.md;145;150;## Choix faits par Pulse;93;1
+templates/plan.md;151;156;## Points d'attention;37;1
+templates/plan.md;157;162;## Journal;99;1
+templates/prd.md;1;4;# PRD – {{NOM_DU_PROJET}};42;2
+templates/prd.md;5;8;## 1. Vision;24;2
+templates/prd.md;9;12;## 2. Problème à résoudre;30;2
+templates/prd.md;13;18;## 3. Utilisateurs;40;2
+templates/prd.md;19;24;## 4. Objectifs mesurables;33;2
+templates/prd.md;25;39;## 5. Périmètre (MoSCoW);205;2
+templates/prd.md;40;48;## 6. Contraintes;142;2
+templates/prd.md;49;54;## 7. Hors périmètre;30;2
+templates/prd.md;55;61;## 8. Risques;44;2
+templates/revue.md;1;5;# Revue – {{TACHE}} – {{DATE}};74;0
+templates/revue.md;6;11;## Critères d'acceptation;62;0
+templates/revue.md;12;26;## Vérification;271;0
+templates/revue.md;27;37;## Tests automatiques;99;0
+templates/revue.md;38;41;## Qualité et lisibilité;9;0
+templates/revue.md;42;45;## Adéquation au besoin;21;0
+templates/revue.md;46;49;## Fidélité au design;31;0
+templates/revue.md;50;55;## Constats;71;0
+templates/revue.md;56;61;## Limites de la relecture;45;0
+templates/revue.md;62;69;## Suite donnée aux constats;82;0
+templates/revue.md;70;73;## Test manuel à faire par vous;59;0
+templates/revue.md;74;80;## Test par la personne;78;0
+templates/smoke-test.md;1;9;# Fiche de test – US-{{XXX}} {{Tâche}} – {{Titre de la tâche}};200;0
+templates/smoke-test.md;10;16;## Avant de commencer;149;0
+templates/smoke-test.md;17;40;## Les étapes;298;0
+templates/smoke-test.md;41;48;## À réessayer aussi;144;0
+templates/smoke-test.md;49;52;## Si quelque chose ne va pas;77;0
+templates/us.md;1;10;# US-{{XXX}} – {{Titre court}};193;2
+templates/us.md;11;14;## Règle(s) métier;38;2
+templates/us.md;15;20;## Exemple concret;36;2
+templates/us.md;21;26;## Critères d'acceptation;133;2
+templates/us.md;27;30;## Hors périmètre de cette US;42;2
+templates/us.md;31;34;## Questions ouvertes;26;2
+templates/us.md;35;40;## Prête (INVEST et Definition of Ready);93;2
+templates/user-stories.md;1;10;# User stories – {{NOM_DU_PROJET}};285;1
+templates/user-stories.md;11;16;## Groupes;64;1
+templates/user-stories.md;17;20;## Parcours utilisateur;44;1
+templates/user-stories.md;21;28;## Ordre de réalisation;71;1
+templates/user-stories.md;29;36;## Groupe – {{Titre du groupe}} (`{{epic}}`);149;1

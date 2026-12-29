@@ -1,0 +1,144 @@
+﻿Commande;Titre;Jetons avec titre;Source reconnue
+annuler;Règles communes Pulse;3551;references/regles-communes.md
+annuler;Règles des tâches;946;references/regles-taches.md
+annuler;Règles de réalisation;708;references/regles-realisation.md
+audit-website;Règles communes Pulse;3550;references/regles-communes.md
+auto-fix;Règles communes Pulse;3551;references/regles-communes.md
+auto-fix;Règles des tâches;946;references/regles-taches.md
+auto-fix;Règles de réalisation;708;references/regles-realisation.md
+brainstorm;Règles communes Pulse;3551;references/regles-communes.md
+brainstorm;Penser avant d'écrire;907;references/raisonnement.md
+brainstorm;Règles de la mémoire projet;1344;references/memoire.md
+brainstorm;Modèle : docs/brief.md;381;templates/brief.md
+brainstorm;Modèle : aidd_docs/memory/glossary.md;127;templates/aidd-memory-glossary.md
+brainstorm;Modèle : décision (ADR);104;templates/aidd-memory-decision.md
+cicd;Règles communes Pulse;3550;references/regles-communes.md
+commit;Règles communes Pulse;3551;references/regles-communes.md
+commit;Règles des tâches;946;references/regles-taches.md
+commit;Règles de réalisation;708;references/regles-realisation.md
+commit;Conventions Git;1585;references/git.md
+commit;L'envoi du travail;1232;references/envoi.md
+deploy;Règles communes Pulse;3550;references/regles-communes.md
+explain;Règles communes Pulse;3551;references/regles-communes.md
+explain;Modèle : docs/lexique.md;317;templates/lexique.md
+fix;Règles communes Pulse;3551;references/regles-communes.md
+fix;Règles des tâches;946;references/regles-taches.md
+fix;Règles de réalisation;708;references/regles-realisation.md
+fix;Modèle : docs/lexique.md;317;templates/lexique.md
+get-help;Règles communes Pulse;3551;references/regles-communes.md
+get-help;Règles des tâches;946;references/regles-taches.md
+get-help;Modèle : demande d'aide;327;
+guide;Règles communes Pulse;3551;references/regles-communes.md
+guide;Règles des tâches;946;references/regles-taches.md
+guide;Le cycle Pulse;651;references/cycle.md
+implement;Règles communes Pulse;3551;references/regles-communes.md
+implement;Règles des tâches;946;references/regles-taches.md
+implement;Règles de relecture;598;references/regles-relecture.md
+implement;Règles de réalisation;708;references/regles-realisation.md
+implement;Tests automatiques;2328;references/tests-automatiques.md
+implement;Travailler dans un worktree;734;references/worktree.md
+implement;Déléguer à l'implementer;891;references/deleguer.md
+implement;Modèle : docs/lexique.md;317;templates/lexique.md
+init;Règles communes Pulse;3551;references/regles-communes.md
+init;Règles des tâches;946;references/regles-taches.md
+init;Bannière;155;
+learn;Règles communes Pulse;3551;references/regles-communes.md
+learn;Pédagogie du professeur;2736;skills/learn/references/pedagogie.md
+learn;Modèle : docs/apprentissage.md;276;
+learn;Modèle : docs/lexique.md;317;templates/lexique.md
+memory;Règles communes Pulse;3551;references/regles-communes.md
+memory;Règles de la mémoire projet;1343;references/memoire.md
+nouveau;Règles communes Pulse;3551;references/regles-communes.md
+nouveau;Règles des tâches;946;references/regles-taches.md
+nouveau;Penser avant d'écrire;907;references/raisonnement.md
+nouveau;Règles de la mémoire projet;1344;references/memoire.md
+nouveau;Modèle : docs/brief.md;381;templates/brief.md
+nouveau;Modèle : docs/prd.md;601;templates/prd.md
+nouveau;Les règles des user stories;946;skills/us/references/regles-us.md
+nouveau;Modèle : aidd_docs/tasks/<epic>/US-XXX-<nom>.md;583;templates/us.md
+nouveau;Modèle : aidd_docs/memory/glossary.md;127;templates/aidd-memory-glossary.md
+nouveau;Modèle : travail en cours;187;templates/in-progress.md
+overview;Règles communes Pulse;3551;references/regles-communes.md
+overview;Ouvrir une page;148;references/ouvrir-page.md
+perf;Règles communes Pulse;3551;references/regles-communes.md
+perf;La vitesse vécue par les visiteurs;3757;skills/perf/references/performance.md
+perf;Modèle : docs/performance.md;869;
+perf;Modèle : docs/lexique.md;317;templates/lexique.md
+plan;Règles communes Pulse;3551;references/regles-communes.md
+plan;Règles des tâches;946;references/regles-taches.md
+plan;Règles de réalisation;708;references/regles-realisation.md
+plan;Règles de découpage du plan;1424;skills/plan/references/decoupage.md
+plan;Checklist sécurité;2221;references/checklist-securite.md
+plan;Stratégie de tests;1258;references/tests/strategie.md
+plan;Motifs d'écrans;1684;skills/ui/references/motifs.md
+plan;Modèle : aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md;2260;templates/plan.md
+pr;Règles communes Pulse;3551;references/regles-communes.md
+pr;Règles des tâches;946;references/regles-taches.md
+pr;Conventions Git;1585;references/git.md
+prd;Règles communes Pulse;3551;references/regles-communes.md
+prd;Penser avant d'écrire;907;references/raisonnement.md
+prd;Modèle : docs/prd.md;600;templates/prd.md
+rediger;Règles communes Pulse;3551;references/regles-communes.md
+rediger;Rédiger les textes des pages;822;skills/rediger/references/regles.md
+rediger;Modèle : docs/voix.md;255;
+rediger;Modèle : docs/lexique.md;317;templates/lexique.md
+refine;Règles communes Pulse;3551;references/regles-communes.md
+refine;Règles des tâches;946;references/regles-taches.md
+refine;Règles de réalisation;708;references/regles-realisation.md
+refine;Règles de découpage du plan;1424;skills/plan/references/decoupage.md
+review;Règles communes Pulse;3551;references/regles-communes.md
+review;Règles des tâches;946;references/regles-taches.md
+review;Règles de relecture;598;references/regles-relecture.md
+review;Règles de réalisation;708;references/regles-realisation.md
+review;Examiner une tâche;2086;references/examen.md
+search-console;Règles communes Pulse;3551;references/regles-communes.md
+search-console;Search Console : relier, lire, suivre;2706;skills/search-console/references/search-console.md
+search-console;Modèle : docs/referencement/search-console-<date>.md;672;
+search-console;Modèle : docs/lexique.md;317;templates/lexique.md
+secrets;Règles communes Pulse;3551;references/regles-communes.md
+secrets;Garder la valeur d'un secret hors de la conversation;1197;references/secrets/sans-conversation.md
+secrets;Modèle : docs/secrets.md;460;
+secrets;Modèle : docs/lexique.md;317;templates/lexique.md
+security;Règles communes Pulse;3551;references/regles-communes.md
+security;Règles de relecture;598;references/regles-relecture.md
+security;Modèle : docs/securite.md;387;
+seo;Règles communes Pulse;3551;references/regles-communes.md
+seo;Règles de relecture;598;references/regles-relecture.md
+seo;Référencement : les règles;3372;skills/seo/references/regles.md
+seo;Modèle : docs/seo.md;838;
+seo;Modèle : docs/lexique.md;317;templates/lexique.md
+spec;Règles communes Pulse;3551;references/regles-communes.md
+spec;Règles des tâches;946;references/regles-taches.md
+spec;Présentation des écrans;444;skills/spec/references/presentation.md
+spec;Scénarios Gherkin;1777;references/tests/gherkin.md
+spec;Modèle : aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md;1324;
+spirc;Règles communes Pulse;3551;references/regles-communes.md
+spirc;Règles des tâches;946;references/regles-taches.md
+spirc;Règles de relecture;598;references/regles-relecture.md
+spirc;Règles de réalisation;708;references/regles-realisation.md
+spirc;Examiner une tâche;2086;references/examen.md
+spirc;Déléguer à l'implementer;891;references/deleguer.md
+spirc;Modèle : docs/lexique.md;317;templates/lexique.md
+status;Règles communes Pulse;3551;references/regles-communes.md
+status;Règles des tâches;946;references/regles-taches.md
+status;Règles de réalisation;708;references/regles-realisation.md
+tech;Règles communes Pulse;3551;references/regles-communes.md
+tech;Règles de la mémoire projet;1344;references/memoire.md
+tech;Modèle : docs/technical.md;1479;
+tech;Modèle : .gitignore;253;
+tech;Modèle : .env.example;112;
+tech;Modèle : décision (ADR);104;templates/aidd-memory-decision.md
+test;Règles communes Pulse;3551;references/regles-communes.md
+test;Règles des tâches;946;references/regles-taches.md
+test;Règles de relecture;598;references/regles-relecture.md
+test;Règles de réalisation;708;references/regles-realisation.md
+test;Modèle : docs/lexique.md;317;templates/lexique.md
+ui;Règles communes Pulse;3551;references/regles-communes.md
+ui;Règles des tâches;946;references/regles-taches.md
+ui;Règles de relecture;598;references/regles-relecture.md
+us;Règles communes Pulse;3551;references/regles-communes.md
+us;Règles des tâches;946;references/regles-taches.md
+us;Penser avant d'écrire;907;references/raisonnement.md
+us;Les règles des user stories;946;skills/us/references/regles-us.md
+us;Modèle : docs/user-stories.md (référentiel);630;templates/user-stories.md
+us;Modèle : aidd_docs/tasks/<epic>/US-XXX-<nom>.md;583;templates/us.md

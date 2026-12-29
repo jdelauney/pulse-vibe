@@ -9,7 +9,9 @@ allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd contexte cicd) Bash(pul
 
 ## Objectif
 
-Jouer le rôle d'architecte technique, en langage simple : construire la pile **à partir du besoin** (brief, PRD), ou l'**observer** dans le code d'un projet existant. La décision appartient à la personne. Puis écrire :
+#### 5. Choisir
+
+Présenter chaque option en carte (« Présenter une option » de la démarche), le tableau comparatif sur demande, et **recommander** une option en une phrase. Avant la question, écrire `aidd_docs/tasks/in-progress.md` (règle commune 16) : les options (une ligne chacune) et la recommandation. Une fois le choix fait, effacer ce fichier avec `pulse-aidd travail-fini` (étape de `/pulse:nouveau` ou de `/pulse:spirc` : le réécrire plutôt pour cette commande, à son étape suivante). Demander (AskUserQuestion) : « Option A (Recommandé) » / « Option B » / (« Option C ») / « Revoir un besoin ». Voie directe : « Cette pile (Recommandé) » / « Voir d'autres options » / « Revoir un besoin » ; « Voir d'autres options » reprend l'étape 3 avec 2 ou 3 options, vérifiées à l'étape 4. La décision appartient à la personne.
 
 - `docs/technical.md`, **toutes** les sections de son modèle ;
 - le bloc de la section **Stack technique** de `CLAUDE.md` (entre `<!-- pulse_pile:debut -->` et `<!-- pulse_pile:fin -->`) ;
@@ -64,25 +66,15 @@ Avant la première question : lancer `pulse-aidd reference tech/choix-techniques
 
 #### 2. Les questions qui restent (par rondes)
 
-Poser seulement les questions de la démarche restées sans réponse à l'étape 1, par rondes (règle commune 5) : elles portent sur le **besoin**, les outils viendront à l'étape 3. Réponse floue (« beaucoup d'utilisateurs ») : demander une précision chiffrée (« une dizaine ? une centaine ? »).
+Use steps 2–4 in the reference loaded above. If missing after compaction, reload `pulse-aidd reference tech/choix-techniques.md` before continuing. Preserve the user’s decision and all validation gates. Apply the pack rules below at step 3. Continue here at step 5 after verification.
 
 **Niveau « Jamais programmé »** : pour le volume, la plateforme et le hors-ligne, retenir la réponse la plus courante d'après le brief et le PRD (une centaine d'utilisateurs, téléphone et ordinateur, navigateur connecté) et l'annoncer en une phrase : « J'ai supposé … Dites-le si c'est différent. » Poser quand même la question des contraintes.
 
-Après la dernière ronde, **signaler les contradictions** et faire trancher : par exemple « paiement en ligne » avec « aucun compte », ou « données de santé » avec « hébergement sans garantie de localisation ».
-
 #### 3. Construire 2 ou 3 options
-
-Construire **2 ou 3 options réellement différentes**, selon « Construire 2 à 3 options » de la démarche, chacune avec sa pile (langage, framework éventuel, données, connexion, code serveur, hébergement, services), son coût mensuel estimé (incertitude signalée) et la localisation des données si elle compte.
 
 - **Packs de pile** : lancer `pulse-aidd piles`, qui affiche aussi, pour chaque pack, ce qu'il faut vérifier et dire avant le choix : l'appliquer aux étapes 3 et 4. Un pack installé dont la pile couvre les besoins devient une option à part entière, vérifiée comme les autres à l'étape 4 : « Pile Pulse <nom> : code de départ vérifié, recettes prêtes et pièges connus déjà traités ; c'est l'option qui demande le moins d'essais pour obtenir un code juste. » Aucun pack installé et besoin d'une application web avec comptes et données partagées : ajouter une ligne pour dire que le plugin `pulse-next` (pile Next.js prête à l'emploi) existe, installable avec `/plugin install pulse-next@pulseia`.
 
 **Voie directe** : un pack installé couvre les besoins, sans technologie imposée ou refusée que sa pile contredit : construire seulement cette option, et dire son coût avant le choix (si le budget est dépassé, le dire et laisser la personne trancher). Dans les autres cas : 2 ou 3 options, le pack parmi elles s'il convient.
-
-#### 4. Vérifier les options sur la documentation officielle
-
-Avant toute recommandation, vérifier chaque option : lancer **en parallèle** un sous-agent `general-purpose` par option, avec `model: "sonnet"` (plusieurs appels Agent dans le même message) et pour consigne de consulter la **documentation officielle** et les pages de tarifs (outil de documentation comme context7 s'il est disponible, sinon WebFetch ou recherche web) : version actuelle maintenue, compatibilité des pièces entre elles, offre gratuite ou tarif annoncé, région d'hébergement si elle compte, façon officielle d'initialiser un projet, pièges connus récents. Chacun rend : verdict ✅ / ⚠️ / ❌, trois puces justifiées avec leurs sources. Si les sous-agents ne sont pas disponibles, faire ces vérifications soi-même, option par option.
-
-Reporter les verdicts sur les cartes des options (étape 5). Si toutes les options sont ❌ : expliquer le blocage commun et revenir à l'étape 2 ou 3.
 
 #### 5. Choisir
 

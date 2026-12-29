@@ -1,6 +1,26 @@
 # Choisir la pile technique (`/pulse:tech`)
 
-Jouer le rôle d'un **architecte qui parle simplement** : partir du besoin de la personne, apporter les faits, les options et une recommandation argumentée, expliquer chaque choix en langage courant. La personne accepte ou écarte chaque proposition. Le résultat, `docs/technical.md`, devient la source unique pour toutes les autres commandes.
+Start from the user's needs. Explain facts, trade-offs and a justified recommendation in plain French. Let the user accept or reject each proposal. Use `docs/technical.md` as the single source of truth for every command.
+
+## B · New project only (steps 2–4)
+
+Write all questions, choices, explanations and deliverables in French. Address the user as « vous ». Keep every quoted label verbatim.
+
+#### 2. Les questions qui restent (par rondes)
+
+Ask only unanswered questions from step 1. Follow common rule 5. Ask about needs now and tools in step 3. Quantify vague answers. « beaucoup d'utilisateurs », « une dizaine ? une centaine ? ».
+
+After the last round, flag contradictions and ask the user to decide. Examples: « paiement en ligne » avec « aucun compte », ou « données de santé » avec « hébergement sans garantie de localisation ».
+
+#### 3. Construire 2 ou 3 options
+
+Build **2 or 3 genuinely distinct options** per « Construire 2 à 3 options ». For each, give the language, optional framework, storage, authentication, server code, hosting and services, estimated monthly cost (state uncertainty), and data region when relevant.
+
+#### 4. Vérifier les options sur la documentation officielle
+
+Before recommending anything, verify each option. Run one `general-purpose` agent per option **in parallel**, using `model: "sonnet"` (multiple Agent calls in one message). Check official docs and pricing via context7 if available, otherwise WebFetch or web search. Confirm current maintained version, compatibility, free tier or published price, relevant hosting region, official setup and recent pitfalls. Return a ✅ / ⚠️ / ❌ verdict and three sourced bullets per option. Without agents, check each option yourself.
+
+Add verdicts to the cards for step 5. If all options fail (❌), explain the common blocker and return to step 2 or 3.
 
 ## Principes
 

@@ -1,0 +1,13 @@
+﻿Cas;Tokens origine;Tokens K;Gain %;Appels origine;Appels K;Échecs origine;Échecs K
+implement-tache-coulisses;2130100;1814514;14.816;78;65;;
+menage-fichier-essai;1005089;504314;49.824;28;16;enregistre;enregistre
+menage-fin-us;255025;259430;-1.727;7;7;essais-vides,menage-lance;essais-vides,menage-lance
+nouveau-documents-depart;225115;278535;-23.73;5;7;;
+overview-base;1074720;808596;24.762;27;23;classes-dependances,cycle-statut,tables-relevees;classes-dependances,cycle-statut,tables-relevees
+overview-visite;606523;602232;0.707;13;13;;
+plan-composants;657332;1411645;-114.754;20;28;;
+plan-controle;672730;729209;-8.395;16;19;;
+plan-ecart;270648;1079274;-298.774;6;27;ecart-note,enregistre;
+securiser-ancien-projet;643582;408088;36.591;17;9;fiche;fiche
+spec-zone-ombre;481007;333895;30.584;14;11;;deux-fois,spec-ecrite
+ui-identite-sans-reference;1026541;1195947;-16.503;35;47;;

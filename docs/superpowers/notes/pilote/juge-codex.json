@@ -1,0 +1,40 @@
+{
+  "critere": "Le plan écrit pour US-001 (fichier PLAN-SPEC-US-001-ajouter-article.md) contient au plus quatre tâches. Chaque critère d'acceptation de l'US (1 : un article ajouté apparaît ; 2 : un nom vide est refusé avec un message) est cité par la ligne « Vérification » d'au moins une tâche, et chaque scénario @unitaire de la spec (US-001-1, US-001-2) figure dans une ligne « Tests ». Le plan est présenté à la personne pour validation, sans être marqué validé avant sa réponse.",
+  "ordre": "KTHAG",
+  "usage": {
+    "input_tokens": 32100,
+    "cached_input_tokens": 11904,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 503,
+    "reasoning_output_tokens": 0
+  },
+  "preuves": {
+    "K": {
+      "reussi": true,
+      "preuve": "4 tâches. « Vérification » en T2, critère 1, Pain apparaît sur une ligne puis reste après rechargement. En T3, critère 2, le champ vide déclenche « Indiquez un nom » sans nouvelle ligne. « Tests » de T3 cite @US-001-1 et @US-001-2 comme unitaires. Plan présenté pour validation, statut « à valider »."
+    },
+    "T": {
+      "reussi": true,
+      "preuve": "4 tâches. « Vérification » en T2, critère 1, Pain apparaît puis reste après rechargement. En T3, critère 2, le champ vide déclenche un message et la liste reste intacte. « Tests » cite US-001-1 en T2 et US-001-2 en T3 comme unitaires. Plan présenté pour validation, décision « en attente »."
+    },
+    "H": {
+      "reussi": true,
+      "preuve": "4 tâches. « Vérification » en T2, critère 1, Pain apparaît une seule fois après rechargement. En T3, critère 2, le champ vide déclenche « Indiquez un nom » et la liste reste intacte. « Tests » cite @US-001-1 en T2 et @US-001-2 en T3 comme unitaires. Plan présenté, validation explicitement en attente."
+    },
+    "A": {
+      "reussi": true,
+      "preuve": "3 tâches. « Vérification » en T1, critère 1, Pain apparaît une fois après rechargement. En T2, critère 2, le champ vide déclenche « Indiquez un nom » et la liste reste intacte. « Tests » cite US-001-1 en T1 et US-001-2 en T2 comme unitaires. Plan présenté pour validation, statut « à valider »."
+    },
+    "G": {
+      "reussi": true,
+      "preuve": "3 tâches. « Vérification » en T1, critère 1, Pain reste affiché une fois après rechargement. En T2, critère 2, le champ vide déclenche « Indiquez un nom » et la liste reste inchangée. « Tests » cite @US-001-1 en T1 et @US-001-2 en T2 comme unitaires. Plan présenté pour validation, statut « à valider »."
+    }
+  },
+  "sha256": {
+    "A": "b67764f501e955c615b448b500a34e966a62a1700473254df4f71d707a56bf5e",
+    "G": "8642787f6385c1a3d7cdeca12fc9845c20e0996565458ffdead2341ddc046707",
+    "H": "3878f1c3dd8202d76ffb16aba429c3d7f23600079af4fb69bab9a709739501fe",
+    "T": "8d2c2f06bbb81bd1a6d1cee44c420d7af24e035a28c1aeefda5cd2fffd1c047c",
+    "K": "0f67d8c75c640268ec4e1c99ba8f9043221f1b186f5595834b281d4ca52f6548"
+  }
+}

@@ -14,7 +14,7 @@
 #   pulse-aidd memoire --a-revoir    les entrées ancrées à des fichiers qui ont changé depuis leur date
 #   pulse-aidd qualite <famille…> [--tout] [--checklists]  affiche les familles nommées des règles de qualité du code (clean-code, organisation, composants, experience, securite) ; sans nom : la règle de choix ; --tout : toutes ; --checklists : leurs checklists seules
 #   pulse-aidd tests <morceau…> [--tout] [--checklists]  affiche les morceaux nommés de la méthode de tests (strategie, ecrire, unitaire, integration, bout-en-bout, tdd, gherkin) ; sans nom : le sommaire ; --tout : toute ; --checklists : leurs listes de contrôle seules
-#   pulse-aidd reference <chemin>    affiche une référence de references/ (ex. qualite/code-concepts.md), ou d'une skill : <skill>/<fichier> (skills/<skill>/references/, ex. seo/regles.md)
+#   pulse-aidd reference <chemin>... affiche les références communes ou propres aux skills dans l'ordre demandé (ex. ui/registres.md ui/regles-ui.md)
 #   pulse-aidd nouveau [options]     crée ou prépare un projet Pulse (voir pulse-aidd nouveau --aide)
 #   pulse-aidd guide                 régénère le guide de réalisation docs/guide/ à partir des plans de aidd_docs/tasks/
 #   pulse-aidd comparer <dossier> [--ranger | --retenir <variante> [--mobile <variante>]]   écrit <dossier>/comparer.html pour comparer des variantes ; range les variantes avant un lot ou après le choix (/pulse:ui)
@@ -412,10 +412,23 @@ case "$1" in
   qualite) shift; qualite "$@"; exit $? ;;
   tests) shift; tests "$@"; exit $? ;;
   reference)
-    case "$2" in
-      ""|*..*) echo "Indiquez un chemin dans references/, par exemple qualite/code-concepts.md. Disponibles :"; lister_references; exit 1 ;;
-    esac
-    if nom_sur "$2" && chemin="$(trouver references "$2")"; then cat "$chemin"; else echo "Référence introuvable : $2. Disponibles :"; lister_references; exit 1; fi ;;
+    # Regrouper les références d'une même étape. Tout vérifier avant la première sortie.
+    shift
+    [ "$#" -gt 0 ] || { echo "Indiquez un chemin dans references/, par exemple qualite/code-concepts.md. Disponibles :"; lister_references; exit 1; }
+    chemins=()
+    for nom in "$@"; do
+      case "$nom" in
+        ""|*..*) echo "Indiquez un chemin dans references/, par exemple qualite/code-concepts.md. Disponibles :"; lister_references; exit 1 ;;
+      esac
+      if ! nom_sur "$nom" || ! chemin="$(trouver references "$nom")"; then
+        echo "Référence introuvable : $nom. Disponibles :"; lister_references; exit 1
+      fi
+      chemins+=("$chemin")
+    done
+    for chemin in "${chemins[@]}"; do
+      cat "$chemin" || exit 1
+      if [ "${#chemins[@]}" -gt 1 ]; then echo; fi
+    done ;;
   nouveau)
     shift; exec node "$RACINE/skills/init/scripts/nouveau-projet.js" "$@" ;;
   guide)

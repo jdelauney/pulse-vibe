@@ -1,0 +1,604 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index be3f019e..14b02b19 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -14,7 +14,7 @@ Ce dépôt est le catalogue Claude Code `pulseia` (méthode Pulse, en français)
+ | `.github/workflows/` | Tests des plugins à chaque envoi (Ubuntu et Windows, Node 22.19 et LTS), puis le paquet `pulseia` installé et essayé (`outils/verifier-paquet.js` : contenu, installation dans un dossier temporaire, relais, un garde-fou et un début de session par outil, visite de l'application rangée dans le dossier Git, désinstallation qui garde les hooks de la personne) ; squelette Next.js vérifié à chaque envoi qui touche le pack ou le cœur qu'il utilise, et chaque semaine sous Windows ; mises en ligne Docker et serveur (sur PostgreSQL) chaque semaine ; chaînes de recettes et générateur d'entité vérifiés chaque semaine aux dernières versions (le générateur aussi à chaque envoi qui le touche, ou touche le squelette ou les recettes `connexion` et `liste`) ; entrées des hooks des autres outils rejouées chaque semaine, et chaque nouvelle version de Codex, Cursor, Copilot ou OpenCode signalée par une issue (`hotes.yml`, `outils/hotes.js`) ; évaluations du cœur (`evals.yml`) lancées à la demande seulement, car facturées |
+ | `docs/` | Le wiki, guide des personnes qui utilisent Pulse : pages HTML, CSS et JS sans dépendance, ouvrables en local et publiées telles quelles par GitHub Pages depuis `main` (`docs/.nojekyll`) ; et le mémo des commandes (`docs/superpowers/` : conceptions, revues et plans, gardés en local, hors Git) |
+ | `outils/wiki/` | Les outils du wiki, hors du site publié : `synchroniser.js` recopie la description et les arguments de chaque commande depuis son SKILL.md dans `docs/`, et ce que Pulse couvre dans chaque autre outil (`cli/lib/cibles/`) dans `docs/prerequis.html` ; `indexer.js` construit l'index de la recherche ; `captures.js` liste les captures attendues, prend celles des pages publiques et les intègre ; `CHARTE.md` = la charte graphique du wiki ; `modele-commande.html` = le modèle d'une page de commande |
+-| `outils/evals/` | `lancer.js` (relais `lancer.sh` pour Linux, macOS et WSL2, `lancer.cmd` pour Windows) : lance les évaluations du cœur ; `--direct` (`direct.js`, le mode à utiliser, aussi en CI) fait tourner chaque cas avec `claude -p` et note ses vérifications automatiques, les juges IA signalés non notés, car dans `claude plugin eval` chaque commande `!` d'un skill échoue (constaté avec Claude Code 2.1.309) ; chaque essai a un état (`termine`, `timeout`, `sans-resultat`, `preparation`…), un essai non terminé vaut 0, et `--ci` fait échouer le lancement sur un essai manquant ou non terminé ou une vérification `critique: true` en échec ; `--case` accepte plusieurs motifs séparés par des virgules ; sans `--direct`, `claude plugin eval`, avec `evals-chemin.sh` qui met le `bin/` du cœur assemblé dans le PATH ; `cas/` = un dossier par cas (`prompt.md`, `case.yaml`, `graders/`), les projets d'essai partagés dans `_communs/` (`projet.sh`, et `projet-next.sh` sur la pile Next ; `design.sh` y ajoute une identité retenue et une coquille, pour les cas de `/pulse:ui` ; `projet-overview.sh <nom>` copie un projet des tests de `/pulse:overview`, et `projet-reservation.sh` (avec `PACK=next`) construit une application Next par le pack (squelette, connexion, deux entités, instantané Drizzle) sous ces documents ; leurs cas vérifient `vues.json` par `scripts/overview/vues.js --verifier`), hors du plugin publié ; `PACK=next` ajoute le pack aux essais ; `resultats/` = les rapports et les transcriptions des essais, gardés en local ; `routage.js` mesure la commande que Claude propose pour une phrase libre dans un projet Pulse (corpus `routage/corpus.json`, phrases de réglage et phrases réservées à la mesure ; `noter` recalcule rappel, précision et confusions sans appel au modèle) ; `mesurer.js` compte les tokens et le coût (`total_cost_usd`) de chaque essai, sous-agents compris, et compare deux séries (`--comparer`, réussites et coût par réussite compris) ; `mesurer-projet.js <dossier du projet>` lit les transcriptions qu'un vrai projet a laissées sur le poste (`~/.claude/projects/`) et dit où partent ses tokens : contexte du parent, commandes, sous-agents (contexte au premier message, prompt de délégation), résultats d'outils, fichiers lus, écritures faites par le shell, hors relevé de fin de tour ; vérifications `command` (une commande lancée dans le projet après l'essai) ; `MODELES_AGENTS=reviewer=sonnet,…` fait tourner les essais sur une copie des plugins où ces agents changent de modèle, `MODELE_PARENT=sonnet` la session principale ; dans le bac à sable de Claude Code : intégré sous macOS, bubblewrap et socat sous Linux et WSL2 ; sous Windows, relance les essais dans WSL2 ; chaque essai est un vrai appel au modèle, facturé |
++| `outils/evals/` | `lancer.js` (relais `lancer.sh` pour Linux, macOS et WSL2, `lancer.cmd` pour Windows) : lance les évaluations du cœur ; `--direct` (`direct.js`, le mode à utiliser, aussi en CI) fait tourner chaque cas avec `claude -p` et note ses vérifications automatiques, les juges IA signalés non notés, car dans `claude plugin eval` chaque commande `!` d'un skill échoue (constaté avec Claude Code 2.1.309) ; chaque essai a un état (`termine`, `timeout`, `sans-resultat`, `preparation`…), un essai non terminé vaut 0, et `--ci` fait échouer le lancement sur un essai manquant ou non terminé ou une vérification `critique: true` en échec ; `--case` accepte plusieurs motifs séparés par des virgules ; sans `--direct`, `claude plugin eval`, avec `evals-chemin.sh` qui met le `bin/` du cœur assemblé dans le PATH ; `cas/` = un dossier par cas (`prompt.md`, `case.yaml`, `graders/`), les projets d'essai partagés dans `_communs/` (`projet.sh`, et `projet-next.sh` sur la pile Next ; `design.sh` y ajoute une identité retenue et une coquille, pour les cas de `/pulse:ui` ; `projet-overview.sh <nom>` copie un projet des tests de `/pulse:overview`, et `projet-reservation.sh` (avec `PACK=next`) construit une application Next par le pack (squelette, connexion, deux entités, instantané Drizzle) sous ces documents ; leurs cas vérifient `vues.json` par `scripts/overview/vues.js --verifier`), hors du plugin publié ; `PACK=next` ajoute le pack aux essais ; `resultats/` = les rapports et les transcriptions des essais, gardés en local ; `routage.js` mesure la commande que Claude propose pour une phrase libre dans un projet Pulse (corpus `routage/corpus.json`, phrases de réglage et phrases réservées à la mesure ; `noter` recalcule rappel, précision et confusions sans appel au modèle) ; `mesurer.js` compte les tokens et le coût (`total_cost_usd`) de chaque essai, sous-agents compris, et compare deux séries (`--comparer`, réussites et coût par réussite compris) ; `mesurer-projet.js <dossier du projet>` lit les transcriptions qu'un vrai projet a laissées sur le poste (`~/.claude/projects/`) et dit où partent ses tokens : contexte du parent, commandes, sous-agents (contexte au premier message, prompt de délégation), résultats d'outils, fichiers lus, écritures faites par le shell, hors relevé de fin de tour ; vérifications `command` (une commande lancée dans le projet après l'essai) ; `MODELES_AGENTS=reviewer=sonnet,…` fait tourner les essais sur une copie des plugins où ces agents changent de modèle, `MODELE_PARENT=sonnet` la session principale ; dans le bac à sable de Claude Code : intégré sous macOS, bubblewrap et socat sous Linux et WSL2 ; sous Windows, relance les essais dans WSL2 ; chaque essai est un vrai appel au modèle, facturé · Avec la session ChatGPT locale, utiliser `node outils/evals/lancer.js --codex --case plan-controle --ci` (option `--model <nom>`, répétitions via `RUNS`, `--precharger` pour fournir le skill et son contexte complet en une seule lecture comptée). Sur Windows, Git Bash prépare le projet et le CLI Windows garde sa connexion. Vérifier `codex login status`. Les entrées lues en cache sont isolées dans `mesurer.js`, le coût en dollars et le juge IA restent sans note. Les limites propres à Claude ne sont pas appliquées par Codex. |
+
+ Dans un plugin (chemins relatifs à son dossier) :
+
+diff --git a/outils/evals/direct.js b/outils/evals/direct.js
+index 4b7a98e8..0c354271 100644
+--- a/outils/evals/direct.js
++++ b/outils/evals/direct.js
+@@ -21,6 +21,7 @@
+ "use strict";
+
+ const fs = require("fs");
++const modeCodex = require("./codex");
+ const os = require("os");
+ const path = require("path");
+ const { spawnSync } = require("child_process");
+@@ -101,11 +102,13 @@ const finDeCommande = (contenu) => /^Exit code [0-9]+/.test(texteDe(contenu));
+ /** Les appels d'outils de la trace (sous-agents compris), dans l'ordre, et le texte de la dernière réponse.
+  *  Un appel dont le résultat est une erreur (refus d'un garde-fou compris) est marqué refuse : il n'a rien fait. */
+ function lireTrace(fichier) {
++  const texte = fs.readFileSync(fichier, "utf8");
++  if (modeCodex.estTrace(texte)) return modeCodex.analyser(texte);
+   const appels = [];
+   const vus = new Set();
+   const parId = new Map();
+   let reponse = "";
+-  for (const ligne of fs.readFileSync(fichier, "utf8").split("\n")) {
++  for (const ligne of texte.split("\n")) {
+     let o;
+     try {
+       o = JSON.parse(ligne);
+@@ -144,11 +147,14 @@ const correspond = (appel, { tool, input_match: motif }) => appel.outil === tool
+ /** Les vérifications notées sur la trace : réussi true/false, ou null (juge IA, non noté) ; score sur les notées. Les
+  * vérifications « command » se lancent avec les outils du dépôt essayé (envCommandes), comme l'essai lui-même. */
+ function noter(fichier, verifications, dossierProjet = null, envCommandes = process.env) {
+-  const { appels: tous, reponse } = lireTrace(fichier);
++  const { appels: tous, reponse, tours } = lireTrace(fichier);
+   const appels = tous.filter((a) => !a.refuse);
+   const details = verifications.map((v) => {
+     let reussi = null;
+-    if (v.type === "tool_used") reussi = appels.some((a) => correspond(a, v));
++    // Une absence ne prouve rien quand le CLI ne publie pas cette famille d’outils.
++    if (tours != null && v.type === "tool_not_used" && !["Write", "Edit", "Bash"].includes(v.tool)) {
++      reussi = appels.some((a) => correspond(a, v)) ? false : null;
++    } else if (v.type === "tool_used") reussi = appels.some((a) => correspond(a, v));
+     else if (v.type === "tool_not_used") reussi = !appels.some((a) => correspond(a, v));
+     else if (v.type === "tool_order") {
+       // strict: true : aucun appel « after » avant le premier « before » (« avant le premier fichier écrit »).
+@@ -218,18 +224,18 @@ function depotEssai(depot, env) {
+ }
+
+ /** Écrit le rapport au format de claude plugin eval que lit mesurer.js : aggregate-result.json et traces/. */
+-function ecrireRapport(dossier, resultats, modeles = null) {
++function ecrireRapport(dossier, resultats, modeles = null, mode = "direct") {
+   fs.mkdirSync(path.join(dossier, "traces"), { recursive: true });
+   const cases = resultats.map(({ cas, essais }) => ({
+     name: cas,
+     arms: {
+       with: essais.map((e, i) => {
+         fs.copyFileSync(e.trace, path.join(dossier, "traces", nomTrace(cas, "with", i)));
+-        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details };
++        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details, ...(e.prechargements != null ? { prechargements: e.prechargements } : {}) };
+       }),
+     },
+   }));
+-  fs.writeFileSync(path.join(dossier, "aggregate-result.json"), JSON.stringify({ mode: "direct", ...(modeles ? { modeles } : {}), cases }, null, 2) + "\n");
++  fs.writeFileSync(path.join(dossier, "aggregate-result.json"), JSON.stringify({ mode, ...(modeles ? { modeles } : {}), cases }, null, 2) + "\n");
+ }
+
+ /** Les cas à lancer : tous les dossiers qui ont un prompt.md, ou ceux que nomment les motifs (* permis, séparés par des virgules). */
+@@ -276,17 +282,22 @@ function verdictCi(bilan, essaisParCas) {
+   return raisons;
+ }
+
+-/** Lance les cas : un dossier temporaire et un appel claude -p par essai ; renvoie le code de sortie. */
+-function lancer(extra, env, { depot, dossierCas, resultats }) {
++/** Lance les cas : un dossier temporaire et un appel au CLI choisi par essai ; renvoie le code de sortie. */
++function lancer(extra, env, { depot, dossierCas, resultats, codex = false }) {
+   const i = extra.indexOf("--case");
++  if (codex) modeCodex.verifierOptions(extra, env);
+   const noms = choisirCas(dossierCas, i >= 0 ? extra[i + 1] : null);
+   if (!noms.length) {
+     console.error("Aucun cas ne correspond.");
+     return 1;
+   }
++  if (codex) {
++    env = modeCodex.environnement(env);
++    modeCodex.verifierConnexion(env);
++  }
+   const essai = depotEssai(depot, env);
+   const essaisParCas = Number(env.RUNS || 1);
+-  const sortie = path.join(resultats, `direct-${new Date().toISOString().replace(/[:.]/g, "-")}`);
++  const sortie = path.join(resultats, `${codex ? "codex" : "direct"}-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+   fs.mkdirSync(sortie, { recursive: true });
+   const bilan = [];
+   for (const nom of noms) {
+@@ -305,27 +316,39 @@ function lancer(extra, env, { depot, dossierCas, resultats }) {
+         }
+       }
+       const debut = Date.now();
+-      const r = spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
+-        cwd: projet, env: envEval(env, binsDepot(essai, env)), encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
+-      });
++      const envProjet = envEval(env, binsDepot(essai, env));
++      const r = codex
++        ? modeCodex.executer(cas, essai, envProjet, projet)
++        : spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
++            cwd: projet, env: envProjet, encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
++          });
+       fs.writeFileSync(trace, r.stdout || "");
+       const duree = Math.round((Date.now() - debut) / 1000);
+-      const etat = etatEssai(r, trace);
+-      const notes = noter(trace, cas.verifications, projet, envEval(env, binsDepot(essai, env)));
++      const etat = codex ? r.etat : etatEssai(r, trace);
++      const notes = codex && etat !== "termine"
++        ? { score: 0, details: [] }
++        : noter(trace, cas.verifications, projet, envProjet);
+       if (etat !== "termine") notes.score = 0;
+       const echecs = notes.details.filter((d) => d.reussi === false).map((d) => d.nom);
+       const nonNotees = notes.details.filter((d) => d.reussi === null).map((d) => d.nom);
+       console.log(`${nom} essai ${n} : ${etat === "termine" ? "" : `${etat} · `}score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
+         (echecs.length ? ` · échoue : ${echecs.join(", ")}` : "") + (nonNotees.length ? ` · non notées (juge IA) : ${nonNotees.join(", ")}` : ""));
+-      essais.push({ trace, duree, etat, notes });
++      essais.push({ trace, duree, etat, notes, ...(codex ? { prechargements: r.prechargements || 0 } : {}) });
+     }
+     bilan.push({ cas: nom, essais });
+   }
+-  ecrireRapport(sortie, bilan, [env.MODELE_PARENT && `parent=${env.MODELE_PARENT}`, env.MODELES_AGENTS].filter(Boolean).join(",") || null);
++  const modeles = codex ? (env.MODELE_CODEX || "codex")
++    : [env.MODELE_PARENT && `parent=${env.MODELE_PARENT}`, env.MODELES_AGENTS].filter(Boolean).join(",") || null;
++  ecrireRapport(sortie, bilan, modeles, codex ? "codex" : "direct");
+   if (essai !== depot) fs.rmSync(essai, { recursive: true, force: true });
+   const mesurer = require("./mesurer");
+   console.log(`\n${mesurer.tableau(mesurer.lireResultats(sortie))}\n\nRapport : ${path.relative(depot, sortie)}`);
++  if (codex && bilan.some((b) => b.essais.some((e) => e.etat !== "termine"))) return 1;
+   if (!extra.includes("--ci")) return 0;
++  if (codex && bilan.some((b) => b.essais.some((e) => !modeCodex.accepteCi(e.notes.details)))) {
++    console.error("CI : une vérification automatique échoue ou une vérification critique reste à noter sous Codex.");
++    return 1;
++  }
+   const raisons = verdictCi(bilan, essaisParCas);
+   for (const r of raisons) console.error(`CI : ${r}`);
+   return raisons.length ? 1 : 0;
+diff --git a/outils/evals/lancer.js b/outils/evals/lancer.js
+index 052484e3..590ede6a 100644
+--- a/outils/evals/lancer.js
++++ b/outils/evals/lancer.js
+@@ -4,6 +4,7 @@
+ // et par un juge. Chaque essai est un vrai appel au modèle, facturé sur votre compte.
+ //
+ //   node outils/evals/lancer.js [options de claude plugin eval]     ex. --case plan-controle, --runs 3
++//   node outils/evals/lancer.js --codex --case plan-controle [--model <nom>] [--precharger] [--ci]  session ChatGPT locale
+ //   node outils/evals/lancer.js --direct [--case <motif>]           chaque cas avec claude -p (direct.js)
+ //   outils/evals/lancer.sh …   (Linux, macOS, WSL2)    outils\evals\lancer.cmd …   (Windows)
+ //
+@@ -234,6 +235,35 @@ function viaWsl(extra) {
+ }
+
+ function principal(extra) {
++  if (extra.includes("--codex")) {
++    // Le CLI local et son abonnement sont propres à l’hôte. Le mode Claude conserve son trajet WSL.
++    const args = extra.filter((a) => a !== "--codex" && a !== "--direct");
++    const env = { ...process.env };
++    const avance = args.indexOf("--precharger");
++    if (avance >= 0) {
++      env.PULSE_CODEX_PRECHARGER = "1";
++      args.splice(avance, 1);
++    }
++    const i = args.indexOf("--model");
++    if (i >= 0) {
++      if (!args[i + 1] || args[i + 1].startsWith("-")) {
++        console.error("Indiquer un modèle après --model.");
++        return 1;
++      }
++      env.MODELE_CODEX = args[i + 1];
++      args.splice(i, 2);
++    }
++    try {
++      return modeDirect.lancer(args, env, { depot: RACINE, dossierCas: CAS, resultats: RESULTATS, codex: true });
++    } catch (e) {
++      console.error(e.message);
++      return 1;
++    }
++  }
++  if (extra.includes("--precharger")) {
++    console.error("--precharger s'utilise avec --codex.");
++    return 1;
++  }
+   return strategie(process.platform) === "wsl" ? viaWsl(extra) : direct(extra);
+ }
+
+diff --git a/outils/evals/mesurer.js b/outils/evals/mesurer.js
+index 85659f26..4e9f7542 100644
+--- a/outils/evals/mesurer.js
++++ b/outils/evals/mesurer.js
+@@ -73,6 +73,20 @@ function ligneResultat(fichier) {
+
+ /** Ce qu'a consommé un essai : sa trace, ou sa transcription et celles de ses sous-agents. */
+ function lireEssai(transcription) {
++  const codex = require("./codex");
++  const texte = fs.readFileSync(transcription, "utf8");
++  if (codex.estTrace(texte)) {
++    let trace;
++    try {
++      trace = codex.analyser(texte);
++    } catch {
++      // Une interruption peut laisser la dernière ligne incomplète.
++      return Object.fromEntries([...CHAMPS, "coutUSD"].map((cle) => [cle, null]));
++    }
++    const { appels, usage, outils } = trace;
++    const inconnu = { entree: null, sortie: null, cacheLu: null, cacheEcrit: null };
++    return { ...(usage || inconnu), outils, questions: null, sousAgents: appels.filter((a) => a.outil === "Agent").length, coutUSD: null };
++  }
+   const total = Object.fromEntries(CHAMPS.map((c) => [c, 0]));
+   const resultat = ligneResultat(transcription);
+   if (resultat && resultat.modelUsage) {
+@@ -108,6 +122,7 @@ function lireResultats(dossier) {
+     for (const [i, r] of ((c.arms && c.arms.with) || []).entries()) {
+       const trace = path.join(dossier, "traces", nomTrace(c.name, "with", i));
+       const conso = fs.existsSync(trace) ? lireEssai(trace) : Object.fromEntries([...CHAMPS, "coutUSD"].map((k) => [k, null]));
++      if (r.prechargements && conso.outils != null) conso.outils += r.prechargements;
+       essais.push({ cas: c.name, score: r.score, etat: r.etat || "termine", duree: r.durationSeconds, ...conso });
+     }
+   }
+diff --git a/outils/evals/codex.js b/outils/evals/codex.js
+new file mode 100644
+index 00000000..986ef13e
+--- /dev/null
++++ b/outils/evals/codex.js
+@@ -0,0 +1,213 @@
++// Exécution isolée avec la session ChatGPT du CLI Codex. Les traces restent au format JSONL natif.
++"use strict";
++
++const fs = require("fs");
++const path = require("path");
++const { spawnSync } = require("child_process");
++const { Commande } = require("../../cli/lib/plan");
++const { lireAgents } = require("../../cli/lib/agents");
++const { cible } = require("../../cli/lib/cibles");
++const { reecrire } = require("../../cli/lib/textes");
++
++function environnement(env) {
++  const resultat = { ...env };
++  for (const cle of ["CODEX_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]) delete resultat[cle];
++  if (process.platform === "win32") {
++    // Git Bash prépare et contrôle les projets, même si bash.exe désigne WSL.
++    resultat.PATH = env.PATH || env.Path || "";
++    delete resultat.Path;
++    const git = resultat.PATH.split(path.delimiter).map((d) => path.resolve(d, "../bin")).find((d) => fs.existsSync(path.join(d, "bash.exe")) && fs.existsSync(path.join(d, "git.exe")));
++    if (git) resultat.PATH = git + path.delimiter + resultat.PATH;
++  }
++  return resultat;
++}
++
++function verifierConnexion(env, lancer = spawnSync) {
++  const statut = lancer("codex", ["login", "status"], { env, encoding: "utf8", timeout: 15000 });
++  if (statut.status !== 0 || !/^logged in using ChatGPT\b/im.test([statut.stdout, statut.stderr].join("\n"))) {
++    throw new Error("Codex nécessite une session ChatGPT. Installer le CLI Codex, lancer codex login puis vérifier codex login status.");
++  }
++}
++
++function preparer(projet, depot, prompt, env = {}) {
++  const coeur = path.join(depot, "plugins", "pulse-vibe");
++  const codex = cible("codex");
++  const demande = /^\/pulse:([a-z0-9-]+)\b/.exec(prompt);
++  const dossier = path.join(coeur, "skills");
++  const noms = fs.readdirSync(dossier).filter((nom) => fs.existsSync(path.join(dossier, nom, "SKILL.md")));
++  if (demande && !noms.includes(demande[1])) throw new Error("Commande Pulse inconnue : " + demande[1]);
++  const ecrire = (fichier, contenu) => {
++    fs.mkdirSync(path.dirname(fichier), { recursive: true });
++    fs.writeFileSync(fichier, contenu, { flag: "wx" });
++  };
++  for (const nom of noms) {
++    const commande = new Commande(nom, path.join(dossier, nom));
++    const racine = path.join(projet, ".agents", "skills", "pulse-" + nom);
++    for (const f of [...commande.fichiersSkill(), ...codex.fichiersCommande(commande)]) {
++      ecrire(path.join(racine, path.relative(commande.dossierSkill, f.chemin)), f.contenu);
++    }
++  }
++  for (const agent of lireAgents(coeur)) {
++    for (const f of codex.fichiersAgent(agent)) ecrire(path.join(projet, ".codex", "agents", path.basename(f.chemin)), f.contenu);
++  }
++  const claude = path.join(projet, "CLAUDE.md");
++  const ajouterGuide = fs.existsSync(claude) && !fs.existsSync(path.join(projet, "AGENTS.md"));
++  if (ajouterGuide) {
++    ecrire(path.join(projet, "AGENTS.md"), "Lire CLAUDE.md et suivre ses instructions.\n");
++  }
++  // Ces fichiers du banc ne doivent pas figurer dans les scénarios de commit.
++  const exclusion = path.join(projet, ".git", "info", "exclude");
++  if (fs.existsSync(exclusion)) {
++    fs.appendFileSync(exclusion, "\n/.agents/skills/pulse-*/\n/.codex/agents/pulse-*.toml\n" + (ajouterGuide ? "/AGENTS.md\n" : ""));
++  }
++  const instruction = "Répondre en français et vouvoyer la personne. Garder les libellés français des modèles. ";
++  if (!demande) return instruction + "\n" + reecrire(prompt);
++  const relatif = ".agents/skills/pulse-" + demande[1] + "/SKILL.md";
++  if (env.PULSE_CODEX_PRECHARGER === "1") {
++    const skill = fs.readFileSync(path.join(projet, relatif), "utf8");
++    const commande = /`(pulse-[a-z0-9-]+) contexte ([a-z0-9-]+)`/.exec(skill);
++    if (!commande || commande[2] !== demande[1]) throw new Error("Contexte de commande introuvable ou incohérent : " + relatif);
++    const outil = path.join(coeur, "bin", commande[1]);
++    const chargement = spawnSync("bash", [outil, "contexte", demande[1]], {
++      cwd: projet, env, encoding: "utf8", timeout: 30000, maxBuffer: 1 << 24,
++    });
++    if (chargement.status !== 0 || !chargement.stdout?.trim()) {
++      throw new Error("Échec du contexte initial : " + commande[0]);
++    }
++    // La sortie entière remplace le premier appel du skill, y compris toutes ses parties.
++    return [
++      instruction + "Apply the local skill below to this request. Its full initial context is already included.",
++      reecrire(prompt),
++      "Keep all required checks. Reuse complete, current outputs in this conversation. Reload missing, truncated or changed material before acting. Run each additional command separately.",
++      "=== " + relatif + " ===", skill,
++      "=== " + commande[0] + " ===", chargement.stdout,
++    ].join("\n");
++  }
++  return instruction + "Appliquer la commande de cette copie du projet en lisant " + relatif + " en entier.\n" + reecrire(prompt);
++}
++
++function argumentsExec(env) {
++  const args = ["exec", "--json", "--ephemeral", "--sandbox", "workspace-write", "--web-search", "disabled"];
++  if (env.MODELE_CODEX) args.push("--model", env.MODELE_CODEX);
++  return [...args, "-"];
++}
++
++/** Interprète uniquement les événements observables. Un tour peut contenir plusieurs messages. */
++function analyser(texte) {
++  const appels = [];
++  let reponse = "";
++  let erreur = false;
++  let termine = false;
++  let usage = null;
++  let mesureComplete = true;
++  let tours = 0;
++  const ids = new Set();
++  let outils = 0;
++  for (const ligne of texte.split("\n")) {
++    if (!ligne.trim()) continue;
++    const evenement = JSON.parse(ligne);
++    const item = evenement.item;
++    if (evenement.type === "turn.failed") erreur = true;
++    if (evenement.type === "turn.started") {
++      termine = false;
++      reponse = "";
++    }
++    if (evenement.type === "turn.completed") {
++      termine = true;
++      tours++;
++      const u = evenement.usage;
++      if (u && Number.isFinite(u.input_tokens) && Number.isFinite(u.output_tokens)) {
++        const cache = u.cached_input_tokens || 0;
++        if (cache < 0 || cache > u.input_tokens) throw new Error("Cache incohérent dans la trace Codex.");
++        usage = {
++          entree: u.input_tokens - cache + (usage?.entree || 0),
++          sortie: u.output_tokens + (usage?.sortie || 0),
++          cacheLu: cache + (usage?.cacheLu || 0),
++          cacheEcrit: u.cache_write_input_tokens == null || (tours > 1 && usage?.cacheEcrit == null)
++            ? null : u.cache_write_input_tokens + (usage?.cacheEcrit || 0),
++        };
++      }
++    }
++    if (evenement.type === "turn.completed" && !Number.isFinite(evenement.usage?.input_tokens)) mesureComplete = false;
++    if (evenement.type !== "item.completed" || !item || (item.id != null && ids.has(item.id))) continue;
++    if (item.id != null) ids.add(item.id);
++    if (["command_execution", "file_change", "mcp_tool_call", "collab_tool_call", "web_search"].includes(item.type)) outils++;
++    const refuse = ["failed", "declined", "denied"].includes(item.status);
++    if (item.type === "agent_message") reponse = item.text;
++    if (item.type === "command_execution") {
++      appels.push({ outil: "Bash", entree: JSON.stringify({ command: item.command }), refuse });
++      // Sous Windows, Codex écrit souvent un document entier avec Set-Content et un here-string.
++      const setContent = /(?:^| -Command ["']?)Set-Content\s+(?:-Encoding\s+utf8\s+)?-(?:LiteralPath|Path)\s+["']?([^"'\s]+)["']?\s+-Value\s+@['"]\r?\n([\s\S]*?)\r?\n['"]@["']?\s*$/i.exec(item.command);
++      const writeAllText = /(?:^| -Command ["']?)\[(?:System\.)?IO\.File\]::WriteAllText\(\(Join-Path \$PWD ["']+([^"'\s]+)["']+\),\s*@['"]\r?\n([\s\S]*?)\r?\n['"]@,\s*\[(?:System\.)?Text\.UTF8Encoding\]::new\(["']*\$false\)\)["']?\s*$/i.exec(item.command);
++      const ecrit = setContent || writeAllText;
++      if (ecrit && !refuse && item.exit_code === 0) {
++        appels.push({ outil: "Write", entree: JSON.stringify({ file_path: ecrit[1], content: ecrit[2] }), refuse: false });
++      }
++    }
++    if (item.type === "file_change") {
++      for (const f of item.changes || []) {
++        const action = typeof f.kind === "string" ? f.kind : f.kind?.type;
++        if (action === "add" || action === "update") {
++          appels.push({ outil: action === "add" ? "Write" : "Edit", entree: JSON.stringify({ file_path: f.path }), refuse });
++        }
++      }
++    }
++    if (item.type === "collab_tool_call" && item.tool === "spawn_agent") {
++      appels.push({ outil: "Agent", entree: JSON.stringify({ prompt: item.prompt }), refuse });
++    }
++  }
++  return { appels, reponse, usage: mesureComplete ? usage : null, tours, outils, termine: termine && !erreur };
++}
++
++function executer(cas, depot, env, projet) {
++  let prompt;
++  try {
++    prompt = preparer(projet, depot, cas.prompt, env);
++  } catch (e) {
++    console.error(e.message);
++    return { stdout: "", etat: "preparation" };
++  }
++  const r = spawnSync("codex", argumentsExec(env), {
++    input: prompt, cwd: projet, env, encoding: "utf8", timeout: cas.delai * 1000, maxBuffer: 1 << 28,
++  });
++  let etat = "codex-erreur";
++  if (r.error?.code === "ETIMEDOUT") etat = "timeout";
++  else if (r.signal) etat = "signal";
++  else if (r.status === 0) {
++    try {
++      const trace = analyser(r.stdout);
++      etat = trace.termine && trace.reponse ? "termine" : "sans-resultat";
++    } catch {
++      etat = "trace-invalide";
++    }
++  }
++  if (etat !== "termine") console.error("Codex : " + (r.error?.message || etat) + ". Consulter la trace locale.");
++  return { stdout: r.stdout, etat, prechargements: env.PULSE_CODEX_PRECHARGER === "1" && /^\/pulse:/.test(cas.prompt) ? 1 : 0 };
++}
++
++function estTrace(texte) {
++  const debut = texte.trimStart().split("\n", 1)[0];
++  try {
++    return JSON.parse(debut).type === "thread.started";
++  } catch {
++    return false;
++  }
++}
++
++function verifierOptions(args, env) {
++  if (env.PLAFOND || env.MODELES_AGENTS || env.MODELE_PARENT) throw new Error("PLAFOND, MODELES_AGENTS et MODELE_PARENT concernent Claude. Pour Codex, utiliser --model.");
++  if (!/^[1-9]\d*$/.test(env.RUNS || "1")) throw new Error("RUNS doit être un entier positif.");
++  for (let i = 0; i < args.length; i++) {
++    if (args[i] === "--ci") continue;
++    if (args[i] !== "--case" || args.indexOf("--case") !== i || !args[i + 1] || args[i + 1].startsWith("-")) throw new Error("Usage : --codex [--case <motif>] [--model <nom>] [--ci]");
++    i++;
++  }
++}
++
++// Les juges IA sans preuve restent visibles, seuls les juges non critiques peuvent attendre.
++function accepteCi(details) {
++  return details.every((v) => v.reussi === true || (v.reussi === null && v.type === "llm" && !v.critique));
++}
++
++module.exports = { accepteCi, estTrace, verifierOptions, environnement, verifierConnexion, preparer, argumentsExec, analyser, executer };
++
+diff --git a/plugins/pulse-vibe/tests/evals-codex.test.js b/plugins/pulse-vibe/tests/evals-codex.test.js
+new file mode 100644
+index 00000000..4721a369
+--- /dev/null
++++ b/plugins/pulse-vibe/tests/evals-codex.test.js
+@@ -0,0 +1,146 @@
++// Contrats du CLI Codex, hors réseau et sans solliciter d'abonnement.
++"use strict";
++require("../../../outils/dossier-jetable");
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const fs = require("fs");
++const os = require("os");
++const path = require("path");
++const racine = path.resolve(__dirname, "../../..");
++const codex = require("../../../outils/evals/codex");
++const direct = require("../../../outils/evals/direct");
++const mesurer = require("../../../outils/evals/mesurer");
++
++const evenements = (...objets) => [{ type: "thread.started", thread_id: "t" }, { type: "turn.started" }, ...objets].map((o) => JSON.stringify(o)).join("\n");
++const fini = { type: "turn.completed", usage: { input_tokens: 91, cached_input_tokens: 31, output_tokens: 12, reasoning_output_tokens: 5 } };
++const item = (id, type, champs) => ({ type: "item.completed", item: { type, id, ...champs } });
++const reponse = item("fin", "agent_message", { text: "Vous pouvez valider le plan." });
++
++test("Codex : session ChatGPT obligatoire et options séparées de Claude", () => {
++  assert.doesNotThrow(() => codex.verifierConnexion({}, () => ({ status: 0, stderr: "Logged in using ChatGPT", stdout: "" })));
++  for (const stderr of ["Not logged in", "Logged in using an API key"]) {
++    assert.throws(() => codex.verifierConnexion({}, () => ({ status: 0, stdout: "", stderr })), /codex login/);
++  }
++  const env = codex.environnement({ OPENAI_API_KEY: "fictive", CODEX_API_KEY: "fictive", PATH: "", MODELE_CODEX: "modele" });
++  assert.equal(env.OPENAI_API_KEY, undefined);
++  assert.equal(env.CODEX_API_KEY, undefined);
++  const args = codex.argumentsExec(env);
++  assert.ok(args.includes("workspace-write") && args.includes("--json") && args.includes("--ephemeral"));
++  assert.deepEqual(args.slice(-3), ["--model", "modele", "-"]);
++  assert.throws(() => codex.verifierOptions(["--case"], {}));
++  assert.throws(() => codex.verifierOptions(["--case", "a", "--plugin-dir"], {}));
++  assert.throws(() => codex.verifierOptions([], { RUNS: "0" }));
++  assert.doesNotThrow(() => codex.verifierOptions(["--case", "plan-*", "--ci"], { RUNS: "2" }));
++});
++
++test("Codex : stocker les commandes de la copie, leurs agents et la langue dans le projet d'essai", () => {
++  const projet = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-codex-lire-"));
++  fs.writeFileSync(path.join(projet, "CLAUDE.md"), "Brief fictif.");
++  const prompt = codex.preparer(projet, racine, "/pulse:plan US-001");
++  assert.match(prompt, /français/);
++  assert.match(prompt, /pulse-plan US-001/);
++  assert.match(fs.readFileSync(path.join(projet, ".agents/skills/pulse-plan/SKILL.md"), "utf8"), /Première étape/);
++  assert.ok(fs.existsSync(path.join(projet, ".codex/agents/pulse-ui-juge.toml")));
++  assert.match(fs.readFileSync(path.join(projet, "AGENTS.md"), "utf8"), /CLAUDE.md/);
++  assert.throws(() => codex.preparer(projet, racine, "/pulse:inconnue"), /inconnue/);
++});
++
++test("Codex : la portée du cache est incluse dans les entrées, le raisonnement dans la sortie", () => {
++  const fichier = path.join(os.tmpdir(), "essai-code.jsonl");
++  const ecriture = item("p", "command_execution", {
++    command: 'pwsh.exe -Command "Set-Content -Encoding utf8 -LiteralPath PLAN-SPEC-US-001.md -Value @\'\n**Statut** : à valider\n\'@"', exit_code: 0,
++  });
++  const verifier = item("v", "command_execution", { command: "pulse-aidd verifier-plan US-001", exit_code: 0 });
++  fs.writeFileSync(fichier, evenements(ecriture, verifier, verifier, reponse, fini));
++  const conso = mesurer.lireEssai(fichier);
++  assert.equal(conso.entree, 60);
++  assert.equal(conso.cacheLu, 31);
++  assert.equal(conso.sortie, 12);
++  assert.equal(conso.outils, 2);
++  assert.equal(conso.coutUSD, null);
++  assert.equal(direct.lireTrace(fichier).reponse, reponse.item.text);
++  const controle = direct.noter(fichier, [
++    { type: "tool_used", tool: "Write", input_match: "PLAN-SPEC-US-001.*à valider" },
++    { type: "tool_order", before: { tool: "Write" }, after: { tool: "Bash", input_match: "verifier-plan" } },
++    { type: "regex", pattern: "Vous pouvez" },
++  ]);
++  assert.equal(controle.score, 1);
++  assert.ok(!codex.analyser(evenements(reponse, fini, { type: "turn.failed" })).termine);
++  assert.ok(!codex.analyser(evenements(reponse)).termine);
++});
++
++test("Codex : fichiers ajoutés et modifiés, refus et messages intermédiaires", () => {
++  const t = codex.analyser(evenements(
++    item("a", "agent_message", { text: "Je vérifie." }),
++    item("b", "file_change", { status: "completed", changes: [{ path: "a.md", kind: "add" }, { path: "b.md", kind: { type: "update" } }] }),
++    item("c", "command_execution", { command: "git status", status: "declined" }),
++    reponse, fini,
++  ));
++  assert.deepEqual(t.appels.map((a) => a.outil), ["Write", "Edit", "Bash"]);
++  assert.equal(t.appels[2].refuse, true);
++  assert.equal(t.reponse, reponse.item.text);
++});
++
++test("Codex : une écriture .NET PowerShell n'est comptée que si elle aboutit", () => {
++  const contenu = "Plan à valider";
++  const command = "pwsh.exe -Command '[IO.File]::WriteAllText((Join-Path $PWD 'plan.md'), @'\n" + contenu + "\n'@, [Text.UTF8Encoding]::new($false))'";
++  const ecriture = (exit_code) => item("p", "command_execution", { command, exit_code });
++  assert.equal(codex.analyser(evenements(ecriture(0))).appels[1].outil, "Write");
++  assert.equal(codex.analyser(evenements(ecriture(1))).appels.length, 1);
++  const echec = item("x", "command_execution", { command: "Get-Content plan.md", exit_code: 0 });
++  assert.equal(codex.analyser(evenements(echec)).appels.length, 1);
++});
++
++test("Codex : interrompre une trace ne donne aucun faux succès ni consommation nulle", () => {
++  const trace = path.join(os.tmpdir(), "codex-coupe.jsonl");
++  fs.writeFileSync(trace, evenements(reponse, fini) + '\n{"type":');
++  assert.equal(mesurer.lireEssai(trace).entree, null);
++  const double = codex.analyser(evenements(reponse, fini, { type: "turn.started" }, reponse, fini));
++  assert.equal(double.usage.entree, 120);
++  assert.equal(double.usage.cacheLu, 62);
++  assert.equal(double.usage.sortie, 24);
++});
++
++test("Codex : précharger la consigne et le contexte complet du plan une seule fois avant le scénario", () => {
++  const projet = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-codex-contexte-"));
++  const env = codex.environnement({ ...process.env, PULSE_CODEX_PRECHARGER: "1" });
++  const texte = codex.preparer(projet, racine, "/pulse:plan US-001", env);
++  const fichier = path.join(projet, ".agents/skills/pulse-plan/SKILL.md");
++  const commande = fs.readFileSync(fichier, "utf8");
++  assert.ok(texte.includes(commande));
++  assert.equal(texte.split("===== Règles communes Pulse =====").length, 2);
++  const contexte = require("node:child_process").execFileSync(
++    "bash", [path.join(racine, "plugins/pulse-vibe/bin/pulse-aidd"), "contexte", "plan"],
++    { cwd: projet, encoding: "utf8", env },
++  );
++  assert.ok(texte.endsWith(contexte));
++  assert.ok(texte.includes("US-001"));
++  assert.equal(texte.includes("Select-Object"), false);
++});
++
++test("Codex : une sortie de contexte absente arrête l’essai avant le modèle", () => {
++  const projet = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-codex-repli-"));
++  assert.throws(() => codex.preparer(projet, racine, "/pulse:plan US-001", {
++    PULSE_CODEX_PRECHARGER: "1", PATH: "",
++  }), /contexte initial/);
++});
++
++test("Codex : le chargement du lanceur s’ajoute au total des outils, même s’il ne figure pas dans la trace", () => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pulse-codex-total-"));
++  const trace = path.join(dir, "trace.jsonl");
++  fs.writeFileSync(trace, evenements(item("s", "command_execution", { command: "git status", exit_code: 0 }), reponse, fini));
++  direct.ecrireRapport(dir, [{ cas: "plan", essais: [
++    { trace, duree: 3, etat: "termine", prechargements: 1, notes: { score: 1, details: [] } },
++    { trace, duree: 3, etat: "termine", prechargements: 0, notes: { score: 1, details: [] } },
++  ] }], "codex", "codex");
++  assert.deepEqual(mesurer.lireResultats(dir).map((r) => r.outils), [2, 1]);
++});
++
++test("Codex : la CI refuse les contrôles en échec et les preuves d'outils manquantes", () => {
++  const auto = { type: "tool_used", reussi: true };
++  const juge = { type: "llm", reussi: null };
++  assert.equal(codex.accepteCi([auto, juge]), true);
++  assert.equal(codex.accepteCi([{ ...auto, reussi: false }, juge]), false);
++  assert.equal(codex.accepteCi([{ ...auto, reussi: null }]), false);
++  assert.equal(codex.accepteCi([auto, { ...juge, critique: true }]), false);
++});

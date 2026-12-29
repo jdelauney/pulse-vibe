@@ -25,17 +25,19 @@ Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans «
 
 Appliquer « Penser avant d'écrire » (chargé en fin de fichier, dans « Références de la commande ») : les branches marquées **clé** ci-dessous se posent en question clé (réponse libre, exemples, reformuler et confronter) ; les autres en rondes à choix.
 
+Rédiger toutes les réponses et les livrables en français. Vouvoyer la personne.
+
 #### 1. Un arbre de décisions, parcouru par rondes
 
-Chaque sujet à trancher est une **branche** ; certaines dépendent d'autres (les règles d'annulation se discutent une fois qu'on sait qui réserve). La **frontière** regroupe les questions dont tous les prérequis sont déjà tranchés par des réponses entendues.
+Treat each decision as a branch. Some depend on others (discuss cancellations once you know who books). The frontier includes every question whose prerequisites the answers have already settled.
 
-- **Une ronde = la frontière.** Ses questions clés se posent d'abord, une par message, en réponse libre. Ses questions secondaires se posent ensuite en **un seul appel AskUserQuestion** (4 questions au maximum ; s'il y en a plus, garder les plus structurantes et reporter les autres à la ronde suivante).
+- Use the frontier for one round. Ask key questions first, one per message, with free-form answers. Then ask secondary questions in one AskUserQuestion call (up to 4). If more remain, prioritize the most consequential and defer the rest to the next round.
 - Les questions secondaires suivent la règle commune 5 ; la description de la réponse recommandée dit pourquoi. La personne peut toujours écrire sa propre réponse.
-- Une question qui dépend d'une autre question **de la même ronde** attend la ronde suivante.
+- If a question depends on another question in this round, defer it to the next round.
 - Après chaque ronde : **reformuler en 1 ou 2 lignes** ce qui est décidé (« ✔ Décidé : … »), recalculer la frontière, puis poser la ronde suivante.
 - Afficher la progression en une ligne : « Ronde 3 · encore environ 2 sujets à éclaircir ».
 
-Branches de départ habituelles (à adapter aux réponses) :
+Adapt these typical starting branches to the answers.
 
 | Ronde typique | Branches |
 |---|---|

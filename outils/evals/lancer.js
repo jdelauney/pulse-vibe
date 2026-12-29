@@ -4,6 +4,7 @@
 // et par un juge. Chaque essai est un vrai appel au modèle, facturé sur votre compte.
 //
 //   node outils/evals/lancer.js [options de claude plugin eval]     ex. --case plan-controle, --runs 3
+//   node outils/evals/lancer.js --codex --case plan-controle [--model <nom>] [--precharger] [--ci]  session ChatGPT locale
 //   node outils/evals/lancer.js --direct [--case <motif>]           chaque cas avec claude -p (direct.js)
 //   outils/evals/lancer.sh …   (Linux, macOS, WSL2)    outils\evals\lancer.cmd …   (Windows)
 //
@@ -234,6 +235,35 @@ function viaWsl(extra) {
 }
 
 function principal(extra) {
+  if (extra.includes("--codex")) {
+    // Le CLI local et son abonnement sont propres à l’hôte. Le mode Claude conserve son trajet WSL.
+    const args = extra.filter((a) => a !== "--codex" && a !== "--direct");
+    const env = { ...process.env };
+    const avance = args.indexOf("--precharger");
+    if (avance >= 0) {
+      env.PULSE_CODEX_PRECHARGER = "1";
+      args.splice(avance, 1);
+    }
+    const i = args.indexOf("--model");
+    if (i >= 0) {
+      if (!args[i + 1] || args[i + 1].startsWith("-")) {
+        console.error("Indiquer un modèle après --model.");
+        return 1;
+      }
+      env.MODELE_CODEX = args[i + 1];
+      args.splice(i, 2);
+    }
+    try {
+      return modeDirect.lancer(args, env, { depot: RACINE, dossierCas: CAS, resultats: RESULTATS, codex: true });
+    } catch (e) {
+      console.error(e.message);
+      return 1;
+    }
+  }
+  if (extra.includes("--precharger")) {
+    console.error("--precharger s'utilise avec --codex.");
+    return 1;
+  }
   return strategie(process.platform) === "wsl" ? viaWsl(extra) : direct(extra);
 }
 

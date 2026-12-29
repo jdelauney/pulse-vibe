@@ -73,6 +73,20 @@ function ligneResultat(fichier) {
 
 /** Ce qu'a consommé un essai : sa trace, ou sa transcription et celles de ses sous-agents. */
 function lireEssai(transcription) {
+  const codex = require("./codex");
+  const texte = fs.readFileSync(transcription, "utf8");
+  if (codex.estTrace(texte)) {
+    let trace;
+    try {
+      trace = codex.analyser(texte);
+    } catch {
+      // Une interruption peut laisser la dernière ligne incomplète.
+      return Object.fromEntries([...CHAMPS, "coutUSD"].map((cle) => [cle, null]));
+    }
+    const { appels, usage, outils } = trace;
+    const inconnu = { entree: null, sortie: null, cacheLu: null, cacheEcrit: null };
+    return { ...(usage || inconnu), outils, questions: null, sousAgents: appels.filter((a) => a.outil === "Agent").length, coutUSD: null };
+  }
   const total = Object.fromEntries(CHAMPS.map((c) => [c, 0]));
   const resultat = ligneResultat(transcription);
   if (resultat && resultat.modelUsage) {
@@ -108,6 +122,7 @@ function lireResultats(dossier) {
     for (const [i, r] of ((c.arms && c.arms.with) || []).entries()) {
       const trace = path.join(dossier, "traces", nomTrace(c.name, "with", i));
       const conso = fs.existsSync(trace) ? lireEssai(trace) : Object.fromEntries([...CHAMPS, "coutUSD"].map((k) => [k, null]));
+      if (r.prechargements && conso.outils != null) conso.outils += r.prechargements;
       essais.push({ cas: c.name, score: r.score, etat: r.etat || "termine", duree: r.durationSeconds, ...conso });
     }
   }
