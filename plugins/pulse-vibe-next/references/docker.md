@@ -1,9 +1,9 @@
-# Pack Pulse Next.js – installer Docker Desktop
+# Pulse Next.js pack – install Docker Desktop
 
-Pour la base de développement « PostgreSQL dans Docker en local, Neon en ligne », ou « MariaDB partout » (la base de développement et celle des tests). Guider la personne une étape à la fois et attendre qu'elle confirme chacune.
+For the development database « PostgreSQL dans Docker en local, Neon en ligne », or « MariaDB partout » (development and test databases). Guide the user one step at a time and wait for them to confirm each one.
 
-1. Télécharger Docker Desktop sur https://www.docker.com/products/docker-desktop/, pour le système de l'ordinateur (Mac : puce Apple ou Intel, menu Pomme → « À propos de ce Mac »). Gratuit pour un usage personnel, l'enseignement et les entreprises de moins de 250 personnes et de moins de 10 millions de dollars de chiffre d'affaires ; au-delà, un abonnement payant.
-2. Lancer l'installation ; sous Windows, garder cochée l'option « WSL 2 » proposée. Redémarrer l'ordinateur s'il le demande.
-3. Ouvrir Docker Desktop et accepter les conditions ; le compte Docker est facultatif (« Skip »). La baleine de la barre des tâches (ou de la barre des menus) indique que Docker tourne.
-4. Vérifier, dans un terminal : `docker version` affiche une partie « Server ». Docker Desktop s'ouvre à chaque séance de travail, avant `npm run db:up`.
-5. Après le squelette (`--base postgres`) et `npm install` : copier `.env.example` en `.env` (ses adresses locales sont prêtes : identifiants de développement, sans secret), puis `npm run db:up`. La première fois, Docker télécharge PostgreSQL : quelques minutes. Si le port 5432 est déjà pris (un autre PostgreSQL sur le poste) : arrêter cet autre PostgreSQL, ou changer le premier 5432 de `docker-compose.yml` et celui des deux adresses de `.env`. MariaDB (`--base mariadb`) : le port 3306, et une seule adresse dans `.env`.
+1. Download Docker Desktop from https://www.docker.com/products/docker-desktop/, for the computer's system (Mac: Apple or Intel chip, Apple menu → « À propos de ce Mac »). Free for personal use, education and companies with fewer than 250 people and less than 10 million dollars in revenue; beyond that, a paid subscription.
+2. Run the installer; on Windows, keep the "WSL 2" option checked. Restart the computer if asked.
+3. Open Docker Desktop and accept the terms; the Docker account is optional ("Skip"). The whale in the taskbar (or menu bar) shows that Docker is running.
+4. Verify, in a terminal: `docker version` displays a "Server" part. Open Docker Desktop at each work session, before `npm run db:up`.
+5. After the skeleton (`--base postgres`) and `npm install`: copy `.env.example` to `.env` (its local addresses are ready: development credentials, no secret), then `npm run db:up`. The first time, Docker downloads PostgreSQL: a few minutes. If port 5432 is already taken (another PostgreSQL on the computer): stop that PostgreSQL, or change the first 5432 of `docker-compose.yml` and that of the two addresses in `.env`. MariaDB (`--base mariadb`): port 3306, and a single address in `.env`.

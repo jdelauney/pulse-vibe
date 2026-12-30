@@ -86,8 +86,8 @@ selon_hebergement() { # selon_hebergement <chemin Vercel> <chemin serveur> ; rie
 # Variables d'environnement chez l'hébergeur : Vercel, ou le fichier .env du serveur.
 variables_hebergeur() {
   [ "$(hebergement)" = inconnu ] && return 0
-  if [ "$(hebergement)" = vercel ]; then afficher "Variables d'environnement chez Vercel" "$REF/contexte/variables-vercel.md"
-  else afficher "Variables d'environnement sur le serveur" "$REF/contexte/hors-vercel/variables.md"; fi
+  if [ "$(hebergement)" = vercel ]; then afficher "Environment variables on Vercel" "$REF/contexte/variables-vercel.md"
+  else afficher "Environment variables on the server" "$REF/contexte/hors-vercel/variables.md"; fi
 }
 
 version() { sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$RACINE/.claude-plugin/plugin.json" | head -n 1; }
@@ -119,17 +119,17 @@ recettes() {
   for f in "$REF"/recettes/*/index.md; do
     [ -f "$f" ] || continue
     nom="$(basename "$(dirname "$f")")"
-    titre="$(sed -n 's/^> Quand l.utiliser : //p' "$f" | head -n 1)"
+    titre="$(sed -n 's/^> \(Quand l.utiliser :\|When to use:\) //p' "$f" | head -n 1)"
     printf -- '- %s : %s\n' "$nom" "$titre"
   done
 }
 
 etapes_recette() { # etapes_recette <dossier> : liste « - etape <id> : <titre> » des étapes
-  sed -n 's/^- Étape \([^ ]*\) – \(.*\) : `pulse-aidd pile recette .*`$/- etape \1 : \2/p' "$1/index.md"
+  sed -n 's/^- \(Étape\|Step\) \([^ ]*\) – \(.*[^ :]\) *: `pulse-aidd pile recette .*`$/- etape \2 : \3/p' "$1/index.md"
 }
 
 liste_recettes() {
-  printf '\n----- Recettes disponibles (pulse-aidd pile recette <nom>) -----\n\n'
+  printf '\n----- Available recipes (pulse-aidd pile recette <nom>) -----\n\n'
   recettes
 }
 
@@ -137,13 +137,13 @@ liste_recettes() {
 consignes_de_la_base() { # consignes_de_la_base <libellé>
   [ "$(base)" = mariadb ] || return 0
   case "$1" in
-    implement|fix|review) afficher "Base MariaDB" "$REF/contexte/mariadb/implement.md" ;;
-    test) afficher "Base MariaDB" "$REF/contexte/mariadb/test.md" ;;
-    cicd) afficher "Base MariaDB" "$REF/contexte/mariadb/cicd.md" ;;
-    deploy-premiere) afficher "Base MariaDB" "$REF/contexte/mariadb/deploy-premiere.md" ;;
-    deploy-production) afficher "Base MariaDB" "$REF/contexte/mariadb/deploy-production.md" ;;
-    fix-en-ligne) afficher "Base MariaDB" "$REF/contexte/mariadb/fix-en-ligne.md" ;;
-    secrets|deploy-variables) afficher "Base MariaDB" "$REF/contexte/mariadb/variables.md" ;;
+    implement|fix|review) afficher "MariaDB database" "$REF/contexte/mariadb/implement.md" ;;
+    test) afficher "MariaDB database" "$REF/contexte/mariadb/test.md" ;;
+    cicd) afficher "MariaDB database" "$REF/contexte/mariadb/cicd.md" ;;
+    deploy-premiere) afficher "MariaDB database" "$REF/contexte/mariadb/deploy-premiere.md" ;;
+    deploy-production) afficher "MariaDB database" "$REF/contexte/mariadb/deploy-production.md" ;;
+    fix-en-ligne) afficher "MariaDB database" "$REF/contexte/mariadb/fix-en-ligne.md" ;;
+    secrets|deploy-variables) afficher "MariaDB database" "$REF/contexte/mariadb/variables.md" ;;
   esac
   return 0
 }
@@ -154,75 +154,75 @@ contexte() {
     piles)
       cat "$REF/contexte/piles.md" ;;
     code)
-      afficher "Pour écrire du code" "$REF/contexte/code.md" ;;
+      afficher "To write code" "$REF/contexte/code.md" ;;
     tech)
-      afficher "Pour /pulse:tech" "$REF/contexte/tech.md"
-      afficher "Valeurs de docs/technical.md" "$REF/technical.md" ;;
+      afficher "For /pulse:tech" "$REF/contexte/tech.md"
+      afficher "Values of docs/technical.md" "$REF/technical.md" ;;
     ui)
-      afficher "Pour /pulse:ui" "$REF/contexte/ui.md"
-      afficher "Pour écrire du code" "$REF/contexte/code.md" ;;
+      afficher "For /pulse:ui" "$REF/contexte/ui.md"
+      afficher "To write code" "$REF/contexte/code.md" ;;
     nouveau)
-      afficher "Pour /pulse:nouveau" "$REF/contexte/nouveau.md" ;;
+      afficher "For /pulse:nouveau" "$REF/contexte/nouveau.md" ;;
     spec)
-      afficher "Pour /pulse:spec" "$REF/contexte/spec.md"
+      afficher "For /pulse:spec" "$REF/contexte/spec.md"
       liste_recettes ;;
     plan)
-      afficher "Pour /pulse:plan" "$REF/contexte/plan.md"
-      afficher "Architecture du code : où va chaque fichier, sens des imports, modèles" "$REF/architecture.md"
+      afficher "For /pulse:plan" "$REF/contexte/plan.md"
+      afficher "Code architecture: where each file goes, import direction, models" "$REF/architecture.md"
       liste_recettes ;;
     refine)
-      afficher "Pour /pulse:plan" "$REF/contexte/plan.md"
+      afficher "For /pulse:plan" "$REF/contexte/plan.md"
       liste_recettes ;;
     implement|fix)
-      afficher "Pour réaliser et corriger" "$REF/contexte/implement.md"
-      afficher "Fiche de la pile : règles pour un code juste du premier coup" "$REF/fiche.md"
+      afficher "To implement and fix" "$REF/contexte/implement.md"
+      afficher "Stack sheet: rules for code that is right the first time" "$REF/fiche.md"
       liste_recettes ;;
     review)
-      afficher "Pour relire" "$REF/contexte/review.md"
-      afficher "Fiche de la pile : règles pour un code juste du premier coup" "$REF/fiche.md" ;;
+      afficher "To review" "$REF/contexte/review.md"
+      afficher "Stack sheet: rules for code that is right the first time" "$REF/fiche.md" ;;
     security)
-      afficher "Pour relire" "$REF/contexte/review.md"
-      afficher "Pour la sécurité" "$REF/contexte/security.md" ;;
+      afficher "To review" "$REF/contexte/review.md"
+      afficher "For security" "$REF/contexte/security.md" ;;
     securiser)
       # Commande du pack (/pulse-next:securiser) : les règles communes du cœur, puis les consignes de sécurité du pack.
-      printf '\n===== Règles communes Pulse =====\n\n'
+      printf '\n===== Pulse common rules =====\n\n'
       if command -v pulse-aidd >/dev/null 2>&1; then pulse-aidd reference regles-communes.md
       else printf "Le plugin pulse manque sur cette machine. Proposer à la personne de l'installer : /plugin install pulse@pulseia, puis de redémarrer Claude Code.\n"; fi
-      afficher "Pour la sécurité" "$REF/contexte/security.md" ;;
+      afficher "For security" "$REF/contexte/security.md" ;;
     test)
-      afficher "Pour les tests" "$REF/contexte/test.md" ;;
+      afficher "For tests" "$REF/contexte/test.md" ;;
     deploy)
-      afficher "Pour mettre en ligne" "$(selon_hebergement "$REF/contexte/deploy.md" "$REF/contexte/hors-vercel/deploy.md")" ;;
+      afficher "To go live" "$(selon_hebergement "$REF/contexte/deploy.md" "$REF/contexte/hors-vercel/deploy.md")" ;;
     deploy-premiere)
-      afficher "Pour la première mise en ligne" "$(selon_hebergement "$REF/contexte/deploy-premiere.md" "$REF/contexte/hors-vercel/deploy-premiere.md")" ;;
+      afficher "For the first go-live" "$(selon_hebergement "$REF/contexte/deploy-premiere.md" "$REF/contexte/hors-vercel/deploy-premiere.md")" ;;
     deploy-production)
-      afficher "Pour le mode production" "$(selon_hebergement "$REF/contexte/deploy-production.md" "$REF/contexte/hors-vercel/deploy-production.md")" ;;
+      afficher "For production mode" "$(selon_hebergement "$REF/contexte/deploy-production.md" "$REF/contexte/hors-vercel/deploy-production.md")" ;;
     fix-en-ligne)
-      afficher "Pour corriger un problème du site en ligne" "$(selon_hebergement "$REF/contexte/fix-en-ligne.md" "$REF/contexte/hors-vercel/fix-en-ligne.md")" ;;
+      afficher "To fix a problem on the live site" "$(selon_hebergement "$REF/contexte/fix-en-ligne.md" "$REF/contexte/hors-vercel/fix-en-ligne.md")" ;;
     deploy-variables)
       variables_hebergeur ;;
     cicd)
-      afficher "Pour les contrôles automatiques" "$REF/contexte/cicd.md"
+      afficher "For automatic checks" "$REF/contexte/cicd.md"
       case "$(hebergement)" in
-        docker) afficher "Contrôle propre à l'hébergement docker" "$REF/contexte/docker/cicd.md" ;;
-        serveur) afficher "Contrôle propre à l'hébergement serveur" "$REF/contexte/serveur/cicd.md" ;;
+        docker) afficher "Check specific to docker hosting" "$REF/contexte/docker/cicd.md" ;;
+        serveur) afficher "Check specific to serveur hosting" "$REF/contexte/serveur/cicd.md" ;;
       esac ;;
     secrets)
-      afficher "Pour /pulse:secrets" "$REF/contexte/secrets.md"
+      afficher "For /pulse:secrets" "$REF/contexte/secrets.md"
       variables_hebergeur ;;
     seo)
-      afficher "Pour /pulse:seo" "$REF/contexte/seo.md"
-      afficher "Pour écrire du code" "$REF/contexte/code.md" ;;
+      afficher "For /pulse:seo" "$REF/contexte/seo.md"
+      afficher "To write code" "$REF/contexte/code.md" ;;
     perf)
-      afficher "Pour /pulse:perf" "$REF/contexte/perf.md"
-      afficher "Pour écrire du code" "$REF/contexte/code.md" ;;
+      afficher "For /pulse:perf" "$REF/contexte/perf.md"
+      afficher "To write code" "$REF/contexte/code.md" ;;
     perf-code)
-      afficher "Pour mesurer la vitesse du code" "$REF/contexte/perf-code.md" ;;
+      afficher "To measure code speed" "$REF/contexte/perf-code.md" ;;
     search-console)
-      afficher "Pour Search Console" "$REF/contexte/search-console.md" ;;
+      afficher "For Search Console" "$REF/contexte/search-console.md" ;;
     rediger)
-      afficher "Pour /pulse:rediger" "$REF/contexte/rediger.md"
-      afficher "Pour écrire du code" "$REF/contexte/code.md" ;;
+      afficher "For /pulse:rediger" "$REF/contexte/rediger.md"
+      afficher "To write code" "$REF/contexte/code.md" ;;
     *) ;;
   esac
   consignes_de_la_base "$1"

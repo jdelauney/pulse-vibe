@@ -1,13 +1,11 @@
-# Analyser une demande libre
+# Analyze a free-form request (`/pulse:spirc`)
 
-Utilisé par `/pulse:spirc` quand la portée est une demande libre. À la fin, la demande est une tâche du plan (ou une nouvelle US) : la commande passe à son point de validation 2.
-
-1. **Explorer** : déléguer la demande à `pulse:explorer` ; poser à la personne seulement les questions que l'agent ne peut pas résoudre.
-2. **Situer la demande** :
-   - **correction** d'un comportement prévu par une US : garder cette US ; la tâche ira dans le plan de **cette** US (si ce n'est pas l'US désignée, le dire et continuer avec son plan) ;
-   - **précision** d'une US déjà planifiée (un critère qui manque) : sa spec est verrouillée et reste telle quelle ; la précision devient une **nouvelle US** qui complète l'ancienne (cas suivant), avec sa spec et son plan ;
-   - **nouveau comportement** prévu au PRD : créer une **nouvelle US** (numéro suivant ; avant de la rédiger, lancer `pulse-aidd reference us/regles-us.md` et `pulse-aidd modele us.md`) dans l'epic qui convient (la demander : AskUserQuestion, l'epic la plus proche avec « (Recommandé) », « Un nouveau groupe »), écrire son fichier dans `aidd_docs/tasks/<epic>/` et l'ajouter au référentiel `docs/user-stories.md`. Elle aura sa propre spec et son propre plan : passer à § S avec cette US ;
-   - **nouveau comportement hors PRD** : c'est une décision de périmètre, la poser (AskUserQuestion) : « La noter « En attente » dans le PRD (Recommandé) » / « L'ajouter au périmètre maintenant ». Dans le premier cas, l'écrire dans `docs/prd.md` et s'arrêter.
-3. **Clarifier ce qui change ce qui sera construit**, et seulement cela : poser les questions de la frontière en une ronde (AskUserQuestion, 4 questions au plus, réponse recommandée en premier, « (Recommandé) »), deux rondes au maximum. Employer et respecter les mots du glossaire ; signaler un mot employé dans un autre sens.
-4. **Écrire le contrat** (correction ou précision) comme une nouvelle tâche à la fin de la section `## Tâches` du plan de l'US concernée (avant la tâche « Mettre en ligne la première version », si le plan en a une), numérotée après le plus grand `Tn` de tous les plans de `aidd_docs/tasks/`, au format du plan : objectif vu par l'utilisateur, fichiers, critères d'acceptation **vérifiables**, et, si une limite de la tâche peut prêter à confusion, une ligne « Hors périmètre ». Si elle touche plus de 3 fichiers ou couvre plus de 3 critères, la découper en plusieurs tâches.
-5. La portée devient cette tâche, ou ces tâches. Passer à ✋ 2.
+1. **Explore**: delegate the request to `pulse:explorer`; ask the user only the questions the agent cannot resolve.
+2. **Place the request**:
+   - **fix** of a behavior planned by a US: the task goes into the plan of **that** US (if it is not the designated US, say so and continue with its plan);
+   - **clarification** of an already planned US (a missing criterion): its spec is locked and stays as is; the clarification becomes a **new US** that complements the old one (next case);
+   - **new behavior** planned in the PRD: create a **new US** (next number; before writing it, run `pulse-aidd reference us/regles-us.md` and `pulse-aidd modele us.md`) in the fitting epic (ask for it: AskUserQuestion, the closest epic with « (Recommandé) », « Un nouveau groupe »), write its file in `aidd_docs/tasks/<epic>/` and add it to the US index `docs/user-stories.md`. It gets its own spec and its own plan: go to [S] with this US;
+   - **new behavior outside the PRD**: ask (AskUserQuestion): « La noter « En attente » dans le PRD (Recommandé) » / « L'ajouter au périmètre maintenant ». In the first case, write it in `docs/prd.md` and stop.
+3. **Clarify what changes what will be built**, and only that: ask the boundary questions in one round (AskUserQuestion, 4 questions at most), two rounds at most.
+4. **Write the contract** as a new task at the end of the `## Tâches` section of the plan of the US concerned (before the task « Mettre en ligne la première version », if the plan has one), numbered after the highest `Tn` of all the plans in `aidd_docs/tasks/`, in the plan's format: goal as seen by the end user, files, **verifiable** acceptance criteria, and, if a limit of the task may cause confusion, a « Hors périmètre » line. If it touches more than 3 files or covers more than 3 criteria, split it into several tasks.
+5. The scope becomes this task, or these tasks. Go to ✋ 2.

@@ -1,5 +1,5 @@
 
-Unitaires : le champ piège et le jeton.
+Unit tests: the honeypot field and the token.
 
 <!-- fichier: src/lib/helpers/formulaire-public/__tests__/champs.test.ts -->
 ```ts
@@ -112,7 +112,7 @@ describe("Jeton de délai", () => {
 });
 ```
 
-Intégration : l'action complète, avec la limite en mémoire (`LIMITE_STOCKAGE: "memoire"`) et une adresse différente pour chaque test.
+Integration: the complete action, with the limit in memory (`LIMITE_STOCKAGE: "memoire"`) and a different address for each test.
 
 <!-- fichier: src/features/contact/actions/__tests__/envoyer-message.action.test.ts -->
 ```ts
@@ -215,7 +215,7 @@ describe("Formulaire public", () => {
 });
 ```
 
-Bout en bout : le délai minimal se mesure côté serveur ; le test attend donc vraiment 3 secondes.
+End to end: the minimum delay is measured on the server, so the test really waits 3 seconds.
 
 <!-- fichier: e2e/formulaire-public.spec.ts -->
 ```ts
@@ -290,7 +290,7 @@ test.describe("Formulaire public", () => {
 });
 ```
 
-Option Turnstile : l'adapter, avec un faux `fetch`, et les deux clés qui vont ensemble.
+Turnstile option: the adapter, with a fake `fetch`, and the two keys that go together.
 
 <!-- fichier: src/adapters/turnstile/__tests__/turnstile.adapter.test.ts -->
 ```ts
@@ -438,7 +438,7 @@ describe("Variables Turnstile", () => {
 });
 ```
 
-Le widget en vrai : ces tests tournent seulement quand le site est construit avec les clés (en local : écrire dans `.env` les clés de test « toujours accepté » de Cloudflare, puis lancer `npm run build` et `npm run test:e2e`).
+The real widget: these tests run only when the site is built with the keys (locally: write Cloudflare's "always passes" test keys in `.env`, then run `npm run build` and `npm run test:e2e`).
 
 <!-- fichier: e2e/turnstile.spec.ts -->
 ```ts
@@ -482,7 +482,7 @@ test.describe("Formulaire public avec Turnstile", () => {
 });
 ```
 
-Dans le test de l'action, le faux `env.ts` devient réglable et un test s'ajoute. D'abord un réglage relu à chaque test :
+In the action's test, the fake `env.ts` becomes adjustable and a test is added. First, a setting read again at each test:
 
 <!-- ajout: src/features/contact/actions/__tests__/envoyer-message.action.test.ts après: const SECRET = "secret-de-test-assez-long-pour-hmac-0123"; -->
 ```ts
@@ -491,7 +491,7 @@ const reglages = vi.hoisted(() => ({
 }));
 ```
 
-Le faux `env.ts`, qui lit ce réglage :
+The fake `env.ts`, which reads this setting:
 
 <!-- remplacer: src/features/contact/actions/__tests__/envoyer-message.action.test.ts -->
 ```ts
@@ -507,14 +507,14 @@ vi.mock("@src/config/env", () => ({
 }));
 ```
 
-La remise à zéro du réglage avant chaque test :
+The reset of the setting before each test:
 
 <!-- ajout: src/features/contact/actions/__tests__/envoyer-message.action.test.ts après: journal.warn.mockClear(); -->
 ```ts
   reglages.turnstile = undefined;
 ```
 
-Le test :
+The test:
 
 <!-- ajout: src/features/contact/actions/__tests__/envoyer-message.action.test.ts après: describe("Formulaire public", () => { -->
 ```ts

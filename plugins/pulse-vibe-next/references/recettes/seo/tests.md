@@ -1,7 +1,7 @@
 
-### Unitaires
+### Unit
 
-Les tests du squelette couvrent `metadonneesDePage()`, `adresseDuSite()`, `reglesRobots()` et les fonctions de données structurées (`src/lib/seo/__tests__/*.test.ts`, `src/config/__tests__/`). Pour une page :
+The skeleton tests cover `metadonneesDePage()`, `adresseDuSite()`, `reglesRobots()` and the structured data functions (`src/lib/seo/__tests__/*.test.ts`, `src/config/__tests__/`). For a page:
 
 <!-- fichier: app/(public)/tarifs/__tests__/metadonnees.test.ts -->
 ```ts
@@ -18,11 +18,11 @@ describe("Référencement des pages publiques", () => {
 });
 ```
 
-`vitest.config.ts` inclut déjà `app/**/*.test.ts` et `src/**/*.test.ts`.
+`vitest.config.ts` already includes `app/**/*.test.ts` and `src/**/*.test.ts`.
 
-### Intégration (la base de test)
+### Integration (the test database)
 
-Sur une base en mémoire (`creerBaseDeTest()`) : une réalisation publiée est trouvée avec sa date, un brouillon et un `slug` inconnu n'existent pas pour le public, la liste ne contient que les publiées, la plus récente d'abord.
+On an in-memory database (`creerBaseDeTest()`): a published item is found with its date, a draft and an unknown `slug` do not exist for the public, the list contains only published items, most recent first.
 
 <!-- fichier: src/db/realisations/__tests__/realisation.repository.test.ts -->
 ```ts
@@ -96,11 +96,11 @@ describe("DrizzleRealisationRepository", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End to end (Playwright)
 
-`e2e/referencement.spec.ts` du squelette : robots.txt (200, ligne `Sitemap:` complète), sitemap.xml, adresse inconnue en 404, titre, adresse officielle et image de partage dans `<head>` de l'accueil.
+`e2e/referencement.spec.ts` from the skeleton: robots.txt (200, complete `Sitemap:` line), sitemap.xml, unknown address in 404, title, official address and sharing image in the `<head>` of the home page.
 
-`e2e/realisations.spec.ts` (étapes 5 et 6) prouve le vrai 404 d'un `slug` inconnu, avec le `User-Agent` de Googlebot aussi, et la date `lastmod` du sitemap. Prérequis : une base qui contient les migrations et **une réalisation publiée** (`publiee = true`) de slug `table-en-chene` (insertion SQL ou écran d'administration du projet ; pour un autre slug, changer `SLUG_PUBLIE`), avec `DATABASE_URL` renseignée. Prendre une base de test ou une branche Neon, jamais la production. Le test cible la version construite, celle que reçoivent les robots : `CI=1 npx playwright test e2e/realisations.spec.ts` construit le site, le démarre, puis lance les tests.
+`e2e/realisations.spec.ts` (steps 5 and 6) proves the real 404 of an unknown `slug`, also with the Googlebot `User-Agent`, and the sitemap's `lastmod` date. Prerequisites: a database with the migrations and **one published item** (`publiee = true`) with slug `table-en-chene` (SQL insert or the project's administration screen; for another slug, change `SLUG_PUBLIE`), with `DATABASE_URL` filled. Use a test database or a Neon branch, never production. The test targets the built version, the one robots receive: `CI=1 npx playwright test e2e/realisations.spec.ts` builds the site, starts it, then runs the tests.
 
 <!-- fichier: e2e/realisations.spec.ts -->
 ```ts

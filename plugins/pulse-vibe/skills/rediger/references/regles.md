@@ -1,41 +1,41 @@
-# Rédiger les textes des pages
+# Write the page copy
 
-Pour `/pulse:rediger` et l'agent `pulse:redacteur`. Un texte de page (accueil, à propos, services, présentation d'une offre) parle au public du site, dans la voix de `docs/voix.md`.
+A page text (home, about, services, presentation of an offer) is written in French, in the voice of `docs/voix.md`.
 
-## Ce qu'est un bon texte de page
+## What makes a good page text
 
-- **Une idée par section.** Le titre dit le bénéfice, dans les mots du public.
-- **La première phrase porte le fait le plus utile** : ce que la personne obtient, pour qui, où, à quel prix ou dans quel délai.
-- **Chaque section mène à l'action attendue** (le bouton ou le geste visé par la page).
-- **Un fait concret par section** : un chiffre, un nom, un lieu, un exemple vécu.
-- **La voix de `docs/voix.md`** : l'adresse (vous ou tu) reste la même du début à la fin ; les trois traits de ton se reconnaissent ; les mots du glossaire désignent les choses du métier.
-- **Des phrases de longueurs variées** : des courtes pour marquer un point, des longues pour expliquer.
+- **One idea per section.** The title states the benefit, in the audience's words.
+- **The first sentence carries the most useful fact**: what the reader gets, for whom, where, at what price or within what time.
+- **Each section leads to the expected action** (the button or gesture the page targets).
+- **One concrete fact per section**: a figure, a name, a place, a lived example.
+- **The voice of `docs/voix.md`**: the form of address (« vous » or « tu ») stays the same from start to end; the three tone traits are recognizable; the glossary's words name the things of the trade.
+- **Sentences of varied lengths**: short ones to make a point, long ones to explain.
 
-## Les faits
+## The facts
 
-Le texte emploie seulement les faits fournis par la personne ou présents dans le projet (brief, glossaire, pages existantes). Écrire « [à compléter : …] » à la place d'un fait manquant et le demander à la personne. Ne jamais inventer un chiffre, un avis client ou une référence.
+The text uses only facts supplied by the user or present in the project (brief, glossary, existing pages). Write « [à compléter : …] » in place of a missing fact and ask the user for it. Never invent a figure, a customer review or a reference.
 
-## Le contrôle
+## The check
 
-`pulse-aidd textes verifier docs/textes/<page>.md` applique les règles mesurables du détecteur de tics d'écriture IA (`skills/rediger/references/detecteur-tics-llm.json`, seule source des listes). Seul le texte entre `<!-- texte -->` et `<!-- /texte -->` est contrôlé.
+`pulse-aidd textes verifier docs/textes/<page>.md` applies the measurable rules of the AI writing tic detector (`skills/rediger/references/detecteur-tics-llm.json`, read by the script). Only the text between `<!-- texte -->` and `<!-- /texte -->` is checked.
 
-- **Erreurs** : corrigées avant de présenter le texte, en suivant la consigne affichée.
-- **Avertissements** : jugés un par un ; corrigés, ou gardés avec une raison (un nom propre après deux-points, un mot employé dans son sens précis).
-- **Un constat faux** (un nom propre, un mot pris au sens littéral comme « naviguez dans le catalogue ») se garde sur sa ligne, avec sa raison : `<!-- garder LEX-007 : sens littéral, menu du site -->`. Le contrôle le range alors dans « gardé », hors du compte des erreurs.
-- **Après trois tours**, les erreurs qui restent sont présentées à la personne, avec la phrase et la consigne : elle choisit de corriger ou de garder.
+- **Errors**: fixed before presenting the text, following the displayed instruction.
+- **Warnings**: judged one by one; fixed, or kept with a reason (a proper noun after a colon, a word used in its precise sense).
+- **A false finding** (a proper noun, a word taken literally such as « naviguez dans le catalogue ») is kept on its line, with its reason: `<!-- garder LEX-007 : sens littéral, menu du site -->`. The check then files it under « gardé », outside the error count.
+- **After three rounds**, present the remaining errors to the user, with the sentence and the instruction: they choose to fix or keep.
 
-## La relecture à la main
+## Manual review
 
-Ces règles demandent un jugement : le contrôle les liste sous « À relire ».
+These rules require judgment: the check lists them under « À relire ».
 
-| Règle | La question à se poser |
+| Rule | The question to ask |
 |---|---|
-| SYN-004 Placement de l'adjectif | Un adjectif sonnerait-il plus naturel avant le nom (« un grand défi » plutôt que « un défi majeur ») ? |
-| LIM-003 Phrases sans verbe | Le texte compte-t-il plus de deux phrases sans verbe conjugué ? |
-| PAT-004 Redondances | Deux sections disent-elles la même chose avec d'autres mots ? Garder la plus précise. |
-| INJ-003 Registre | Le ton varie-t-il au moins une fois tous les 400 mots (une question au lecteur, une phrase très courte, une incise) ? |
-| BIA-003 Ancrages concrets | Chaque section de 300 mots porte-t-elle un fait situé (date, lieu, nom, chiffre, exemple) ? |
+| SYN-004 « Placement de l'adjectif » | Would an adjective sound more natural before the noun (« un grand défi » rather than « un défi majeur »)? |
+| LIM-003 « Phrases sans verbe » | Does the text have more than two sentences without a conjugated verb? |
+| PAT-004 « Redondances » | Do two sections say the same thing in other words? Keep the more precise one. |
+| INJ-003 « Registre » | Does the tone vary at least once every 400 words (a question to the reader, a very short sentence, an aside)? |
+| BIA-003 « Ancrages concrets » | Does each 300-word section carry a situated fact (date, place, name, figure, example)? |
 
-## Humaniser un texte existant
+## Humanize an existing text
 
-Garder les faits et l'intention de l'original, sur 0,8 à 1,5 fois sa longueur. Appliquer le même contrôle et la même relecture.
+Keep the original's facts and intent, at 0.8 to 1.5 times its length. Apply the same check and the same review.

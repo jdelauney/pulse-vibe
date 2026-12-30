@@ -55,7 +55,7 @@ test("README de l'application : une seule référence, lancée à chaque moment 
   assert.deepStrictEqual(modele.match(/^## .+$/gm), ["## Fonctionnalités", "## Technologies", "## Installation", "## Utilisation", "## Mise en ligne", "## Licence"]);
   assert.doesNotMatch(modele, /pulse|aidd_docs/i, "le modèle ne parle que de l'application");
   for (const f of ["skills/tech/SKILL.md", "skills/cicd/SKILL.md", "skills/commit/SKILL.md", "skills/deploy/references/premiere.md", "skills/init/references/controles.md"])
-    assert.match(fs.readFileSync(path.join(RACINE, f), "utf8"), /`pulse-aidd reference readme-projet\.md`/, f);
+    assert.match(fs.readFileSync(path.join(RACINE, f), "utf8"), /`pulse-aidd reference readme-projet\.md(?:#5)?`/, f);
   for (const f of ["skills/spirc/references/fin.md", "skills/deploy/references/premiere.md"])
     assert.match(fs.readFileSync(path.join(RACINE, f), "utf8"), /`pulse-aidd reference readme-images\.md`/, f);
   for (const s of ["tech", "cicd", "commit", "spirc", "deploy", "init", "nouveau"])

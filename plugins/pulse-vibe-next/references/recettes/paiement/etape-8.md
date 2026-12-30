@@ -1,6 +1,6 @@
-### 8. Le webhook
+### 8. The webhook
 
-Lire le corps brut **une seule fois**, avant toute autre lecture, avec `lireCorpsBorne(requete, TAILLE_MAX)` (texte tel quel, jamais au-delà de 512 Ko). Le fichier du webhook assemble les objets : l'adapter vérifie la signature, puis le use-case `ConfirmerPaiement` traite l'événement. Une signature fausse répond 400, sans rien écrire du message dans le journal. Une panne (base, Stripe) répond avec `reponseErreur()` : Stripe renvoie alors le message plus tard.
+Read the raw body **once only**, before any other read, with `lireCorpsBorne(requete, TAILLE_MAX)` (text as is, never beyond 512 KB), and pass it unchanged to the adapter: a transformed body makes the signature always invalid. The webhook file assembles the objects: the adapter checks the signature, then the use case `ConfirmerPaiement` processes the event. A false signature answers 400, without writing anything from the message in the log. A failure (database, Stripe) answers with `reponseErreur()`: Stripe then resends the message later.
 
 <!-- fichier: src/features/paiement/webhooks/stripe-paiement.webhook.ts -->
 ```ts
@@ -69,7 +69,7 @@ export async function POST(requete: Request) {
 }
 ```
 
-Inscrire la route du webhook, que la signature de Stripe protège, dans `tests/securite.test.ts` :
+Register the webhook route, protected by the Stripe signature, in `tests/securite.test.ts`:
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts

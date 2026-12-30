@@ -1,14 +1,14 @@
-### 2. La signature d'un webhook
+### 2. The signature of a webhook
 
-Un webhook reçoit des événements d'un autre service (boutique, outil de formulaire, plateforme d'envoi). N'importe qui peut appeler son adresse : seule la **signature** prouve que l'événement vient du service. Elle se calcule sur le **corps brut**, tel que reçu, avant toute lecture en JSON : un espace de plus change la signature.
+A webhook receives events from another service (shop, form tool, sending platform). Anyone can call its address: only the **signature** proves the event comes from the service. It is computed on the **raw body**, as received, before any JSON reading: one more space changes the signature, and `JSON.stringify(JSON.parse(corps))` breaks it.
 
-Le modèle de cette recette, courant chez les services :
+This recipe's model, common among services:
 
-- en-tête `x-webhook-horodatage` : l'heure d'envoi, en secondes depuis 1970 ;
-- en-tête `x-webhook-signature` : `sha256=` suivi du HMAC-SHA256, en hexadécimal, de `<horodatage>.<corps>`, avec `WEBHOOK_SECRET` ;
-- un écart de plus de 5 minutes avec l'heure du serveur est refusé : un événement intercepté ne se rejoue pas le lendemain.
+- header `x-webhook-horodatage`: sending time, in seconds since 1970;
+- header `x-webhook-signature`: `sha256=` followed by the hexadecimal HMAC-SHA256 of `<horodatage>.<corps>`, with `WEBHOOK_SECRET`;
+- a gap of more than 5 minutes with the server time is refused: an intercepted event cannot be replayed the next day.
 
-Un service qui signe autrement (Stripe, GitHub, Shopify) a sa documentation : adaptez `signatureAttendue` à son format, ou utilisez sa bibliothèque (recette `paiement` pour Stripe). La comparaison passe toujours par `secretEgal`, en temps constant.
+A service that signs differently (Stripe, GitHub, Shopify) has its documentation: adapt `signatureAttendue` to its format, or use its library (`paiement` recipe for Stripe). The comparison always goes through `secretEgal`, in constant time.
 
 <!-- fichier: src/lib/securite/signature-webhook.ts -->
 ```ts

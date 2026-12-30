@@ -1,4 +1,4 @@
-### Option : Turnstile
+### Option: Turnstile
 
-Turnstile (Cloudflare) vérifie sans question qu'une personne remplit le formulaire. L'ajouter aux formulaires encore visés par les robots malgré le champ piège et le délai.
+Turnstile (Cloudflare) checks without a question that a person fills in the form. Add it to the forms still targeted by robots despite the honeypot field and the delay.
 

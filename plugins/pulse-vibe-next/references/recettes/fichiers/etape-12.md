@@ -1,8 +1,8 @@
-### 12. La CSP autorise le service S3
+### 12. The CSP allows the S3 service
 
-Stockage `dossier` : rien à faire, l'envoi vise le site lui-même (`'self'`). Stockage `s3` :
+`dossier` storage: nothing to do, the upload targets the site itself (`'self'`). `s3` storage:
 
-Le navigateur envoie le fichier directement au service S3 (`fetch` avec `PUT`). La CSP bloque tout appel vers une adresse absente de `connect-src` : dans l'objet `sources` de `next.config.ts`, remplacer la ligne `"connect-src": ["'self'"],` par :
+The browser sends the file directly to the S3 service (`fetch` with `PUT`), and the CSP blocks any call to an address absent from `connect-src`. In the `sources` object of `next.config.ts`, replace the line `"connect-src": ["'self'"],` with:
 
 <!-- remplacer-ligne: next.config.ts début: "connect-src": stockage: s3 -->
 ```ts
@@ -19,4 +19,4 @@ Le navigateur envoie le fichier directement au service S3 (`fetch` avec `PUT`). 
   ],
 ```
 
-L'adresse signée par l'adapter a la forme `https://<bucket>.<hôte de S3_ENDPOINT>/<clé>`, ou `https://<hôte>/<bucket>/<clé>` avec `S3_FORCE_PATH_STYLE=true` : la CSP autorise ces deux hôtes, et eux seuls. La CSP est fixée à la construction : `S3_ENDPOINT` et `S3_BUCKET` doivent être connues **avant**. En local, Next.js lit `.env` avant `next.config.ts` ; Vercel : les saisir pour Production et Preview ; serveur : les écrire dans son `.env` ; docker : étape 14. Le téléchargement passe par `/api/fichiers/<id>` (un lien du site) : il reste hors de `connect-src`.
+The address signed by the adapter has the form `https://<bucket>.<hôte de S3_ENDPOINT>/<clé>`, or `https://<hôte>/<bucket>/<clé>` with `S3_FORCE_PATH_STYLE=true`: the CSP allows these two hosts only. The CSP is fixed at build time: `S3_ENDPOINT` and `S3_BUCKET` must be known **before**. Locally, Next.js reads `.env` before `next.config.ts`; Vercel: enter them for Production and Preview; server: write them in its `.env`; docker: step 14. Downloads go through `/api/fichiers/<id>` (a site link), outside `connect-src`.

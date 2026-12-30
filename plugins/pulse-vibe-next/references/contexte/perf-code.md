@@ -1,12 +1,12 @@
-# Pack Pulse Next.js – pour /pulse:perf code
+# Pulse Next.js pack – for /pulse:perf code
 
-Outils de mesure de la pile, pour la procédure de `perf/code.md`. Écrire les scripts de mesure dans un dossier temporaire hors du projet ; mesurer sur la base de test PGlite, jamais sur la base Neon.
+The stack's measurement tools, for the procedure of `perf/code.md`. Write the measurement scripts in a temporary folder outside the project; measure on the PGlite test database, never on the Neon database.
 
-| Métrique | Mesurer avec | Remarque |
+| Metric | Measure with | Note |
 |---|---|---|
-| Temps d'une règle ou d'un use-case (`src/core/`) | `bench()` de Vitest (`npx vitest bench <fichier>` sur un fichier `*.bench.ts` du dossier temporaire) | médiane et écart donnés par Vitest ; données générées au volume réaliste |
-| Durée d'une requête et son plan | test d'intégration PGlite (`creerBaseDeTest()` de `tests/helpers/base-de-test.ts`), requête Drizzle convertie par `.toSQL()`, puis `EXPLAIN ANALYZE` sur PGlite | un index se déclare dans `src/db/<domaine>/<sujet>.table.ts`, puis `npm run db:generate` (migration relue, appliquée par la personne) |
-| Nombre de requêtes par écran (N+1) | compter les requêtes d'une query ou d'un container dans le test d'intégration | une lecture groupée (`inArray`) ou une jointure dans le repository, plutôt qu'une requête par ligne |
-| Temps d'une action ou d'une page côté serveur | `npm run build` puis `npx next start -p <port libre>`, chronométrer la réponse (5 appels après une chauffe) | jamais `npm run dev` : code non optimisé ; la base Neon en veille rend la première réponse plus lente |
-| Rendu et réaction d'un composant client | `<Profiler id onRender>` de React autour du composant, dans un essai Playwright | React Compiler actif : chercher d'abord un état copié ou un effet en trop (`react.md` § 2 et 3) avant toute mémoïsation |
-| Poids du code envoyé au navigateur | `npx next analyze --output` (comparaison : `--snapshot`) | `"use client"` plus bas dans l'arbre, ou `next/dynamic` pour un gros composant (`contexte/perf.md`) |
+| Time of a rule or use-case (`src/core/`) | Vitest's `bench()` (`npx vitest bench <fichier>` on a `*.bench.ts` file of the temporary folder) | Vitest gives median and spread |
+| Duration of a query and its plan | PGlite integration test (`creerBaseDeTest()` of `tests/helpers/base-de-test.ts`), Drizzle query converted with `.toSQL()`, then `EXPLAIN ANALYZE` on PGlite | declare an index in `src/db/<domaine>/<sujet>.table.ts`, then `npm run db:generate` (migration reviewed, applied by the user) |
+| Number of queries per screen (N+1) | count the queries of a query or container in the integration test | a batched read (`inArray`) or a join in the repository |
+| Server-side time of an action or page | `npm run build` then `npx next start -p <port libre>`, time the response | never `npm run dev`: unoptimized code; a sleeping Neon database slows the first response |
+| Rendering and reaction of a client component | React's `<Profiler id onRender>` around the component, in a Playwright trial | React Compiler active: first look for a copied state or an unneeded effect (`react.md` § 2 and 3) before any memoization |
+| Weight of the code sent to the browser | `npx next analyze --output` (comparison: `--snapshot`) | `"use client"` lower in the tree, or `next/dynamic` for a large component (`contexte/perf.md`) |

@@ -87,7 +87,7 @@ class Service { traiter(a) { if (a) { return 1; } return a || 2; } }`;
 
 test("sens : chaque ligne du tableau de l'architecture donne une règle ; paquets, types permis et exception repris", () => {
   const texte = fs.readFileSync(path.join(RACINE, "references", "architecture.md"), "utf8");
-  const section = texte.slice(texte.indexOf("## 3. Sens des dépendances"), texte.indexOf("## 4."));
+  const section = texte.slice(texte.indexOf("## 3. Dependency direction"), texte.indexOf("## 4."));
   const lignes = section.split("\n").filter((l) => /^\| `/.test(l));
   const regles = reglesDuPack();
   assert.strictEqual(regles.length, lignes.length, "une règle par ligne du tableau");

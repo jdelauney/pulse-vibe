@@ -1,5 +1,5 @@
 
-Unitaires (règles, use-case avec un repository en mémoire, schéma, réception avec l'accès à la base remplacé) et intégration (PGlite, vraies migrations). Chaque test vit dans le `__tests__/` de son dossier.
+Unit (rules, use case with an in-memory repository, schema, reception with database access replaced) and integration (PGlite, real migrations). Each test lives in the `__tests__/` of its folder.
 
 <!-- fichier: src/core/vitesse/__tests__/mesure.rules.test.ts -->
 ```ts

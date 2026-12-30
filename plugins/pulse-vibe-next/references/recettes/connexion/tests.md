@@ -1,6 +1,6 @@
-### Intégration (Vitest et la base de test)
+### Integration (Vitest and the test database)
 
-better-auth tourne sur une base de test neuve, avec les migrations du projet. `creerAuth` reçoit cette base et une doublure du service des mots de passe compromis : aucune variable d'environnement n'est lue, aucun appel réseau ne part.
+better-auth runs on a fresh test database, with the project's migrations. `creerAuth` receives this database and a test double of the compromised password service: no environment variable read, no network call.
 
 <!-- fichier: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -230,9 +230,9 @@ describe("chemins HTTP fermés", () => {
 });
 ```
 
-### Adapter `hibp` (Vitest, service simulé)
+### `hibp` adapter (Vitest, simulated service)
 
-Le service est remplacé par une fonction `fetch` de test, passée au constructeur : aucun appel réseau.
+A test `fetch` function, passed to the constructor, replaces the service: no network call.
 
 <!-- fichier: src/adapters/hibp/__tests__/hibp.adapter.test.ts -->
 ```ts
@@ -296,9 +296,9 @@ describe("Mots de passe compromis (Have I Been Pwned)", () => {
 });
 ```
 
-### Unitaires (schémas)
+### Unit (schemas)
 
-Un test par ligne du plan « Une saisie invalide… » et un pour « Confirmation différente ».
+One test per row of the outline « Une saisie invalide… » and one for « Confirmation différente ».
 
 <!-- fichier: src/features/compte/schemas/__tests__/compte.schema.test.ts -->
 ```ts
@@ -347,9 +347,9 @@ describe("Schéma de changement de mot de passe", () => {
 });
 ```
 
-### Pages réservées (Vitest)
+### Reserved pages (Vitest)
 
-Chaque page de `app/(connecte)/` lit la session dans un de ses containers, avec `utilisateurConnecte()` : `proxy.ts` ne voit que la présence du cookie. Le test lit le code des pages et des containers qu'elles importent ; il échoue pour une page qui l'oublie.
+Each page of `app/(connecte)/` reads the session in one of its containers, with `utilisateurConnecte()`: `proxy.ts` sees only that the cookie is present. The test reads the code of the pages and of the containers they import; it fails for a page that forgets it.
 
 <!-- fichier: tests/pages-connectees.test.ts -->
 ```ts
@@ -397,9 +397,9 @@ describe("Pages réservées", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End-to-end (Playwright)
 
-L'aide `connecterNouvelUtilisateur(page)` sert aussi aux autres recettes (`liste`, par exemple).
+The `connecterNouvelUtilisateur(page)` helper also serves the other recipes (`liste`, for example).
 
 <!-- fichier: e2e/aides/connexion.ts -->
 ```ts
@@ -515,7 +515,7 @@ test.describe("Compte", () => {
 });
 ```
 
-Les pages de connexion et d'inscription ont un formulaire : `e2e/securite.spec.ts` (squelette) les ouvre aussi, sans violation de la CSP.
+The sign-in and sign-up pages have a form: `e2e/securite.spec.ts` (skeleton) opens them too, without CSP violation.
 
 <!-- ajout: e2e/securite.spec.ts après: const PAGES_SANS_VIOLATION = [ -->
 ```ts
@@ -524,7 +524,7 @@ Les pages de connexion et d'inscription ont un formulaire : `e2e/securite.spec.t
   "/inscription",
 ```
 
-Les tests de bout en bout tournent sur une base de développement (jamais la base de production) : chaque test crée son propre compte.
+End-to-end tests run on a development database (never the production one): each test creates its own account.
 
-Commandes : `npm test` (unitaires et intégration), `npm run test:e2e` (bout en bout).
+Commands: `npm test` (unit and integration), `npm run test:e2e` (end-to-end).
 

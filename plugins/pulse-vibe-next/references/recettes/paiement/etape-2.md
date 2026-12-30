@@ -1,8 +1,8 @@
-### 2. Le métier : entité, erreur et ports
+### 2. The business core: entity, error and ports
 
-Le métier ne dépend que de `src/core/`. La commande est une classe (`Commande`) construite sur des données simples (`CommandeVue`) ; les deux ports sont des `interface` qui décrivent ce dont les use-cases ont besoin : le repository de l'étape 5 et l'adapter de l'étape 6 les implémentent, et un test passe des doublures en mémoire.
+The core depends only on `src/core/`. The order is a class (`Commande`) built on plain data (`CommandeVue`); the two ports are `interface`s that describe what the use cases need: the repository of step 5 and the adapter of step 6 implement them, and a test passes in-memory doubles.
 
-Le prix vit côté serveur (`OFFRE`, étape 7) : le navigateur ne choisit jamais le montant. L'`EvenementPaiement` décrit un message de Stripe déjà vérifié, sans vocabulaire Stripe : l'adapter décide si l'événement est un paiement encaissé et remplit `confirmation` dans ce cas seulement.
+The price lives on the server (`OFFRE`, step 7): the browser never chooses the amount. `EvenementPaiement` describes an already verified Stripe message, without Stripe vocabulary: the adapter decides whether the event is a collected payment and fills `confirmation` only in that case.
 
 <!-- fichier: src/core/paiement/commande.entity.ts -->
 ```ts

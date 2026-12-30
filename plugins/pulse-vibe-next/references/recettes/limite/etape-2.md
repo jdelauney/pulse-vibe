@@ -1,6 +1,6 @@
-### 2. Les fonctions pures et le limiteur en mémoire
+### 2. The pure functions and the in-memory limiter
 
-Les fonctions pures (écrire le message, l'empreinte courte d'un identifiant pour le journal, la clé d'une adresse e-mail ; l'adresse IP se lit avec `ipDuClient` du squelette) restent des fonctions : sans état ni règle métier, elles vivent dans `src/lib/helpers/limite/`. Le limiteur en mémoire est une classe qui garde ses compteurs ; elle sert aux tests et au développement local.
+The pure functions (write the message, short fingerprint of an identifier for the log, key of an email address; the IP address is read with the skeleton's `ipDuClient`) stay functions: without state or business rule, they live in `src/lib/helpers/limite/`. The in-memory limiter is a class that keeps its counters; it serves tests and local development.
 
 <!-- fichier: src/lib/helpers/limite/ip-et-message.ts -->
 ```ts

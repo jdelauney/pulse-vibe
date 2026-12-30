@@ -1,172 +1,172 @@
-# Sécurité du code
+# Code security
 
-Points à atteindre (S1 à S13) : `references/checklist-securite.md` ; ici, comment les écrire dans le code. Emplacement des données, droits de lecture et d'écriture, lieu de leur vérification : « Données et contrôle d'accès » de `docs/technical.md`. API exacte de la technologie retenue (validation, session, authentification) : documentation officielle, consultée à chaque fois.
+How to write the points S1 to S13 (`references/checklist-securite.md`) in code. Location of the data, read and write rights, where they are checked: « Données et contrôle d'accès » of `docs/technical.md`. Exact API of the chosen technology (validation, session, authentication): official documentation, every time.
 
-## Principe directeur
+## Guiding principle
 
-**« Si ce n'est pas interdit côté serveur, c'est autorisé. »**
+**"If it is not forbidden on the server, it is allowed."**
 
-- Tout ce qui s'exécute chez la personne (navigateur, application installée) se contourne en une requête forgée : champ obligatoire, bouton désactivé, champ caché, validation côté client, écran masqué. C'est un **confort** ou un **frein**, **jamais une barrière**.
-- Les vraies barrières sont **le code serveur** (contrôles avant toute action, secrets lus dans l'environnement) et **la base** (contraintes, règles d'accès).
-- Tout point d'entrée qui accepte une requête est **public**, même appelé seulement depuis un écran protégé : chacun fait ses propres contrôles.
+- Everything that runs on the user's side (browser, installed application) is bypassed with one forged request: required field, disabled button, hidden field, client-side validation, masked screen. It is a comfort, **never a barrier**.
+- The real barriers are **the server code** (checks before any action, secrets read from the environment) and **the database** (constraints, access rules).
+- Any entry point that accepts a request is **public**, even if called only from a protected screen: each one does its own checks.
 
-## Quand appliquer quoi
+## When to apply what
 
-| Point d'entrée | Exemples | Protections requises | Points |
+| Entry point | Examples | Required protections | Points |
 |---|---|---|---|
-| Formulaire public sans compte | contact, lettre d'information, demande | Passe par le code serveur ; validation client **et** serveur ; champ piège + délai minimal ; limite de fréquence ; origine vérifiée ; réponse neutre ; données minimales | S5, S9, S10, S11 |
-| Connexion / inscription | création de compte, connexion, mot de passe oublié | Délégué à un fournisseur d'authentification éprouvé ou à une bibliothèque reconnue ; longueur minimale ; messages génériques ; limite de fréquence ; anti-robot si abus | S1, S5, S10, S11 |
-| Formulaire authentifié | profil, saisie liée au compte | Identité tirée de la session vérifiée ; contrôle d'accès à chaque lecture et écriture ; règles d'accès dans la base si elle le permet ; validation serveur | S3, S4, S5 |
-| Point d'entrée qui coûte | email, IA, paiement, SMS | Code serveur uniquement (clé secrète) ; origine vérifiée ; limite de fréquence **fiable** (stockage partagé) ; utilisateur vérifié si possible ; contrainte d'unicité contre les doublons | S2, S10, S11 |
-| Envoi de fichiers | pièce jointe, photo de profil, document | Type et taille contrôlés côté serveur ; stockage privé ; liens temporaires | S7 |
-| Tout le site | toutes les pages | En-têtes de sécurité | S12 |
-| Application avec comptes ou actions qui modifient des données | connexion, actions, webhooks | Origine des requêtes vérifiée (CSRF), cookies de session protégés, session qui expire, signature des webhooks | S13 |
+| Public form without account | contact, newsletter, request | Goes through server code; client **and** server validation; honeypot field + minimum delay; rate limit; origin checked; neutral response; minimal data | S5, S9, S10, S11 |
+| Sign-in / sign-up | account creation, sign-in, forgotten password | Delegated to a proven authentication provider or a recognized library; minimum length; generic messages; rate limit; anti-bot if abused | S1, S5, S10, S11 |
+| Authenticated form | profile, account-linked input | Identity taken from the verified session; access control on each read and write; access rules in the database if it allows them; server validation | S3, S4, S5 |
+| Entry point that costs money | email, AI, payment, SMS | Server code only (secret key); origin checked; **reliable** rate limit (shared storage); verified user if possible; uniqueness constraint against duplicates | S2, S10, S11 |
+| File upload | attachment, profile photo, document | Type and size checked on the server; private storage; temporary links | S7 |
+| Whole site | all pages | Security headers | S12 |
+| Application with accounts or actions that modify data | sign-in, actions, webhooks | Request origin checked (CSRF), protected session cookies, session that expires, webhook signature | S13 |
 
-## 1. Validation serveur par liste blanche (S5)
+## 1. Server validation by allowlist (S5)
 
-Refuser ce qui est vide, trop long, du mauvais type ou mal formé, **avant** tout enregistrement ou envoi : toujours côté serveur, côté client en plus pour le confort.
+Refuse what is empty, too long, of the wrong type or malformed, on the server, **before** any saving or sending.
 
-- **Liste blanche des champs** : lire seulement les champs attendus, un par un. Un champ inattendu (`role`, `isAdmin`, `userId`, `price`) est ignoré, jamais copié tel quel dans l'enregistrement.
-- **Type** : une chaîne attendue est bien une chaîne ; un nombre est un nombre fini dans un intervalle.
-- **Longueur** minimale et maximale, après suppression des espaces en début et en fin ; **format** (email, téléphone, date, identifiant, valeur d'une liste fermée) ; **taille totale de la requête** bornée.
-- Les règles de chaque champ tiennent dans une table (`RULES = { email: { requis: vrai, max: 254, format: EMAIL }, … }`) lue par une seule fonction de validation, qui renvoie les données nettoyées ou un message simple (« Merci de remplir tous les champs obligatoires. », « Un des champs est trop long. ») ; un champ facultatif laissé vide saute le contrôle de format.
-- Si la base le permet, doubler par des contraintes (non nul, longueur, format, unicité).
+- **Field allowlist**: read only the expected fields, one by one; an unexpected field (`role`, `isAdmin`, `userId`, `price`) is ignored.
+- **Type**: string, or finite number within a range.
+- Minimum and maximum **length**, after trimming leading and trailing spaces; **format** (email, phone, date, identifier, value from a closed list); **total request size** bounded.
+- Each field's rules fit in a table (`RULES = { email: { required: true, max: 254, format: EMAIL }, … }`) read by a single validation function, which returns the cleaned data or a simple message (« Merci de remplir tous les champs obligatoires. », « Un des champs est trop long. »); an optional field left empty skips the format check.
+- If the database allows it, double with constraints (not null, length, format, uniqueness).
 
-Des saisies comme `<script>` ou `' OR 1=1 --` sont acceptées et enregistrées **telles quelles** : la protection vient des requêtes paramétrées (une saisie reste une valeur, jamais concaténée dans le texte d'une requête) et de l'affichage en texte (section 11).
+Inputs such as `<script>` or `' OR 1=1 --` are saved **as is**: protection comes from parameterized queries (never concatenate an input into a query's text) and from display as text (section 11).
 
-## 2. Contrôle d'accès à chaque lecture et écriture (S3, S4)
+## 2. Access control on each read and write (S3, S4)
 
-- **L'identité vient du serveur** : de la session ou du jeton vérifié (`user = sessionVérifiée(request)`), jamais d'un identifiant, d'un rôle ou d'un champ envoyé par le client (paramètre, champ caché, corps de requête).
-- **Chaque** lecture et **chaque** écriture vérifie le droit d'agir sur **cette** donnée : appartenance (« cette ligne est-elle à elle ? ») et rôle (« peut-elle faire cette action ? »). Le rôle se lit **en base** à partir de l'identité vérifiée.
-- Une protection de page (redirection des visiteurs non connectés) protège **seulement la page** : chaque point d'entrée vérifie lui-même ses actions.
-- Réponses : non connecté → 401 ; connecté sans droit → 403 (ou 404 pour taire l'existence d'une ressource).
+- **Identity comes from the server**: from the verified session or token (`user = verifiedSession(request)`), never from an identifier, role or field sent by the client (parameter, hidden field, request body).
+- **Each** read and **each** write checks the right to act on **this** data: ownership ("is this row theirs?") and role ("can they do this action?"). Read the role **from the database**, based on the verified identity.
+- Redirecting signed-out visitors protects **only the page**: each entry point checks its own actions.
+- Responses: not signed in → 401; signed in without the right → 403 (or 404 to conceal a resource's existence).
 
-## 3. Règles d'accès au niveau des données
+## 3. Access rules at data level
 
-Si la base retenue le permet (règles par ligne, politiques d'accès, vues filtrées), **les activer sur chaque table** exposée, avec des règles explicites : qui peut lire, créer, modifier, supprimer. Une personne voit et modifie seulement ses lignes, sauf rôle autorisé. Elles servent de dernière barrière si un contrôle applicatif est oublié. Une table sans règle reste fermée à la clé publique.
+If the chosen database allows it (row-level rules, access policies, filtered views), **enable them on each** exposed **table**, with explicit rules: who can read, create, modify, delete. A user sees and modifies only their own rows, except for an authorized role. A table without rules stays closed to the public key.
 
-## 4. Champ piège et délai minimal (S10)
+## 4. Honeypot field and minimum delay (S10)
 
-**Champ piège (honeypot)** : invisible pour les humains et les technologies d'assistance, exclu de la tabulation et du remplissage automatique, placé hors de l'écran, plutôt qu'en champ de type caché ou en affichage supprimé, que certains robots repèrent. Son nom n'évoque aucun champ que le navigateur ou un gestionnaire de mots de passe remplit tout seul (nom, société, adresse, e-mail, téléphone).
+**Honeypot field**: invisible to humans and assistive technologies, excluded from tabbing and autofill, placed off-screen (some bots detect a hidden-type field or suppressed display). Its name evokes no field that the browser or a password manager fills by itself (name, company, address, email, phone).
 
-**Délai minimal** : le serveur connaît l'heure d'ouverture du formulaire, de préférence par un **jeton signé par le serveur** à l'ouverture (horodatage + nom du formulaire + signature HMAC), infalsifiable par le navigateur ; à défaut, une durée mesurée côté client (les horloges diffèrent), falsifiable. Un envoi en moins de 2 à 3 secondes, ou une valeur illisible, signale un robot probable.
+**Minimum delay**: the server knows when the form was opened, preferably through a **token signed by the server** at opening (timestamp + form name + HMAC signature), which the browser cannot forge; failing that, a duration measured on the client (clocks differ), which can be forged. A submission in under 2 to 3 seconds, or an unreadable value, signals a probable bot.
 
-Robot repéré : requête abandonnée, valeur du piège jetée sans être enregistrée, refus noté au journal. Réponse : un **message neutre qui dit quoi faire** (« Rechargez la page et réessayez. »), qui laisse une issue à une personne dont le navigateur aurait rempli le piège, ou **un faux succès**, pour que le robot ignore qu'il est repéré. Ces deux mesures arrêtent seulement les robots naïfs : les combiner avec la limite de fréquence.
+Bot detected: request dropped, honeypot value discarded without being saved, refusal logged. Response: a **neutral message that says what to do** (« Rechargez la page et réessayez. »), a way out for a user whose browser filled the honeypot, or **a fake success**. These two measures stop only naive bots: combine them with the rate limit.
 
-## 5. Limitation de fréquence (S10)
+## 5. Rate limiting (S10)
 
-Clé de comptage : `action + adresse IP` pour un visiteur, `action + identifiant` pour une personne connectée.
+Counting key: `action + IP address` for a visitor, `action + identifier` for a signed-in user.
 
-- **Limite d'un compteur simple** : un compteur en mémoire est **propre à chaque instance** du serveur et repart à zéro à chaque redémarrage. C'est un **frein**, suffisant pour un formulaire public modeste.
-- **Version fiable**, obligatoire pour un point d'entrée qui coûte : un **stockage partagé** (table de la base, cache partagé), compteur incrémenté de façon **atomique** dans une fenêtre de temps, accessible uniquement par le code serveur. En cas de panne du stockage : **refuser** par prudence.
-- La plateforme d'hébergement ou le fournisseur d'authentification proposent parfois leurs propres limites : vérifier leur documentation avant de s'y fier.
-- Seuils raisonnables (par exemple 5 envois par 10 minutes pour un formulaire de contact) : plusieurs personnes peuvent partager une IP.
-- Les IP sont des données personnelles (S9) : purge automatique, mention dans la page de confidentialité, jamais dans les journaux.
+- **In-memory counter**: specific to each server instance, reset at each restart; sufficient only for a modest public form.
+- **Reliable version**, mandatory for an entry point that costs money: **shared storage** (database table, shared cache), counter incremented **atomically** within a time window, accessible only by server code. If the storage fails: **refuse**, as a precaution.
+- Limits offered by the hosting platform or the authentication provider: check their documentation before relying on them.
+- Reasonable thresholds (for example 5 submissions per 10 minutes for a contact form): several people can share an IP.
+- IPs are personal data (S9): automatic purge, mention in the privacy page, never in the logs.
 
-## 6. Origine des requêtes et CSRF (S4, S10)
+## 6. Request origin and CSRF (S4, S10)
 
-Une requête qui **modifie** quelque chose (création, modification, suppression, envoi) utilise une méthode d'écriture ; `GET` sert seulement à consulter.
+A request that **modifies** something (creation, modification, deletion, sending) uses a write method; `GET` only serves to consult.
 
-- **Authentification par cookie** (envoyé automatiquement par le navigateur) : risque CSRF réel. Vérifier l'origine de la requête (en-tête d'origine comparé à la liste des adresses autorisées) **et** utiliser telle quelle la protection CSRF intégrée de la technologie retenue si elle existe ; sinon, un jeton anti-CSRF.
-- **Authentification par jeton envoyé explicitement** dans un en-tête par le code client : risque CSRF classique faible ; vérifier l'origine reste utile pour les formulaires publics et les points d'entrée qui coûtent.
-- Liste des adresses autorisées dans une variable d'environnement (production, local, prévisualisations).
-- Un appel de service à service (notification d'un prestataire) n'a pas d'origine : il se vérifie par la **signature** du prestataire, selon sa documentation.
-- En-têtes de partage entre origines : la liste précise des origines autorisées, jamais « toutes les origines ».
-- Limite : un outil en ligne de commande forge l'origine ; ce contrôle bloque seulement les sites tiers.
+- **Cookie authentication** (sent automatically by the browser): real CSRF risk. Check the request's origin (origin header compared with the list of allowed addresses) **and** use the chosen technology's built-in CSRF protection as is if it exists; otherwise, an anti-CSRF token.
+- **Token sent explicitly** in a header by the client code: low CSRF risk; still check the origin for public forms and entry points that cost money.
+- List of allowed addresses in an environment variable (production, local, previews).
+- A service-to-service call (a provider's notification) has no origin: verify it by the provider's **signature**, per its documentation.
+- Cross-origin sharing headers: the precise list of allowed origins, never "all origins".
+- This check blocks only third-party sites: a command-line tool forges the origin.
 
-## 7. Mots de passe et authentification (S1, S5, S11)
+## 7. Passwords and authentication (S1, S5, S11)
 
-- **Déléguer** à un fournisseur d'authentification éprouvé ou à une bibliothèque reconnue (retenus dans « Pile retenue ») : création de compte, connexion, réinitialisation, sessions. Si aucun n'est retenu, revenir à `/pulse:tech` avant de coder la connexion.
-- Stockage et hachage relèvent du fournisseur ou de la bibliothèque : **jamais de stockage en clair**, jamais de hachage maison, jamais de mot de passe dans un journal ni dans une réponse.
-- **Longueur plutôt que complexité** : au moins 12 caractères, maximum borné, plutôt que des règles « 3 majuscules, 2 chiffres » qui poussent à des mots de passe prévisibles. Même valeur dans les réglages du fournisseur et dans le formulaire.
-- **Messages génériques** : « Email ou mot de passe incorrect. » ; pour la réinitialisation, qu'un compte existe ou non : « Si un compte existe pour cette adresse, un email vient d'être envoyé. »
-- Les adresses de redirection après connexion ou réinitialisation sont déclarées dans les réglages du fournisseur, jamais prises telles quelles dans la requête.
+- **Delegate** to a proven authentication provider or a recognized library (chosen in « Pile retenue »): account creation, sign-in, reset, sessions. If none is chosen, go back to `/pulse:tech` before coding sign-in.
+- **Never** store a password in clear text, use homemade hashing, or put a password in a log or a response.
+- **Length over complexity**: at least 12 characters, bounded maximum, no "3 capitals, 2 digits" rule. Same value in the provider's settings and in the form.
+- **Generic messages**: « Email ou mot de passe incorrect. »; for the reset, whether or not an account exists: « Si un compte existe pour cette adresse, un email vient d'être envoyé. »
+- Redirect addresses after sign-in or reset are declared in the provider's settings, never taken as is from the request.
 
-## 8. Anti-robot (S10)
+## 8. Anti-bot (S10)
 
-S'appuyer sur ces mesures, dans l'ordre, plutôt que sur un calcul imposé au navigateur ou un défi maison, difficile à rendre correct :
+Rely on these measures, in order, never on a computation imposed on the browser or a homemade challenge:
 
-1. Champ piège + délai minimal + limite de fréquence : suffisent dans la plupart des cas.
-2. Si le spam persiste, après accord de la personne : un **service de challenge** reconnu, dont la réponse est **vérifiée côté serveur** avec la clé secrète, selon sa documentation.
-3. Si le fournisseur d'authentification propose une protection anti-robot intégrée, l'activer pour la connexion et l'inscription.
+1. Honeypot field + minimum delay + rate limit: enough in most cases.
+2. If spam persists, after the user's agreement: a recognized **challenge service**, whose response is **verified on the server** with the secret key, per its documentation.
+3. If the authentication provider offers built-in anti-bot protection, enable it for sign-in and sign-up.
 
-Un service tiers reçoit des données techniques du visiteur : le citer dans la page de confidentialité (S9).
+A third-party service receives technical data about the visitor: cite it in the privacy page (S9).
 
 ## 9. Secrets (S1, S2)
 
-- Les secrets (clés d'API, clés d'administration de la base, chaînes de connexion) sont lus **uniquement côté serveur**, depuis des **variables d'environnement**, hors du code et de l'historique, déclarées sans valeur dans le fichier d'exemple ; noms et lieu de saisie : « Secrets et variables d'environnement » de `docs/technical.md`.
-- Seules les valeurs **publiques par nature** (adresse d'un service, clé explicitement publique) peuvent atteindre le client ; un mécanisme qui expose une variable au client ne reçoit jamais un secret.
-- Le code serveur vérifie au démarrage de chaque point d'entrée que la configuration nécessaire est présente ; sinon : journal sans détail, réponse 500.
+- Secrets (API keys, database administration keys, connection strings) are read **on the server only**, from **environment variables**, outside the code and the history, declared without a value in the example file; names and where to enter them: « Secrets et variables d'environnement » of `docs/technical.md`.
+- Only values that are **public by nature** (a service's address, an explicitly public key) may reach the client or a variable exposed to it.
+- Server code checks at the start of each entry point that the needed configuration is present; otherwise: log without detail, 500 response.
 
-## 10. Réponses, codes HTTP et journal (S11, S9)
+## 10. Responses, HTTP codes and log (S11, S9)
 
-| Code | Quand | Message affiché |
+| Code | When | Message displayed |
 |---|---|---|
-| 200 neutre, ou 400 | Robot repéré (champ piège, délai) | Même message que le succès, ou « Rechargez la page et réessayez. » |
-| 400 | Validation échouée, corps illisible | Message simple de la validation |
-| 401 | Pas de session ou session invalide | « Merci de vous reconnecter. » |
-| 403 | Origine refusée, droit insuffisant | « Action non autorisée. » |
-| 405 | Méthode non prévue (avec la liste des méthodes permises) | « Méthode non autorisée. » |
-| 429 | Limite de fréquence atteinte | « Trop de tentatives, réessayez dans quelques minutes. » |
-| 500 | Configuration manquante, panne d'un service, erreur imprévue | « Une erreur est survenue, réessayez plus tard. » |
+| Neutral 200, or 400 | Bot detected (honeypot field, delay) | Same message as success, or « Rechargez la page et réessayez. » |
+| 400 | Validation failed, unreadable body | Simple message from the validation |
+| 401 | No session or invalid session | « Merci de vous reconnecter. » |
+| 403 | Origin refused, insufficient right | « Action non autorisée. » |
+| 405 | Unexpected method (with the list of allowed methods) | « Méthode non autorisée. » |
+| 429 | Rate limit reached | « Trop de tentatives, réessayez dans quelques minutes. » |
+| 500 | Missing configuration, service failure, unexpected error | « Une erreur est survenue, réessayez plus tard. » |
 
-- **Une réponse contient seulement le message prévu** : message brut d'un service, requête à la base, pile d'appels, chemin de fichier, nom de variable d'environnement et clé restent côté serveur.
-- **Journal minimal** : un préfixe d'action et un code (`"contact: envoi échoué", statut`). Ni email, ni nom, ni message, ni jeton, ni IP.
+- **A response contains only the planned message**: raw message of a service, database query, call stack, file path, environment variable name and key stay on the server.
+- **Minimal log**: an action prefix and a code (`"contact: envoi échoué", statut`). No email, name, message, token or IP.
 
-## 11. Affichage sans injection (S6)
+## 11. Display without injection (S6)
 
-- Toute donnée saisie ou venant de la base s'affiche **comme du texte**, par le mécanisme d'échappement normal de la technologie retenue.
-- **Jamais** de balisage construit en assemblant une saisie dans une chaîne, ni d'insertion de balisage brut qui contourne l'échappement. Si un contenu riche est indispensable, le nettoyer avec une bibliothèque reconnue, après accord.
-- Une adresse fournie par une personne devient un lien seulement après vérification de son schéma (`https:`).
-- Sujet et en-têtes d'email sont des valeurs fixes du code, jamais construites avec une saisie (injection d'en-tête).
-- Le code exécuté est celui des sources, jamais du code construit à partir d'une chaîne (`qualite/clean-code.md` §4).
+- All data entered or coming from the database is displayed **as text**, through the normal escaping mechanism of the chosen technology.
+- **Never** build markup by joining an input into a string, nor insert raw markup that bypasses escaping. If rich content is essential, clean it with a recognized library, after agreement.
+- An address supplied by a user becomes a link only after its scheme is checked (`https:`).
+- Email subject and headers are fixed values in the code, never built with an input (header injection).
 
-## 12. Envoi de fichiers (S7)
 
-- Contrôler **côté serveur** le type réel (d'après le contenu, au-delà de l'extension et du type déclaré par le client) et la **taille maximale**.
-- Renommer le fichier stocké (identifiant généré) ; ne jamais réutiliser le nom fourni comme chemin.
-- **Stockage privé** pour tout document personnel ; téléchargement par **liens temporaires** générés après contrôle d'accès.
+## 12. File upload (S7)
 
-## 13. Squelette d'un point d'entrée sécurisé
+- Check **on the server** the real type (from the content, beyond the extension and the type declared by the client) and the **maximum size**.
+- Rename the stored file (generated identifier); never reuse the supplied name as a path.
+- **Private storage** for any personal document; download through **temporary links** generated after access control.
 
-Exemple : formulaire de contact public qui déclenche un envoi d'email. L'ordre des contrôles compte : les moins coûteux d'abord, l'action en dernier.
+## 13. Skeleton of a secured entry point
+
+Example: public contact form that triggers an email. Order of the checks: the cheapest first, the action last.
 
 ```
-CONSTANTE SERVER_ERROR = "Une erreur est survenue, réessayez plus tard."
-CONSTANTE SUCCESS      = "Merci, votre message a bien été envoyé."
+CONSTANT SERVER_ERROR = "Une erreur est survenue, réessayez plus tard."
+CONSTANT SUCCESS      = "Merci, votre message a bien été envoyé."
 
-fonction handleContact(request) :
-  SI une variable requise manque ALORS journaliser("contact: configuration manquante"); RETOURNER réponse(500, SERVER_ERROR)
-  SI request.méthode ≠ ÉCRITURE ALORS RETOURNER réponse(405, "Méthode non autorisée.")
-  SI request.origine ∉ ALLOWED_ORIGINS ALORS RETOURNER réponse(403, "Action non autorisée.")
-  // Limite de fréquence (stockage partagé pour un point d'entrée qui coûte)
-  résultat = hitRateLimit("contact:" + ipDuVisiteur(request), max = 5, fenêtre = 600)
-  SI résultat = panne ALORS RETOURNER réponse(500, SERVER_ERROR)
-  SI résultat = refusé ALORS RETOURNER réponse(429, "Trop de tentatives, réessayez dans quelques minutes.")
-  // Anti-robot : champ piège et délai minimal → succès neutre, rien n'est fait
-  SI champPiègeRempli(request.body) OU envoiTropRapide(request.body) ALORS RETOURNER réponse(200, SUCCESS)
+function handleContact(request):
+  IF a required variable is missing THEN log("contact: configuration manquante"); RETURN response(500, SERVER_ERROR)
+  IF request.method ≠ WRITE THEN RETURN response(405, "Méthode non autorisée.")
+  IF request.origin ∉ ALLOWED_ORIGINS THEN RETURN response(403, "Action non autorisée.")
+  // Rate limit (shared storage for an entry point that costs money)
+  result = hitRateLimit("contact:" + visitorIp(request), max = 5, window = 600)
+  IF result = failure THEN RETURN response(500, SERVER_ERROR)
+  IF result = refused THEN RETURN response(429, "Trop de tentatives, réessayez dans quelques minutes.")
+  // Anti-bot: honeypot field and minimum delay → neutral success, nothing is done
+  IF honeypotFilled(request.body) OR sentTooFast(request.body) THEN RETURN response(200, SUCCESS)
   { data, error } = validate(request.body, RULES)
-  SI error ALORS RETOURNER réponse(400, error)
-  // Contrôle d'accès (si le formulaire est réservé : identité tirée de la session vérifiée)
-  // Action, avec la clé secrète lue côté serveur
-  ESSAYER envoyerEmail(sujet = "Nouveau message du site", texte = data)   // sujet fixe
-  EN CAS D'ERREUR : journaliser("contact: envoi échoué", code); RETOURNER réponse(500, SERVER_ERROR)
-  RETOURNER réponse(200, SUCCESS)
+  IF error THEN RETURN response(400, error)
+  // Access control (if the form is restricted: identity taken from the verified session)
+  // Action, with the secret key read on the server
+  TRY sendEmail(subject = "Nouveau message du site", text = data)   // fixed subject
+  ON ERROR: log("contact: envoi échoué", code); RETURN response(500, SERVER_ERROR)
+  RETURN response(200, SUCCESS)
 ```
 
-## 14. Checklist avant de livrer
+## 14. Checklist before delivering
 
-- [ ] Secrets uniquement côté serveur, en variables d'environnement déclarées sans valeur dans le fichier d'exemple (S1).
-- [ ] Aucune clé secrète dans le code envoyé au client ; les appels qui en ont besoin passent par le serveur (S2).
-- [ ] Règles d'accès actives sur chaque table si la base le permet ; « Client B » ne voit pas les données de « Client A » (S3).
-- [ ] Chaque action réservée vérifie l'identité (tirée de la session) et le rôle (lu en base) côté serveur ; aucun identifiant ni rôle accepté du client (S4).
-- [ ] Chaque contrôle côté client a son équivalent côté serveur, sur une liste blanche de champs ; requêtes paramétrées (S5).
-- [ ] Saisies affichées comme du texte, jamais insérées comme du balisage (S6).
-- [ ] Fichiers : type et taille vérifiés côté serveur, stockage privé, liens temporaires (S7).
-- [ ] Bibliothèques de sécurité reconnues, existantes, version fixée, ajoutées avec accord (S8).
-- [ ] Données minimales ; IP stockées purgées ; services tiers cités dans la page de confidentialité (S9).
-- [ ] Formulaire public : champ piège + délai minimal + limite de fréquence ; point d'entrée qui coûte : limite fiable en stockage partagé, contrainte d'unicité contre les doublons (S10).
-- [ ] Codes HTTP corrects, messages génériques, aucun détail interne, aucun journal de donnée personnelle, de jeton ou d'IP (S11).
-- [ ] En-têtes de sécurité en place : voir `/pulse:security entetes` (S12).
-- [ ] Actions qui modifient : origine vérifiée (CSRF), cookies `HttpOnly` `Secure` `SameSite`, session qui expire et se ferme côté serveur, signature des webhooks vérifiée (S13).
-- [ ] Testé « en cambrioleur » : formulaire vide, texte énorme, `<img src=x onerror=alert(1)>`, dix envois rapides, appel direct du point d'entrée sans passer par l'interface, action réservée appelée sans être connecté.
+- [ ] Secrets on the server only, in environment variables declared without a value in the example file (S1).
+- [ ] No secret key in the code sent to the client; calls that need one go through the server (S2).
+- [ ] Access rules active on each table if the database allows it; « Client B » does not see the data of « Client A » (S3).
+- [ ] Each restricted action checks identity (taken from the session) and role (read from the database) on the server; no identifier or role accepted from the client (S4).
+- [ ] Each client-side check has its server-side equivalent, on a field allowlist; parameterized queries (S5).
+- [ ] Inputs displayed as text, never inserted as markup (S6).
+- [ ] Files: type and size checked on the server, private storage, temporary links (S7).
+- [ ] Security libraries recognized, existing, version pinned, added with agreement (S8).
+- [ ] Minimal data; stored IPs purged; third-party services cited in the privacy page (S9).
+- [ ] Public form: honeypot field + minimum delay + rate limit; entry point that costs money: reliable limit in shared storage, uniqueness constraint against duplicates (S10).
+- [ ] Correct HTTP codes, generic messages, no internal detail, no log of personal data, tokens or IPs (S11).
+- [ ] Security headers in place: see `/pulse:security entetes` (S12).
+- [ ] Modifying actions: origin checked (CSRF), cookies `HttpOnly` `Secure` `SameSite`, session that expires and closes on the server, webhook signature verified (S13).
+- [ ] Tested "as a burglar": empty form, huge text, `<img src=x onerror=alert(1)>`, ten rapid submissions, direct call to the entry point without going through the interface, restricted action called while signed out.

@@ -292,3 +292,21 @@ test("vues : les noms des classes d'un lot s'ajoutent à ceux des lots précéde
   assert.deepStrictEqual(second.vues[0].noms.map((x) => x.element), ["cas:A", "cas:B"]);
   fs.rmSync(d, { recursive: true, force: true });
 });
+
+test("phrases de fin : trois au plus, cycle de vie nommé, code dit, US sans détail avec sa commande, vue à regarder", () => {
+  const { phrasesDeFin } = require("../scripts/overview/dire");
+  const elements = [
+    { id: "us:US-001", type: "us" }, { id: "us:US-003", type: "us" }, { id: "critere:US-001-1", type: "critere" },
+    { id: "ecran:/a", type: "ecran" }, { id: "table:t", type: "table" }, { id: "scenario:US-001-1", type: "scenario", details: { ecart: "non-repere" } },
+  ];
+  const phrases = phrasesDeFin({ elements, vues: [{ type: "carte" }, { type: "cycle", titre: "Le cycle de vie d'une réservation" }] });
+  assert.strictEqual(phrases.length, 3);
+  assert.match(phrases[0], /ses 2 fonctionnalités, le cycle de vie d'une réservation et ce que contient le code \(ses écrans et les tables de sa base\)/);
+  assert.match(phrases[1], /^Un exemple prévu pour être testé .*US-003 n'a pas encore ses vues détaillées \(\/pulse:overview US-003/);
+  assert.match(phrases[2], /« Écarts »/);
+  assert.match(phrasesDeFin({ elements, vues: [{ type: "cycle", titre: "Vie d'une réservation" }] })[0], /, le cycle de vie d'une réservation|et le cycle de vie d'une réservation/);
+  assert.strictEqual(phrasesDeFin({ elements: [], vues: [] }).length, 2);
+  const inconnu = { id: "test:US-009-1@a.test.ts", type: "test", details: { ecart: "non-decrit" } };
+  assert.match(phrasesDeFin({ elements: [...elements, inconnu], vues: [] })[1], /^Un exemple prévu .* encore, un test parle d'un exemple absent des documents et US-003 /);
+  assert.match(phrasesDeFin({ elements: [inconnu, inconnu], vues: [] })[1], /^2 tests parlent d'exemples absents des documents\.$/);
+});

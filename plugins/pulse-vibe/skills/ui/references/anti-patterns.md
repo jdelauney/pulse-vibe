@@ -1,64 +1,64 @@
-# Anti-patterns d'interface
+# Interface anti-patterns
 
-**Le test : peut-on dire sans hésiter « une IA a fait ça » ? Si oui, recommencer.** Deuxième test : la palette se devine-t-elle à partir du seul nom de la catégorie ? Si oui, recommencer.
+**The test: can one say without hesitation « une IA a fait ça », or guess the palette from the category name alone? If so, start over.**
 
-Gravités : 🔴 bloquant, 🟠 important, 🟢 finition. « Ce qui se voit » décrit le signal observable dans la page ou dans le code.
+Severities: 🔴 blocking, 🟠 important, 🟢 finish. « Ce qui se voit »: the sign in the page or the code.
 
 | Anti-pattern | Gravité | Ce qui se voit | À la place |
 |---|---|---|---|
-| Texte en dégradé de couleur | 🔴 | Titre dont les lettres passent d'une couleur à une autre | Une couleur unie du texte ; l'accent par le poids ou la taille |
-| Effet verre dépoli décoratif | 🔴 | Panneaux translucides et flous posés sur un fond coloré, sans besoin de lire ce qui est derrière | Surface pleine, bien contrastée |
-| Bandeau « gros chiffres » en tête de page sans raison | 🔴 | Trois ou quatre grands nombres alignés en haut, sans lien avec l'action de l'écran | Montrer d'abord ce que la personne vient faire ; chiffres seulement s'ils servent une décision |
-| Grille de cartes identiques icône + titre + texte | 🔴 | Trois à six blocs de même forme, une icône ronde, un titre court, deux lignes | Une liste hiérarchisée, ou des blocs de tailles différentes selon leur importance |
-| Bordure d'accent colorée sur le côté gauche des blocs | 🔴 | Un liseré épais de couleur sur le bord gauche de chaque bloc | Fond teinté léger, titre plus fort, ou l'espace seul pour séparer |
-| Cartes dans des cartes | 🔴 | Un bloc encadré contenant d'autres blocs encadrés | Un seul niveau d'encadrement ; séparer le reste par l'espace et des filets |
-| Fenêtre modale comme premier réflexe | 🔴 | Chaque action ouvre une fenêtre par-dessus la page | L'action en place : édition dans la ligne, panneau latéral, page dédiée |
-| Champ sans étiquette visible | 🔴 | Un champ avec, pour seul repère, un texte d'exemple qui disparaît à la saisie | Une étiquette visible au-dessus du champ ; le texte d'exemple montre seulement le format attendu |
-| Contraste du texte sous 4,5:1 | 🔴 | Texte gris clair sur fond blanc, texte pâle sur image | Foncer le texte ou éclaircir le fond ; vérifier chaque paire de couleurs |
-| Focus clavier invisible | 🔴 | En appuyant sur la touche de tabulation, rien ne montre où l'on est | Contour net et contrasté sur tout élément interactif |
-| Dégradé violet ou bleu-violet décoratif | 🟠 | Fond, bouton ou bandeau qui passe du bleu au violet ou au rose | Un aplat de la palette ; un dégradé seulement s'il vient de l'identité, dans sa teinte |
-| Halos flous décoratifs | 🟠 | Taches de couleur floues posées derrière le contenu | Une image, une texture ou un aplat tirés de l'identité |
-| Pastille au-dessus du titre d'ouverture | 🟠 | Petit badge arrondi (« Nouveau », « Propulsé par l'IA ») posé juste au-dessus du titre | Le titre seul ; une nouveauté se dit dans le texte d'appui |
-| Sections bâties sur le même modèle | 🟠 | Titre centré, sous-titre, grille de blocs, section après section | Une composition par section, choisie dans `composition.md` |
-| Tout est centré | 🟠 | Titres et textes centrés dans chaque section | Aligner sur la grille, à gauche ; centrer seulement l'affiche ou l'appel final |
-| Échelle typographique timide | 🟠 | Titre d'ouverture à peine plus grand que le texte, tailles voisines partout | Les écarts de taille et de graisse de `regles-ui.md` § 2, un titre d'affiche en vitrine |
-| Icônes dans des carrés arrondis colorés, en série | 🟠 | Trois blocs ou plus, chacun ouvert par une icône dans un carré teinté | Une image, un chiffre ou le texte seul ; une icône quand elle aide à reconnaître |
-| Titres de section génériques | 🟠 | « Nos services », « Pourquoi nous choisir », « Comment ça marche », « Ils nous font confiance », « Prêt à commencer » | Un titre qui dit ce que la section apprend, dans les mots du projet |
-| Vitrine immobile | 🟠 | Ni entrée, ni révélation au défilement, ni réponse au survol | Le système de mouvement de `regles-ui.md` § 6 |
-| Police réflexe en titre (voir `regles-ui.md`) | 🟠 | Titres dans l'une des polices choisies par défaut par les IA | Une police choisie d'après les 3 mots de personnalité, ou une raison écrite |
-| Palette devinable depuis la catégorie | 🟠 | Les couleurs se devinent en lisant seulement le type d'activité | Partir de la personnalité de l'identité plutôt que du lieu commun de la catégorie |
-| Palette toute faite | 🟠 | L'ensemble entier : fond crème, titres à empattements et accent terre cuite ou ambre ; ou fond presque noir et un seul accent acide ou vermillon ; ou page « journal », filets partout et noir sur blanc cassé | Changer au moins un des éléments d'après l'ancrage ; un seul d'entre eux reste permis |
-| Petite étiquette en majuscules au-dessus de chaque section | 🟠 | Une mention minuscule, en capitales espacées, avant chaque titre | Une pour trois sections au plus, là où elle aide ; supprimer les autres |
-| Numérotation décorative 01 / 02 / 03 | 🟠 | Des numéros en gros devant des blocs qui n'ont pas d'ordre | Numéroter seulement une vraie suite d'étapes |
-| État vide réduit à une icône | 🟠 | Zone vide avec un pictogramme et rien d'autre | Une phrase qui explique + le bouton qui permet d'agir |
-| Espacements tous identiques | 🟠 | Même écart partout, tout paraît à égalité | Grouper : écart faible dans un groupe, écart net entre groupes |
-| Rayons d'arrondi incohérents | 🟠 | Coins très ronds ici, à peine arrondis là, carrés ailleurs | Un ou deux rayons, définis une fois |
-| Ombres fortes partout | 🟠 | Une ombre large et sombre sous chaque bloc, souvent avec un filet gris | Une petite ombre douce, ou un filet, sur peu d'éléments ; l'ombre marquée pour ce qui flotte seulement |
-| Mots creux de marketing (« révolutionnaire », « boostez », « sans effort ») | 🟠 | Promesses vagues dans les titres et les boutons | Dire ce que fait l'outil, avec des mots précis |
-| Texte de remplissage générique au lieu de contenus réalistes | 🟠 | « Lorem ipsum », « Titre ici », « Description » | Des contenus plausibles, dans le vocabulaire du glossaire |
-| Texte courant en majuscules | 🟠 | Un paragraphe ou une phrase entière en capitales | Minuscules ; les majuscules sur un libellé de 4 mots au plus |
-| Long texte centré | 🟢 | Paragraphe de plus de trois lignes aligné au centre | Aligner à gauche ; centrer seulement un titre ou une phrase courte |
-| Icône seule sans nom accessible | 🟢 | Bouton avec un pictogramme, sans texte ni nom lu par les lecteurs d'écran | Ajouter un nom accessible précis, ou un libellé visible |
-| Tiret cadratin décoratif dans les textes | 🟢 | Longs tirets utilisés comme ponctuation à la place de virgules ou de points | Phrases courtes, virgules, deux-points (règle PON-002 du détecteur, `pulse-aidd textes verifier`) |
-| Emoji en guise d'icônes d'interface | 🟢 | Pictogrammes colorés du système dans les boutons ou les titres | Un jeu d'icônes unique et cohérent, ou le texte seul |
-| Champs en pleine largeur sur grand écran | 🟢 | Un champ « code postal » aussi large que la page | Une largeur selon la saisie attendue |
-| Icônes génériques (fusée, ampoule, étoile, engrenage) | 🟢 | Les pictogrammes les plus attendus pour « lancement », « idée », « qualité », « réglages » | Une icône précise de ce que fait l'élément, ou le texte seul |
-| Introduction qui répète le titre | 🟢 | La première phrase redit le titre avec d'autres mots | Commencer par l'information suivante |
-| Même apparition partout | 🟢 | Chaque bloc monte en fondu de la même façon | Une chorégraphie : ordre de lecture, décalage, effets réservés aux moments forts |
-| Transition sur toutes les propriétés | 🟢 | `transition: all` : couleurs et mise en page bougent aussi | Nommer les propriétés animées (`transform`, `opacity`) |
-| Étoiles de notation décoratives | 🟢 | ★★★★★ au-dessus de citations sans nom | Une citation réelle, nommée, mise en page comme une citation |
-| Aucun état pressé | 🟢 | Le bouton reste identique quand on appuie | Un état `:active` (`regles-ui.md` § 4 et § 6) |
-| Liens bleus par défaut | 🟢 | Liens bleu vif soulignés, hors palette | La couleur d'accent et un soulignement décalé |
+| Texte en dégradé de couleur | 🔴 | Title whose letters shift from one color to another | One solid text color; accent through weight or size |
+| Effet verre dépoli décoratif | 🔴 | Translucent blurred panels on a colored background | Solid, well-contrasted surface |
+| Bandeau « gros chiffres » en tête de page sans raison | 🔴 | Three or four big numbers at the top, unrelated to the screen's action | Show first what the user came to do; numbers only if they serve a decision |
+| Grille de cartes identiques icône + titre + texte | 🔴 | Three to six blocks of the same shape: icon, short title, two lines | A ranked list, or blocks sized by importance |
+| Bordure d'accent colorée sur le côté gauche des blocs | 🔴 | A thick colored stripe on the left edge of blocks | Light tinted background, stronger title, or space alone |
+| Cartes dans des cartes | 🔴 | A framed block containing framed blocks | A single level of framing; separate with space and rules |
+| Fenêtre modale comme premier réflexe | 🔴 | Every action opens a window over the page | The action in place: inline editing, side panel, dedicated page |
+| Champ sans étiquette visible | 🔴 | A field whose only cue is sample text that vanishes on typing | A visible label above; sample text only shows the expected format |
+| Contraste du texte sous 4,5:1 | 🔴 | Light gray text on white, pale text on an image | Darken the text or lighten the background; check every color pair |
+| Focus clavier invisible | 🔴 | Tab shows nothing of where one is | Sharp, contrasted outline on every interactive element |
+| Dégradé violet ou bleu-violet décoratif | 🟠 | Background, button or banner going from blue to purple or pink | A solid palette color; a gradient only if it comes from the identity, within its hue |
+| Halos flous décoratifs | 🟠 | Blurred color spots behind the content | An image, texture or solid color drawn from the identity |
+| Pastille au-dessus du titre d'ouverture | 🟠 | Small rounded badge (« Nouveau », « Propulsé par l'IA ») right above the title | The title alone; news goes in the supporting text |
+| Sections bâties sur le même modèle | 🟠 | Centered title, subtitle, grid of blocks, section after section | One composition per section, chosen in `composition.md` |
+| Tout est centré | 🟠 | Centered titles and texts in every section | Align to the grid, left; center only the poster or the final call |
+| Échelle typographique timide | 🟠 | Opening title barely larger than the text, close sizes everywhere | The size and weight gaps of `regles-ui.md` § 2 |
+| Icônes dans des carrés arrondis colorés, en série | 🟠 | Three blocks or more, each opened by an icon in a tinted square | An image, a number or text alone; an icon when it helps recognition |
+| Titres de section génériques | 🟠 | « Nos services », « Pourquoi nous choisir », « Comment ça marche », « Ils nous font confiance », « Prêt à commencer » | A title that says what the section teaches, in the project's words |
+| Vitrine immobile | 🟠 | No entrance, no scroll reveal, no hover response | The motion system of `regles-ui.md` § 6 |
+| Police réflexe en titre (voir `regles-ui.md`) | 🟠 | Titles in a font AIs choose by default | A font chosen from the 3 personality words, or a written reason |
+| Palette devinable depuis la catégorie | 🟠 | The type of activity alone gives the colors away | Start from the identity's personality |
+| Palette toute faite | 🟠 | The whole set: cream background, serif titles and terracotta or amber accent; or near-black background and a single acid or vermilion accent; or "newspaper" page, rules everywhere and black on off-white | Change at least one of its elements from the anchor; a single one of them remains allowed |
+| Petite étiquette en majuscules au-dessus de chaque section | 🟠 | A tiny line in spaced capitals before each title | One per three sections at most, where it helps |
+| Numérotation décorative 01 / 02 / 03 | 🟠 | Big numbers in front of blocks that have no order | Number only a real sequence of steps |
+| État vide réduit à une icône | 🟠 | Empty area with a pictogram and nothing else | A sentence that explains + the button to act |
+| Espacements tous identiques | 🟠 | Same gap everywhere, everything looks equal | Small gap within a group, clear gap between groups |
+| Rayons d'arrondi incohérents | 🟠 | Very round here, barely rounded there, square elsewhere | One or two radii, defined once |
+| Ombres fortes partout | 🟠 | A wide dark shadow under each block, often with a gray rule | A small soft shadow, or a rule, on few elements; marked shadow only for what floats |
+| Mots creux de marketing (« révolutionnaire », « boostez », « sans effort ») | 🟠 | Vague promises in titles and buttons | Say what the tool does, in precise words |
+| Texte de remplissage générique au lieu de contenus réalistes | 🟠 | « Lorem ipsum », « Titre ici », « Description » | Plausible content, in the glossary's vocabulary |
+| Texte courant en majuscules | 🟠 | A paragraph or whole sentence in capitals | Lowercase; capitals on a label of 4 words at most |
+| Long texte centré | 🟢 | Centered paragraph of more than three lines | Align left; center only a title or a short sentence |
+| Icône seule sans nom accessible | 🟢 | Button with a pictogram, without text or a name read by screen readers | A precise accessible name, or a visible label |
+| Tiret cadratin décoratif dans les textes | 🟢 | Em dashes used instead of commas or periods | Short sentences, commas, colons |
+| Emoji en guise d'icônes d'interface | 🟢 | Colored system pictograms in buttons or titles | A single consistent icon set, or text alone |
+| Champs en pleine largeur sur grand écran | 🟢 | A « code postal » field as wide as the page | A width matching the expected input: short for a postal code, longer for an address |
+| Icônes génériques (fusée, ampoule, étoile, engrenage) | 🟢 | The most expected pictograms for "launch", "idea", "quality", "settings" | An icon specific to what the element does, or text alone |
+| Introduction qui répète le titre | 🟢 | The first sentence restates the title | Start with the next piece of information |
+| Même apparition partout | 🟢 | Every block fades up the same way | A choreography: reading order, stagger, effects kept for key moments |
+| Transition sur toutes les propriétés | 🟢 | `transition: all`: colors and layout move too | Name the animated properties (`transform`, `opacity`) |
+| Étoiles de notation décoratives | 🟢 | ★★★★★ above unnamed quotes | A real, named quote, laid out as a quote |
+| Aucun état pressé | 🟢 | The button stays the same when pressed | An `:active` state (`regles-ui.md` § 4 and § 6) |
+| Liens bleus par défaut | 🟢 | Bright blue underlined links, off palette | The accent color and an offset underline |
 
-**Palette devinable : clichés par secteur et autres pistes.** Une autre piste est à essayer, à partir de la personnalité de l'identité.
+**Guessable palettes by sector**, with another lead to try from the identity's personality:
 
-| Secteur | Cliché | Autre piste |
+| Sector | Cliché | Other lead |
 |---|---|---|
-| Logiciel en ligne | Bleu | Un vert profond, un orange brûlé |
-| Santé | Vert ou bleu clair | Un corail doux, un bleu nuit chaleureux |
-| Finance | Bleu marine | Un vert sapin, un bordeaux |
-| Luxe | Noir et or | Un ivoire et un brun chocolat |
-| Écologie | Vert | Un ocre, un bleu ardoise |
-| Enfance | Couleurs primaires vives | Des tons pastel contrastés |
+| Online software | Blue | A deep green, a burnt orange |
+| Health | Green or light blue | A soft coral, a warm midnight blue |
+| Finance | Navy blue | A fir green, a burgundy |
+| Luxury | Black and gold | An ivory and a chocolate brown |
+| Ecology | Green | An ochre, a slate blue |
+| Childhood | Bright primary colors | Contrasted pastel tones |
 
-Une règle peut être enfreinte **volontairement** si `docs/design.md` en écrit la raison (section « À faire / à éviter »).
+A rule may be broken **deliberately** if `docs/design.md` states the reason (section « À faire / à éviter »).

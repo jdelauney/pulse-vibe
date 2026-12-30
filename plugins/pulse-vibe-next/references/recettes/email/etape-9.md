@@ -1,4 +1,4 @@
-### 9. Les nouvelles pages publiques
+### 9. The new public pages
 
 <!-- fichier: app/(public)/mot-de-passe-oublie/page.tsx -->
 ```tsx
@@ -54,7 +54,7 @@ export default function PageNouveauMotDePasse({
 }
 ```
 
-La page d'arrivée des liens de confirmation : better-auth y renvoie après le clic (`callbackURL`), avec `?error=…` si le lien a expiré ou n'est pas valable. Le lien n'ouvre pas de session : la page invite à se connecter.
+The landing page of the confirmation links: better-auth redirects there after the click (`callbackURL`), with `?error=…` if the link has expired or is invalid. The link opens no session: the page invites the user to log in.
 
 <!-- fichier: src/features/compte/components/containers/adresse-verifiee.container.tsx -->
 ```tsx

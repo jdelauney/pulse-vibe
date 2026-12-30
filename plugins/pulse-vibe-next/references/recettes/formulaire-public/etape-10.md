@@ -1,4 +1,4 @@
-### 10. Mettre en ligne
+### 10. Go live
 
-Lancer `pulse-aidd secrets generer FORMULAIRE_SECRET --envoyer production,preview --sans-local` (une valeur par environnement), redéployer, puis refaire l'essai sur le site en ligne.
+Run `pulse-aidd secrets generer FORMULAIRE_SECRET --envoyer production,preview --sans-local` (one value per environment), redeploy, then repeat the trial on the live site.
 

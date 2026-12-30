@@ -1,30 +1,29 @@
-# Tests unitaires
+# Unit tests
 
-Un test unitaire prouve **une règle, un calcul ou une transformation**, en isolant le code du projet de tout ce qui l'entoure. C'est la base de la pyramide (`tests/strategie.md` §1) : le plus grand nombre de tests, les plus rapides. Règles communes d'écriture : `tests/ecrire-un-test.md`.
+A unit test proves **a rule, a calculation or a transformation**, isolating the project's code from everything around it. Common writing rules: `tests/ecrire-un-test.md`.
 
-## 1. Caractéristiques
+## 1. Characteristics
 
-- **Toutes les frontières passées en paramètre** (`qualite/clean-code.md` §5) : base, réseau, fichiers, horloge, hasard. Le test passe des valeurs fixes ou des doublures, et le code du projet tourne seul.
-- **Rapide** : quelques millisecondes par test ; toute la suite unitaire tourne en quelques secondes.
-- **Précis** : un test qui échoue désigne une seule règle.
+- **All boundaries passed as parameters** (`qualite/clean-code.md` §5): database, network, files, clock, randomness. The test passes fixed values or doubles.
+- **Fast**: the whole unit suite runs in a few seconds.
+- **Precise**: a failing test points to a single rule.
 
-## 2. Ce qu'on teste en unitaire
+## 2. What to test in unit tests
 
-| Partie du code | Ce qu'on vérifie |
+| Part of the code | What to check |
 |---|---|
-| **Règles métier** (module de règles, `domain/`) | Chaque règle : cas nominal, limites, cas refusés. Invariants (ce qui doit toujours rester vrai) |
-| **Entités** | Changements d'état autorisés et refusés (« une facture payée ne repasse pas en brouillon »), validations |
-| **Objets valeur** | Validation à la création, égalité par la valeur, immuabilité, mise en forme et lecture |
-| **Services métier** | Règles qui font intervenir plusieurs entités |
-| **Cas d'usage** (orchestration d'une action) | Enchaînement des étapes, droits et validations appliqués, erreurs remontées, effets demandés aux frontières (doublées) |
-| **Conversions de données** | Transformation entre formats, validation des entrées, lecture et écriture d'un format d'échange |
-| **Logique d'interface** | Voir §4 |
+| **Business rules** (rules module, `domain/`) | Each rule: nominal case, limits, refused cases. Invariants (what must always stay true) |
+| **Entities** | Allowed and refused state changes (« une facture payée ne repasse pas en brouillon »), validations |
+| **Value objects** | Validation at creation, equality by value, immutability, formatting and parsing |
+| **Domain services** | Rules involving several entities |
+| **Use cases** (orchestration of an action) | Sequence of steps, permissions and validations applied, errors raised, effects requested at the boundaries (doubled) |
+| **Data conversions** | Transformation between formats, input validation, reading and writing an exchange format |
+| **Interface logic** | See §4 |
 
-## 3. Exemples
+## 3. Examples
 
-### Règle métier pure : appel direct
+### Pure business rule: direct call
 
-Pour une fonction pure, un test direct suffit, sans objet SUT :
 
 ```
 exemple "Facture qui arrive à échéance aujourd'hui : elle n'est pas encore en retard"
@@ -32,7 +31,7 @@ exemple "Facture qui arrive à échéance aujourd'hui : elle n'est pas encore en
   VÉRIFIER isOverdue(invoice, "2026-03-10") ÉGAL faux
 ```
 
-### Cas d'usage : SUT et doublures aux frontières
+### Use case: SUT and doubles at the boundaries
 
 ```
 exemple "Nom et e-mail valides : le compte est enregistré"
@@ -41,8 +40,8 @@ exemple "Nom et e-mail valides : le compte est enregistré"
   sut.thenSavedUserIs({ id: "user-001", name: "Camille Martin", email: "camille@exemple.fr" })
 
 fonction createSut() :
-  userRepository = fakeUserRepository()       // faux : dépôt en mémoire
-  generateId = () => "user-001"                // identifiant fixé
+  userRepository = fakeUserRepository()       // fake: in-memory repository
+  generateId = () => "user-001"                // fixed identifier
   userData
   RETOURNER {
     givenValidUserData(data) : userData = data
@@ -51,30 +50,29 @@ fonction createSut() :
   }
 ```
 
-L'objet attendu est comparé **en entier** (`tests/ecrire-un-test.md` §7), et l'identifiant généré est fixé par injection pour rester reproductible.
 
 ## 4. Interface
 
-D'après `qualite/composants.md` §12 :
+Based on `qualite/composants.md` §12:
 
-| Élément | Test |
+| Element | Test |
 |---|---|
-| **Logique pure** extraite des composants (validation, calcul, préparation des données) | Unitaire, en premier : c'est le plus simple et le plus utile |
-| **Composant de présentation** | Rendu avec des données factices ; on vérifie ce que la personne perçoit (textes, rôles, noms accessibles, réaction à un clic ou à une saisie), plutôt que l'état interne ou le style. Ex. : fiche client de Camille Martin → `thenTextIsVisible("Camille Martin")`, puis son e-mail |
-| **Quatre états** (chargement, vide, erreur, succès) | Un exemple par état quand le composant les gère lui-même |
-| **Frontière d'erreur** | Un composant enfant qui échoue ; « Alors » vérifie l'affichage de secours et la possibilité de réessayer |
-| **Chargement progressif** | Bouchon lent maîtrisé par le test : d'abord l'état de chargement, puis les données |
-| **Formulaire** | Saisie valide envoyée, saisie invalide refusée avec message à côté du champ, champs obligatoires, bouton désactivé pendant l'envoi |
-| **Logique d'état réutilisable** (fonction d'état partagée entre composants) | Testée seule : valeurs de départ, réaction à chaque action, nettoyage à la fin |
-| **Composant d'orchestration** | Test manuel, ou test de bout en bout s'il est retenu (`tests/bout-en-bout.md`) |
+| **Pure logic** extracted from components (validation, calculation, data preparation) | Unit, first: the simplest and most useful |
+| **Presentation component** | Rendered with fake data; check what the user perceives (texts, roles, accessible names, reaction to a click or an input), rather than internal state or style |
+| **Four states** (loading, empty, error, success) | One example per state when the component handles them itself |
+| **Error boundary** | A child component that fails; « Alors » checks the fallback display and the option to retry |
+| **Progressive loading** | Slow stub controlled by the test: first the loading state, then the data |
+| **Form** | Valid input submitted, invalid input refused with a message next to the field, required fields, button disabled during submission |
+| **Reusable state logic** (state function shared between components) | Tested alone: starting values, reaction to each action, cleanup at the end |
+| **Orchestration component** | Manual test, or end-to-end test if selected (`tests/bout-en-bout.md`) |
 
-## 5. Code exécuté côté serveur
+## 5. Server-side code
 
-Rendu côté serveur, action serveur, tâche planifiée : la **décision** se teste en unitaire, avec l'accès aux données, l'authentification et l'horloge doublés. Le fonctionnement avec la vraie base et le vrai contrôle d'accès relève de l'intégration (`tests/integration.md` §2).
+Server rendering, server action, scheduled task: unit-test the **decision**, with data access, authentication and clock doubled. Operation with the real database and the real access control belongs to integration (`tests/integration.md` §2).
 
-## 6. Liste de contrôle
+## 6. Checklist
 
-- [ ] Chaque règle métier a ses exemples : nominal, limites, refusés (Z.O.M.B.I.E.S, `tests/ecrire-un-test.md` §5).
-- [ ] Aucun test ne touche une base, le réseau, des fichiers ou l'horloge réelle.
-- [ ] Les doublures se limitent aux frontières ; le code du projet tourne réellement.
-- [ ] La suite unitaire complète tourne en quelques secondes.
+- [ ] Each business rule has its examples: nominal, limits, refused (Z.O.M.B.I.E.S, `tests/ecrire-un-test.md` §5).
+- [ ] No test touches a database, the network, files or the real clock.
+- [ ] Doubles are limited to the boundaries; the project's code really runs.
+- [ ] The complete unit suite runs in a few seconds.

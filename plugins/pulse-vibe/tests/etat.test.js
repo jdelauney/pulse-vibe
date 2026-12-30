@@ -486,9 +486,9 @@ test("contrôles à remettre à jour : une ligne « aussi », jamais un blocage 
   assert.ok(a({ ...crochet, ".git/hooks/pre-commit": "# pulse-aidd: contrôle des secrets\n[ -f scripts/verifier.js ] || exit 0\n" }), "ancien crochet, sans copie de secours");
   // /pulse:init remplace aussi cet ancien crochet (installer-hook réécrit un crochet de Pulse) : référence « Remettre les contrôles du projet à jour ».
   const controles = fs.readFileSync(path.join(RACINE, "skills", "init", "references", "controles.md"), "utf8");
-  assert.match(controles, /ou crochet de Pulse sans `pulse\/verifier\.js` \(ancien modèle[^)]*\) → `pulse-aidd installer-hook`/);
+  assert.match(controles, /or a Pulse hook without `pulse\/verifier\.js` \(old template[^)]*\) → `pulse-aidd installer-hook`/);
   // Un fait, un seul endroit : les signes vus par etat.js sont ceux de la référence (.gitignore, copies, crochet, CLAUDE.md), plus les notes du pack.
-  for (const signe of ["`aidd_docs/tasks/in-progress.md`", "`aidd_docs/tasks/realisation.json`", "`aidd_docs/captures/`", "copie `ancienne`", "(`/pulse:status`, `/pulse:refine`)", "`pulse-aidd pile reference migrations.md`"])
+  for (const signe of ["`aidd_docs/tasks/in-progress.md`", "`aidd_docs/tasks/realisation.json`", "`aidd_docs/captures/`", "`ancienne` copy", "(`/pulse:status`, `/pulse:refine`)", "`pulse-aidd pile reference migrations.md`"])
     assert.ok(controles.includes(signe), `controles.md : ${signe}`);
   assert.ok(!a({ ...crochet, ".git/hooks/pre-commit": "#!/bin/sh\nnode scripts/verifier.js --index\n" }), "ligne ajoutée à la main");
   assert.ok(a({ "scripts/verifier.js": "x", ".git/hooks": "<dossier>" }), "crochet absent");
@@ -517,7 +517,7 @@ test("contrôles à remettre à jour : un CLAUDE.md qui cite encore /pulse:expre
   assert.ok(!etat(projet({ "CLAUDE.md": CLAUDE() })).aussi.includes(MAJ), "trame actuelle : rien à remettre à jour");
   // Un fait, un seul endroit : le signe et son geste sont dans la référence que /pulse:init applique.
   const controles = fs.readFileSync(path.join(RACINE, "skills", "init", "references", "controles.md"), "utf8");
-  assert.match(controles, /`CLAUDE\.md` cite `\/pulse:express`[^\n]*→[^\n]*`pulse-aidd modele CLAUDE\.md`[^\n]*s'appelle maintenant `\/pulse:nouveau`/);
+  assert.match(controles, /`CLAUDE\.md` cites `\/pulse:express`[^\n]*→[^\n]*`pulse-aidd modele CLAUDE\.md`[^\n]*is now called `\/pulse:nouveau`/);
 });
 
 test("contrôles à remettre à jour : un README qui décrit la méthode au lieu de l'application", () => {
@@ -528,7 +528,7 @@ test("contrôles à remettre à jour : un README qui décrit la méthode au lieu
   assert.ok(!a("# Essai\n\nUn carnet de réservations.\n\n## Fonctionnalités\n\n- **Réserver** : une table en deux gestes.\n"), "README de l'application");
   assert.ok(!a("# Essai\n\nMerci à la méthode Pulse, voir `aidd_docs/`.\n"), "une simple mention écrite par la personne");
   const controles = fs.readFileSync(path.join(RACINE, "skills", "init", "references", "controles.md"), "utf8");
-  assert.match(controles, /`README\.md` décrit la méthode Pulse au lieu de l'application[^\n]*`pulse-aidd reference readme-projet\.md`/);
+  assert.match(controles, /`README\.md` describes the Pulse method instead of the application[^\n]*`pulse-aidd reference readme-projet\.md`/);
 });
 
 test("R13 lit le verdict du rapport à jour, pas le résultat d'origine du verifier", () => {

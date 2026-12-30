@@ -2,128 +2,102 @@
 description: Mesurer et améliorer la vitesse vécue par les visiteurs - chargement simulé en plusieurs passages (médiane), données des vrais visiteurs, 3 priorités corrigées avec avant/après, mesure réelle, budget et suivi automatique ; et la vitesse d'une partie du code, mesurée avant et après chaque optimisation
 argument-hint: "[mesurer | corriger | suivre | code <cible>] (vide : mesurer)"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd contexte perf) Bash(pulse-aidd contexte perf --partie *) Bash(pulse-aidd perf *) Bash(pulse-aidd modele perf/performance.md) Bash(pulse-aidd modele lexique.md) Bash(pulse-aidd modele confidentialite.md) Bash(pulse-aidd qualite *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile contexte perf-code) Bash(pulse-aidd agent perf-auditor) Write(docs/performance/code-*.md) Bash(pulse-aidd sonder *) Bash(git status *) Bash(git log *) Bash(git branch --show-current) Read Glob Grep Write(docs/performance.md) Edit(docs/performance.md) Edit(docs/technical.md) Write(docs/lexique.md) Edit(docs/lexique.md) Bash(pulse-aidd etape *) Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte deploy) Bash(pulse-aidd contexte fix) Bash(pulse-aidd contexte auto-fix) Bash(pulse-aidd contexte cicd) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(pulse-aidd revue *) Bash(pulse-aidd reference *) Bash(pulse-aidd verifier) Bash(pulse-aidd seo *) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd installer-ci) Bash(pulse-aidd installer-hook) Bash(pulse-aidd modele *) Bash(pulse-aidd agent *) Bash(pulse-aidd guide) Bash(pulse-aidd pile contexte *) Bash(git diff *) Bash(git remote -v) Bash(git remote get-url *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd menage) Bash(pulse-aidd menage ecarter *) Bash(pulse-aidd menage garder *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd tests-figes *) Bash(pulse-aidd tests *) Bash(pulse-aidd pret-production) Bash(pulse-aidd verifier-plan *)
+allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd avant-commit) Bash(pulse-aidd contexte perf) Bash(pulse-aidd contexte perf --partie *) Bash(pulse-aidd perf *) Bash(pulse-aidd modele perf/performance.md) Bash(pulse-aidd modele lexique.md) Bash(pulse-aidd modele confidentialite.md) Bash(pulse-aidd qualite *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile contexte perf-code) Bash(pulse-aidd agent perf-auditor) Write(docs/performance/code-*.md) Bash(pulse-aidd sonder *) Bash(git status *) Bash(git log *) Bash(git branch --show-current) Read Glob Grep Write(docs/performance.md) Edit(docs/performance.md) Edit(docs/technical.md) Write(docs/lexique.md) Edit(docs/lexique.md) Bash(pulse-aidd etape *) Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte deploy) Bash(pulse-aidd contexte fix) Bash(pulse-aidd contexte auto-fix) Bash(pulse-aidd contexte cicd) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(pulse-aidd revue *) Bash(pulse-aidd reference *) Bash(pulse-aidd verifier) Bash(pulse-aidd seo *) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd installer-ci) Bash(pulse-aidd installer-hook) Bash(pulse-aidd modele *) Bash(pulse-aidd agent *) Bash(pulse-aidd guide) Bash(pulse-aidd pile contexte *) Bash(git diff *) Bash(git remote -v) Bash(git remote get-url *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd menage) Bash(pulse-aidd menage ecarter *) Bash(pulse-aidd menage garder *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd tests-figes *) Bash(pulse-aidd tests *) Bash(pulse-aidd pret-production) Bash(pulse-aidd verifier-plan *)
 ---
 
-# /pulse:perf – La vitesse vécue par vos visiteurs
+# /pulse:perf – Speed as visitors experience it
 
-## Objectif
+## Goal
 
-Faire vivre à la personne ce que vit son visiteur, puis l'améliorer, chiffres à l'appui. Phrase d'ouverture : « Imaginons un visiteur sur téléphone, en 4G moyenne. Voici ce qu'il vit en ouvrant votre site. »
+Let the user live what their visitor lives, then improve it, with figures to back it up. Opening sentence: « Imaginons un visiteur sur téléphone, en 4G moyenne. Voici ce qu'il vit en ouvrant votre site. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » et la référence « La vitesse vécue par les visiteurs » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte perf` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte perf` and read its whole output, saved file included) throughout the command.
 
-Trois règles valent pour toute la commande : la **source** de chaque chiffre (référence, § 3), la **médiane** et l'instabilité (§ 4), **trois priorités au plus** (« mesurer », étape 5). Demande hors de la vitesse : la renvoyer d'après le § 8 (Frontières).
+Only for `mesurer` and `corriger`, run `pulse-aidd reference perf/performance.md` (for `corriger`, `pulse-aidd reference perf/performance.md perf/corriger.md`) in the message of `pulse-aidd perf cle` (prerequisite 4) and apply it ("the reference" below): the **source** of each figure (§ 3), the **median** and instability (§ 4), outside speed § 8 (Boundaries).
 
-## Contexte
+## Context
 
-Action demandée : `$ARGUMENTS`
+Requested action: `$ARGUMENTS`
 
-Fichiers de cette commande : [references/performance.md](references/performance.md), [references/cle.md](references/cle.md), [assets/performance.md](assets/performance.md), [scripts/perf.js](scripts/perf.js).
+### Choose the action
 
-### Choisir l'action
-
-| Action (sa section porte son nom) | Question de la personne |
+| Action (its section bears its name) | The user's question |
 |---|---|
-| `mesurer` (défaut) | « Mon site est-il rapide ? » |
+| `mesurer` (default) | « Mon site est-il rapide ? » |
 | `corriger` | « Que faut-il changer, et ça a marché ? » |
 | `suivre` | « Mes vrais visiteurs vivent-ils la même chose, et comment le garder ? » |
 | `code <cible>` | « Cette partie est lente : peut-on l'accélérer, chiffres à l'appui ? » |
 
-### Prérequis (toutes les actions)
+### Prerequisites
 
-1. `docs/technical.md` : pile, « Commandes du projet », « Hébergement et mise en ligne » (ligne « Site en ligne »). Absent : proposer `/pulse:tech` et s'arrêter.
-2. Le site à mesurer, construit pour la production (sauf pour `code`) :
-   - **en ligne** : l'adresse de « Adresses » dans `CLAUDE.md` ou de « Site en ligne » ;
-   - **sinon, en local** : la commande « Construire », puis servir le résultat en mode production d'après les consignes du pack de pile ou la documentation officielle de la pile (le mode développement fausse les chiffres). Lancer ce serveur en arrière-plan sur un port libre et noter son numéro de processus ; « Fin » l'arrête.
-   - Ni site en ligne ni code à construire : proposer `/pulse:deploy` ou la première tâche du plan, et s'arrêter.
-3. `docs/performance.md` : s'il existe, le lire (pages suivies, budget, dernière mesure, priorités) ; sinon, il sera créé à partir du modèle `performance.md`.
-4. **La source** : lancer `pulse-aidd perf cle`.
-   - Clé présente et site en ligne : PageSpeed Insights.
-   - Sinon, proposer (AskUserQuestion) : « Mesurer sur ce poste, sans clé (Recommandé pour commencer) » / « Créer ma clé Google d'abord (5 minutes) ». Pour créer la clé : charger `pulse-aidd reference perf/cle.md` et guider une étape à la fois ; la personne colle la clé elle-même dans la fenêtre de son système. Si une clé apparaît dans la conversation, appliquer « Clé compromise » de cette référence.
-   - Mesure sur ce poste : dire une fois qu'elle se compare seulement avec une autre mesure de ce poste.
+1. `docs/technical.md`: stack, « Commandes du projet », « Hébergement et mise en ligne » (line « Site en ligne »). Missing: suggest `/pulse:tech` and stop.
+2. The site to measure, built for production (except for `code`):
+   - **online**: the address in « Adresses » of `CLAUDE.md` or in « Site en ligne »;
+   - **otherwise, locally**: run the « Construire » command, then serve the result in production mode per the stack pack instructions or the stack's official documentation (development mode distorts the figures), in the background on a free port; note its process number, "End" stops it.
+   - Neither an online site nor code to build: suggest `/pulse:deploy` or the plan's first task, and stop.
+3. `docs/performance.md`, if it exists: read it (tracked pages, budget, last measurement, priorities).
+4. **The source** (except for `code`): run `pulse-aidd perf cle`.
+   - Key present and site online: PageSpeed Insights.
+   - Otherwise, offer (AskUserQuestion): « Mesurer sur ce poste, sans clé (Recommandé pour commencer) » / « Créer ma clé Google d'abord (5 minutes) ». To create the key: `pulse-aidd reference perf/cle.md`, one step at a time; the user pastes the key into their system's window themselves. If a key appears in the conversation, apply "Compromised key" from that reference.
+   - Measurement on this machine: say once that it compares only with another one from this machine.
 
-## Processus
+## Process
 
 ### mesurer
 
-1. **Les pages.** Si « Pages suivies » existe dans `docs/performance.md` : la reprendre telle quelle, et proposer d'ajouter une page seulement si un nouveau gabarit est apparu. Sinon : trouver les pages publiques (plan du site `sitemap.xml`, liens de la page d'accueil, « Organisation des fichiers » de `docs/technical.md`, consignes du pack de pile), proposer 3 à 5 pages, **une par gabarit** (accueil, liste, détail, formulaire public), et faire valider la liste (AskUserQuestion, « Recommandé » sur la proposition). Dire en une phrase que les pages réservées aux personnes connectées restent hors mesure.
-2. **Annoncer la durée** : environ 30 secondes par passage, 3 passages par page.
-3. **Mesurer** : `pulse-aidd perf mesurer <adresse>[,<adresse>…] --passages 3 --json docs/performance/mesures/<AAAA-MM-JJ>.json` (ajouter `--source local` pour une mesure sur ce poste ; `--appareil ordinateur` seulement sur demande). Si le fichier du jour existe déjà, suffixer `-2`, `-3`. Une page marquée « Instable » : la remesurer seule avec `--passages 5` avant d'en parler.
-4. **Vrais visiteurs** (clé présente, site en ligne) : `pulse-aidd perf terrain <adresse du site>`. Si la réponse est « Pas encore de données » : l'expliquer comme une étape normale et proposer `/pulse:perf suivre` pour une mesure réelle.
-5. **Choisir 3 priorités au plus**, à partir des diagnostics du passage médian, de la table « Lire les diagnostics de Lighthouse 13 » et des consignes du pack de pile : le plus grand gain d'abord ; compter une fois un diagnostic présent sur plusieurs pages ; signaler le socle normal du framework sans en faire une priorité.
-6. **Présenter**, dans cet ordre :
-   1. une phrase de verdict par page, avec les feux du contenu principal (LCP), de la stabilité (CLS) et des blocages (TBT) ;
-   2. la source et la fiabilité (« Simulation de Google, téléphone moyen en 4G lente, médiane de 3 passages, écart 0,2 s ») ;
-   3. les vrais visiteurs, dans un tableau à part, s'il y en a ;
-   4. les 3 priorités : ce que vit le visiteur, la cause en mots simples, l'élément désigné en langage clair, le gain attendu, qui décide ;
-   5. en secondaire : poids et nombre de requêtes, scores d'accessibilité et de SEO technique (contrôles automatiques seulement), réponse du serveur ;
-   6. la « phrase juste sur Google » de la référence (§ 1).
+1. **The pages.** « Pages suivies » exists in `docs/performance.md`: reuse it, and suggest adding a page only if a new page template has appeared. Otherwise: find the public pages (`sitemap.xml`, home page links, « Organisation des fichiers » of `docs/technical.md`, stack pack instructions), propose 3 to 5 pages, **one per page template** (home, list, detail, public form), and have the list validated (AskUserQuestion, « Recommandé » on the proposal). Pages reserved for signed-in people are not measured: say so.
+2. **Announce the duration**: about 30 seconds per run, 3 runs per page.
+3. **Measure**: `pulse-aidd perf mesurer <adresse>[,<adresse>…] --passages 3 --json docs/performance/mesures/<AAAA-MM-JJ>.json` (add `--source local` for a measurement on this machine; `--appareil ordinateur` only on request). If the day's file already exists, add the suffix `-2`, `-3`. A page marked « Instable »: measure it again alone with `--passages 5` before discussing it.
+4. **Real visitors** (key present, site online): `pulse-aidd perf terrain <adresse du site>`. « Pas encore de données »: normal for a recent or little-visited site; suggest `/pulse:perf suivre` for a real measurement.
+5. **Choose 3 priorities at most**, from the median run's diagnostics, the reference (§ 5) and the stack pack instructions: largest gain first; count a diagnostic present on several pages once; mention the framework's normal baseline without making it a priority.
+6. **Present**, in this order:
+   1. one verdict sentence per page, with the lights for main content (LCP), stability (CLS) and blocking (TBT);
+   2. source and reliability (« Simulation de Google, téléphone moyen en 4G lente, médiane de 3 passages, écart 0,2 s »);
+   3. real visitors, in a separate table, if there are any;
+   4. the 3 priorities: what the visitor lives, the cause in simple words, the element named in plain language, the expected gain, who decides;
+   5. as secondary: weight and number of requests, accessibility and technical SEO scores (automatic checks only), server response;
+   6. the "accurate sentence about Google" (reference, § 1).
 
-   Pour le profil « Développeur » : ajouter les identifiants des diagnostics et les valeurs brutes.
-7. **Lexique** : y noter LCP, CLS, INP, Core Web Vitals, simulation (laboratoire) et vrais visiteurs (terrain), avec les images du quotidien de la référence.
-8. **Écrire `docs/performance.md`** (modèle `performance.md`) : « Pages suivies », « Dernière mesure », « Vrais visiteurs », « Priorités », une ligne d'« Historique ». Garder le budget existant. Montrer le résumé avant d'écrire.
+   For the « Développeur » profile: add the diagnostic identifiers and raw values.
+7. **Lexicon**: LCP, CLS, INP, Core Web Vitals, simulation (lab), real visitors (field), with the reference's images.
+8. **Write `docs/performance.md`** (missing: show `pulse-aidd modele perf/performance.md` only when writing it): « Pages suivies », « Dernière mesure », « Vrais visiteurs », « Priorités », one « Historique » row. Keep the existing budget. Show the summary before writing.
 
-Prochaine étape : `/pulse:perf corriger` s'il y a une priorité, sinon `/pulse:perf suivre`.
+Next step: `/pulse:perf corriger` if there is a priority, otherwise `/pulse:perf suivre`.
 
 ### corriger
 
-**Prérequis** : une mesure avec des priorités (`docs/performance.md`, « Priorités », et son JSON dans `docs/performance/mesures/`). Sinon, faire « mesurer » d'abord.
-
-1. **Choisir** : présenter les priorités « à faire » (AskUserQuestion, plusieurs choix possibles, toutes recommandées si Pulse les corrige seul). Pour une priorité qui relève d'un choix de la personne (outil tiers, police, vidéo d'accueil, hébergement) : présenter 2 ou 3 options avec leurs conséquences, et laisser décider.
-2. **Point de comparaison** :
-   - source PageSpeed Insights : la dernière mesure sert d'« avant » ;
-   - source locale : mesurer d'abord l'« avant » sur ce poste, construction de production actuelle, `--passages 5 --json docs/performance/mesures/<AAAA-MM-JJ>-avant.json`.
-3. **Corriger** : appliquer les règles de qualité (`pulse-aidd qualite clean-code`, puis `pulse-aidd qualite composants`, chaque sortie lue en entier), les consignes « Pack de pile » et la documentation officielle de la pile ; changer seulement ce que demande la priorité. Lancer ensuite les contrôles automatiques et la commande « Construire » de « Commandes du projet », et corriger toute erreur avant d'aller plus loin.
-4. **Mesurer l'« après »** :
-   - source locale : servir la nouvelle construction, puis `pulse-aidd perf mesurer … --source local --passages 5 --json docs/performance/mesures/<AAAA-MM-JJ>-apres.json` ;
-   - source PageSpeed Insights : enregistrer (`pulse-aidd etape commit --sans-communes`, puis `pulse-aidd reference regles-taches.md` et `pulse-aidd reference regles-realisation.md` (trois appels séparés, chaque sortie lue en entier), argument `push`), mettre en ligne avec l'accord de la personne (`pulse-aidd etape deploy --sans-communes`), vérifier avec `pulse-aidd sonder <adresse>`, puis mesurer avec `--passages 5`.
-5. **Comparer** : `pulse-aidd perf comparer <avant.json> <apres.json>`. Annoncer une amélioration seulement sur les lignes « mieux » ; « dans le bruit » se dit tel quel, avec la proposition de remesurer.
-6. **Écrire** dans `docs/performance.md` : statut de chaque priorité (« corrigé le … », ou « écarté : raison »), « Dernière mesure », une ligne d'« Historique » avec l'avant/après. Proposer `/pulse:commit` pour le code et le document, puis la mise en ligne si elle reste à faire.
-7. Placer le **rapport de réalisation** des règles communes avant le bloc de fin : la preuve d'une correction est la ligne « mieux » de `pulse-aidd perf comparer`.
-
-Prochaine étape : `/pulse:perf suivre` si la mesure réelle ou le budget manquent.
+Follow `perf/corriger.md`, loaded at the start with the reference; for a site measured online, it chains `pulse-aidd etape commit --sans-communes` and `pulse-aidd etape deploy --sans-communes`.
 
 ### suivre
 
-Proposer trois volets facultatifs, un par un (AskUserQuestion).
+Offer three optional parts, one by one (AskUserQuestion).
 
-1. **Mesure réelle chez les visiteurs.** Avec un pack de pile : `pulse-aidd pile recette mesure-reelle` ; sinon, la documentation officielle de la pile et de la bibliothèque `web-vitals`. Présenter les options de la recette avec leurs limites, et laisser choisir. Mettre à jour la mention de confidentialité du site (modèle : `pulse-aidd modele confidentialite.md`) avec l'outil choisi et ce qu'il recueille. Le code passe ensuite par `/pulse:commit` et `/pulse:deploy`.
-2. **Tendance des vrais visiteurs** (clé présente, site en ligne) : `pulse-aidd perf terrain <adresse du site> --historique`. Résumer en une phrase par mesure.
-3. **Budget et vérification automatique.**
-   - Proposer un budget à partir de la dernière mesure (§ « Le budget » de la référence), le faire valider, l'écrire dans « Budget » de `docs/performance.md`, puis le vérifier : `pulse-aidd perf budget <dernière mesure.json> docs/performance.md`.
-   - Proposer la vérification automatique de la vitesse : `pulse-aidd reference perf/ci-vitesse.md`, lancé au moment de la proposer.
-   - Montrer le fichier de CI complet, l'écrire avec accord, essayer les deux commandes en local, puis l'enregistrer et l'envoyer par les trois appels de « corriger », étape 4 (argument `push`). Mettre à jour « Mesure réelle et suivi » de `docs/performance.md` et la ligne CI de `docs/technical.md`.
+1. **Real measurement with visitors.** With a stack pack: `pulse-aidd pile recette mesure-reelle`; otherwise, the official documentation of the stack and of the `web-vitals` library. Present the options with their limits; the user chooses. Update the site's privacy notice (template: `pulse-aidd modele confidentialite.md`) with the chosen tool and what it collects. The code then goes through `/pulse:commit` and `/pulse:deploy`.
+2. **Real visitor trend** (key present, site online): `pulse-aidd perf terrain <adresse du site> --historique`. Summarize in one sentence per measurement.
+3. **Budget and automatic check.**
+   - Propose a budget from the last measurement (`pulse-aidd reference perf/budget.md`), have it validated, write it in « Budget » of `docs/performance.md`, then check it: `pulse-aidd perf budget <dernière mesure.json> docs/performance.md`.
+   - Offer the automatic speed check: `pulse-aidd reference perf/ci-vitesse.md`, run when offering it.
+   - Show the complete CI file, write it with agreement, try both commands locally, then commit and send it (`pulse-aidd etape commit --sans-communes` and `pulse-aidd reference regles-taches.md regles-realisation.md`, two calls in the same message; argument `push`). Update « Mesure réelle et suivi » of `docs/performance.md` and the CI line of `docs/technical.md`.
 
 ### code
 
-Au début, charger `pulse-aidd reference perf/code.md` (procédure, seuil, rapport), puis dire : « On mesure d'abord ; on garde une optimisation seulement si elle se voit dans les chiffres. »
+At the start, in the message that reads `docs/technical.md`, run `pulse-aidd reference perf/mode-code.md perf/code.md` and follow the first with the rules of the second.
 
-1. **La cible et la métrique** : la cible donnée, sinon la demander (« Qu'est-ce qui vous paraît lent ? »). L'objectif vient de la spec quand elle en donne un (ligne « Performance » d'une tâche du plan), sinon de la personne (AskUserQuestion, une proposition chiffrée recommandée).
-2. **Mesurer** : lancer le sous-agent `pulse:perf-auditor`, mode `mesurer`, avec la cible, la métrique et l'objectif (sans sous-agent : `pulse-aidd agent perf-auditor`, consignes appliquées soi-même, sans modifier le projet). Présenter en 3 lignes la mesure de départ (médiane, écart), le goulot et l'optimisation proposée. S'il répond « Rien d'utile à optimiser » : le dire et passer à l'étape 5.
-3. **Appliquer**, avec l'accord de la personne : une seule optimisation, par `pulse:implementer` (une correction, famille `clean-code`, l'optimisation et son fichier dans le message), puis les contrôles automatiques et les tests de « Commandes du projet ».
-4. **Contrôler** : `pulse:perf-auditor`, mode `controler`, avec le rapport de départ. S'il répond « Retirer » (gain sous le seuil pour un code plus compliqué, gain dans le bruit, test en échec) : le dire avec les chiffres, puis remettre le code d'avant avec l'accord de la personne.
-5. **Écrire** le rapport `docs/performance/code-<AAAA-MM-JJ>.md` (modèle : `perf/code.md` § 4) et une ligne d'« Historique » dans `docs/performance.md` s'il existe. Proposer `/pulse:commit`.
+### End
 
-Une seconde optimisation repasse par les étapes 2 à 5.
+Stop the local server started for the measurement, and only it (its process number). Finish with the command's end block, citing the source and median of the measurements presented.
 
-### Fin
+## Examples
 
-Si un serveur local a été lancé pour la mesure : l'arrêter, lui seul (son numéro de processus). Terminer avec le bloc de fin de commande, en citant la source et la médiane des mesures présentées.
+- `/pulse:perf`: 3 to 5 pages of the site measured as on an average phone, one verdict sentence per page and 3 priorities at most, recorded in `docs/performance.md`.
+- `/pulse:perf corriger`: the user chooses the priorities; after the fix, the before/after comparison announces only what is really better.
+- `/pulse:perf code src/features/factures`: the speed of this part measured first, a single optimization proposed, then kept only if the figures justify it.
+- `/pulse:perf suivre`: a budget proposed from the last measurement, then, if the user accepts, an automatic weekly check.
 
-## Exemples
-
-- `/pulse:perf` : 3 à 5 pages de votre site mesurées comme sur un téléphone moyen, une phrase de verdict par page et 3 priorités au plus, notées dans `docs/performance.md`.
-- `/pulse:perf corriger` : vous choisissez les priorités ; après la correction, la comparaison avant/après annonce seulement ce qui va vraiment mieux.
-- `/pulse:perf code src/features/factures` : la vitesse de cette partie mesurée d'abord, une seule optimisation proposée, puis gardée seulement si les chiffres la justifient.
-- `/pulse:perf suivre` : un budget proposé à partir de la dernière mesure, puis, si vous l'acceptez, une vérification automatique chaque semaine.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte perf --partie 1`
 
 !`pulse-aidd contexte perf --partie 2`
-
-Ce contexte contient aussi « La vitesse vécue par les visiteurs », « Modèle : docs/performance.md » et « Modèle : docs/lexique.md » ; les autres références et modèles se chargent à leur étape. Si ce contexte est absent, lancer `pulse-aidd contexte perf` et lire sa sortie en entier, fichier enregistré compris.

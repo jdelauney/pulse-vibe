@@ -1,28 +1,28 @@
-# Le code existant : ce qui sert, ce qui ne sert plus
+# Existing code: what is used, what no longer is
 
-Un projet repris garde souvent d'anciennes versions à côté du code qui sert : les nommer évite de prendre modèle sur la mauvaise. Faire ce relevé en lecture seule ; une suppression se décide plus tard, avec la personne.
+Naming the old versions kept beside the code in use avoids copying the wrong one. Do this survey read-only; deletions are decided later, with the user.
 
-## 1. Classer les zones
+## 1. Classify the zones
 
-Une zone = un dossier, ou un fichier qui a un rôle propre. Regarder d'abord les doublons (deux dossiers, deux écrans ou deux fonctions pour le même usage), les noms comme `old`, `v2`, `backup` ou `copie`, et ce que l'application ouvre au démarrage. Dix zones au plus, les plus utiles à la suite.
+A zone = a folder, or a file with its own role. Look first at duplicates (two folders, screens or functions for the same use), names like `old`, `v2`, `backup` or `copie`, and what the application opens at startup. Ten zones at most, the most useful for what follows.
 
-| État | Ce que cela veut dire | Preuve attendue |
+| State | Meaning | Expected proof |
 |---|---|---|
-| **en service** | l'application l'utilise | le fichier qui l'appelle, ou l'adresse qui l'ouvre |
-| **ancien** | encore présent, remplacé par une autre zone | la zone qui le remplace, et ce qui l'utilise encore |
-| **jamais branché** | écrit ou annoncé, sans rien qui l'utilise | la recherche faite (nom du fichier, de ce qu'il exporte, de son adresse), sans résultat |
+| « en service » | the application uses it | the file that calls it, or the address that opens it |
+| « ancien » | still present, replaced by another zone | the zone that replaces it, and what still uses it |
+| « jamais branché » | written or announced, with nothing using it | the search done (file name, its exports, its address), without result |
 
-- Chercher aussi hors des imports : adresses écrites en texte, réglages, `package.json` ou son équivalent, tâches planifiées, dossiers lus automatiquement par le framework.
-- Avec un pack de pile déclaré, `pulse-aidd impact <fichier>` donne ce qui utilise un fichier.
-- Preuve incomplète : écrire « à confirmer » et poser la question.
+- Search beyond imports: addresses written as text, settings, `package.json` or its equivalent, scheduled tasks, folders the framework reads automatically.
+- With a declared stack pack, `pulse-aidd impact <fichier>` gives what uses a file.
+- Incomplete proof: write « à confirmer » and ask.
 
-## 2. Faire confirmer
+## 2. Get confirmation
 
-Ajouter les zones « ancien », « jamais branché » et « à confirmer » à la présentation de la pile observée, en mots simples : « Le dossier `src/old` semble remplacé par `src/factures` : est-ce exact ? ». Demander aussi ce qui utilise l'application de l'extérieur (un autre site, un tableur, une tâche automatique) : le code ne le montre pas.
+Add the « ancien », « jamais branché » and « à confirmer » zones to the presentation of the observed stack, in simple words: « Le dossier `src/old` semble remplacé par `src/factures` : est-ce exact ? ». Also ask what uses the application from outside (another site, a spreadsheet, an automatic task): the code does not show it.
 
-## 3. Écrire dans `docs/technical.md`
+## 3. Write in `docs/technical.md`
 
-Juste après « Organisation des fichiers » :
+Right after « Organisation des fichiers »:
 
 ```markdown
 ## Code existant
@@ -37,4 +37,4 @@ Juste après « Organisation des fichiers » :
 Utilisé de l'extérieur : <service et adresse appelée, ou « rien, d'après la personne »>
 ```
 
-Tout le code est en service : écrire seulement « Tout le code relevé est en service. » sous le titre.
+All the code is in service: write only « Tout le code relevé est en service. » under the title.

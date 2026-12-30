@@ -1,15 +1,15 @@
-### 13. Les tests de la recette `connexion`
+### 13. The tests of the recipe `connexion`
 
-Avec la vérification d'adresse, `src/adapters/auth/__tests__/auth.adapter.test.ts` change à cinq endroits :
+With address verification, `src/adapters/auth/__tests__/auth.adapter.test.ts` changes in five places:
 
-1. Importer `user` en plus de `account` :
+1. Import `user` as well as `account`:
 
 <!-- remplacer-ligne: src/adapters/auth/__tests__/auth.adapter.test.ts début: import { account } from -->
 ```ts
 import { account, user } from "@src/db/compte/auth.table";
 ```
 
-2. `creerAuth` exige `envoyeur` (un `EnvoyeurEmail`) : passer une doublure dans `optionsDeTest`, pour qu'aucun e-mail ne parte pendant les tests.
+2. `creerAuth` requires `envoyeur` (an `EnvoyeurEmail`): pass a double in `optionsDeTest`, so that no e-mail leaves during the tests.
 
 <!-- remplacer: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -22,7 +22,7 @@ const optionsDeTest = {
 };
 ```
 
-3. Dans `inscrireCamille`, confirmer l'adresse après l'inscription :
+3. In `inscrireCamille`, confirm the address after the sign-up:
 
 <!-- remplacer: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -43,7 +43,7 @@ const optionsDeTest = {
   }
 ```
 
-4. Le test « une deuxième inscription avec la même adresse est refusée » change : la deuxième inscription reçoit la même réponse que la première. Le remplacer :
+4. The test « une deuxième inscription avec la même adresse est refusée » changes: the second sign-up gets the same answer as the first. Replace it:
 
 <!-- remplacer: src/adapters/auth/__tests__/auth.adapter.test.ts -->
 ```ts
@@ -58,18 +58,18 @@ const optionsDeTest = {
   });
 ```
 
-puis le renommer :
+then rename it:
 
 <!-- remplacer-ligne: src/adapters/auth/__tests__/auth.adapter.test.ts début: it("US-XXX-2 – une deuxième inscription avec la même adresse est refusée" -->
 ```ts
   it("US-XXX-2 – une deuxième inscription avec la même adresse ne crée pas de second compte", async () => {
 ```
 
-5. Le lien de confirmation reçu par e-mail rouvre `/verify-email` :
+5. The confirmation link received by e-mail reopens `/verify-email`:
 
 <!-- remplacer-ligne: src/adapters/auth/__tests__/auth.adapter.test.ts début: const OUVERTS = -->
 ```ts
   const OUVERTS = ["/error", "/get-session", "/ok", "/verify-email"];
 ```
 
-Dans la spec, l'exemple « Une adresse déjà utilisée est refusée » de la recette `connexion` devient : « Une adresse déjà utilisée reçoit la même réponse, sans second compte ».
+In the spec, the example « Une adresse déjà utilisée est refusée » of the recipe `connexion` becomes: « Une adresse déjà utilisée reçoit la même réponse, sans second compte ».

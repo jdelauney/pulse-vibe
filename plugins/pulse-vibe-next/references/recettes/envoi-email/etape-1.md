@@ -1,4 +1,4 @@
-### 1. Mailpit et les variables
+### 1. Mailpit and the variables
 
-Lancez `mailpit`, ouvrez http://localhost:8025 (la boîte est vide). Remplissez `.env` avec les valeurs « En local », complétez `src/config/env.ts`, `tests/helpers/env-de-test.ts` et `.env.example`.
+Start `mailpit`, open http://localhost:8025 (the mailbox is empty). Fill `.env` with the "Locally" values; complete `src/config/env.ts`, `tests/helpers/env-de-test.ts` and `.env.example`.
 

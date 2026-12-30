@@ -1,27 +1,27 @@
-# Recette : connexion
+# Recipe: connexion
 
-> Quand l'utiliser : l'application a des comptes : inscription par e-mail, connexion, mot de passe, déconnexion, pages réservées.
+> When to use: the application has accounts: email sign-up, sign-in, password, sign-out, reserved pages.
 
-## Prérequis
+## Prerequisites
 
-- Le squelette du pack est en place (`pulse-aidd pile squelette`) : `src/db/db-client.ts` (`getDb()`, type `Db`), `drizzle.config.ts` (lit `src/db/*/*.table.ts`), `src/config/env.ts` (objet `env`, t3 env), `src/lib/logger.ts`, `src/lib/safe-action.ts` (`actionPublique`), `tests/helpers/base-de-test.ts` (`creerBaseDeTest()`).
-- La base du projet existe, avec ses adresses dans `.env` : `DATABASE_URL` (Neon : adresse « pooled », avec `-pooler`) et, sauf MariaDB, `DATABASE_URL_DIRECT` (adresse directe).
-- Paquets : ceux du squelette (`drizzle-orm`, `drizzle-kit`, `next-safe-action`, `zod`, `@tanstack/react-form`, `sonner`), plus `better-auth` à sa dernière version : `npm install better-auth` (recette vérifiée avec 1.7.25), qui contient l'adaptateur Drizzle (`better-auth/adapters/drizzle`).
-- Composants shadcn du squelette : `button`, `field`, `input`, `sonner`. Le layout racine (`app/layout.tsx`) affiche `<Toaster />` (`@src/components/ui/sonner`) ; s'il manque, l'ajouter après `{children}`.
-- `vitest.config.ts` remplace `server-only` par un module vide (alias `"server-only"` → `tests/helpers/server-only-vide.ts`). Si l'alias manque, l'ajouter, ou écrire `vi.mock("server-only", () => ({}))` en tête de chaque test qui importe `@src/db`.
-- **Sans e-mail** : cette recette ne vérifie pas les adresses et n'offre pas « mot de passe oublié ». La personne change son mot de passe depuis « Mon compte », une fois connectée. La recette `email` ajoutera les deux.
+- The pack skeleton is in place (`pulse-aidd pile squelette`): `src/db/db-client.ts` (`getDb()`, type `Db`), `drizzle.config.ts` (reads `src/db/*/*.table.ts`), `src/config/env.ts` (`env` object, t3 env), `src/lib/logger.ts`, `src/lib/safe-action.ts` (`actionPublique`), `tests/helpers/base-de-test.ts` (`creerBaseDeTest()`).
+- The project database exists, with its addresses in `.env`: `DATABASE_URL` (Neon: the "pooled" address, with `-pooler`) and, except MariaDB, `DATABASE_URL_DIRECT` (direct address).
+- Packages: those of the skeleton (`drizzle-orm`, `drizzle-kit`, `next-safe-action`, `zod`, `@tanstack/react-form`, `sonner`), plus the latest `better-auth`: `npm install better-auth` (recipe checked with 1.7.25), which includes the Drizzle adapter (`better-auth/adapters/drizzle`).
+- Skeleton shadcn components: `button`, `field`, `input`, `sonner`. The root layout (`app/layout.tsx`) renders `<Toaster />` (`@src/components/ui/sonner`); if missing, add it after `{children}`.
+- `vitest.config.ts` replaces `server-only` with an empty module (alias `"server-only"` → `tests/helpers/server-only-vide.ts`). If the alias is missing, add it, or write `vi.mock("server-only", () => ({}))` at the top of each test that imports `@src/db`.
+- **Without email**: this recipe does not verify addresses and offers no « mot de passe oublié ». The user changes their password from « Mon compte », once signed in. The `email` recipe adds both.
 
-## Variables d'environnement
+## Environment variables
 
-| Nom | Où | Valeur |
+| Name | Where | Value |
 |---|---|---|
-| `BETTER_AUTH_SECRET` | `.env`, Vercel (Production et Preview) | 32 caractères au moins, tirés au hasard, une valeur différente par environnement : `pulse-aidd secrets generer BETTER_AUTH_SECRET` (`.env`), puis `pulse-aidd secrets generer BETTER_AUTH_SECRET --envoyer production,preview --sans-local` (Vercel). Rien n'est affiché. |
-| `BETTER_AUTH_SECRETS` | facultative, ajoutée lors d'une rotation | Forme versionnée `2:<nouvelle>,1:<ancienne>` (better-auth 1.5 et plus), lue directement par better-auth : voir `/pulse:secrets renouveler BETTER_AUTH_SECRET`. Absente au départ. |
-| `BETTER_AUTH_URL` | `.env`, Vercel | Adresse du site : `http://localhost:3000` en local, `https://<projet>.vercel.app` (ou le domaine) en production. Avec un autre `PORT`, l'adapter (par exemple `http://localhost:3001`). |
-| `DATABASE_URL` | déjà là | Base, pour l'application |
-| `DATABASE_URL_DIRECT` | déjà là | Sauf MariaDB : adresse directe (drizzle-kit) |
+| `BETTER_AUTH_SECRET` | `.env`, Vercel (Production and Preview) | At least 32 random characters, a different value per environment: `pulse-aidd secrets generer BETTER_AUTH_SECRET` (`.env`), then `pulse-aidd secrets generer BETTER_AUTH_SECRET --envoyer production,preview --sans-local` (Vercel). Nothing is displayed. |
+| `BETTER_AUTH_SECRETS` | optional, added during a rotation | Versioned form `2:<nouvelle>,1:<ancienne>` (better-auth 1.5 and later), read directly by better-auth: see `/pulse:secrets renouveler BETTER_AUTH_SECRET`. Absent at first. |
+| `BETTER_AUTH_URL` | `.env`, Vercel | Site address: `http://localhost:3000` locally, `https://<projet>.vercel.app` (or the domain) in production. With another `PORT`, adapt it (for example `http://localhost:3001`). |
+| `DATABASE_URL` | already there | Database, for the application |
+| `DATABASE_URL_DIRECT` | already there | Except MariaDB: direct address (drizzle-kit) |
 
-Ajoutez les deux nouveaux noms à `.env.example`, **sans valeur** :
+Add the two new names to `.env.example`, **without a value**:
 
 <!-- ajout: .env.example -->
 ```
@@ -29,70 +29,70 @@ BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
 ```
 
-`pulse-aidd secrets generer` écrit le secret dans `.env` (et l'envoie à Vercel avec `--envoyer`) sans jamais l'afficher. Laisser de côté les générateurs qui affichent leur résultat (`npx auth secret`, `openssl rand`) : le secret passerait par la conversation.
+Generate the secret only with `pulse-aidd secrets generer`. Leave aside the generators that display their result (`npx auth secret`, `openssl rand`): the secret would go through the conversation.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/config/env.ts` (modifié) | Ajoute `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` et, facultative, `BETTER_AUTH_SECRETS` |
-| `.env.example`, `tests/helpers/env-de-test.ts` (modifiés) | Les deux nouveaux noms, sans valeur ; leurs valeurs de test |
-| `src/db/compte/auth.table.ts` | Tables `user`, `session`, `account`, `verification` (sortie de la CLI better-auth) |
-| `drizzle/<numéro>_<nom>.sql` | Migration générée |
-| `src/core/compte/mot-de-passe-compromis.port.ts` | Interface `DetecteurMotsDePasseCompromis` |
-| `src/adapters/hibp/hibp.adapter.ts` | Classe `HibpMotDePasseAdapter` : Have I Been Pwned par k-anonymat, 3 secondes au plus |
-| `src/adapters/auth/mot-de-passe-compromis.ts` | `refuserMotDePasseCompromis` : la règle branchée sur better-auth |
-| `src/adapters/auth/auth.adapter.ts` | better-auth côté serveur : `creerAuth(db, options)`, `getAuth()`, `enTetesDeSession()`, chemins HTTP fermés |
-| `src/lib/auth-client.ts` | Client better-auth pour React (lecture de session côté navigateur) |
-| `app/api/auth/[...all]/route.ts` | Adresse HTTP de better-auth |
-| `tests/securite.test.ts` (modifié) | Route de better-auth dans `ROUTES_SANS_ORIGINE` |
-| `src/lib/safe-action.ts` (modifié) | Ajoute `actionConnectee` |
-| `src/features/compte/queries/utilisateur-connecte.query.ts` | `utilisateurConnecte()` pour les pages |
-| `src/features/compte/schemas/compte.schema.ts` | Schémas Zod partagés formulaire / action |
-| `src/features/compte/constants/messages.ts` | Message « mot de passe compromis » |
-| `src/features/compte/actions/inscrire.action.ts` | Action `inscrire` |
-| `src/features/compte/actions/connecter.action.ts` | Action `connecter` |
-| `src/features/compte/actions/changer-mot-de-passe.action.ts` | Action `changerMotDePasse` |
-| `src/features/compte/actions/deconnecter.action.ts` | Action `deconnecter` |
-| `src/features/compte/components/sections/formulaire-inscription.tsx` | Champs et validation de l'inscription |
-| `src/features/compte/components/sections/formulaire-connexion.tsx` | Champs et validation de la connexion |
-| `src/features/compte/components/sections/formulaire-mot-de-passe.tsx` | Champs et validation du changement de mot de passe |
-| `src/features/compte/components/containers/inscription.container.tsx` | Branche `inscrire` sur le formulaire d'inscription |
-| `src/features/compte/components/containers/connexion.container.tsx` | Branche `connecter` sur le formulaire de connexion |
-| `src/features/compte/components/containers/mot-de-passe.container.tsx` | Branche `changerMotDePasse` sur son formulaire, message de réussite |
-| `src/features/compte/components/containers/bouton-deconnexion.container.tsx` | Bouton « Se déconnecter » |
-| `src/features/compte/components/containers/compte.container.tsx` | Contenu de « Mon compte » : lit la personne connectée |
-| `app/(public)/inscription/page.tsx` | Page publique d'inscription |
-| `app/(public)/connexion/page.tsx` | Page publique de connexion |
-| `app/(connecte)/layout.tsx` | Pages connectées hors de Google (`noindex`) |
-| `app/(connecte)/compte/page.tsx` | Page « Mon compte » |
-| `proxy.ts` | Renvoi rapide vers `/connexion` sans cookie de session |
-| `next.config.ts` (modifié) | Pages connectées et session dans `cheminsPrives` (sans cache) |
-| `src/adapters/auth/__tests__/auth.adapter.test.ts` | Tests d'intégration better-auth + PGlite |
-| `src/adapters/hibp/__tests__/hibp.adapter.test.ts` | Tests de l'adapter, service simulé |
-| `tests/pages-connectees.test.ts` | Échoue si une page de `app/(connecte)/` ne lit pas la session dans un container |
-| `src/features/compte/schemas/__tests__/compte.schema.test.ts` | Tests unitaires des schémas |
-| `e2e/aides/connexion.ts` | Aide Playwright `connecterNouvelUtilisateur(page)` |
-| `e2e/compte.spec.ts` | Parcours de bout en bout |
-| `e2e/securite.spec.ts` (modifié) | Pages de connexion et d'inscription sans violation de la CSP |
+| `src/config/env.ts` (modified) | Adds `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and, optional, `BETTER_AUTH_SECRETS` |
+| `.env.example`, `tests/helpers/env-de-test.ts` (modified) | The two new names, without a value; their test values |
+| `src/db/compte/auth.table.ts` | Tables `user`, `session`, `account`, `verification` (better-auth CLI output) |
+| `drizzle/<numéro>_<nom>.sql` | Generated migration |
+| `src/core/compte/mot-de-passe-compromis.port.ts` | `DetecteurMotsDePasseCompromis` interface |
+| `src/adapters/hibp/hibp.adapter.ts` | `HibpMotDePasseAdapter` class: Have I Been Pwned through k-anonymity, 3 seconds at most |
+| `src/adapters/auth/mot-de-passe-compromis.ts` | `refuserMotDePasseCompromis`: the rule plugged into better-auth |
+| `src/adapters/auth/auth.adapter.ts` | better-auth on the server: `creerAuth(db, options)`, `getAuth()`, `enTetesDeSession()`, closed HTTP paths |
+| `src/lib/auth-client.ts` | better-auth client for React (session read in the browser) |
+| `app/api/auth/[...all]/route.ts` | better-auth HTTP address |
+| `tests/securite.test.ts` (modified) | better-auth route in `ROUTES_SANS_ORIGINE` |
+| `src/lib/safe-action.ts` (modified) | Adds `actionConnectee` |
+| `src/features/compte/queries/utilisateur-connecte.query.ts` | `utilisateurConnecte()` for pages |
+| `src/features/compte/schemas/compte.schema.ts` | Zod schemas shared by form and action |
+| `src/features/compte/constants/messages.ts` | Compromised password message |
+| `src/features/compte/actions/inscrire.action.ts` | `inscrire` action |
+| `src/features/compte/actions/connecter.action.ts` | `connecter` action |
+| `src/features/compte/actions/changer-mot-de-passe.action.ts` | `changerMotDePasse` action |
+| `src/features/compte/actions/deconnecter.action.ts` | `deconnecter` action |
+| `src/features/compte/components/sections/formulaire-inscription.tsx` | Sign-up fields and validation |
+| `src/features/compte/components/sections/formulaire-connexion.tsx` | Sign-in fields and validation |
+| `src/features/compte/components/sections/formulaire-mot-de-passe.tsx` | Password change fields and validation |
+| `src/features/compte/components/containers/inscription.container.tsx` | Wires `inscrire` to the sign-up form |
+| `src/features/compte/components/containers/connexion.container.tsx` | Wires `connecter` to the sign-in form |
+| `src/features/compte/components/containers/mot-de-passe.container.tsx` | Wires `changerMotDePasse` to its form, success message |
+| `src/features/compte/components/containers/bouton-deconnexion.container.tsx` | « Se déconnecter » button |
+| `src/features/compte/components/containers/compte.container.tsx` | Content of « Mon compte »: reads the signed-in user |
+| `app/(public)/inscription/page.tsx` | Public sign-up page |
+| `app/(public)/connexion/page.tsx` | Public sign-in page |
+| `app/(connecte)/layout.tsx` | Signed-in pages kept out of Google (`noindex`) |
+| `app/(connecte)/compte/page.tsx` | « Mon compte » page |
+| `proxy.ts` | Quick redirect to `/connexion` without a session cookie |
+| `next.config.ts` (modified) | Signed-in pages and session in `cheminsPrives` (no cache) |
+| `src/adapters/auth/__tests__/auth.adapter.test.ts` | better-auth + PGlite integration tests |
+| `src/adapters/hibp/__tests__/hibp.adapter.test.ts` | Adapter tests, simulated service |
+| `tests/pages-connectees.test.ts` | Fails if a page of `app/(connecte)/` does not read the session in a container |
+| `src/features/compte/schemas/__tests__/compte.schema.test.ts` | Schema unit tests |
+| `e2e/aides/connexion.ts` | Playwright helper `connecterNouvelUtilisateur(page)` |
+| `e2e/compte.spec.ts` | End-to-end journey |
+| `e2e/securite.spec.ts` (modified) | Sign-in and sign-up pages without CSP violation |
 
-## Étapes
+## Steps
 
 <!-- commande: npm install better-auth -->
 
-- Étape 1 – Les variables validées : `pulse-aidd pile recette connexion etape 1`
-- Étape 2 – Les tables de better-auth et leur migration : `pulse-aidd pile recette connexion etape 2`
-- Étape 3 – better-auth côté serveur : `pulse-aidd pile recette connexion etape 3`
-- Étape 4 – Le client React et la route de better-auth : `pulse-aidd pile recette connexion etape 4`
-- Étape 5 – Le client d'action « connecté » : `pulse-aidd pile recette connexion etape 5`
-- Étape 6 – La personne connectée, côté pages : `pulse-aidd pile recette connexion etape 6`
-- Étape 7 – Les schémas partagés : `pulse-aidd pile recette connexion etape 7`
-- Étape 8 – Les actions : `pulse-aidd pile recette connexion etape 8`
-- Étape 9 – Les formulaires : sections (TanStack Form + Field) : `pulse-aidd pile recette connexion etape 9`
-- Étape 10 – Les containers : actions branchées, session lue : `pulse-aidd pile recette connexion etape 10`
-- Étape 11 – Les pages : `pulse-aidd pile recette connexion etape 11`
-- Étape 12 – Le renvoi rapide vers la connexion (`proxy.ts`) : `pulse-aidd pile recette connexion etape 12`
-## Scénarios Gherkin à ajouter à la spec
+- Step 1 – The validated variables: `pulse-aidd pile recette connexion etape 1`
+- Step 2 – The better-auth tables and their migration: `pulse-aidd pile recette connexion etape 2`
+- Step 3 – better-auth on the server: `pulse-aidd pile recette connexion etape 3`
+- Step 4 – The React client and the better-auth route: `pulse-aidd pile recette connexion etape 4`
+- Step 5 – The signed-in action client: `pulse-aidd pile recette connexion etape 5`
+- Step 6 – The signed-in user, on the page side: `pulse-aidd pile recette connexion etape 6`
+- Step 7 – The shared schemas: `pulse-aidd pile recette connexion etape 7`
+- Step 8 – The actions: `pulse-aidd pile recette connexion etape 8`
+- Step 9 – The forms: sections (TanStack Form + Field): `pulse-aidd pile recette connexion etape 9`
+- Step 10 – The containers: actions wired, session read: `pulse-aidd pile recette connexion etape 10`
+- Step 11 – The pages: `pulse-aidd pile recette connexion etape 11`
+- Step 12 – The quick redirect to sign-in (`proxy.ts`): `pulse-aidd pile recette connexion etape 12`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -204,7 +204,7 @@ Fonctionnalité: Compte personnel
       Et l'adresse « /compte » renvoie vers la connexion
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 > US terminée quand : une personne crée son compte, se connecte, change son mot de passe et se déconnecte ; « Mon compte » est inaccessible sans session.
 
@@ -243,55 +243,49 @@ Fonctionnalité: Compte personnel
   - Attention : la protection contre les essais répétés de mot de passe vient de la recette `limite` ; appliquez-la avant d'ouvrir le site au public
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette connexion tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette connexion tests`
+## Security points
 
-- **S1 – Secrets hors du code** : `BETTER_AUTH_SECRET` et les adresses de base vivent dans `.env` (ignoré par Git) et dans Vercel ; `.env.example` garde seulement les noms. `src/config/env.ts` refuse de démarrer si une variable manque, et son message nomme la variable sans afficher de valeur.
-- **S2 – Clés côté client** : aucune variable `NEXT_PUBLIC_` ; `auth-client.ts` n'a besoin d'aucune clé (même domaine).
-- **S3 – Contrôle d'accès aux données** : l'identifiant de la personne vient toujours de la session (`ctx.utilisateur.id`, `utilisateurConnecte().id`), jamais d'un champ du formulaire.
-- **S4 – Pages et actions réservées** : `actionConnectee` relit la session à chaque appel (une Server Action est une adresse publique) ; chaque page de `app/(connecte)/` relit la session avec `utilisateurConnecte()` dans un container (« Mon compte » : `CompteContainer`), et `tests/pages-connectees.test.ts` échoue pour une page qui l'oublie. `proxy.ts` voit la présence d'un cookie, pas sa validité.
-- **S5 – Validation des entrées** : chaque action revalide avec son schéma Zod (longueurs maximales comprises). `disabledPaths` ferme toutes les adresses HTTP d'écriture de better-auth (inscription, connexion, mot de passe, profil `/update-user`, adresse, suppression, sessions…) : les écritures passent seulement par les actions validées. Restent ouverts la lecture de la session (`/get-session`), `/ok` et `/error` ; le test « seuls les chemins de lecture restent ouverts » le vérifie.
-- **Mots de passe compromis** : refusés à l'inscription et au changement (et au choix d'un nouveau mot de passe avec la recette `email`), d'après Have I Been Pwned ; seuls 5 caractères de l'empreinte SHA-1 quittent le serveur. Service injoignable ou lent (3 secondes) : le mot de passe est accepté et l'incident journalisé, sans le mot de passe.
-- **Mots de passe et sessions** : better-auth hache les mots de passe (scrypt) ; 8 à 128 caractères ; cookie de session `HttpOnly`, `SameSite=Lax`, préfixe `__Secure-` en production, posé par better-auth (`__Host-` n'est pas possible, mais le cookie n'a pas d'attribut `Domain` et vaut pour `/`, l'essentiel de ce préfixe) ; session de 7 jours, prolongée chaque jour d'utilisation ; changement de mot de passe avec l'actuel et déconnexion des autres appareils (`revokeOtherSessions: true`). better-auth refuse aussi les requêtes HTTP venues d'une autre origine que `BETTER_AUTH_URL`.
-- **S9 – Données personnelles** : seuls le nom, l'e-mail et le mot de passe haché sont stockés (plus l'adresse IP et le navigateur de chaque session, colonnes `ip_address` et `user_agent`) : les citer dans la mention de confidentialité. La suppression d'un `user` efface ses sessions et comptes (`onDelete: "cascade"`).
-- **S10 – Abus** : sans la recette `limite`, rien ne freine les essais répétés de mot de passe (la limite intégrée de better-auth ne s'applique pas aux appels `auth.api` des actions) : l'appliquer avant d'ouvrir le site au public.
-- **S11 – Messages d'erreur** : messages en français, sans détail technique ; `handleServerError` journalise l'erreur côté serveur et renvoie un message générique. Une connexion refusée est journalisée avec son motif et l'identifiant de la requête, sans l'adresse ni le mot de passe. La connexion répond le même message pour une adresse inconnue et un mauvais mot de passe. L'inscription dit « Un compte existe déjà », compromis courant sans e-mail de confirmation ; avec la recette `email`, elle répond la même chose, que l'adresse ait déjà un compte ou non.
+- **S1 – Secrets out of the code**: `BETTER_AUTH_SECRET` and the database addresses live in `.env` (ignored by Git) and in Vercel; `.env.example` keeps only the names. `src/config/env.ts` refuses to start if a variable is missing, and its message names the variable without showing a value.
+- **S2 – Client-side keys**: no `NEXT_PUBLIC_` variable; `auth-client.ts` needs no key (same domain).
+- **S3 – Data access control**: the user's id always comes from the session (`ctx.utilisateur.id`, `utilisateurConnecte().id`), never from a form field.
+- **S4 – Reserved pages and actions**: `actionConnectee` rereads the session on every call (a Server Action is a public address); each page of `app/(connecte)/` rereads the session with `utilisateurConnecte()` in a container (« Mon compte »: `CompteContainer`), and `tests/pages-connectees.test.ts` fails for a page that forgets it. `proxy.ts` is only a quick redirect (step 12).
+- **S5 – Input validation**: each action revalidates with its Zod schema (maximum lengths included). `disabledPaths` closes all of better-auth's HTTP write addresses (sign-up, sign-in, password, profile `/update-user`, address, deletion, sessions…): writes go only through the validated actions. Session read (`/get-session`), `/ok` and `/error` stay open; the test « seuls les chemins de lecture restent ouverts » checks it.
+- **Compromised passwords**: refused according to Have I Been Pwned, which receives only 5 characters of the SHA-1 hash; service unreachable: password accepted, incident logged without the password (step 3).
+- **Passwords and sessions**: better-auth hashes passwords (scrypt); 8 to 128 characters; session cookie `HttpOnly`, `SameSite=Lax`, `__Secure-` prefix in production, set by better-auth (`__Host-` is not possible, but the cookie has no `Domain` attribute and applies to `/`, the essence of that prefix); 7-day session, extended each day of use; password change requires the current one and signs out the other devices (`revokeOtherSessions: true`). better-auth also refuses HTTP requests from an origin other than `BETTER_AUTH_URL`.
+- **S9 – Personal data**: only the name, email and hashed password are stored (plus the IP address and browser of each session, columns `ip_address` and `user_agent`): cite them in the privacy notice. Deleting a `user` erases their sessions and accounts (`onDelete: "cascade"`).
+- **S10 – Abuse**: without the `limite` recipe, nothing slows repeated password attempts (better-auth's built-in limit does not apply to the actions' `auth.api` calls): apply it before opening the site to the public.
+- **S11 – Error messages**: messages in French, without technical detail; `handleServerError` logs the error on the server and returns a generic message. Sign-in answers the same message for an unknown address and a wrong password. A refused sign-in is logged without the address or password (step 8). Sign-up says « Un compte existe déjà », a common compromise without a confirmation email; with the `email` recipe, it answers the same thing whether or not the address already has an account.
 
-## Pièges connus
+## Known pitfalls
 
-- **`next build` échoue sur `/compte` pendant le pré-rendu** : la requête doit être lue **avant** `getAuth()`. Passez par `enTetesDeSession()` (ou `const enTetes = await headers();` sur sa propre ligne), jamais `getAuth().api.getSession({ headers: await headers() })` dans une page.
-- **Renvoyé vers `/connexion` juste après « Mot de passe modifié »** : si la session est lue avec `headers()` seul, la page réaffichée dans la réponse de l'action reçoit l'ancien cookie. Lire la session avec `enTetesDeSession()`, qui prend les cookies à jour.
-- **`npx auth generate` refuse de démarrer** (« Please remove import 'server-only' ») : utiliser le fichier `src/db/compte/auth.table.ts` de la recette. Pour un plugin better-auth qui ajoute des tables, lancer la CLI sur un fichier temporaire sans `server-only`, copier les nouvelles tables dans `auth.table.ts`, les ajouter à l'objet `schema` de `auth.adapter.ts`, puis supprimer le fichier temporaire.
-- **`npm run check` signale `noRestrictedImports` dans `src/adapters/auth/`** : le `biome.json` du projet date d'avant l'exception de l'adapter d'authentification. Copiez dans `overrides`, juste après celui de `src/adapters/**`, l'override `src/adapters/auth/**` du squelette du pack (il ferme seulement `app/` et les features).
-- **`authClient.signIn.email` répond 404** : `disabledPaths` ferme cette adresse. Appeler l'action `connecter`. Une recette qui ajoute un parcours HTTP de better-auth retire son chemin de `disabledPaths`.
-- **Page connectée qui ne se construit pas** (`next build` signale `cookies()` ou `headers()` « accessed outside of `<Suspense>` ») : la lecture de session va dans un container sous `<Suspense>`, jamais au premier niveau d'une page ou d'un layout.
-- **Nouvelle page connectée accessible sans renvoi** : ajoutez son adresse au `matcher` de `proxy.ts` (`"/factures/:path*"`). Même sans cette ligne, `utilisateurConnecte()` protège la page.
-- **Formulaire muet sur une page connectée quand la session a expiré** : `proxy.ts` redirige aussi le POST de la Server Action (réponse 307), et l'action ne répond rien. Gardez le test `request.method === "GET"` du proxy : l'action arrive alors à `actionConnectee`, qui répond « Connexion requise ».
-- **Tout le monde est déconnecté après un changement de `BETTER_AUTH_SECRET`** : la signature du cookie de session utilise seulement le secret courant (code de better-auth 1.7.25), même avec `BETTER_AUTH_SECRETS`. Chacun se reconnecte. `BETTER_AUTH_SECRETS` garde lisibles les données chiffrées par better-auth (plugins de double authentification, connexion par un service tiers, cookie de session mis en cache). Procédure : `/pulse:secrets renouveler BETTER_AUTH_SECRET`.
-- **« Ce mot de passe circule sur Internet » pendant les essais** : un mot de passe courant (`motdepasse123`) a déjà fui. En choisir un rare, comme `MOT_DE_PASSE_DE_TEST` des tests de bout en bout. Le serveur de développement appelle le vrai service ; sans réseau, le mot de passe est accepté (avertissement dans le journal).
+- **`next build` fails on `/compte` during prerendering**: read the request **before** `getAuth()`, with `enTetesDeSession()` (or `const enTetes = await headers();` on its own line), never `getAuth().api.getSession({ headers: await headers() })` in a page.
+- **Sent back to `/connexion` right after « Mot de passe modifié »**: the session was read with `headers()` alone, which carries the old cookie. Read it with `enTetesDeSession()`.
+- **`npx auth generate` refuses to start** ("Please remove import 'server-only'"): use the recipe's `src/db/compte/auth.table.ts` file. For a better-auth plugin that adds tables, run the CLI on a temporary file without `server-only`, copy the new tables into `auth.table.ts`, add them to the `schema` object of `auth.adapter.ts`, then delete the temporary file.
+- **`npm run check` reports `noRestrictedImports` in `src/adapters/auth/`**: the project's `biome.json` predates the authentication adapter exception. Copy into `overrides`, right after the one for `src/adapters/**`, the `src/adapters/auth/**` override of the pack skeleton (it closes only `app/` and the features).
+- **`authClient.signIn.email` answers 404**: `disabledPaths` closes this address. Call the `connecter` action. A recipe that adds a better-auth HTTP journey removes its path from `disabledPaths`.
+- **Everyone is signed out after a change of `BETTER_AUTH_SECRET`**, even with `BETTER_AUTH_SECRETS`: expected. Procedure: `/pulse:secrets renouveler BETTER_AUTH_SECRET`.
+- **« Ce mot de passe circule sur Internet » during trials**: a common password (`motdepasse123`) has already leaked. Choose a rare one, like `MOT_DE_PASSE_DE_TEST` in the end-to-end tests. The development server calls the real service; without network, the password is accepted (warning in the log).
 
 ## Sources
 
-- Installation, variables `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL`, route `toNextJsHandler` : https://www.better-auth.com/docs/installation
-- Rotation des secrets (`secrets`, `BETTER_AUTH_SECRETS=2:…,1:…`, première version pour les nouveaux chiffrements, suivantes pour relire) : https://www.better-auth.com/docs/reference/options ; lecture de `BETTER_AUTH_SECRETS` et signature des cookies par le seul secret courant : code de `better-auth@1.7.7` (`dist/context/create-context.mjs`, `dist/context/secret-utils.mjs`, `dist/api/routes/session.mjs`), lu le 2026-10-07
-- Next.js, `nextCookies()` (en dernier plugin), `auth.api.getSession({ headers })`, `proxy.ts` et `getSessionCookie` (« only checks for the existence of a session cookie ; it does not validate it ») : https://www.better-auth.com/docs/integrations/next
-- Adaptateur Drizzle (`schema` passé à `drizzleAdapter`), CLI `npx auth@latest generate` : https://www.better-auth.com/docs/adapters/drizzle
-- E-mail et mot de passe (`requireEmailVerification`, longueurs 8–128, `autoSignIn`, `changePassword` et `revokeOtherSessions`, hachage scrypt) : https://www.better-auth.com/docs/authentication/email-password
-- Sessions (7 jours, prolongées chaque jour) : https://www.better-auth.com/docs/concepts/session-management
-- Limite de fréquence (production seulement ; « Server-side requests using `auth.api` bypass rate limiting ») : https://www.better-auth.com/docs/concepts/rate-limit
-- `baseURL`, `trustedOrigins` : https://www.better-auth.com/docs/reference/options ; `disabledPaths` : type `BetterAuthOptions` du paquet `@better-auth/core@1.7.7` (testé : HTTP 404, `auth.api` intact)
-- next-safe-action : https://next-safe-action.dev/docs/define-actions/middleware ; https://next-safe-action.dev/docs/concepts/error-handling (`returnServerError`) ; https://next-safe-action.dev/docs/execute-actions/hooks/useaction
-- shadcn + TanStack Form : https://ui.shadcn.com/docs/forms/tanstack-form
-- Next.js 16.4 (doc embarquée `node_modules/next/dist/docs/`) : `01-app/02-guides/authentication-with-cache-components.md` (session sous `<Suspense>`, revérifier dans chaque action) ; `01-app/01-getting-started/16-proxy.md` et `01-app/03-api-reference/03-file-conventions/proxy.md` (`proxy`, `matcher`, runtime Node.js) ; `01-app/03-api-reference/04-functions/cookies.md` (réaffichage dans la même réponse après un cookie modifié)
-- Codes d'erreur, cookies, `disabledPaths`, réaffichage après changement de mot de passe : vérifiés par essai réel (better-auth 1.7.7, Next.js 16.4.0, PGlite 0.5.8, Playwright 1.63.0).
-- better-auth 1.7.25, code du paquet (lu le 2026-11-16) : `dist/api/dispatch.mjs` (`hooks.before` vaut aussi pour `auth.api`) ; `dist/api/index.mjs` (`disabledPaths` : chemin exact) ; `dist/plugins/haveibeenpwned/index.mjs` (le plugin refuse le mot de passe, erreur 500, quand le service ne répond pas, sans délai : d'où l'adapter de la recette, même méthode, qui laisse passer).
-- Have I Been Pwned, Pwned Passwords (`GET https://api.pwnedpasswords.com/range/{5 caractères}`, sans clé, en-tête `Add-Padding`) : https://haveibeenpwned.com/API/v3#PwnedPasswords
-- Essais réels du 2026-10-06 et du 2026-10-08 (Playwright sur ordinateur et téléphone, `next start` et `next dev` sur PGlite ; scénario « action réservée sans session » joué en effaçant les cookies ; `/compte` répond 307 vers `/connexion`, l'inscription HTTP de better-auth 404).
-- Rejoué le 2026-11-16 avec better-auth 1.7.25 par `verifier-recettes.js` (chaînes de la recette) : `npm run check`, `npm run typecheck`, `npm test`, `npm run build`.
+- Installation, variables `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL`, route `toNextJsHandler`: https://www.better-auth.com/docs/installation
+- Secret rotation (`secrets`, `BETTER_AUTH_SECRETS=2:…,1:…`, first version for new encryptions, next ones for rereading): https://www.better-auth.com/docs/reference/options ; reading of `BETTER_AUTH_SECRETS` and cookie signature by the current secret only: code of `better-auth@1.7.7` (`dist/context/create-context.mjs`, `dist/context/secret-utils.mjs`, `dist/api/routes/session.mjs`), read on 2026-10-07
+- Next.js, `nextCookies()` (last plugin), `auth.api.getSession({ headers })`, `proxy.ts` and `getSessionCookie` ("only checks for the existence of a session cookie; it does not validate it"): https://www.better-auth.com/docs/integrations/next
+- Drizzle adapter (`schema` passed to `drizzleAdapter`), CLI `npx auth@latest generate`: https://www.better-auth.com/docs/adapters/drizzle
+- Email and password (`requireEmailVerification`, lengths 8–128, `autoSignIn`, `changePassword` and `revokeOtherSessions`, scrypt hashing): https://www.better-auth.com/docs/authentication/email-password
+- Sessions (7 days, extended each day): https://www.better-auth.com/docs/concepts/session-management
+- Rate limit (production only; "Server-side requests using `auth.api` bypass rate limiting"): https://www.better-auth.com/docs/concepts/rate-limit
+- `baseURL`, `trustedOrigins`: https://www.better-auth.com/docs/reference/options ; `disabledPaths`: type `BetterAuthOptions` of the package `@better-auth/core@1.7.7` (tested: HTTP 404, `auth.api` intact)
+- next-safe-action: https://next-safe-action.dev/docs/define-actions/middleware ; https://next-safe-action.dev/docs/concepts/error-handling (`returnServerError`); https://next-safe-action.dev/docs/execute-actions/hooks/useaction
+- shadcn + TanStack Form: https://ui.shadcn.com/docs/forms/tanstack-form
+- Next.js 16.4 (embedded docs `node_modules/next/dist/docs/`): `01-app/02-guides/authentication-with-cache-components.md` (session under `<Suspense>`, recheck in each action); `01-app/01-getting-started/16-proxy.md` and `01-app/03-api-reference/03-file-conventions/proxy.md` (`proxy`, `matcher`, Node.js runtime); `01-app/03-api-reference/04-functions/cookies.md` (re-render in the same response after a changed cookie)
+- better-auth 1.7.25, package code (read on 2026-11-16): `dist/api/dispatch.mjs` (`hooks.before` also applies to `auth.api`); `dist/api/index.mjs` (`disabledPaths`: exact path); `dist/plugins/haveibeenpwned/index.mjs` (the plugin refuses the password, error 500, when the service does not answer, without timeout: hence the recipe's adapter, same method, which lets it through).
+- Have I Been Pwned, Pwned Passwords (`GET https://api.pwnedpasswords.com/range/{5 caractères}`, no key, header `Add-Padding`): https://haveibeenpwned.com/API/v3#PwnedPasswords
 
-## Points à vérifier
+## Points to check
 
-- **Vercel, déploiements de prévisualisation** : avec `BETTER_AUTH_URL` fixé sur l'adresse de production, better-auth refuse les requêtes HTTP venues d'une autre origine (« Invalid origin », essai fait). Les actions passent par `auth.api` ; seul `/api/auth/get-session`, appelé depuis une prévisualisation, serait refusé. Piste documentée : `baseURL: { allowedHosts: ["<projet>.vercel.app", "*.vercel.app"], protocol: "https", fallback: "https://<projet>.vercel.app" }`. Non essayé.
-- **Have I Been Pwned réel** : l'adapter est testé avec un service simulé ; l'appel réel se constate à la première inscription en local (aucun avertissement « Mots de passe compromis non vérifiés » dans le journal).
-- **Connexion réelle à Neon** : tout le parcours a été essayé sur PGlite ; à rejouer une fois sur Neon (`npm run db:migrate`, puis inscription en ligne).
-- **Dates sans fuseau dans les tables better-auth** : la CLI génère `timestamp` sans `with time zone`, contrairement à la règle 26 de la fiche. Sans effet tant que la base tourne en UTC (cas de Neon) ; laissé tel quel pour pouvoir régénérer.
+- **Vercel preview deployments**: with `BETTER_AUTH_URL` set to the production address, better-auth refuses HTTP requests from another origin ("Invalid origin", tried). Actions go through `auth.api`; only `/api/auth/get-session`, called from a preview, would be refused. Documented lead: `baseURL: { allowedHosts: ["<projet>.vercel.app", "*.vercel.app"], protocol: "https", fallback: "https://<projet>.vercel.app" }`. Not tried.
+- **Real Have I Been Pwned**: the adapter is tested with a simulated service; see the real call at the first local sign-up (no « Mots de passe compromis non vérifiés » warning in the log).
+- **Real Neon connection**: replay the journey once on Neon (`npm run db:migrate`, then an online sign-up).
+- **Dates without time zone in the better-auth tables**: the CLI generates `timestamp` without `with time zone`, unlike rule 26 of the stack sheet. No effect while the database runs in UTC (Neon does); left as is so it can be regenerated.

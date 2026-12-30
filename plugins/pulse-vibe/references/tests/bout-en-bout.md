@@ -1,28 +1,28 @@
-# Tests de bout en bout
+# End-to-end tests
 
-Un test de bout en bout prouve qu'**un parcours complet fonctionne comme pour la personne** : application démarrée, vraie interface, base de test. C'est la plus grande confiance et le plus grand coût : on en garde **peu**, sur les parcours dont l'échec bloquerait l'usage (`tests/strategie.md` §1). Règles communes d'écriture : `tests/ecrire-un-test.md`.
+An end-to-end test proves that **a complete journey works as it does for the user**. Keep **few** of them, on journeys whose failure would block usage (`tests/strategie.md` §1). Common writing rules: `tests/ecrire-un-test.md`.
 
-## 1. Caractéristiques
+## 1. Characteristics
 
-- **Toute la pile** : interface, serveur, base de test, dans un vrai navigateur (ou la vraie interface pour une application non web). Plusieurs secondes par test ; quelques minutes pour l'ensemble.
-- **Services tiers** : environnement de test du service (« bac à sable ») ou faux serveur ; jamais de paiement ni d'envoi réel.
-- **Coûteux à maintenir** : chaque changement d'écran peut les toucher. Ils complètent les tests unitaires et d'intégration, et ne les remplacent pas.
+- **The whole stack**: interface, server, test database, in a real browser (or the real interface for a non-web application). A few minutes for the whole set.
+- **Third-party services**: the service's test environment ("sandbox") or a fake server; never a real payment or a real message.
+- They complement unit and integration tests, and do not replace them.
 
-## 2. Quels parcours
+## 2. Which journeys
 
-- **Parcours critiques** : ceux sans lesquels l'outil ne sert à rien (s'inscrire et se connecter, créer l'objet principal, payer). La liste vient des fonctionnalités « Must » de `docs/prd.md`.
-- **Un parcours par test**, du point d'entrée jusqu'au résultat visible.
-- **Non-régression** : un parcours qui a déjà cassé en production gagne son test.
-- **Selon le besoin** déclaré dans `docs/prd.md` ou `docs/technical.md` : plusieurs navigateurs, tailles d'écran (mobile, tablette, ordinateur), accessibilité (clavier, lecteur d'écran), temps de chargement.
+- **Critical journeys**: those without which the tool is useless (sign up and log in, create the main object, pay). The list comes from the « Must » features of `docs/prd.md`.
+- **One journey per test**, from the entry point to the visible result.
+- **Non-regression**: a journey that already broke in production.
+- **As needed**, when declared in `docs/prd.md` or `docs/technical.md`: several browsers, screen sizes (mobile, tablet, desktop), accessibility (keyboard, screen reader), loading time.
 
-Les variantes d'une règle (limites, cas refusés) se testent aux niveaux inférieurs ; le test de bout en bout garde le cas nominal du parcours et, au plus, l'erreur la plus importante.
+Test the variants of a rule (limits, refused cases) at lower levels; the end-to-end test keeps the journey's nominal case and, at most, the most important error.
 
-## 3. Écrire un test de bout en bout
+## 3. Write an end-to-end test
 
-- **Repérer les éléments comme la personne les perçoit** : rôle et nom accessible (« le bouton Enregistrer », « le champ E-mail »), puis texte visible. Un identifiant de test dédié (`data-testid` ou équivalent) seulement quand rien de visible ne convient. Les classes de style et la structure de la page changent trop souvent pour servir de repère.
-- **Attendre un état observable** (le message de succès apparaît, la ligne est dans la liste) avec un délai maximal, plutôt qu'une pause de durée fixe.
-- **Données** : chaque test crée ce dont il a besoin (de préférence par l'API ou directement en base, plus rapide que par l'écran) et le nettoie, ou part d'une base de test remise à zéro.
-- **Objets page** : la mécanique d'un écran (où cliquer, quoi remplir) va dans un objet dédié à cet écran ; le test garde les phrases métier. Quand l'écran change, seul l'objet page change. C'est l'équivalent du SUT (`tests/ecrire-un-test.md` §4).
+- **Locate elements as the user perceives them**: role and accessible name (« le bouton Enregistrer », « le champ E-mail »), then visible text. Use a dedicated test identifier (`data-testid` or equivalent) only when nothing visible fits, never style classes or page structure.
+- **Wait for an observable state** (the success message appears, the row is in the list) with a maximum delay, rather than a fixed pause.
+- **Data**: each test creates what it needs (preferably through the API or directly in the database, faster than through the screen) and cleans it up, or starts from a reset test database.
+- **Page objects**: put a screen's mechanics (where to click, what to fill in) in an object dedicated to that screen, the equivalent of the SUT (`tests/ecrire-un-test.md` §4); the test keeps the business sentences.
 
 ```
 fonctionnalité "Gestion des factures"
@@ -35,7 +35,7 @@ fonctionnalité "Gestion des factures"
       invoicesPage.thenSuccessMessageIsVisible("Facture créée")
       invoicesPage.thenListContains("Atelier Dupont", "120,00 €")
 
-objet InvoicesPage(browser) :         // seule la mécanique de l'écran vit ici
+objet InvoicesPage(browser) :         // only the screen's mechanics live here
   createInvoice(data) :
     browser.click(bouton "Nouvelle facture")
     browser.fill(champ "Client", data.customer)
@@ -45,22 +45,22 @@ objet InvoicesPage(browser) :         // seule la mécanique de l'écran vit ici
   thenListContains(...cells)        : ATTENDRE QUE browser.voit(ligne contenant cells)
 ```
 
-## 4. Stabilité
+## 4. Stability
 
-- Navigateur sans affichage en CI, même configuration à chaque exécution (taille de fenêtre, langue, fuseau horaire).
-- Tests en parallèle quand l'outil le permet, chacun avec ses propres données.
-- En cas d'échec, l'outil conserve capture d'écran, trace et journaux de la console : ce sont les preuves pour diagnostiquer.
-- Un test instable se traite comme indiqué dans `tests/strategie.md` §4.
+- Headless browser in CI, same configuration on every run (window size, language, time zone).
+- Parallel tests when the tool allows it, each with its own data.
+- On failure, the tool keeps a screenshot, a trace and the console logs.
+- Handle a flaky test as stated in `tests/strategie.md` §4.
 
-## 5. Après un déploiement
+## 5. After a deployment
 
-Une petite série de tests rapides (« test de fumée ») vérifie sur l'environnement déployé que les parcours critiques répondent : la page d'accueil s'affiche, la connexion fonctionne, l'écran principal charge. Ils lisent sans rien modifier, ou utilisent un compte de test prévu pour cela.
+A small set of fast tests ("smoke test") checks on the deployed environment that the critical journeys respond: home page, login, main screen. They change nothing, or use a test account meant for this.
 
-## 6. Liste de contrôle
+## 6. Checklist
 
-- [ ] Chaque test correspond à un parcours critique ou à un défaut déjà vu en production.
-- [ ] Éléments repérés par rôle, nom accessible ou texte visible.
-- [ ] Aucune pause de durée fixe ; attente d'un état observable.
-- [ ] Données créées et nettoyées par le test, ou base remise à zéro.
-- [ ] Aucun appel réel vers un service tiers (paiement, e-mail).
-- [ ] Capture et trace conservées en cas d'échec.
+- [ ] Each test matches a critical journey or a defect already seen in production.
+- [ ] Elements located by role, accessible name or visible text.
+- [ ] No fixed pause; wait for an observable state.
+- [ ] Data created and cleaned up by the test, or database reset.
+- [ ] No real call to a third-party service (payment, email).
+- [ ] Screenshot and trace kept on failure.

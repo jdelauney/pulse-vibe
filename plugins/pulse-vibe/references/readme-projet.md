@@ -1,10 +1,10 @@
-# Le README de l'application
+# The application's README
 
-`README.md` est la page d'accueil du dépôt : une personne qui découvre l'application y comprend en une minute ce qu'elle fait, à quoi elle ressemble et comment l'installer. Il parle **de l'application, à quelqu'un qui n'a jamais entendu parler de Pulse**. La méthode, ses commandes et ses documents (`docs/`, `aidd_docs/`, user stories, plans) restent dans `CLAUDE.md`.
+`README.md` is the repository's home page: it speaks **about the application, to someone who has never heard of Pulse**, who understands in one minute what it does, what it looks like and how to install it. The method, its commands and its documents (`docs/`, `aidd_docs/`, user stories, plans) stay in `CLAUDE.md`.
 
-## 1. Le modèle
+## 1. The template
 
-Les sections, dans cet ordre ; chacune apparaît **quand elle a un contenu vrai**, sinon elle est absente :
+The sections, in this order; each appears **when it has true content**, otherwise it is absent:
 
 ````markdown
 # <Nom de l'application>
@@ -65,45 +65,45 @@ Les sections, dans cet ordre ; chacune apparaît **quand elle a un contenu vrai*
 <Nom de la licence>, voir [LICENSE](LICENSE).
 ````
 
-## 2. Ce qui s'écrit, et d'où cela vient
+## 2. What to write, and where it comes from
 
-- **Description et paragraphe** : le brief et le PRD, reformulés pour un visiteur.
-- **Fonctionnalités** : les user stories dont toutes les tâches sont terminées, dites par ce que la personne peut faire, regroupées quand elles se suivent, sans identifiant (`US-003`) ni nom de groupe. Une fonction prévue attend d'exister.
-- **Technologies, Installation, Utilisation** : les fichiers du projet (manifeste, « Pile retenue » et « Commandes du projet » de `docs/technical.md`, `.env.example`). Chaque commande citée existe dans le projet. Le README se suffit à lui-même : les étapes y figurent en entier, de l'ordinateur neuf à l'application ouverte.
-- **Variables** : leur nom et leur rôle, jamais une valeur secrète.
-- **Licence** : seulement si un fichier de licence existe. Le choix appartient à la personne : dépôt public sans licence, le dire en une ligne (« Sans licence, personne n'a le droit de réutiliser ce code »).
-- Aucun bandeau ni mention « en construction » : le README dit ce qui existe. Retirer celui d'un README existant à sa prochaine mise à jour.
-- Liens et images du dépôt : chemins relatifs. Au-delà de 100 lignes sous le titre : ajouter un sommaire après la présentation.
+- **Description and paragraph**: the brief and the PRD, reworded for a visitor.
+- **« Fonctionnalités »**: the user stories whose tasks are all done, told by what the app's user can do, grouped when they follow on, without identifier (`US-003`) or group name. A planned feature waits until it exists.
+- **« Technologies », « Installation », « Utilisation »**: the project's files (manifest, « Pile retenue » and « Commandes du projet » of `docs/technical.md`, `.env.example`). Every command cited exists in the project. The steps appear in full, from a new computer to the open application.
+- **Variables**: their name and role, never a secret value.
+- **« Licence »**: only if a license file exists. The choice belongs to the user: for a public repository without a license, say so in one line (« Sans licence, personne n'a le droit de réutiliser ce code »).
+- No banner or "under construction" mention; remove one from an existing README at its next update.
+- Links and images of the repository: relative paths. Beyond 100 lines under the title: add a table of contents after the presentation.
 
-## 3. Les badges
+## 3. Badges
 
-De 2 à 5, sur une seule ligne sous le titre, chacun avec son texte de remplacement et **vrai aujourd'hui** :
+2 to 5, on a single line under the title, each with its alt text and **true today**:
 
-- **Contrôles automatiques**, dès que la CI tourne : GitHub `[![Contrôles](https://github.com/<compte>/<dépôt>/actions/workflows/<fichier.yml>/badge.svg)](https://github.com/<compte>/<dépôt>/actions/workflows/<fichier.yml>)` ; autre fournisseur : sa documentation officielle.
-- **Technologies principales**, 3 au plus, version majeure lue dans le manifeste : `![<Nom> <version>](https://img.shields.io/badge/<Nom>-<version>-<couleur>?logo=<logo>)` (dans le nom, un espace s'écrit `%20`, un tiret `--`).
-- **Licence**, si le fichier existe : `[![Licence <nom>](https://img.shields.io/badge/licence-<nom>-blue)](LICENSE)`.
+- **Automatic checks**, once the CI runs: GitHub `[![Contrôles](https://github.com/<compte>/<dépôt>/actions/workflows/<fichier.yml>/badge.svg)](https://github.com/<compte>/<dépôt>/actions/workflows/<fichier.yml>)`; other provider: its official documentation.
+- **Main technologies**, 3 at most, major version read from the manifest: `![<Nom> <version>](https://img.shields.io/badge/<Nom>-<version>-<couleur>?logo=<logo>)` (in the name, write a space as `%20`, a hyphen as `--`).
+- **License**, if the file exists: `[![Licence <nom>](https://img.shields.io/badge/licence-<nom>-blue)](LICENSE)`.
 
-Dépôt privé : ces formes conviennent (le badge de la CI s'affiche pour les personnes qui ont accès au dépôt) ; les badges de shields.io qui interrogent le dépôt attendent qu'il soit public.
+Private repository: shields.io badges that query the repository wait until it is public; the forms above work.
 
-## 4. Les images (facultatives)
+## 4. Images (optional)
 
-Une capture ou une courte vidéo s'ajoute avec l'accord de la personne, proposée en fin de réalisation et à la première mise en ligne. Si un écran montré a changé : le signaler, pour refaire ou retirer son image.
+A capture or a short video is added with the user's approval, offered at the end of an implementation and at the first go-live. If a screen shown has changed: report it, to redo or remove its image.
 
-## 5. Quand le mettre à jour
+## 5. When to update it
 
-| Moment | Ce qui s'ajoute |
+| Moment | What is added |
 |---|---|
-| Préparation du projet | le nom et la description (modèle `README-projet.md`) |
-| Choix techniques, une fois le code de départ en place | description relue d'après le PRD, technologies et leurs badges, installation, utilisation |
-| Dépôt distant relié | l'adresse de `git clone` |
-| CI installée | son badge |
-| Dernière tâche d'une user story terminée | ses fonctionnalités ; les prérequis, variables et commandes qu'elle a ajoutés |
-| Première mise en ligne | le lien vers l'application, « Mise en ligne », la proposition d'image |
+| Project preparation | the name and description (template `README-projet.md`) |
+| Technical choices, once the starter code is in place | description reviewed against the PRD, technologies and their badges, installation, usage |
+| Remote repository linked | the `git clone` address |
+| CI installed | its badge |
+| Last task of a user story done | its features; the prerequisites, variables and commands it added |
+| First go-live | the link to the application, « Mise en ligne », the image offer |
 
-À chaque moment : relire tout le README, compléter **aussi** ce qu'un moment précédent aurait laissé absent, retirer ce qui est devenu faux, garder ce que la personne a écrit elle-même. Le changement rejoint le commit en cours et s'annonce en une ligne.
+At each moment: reread the whole README, **also** complete what an earlier moment left missing, remove what has become false, keep what the user wrote themselves. The change joins the current commit and is announced in one line.
 
-**`README.md` absent** : le créer selon le modèle, en le disant en une ligne.
+**`README.md` absent**: create it from the template, saying so in one line.
 
-**README déjà présent, écrit par la personne** (projet repris) : garder son plan, son ton et sa langue ; montrer les ajouts proposés et attendre son accord.
+**README already present, written by the user** (project taken over): keep its outline, tone and language; show the proposed additions and wait for their approval.
 
-**README d'une ancienne version de Pulse** (tableau « Documents du projet », ligne « Projet construit avec la méthode Pulse ») : le réécrire selon le modèle, d'après l'état réel du projet, en gardant ce que la personne y a ajouté sur son application ; le montrer avant de l'écrire.
+**README from an older Pulse version** (« Documents du projet » table, « Projet construit avec la méthode Pulse » line): rewrite it from the template, based on the project's real state, keeping what the user added about their application; show it before writing it.

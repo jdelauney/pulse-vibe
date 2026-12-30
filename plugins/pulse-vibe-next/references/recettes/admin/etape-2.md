@@ -1,4 +1,4 @@
-### 2. La règle
+### 2. The rule
 
 <!-- fichier: src/core/compte/administration.rules.ts -->
 ```ts

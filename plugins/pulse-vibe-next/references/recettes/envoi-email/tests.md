@@ -1,7 +1,7 @@
 
-### Service (Vitest, transport doublé)
+### Service (Vitest, transport double)
 
-`ServiceEmail` reçoit une doublure du transport, une classe qui implémente `TransportEmail` et garde les e-mails au lieu de les envoyer. Le journal est observé par `vi.spyOn`.
+`ServiceEmail` receives a transport double, a class that implements `TransportEmail` and keeps the e-mails instead of sending them. The log is observed with `vi.spyOn`.
 
 <!-- fichier: src/adapters/email/__tests__/email.adapter.test.ts -->
 ```ts
@@ -92,9 +92,9 @@ describe("Envoi des e-mails", () => {
 });
 ```
 
-### Transport (Vitest, Nodemailer doublé)
+### Transport (Vitest, Nodemailer double)
 
-Nodemailer est doublé : le test lit les réglages du transport et l'e-mail confié au serveur, ou fait refuser l'envoi comme un serveur qui rejette le destinataire. L'erreur levée garde ses codes techniques, sans le texte du refus ni l'adresse.
+With a Nodemailer double, the test reads the transport settings and the e-mail handed to the server, or makes the sending fail like a server that rejects the recipient. The thrown error keeps its technical codes, without the refusal text or the address.
 
 <!-- fichier: src/adapters/email/__tests__/nodemailer.adapter.test.ts -->
 ```ts
@@ -231,11 +231,11 @@ describe("Transport des e-mails", () => {
 });
 ```
 
-### Bout en bout (Playwright + Mailpit)
+### End to end (Playwright + Mailpit)
 
-Le parcours d'une fonctionnalité qui envoie un e-mail le lit dans Mailpit. Mailpit doit tourner, et le serveur lancé par Playwright doit utiliser `SMTP_HOST=localhost` et `SMTP_PORT=1025` (valeurs de `.env` en local). En CI, ajoutez le conteneur `axllent/mailpit` comme service, ports 1025 et 8025. Chaque test utilise une adresse unique : les tests restent indépendants sans vider Mailpit.
+The journey of a feature that sends an e-mail reads it in Mailpit. Mailpit must be running, and the server started by Playwright must use `SMTP_HOST=localhost` and `SMTP_PORT=1025` (local `.env` values). In CI, add the container `axllent/mailpit` as a service, ports 1025 and 8025. Each test uses a unique address.
 
-L'aide lit l'API REST de Mailpit (`GET /api/v1/search?query=to:"…"`, résultats du plus récent au plus ancien ; `GET /api/v1/message/{ID}`, champs `Subject`, `Text`, `HTML`) :
+The helper reads Mailpit's REST API (`GET /api/v1/search?query=to:"…"`, results from newest to oldest; `GET /api/v1/message/{ID}`, fields `Subject`, `Text`, `HTML`):
 
 <!-- fichier: e2e/aides/mailpit.ts -->
 ```ts

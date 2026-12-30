@@ -5,54 +5,45 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte auto-fix) Bash(pulse-aidd agent fixer) Bash(pulse-aidd reference *) Bash(pulse-aidd qualite *) Bash(pulse-aidd verifier) Bash(pulse-aidd pile contexte *) Bash(git status *) Bash(git diff *) Read Glob Grep Edit(aidd_docs/tasks/**)
 ---
 
-# /pulse:auto-fix – Corriger les erreurs automatiquement détectables
+# /pulse:auto-fix – Fix automatically detectable errors
 
-## Objectif
+## Goal
 
-Éliminer **toutes** les erreurs que les contrôles automatiques du projet détectent seuls (syntaxe, lint, types, formatage), en gardant intact le comportement de l'appli. Phrase à dire : « Ces outils relisent le code comme un correcteur d'orthographe. Je fais corriger chaque erreur par un assistant, puis je revérifie. »
+Eliminate **all** the errors the project's automatic checks detect (syntax, lint, types, formatting), keeping the application's behavior intact. Sentence to say: « Ces outils relisent le code comme un correcteur d'orthographe. Je fais corriger chaque erreur par un assistant, puis je revérifie. »
 
-La relecture (`/pulse:review`) et le test par la personne restent nécessaires.
+## Rules
 
-## Règles
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte auto-fix` and read its whole output, saved file included) throughout the command.
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte auto-fix` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+## Context
 
-## Contexte
+Option: `$ARGUMENTS` (`--detail`: show each error in the final report)
 
-Option : `$ARGUMENTS` (`--detail` : afficher chaque erreur dans le rapport final)
+### Prerequisites
 
-### Prérequis
+- `docs/technical.md` with its « Commandes du projet » section; otherwise propose `/pulse:tech` and stop.
+- Note the files already modified (`git status --short`): at the end, show only what this command changed.
 
-- `docs/technical.md` existe, avec sa section « Commandes du projet ». Sinon, le signaler et proposer `/pulse:tech`, puis s'arrêter.
-- Noter les fichiers déjà modifiés (`git status --short`) : à la fin, montrer seulement ce que cette commande a changé.
+## Process
 
-## Rôle
+### 1. Diagnose
 
-- La conversation principale orchestre : elle lance les contrôles, répartit les erreurs, revérifie et rédige le rapport.
-- Les agents **`pulse:fixer`**, lancés en parallèle, apportent les corrections quand les erreurs touchent plus de deux fichiers.
+Run the checks and collect **all** errors (file, line, code, message):
 
-## Processus
+1. the **automatic checks** of « Commandes du projet » in `docs/technical.md`: formatting first if it exists, then the others (lint, types…), each command exactly as written, from the project root;
+2. `pulse-aidd verifier` (secrets and environment files tracked by Git).
 
-### 1. Diagnostiquer
+- No check command in « Commandes du projet » (all « aucune »): say that only `pulse-aidd verifier` could run and propose adding some with `/pulse:tech`.
+- A command fails because its tool is not installed: propose the « installer » command of « Commandes du projet », run after agreement.
+- Handle a **secret error** (`pulse-aidd verifier`) with the user, never through an agent: put the key in the local environment file described by « Secrets et variables d'environnement »; if the key was sent to the remote repository, revoke it at the provider.
+- No error: say so, and finish.
 
-Lancer les contrôles et collecter **toutes** les erreurs (fichier, ligne, code, message) :
+### 2. Distribute
 
-1. les **contrôles automatiques** de « Commandes du projet » de `docs/technical.md` (lint, types…) : d'abord le formatage s'il existe (il corrige seul la mise en forme), puis les autres, chaque commande telle qu'elle est écrite, depuis la racine du projet ;
-2. `pulse-aidd verifier` (secrets et fichiers d'environnement suivis par Git).
+Group the errors by file, then the files by folder or feature:
 
-- Aucune commande de contrôle dans « Commandes du projet » (toutes à « aucune ») : dire que seul `pulse-aidd verifier` a pu être lancé et proposer d'en ajouter avec `/pulse:tech`. S'en tenir aux commandes écrites dans « Commandes du projet ».
-- Une commande qui échoue parce que l'outil manque (non installé) : le signaler et proposer la commande « installer » de « Commandes du projet », lancée après accord.
-- Une **erreur de secret** (`pulse-aidd verifier`) se traite avec la personne, jamais par un agent : l'expliquer et la résoudre ensemble : placer la clé dans le fichier d'environnement local décrit par « Secrets et variables d'environnement » ; si la clé a été envoyée sur le dépôt distant, la révoquer chez le fournisseur.
-- Aucune erreur : le dire, et terminer.
-
-### 2. Répartir
-
-Grouper les erreurs par fichier, puis les fichiers par dossier ou fonctionnalité :
-
-- donner à chaque agent **5 fichiers au plus**, et **chaque fichier à un seul agent** ;
-- lancer les agents **`pulse:fixer`** en parallèle (plusieurs appels Agent dans le même message).
-
-Message de délégation (un par agent) :
+- give each agent **5 files at most**, and **each file to a single agent**;
+- run the **`pulse:fixer`** agents in parallel (several Agent calls in the same message), each with this message:
 
 ```
 Correction automatique : <fichier1>, <fichier2>…
@@ -66,16 +57,15 @@ Revérification : <commande de « Commandes du projet », limitée à ces fichie
 - [<outil>/<code>] <message exact> (ligne 2)
 ```
 
-**Erreurs dans plus de deux fichiers : confier les corrections aux agents** (en parallèle, sur un modèle moins coûteux). Quelques erreurs dans un ou deux fichiers : les corriger soi-même en suivant les consignes de `pulse-aidd agent fixer`. Agent `pulse:fixer` indisponible : faire de même, et le signaler. L'agent charge lui-même le pack de pile ; sans agent : `pulse-aidd pile contexte fix` avant d'écrire du code.
+**Errors in more than two files: entrust the fixes to the agents.** In one or two files, or agent unavailable (say so): fix them yourself following `pulse-aidd agent fixer`. The agent loads the stack pack itself; without an agent: `pulse-aidd pile contexte fix` before writing code.
 
-### 3. Revérifier
+### 3. Re-check
 
-Relancer les contrôles de l'étape 1.
+Run the checks of step 1 again.
 
-- Il reste des erreurs et moins de **3 cycles** ont été faits : recommencer l'étape 2 avec **uniquement** les erreurs restantes. Confier celles signalées « cause ailleurs » à l'agent du fichier qui contient la cause.
-- Après 3 cycles : arrêter, et rapporter les erreurs restantes.
+- Errors remain: repeat step 2 with **only** these, **3 cycles** at most, then stop and report what remains. Give those reported as « cause ailleurs » to the agent of the file that contains the cause.
 
-### 4. Rapport
+### 4. Report
 
 ```
 🔧 Correction automatique
@@ -83,20 +73,17 @@ Erreurs corrigées : <n> · restantes : <m> · cycles : <k>/3
 Fichiers modifiés : <liste>   (git diff --stat)
 ```
 
-Si des fichiers corrigés appartiennent à une tâche d'un plan (fichiers listés par la tâche) : ajouter une ligne au journal de ce plan (date, tâche, commit à venir, « correction automatique : <n> erreurs <outil> »), enregistrée avec les corrections.
+If fixed files belong to a plan's task (files the task lists): add a line to that plan's journal (date, task, upcoming commit, « correction automatique : <n> erreurs <outil> »), committed with the fixes.
 
-Pour chaque erreur restante : l'expliquer en langage simple et proposer l'action (ex. « une fonction attend un nombre et reçoit un texte : à décider avec vous, car corriger change le comportement »). Avec `--detail` : la liste de toutes les corrections.
+For each remaining error: explain it simply and propose the action (ex. « une fonction attend un nombre et reçoit un texte : à décider avec vous, car corriger change le comportement »). With `--detail`: the list of all fixes.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review` pour une relecture indépendante si une tâche est en cours, sinon `/pulse:commit` (message `style:` ou `fix:` selon les corrections).
+Finish with the end-of-command block. Next step: `/pulse:review` for an independent review if a task is in progress, otherwise `/pulse:commit` (message `style:` or `fix:` depending on the fixes).
 
-## Exemples
+## Examples
 
-- `/pulse:auto-fix` : les contrôles du projet relèvent 12 erreurs, plusieurs assistants les corrigent en même temps, puis tout est revérifié ; le rapport donne le nombre d'erreurs corrigées.
-- `/pulse:auto-fix --detail` : le même travail, avec la liste de chaque correction dans le rapport.
-- Une clé secrète écrite dans le code : la commande vous l'explique et vous la mettez à l'abri ensemble.
+- `/pulse:auto-fix`: the checks find 12 errors, several assistants fix them at the same time, everything is re-checked, and the report gives the count.
+- `/pulse:auto-fix --detail`: the same work, with the list of each fix in the report.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte auto-fix`
-
-Si ce contexte est absent, lancer `pulse-aidd contexte auto-fix` et lire sa sortie en entier, fichier enregistré compris.

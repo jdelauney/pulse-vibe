@@ -1,48 +1,48 @@
-# Pack Pulse Next.js – base MariaDB (ou MySQL)
+# Pulse Next.js pack – MariaDB (or MySQL) database
 
-Base `mariadb` : MariaDB à la place de PostgreSQL sur l'ordinateur, dans les tests et en ligne. MySQL 8 se branche de la même façon (même pilote, `mysql2`) ; les vérifications du pack tournent sur MariaDB. Dans le code, seuls les fichiers de `src/db/` suivent le dialecte. Guider une étape à la fois : la personne fait l'action, puis vérifier avant l'étape suivante.
+`mariadb` database: MariaDB in place of PostgreSQL on the computer, in tests and online. MySQL 8 plugs in the same way (same driver, `mysql2`); the pack's checks run on MariaDB. In the code, only the files of `src/db/` follow the dialect. Guide one step at a time: the user acts, then verify before the next step.
 
-## Quand la proposer
+## When to offer it
 
-- La base est imposée : un projet ou un service existant tourne déjà sur MariaDB ou MySQL, ou l'hébergeur choisi fournit seulement MariaDB ou MySQL.
-- Dans tout autre cas, recommander Neon (rien à installer sur l'ordinateur).
+- The database is imposed: an existing project or service already runs on MariaDB or MySQL, or the chosen host provides only MariaDB or MySQL.
+- In every other case, recommend Neon (nothing to install on the computer).
 
-## Ce qu'il faut
+## Requirements
 
-- **Docker Desktop** sur l'ordinateur (`pulse-aidd pile reference docker.md`), ouvert pendant le travail : la base de développement et celle des tests y tournent (`npm run db:up`). Si Docker est fermé, `npm test` s'arrête avec un message qui dit quoi faire.
-- **En ligne**, selon l'hébergement : `docker`, MariaDB dans un conteneur à côté du site ; `serveur`, MariaDB installée sur le serveur, ou celle que le fournisseur du serveur propose ; `vercel`, un service MariaDB ou MySQL en ligne, choisi par la personne : centre de données en Europe, connexions chiffrées (TLS) acceptées depuis Internet, sauvegardes automatiques, nombre de connexions simultanées suffisant (chaque fonction de Vercel ouvre les siennes).
-- **CI du projet** : un service MariaDB lancé à chaque contrôle (`/pulse:cicd`).
+- **Docker Desktop** on the computer (`pulse-aidd pile reference docker.md`), open during work: the development and test databases run in it (`npm run db:up`). If Docker is closed, `npm test` stops with a message that says what to do.
+- **Online**, by hosting: `docker`, MariaDB in a container next to the site; `serveur`, MariaDB installed on the server, or the one the server's provider offers; `vercel`, an online MariaDB or MySQL service, chosen by the user: data center in Europe, encrypted connections (TLS) accepted from the Internet, automatic backups, enough simultaneous connections (each Vercel function opens its own).
+- **Project CI**: a MariaDB service started at each check (`/pulse:cicd`).
 
-## Valeurs de docs/technical.md
+## Values of docs/technical.md
 
-À la place des lignes Neon des valeurs du pack (`pulse-aidd pile reference technical.md`) :
+In place of the Neon lines of the pack's values (`pulse-aidd pile reference technical.md`):
 
-- Ligne `**Base** : mariadb`, sous `**Hébergement**`.
-- Tableau « Pile retenue », ligne Données : `MariaDB {{version de l'image du squelette}} ; Drizzle ORM (dialecte mysql) ; développement et tests : MariaDB dans Docker sur le poste ; en ligne : {{MariaDB sur le serveur (conteneur db) | MariaDB du serveur | service <nom>, <pays>}}`. Ligne Tests automatiques : `Vitest (unitaires, et intégration sur la MariaDB Docker du poste : npm run db:up avant npm test ; en CI, un service MariaDB) ; Playwright (bout en bout)`.
-- Commandes « Lancer en local » : d'abord `npm run db:up` (Docker Desktop ouvert) ; arrêt : `npm run db:down`. « Tester » : `npm run db:up`, puis `npm test`.
-- Données et contrôle d'accès, « Où sont les données » : la base en ligne et le pays de son centre de données. « Sauvegarde et restauration » : selon l'hébergement, ci-dessous.
-- Secrets, « Variables » : `DATABASE_URL` seule (`mysql://<compte>:<mot de passe>@<hôte>:<port>/<base>`), pour l'application et les migrations ; en local, celle de `.env.example` (identifiants de développement, sans secret). Aucune variable Neon.
-- Mise en place : sans compte Neon ; Docker Desktop (étape 1) ; squelette avec `--base mariadb` ; `npm install`, copie de `.env.example` en `.env`, `npm run db:up`, puis `npm test`.
-- Section « Retour arrière », « Les données » : celle de l'hébergement, ci-dessous.
+- Line `**Base** : mariadb`, under `**Hébergement**`.
+- « Pile retenue » table, « Données » row: `MariaDB {{version de l'image du squelette}} ; Drizzle ORM (dialecte mysql) ; développement et tests : MariaDB dans Docker sur le poste ; en ligne : {{MariaDB sur le serveur (conteneur db) | MariaDB du serveur | service <nom>, <pays>}}`. « Tests automatiques » row: `Vitest (unitaires, et intégration sur la MariaDB Docker du poste : npm run db:up avant npm test ; en CI, un service MariaDB) ; Playwright (bout en bout)`.
+- Commands « Lancer en local »: first `npm run db:up` (Docker Desktop open); stop: `npm run db:down`. « Tester »: `npm run db:up`, then `npm test`.
+- « Données et contrôle d'accès », « Où sont les données »: the online database and the country of its data center. « Sauvegarde et restauration »: by hosting, below.
+- Secrets, « Variables »: `DATABASE_URL` alone (`mysql://<compte>:<mot de passe>@<hôte>:<port>/<base>`), for the application and the migrations; locally, the one of `.env.example` (development credentials, no secret). No Neon variable.
+- « Mise en place »: no Neon account; Docker Desktop (step 1); skeleton with `--base mariadb`; `npm install`, copy of `.env.example` to `.env`, `npm run db:up`, then `npm test`.
+- « Retour arrière » section, « Les données »: the French text given for the hosting, below.
 
-## Hébergement docker
+## docker hosting
 
-- `.env` du serveur : `COMPOSE_PROFILES=base` et `MARIADB_PASSWORD=<valeur>` (tirée au hasard sur le serveur : `openssl rand -hex 32`) ; `DATABASE_URL` reste absente : `compose.production.yml` la déduit (base `db`, compte `app`).
-- Avant chaque mise en ligne, le service `sauvegarde` copie la base (`mariadb-dump`) dans `sauvegardes/avant-mise-en-ligne-AAAAMMJJ-HHMMSS.sql.gz` (les 7 dernières).
-- Les données, seulement si une migration ou une écriture les a abîmées, avec l'accord de la personne (tout ce qui a été écrit depuis la copie est perdu) : `ls sauvegardes/`, puis `gunzip -c sauvegardes/<fichier>.sql.gz | docker compose -f compose.production.yml exec -T db sh -c 'mariadb -u app -p"$MARIADB_PASSWORD" app'`, tapé par la personne.
+- Server's `.env`: `COMPOSE_PROFILES=base` and `MARIADB_PASSWORD=<valeur>` (random, generated on the server: `openssl rand -hex 32`); `DATABASE_URL` stays absent: `compose.production.yml` derives it (database `db`, account `app`).
+- Before each go-live, the `sauvegarde` service copies the database (`mariadb-dump`) into `sauvegardes/avant-mise-en-ligne-AAAAMMJJ-HHMMSS.sql.gz` (the last 7).
+- « Les données, seulement si une migration ou une écriture les a abîmées, avec l'accord de la personne (tout ce qui a été écrit depuis la copie est perdu) : `ls sauvegardes/`, puis `gunzip -c sauvegardes/<fichier>.sql.gz | docker compose -f compose.production.yml exec -T db sh -c 'mariadb -u app -p"$MARIADB_PASSWORD" app'`, tapé par la personne. »
 
-## Hébergement serveur
+## serveur hosting
 
-- La base sur le serveur, avec le compte administrateur : `sudo apt install -y mariadb-server` (MariaDB écoute alors sur le serveur seul ; `mariadb-dump` est compris). La personne tire un mot de passe (`openssl rand -hex 32`), puis tape elle-même `sudo mariadb`, et dans la console : `create database app; create user 'app'@'localhost' identified by '<mot de passe>'; grant all on app.* to 'app'@'localhost'; exit`. Vérifier : `mariadb -h 127.0.0.1 -u app -p app -e "select 1"` (mot de passe demandé). Base du fournisseur : créée dans son interface (noter l'adresse), puis `sudo apt install -y mariadb-client` pour les copies.
-- `.env` du serveur : `DATABASE_URL=mysql://app:<mot de passe>@127.0.0.1:3306/app` (ou l'adresse du fournisseur).
-- Avant chaque migration, `scripts/deployer.sh` copie la base (`mariadb-dump`, identifiants passés par un fichier lisible par le compte du site seul) dans `sauvegardes/avant-mise-en-ligne-AAAAMMJJ-HHMMSS.sql.gz` (les 7 dernières). Une copie qui échoue arrête la mise en ligne.
-- Les données, aux mêmes conditions que dans « Hébergement docker » : `ls sauvegardes/`, puis `gunzip -c sauvegardes/<fichier>.sql.gz | mariadb -h 127.0.0.1 -u app -p app`, tapé par la personne.
+- The database on the server, with the administrator account: `sudo apt install -y mariadb-server` (MariaDB then listens on the server only; `mariadb-dump` is included). The user generates a password (`openssl rand -hex 32`), then types `sudo mariadb` themselves, and in the console: `create database app; create user 'app'@'localhost' identified by '<mot de passe>'; grant all on app.* to 'app'@'localhost'; exit`. Verify: `mariadb -h 127.0.0.1 -u app -p app -e "select 1"` (asks for the password). Provider's database: created in its interface (note the address), then `sudo apt install -y mariadb-client` for the copies.
+- Server's `.env`: `DATABASE_URL=mysql://app:<mot de passe>@127.0.0.1:3306/app` (or the provider's address).
+- Before each migration, `scripts/deployer.sh` copies the database (`mariadb-dump`, credentials passed through a file readable by the site account only) into `sauvegardes/avant-mise-en-ligne-AAAAMMJJ-HHMMSS.sql.gz` (the last 7). A failing copy stops the go-live.
+- « Les données », same conditions as in "docker hosting": « `ls sauvegardes/`, puis `gunzip -c sauvegardes/<fichier>.sql.gz | mariadb -h 127.0.0.1 -u app -p app`, tapé par la personne. »
 
-## Hébergement vercel
+## vercel hosting
 
-- Le service de la base : la personne crée la base chez le service choisi, en Europe, et note son adresse `mysql://…`. Si le service demande une connexion chiffrée : ajouter à l'adresse `?ssl={"rejectUnauthorized":true}`.
-- Variables : `DATABASE_URL` en Production (`pulse-aidd secrets envoyer DATABASE_URL`, ou saisie dans Vercel). Une prévisualisation ne migre jamais la base. Pour qu'elle lise des données : créer une seconde base chez le même service et mettre son adresse dans `DATABASE_URL` en Preview.
-- Les migrations s'appliquent à la construction de la production (`scripts/migrer.mjs --vercel`) ; la copie d'avant migration est la sauvegarde automatique du service : vérifier qu'elle est active et noter combien de jours elle remonte.
-- Les données : la restauration du service, depuis son interface, à l'heure d'avant la migration (journal de construction Vercel, heure UTC), avec l'accord de la personne.
+- The database service: the user creates the database at the chosen service, in Europe, and notes its address `mysql://…`. If the service requires an encrypted connection: append `?ssl={"rejectUnauthorized":true}` to the address.
+- Variables: `DATABASE_URL` in Production (`pulse-aidd secrets envoyer DATABASE_URL`, or entered in Vercel). A preview never migrates the database. For it to read data: create a second database at the same service and put its address in `DATABASE_URL` in Preview.
+- The migrations apply during the production build (`scripts/migrer.mjs --vercel`); the copy before migration is the service's automatic backup: check that it is active and note how many days back it goes.
+- « Les données : la restauration du service, depuis son interface, à l'heure d'avant la migration (journal de construction Vercel, heure UTC), avec l'accord de la personne. »
 
-Sources : https://orm.drizzle.team/docs/get-started-mysql ; https://orm.drizzle.team/docs/column-types/mysql ; https://sidorares.github.io/node-mysql2/docs ; https://mariadb.com/docs/server/clients-and-utilities/backup-restore-and-import-clients/mariadb-dump ; https://hub.docker.com/_/mariadb (image `mariadb:12.3`, relevée le 2026-11-24).
+Sources: https://orm.drizzle.team/docs/get-started-mysql ; https://orm.drizzle.team/docs/column-types/mysql ; https://sidorares.github.io/node-mysql2/docs ; https://mariadb.com/docs/server/clients-and-utilities/backup-restore-and-import-clients/mariadb-dump ; https://hub.docker.com/_/mariadb (image `mariadb:12.3`, checked on 2026-11-24).

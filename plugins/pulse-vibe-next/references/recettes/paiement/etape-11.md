@@ -1,10 +1,10 @@
-### 11. Recevoir les webhooks en local
+### 11. Receive webhooks locally
 
-Dans un second terminal, pendant `npm run dev` :
+In a second terminal, while `npm run dev` runs:
 
 ```
 stripe listen --forward-to localhost:3000/api/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded
 ```
 
-Le CLI affiche `Ready! Your webhook signing secret is 'whsec_…'`. La personne copie elle-même ce secret dans `STRIPE_WEBHOOK_SECRET` de `.env`, puis relance `npm run dev`.
+The CLI shows `Ready! Your webhook signing secret is 'whsec_…'`. The user copies this secret themselves into `STRIPE_WEBHOOK_SECRET` of `.env`, then restarts `npm run dev`.
 

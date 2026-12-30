@@ -711,3 +711,78 @@ test("construire en arrière-plan : etat dit « en cours » ; arrêtée en route
   assert.strictEqual(reprise.status, 0, reprise.stdout);
   assert.strictEqual(enregistreeDe(p).constructionInachevee, undefined);
 });
+
+// ---------------------------------------------------------------- portée us (scripts/tests-us.js)
+
+/** Deux US planifiées : statuts des tâches de US-001 et de US-002. */
+function depotUs(p, { us1 = "[~]", us2 = "[ ]", referentiel = "" } = {}) {
+  const plan = (statut) => `# Plan\n\n## Tâches\n\n- [x] **T1 – Base**\n- ${statut} **T2 – Écran**\n- [ ] **T3 – Mettre en ligne la première version**\n`;
+  ecrire(p.d, "aidd_docs/tasks/a/PLAN-SPEC-US-001-voir.md", plan(us1));
+  ecrire(p.d, "aidd_docs/tasks/a/PLAN-SPEC-US-002-trier.md", plan(us2));
+  if (referentiel) ecrire(p.d, "docs/user-stories.md", referentiel);
+}
+const lancements = (p) => (fs.existsSync(path.join(p.traces, "tests")) ? fs.readFileSync(path.join(p.traces, "tests"), "utf8").split("\n").slice(0, -1) : []);
+
+test("--portee us : les tests de l'US seulement (étiquette, commits, pas encore enregistrés, contrôles du code), sans ceux des autres ni le bout en bout", () => {
+  const p = depot();
+  depotUs(p);
+  ecrire(p.d, "src/ancien.test.js", "// US-002-1\n");
+  ecrire(p.d, "src/socle.test.js", "// sans étiquette\n");
+  ecrire(p.d, "src/a.test.js", 'test("US-001-1 – total", () => {});\n');
+  ecrire(p.d, "e2e/liste.spec.js", "// US-001-1\n");
+  ecrire(p.d, "tests/parcours.spec.js", 'import { test } from "@playwright/test"; // US-001-2\n');
+  ecrire(p.d, "tests/structure.test.js", "// rangement\n");
+  git(p.d, "add", "--", ".");
+  git(p.d, "commit", "-q", "-m", "départ des tests");
+  ecrire(p.d, "src/b.test.js", "// sans étiquette\n");
+  git(p.d, "add", "--", ".");
+  git(p.d, "commit", "-q", "-m", "feat(T1): total", "-m", "Réf. : US-001");
+  ecrire(p.d, "app/(site)/[id]/c.test.js", "// nouveau\n");
+  const r = preuve(p, "lancer", "--portee", "us", "us-1");
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  assert.deepStrictEqual(lancements(p), ["app/(site)/[id]/c.test.js src/a.test.js src/b.test.js tests/structure.test.js"]);
+  assert.match(r.stdout, /tests 4\/4 ✅ \(US-001 et tests de structure et de sécurité, /, "la ligne dit ce que compte le total");
+  assert.strictEqual(preuve(p, "etat", "--exiger", "us", "US-001").status, 0);
+  assert.match(preuve(p, "etat", "--exiger", "us", "US-002").stdout, /portée insuffisante \(demandée : les tests de US-002\) ; relancez : pulse-aidd preuve lancer --portee us US-002/);
+  assert.match(preuve(p, "etat", "--exiger", "suite").stdout, /portée insuffisante \(tests de US-001 seulement ; demandée : toute la suite\)/, "la mise en ligne demande toute la suite");
+  ecrire(p.d, "src/a.js", "module.exports = 9;\n");
+  assert.match(preuve(p, "etat").stdout, /périmée[^\n]*--portee us US-001/, "la relance garde l'US");
+  assert.strictEqual(preuve(p, "lancer").status, 0);
+  assert.strictEqual(preuve(p, "etat", "--exiger", "us", "US-002").status, 0, "toute la suite vaut pour chaque US");
+});
+
+test("--portee us : toute la suite quand cette US est la dernière à finaliser, et seulement alors", () => {
+  const p = depot();
+  ecrire(p.d, "src/a.test.js", "// US-001-1\n");
+  const lance = (cas) => {
+    depotUs(p, cas);
+    return preuve(p, "lancer", "--portee", "us", "US-001").stdout;
+  };
+  assert.doesNotMatch(lance({ us1: "[ ]", us2: "[x]" }), /toute la suite/, "une tâche de cette US reste à faire");
+  assert.doesNotMatch(lance({ us2: "[~]" }), /toute la suite/, "une autre US est en cours");
+  const absente = "| US | Titre | Priorité |\n|---|---|---|\n| US-003 | Exporter | Optionnel |\n";
+  assert.doesNotMatch(lance({ us2: "[x]", referentiel: absente }), /toute la suite/, "une US du référentiel n'a pas encore de plan");
+  assert.match(preuve(p, "etat", "--exiger", "us", "US-001").stdout, /^preuve: ✅/m);
+  ecrire(p.d, "docs/user-stories.md", absente.replace("Optionnel", "En attente"));
+  assert.match(preuve(p, "etat", "--exiger", "us", "US-001").stdout, /US-001 est la dernière US à finaliser : toute la suite est due/);
+  assert.match(preuve(p, "lancer", "--portee", "us", "US-001").stdout, /^toute la suite : US-001 est la dernière US à finaliser$/m);
+  assert.strictEqual(lancements(p).pop(), "", "la commande « Tester » sans fichier");
+  assert.strictEqual(preuve(p, "etat", "--exiger", "us", "US-001").status, 0);
+});
+
+test("--portee us : US sans test, projet sans test, US manquante, outil qui ne prend pas de fichiers", () => {
+  const p = depot();
+  depotUs(p);
+  assert.match(preuve(p, "lancer", "--portee", "us", "US-001").stdout, /aucun test écrit pour l'instant|aucun fichier de test pour cette US/);
+  ecrire(p.d, "src/vieux.test.js", "// US-002-1\n");
+  git(p.d, "add", "--", ".");
+  git(p.d, "commit", "-q", "-m", "autre");
+  const r = preuve(p, "lancer", "--portee", "us", "US-001");
+  assert.strictEqual(r.status, 0, r.stdout);
+  assert.match(r.stdout, /aucun fichier de test pour cette US/);
+  assert.deepStrictEqual(lancements(p), []);
+  assert.match(preuve(p, "lancer", "--portee", "us").stdout, /attend une US/);
+  const { suiteSeule } = require("../scripts/tests-us");
+  for (const c of ["go test ./...", "./gradlew test", "cargo test"]) assert.ok(suiteSeule(c), c);
+  for (const c of ["npm test", "npx vitest run", "pytest", "node --test"]) assert.ok(!suiteSeule(c), c);
+});

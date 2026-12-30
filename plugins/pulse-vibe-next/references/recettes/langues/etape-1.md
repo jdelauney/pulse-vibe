@@ -1,6 +1,6 @@
-### 1. Le routage
+### 1. The routing
 
-Avec `localePrefix: "as-needed"`, les adresses françaises restent inchangées (liens des e-mails, retour de Stripe, favoris) ; l'anglais reçoit le préfixe `/en`. Cette configuration est lue au démarrage : elle vit dans `src/config/`.
+With `localePrefix: "as-needed"`, the French addresses stay unchanged (e-mail links, Stripe return, redirects of the actions of `connexion`, bookmarks); English gets the prefix `/en`. This configuration is read at startup, so it lives in `src/config/`.
 
 <!-- fichier: src/config/i18n.ts -->
 ```ts

@@ -1,4 +1,4 @@
-### Unitaires (Vitest)
+### Unit (Vitest)
 
 <!-- fichier: src/core/partages/__tests__/jeton-de-partage.test.ts -->
 ```ts
@@ -113,7 +113,7 @@ describe("Créer un partage", () => {
 });
 ```
 
-### Intégration (PGlite, ou MariaDB)
+### Integration (PGlite, or MariaDB)
 
 <!-- fichier: src/db/partages/__tests__/partage.repository.test.ts -->
 ```ts
@@ -237,7 +237,7 @@ describe("DrizzlePartageRepository", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End-to-end (Playwright)
 
 <!-- fichier: e2e/partage.spec.ts -->
 ```ts
@@ -291,4 +291,4 @@ test.describe("Partage par lien", () => {
 });
 ```
 
-Commandes : `npm test` (unitaires et intégration), `npm run test:e2e` (bout en bout).
+Commands: `npm test` (unit and integration), `npm run test:e2e` (end-to-end).

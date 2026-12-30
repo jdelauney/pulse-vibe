@@ -1,64 +1,64 @@
-# Stratégie de tests
+# Test strategy
 
-Un test sert à **prouver qu'un comportement attendu par le métier fonctionne**, et à prévenir dès qu'il cesse de fonctionner, même si le code est réécrit.
 
-## 1. La pyramide
+## 1. The pyramid
 
-Du bas vers le haut :
+From bottom to top:
 
-- **Contrôles statiques, toujours, avant tout test** : formatage, règles d'écriture, types ; les commandes sont dans « Commandes du projet » de `docs/technical.md`.
-- **Beaucoup de tests unitaires** (règles métier, calculs, transformations) : rapides, précis, ils disent exactement quelle règle est cassée.
-- **Quelques tests d'intégration** (modules réels ensemble, base, API, fichiers) : ils prouvent que les morceaux s'assemblent (requête réelle, écriture en base, appel d'API).
-- **Peu de tests de bout en bout** (parcours critiques, vérification après déploiement) : ils donnent la plus grande confiance mais coûtent le plus cher à écrire, à lancer et à maintenir ; on les réserve aux parcours dont l'échec bloquerait l'usage.
+- **Static checks, always, before any test**: formatting, writing rules, types; the commands are in « Commandes du projet » of `docs/technical.md`.
+- **Many unit tests** (business rules, calculations, transformations).
+- **Some integration tests** (real modules together, database, API, files).
+- **Few end-to-end tests** (critical journeys, post-deployment check): reserve them for journeys whose failure would block usage.
 
-## 2. Choisir le niveau
+## 2. Choose the level
 
-Un comportement se teste **au niveau le plus bas qui suffit à le prouver**. Une règle de calcul se prouve par un test unitaire ; le fait que le résultat s'enregistre se prouve par un test d'intégration ; le fait que la personne puisse le faire depuis l'écran se prouve par un test de bout en bout ou par le test manuel.
+Test a behavior **at the lowest level sufficient to prove it**.
 
-| | Unitaire | Intégration | Bout en bout |
+| | Unit | Integration | End-to-end |
 |---|---|---|---|
-| **Prouve** | Une règle, un calcul, une transformation | Que plusieurs modules réels fonctionnent ensemble | Qu'un parcours complet marche comme pour la personne |
-| **Frontières** | Toutes passées en paramètre ou doublées | Celles du projet réelles (base de test, fichiers temporaires), services tiers doublés | Application complète, base de test |
-| **Durée visée** | Millisecondes par test | Secondes par test | Minutes pour l'ensemble |
-| **En cas d'échec** | Dit quelle règle est cassée | Dit quel assemblage est cassé | Dit quel parcours est cassé ; il faut souvent descendre d'un niveau pour trouver la cause |
-| **Référence** | `tests/unitaires.md` | `tests/integration.md` | `tests/bout-en-bout.md` |
+| **Proves** | A rule, a calculation, a transformation | That several real modules work together | That a complete journey works as it does for the user |
+| **Boundaries** | All passed as parameters or doubled | The project's own are real (test database, temporary files), third-party services doubled | Complete application, test database |
+| **Target duration** | Milliseconds per test | Seconds per test | Minutes for the whole set |
 
-Le découpage suit `qualite/clean-code.md` §5 et `qualite/organisation.md` §5 et §6 : plus on est près du métier, plus le test est unitaire.
+| **Reference** | `tests/unitaires.md` | `tests/integration.md` | `tests/bout-en-bout.md` |
 
-| Partie du code | Type |
+The split follows `qualite/clean-code.md` §5 and `qualite/organisation.md` §5 and §6: the closer to the business, the more the test is a unit test.
+
+| Part of the code | Type |
 |---|---|
-| Règles métier, cas d'usage, conversions de données, logique d'interface | Unitaire |
-| Accès aux données, services externes, points d'entrée serveur | Intégration |
-| Parcours critiques de bout en bout | Bout en bout, ou test manuel |
-| Composant d'orchestration de l'interface | Test manuel, ou bout en bout s'il est retenu |
+| Business rules, use cases, data conversions, interface logic | Unit |
+| Data access, external services, server entry points | Integration |
+| Critical end-to-end journeys | End-to-end, or manual test |
+| Interface orchestration component | Manual test, or end-to-end if selected |
 
-**Ce qu'on laisse aux autres niveaux** :
-- Un **accès aux données simple** (lire, créer, modifier, supprimer sans règle) : couvert par un test d'intégration du parcours, sans test unitaire en plus.
-- Une fonction **sans décision** (simple transmission, accesseur) : couverte par les tests de ce qui l'utilise.
-- Le **comportement de l'outil ou du framework** lui-même : déjà testé par ses auteurs ; on teste notre usage.
+**What to leave to other levels**:
+- **Simple data access** (read, create, update, delete without a rule): covered by an integration test of the journey, with no extra unit test.
+- A function **without a decision** (simple pass-through, accessor): covered by the tests of what uses it.
+- The **behavior of the tool or framework** itself: already tested by its authors; test our usage.
 
-## 3. Couverture
+## 3. Coverage
 
-La couverture mesure les lignes exécutées par les tests. C'est **un indicateur pour trouver les zones oubliées**, plutôt qu'un objectif : une ligne exécutée sans assertion utile n'est pas testée.
+Coverage is **an indicator for finding forgotten areas**, rather than a goal: a line executed without a useful assertion is not tested.
 
-| Zone | Repère |
+| Area | Benchmark |
 |---|---|
-| Règles métier | 80 % ou plus |
-| Chaque règle métier | Cas nominal, limites, cas refusés : tous présents |
-| Parcours critiques | Chacun prouvé par au moins un test d'intégration ou de bout en bout |
-| Gestion des erreurs | Chaque erreur prévue par la spec a son test |
+| Business rules | 80% or more |
+| Each business rule | Nominal case, limits, refused cases: all present |
+| Critical journeys | Each proven by at least one integration or end-to-end test |
+| Error handling | Each error the spec provides for has its test |
 
-Un repère non atteint se discute dans la revue : on ajoute les tests qui prouvent un comportement, sans écrire de test dans le seul but de faire monter le chiffre.
+Discuss a missed benchmark in the review: add the tests that prove a behavior, and write none just to raise the figure.
 
-## 4. Quand lancer quoi
+## 4. When to run what
 
-| Moment | Ce qui tourne |
+| Moment | What runs |
 |---|---|
-| Pendant l'écriture du code | Contrôles statiques et tests unitaires du module en cours, à chaque changement |
-| Avant chaque commit | Contrôles statiques et toute la suite unitaire et d'intégration, au vert |
-| Intégration continue (CI) | Contrôles statiques, puis unitaires, puis intégration, puis bout en bout : on s'arrête au premier échec. Dépendances en cache, étapes en parallèle quand c'est possible |
-| Après un déploiement | Quelques tests de bout en bout rapides sur les parcours critiques (`tests/bout-en-bout.md` §5) |
+| While writing the code | Static checks and unit tests of the current module, at each change |
+| Before each commit | Static checks and the unit and integration tests of the current US, green |
+| All US finalized, and before a go-live | The whole suite, green |
+| Continuous integration (CI) | Static checks, then unit, then integration, then end-to-end: stop at the first failure. Cached dependencies, parallel steps when possible |
+| After a deployment | A few fast end-to-end tests on the critical journeys (`tests/bout-en-bout.md` §5) |
 
-- **Tests de performance et de charge** (temps de réponse, opérations simultanées) : à part, dans une étape dédiée et sur un environnement stable, car leurs résultats varient avec la machine. Seuil chiffré venant de `docs/prd.md` ou `docs/technical.md`.
-- **Test instable** : il se corrige tout de suite (le plus souvent : horloge, ordre, attente fixe, état partagé), ou se met de côté avec une note dans la mémoire du projet et une tâche de correction. Relancer jusqu'à ce qu'il passe masque le problème.
-- Suivre dans le temps : durée de la suite, tests instables, évolution de la couverture, défauts trouvés en production qu'aucun test n'avait vus (chacun mérite un test qui le reproduit).
+- **Performance and load tests** (response time, simultaneous operations): in a dedicated step, on a stable environment. Numeric threshold from `docs/prd.md` or `docs/technical.md`.
+- **Flaky test**: fix it right away (most often: clock, order, fixed wait, shared state), or set it aside with a note in the project memory and a fix task; never rerun it until it passes.
+- Track over time: suite duration, flaky tests, coverage trend, production defects that no test had seen (each deserves a test that reproduces it).

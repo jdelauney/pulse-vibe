@@ -1,6 +1,6 @@
-### 3. Les use-cases
+### 3. The use-cases
 
-Chaque écriture combine la base et le stockage : elle passe par un use-case, une classe qui reçoit ses deux ports par le constructeur (architecture.md §5, point 2). Les lectures vont directement au repository (étape 8).
+Each write combines database and storage: it goes through a use-case, a class that receives its two ports through the constructor (architecture.md §5, point 2). Reads go directly to the repository (step 8).
 
 <!-- fichier: src/core/fichiers/use-cases/preparer-envoi.use-case.ts -->
 ```ts
@@ -42,7 +42,7 @@ export class PreparerEnvoi {
 }
 ```
 
-`ConfirmerEnvoi` garde la sécurité du parcours : si l'objet diffère de l'annonce (taille, type), il est effacé avec sa ligne ; s'il n'est jamais arrivé, sa ligne est effacée.
+`ConfirmerEnvoi` keeps the flow secure: an object that differs from the announcement (size, type) is deleted with its row; if it never arrived, its row is deleted.
 
 <!-- fichier: src/core/fichiers/use-cases/confirmer-envoi.use-case.ts -->
 ```ts

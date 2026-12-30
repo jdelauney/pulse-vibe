@@ -1,6 +1,6 @@
-### 10. L'écran : sections, containers et page
+### 10. The screen: sections, containers and page
 
-La section reçoit tout par props. Le container (client) appelle `useAction` pour les deux actions et envoie le fichier au stockage (service S3, ou route du site pour le stockage `dossier`).
+The section receives everything through props. The container (client) calls `useAction` for both actions and sends the file to storage (S3 service, or site route for `dossier` storage).
 
 <!-- fichier: src/features/fichiers/components/sections/champ-envoi-fichier.tsx -->
 ```tsx
@@ -132,7 +132,7 @@ export function EnvoiFichierContainer() {
 }
 ```
 
-La liste suit le même découpage : une section d'affichage et un container serveur qui lit la session et les fichiers.
+Same split for the list: a display section and a server container that reads the session and the files.
 
 <!-- fichier: src/features/fichiers/components/sections/liste-fichiers.tsx -->
 ```tsx
@@ -178,7 +178,7 @@ export async function ListeFichiersContainer() {
 }
 ```
 
-Dans la page, placer sous `<Suspense>` le container qui lit des données :
+In the page, place the container that reads data under `<Suspense>`:
 
 <!-- fichier: app/(connecte)/fichiers/page.tsx -->
 ```tsx

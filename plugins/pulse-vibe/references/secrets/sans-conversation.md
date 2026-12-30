@@ -1,41 +1,41 @@
-# Garder la valeur d'un secret hors de la conversation
+# Keep a secret's value out of the conversation
 
-Règle : **la valeur va du fournisseur au fichier `.env` par les mains de la personne, puis du fichier à l'hébergeur par un script qui n'affiche rien.** Vous travaillez avec les noms, jamais avec les valeurs.
+Rule: **the value goes from the provider to the `.env` file through the user's hands, then from the file to the host through a script that displays nothing.** Work with names, never with values.
 
-Pourquoi : tout ce qui passe dans la conversation est enregistré sur l'ordinateur (transcription gardée 30 jours par défaut) et envoyé au service du modèle. Une valeur collée dans la conversation est donc exposée.
+Why: everything that passes through the conversation is recorded on the computer (transcript kept 30 days by default) and sent to the model's service. A value pasted into the conversation is therefore exposed.
 
-## Les gestes, dans l'ordre
+## The gestures, in order
 
-| Étape | Qui | Comment |
+| Step | Who | How |
 |---|---|---|
-| Préparer la ligne | vous | `pulse-aidd secrets preparer <NOM>` : ajoute `NOM=` (sans valeur) dans `.env`, crée le fichier s'il manque et vérifie qu'il reste hors de Git |
-| Saisir la valeur | la personne | elle ouvre `.env` dans son éditeur, colle la valeur juste après `=`, enregistre, puis **ferme l'onglet** (l'éditeur peut partager un fichier ouvert avec Claude Code) |
-| Secret à inventer (clé de session, signature…) | vous | `pulse-aidd secrets generer <NOM>` : écrit une valeur aléatoire dans `.env`, sans l'afficher |
-| Contrôler | vous | `pulse-aidd secrets verifier <NOM>` : présence, pièges de copier-coller, préfixe attendu, test réel ; aucun caractère de la valeur n'est affiché |
-| Envoyer à l'hébergeur | vous | `pulse-aidd secrets envoyer <NOM> --env production,preview` : la valeur passe par l'entrée standard de l'outil de l'hébergeur, jamais dans une commande visible |
-| Valeur propre à la production (clé « live », base de production) | la personne, puis vous | `pulse-aidd secrets preparer <NOM> --fichier .env.envoi` ; la personne y colle la valeur ; `pulse-aidd secrets envoyer <NOM> --env production --depuis .env.envoi --vider` (`--vider` vide la ligne après l'envoi). Pour une variable que le pack marque « propre à chaque environnement », `envoyer` depuis `.env` vers la production s'arrête et rappelle ce chemin ; `--meme-valeur` sert seulement quand la personne confirme que sa valeur locale est aussi celle de la production |
-| Redéployer | vous | `pulse-aidd secrets redeployer --env production` |
+| Prepare the line | you | `pulse-aidd secrets preparer <NOM>`: adds `NOM=` (without a value) to `.env`, creates the file if missing and checks that it stays outside Git |
+| Enter the value | the user | they open `.env` in their editor, paste the value right after `=`, save, then **close the tab** (the editor may share an open file with Claude Code) |
+| Secret to invent (session key, signature…) | you | `pulse-aidd secrets generer <NOM>`: writes a random value to `.env`, without displaying it |
+| Check | you | `pulse-aidd secrets verifier <NOM>`: presence, copy-paste pitfalls, expected prefix, real test; no character of the value is displayed |
+| Send to the host | you | `pulse-aidd secrets envoyer <NOM> --env production,preview`: the value goes through the standard input of the host's tool, never in a visible command |
+| Production-specific value ("live" key, production database) | the user, then you | `pulse-aidd secrets preparer <NOM> --fichier .env.envoi`; the user pastes the value there; `pulse-aidd secrets envoyer <NOM> --env production --depuis .env.envoi --vider` (`--vider` empties the line after sending). For a variable the pack marks « propre à chaque environnement », `envoyer` from `.env` to production stops and points to this path; use `--meme-valeur` only when the user confirms that their local value is also the production one |
+| Redeploy | you | `pulse-aidd secrets redeployer --env production` |
 
-Sans pack de pile capable d'envoyer à l'hébergeur : la personne colle la valeur elle-même dans les réglages de l'hébergeur ; guidez-la écran par écran, d'après la documentation officielle.
+Without a stack pack able to send to the host: the user pastes the value themselves in the host's settings; guide them screen by screen, from the official documentation.
 
-## Ce que vous faites à la place
+## What to do instead
 
-- Connaître les variables : `pulse-aidd secrets inventaire` (noms, présence, type chez l'hébergeur), et `.env.example`.
-- Savoir si une valeur est la bonne : `pulse-aidd secrets verifier <NOM>`.
-- Récupérer une valeur montrée par un fournisseur (réponse d'une API, page de création) : la personne la copie dans `.env` ; vous lancez seulement des commandes dont la sortie ne contient pas la valeur.
-- Générer un secret : `pulse-aidd secrets generer`, à la place des générateurs qui affichent leur résultat (`openssl rand`, `npx auth secret`…).
-- Une valeur d'identifiant **public** (identifiant de compte, nom de bucket, adresse du site, clé publiable prévue pour le navigateur) peut passer par la conversation. Le test : « Quelqu'un qui lit cette valeur peut-il agir à la place de la personne ? » Si oui, c'est un secret.
+- Know the variables: `pulse-aidd secrets inventaire` (names, presence, type at the host), and `.env.example`.
+- Know whether a value is right: `pulse-aidd secrets verifier <NOM>`.
+- Retrieve a value shown by a provider (API response, creation page): the user copies it into `.env`; run only commands whose output does not contain the value.
+- Generate a secret: `pulse-aidd secrets generer`, instead of generators that display their result (`openssl rand`, `npx auth secret`…).
+- A **public** identifier value (account identifier, bucket name, site address, publishable key meant for the browser) may pass through the conversation. The test: "Can someone who reads this value act in the user's place?" If so, it is a secret.
 
-## Protections en place
+## Protections in place
 
-- Le garde-fou du plugin refuse la lecture de `.env` par les outils de Claude Code et par les commandes qui affichent un fichier (`cat`, `type`, `Get-Content`, `grep`…). `.env.example` reste lisible.
-- La règle de Claude Code `permissions.deny` (« `Read(./.env)` », « `Read(./.env.local)` », « `Read(./.env.*.local)` », « `Read(./.env.envoi)` » dans `.claude/settings.json`) laisse aussi lire `.env.example`, où les recettes ajoutent des noms. Elle ajoute une seconde protection : proposez-la quand l'inventaire signale qu'elle manque.
-- Les scripts de Pulse lisent `.env` dans un processus à part et n'affichent que des statuts.
-- `.env` garde des valeurs de test : un paquet qui le lirait n'aurait pas accès à la production. `inventaire` et `verifier` y signalent une valeur de production (clé « live », clé réservée à la production) : proposez la valeur de test, la production passant par `.env.envoi`.
-- Les accès personnels de lecture (Search Console) se rangent hors du projet, dans le dossier de configuration Pulse de la personne : `pulse-aidd reference search-console/search-console.md`.
+- The plugin's guardrail refuses the reading of `.env` by Claude Code's tools and by commands that display a file (`cat`, `type`, `Get-Content`, `grep`…). `.env.example` stays readable.
+- Claude Code's `permissions.deny` rule (`Read(./.env)`, `Read(./.env.local)`, `Read(./.env.*.local)`, `Read(./.env.envoi)` in `.claude/settings.json`) also leaves `.env.example` readable, where recipes add names. It adds a second protection: offer it when the inventory reports it missing.
+- Pulse scripts read `.env` in a separate process and display only statuses.
+- `.env` holds test values: a package that read it would have no access to production. `inventaire` and `verifier` report a production value there ("live" key, key reserved for production): offer the test value, production going through `.env.envoi`.
+- Personal read accesses (Search Console) are stored outside the project, in the user's Pulse configuration folder: `pulse-aidd reference search-console/search-console.md`.
 
-## Si une valeur arrive quand même dans la conversation
+## If a value still ends up in the conversation
 
-Dites-le tout de suite, sans la répéter, puis appliquez `pulse-aidd reference secrets/fuite.md` : la valeur exposée se révoque et se remplace. Remplacer le texte de la conversation ne suffit pas.
+Say so immediately, without repeating it, then apply `pulse-aidd reference secrets/fuite.md`: revoke and replace the exposed value. Replacing the text of the conversation is not enough.
 
-Phrase à donner : « Cette clé est maintenant écrite dans l'historique de notre conversation. Par sécurité, on la change : c'est rapide, je vous guide. »
+Sentence to give: « Cette clé est maintenant écrite dans l'historique de notre conversation. Par sécurité, on la change : c'est rapide, je vous guide. »

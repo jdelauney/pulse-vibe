@@ -1,55 +1,55 @@
-# Recette : limite
+# Recipe: limite
 
-> Quand l'utiliser : le site a une connexion, une inscription ou un formulaire public, à protéger des essais en rafale (mots de passe, spam).
+> When to use: the site has a sign-in, a sign-up or a public form to protect from bursts of attempts (passwords, spam).
 
-## Prérequis
+## Prerequisites
 
-- La base du squelette : par défaut, les compteurs y sont rangés (aucun compte ni aucune clé en plus).
-- Pour protéger le compte : recette `connexion` appliquée (actions `inscrire`, `connecter` et `changerMotDePasse`) ; avec les recettes `email` et `double-authentification`, leurs actions aussi (étape 7).
-- Pour un formulaire ouvert à tous (contact, devis, avis) : cette recette, puis la recette `formulaire-public` (`pulse-aidd pile recette formulaire-public`).
-- Option Redis (site à fort trafic) : voir « Option : Redis (Upstash) » en fin d'étapes.
-- Vérifiée automatiquement par la CI du pack, à chaque modification et chaque semaine, aux dernières versions (chaîne `connexion,limite,formulaire-public` de `verifier-recettes.js`), option Redis comprise : contrôles, types, tests unitaires et d'intégration (PGlite ; panne d'Upstash simulée par une adresse locale injoignable), construction. `npm run db:migrate` n'est pas lancé : PGlite applique les migrations dans les tests. Upstash n'est jamais appelé : le fonctionnement avec un vrai compte Upstash reste un essai à la main.
+- The skeleton's database: by default, it stores the counters (no extra account or key).
+- To protect the account: `connexion` recipe applied (actions `inscrire`, `connecter` and `changerMotDePasse`); with the `email` and `double-authentification` recipes, their actions too (step 7).
+- For a form open to all (contact, quote, review): this recipe, then the `formulaire-public` recipe (`pulse-aidd pile recette formulaire-public`).
+- Redis option (high-traffic site): see "Option: Redis (Upstash)" at the end of the steps.
+- Upstash is never called by the pack's tests: try it by hand with a real account.
 
-## Variables d'environnement
+## Environment variables
 
-| Nom | Rôle |
+| Name | Role |
 |---|---|
-| `LIMITE_STOCKAGE` | Facultative. Où ranger les compteurs : `base` (par défaut, la base du projet), `redis` (option Upstash) ou `memoire` (tests, développement local, ou site sur un serveur unique : voir « Pièges connus ») |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Seulement avec `LIMITE_STOCKAGE=redis` (voir l'option Redis) |
-| `PROXYS_DE_CONFIANCE` | Facultative, déclarée par le squelette. Nombre de proxys devant le site, qui ajoutent chacun une adresse à `x-forwarded-for` : `1` par défaut (Vercel, Caddy, proxy du fournisseur) ; `2` pour deux proxys en chaîne |
+| `LIMITE_STOCKAGE` | Optional. Where to store the counters: `base` (default, the project's database), `redis` (Upstash option) or `memoire` (tests, local development, or site on a single server: see "Known pitfalls") |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Only with `LIMITE_STOCKAGE=redis` (see the Redis option) |
+| `PROXYS_DE_CONFIANCE` | Optional, declared by the skeleton. Number of proxies in front of the site, each adding an address to `x-forwarded-for`: `1` by default (Vercel, Caddy, provider's proxy); `2` for two chained proxies |
 
-Quand la base suffit, `LIMITE_STOCKAGE` reste absente de `.env.example` et des variables en ligne.
+When the database is enough, `LIMITE_STOCKAGE` stays absent from `.env.example` and the online variables.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/core/shared/limiteur.port.ts` | L'interface `Limiteur`, commune aux trois limiteurs (patron Strategy) |
-| `src/lib/helpers/limite/ip-et-message.ts` | Message, empreinte courte pour le journal (fonctions pures) ; l'IP se lit avec `ipDuClient` du squelette |
-| `src/lib/helpers/limite/limiteur-memoire.ts` | Classe `LimiteurMemoire` (tests, développement local) |
-| `src/db/limite/limite.table.ts`, `drizzle/<numéro>_<nom>.sql` | Table `limites` et sa migration |
-| `src/db/limite/limite.repository.ts` | Classe `DrizzleLimiteurRepository`, le limiteur en base (par défaut) |
-| `src/lib/limite.ts` | Point d'assemblage : les règles, le choix du limiteur (création de l'objet), `verifierLimite` et `exigerLimite` |
-| `src/config/env.ts` (modifié) | `LIMITE_STOCKAGE` (et les variables Upstash de l'option) |
-| `tests/helpers/contrat-limiteur.ts` | Tests communs à tous les limiteurs |
+| `src/core/shared/limiteur.port.ts` | The `Limiteur` interface, common to the three limiters (Strategy pattern) |
+| `src/lib/helpers/limite/ip-et-message.ts` | Message, short fingerprint for the log (pure functions); the IP is read with the skeleton's `ipDuClient` |
+| `src/lib/helpers/limite/limiteur-memoire.ts` | `LimiteurMemoire` class (tests, local development) |
+| `src/db/limite/limite.table.ts`, `drizzle/<numéro>_<nom>.sql` | `limites` table and its migration |
+| `src/db/limite/limite.repository.ts` | `DrizzleLimiteurRepository` class, the database limiter (default) |
+| `src/lib/limite.ts` | Assembly point: the rules, the choice of limiter (object creation), `verifierLimite` and `exigerLimite` |
+| `src/config/env.ts` (modified) | `LIMITE_STOCKAGE` (and the option's Upstash variables) |
+| `tests/helpers/contrat-limiteur.ts` | Tests common to all limiters |
 | `src/lib/helpers/limite/__tests__/`, `src/db/limite/__tests__/`, `src/lib/__tests__/limite.test.ts`, `src/config/__tests__/env-limite.test.ts` | Tests |
-| `src/features/compte/actions/inscrire.action.ts`, `connecter.action.ts`, `changer-mot-de-passe.action.ts` (modifiés) | `exigerLimite` en tête |
-| Actions des recettes `email`, `double-authentification` et `paiement` (modifiées, si ces recettes sont appliquées) | `exigerLimite` en tête (étape 7) |
-| `src/adapters/limite/upstash.adapter.ts` et son test (option Redis) | Classe `UpstashLimiteurAdapter`, le limiteur Upstash |
+| `src/features/compte/actions/inscrire.action.ts`, `connecter.action.ts`, `changer-mot-de-passe.action.ts` (modified) | `exigerLimite` at the top |
+| Actions of the `email`, `double-authentification` and `paiement` recipes (modified, if these recipes are applied) | `exigerLimite` at the top (step 7) |
+| `src/adapters/limite/upstash.adapter.ts` and its test (Redis option) | `UpstashLimiteurAdapter` class, the Upstash limiter |
 
-## Étapes
+## Steps
 
-- Étape 1 – Le contrat des limiteurs : `pulse-aidd pile recette limite etape 1`
-- Étape 2 – Les fonctions pures et le limiteur en mémoire : `pulse-aidd pile recette limite etape 2`
-- Étape 3 – La table et la migration : `pulse-aidd pile recette limite etape 3`
-- Étape 4 – Le limiteur en base : `pulse-aidd pile recette limite etape 4`
-- Étape 5 – Les variables : `pulse-aidd pile recette limite etape 5`
-- Étape 6 – La garde : `pulse-aidd pile recette limite etape 6`
-- Étape 7 – Protéger les actions du compte : `pulse-aidd pile recette limite etape 7`
-- Étape 8 – Essayer : `pulse-aidd pile recette limite etape 8`
-- Étape 9 – Mettre en ligne : `pulse-aidd pile recette limite etape 9`
-- Étape option-redis – Option : Redis (Upstash), pour un site à fort trafic : `pulse-aidd pile recette limite etape option-redis`
-## Scénarios Gherkin à ajouter à la spec
+- Step 1 – The limiters' contract: `pulse-aidd pile recette limite etape 1`
+- Step 2 – The pure functions and the in-memory limiter: `pulse-aidd pile recette limite etape 2`
+- Step 3 – The table and the migration: `pulse-aidd pile recette limite etape 3`
+- Step 4 – The database limiter: `pulse-aidd pile recette limite etape 4`
+- Step 5 – The variables: `pulse-aidd pile recette limite etape 5`
+- Step 6 – The guard: `pulse-aidd pile recette limite etape 6`
+- Step 7 – Protect the account actions: `pulse-aidd pile recette limite etape 7`
+- Step 8 – Try it: `pulse-aidd pile recette limite etape 8`
+- Step 9 – Go live: `pulse-aidd pile recette limite etape 9`
+- Step option-redis – Option: Redis (Upstash), for a high-traffic site: `pulse-aidd pile recette limite etape option-redis`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -128,7 +128,7 @@ Fonctionnalité: Limite de requêtes
       Alors 3 sont acceptées et 7 refusées
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 - [ ] **Tn – Compter les tentatives par adresse IP** · US-XXX
   - Objectif : le site sait compter les tentatives par adresse IP et refuser au-delà de la limite, avec un message clair
@@ -150,43 +150,40 @@ Fonctionnalité: Limite de requêtes
   - Action manuelle : créer la base Upstash (Francfort, offre gratuite), saisir `LIMITE_STOCKAGE=redis`, `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` dans `.env` et chez l'hébergeur, puis redéployer
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette limite tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette limite tests`
+## Security points
 
-- **S1, S2 – Secrets** : avec l'option Redis, `UPSTASH_REDIS_REST_TOKEN` reste côté serveur (`server-only`, sans `NEXT_PUBLIC_`).
-- **S10 – Abus et coûts** : comptés par IP : connexion, nouveau mot de passe, code de connexion (5 par minute), inscription, mot de passe oublié, renvoi du code (3 par 10 minutes), formulaires publics (5 par minute) ; comptés par personne : changement de mot de passe et réglage de la double authentification (5 par minute), changement d'adresse et suppression du compte (3 par 10 minutes), ouverture du paiement (5 par 10 minutes) ; comptés par adresse e-mail saisie, quelle que soit l'IP : connexion (10 par quart d'heure), inscription et mot de passe oublié (3 e-mails par heure vers une même adresse). Les e-mails déclenchés par un inconnu restent bornés. Avec la recette `double-authentification`, le code : 10 essais par quart d'heure et par compte qui l'attend.
-- **S9 – Données personnelles** : la table `limites` garde des adresses IP, des identifiants de compte et des empreintes d'adresses e-mail (jamais l'adresse e-mail en clair) ; une vérification sur cinquante environ efface les lignes de plus d'un jour. Avec Redis, ces données sont effacées à la fin de chaque fenêtre. À citer dans la mention de confidentialité (l'hébergeur de la base, ou Upstash, et sa région). Le journal note chaque refus (la règle et une empreinte SHA-256 tronquée de l'identifiant) et chaque panne (la règle et des codes techniques), jamais l'adresse IP en clair ni le texte de l'erreur. L'empreinte relie les refus d'une même source ; elle reste une donnée pseudonyme.
-- **S11 – Messages d'erreur** : le message dit seulement d'attendre, et pour combien de temps.
-- La limite s'ajoute aux autres protections : la session et le schéma Zod restent vérifiés dans chaque action.
+- **S1, S2 – Secrets**: with the Redis option, `UPSTASH_REDIS_REST_TOKEN` stays on the server (`server-only`, without `NEXT_PUBLIC_`).
+- **S10 – Abuse and costs**: counted by IP address (sign-in, sign-up, passwords, code, public forms), by account (settings, payment, code attempts) and by email address entered, whatever the IP (sign-in, emails sent to one address). Emails triggered by a stranger stay bounded. Thresholds: `REGLES` (step 6).
+- **S9 – Personal data**: the `limites` table keeps IP addresses, account identifiers and email address fingerprints (never the email address in clear), deleted after about a day (Redis: at the end of each window). Mention it in the privacy notice (the database host, or Upstash, and its region). The log keeps only a truncated fingerprint of the identifier (step 6): it remains pseudonymous data.
+- **S11 – Error messages**: the message only says to wait, and for how long.
+- The limit adds to the other protections: the session and the Zod schema are still checked in each action.
 
-## Pièges connus
+## Known pitfalls
 
-- **Toutes les requêtes locales comptent pour une seule IP** : en local, `x-forwarded-for` est absent et l'identifiant vaut `inconnue`. Un parcours Playwright qui se connecte plus de 5 fois par minute atteint la limite : espacer les connexions ou relever `REGLES` le temps des essais.
-- **IP falsifiable** : le navigateur peut écrire lui-même `x-forwarded-for` ; seule l'adresse ajoutée par le proxy de confiance compte. Vercel, Caddy et le proxy d'un fournisseur en sont un chacun : `PROXYS_DE_CONFIANCE=1`, par défaut. Deux proxys en chaîne (ex. un réseau de diffusion devant Caddy) : `PROXYS_DE_CONFIANCE=2`. Un site joignable sans son proxy (port ouvert à tous) permet de choisir son adresse : le port du site reste fermé au public.
-- **Serveur unique (docker, serveur)** : une seule instance compte toutes les tentatives : `LIMITE_STOCKAGE=memoire` y suffit (rien n'est écrit en base ; les compteurs repartent de zéro au redémarrage). La base reste le choix par défaut.
-- **Plusieurs personnes derrière la même IP** (entreprise, école, événement, réseau Wi-Fi partagé) : elles partagent la limite. Si un groupe utilise le site en même temps depuis un même lieu, relever les nombres de `REGLES` le temps nécessaire.
-- **`exigerLimite` placé après un `try`** : le placer en première ligne de l'action, hors de tout `try … catch` ; il arrête l'action avec `returnServerError`.
-- **Limiteur appelé ailleurs que dans une action ou un Route Handler** : les containers et les sections restent sans appel au limiteur ; la limite s'applique côté serveur, en première ligne de l'action.
-- **`LIMITE_STOCKAGE=memoire` sur Vercel** : chaque instance compte de son côté, la limite ne tient plus ; un avertissement apparaît dans les journaux. Mettre `base` ou retirer la variable.
-- **`npm run db:generate` réclame `DATABASE_URL_DIRECT`** : les deux adresses Neon du squelette sont dans `.env` (adresse « pooled » et adresse directe).
-- **Projet qui a appliqué l'ancienne recette (Upstash seul, `src/adapters/limite/limite.adapter.ts`)** : créer les fichiers des étapes 1 à 6 et de l'option Redis, supprimer `limite.adapter.ts` et son test, remplacer les imports par `@src/lib/limite`, puis ajouter `LIMITE_STOCKAGE=redis` pour garder Upstash (ou rien pour passer à la base, avec la migration de l'étape 3). Vérifier avec `npm run check && npm test`.
-- **Offre gratuite d'Upstash dépassée** (option Redis) : chaque vérification consomme des commandes Redis ; surveiller le compteur dans la console Upstash.
+- **All local requests count as one IP**: locally, `x-forwarded-for` is absent and the identifier is `inconnue`. A Playwright path that signs in more than 5 times per minute hits the limit: space out the sign-ins or raise `REGLES` during the trials.
+- **Forgeable IP**: the browser can write `x-forwarded-for` itself; only the address added by the trusted proxy counts (`PROXYS_DE_CONFIANCE`, e.g. `2` with a CDN in front of Caddy). A site reachable without its proxy lets callers choose their address: keep the site's port closed to the public.
+- **Single server (docker, server)**: one instance counts all attempts: `LIMITE_STOCKAGE=memoire` is enough there (nothing written to the database; counters restart from zero on restart). The database stays the default.
+- **Several people behind one IP** (company, school, event, shared Wi-Fi): they share the limit. If a group uses the site at the same time from one place, raise the numbers in `REGLES` for as long as needed.
+- **`LIMITE_STOCKAGE=memoire` on Vercel**: each instance counts on its own, the limit no longer holds; a warning appears in the logs. Set `base` or remove the variable.
+- **`npm run db:generate` asks for `DATABASE_URL_DIRECT`**: the skeleton's two Neon addresses are in `.env` ("pooled" address and direct address).
+- **Project that applied the old recipe (Upstash only, `src/adapters/limite/limite.adapter.ts`)**: create the files of steps 1 to 6 and of the Redis option, delete `limite.adapter.ts` and its test, replace the imports with `@src/lib/limite`, then add `LIMITE_STOCKAGE=redis` to keep Upstash (or nothing to move to the database, with the migration of step 3). Verify with `npm run check && npm test`.
+- **Upstash free plan exceeded** (Redis option): each check uses Redis commands; watch the counter in the Upstash console.
 
 ## Sources
 
-- PostgreSQL, `INSERT … ON CONFLICT DO UPDATE` : https://www.postgresql.org/docs/current/sql-insert.html
-- Drizzle, `onConflictDoUpdate` : https://orm.drizzle.team/docs/insert#on-conflict-do-update ; PGlite : https://orm.drizzle.team/docs/connect-pglite
-- @upstash/ratelimit 2.2.0, paquet installé : `dist/index.d.ts` (`timeout`, `ephemeralCache`, `RatelimitResponse`, `Duration` dont `${number} ms`) ; `dist/index.mjs` (au bout du délai : `success: true`, raison `timeout`)
-- @upstash/redis 1.39.0 : `nodejs.d.ts` (`url`, `token`)
-- Upstash : https://upstash.com/pricing/redis (offre gratuite) ; https://upstash.com/docs/devops/developer-api/redis/create_database_global (régions `eu-central-1`, `eu-west-1`)
-- Vercel : https://vercel.com/docs/headers/request-headers (`x-forwarded-for` réécrit par la plateforme, `x-real-ip`)
-- better-auth : https://www.better-auth.com/docs/concepts/rate-limit (« Server-side requests using `auth.api` bypass rate limiting »)
-- next-safe-action 8.7.3 : `dist/index.d.mts` (`returnServerError`)
-- Next.js 16.4, documentation embarquée : `01-app/03-api-reference/04-functions/headers.md`
-- Vérifications locales le 2026-10-08, sur le squelette du pack (Next.js 16.4.0, Drizzle 0.45.3, PGlite 0.5.8, Zod 4.6.5, Vitest 5.0.3) : `npm run db:generate`, `npm run check`, `npm run typecheck`, `npm test` (dont le contrat des limiteurs en mémoire et sur PGlite) et `npm run build` passent sans les paquets Upstash ; puis, avec l'option Redis appliquée, les mêmes commandes et le test de panne d'Upstash
+- PostgreSQL, `INSERT … ON CONFLICT DO UPDATE`: https://www.postgresql.org/docs/current/sql-insert.html
+- Drizzle, `onConflictDoUpdate`: https://orm.drizzle.team/docs/insert#on-conflict-do-update ; PGlite: https://orm.drizzle.team/docs/connect-pglite
+- @upstash/ratelimit 2.2.0, installed package: `dist/index.d.ts` (`timeout`, `ephemeralCache`, `RatelimitResponse`, `Duration` including `${number} ms`); `dist/index.mjs` (after the delay: `success: true`, reason `timeout`)
+- @upstash/redis 1.39.0: `nodejs.d.ts` (`url`, `token`)
+- Upstash: https://upstash.com/pricing/redis (free plan); https://upstash.com/docs/devops/developer-api/redis/create_database_global (regions `eu-central-1`, `eu-west-1`)
+- Vercel: https://vercel.com/docs/headers/request-headers (`x-forwarded-for` rewritten by the platform, `x-real-ip`)
+- better-auth: https://www.better-auth.com/docs/concepts/rate-limit ("Server-side requests using `auth.api` bypass rate limiting")
+- next-safe-action 8.7.3: `dist/index.d.mts` (`returnServerError`)
+- Next.js 16.4, embedded documentation: `01-app/03-api-reference/04-functions/headers.md`
 
-## Points à vérifier
+## Points to check
 
-- Le refus effectif au sixième essai sur une vraie base Neon et avec une vraie base Upstash : test manuel prévu (US-XXX-1).
-- Les libellés exacts de la console Upstash (création d'une base, section REST API) et le sort d'une base gratuite inutilisée longtemps : non précisés par la page des tarifs.
-- La durée du test de panne d'Upstash en CI (2 secondes au plus grâce à `timeout`) : à allonger si la CI est lente.
+- The actual refusal at the sixth attempt on a real Neon database and with a real Upstash database: manual test planned (US-XXX-1).
+- The exact labels of the Upstash console (database creation, REST API section) and what happens to a free database left unused for long: not stated on the pricing page.
+- The duration of the Upstash failure test in CI (2 seconds at most thanks to `timeout`): extend it if CI is slow.

@@ -1,14 +1,14 @@
-### 4. Le webhook entrant
+### 4. The incoming webhook
 
-La route suit toujours le même ordre, du moins cher au plus cher :
+Keep this order, from cheapest to most expensive:
 
-1. secret réglé, sinon 503 ;
-2. corps lu **sans dépasser 64 Ko** (`lireCorpsBorne`), sinon 413 ;
-3. signature et horodatage vérifiés sur le corps brut, sinon 401 ;
-4. contenu vérifié (identifiant et type), sinon 400 ;
-5. événement traité une seule fois.
+1. secret set, otherwise 503;
+2. body read **without exceeding 64 KB** (`lireCorpsBorne`), otherwise 413;
+3. signature and timestamp checked on the raw body, otherwise 401;
+4. content checked (identifier and type), otherwise 400;
+5. event processed only once.
 
-Rien de l'événement n'est renvoyé dans la réponse, et le journal n'écrit ni le corps ni la signature.
+Nothing from the event is returned in the response, and the log records neither the body nor the signature.
 
 <!-- fichier: app/api/webhooks/entrant/route.ts -->
 ```ts
@@ -64,7 +64,7 @@ export async function POST(requete: Request) {
 }
 ```
 
-La route n'a pas de contrôle d'origine : un service n'envoie pas d'en-tête `Origin`. Inscrivez-la dans `ROUTES_SANS_ORIGINE` de `tests/securite.test.ts`, avec sa raison :
+The route has no origin check: a service sends no `Origin` header. Register it in `ROUTES_SANS_ORIGINE` of `tests/securite.test.ts`, with its reason:
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts

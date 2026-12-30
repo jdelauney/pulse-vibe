@@ -1,6 +1,6 @@
-### 13. Brancher Turnstile dans les contrôles
+### 13. Connect Turnstile to the checks
 
-`src/lib/formulaire-public.ts` devient (Turnstile ne s'active que si `TURNSTILE_SECRET_KEY` est définie) :
+`src/lib/formulaire-public.ts` becomes (Turnstile is active only if `TURNSTILE_SECRET_KEY` is defined):
 
 <!-- fichier: src/lib/formulaire-public.ts -->
 ```ts

@@ -1,8 +1,8 @@
-### 3. Le nonce sur les `<style>` des bibliothèques
+### 3. The nonce on library `<style>`
 
-sonner (les messages « toast ») écrit son `<style>` dès son chargement, par `document.createElement("style")`, sans option de nonce. Si ce `<style>` est bloqué, les messages perdent leur mise en forme et la console affiche « Refused to apply inline style ».
+sonner (toast messages) writes its `<style>` as soon as it loads, through `document.createElement("style")`, without a nonce option. If this `<style>` is blocked, the messages lose their styling and the console shows "Refused to apply inline style".
 
-Le module ci-dessous pose le nonce de la page sur chaque `<style>` **créé par du code** du site. Le HTML lu par le navigateur (`innerHTML`, `dangerouslySetInnerHTML`) ne passe pas par `createElement` : un `<style>` injecté par une faille reste bloqué. Le nonce se lit sur un script de Next.js : le navigateur vide l'attribut `nonce`, mais la propriété `.nonce` garde sa valeur. En développement, aucun script n'a de nonce : le module ne fait rien.
+The module below sets the page's nonce on every `<style>` **created by the site's code**. HTML read by the browser (`innerHTML`, `dangerouslySetInnerHTML`) does not go through `createElement`: a `<style>` injected through a flaw stays blocked. The nonce is read on a Next.js script: the browser empties the `nonce` attribute, but the `.nonce` property keeps its value. In development, no script has a nonce: the module does nothing.
 
 <!-- fichier: src/lib/securite/style-nonce.ts -->
 ```ts
@@ -37,7 +37,7 @@ if (typeof document !== "undefined") {
 }
 ```
 
-Charger ce module **avant** sonner, en premier import de `src/components/ui/sonner.tsx` :
+Load this module **before** sonner, as the first import of `src/components/ui/sonner.tsx`:
 
 <!-- ajout: src/components/ui/sonner.tsx après: "use client" -->
 ```tsx
@@ -46,7 +46,7 @@ Charger ce module **avant** sonner, en premier import de `src/components/ui/sonn
 import "@src/lib/securite/style-nonce"
 ```
 
-Si une bibliothèque ajoutée plus tard écrit ses styles (vaul, input-otp, motion) : importer ce module avant elle, en premier import du composant qui l'utilise. Pour savoir si une bibliothèque est concernée :
+If a library added later writes its styles (vaul, input-otp, motion): import this module before it, as the first import of the component that uses it. To find out whether a library is concerned:
 
 ```bash
 grep -rl "createElement(.style.)" node_modules/<paquet> --include=*.js --include=*.mjs

@@ -1,4 +1,4 @@
-### 7. Mettre en ligne
+### 7. Go live
 
-Saisissez les cinq variables dans Vercel ou dans le `.env` du serveur (celles que le fournisseur d'e-mail a données), puis redéployez. Déclenchez la fonctionnalité sur le site en ligne avec votre propre adresse : l'e-mail arrive. Le mot de passe se vérifie sans rien envoyer : `pulse-aidd secrets verifier SMTP_PASSWORD`.
+Enter the five variables in Vercel or in the server's `.env` (those given by the e-mail provider), then redeploy. Trigger the feature on the live site with your own address: the e-mail arrives. Check the password without sending anything: `pulse-aidd secrets verifier SMTP_PASSWORD`.
 

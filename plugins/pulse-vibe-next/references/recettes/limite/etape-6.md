@@ -1,6 +1,6 @@
-### 6. La garde
+### 6. The guard
 
-`src/lib/limite.ts` assemble la limite (architecture.md §3) : les règles, la création du limiteur choisi par `LIMITE_STOCKAGE` (`new LimiteurMemoire()`, `new DrizzleLimiteurRepository(getDb())` ou, avec l'option Redis, `new UpstashLimiteurAdapter(…)`), et deux fonctions pour les actions (`exigerLimite`, `exigerLimiteParAdresse`). Les actions restent des fonctions : elles ne voient que l'interface `Limiteur`. Chaque refus est journalisé avec la règle et une empreinte courte de l'identifiant (jamais l'adresse IP en clair). Un limiteur injoignable est journalisé sous forme d'`ErreurService("limite", …)` dont la `cause` garde seulement des codes techniques (le texte d'une erreur réseau peut citer une adresse) ; la requête passe.
+`src/lib/limite.ts` assembles the limit (architecture.md §3): the rules, the creation of the limiter chosen by `LIMITE_STOCKAGE` (`new LimiteurMemoire()`, `new DrizzleLimiteurRepository(getDb())` or, with the Redis option, `new UpstashLimiteurAdapter(…)`), and two functions for the actions (`exigerLimite`, `exigerLimiteParAdresse`). Actions stay functions: they only see the `Limiteur` interface. Each refusal is logged with the rule and a short fingerprint of the identifier (never the IP address in clear). An unreachable limiter is logged as an `ErreurService("limite", …)` whose `cause` keeps only technical codes (a network error's text may quote an address); the request goes through.
 
 <!-- fichier: src/lib/limite.ts -->
 ```ts

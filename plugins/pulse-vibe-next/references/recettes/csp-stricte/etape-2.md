@@ -1,8 +1,8 @@
-### 2. Chaque page rendue à la visite, avec le nonce
+### 2. Every page rendered on visit, with the nonce
 
-Le nonce change à chaque visite : une page prérendue à la construction ne peut pas le porter. Le layout racine rend donc **toutes les pages à chaque visite** : `instant = false` (sans cette ligne, la construction s'arrête sur « blocking-prerender-dynamic »), puis `await connection()`.
+The nonce changes on every visit: a page prerendered at build time cannot carry it. So the root layout renders **all pages on every visit**: `instant = false` (without this line, the build stops on "blocking-prerender-dynamic"), then `await connection()`.
 
-Le layout lit aussi le nonce (`x-nonce`, posé par `proxy.ts`) et le donne à Base UI : `CSPProvider` le pose sur les `<style>` que ses composants écrivent (zone de défilement, liste déroulante).
+The layout also reads the nonce (`x-nonce`, set by `proxy.ts`) and gives it to Base UI: `CSPProvider` sets it on the `<style>` its components write (scroll area, dropdown list).
 
 <!-- remplacer-ligne: app/layout.tsx début: import { Toaster } from "@src/components/ui/sonner"; -->
 ```tsx
@@ -38,4 +38,4 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </CSPProvider>
 ```
 
-Une page qui utilise `"use cache"` garde son cache de données : seul le HTML est rendu à chaque visite.
+A page that uses `"use cache"` keeps its data cache: only the HTML is rendered on every visit.

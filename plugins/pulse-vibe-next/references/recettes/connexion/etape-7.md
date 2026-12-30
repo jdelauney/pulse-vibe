@@ -1,4 +1,4 @@
-### 7. Les schémas partagés
+### 7. The shared schemas
 
 <!-- fichier: src/features/compte/schemas/compte.schema.ts -->
 ```ts

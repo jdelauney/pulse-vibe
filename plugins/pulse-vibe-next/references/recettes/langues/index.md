@@ -1,65 +1,65 @@
-# Recette : langues
+# Recipe: langues
 
-> Quand l'utiliser : le site s'affiche en français, sa langue par défaut, et en anglais, avec une adresse par langue (`/compte`, `/en/compte`).
+> When to use: the site displays in French, its default language, and in English, with one address per language (`/compte`, `/en/compte`).
 
-## Prérequis
+## Prerequisites
 
-- Squelette du pack (Next.js 16.4, `cacheComponents: true`) et recette `connexion` appliquée (`proxy.ts` à la racine, qui renvoie vers `/connexion`).
-- Paquet à installer : `npm install next-intl` (dernière version ; recette vérifiée avec 4.14.9).
-- Next.js 16.3 ou plus récent : `next/root-params` y est actif sans réglage.
-- À appliquer **tôt** dans le projet : la recette déplace toutes les pages sous `app/[locale]/`.
-- Vérifiée automatiquement par la CI du pack (chaîne `connexion,langues` de `verifier-recettes.js`, déplacements de l'étape 7 compris) : contrôles, types, tests unitaires, construction. Le parcours de bout en bout (`e2e/langues.spec.ts`) se lance à la main ; la justesse des traductions (`en.json`) se relit à la main.
+- Pack skeleton (Next.js 16.4, `cacheComponents: true`) and recipe `connexion` applied (`proxy.ts` at the root, which redirects to `/connexion`).
+- Package to install: `npm install next-intl` (latest version; recipe checked with 4.14.9).
+- Next.js 16.3 or later: `next/root-params` is active there without a setting.
+- Apply **early** in the project: the recipe moves every page under `app/[locale]/`.
+- By hand: run the end-to-end journey (`e2e/langues.spec.ts`) and proofread the translations (`en.json`).
 
-## Variables d'environnement
+## Environment variables
 
-Aucune.
+None.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/config/i18n.ts` | Langues, langue par défaut, préfixe : lus au démarrage par le proxy, la navigation et les pages |
-| `src/lib/i18n/request.ts` | Langue et messages de chaque requête |
-| `src/lib/i18n/navigation.ts` | `Link`, `redirect`, `usePathname`, `useRouter` qui gardent la langue |
-| `src/lib/i18n/chemins.ts` | Lecture de la langue dans une adresse et adresse dans une langue (fonctions pures) |
-| `src/lib/i18n/referencement.ts` | Adresse officielle et versions de langue d'une page (`alternates`) |
-| `src/lib/i18n/messages/fr.json`, `en.json` | Dictionnaires : un texte par clé, les mêmes clés dans les deux langues |
-| `src/lib/i18n/__tests__/chemins.test.ts`, `referencement.test.ts` | Tests unitaires des fonctions pures |
-| `next.config.ts` (modifié) | Extension next-intl |
-| `app/layout.tsx` → `app/[locale]/layout.tsx` | Layout racine, avec la langue |
-| `error.tsx`, `not-found.tsx`, `(public)/`, `(connecte)/` → sous `app/[locale]/` | Pages déplacées |
-| `app/page.tsx` → `app/[locale]/page.tsx` | Accueil : page d'exemple de l'étape 5, qui déclare ses versions de langue |
-| `app/[locale]/[...reste]/page.tsx` | Adresse inconnue : page « introuvable » du site |
-| `app/api/`, `global-error.tsx`, `globals.css`, `favicon.ico`, `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx` | Restent dans `app/` |
-| `app/sitemap.ts` (modifié) | Une entrée par page et par langue, avec ses versions de langue |
-| `src/components/shared/elements/choix-langue.tsx` | Sélecteur de langue (affichage : tout arrive en props) |
-| `src/features/langues/components/containers/choix-langue.container.tsx` | Container client du sélecteur : lit la langue courante, l'adresse et les textes |
-| `proxy.ts` (réécrit) | Renvoi vers la connexion + langues |
-| `src/features/compte/components/containers/compte.container.tsx`, `app/[locale]/(connecte)/compte/page.tsx` (modifiés) | Exemples d'écrans traduits |
-| `src/features/contact/schemas/contact.schema.ts`, `src/features/contact/actions/envoyer-message.action.ts` | Exemple d'action qui traduit ses messages |
-| `playwright.config.ts` (modifié) | Navigateur de test en français |
-| `e2e/langues.spec.ts` | Parcours de bout en bout |
+| `src/config/i18n.ts` | Languages, default language, prefix: read at startup by the proxy, the navigation and the pages |
+| `src/lib/i18n/request.ts` | Language and messages of each request |
+| `src/lib/i18n/navigation.ts` | `Link`, `redirect`, `usePathname`, `useRouter` that keep the language |
+| `src/lib/i18n/chemins.ts` | Reads the language in an address, gives the address in a language (pure functions) |
+| `src/lib/i18n/referencement.ts` | Canonical address and language versions of a page (`alternates`) |
+| `src/lib/i18n/messages/fr.json`, `en.json` | Dictionaries: one text per key, the same keys in both languages |
+| `src/lib/i18n/__tests__/chemins.test.ts`, `referencement.test.ts` | Unit tests of the pure functions |
+| `next.config.ts` (modified) | next-intl plugin |
+| `app/layout.tsx` → `app/[locale]/layout.tsx` | Root layout, with the language |
+| `error.tsx`, `not-found.tsx`, `(public)/`, `(connecte)/` → under `app/[locale]/` | Moved pages |
+| `app/page.tsx` → `app/[locale]/page.tsx` | Home: example page of step 5, which declares its language versions |
+| `app/[locale]/[...reste]/page.tsx` | Unknown address: the site's "not found" page |
+| `app/api/`, `global-error.tsx`, `globals.css`, `favicon.ico`, `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx` | Stay in `app/` |
+| `app/sitemap.ts` (modified) | One entry per page and per language, with its language versions |
+| `src/components/shared/elements/choix-langue.tsx` | Language selector (display: everything comes as props) |
+| `src/features/langues/components/containers/choix-langue.container.tsx` | Client container of the selector: reads the current language, the address and the texts |
+| `proxy.ts` (rewritten) | Redirect to the login + languages |
+| `src/features/compte/components/containers/compte.container.tsx`, `app/[locale]/(connecte)/compte/page.tsx` (modified) | Examples of translated screens |
+| `src/features/contact/schemas/contact.schema.ts`, `src/features/contact/actions/envoyer-message.action.ts` | Example of an action that translates its messages |
+| `playwright.config.ts` (modified) | Test browser in French |
+| `e2e/langues.spec.ts` | End-to-end journey |
 
-## Étapes
+## Steps
 
 <!-- commande: npm install next-intl -->
 
-- Étape 1 – Le routage : `pulse-aidd pile recette langues etape 1`
-- Étape 2 – La langue de chaque requête : `pulse-aidd pile recette langues etape 2`
-- Étape 3 – Les liens et redirections qui gardent la langue : `pulse-aidd pile recette langues etape 3`
-- Étape 4 – L'extension next-intl : `pulse-aidd pile recette langues etape 4`
-- Étape 5 – Les versions de langue pour Google : `pulse-aidd pile recette langues etape 5`
-- Étape 6 – Les messages : `pulse-aidd pile recette langues etape 6`
-- Étape 7 – Déplacer les pages : `pulse-aidd pile recette langues etape 7`
-- Étape 8 – Le layout racine : `pulse-aidd pile recette langues etape 8`
-- Étape 9 – Les adresses inconnues : `pulse-aidd pile recette langues etape 9`
-- Étape 10 – Le proxy : connexion et langues : `pulse-aidd pile recette langues etape 10`
-- Étape 11 – Traduire les écrans : `pulse-aidd pile recette langues etape 11`
-- Étape 12 – Traduire les messages d'une action : `pulse-aidd pile recette langues etape 12`
-- Étape 13 – Playwright en français : `pulse-aidd pile recette langues etape 13`
-- Étape 14 – Adapter le test du lien d'évitement : `pulse-aidd pile recette langues etape 14`
-- Étape 15 – Vérifier : `pulse-aidd pile recette langues etape 15`
-## Scénarios Gherkin à ajouter à la spec
+- Step 1 – The routing: `pulse-aidd pile recette langues etape 1`
+- Step 2 – The language of each request: `pulse-aidd pile recette langues etape 2`
+- Step 3 – Links and redirects that keep the language: `pulse-aidd pile recette langues etape 3`
+- Step 4 – The next-intl plugin: `pulse-aidd pile recette langues etape 4`
+- Step 5 – The language versions for Google: `pulse-aidd pile recette langues etape 5`
+- Step 6 – The messages: `pulse-aidd pile recette langues etape 6`
+- Step 7 – Move the pages: `pulse-aidd pile recette langues etape 7`
+- Step 8 – The root layout: `pulse-aidd pile recette langues etape 8`
+- Step 9 – Unknown addresses: `pulse-aidd pile recette langues etape 9`
+- Step 10 – The proxy: login and languages: `pulse-aidd pile recette langues etape 10`
+- Step 11 – Translate the screens: `pulse-aidd pile recette langues etape 11`
+- Step 12 – Translate an action's messages: `pulse-aidd pile recette langues etape 12`
+- Step 13 – Playwright in French: `pulse-aidd pile recette langues etape 13`
+- Step 14 – Adapt the skip link test: `pulse-aidd pile recette langues etape 14`
+- Step 15 – Verify: `pulse-aidd pile recette langues etape 15`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -120,7 +120,7 @@ Fonctionnalité: Langues
       Alors on obtient « fr : /tarifs », « en : /en/tarifs » et « x-default : /tarifs »
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 - [ ] **Tn – Installer les langues** · US-XXX
   - Objectif : le site répond en français sans préfixe et en anglais sous `/en`
@@ -143,41 +143,34 @@ Fonctionnalité: Langues
   - Tests : « Une page déclare toutes ses versions, x-default comprise » (unitaire) ; les tests existants vérifient les textes français
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette langues tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette langues tests`
+## Security points
 
-- **S4 – Pages réservées** : le proxy reste un renvoi rapide ; chaque page connectée et chaque action vérifient la session (`utilisateurConnecte()`, `actionConnectee`).
-- **S5 – Validation** : une langue inconnue dans l'adresse donne une page 404 (`hasLocale`, puis `notFound()`) ; la langue reçue par une action passe par `z.enum(routing.locales)`.
-- **S6 – Affichage** : les valeurs insérées dans un texte (`t("connecteEnTantQue", { nom })`) s'affichent comme du texte ; `t.rich` et `t.markup` restent réservés aux textes écrits par l'équipe.
-- Les fichiers `src/lib/i18n/messages/*.json` partent vers le navigateur : n'y écrire aucun secret.
+- **S4 – Reserved pages**: the proxy stays a quick redirect; each logged-in page and each action check the session (`utilisateurConnecte()`, `actionConnectee`).
+- **S5 – Validation**: an unknown language in the address gives a 404 page (`hasLocale`, then `notFound()`); the language received by an action goes through `z.enum(routing.locales)`.
+- **S6 – Display**: values inserted in a text (`t("connecteEnTantQue", { nom })`) display as text; `t.rich` and `t.markup` stay reserved for texts written by the team.
+- The files `src/lib/i18n/messages/*.json` go to the browser: write no secret in them.
 
-## Pièges connus
+## Known pitfalls
 
-- **Construction en échec sur `generateStaticParams`** : avec Cache Components, `app/[locale]/layout.tsx` déclare chaque langue dans `generateStaticParams`.
-- **`PageProps<"/…">` ou `LayoutProps<"/">` refusé par `npm run typecheck`** : la clé prend `[locale]` (`PageProps<"/[locale]/…">`, `LayoutProps<"/[locale]">`).
-- **Page oubliée dans `app/`** : elle n'a plus de layout racine. Tout déplacer, sauf les fichiers que l'étape 7 laisse dans `app/`.
-- **Avertissement `metadataBase` à la construction** : il vient des routes d'images (`opengraph-image`, `icon`, `apple-icon`) laissées dans `app/`, hors du layout `[locale]`. Les pages gardent leur `metadataBase` et leurs adresses complètes.
-- **Le proxy laisse passer toutes les pages (404 sur `/compte`, `/connexion`)** : le `matcher` écrit dans une chaîne TypeScript garde le double antislash de `.*\\..*`. Avec un seul antislash, il exclut toute adresse non vide.
-- **`next-intl` ne trouve pas `request.ts`** : il le cherche d'office dans `src/i18n/`. Donner son chemin : `createNextIntlPlugin("./src/lib/i18n/request.ts")`.
-- **`next/root-params` dans une action ou un Route Handler** : indisponible. Passer la langue en paramètre (`getTranslations({ locale, namespace })`).
-- **Tests Playwright redirigés vers `/en`** : le navigateur de test annonce l'anglais par défaut ; régler `locale: "fr-FR"`.
-- **Détection automatique (voulue)** : un navigateur réglé en anglais qui ouvre `/` part sur `/en` ; le choix fait avec le sélecteur est gardé dans le cookie `NEXT_LOCALE`.
-- **Adresses avec un point** (`/profil/jean.dupont`) : exclues par le `matcher`. Si le projet en a : ajouter une entrée de `matcher` dédiée.
-- **Versions de langue non réciproques** : chaque version cite toutes les autres et elle-même ; sinon Google ignore ces liens (`pulse-aidd seo`, contrôle L23).
-- **Liens qui perdent `/en`** : `next/link` et `redirect` de `next/navigation` ignorent la langue ; utiliser ceux de `@src/lib/i18n/navigation`.
-- **Liens des e-mails, retour de Stripe, redirections des actions de la recette `connexion`** : ils visent les adresses françaises (sans préfixe), qui restent valides.
+- **Build failing on `generateStaticParams`**: with Cache Components, `app/[locale]/layout.tsx` declares each language in `generateStaticParams`.
+- **Page forgotten in `app/`**: it no longer has a root layout. Move everything, except the files that step 7 leaves in `app/`.
+- **`metadataBase` warning at build**: it comes from the image routes (`opengraph-image`, `icon`, `apple-icon`) left in `app/`, outside the `[locale]` layout. The pages keep their `metadataBase` and their full addresses.
+- **The proxy lets every page through (404 on `/compte`, `/connexion`)**: the `matcher` written in a TypeScript string keeps the double backslash of `.*\\..*`. With a single backslash, it excludes every non-empty address.
+- **Automatic detection (intended)**: a browser set to English that opens `/` goes to `/en`; the choice made with the selector is kept in the cookie `NEXT_LOCALE`.
+- **Addresses with a dot** (`/profil/jean.dupont`): excluded by the `matcher`. If the project has some: add a dedicated `matcher` entry.
 
 ## Sources
 
-- next-intl 4.14.9 : https://next-intl.dev/docs/routing/setup (source `docs/src/pages/docs/routing/setup.mdx` du dépôt amannn/next-intl : `next/root-params`, `setRequestLocale` ancien) ; `routing/middleware.mdx` (composition du proxy, `matcher`) ; `environments/actions-metadata-route-handlers.mdx` (actions : `getTranslations({ locale, namespace })`) ; code du paquet (argument de `createNextIntlPlugin` : chemin de `request.ts`, cookie `NEXT_LOCALE`)
-- Next.js 16.4, documentation embarquée : `01-app/02-guides/internationalization.md` ; `01-app/03-api-reference/04-functions/next-root-params.md` (indisponible dans les actions et les Route Handlers ; `generateStaticParams` obligatoire avec Cache Components) ; `01-app/01-getting-started/16-proxy.md` ; `01-app/03-api-reference/03-file-conventions/not-found.md`
-- better-auth 1.7.7 : `dist/cookies/index.d.mts` (`getSessionCookie`)
-- Vérifications locales (squelette du pack + recette `connexion`, puis cette recette) : `npm run check`, `npm run typecheck`, Vitest (47 tests) et `next build` passent (sélecteur découpé en élément et container, textes de « Mon compte » traduits) ; `next start` : `/` → 200 (`lang="fr"`), `/en` → 200 (`lang="en"`), `/fr` → 307 `/`, `/compte` → 307 `/connexion`, `/en/compte` → 307 `/en/connexion`, navigateur anglais sur `/` → 307 `/en`, adresse inconnue (`/xyz`, `/en/xyz`, `/xx/compte`) → 404 ; sitemap : une entrée par langue avec ses versions ; Playwright (`langues.spec.ts`, `referencement.spec.ts`) : 14 tests passent sur ordinateur et sur téléphone ; `seo-code.js` : aucun constat Critique ou Haute
+- next-intl 4.14.9: https://next-intl.dev/docs/routing/setup (source `docs/src/pages/docs/routing/setup.mdx` of the repository amannn/next-intl: `next/root-params`, legacy `setRequestLocale`); `routing/middleware.mdx` (proxy composition, `matcher`); `environments/actions-metadata-route-handlers.mdx` (actions: `getTranslations({ locale, namespace })`); package code (argument of `createNextIntlPlugin`: path of `request.ts`, cookie `NEXT_LOCALE`)
+- Next.js 16.4, bundled documentation: `01-app/02-guides/internationalization.md`; `01-app/03-api-reference/04-functions/next-root-params.md` (unavailable in actions and Route Handlers; `generateStaticParams` mandatory with Cache Components); `01-app/01-getting-started/16-proxy.md`; `01-app/03-api-reference/03-file-conventions/not-found.md`
+- better-auth 1.7.7: `dist/cookies/index.d.mts` (`getSessionCookie`)
+- Expected with `next start`: `/` → 200 (`lang="fr"`), `/en` → 200 (`lang="en"`), `/fr` → 307 `/`, `/compte` → 307 `/connexion`, `/en/compte` → 307 `/en/connexion`, English browser on `/` → 307 `/en`, unknown address (`/xyz`, `/en/xyz`, `/xx/compte`) → 404
 
-## Points à vérifier
+## Points to check
 
-- Le texte de la page 404 (« Page introuvable ») pour une adresse inconnue : la réponse est bien 404, mais son contenu se construit dans le navigateur ; à regarder une fois dans un vrai navigateur.
-- Une redirection `redirect("/compte")` d'une action pour une personne qui a choisi l'anglais : next-intl devrait la renvoyer vers `/en/compte` grâce au cookie `NEXT_LOCALE` ; à constater.
-- « Mon compte » en anglais pour une personne connectée (« Signed in as … ») : écrit, mais non constaté, faute de base de données dans l'essai.
-- `NextIntlClientProvider` sans `messages` transmet tous les messages de la langue aux composants clients ; pour un gros fichier de messages, ne transmettre que les espaces de noms utiles.
-- Le serveur de développement journalise une erreur « Could not validate `instant` » pour `app/[locale]/[...reste]/page.tsx` (la page appelle `notFound()` par conception) ; la réponse reste 404 et les tests passent.
+- The text of the 404 page (« Page introuvable ») for an unknown address: the response is a 404, but its content is built in the browser; look at it once in a real browser.
+- A `redirect("/compte")` from an action for a user who chose English: next-intl should send them to `/en/compte` thanks to the cookie `NEXT_LOCALE`; to be observed.
+- « Mon compte » in English for a logged-in user (« Signed in as … »): written, but not observed, for lack of a database in the trial.
+- `NextIntlClientProvider` without `messages` sends all the language's messages to the client components; for a large message file, send only the useful namespaces.
+- The development server logs an error « Could not validate `instant` » for `app/[locale]/[...reste]/page.tsx` (the page calls `notFound()` by design); the response stays 404 and the tests pass.

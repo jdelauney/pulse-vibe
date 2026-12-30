@@ -1,55 +1,54 @@
-# Rédiger les vues de la visite
+# Write the tour's views
 
-Vous écrivez le brouillon `aidd_docs/overview.brouillon.json` à partir du résumé de `pulse-aidd overview collecter --pour-claude`, puis `pulse-aidd overview vues` le confronte au projet. Seuls les éléments dont chaque source existe arrivent dans la page ; Pulse calcule leur niveau (décrit, repéré dans le code, à confirmer).
+Write the draft `aidd_docs/overview.brouillon.json` from the summary of `pulse-aidd overview collecter --pour-claude`; `pulse-aidd overview vues` then checks it: only elements whose every source exists reach the page, with a level computed by Pulse.
 
-## Règles d'écriture
+## Writing rules
 
-- **Une phrase par élément**, en mots de tous les jours, 80 caractères au plus (200 pour le texte d'une étape de visite). La page décrit l'application à la troisième personne : « Le client choisit un créneau », « L'application vérifie qu'il reste une place ».
-- **Un fait, une source citée.** Chaque élément porte `sources` : des identifiants du résumé (`regle:US-002-R1`) ou des lignes du projet (`{ "chemin": "src/…/reserver.action.ts", "ligne": 12 }`, chemin relatif au projet). Écrivez seulement ce que ces sources montrent ; un fait sans source reste hors du brouillon.
-- **« prevu »** : ajoutez `"prevu": true` à tout élément tiré d'un exemple ou d'une règle de la spec que le code ne montre pas encore (un enchaînement déduit des scénarios, un état seulement décrit). La page le dessine en pointillés.
-- **Les noms du métier** : reprenez les mots du glossaire et des US (« créneau », « réservation ») ; les noms de fichiers, de fonctions ou de tables restent dans les sources.
-- **Les vues à écrire** : seulement celles de la section « Vues attendues » du résumé, avec leurs identifiants. Sur un gros projet, chaque brouillon porte les vues du lot en cours. Une vue qui n'a rien à montrer (un processus sans enchaînement entre deux exemples) reste hors du brouillon.
+- **One sentence per element**, in French, in everyday words, 80 characters at most (200 for the text of a tour step). The page describes the application in the third person: « Le client choisit un créneau », « L'application vérifie qu'il reste une place ».
+- **One fact, one cited source.** Each element carries `sources`: identifiers from the summary (`regle:US-002-R1`) or lines of the project (`{ "chemin": "src/…/reserver.action.ts", "ligne": 12 }`, path relative to the project). Write only what these sources show; a fact without a source stays out of the draft.
+- **`prevu`**: add `"prevu": true` to any element taken from a spec example or rule that the code does not show yet (a sequence deduced from the scenarios, a state only described).
+- **Domain names**: reuse the words of the glossary and the US (« créneau », « réservation »); names of files, functions or tables stay in the sources.
+- **The views to write**: only those of the summary's « Vues attendues » section (the current batch), with their identifiers. A view with nothing to show (a process without a sequence between two examples) stays out of the draft.
 
-## Format du brouillon
+## Draft format
 
-`{ "vues": [ vue, … ] }`. Chaque élément rédigé : `{ "libelle", "sources": [...], "prevu"? }` (la visite : `texte` au lieu de `libelle`).
+`{ "vues": [ vue, … ] }`. Each written element: `{ "libelle", "sources": [...], "prevu"? }` (the tour: `texte` instead of `libelle`).
 
-| Vue | Champs | Contenu |
+| View | Fields | Content |
 |---|---|---|
-| Carte (`"type": "carte"`, `"id": "carte"`) | `noeuds` : `{ id, zone, libelle, sources }` ; `liens` : `{ de, vers, libelle, sources }` | `zone` : `personnes`, `parties` (de l'application), `donnees` (informations gardées), `services` (extérieurs) ; `de`/`vers` = `id` de deux nœuds |
-| Processus (`processus:US-XXX`) | `us` (`US-XXX`) ; `enchainements` : `{ de, vers, libelle, sources, prevu }` | `de`/`vers` : identifiants de scénarios ou de critères de cette US, quand l'un suit l'autre |
-| Fiche (`fiche:US-XXX`) | `element` (`us:US-XXX`) ; `regle` : `{ libelle, sources }` | la règle qui compte le plus, réécrite en une phrase simple |
-| Visite (`visite:US-XXX`) | `titre` ; `etapes` (3 à 8) : `{ vue, elements, texte, sources }` | `vue` : `accueil`, `arborescence`, `processus`, `carte`, `cycle`, `sequence`, `trajet`, `donnees`, `fiche`, `ecarts` ; `elements` : identifiants montrés, le premier est surligné |
-| Cycle de vie (`cycle:<table>`) | `objet` (identifiant de la table ou de l'information), `titre` ; `etats` : `{ id, libelle, sources }` ; `transitions` : `{ de, vers, libelle, sources }` | un `id` d'état court, la valeur dans le code (`confirmee`) ; `de`/`vers` = `id` de deux états |
-| Séquence (`sequence:<action>`) | `titre` ; `messages` : `{ de, vers, libelle, sources }`, dans l'ordre | `de`/`vers` : `personne`, `ecran`, `application`, `regles`, `base`, `service` |
-| Trajet (`trajet:<clé>`) | `champ` (identifiant `champ:…`), `titre` ; `etapes` : `{ role, libelle, sources }`, dans l'ordre | `role` : `formulaire`, `action`, `regles`, `base`, `service` |
-| Noms des classes (`"type": "noms"`, `"id": "noms"`) | `noms` : `{ element, libelle, sources }` | `element` : identifiant de « Classes à nommer » ; `libelle` : ce que fait la classe, en mots du métier |
+| Map (`"type": "carte"`, `"id": "carte"`) | `noeuds`: `{ id, zone, libelle, sources }`; `liens`: `{ de, vers, libelle, sources }` | `zone`: `personnes`, `parties` (of the application), `donnees` (stored information), `services` (external); `de`/`vers` = `id` of two nodes |
+| Process (`processus:US-XXX`) | `us` (`US-XXX`); `enchainements`: `{ de, vers, libelle, sources, prevu }` | `de`/`vers`: identifiers of scenarios or criteria of this US, when one follows the other |
+| Sheet (`fiche:US-XXX`) | `element` (`us:US-XXX`); `regle`: `{ libelle, sources }` | the rule that matters most, rewritten in one simple sentence |
+| Tour (`visite:US-XXX`) | `titre`; `etapes` (3 to 8): `{ vue, elements, texte, sources }` | `vue`: `accueil`, `arborescence`, `processus`, `carte`, `cycle`, `sequence`, `trajet`, `donnees`, `fiche`, `ecarts`; `elements`: identifiers shown, the first is highlighted |
+| Life cycle (`cycle:<table>`) | `objet` (identifier of the table or information), `titre`; `etats`: `{ id, libelle, sources }`; `transitions`: `{ de, vers, libelle, sources }` | a short state `id`, the value in the code (`confirmee`); `de`/`vers` = `id` of two states |
+| Sequence (`sequence:<action>`) | `titre`; `messages`: `{ de, vers, libelle, sources }`, in order | `de`/`vers`: `personne`, `ecran`, `application`, `regles`, `base`, `service` |
+| Data path (`trajet:<clé>`) | `champ` (identifier `champ:…`), `titre`; `etapes`: `{ role, libelle, sources }`, in order | `role`: `formulaire`, `action`, `regles`, `base`, `service` |
+| Class names (`"type": "noms"`, `"id": "noms"`) | `noms`: `{ element, libelle, sources }` | `element`: identifier from « Classes à nommer »; `libelle`: what the class does, in domain words |
 
-## Exemples
+## Examples
 
-Bon (carte) : `{ "id": "mail", "zone": "services", "libelle": "Resend envoie les e-mails de confirmation", "sources": ["service:resend", "scenario:US-002-1"] }`
-À reprendre : `{ "libelle": "Le module d'envoi gère les notifications" }` (aucune source, et « module », « gère les notifications » ne disent rien de concret).
+Good (map): `{ "id": "mail", "zone": "services", "libelle": "Resend envoie les e-mails de confirmation", "sources": ["service:resend", "scenario:US-002-1"] }`
+To redo: `{ "libelle": "Le module d'envoi gère les notifications" }` (no source, and « module », « gère les notifications » say nothing concrete).
 
-Bon (processus) : `{ "de": "scenario:US-002-2", "vers": "scenario:US-002-1", "libelle": "Si le créneau est plein, le client en choisit un autre", "sources": ["critere:US-002-2"], "prevu": true }`
-À reprendre : le même enchaînement sans `prevu`, alors que seul le critère le dit.
+Good (process): `{ "de": "scenario:US-002-2", "vers": "scenario:US-002-1", "libelle": "Si le créneau est plein, le client en choisit un autre", "sources": ["critere:US-002-2"], "prevu": true }`
+To redo: the same sequence without `prevu`, when only the criterion says it.
 
-Bon (fiche) : `"regle": { "libelle": "On ne réserve qu'un créneau qui a encore une place", "sources": ["regle:US-002-R1"] }`
+Good (sheet): `"regle": { "libelle": "On ne réserve qu'un créneau qui a encore une place", "sources": ["regle:US-002-R1"] }`
 
-Bon (visite, une étape) : `{ "vue": "processus", "elements": ["us:US-002"], "texte": "Le client choisit un créneau ; s'il est plein, l'application le lui dit et il en choisit un autre.", "sources": ["scenario:US-002-2"] }`
+Good (tour, one step): `{ "vue": "processus", "elements": ["us:US-002"], "texte": "Le client choisit un créneau ; s'il est plein, l'application le lui dit et il en choisit un autre.", "sources": ["scenario:US-002-2"] }`
 
-Bon (cycle) : états `demandee` « Demandée », `confirmee` « Confirmée », transition `demandee → confirmee` « Une place est libre », chacun sourcé par la colonne de statut (`{ chemin, ligne }`) ou la règle.
-À reprendre : un état « Archivée » que ni le code ni les documents ne citent.
+Good (cycle): states `demandee` « Demandée », `confirmee` « Confirmée », transition `demandee → confirmee` « Une place est libre », each sourced by the status column (`{ chemin, ligne }`) or the rule.
+To redo: a state « Archivée » that neither the code nor the documents cite.
 
-Bon (séquence) : `personne → ecran` « choisit un créneau », `ecran → application` « envoie la réservation », `application → regles` « vérifie qu'il reste une place », `application → base` « garde la réservation », `application → service` « demande l'envoi de l'e-mail » ; chaque message sourcé par sa ligne dans l'action ou le cas d'usage.
+Good (sequence): `personne → ecran` « choisit un créneau », `ecran → application` « envoie la réservation », `application → regles` « vérifie qu'il reste une place », `application → base` « garde la réservation », `application → service` « demande l'envoi de l'e-mail »; each message sourced by its line in the action or use case.
 
-Bon (noms) : `{ "element": "cas:ReserverCreneau", "libelle": "Réserver un créneau", "sources": ["cas:ReserverCreneau", "us:US-002"] }`
-À reprendre : `{ "element": "stockage:DrizzleReservationRepository", "libelle": "Repository Drizzle des réservations" }` (mots du code, pas du métier : « Garder les réservations dans la base »).
+Good (names): `{ "element": "cas:ReserverCreneau", "libelle": "Réserver un créneau", "sources": ["cas:ReserverCreneau", "us:US-002"] }`
+To redo: `{ "element": "stockage:DrizzleReservationRepository", "libelle": "Repository Drizzle des réservations" }` (code words, not domain words: « Garder les réservations dans la base »).
 
-Bon (trajet) : `formulaire` « Le client saisit son e-mail », `action` « L'adresse part avec la demande de réservation », `base` « Elle est gardée avec la réservation », `service` « Resend la reçoit pour envoyer la confirmation ».
+Good (data path): `formulaire` « Le client saisit son e-mail », `action` « L'adresse part avec la demande de réservation », `base` « Elle est gardée avec la réservation », `service` « Resend la reçoit pour envoyer la confirmation ».
 
-## Après `pulse-aidd overview vues`
+## After `pulse-aidd overview vues`
 
-- Code 0 : tout est accepté ; passez à la fin de la commande.
-- Code 2 : la sortie liste les refus, un par ligne, avec la correction attendue. Réécrivez le brouillon avec `"reprise": true` et **ces éléments seulement**, corrigés, dans leur vue (`type` et `id` repris) : les éléments acceptés restent, un élément de même `id` (ou de mêmes `de` et `vers`) est remplacé ; des étapes ou des messages fournis remplacent toute la liste (écrivez-la en entier). Retirez du brouillon un élément dont la source reste introuvable.
-- Code 1 : le brouillon est illisible (la ligne et la colonne sont indiquées) ; réécrivez-le en entier.
-- Deux reprises au plus ; ensuite, terminez la commande avec ce qui est accepté.
+- Code 2: the output lists the refusals, one per line, with the expected correction. Rewrite the draft with `"reprise": true` and **these elements only**, corrected, in their view (`type` and `id` repeated): accepted elements stay, an element with the same `id` (or the same `de` and `vers`) is replaced; supplied steps or messages replace the whole list (write it in full). Remove from the draft an element whose source still cannot be found.
+- Code 1: the draft is unreadable (line and column are given); rewrite it in full.
+

@@ -17,15 +17,15 @@ const lire = (...p) => fs.readFileSync(path.join(...p), "utf8");
 const { texteRecette } = require("../scripts/decouper-recette.js");
 
 const SECTIONS_RECETTE = [
-  "## Prérequis",
-  "## Variables d'environnement",
-  "## Fichiers créés ou modifiés",
-  "## Étapes",
-  "## Scénarios Gherkin à ajouter à la spec",
-  "## Tâches de plan prêtes",
+  "## Prerequisites",
+  "## Environment variables",
+  "## Created or modified files",
+  "## Steps",
+  "## Gherkin scenarios to add to the spec",
+  "## Ready plan tasks",
   "## Tests",
-  "## Points de sécurité",
-  "## Pièges connus",
+  "## Security points",
+  "## Known pitfalls",
 ];
 const RECETTES = ["connexion", "liste", "envoi-email", "email", "double-authentification", "fichiers", "paiement", "langues", "limite", "formulaire-public", "seo", "mesure-reelle", "partage-par-lien", "routes-de-service", "adresse-externe", "csp-stricte", "admin"];
 
@@ -41,24 +41,24 @@ test("info : les quatre lignes du contrat, avec la version du manifeste", () => 
 
 test("contexte : chaque commande concernée reçoit ses consignes, les autres rien, toujours le code 0", () => {
   const attendus = {
-    tech: ["Pour /pulse:tech", "Valeurs de docs/technical.md"],
-    ui: ["Pour /pulse:ui", "Pour écrire du code"],
-    nouveau: ["Pour /pulse:nouveau"],
-    spec: ["Pour /pulse:spec", "Recettes disponibles"],
-    plan: ["Pour /pulse:plan", "Architecture du code", "Recettes disponibles"],
-    refine: ["Pour /pulse:plan", "Recettes disponibles"],
-    implement: ["Pour réaliser et corriger", "Fiche de la pile", "Recettes disponibles"],
-    fix: ["Pour réaliser et corriger", "Fiche de la pile"],
-    review: ["Pour relire", "Fiche de la pile"],
-    security: ["Pour relire", "Pour la sécurité"],
-    test: ["Pour les tests"],
-    deploy: ["Pour mettre en ligne"],
-    cicd: ["Pour les contrôles automatiques"],
-    secrets: ["Pour /pulse:secrets"],
-    seo: ["Pour /pulse:seo", "Pour écrire du code"],
-    perf: ["Pour /pulse:perf", "Pour écrire du code"],
-    "search-console": ["Pour Search Console"],
-    rediger: ["Pour /pulse:rediger", "Pour écrire du code"],
+    tech: ["For /pulse:tech", "Values of docs/technical.md"],
+    ui: ["For /pulse:ui", "To write code"],
+    nouveau: ["For /pulse:nouveau"],
+    spec: ["For /pulse:spec", "Available recipes"],
+    plan: ["For /pulse:plan", "Code architecture", "Available recipes"],
+    refine: ["For /pulse:plan", "Available recipes"],
+    implement: ["To implement and fix", "Stack sheet", "Available recipes"],
+    fix: ["To implement and fix", "Stack sheet"],
+    review: ["To review", "Stack sheet"],
+    security: ["To review", "For security"],
+    test: ["For tests"],
+    deploy: ["To go live"],
+    cicd: ["For automatic checks"],
+    secrets: ["For /pulse:secrets"],
+    seo: ["For /pulse:seo", "To write code"],
+    perf: ["For /pulse:perf", "To write code"],
+    "search-console": ["For Search Console"],
+    rediger: ["For /pulse:rediger", "To write code"],
   };
   for (const [commande, titres] of Object.entries(attendus)) {
     const r = lancer("contexte", commande);
@@ -75,7 +75,7 @@ test("contexte : chaque commande concernée reçoit ses consignes, les autres ri
 test("contexte piles : ce qu'il faut vérifier et dire avant de choisir la pile ; un libellé inconnu ne renvoie rien", () => {
   const r = lancer("contexte", "piles");
   assert.strictEqual(r.status, 0, r.stderr);
-  for (const mot of ["non commercial", "Neon", "Francfort"]) assert.ok(r.stdout.includes(mot), mot);
+  for (const mot of ["non-commercial", "Neon", "Frankfurt"]) assert.ok(r.stdout.includes(mot), mot);
   const inconnu = lancer("contexte", "libelle-inconnu");
   assert.strictEqual(inconnu.status, 0);
   assert.strictEqual(inconnu.stdout, "");
@@ -86,7 +86,7 @@ test("contexte cicd : les étapes de la CI seules, audit des dépendances compri
   assert.strictEqual(r.status, 0, r.stderr);
   assert.ok(r.stdout.includes("npm audit --omit=dev --audit-level=high"), "audit des dépendances, valeur de technical.md");
   assert.ok(r.stdout.length < 2000, `${r.stdout.length} caractères`);
-  assert.ok(!r.stdout.includes("Pour mettre en ligne"));
+  assert.ok(!r.stdout.includes("To go live"));
   const etapes = ["npm ci", "node scripts/verifier.js", "npm audit", "npm run check", "npm test", "npm run build"].map((e) => r.stdout.indexOf(e));
   assert.deepStrictEqual([...etapes].sort((a, b) => a - b), etapes, "ordre du wiki : installer, secrets, audit, règles du code, tests, construction");
   assert.ok(!lire(REF, "contexte", "deploy.md").includes("**CI (GitHub Actions)**"), "un fait, un seul endroit");
@@ -94,20 +94,20 @@ test("contexte cicd : les étapes de la CI seules, audit des dépendances compri
 
 test("contexte deploy-<mode> : chaque mode reçoit ses consignes, la partie commune reste courte ; un mode inconnu ne renvoie rien", () => {
   const attendus = {
-    "deploy-premiere": ["Pour la première mise en ligne", "Relier Neon à Vercel"],
-    "deploy-production": ["Pour le mode production", "Sonde de disponibilité", "buildCommand"],
-    "deploy-variables": ["Variables d'environnement chez Vercel", "SMTP de test"],
+    "deploy-premiere": ["For the first go-live", "Link Neon to Vercel"],
+    "deploy-production": ["For production mode", "Uptime probe", "buildCommand"],
+    "deploy-variables": ["Environment variables on Vercel", "test SMTP"],
   };
   for (const [libelle, morceaux] of Object.entries(attendus)) {
     const r = lancer("contexte", libelle);
     assert.strictEqual(r.status, 0, libelle);
     for (const m of morceaux) assert.ok(r.stdout.includes(m), `${libelle} : ${m}`);
-    assert.ok(!r.stdout.includes("----- Pour mettre en ligne"), `${libelle} : sans la partie commune`);
+    assert.ok(!r.stdout.includes("----- To go live"), `${libelle} : sans la partie commune`);
   }
   const commun = lancer("contexte", "deploy").stdout;
   assert.ok(commun.length < 2000, `contexte deploy : ${commun.length} caractères`);
-  for (const m of ["en deux mises en ligne", "la version en ligne reste celle d'avant", "pulse-aidd sonder"]) assert.ok(commun.includes(m), `contexte deploy : ${m}`);
-  for (const absent of ["Relier Neon à Vercel", "Sonde de disponibilité", "SMTP de test"]) assert.ok(!commun.includes(absent), `contexte deploy sans « ${absent} »`);
+  for (const m of ["in two go-lives", "the live version stays the previous one", "pulse-aidd sonder"]) assert.ok(commun.includes(m), `contexte deploy : ${m}`);
+  for (const absent of ["Link Neon to Vercel", "Uptime probe", "test SMTP"]) assert.ok(!commun.includes(absent), `contexte deploy sans « ${absent} »`);
   assert.strictEqual(lancer("contexte", "deploy-inconnu").stdout, "");
 });
 
@@ -128,7 +128,7 @@ test("contexte secrets : l'index des variables (une ligne chacune) et les variab
   for (const titre of fiches.split("\n").filter((l) => l.startsWith("### ")))
     for (const m of titre.matchAll(/`([A-Z][A-Z0-9_]*)`/g)) assert.ok(premiers.has(m[1]), `index : une ligne pour ${m[1]} (fiche)`);
   for (const absent of ["### `", "Restart compute", "Expire key"]) assert.ok(!sortie.includes(absent), `contexte secrets sans la fiche (${absent})`);
-  assert.ok(sortie.includes("----- Variables d'environnement chez Vercel"), "secrets : les variables chez Vercel");
+  assert.ok(sortie.includes("----- Environment variables on Vercel"), "secrets : les variables chez Vercel");
   assert.ok(sortie.includes("pulse-pile-next secrets fiche") || sortie.includes("pulse-aidd pile secrets fiche"), "secrets : la fiche à la demande");
 });
 
@@ -136,21 +136,21 @@ test("variables chez Vercel : un seul fichier, affiché pour /pulse:secrets et p
   const vercel = lire(REF, "contexte", "variables-vercel.md");
   for (const libelle of ["secrets", "deploy-variables"]) assert.ok(lancer("contexte", libelle).stdout.includes(vercel.trim()), `${libelle} : variables-vercel.md en entier`);
   const autres = fs.readdirSync(path.join(REF, "contexte"), { recursive: true }).filter((f) => f.endsWith(".md") && f !== "variables-vercel.md");
-  for (const fait of ["vercel env add", "type Config se supprime", "Deployment Protection", "Deux envois pour ce qui agit sur le monde réel", "Une variable modifiée sert au déploiement suivant"]) {
+  for (const fait of ["vercel env add", "type Config is deleted", "Deployment Protection", "Two sends for what acts on the real world", "A changed variable applies to the next deployment"]) {
     assert.ok(vercel.includes(fait), `variables-vercel.md : ${fait}`);
     for (const f of autres) assert.ok(!lire(REF, "contexte", f).includes(fait), `un fait, un seul endroit : « ${fait} » aussi dans contexte/${f}`);
   }
 });
 
 test("contexte/tech.md : le choix de la pile est dans piles.md, plus dans tech.md", () => {
-  assert.ok(!lire(REF, "contexte", "tech.md").includes("non commercial"));
+  assert.ok(!lire(REF, "contexte", "tech.md").includes("non-commercial"));
 });
 
 test("contexte/code.md : la fiche de la pile, et l'architecture pour un fichier ou un dossier nouveau", () => {
   const code = lire(REF, "contexte", "code.md");
   assert.match(code, /pulse-aidd pile reference fiche\.md/);
   assert.match(code, /pulse-aidd pile reference architecture\.md/);
-  assert.match(code, /nouveau/);
+  assert.match(code, /for a new file or folder, the architecture/);
 });
 
 test("secrets et hebergeur : relais vers les scripts du pack", () => {
@@ -175,7 +175,7 @@ test("recettes et recette : liste, lecture, nom inconnu ou chemin refusé", () =
   for (const nom of RECETTES) assert.match(liste.stdout, new RegExp(`^- ${nom} : .+$`, "m"), nom);
   const connexion = lancer("recette", "connexion");
   assert.strictEqual(connexion.status, 0);
-  assert.match(connexion.stdout, /^# Recette : connexion$/m);
+  assert.match(connexion.stdout, /^# Recipe: connexion$/m);
   for (const args of [["recette", "inexistante"], ["recette", "../fiche"], ["recette"]]) {
     const r = lancer(...args);
     assert.strictEqual(r.status, 1, args.join(" "));
@@ -186,7 +186,7 @@ test("recettes et recette : liste, lecture, nom inconnu ou chemin refusé", () =
 test("reference : affiche un fichier du pack, refuse une sortie du dossier", () => {
   const r = lancer("reference", "fiche.md");
   assert.strictEqual(r.status, 0);
-  assert.match(r.stdout, /^# Fiche de la pile Pulse Next\.js$/m);
+  assert.match(r.stdout, /^# Pulse Next\.js stack sheet$/m);
   assert.strictEqual(lancer("reference", "../.claude-plugin/plugin.json").status, 1);
   assert.strictEqual(lancer("reference", "absente.md").status, 1);
 });
@@ -194,8 +194,8 @@ test("reference : affiche un fichier du pack, refuse une sortie du dossier", () 
 test("chaque recette suit le format commun", () => {
   for (const nom of RECETTES) {
     const texte = texteRecette(nom);
-    assert.match(texte, new RegExp(`^# Recette : ${nom}$`, "m"), nom);
-    assert.match(texte, /^> Quand l'utiliser : .+$/m, `${nom} : « Quand l'utiliser »`);
+    assert.match(texte, new RegExp(`^# Recipe: ${nom}$`, "m"), nom);
+    assert.match(texte, /^> When to use: .+$/m, `${nom} : « When to use »`);
     for (const section of SECTIONS_RECETTE) assert.ok(texte.includes(`\n${section}\n`), `${nom} : ${section}`);
     assert.match(texte, /# language: fr/, `${nom} : scénarios en français`);
   }
@@ -226,15 +226,15 @@ test("chaque recette, étape ou référence citée existe", () => {
 test("recette connexion : vue d'ensemble, une étape, les tests ; étape ou argument inconnus refusés", () => {
   const index = lancer("recette", "connexion");
   assert.strictEqual(index.status, 0, index.stderr);
-  assert.match(index.stdout, /^# Recette : connexion$/m);
-  assert.match(index.stdout, /^- Étape 1 – .+ : `pulse-aidd pile recette connexion etape 1`$/m);
+  assert.match(index.stdout, /^# Recipe: connexion$/m);
+  assert.match(index.stdout, /^- Step 1 – .+: `pulse-aidd pile recette connexion etape 1`$/m);
   assert.ok(index.stdout.length <= 30000, `vue d'ensemble : ${index.stdout.length}`);
   const etape = lancer("recette", "connexion", "etape", "3");
   assert.strictEqual(etape.status, 0);
   assert.match(etape.stdout, /^### 3\. /);
   const tests = lancer("recette", "connexion", "tests");
   assert.strictEqual(tests.status, 0);
-  assert.match(tests.stdout, /### Intégration/);
+  assert.match(tests.stdout, /### Integration/);
   for (const args of [["recette", "connexion", "etape", "99"], ["recette", "connexion", "etape", "../index"], ["recette", "connexion", "etape"], ["recette", "connexion", "autre"]]) {
     const r = lancer(...args);
     assert.strictEqual(r.status, 1, args.join(" "));
@@ -252,7 +252,7 @@ test("le pack reste générique : aucune mention d'une formation, d'un formateur
         const lignes = fs.readFileSync(chemin, "utf8").split("\n");
         lignes.forEach((ligne, i) => {
           // Mots entiers ; « atelier » en minuscules seulement (une séance), pas un nom propre (« Atelier Dupont »).
-          if (/\b[Ff]ormat(eur|rice)s?\b|\b[Ss]tagiaires?\b|\b[Ee]n formation\b|\bsalle de formation\b|(?<![-\w])ateliers?(?![-\w])/.test(ligne))
+          if (/\b[Ff]ormat(eur|rice)s?\b|\b[Ss]tagiaires?\b|\b[Ee]n formation\b|\bsalle de formation\b|(?<![-\w])ateliers?(?![-\w])|\b[Tt]rain(?:er|ee)s?\b|\b[Tt]raining (?:room|session|course)s?\b|(?<![-\w])workshops?(?![-\w])/.test(ligne))
             trouves.push(`${path.relative(RACINE, chemin)}:${i + 1}`);
         });
       }
@@ -280,10 +280,10 @@ test("aucune clé ressemblant à une vraie dans les références et le squelette
 test("l'architecture du code accompagne plan ; à la demande pour tech, relire, réaliser et corriger", () => {
   const plan = lancer("contexte", "plan");
   assert.strictEqual(plan.status, 0);
-  assert.match(plan.stdout, /----- Architecture du code/);
+  assert.match(plan.stdout, /----- Code architecture/);
   for (const commande of ["tech", "review", "security", "implement", "fix"]) {
     const r = lancer("contexte", commande);
-    assert.doesNotMatch(r.stdout, /----- Architecture du code/, commande);
+    assert.doesNotMatch(r.stdout, /----- Code architecture/, commande);
   }
   for (const commande of ["implement", "fix"]) assert.match(lancer("contexte", commande).stdout, /pulse-aidd pile reference architecture.md/, commande);
 });
@@ -293,29 +293,29 @@ test("seo, perf, ui, rediger : les consignes pour écrire du code à la place de
   for (const commande of ["seo", "perf", "ui", "rediger"]) {
     const r = lancer("contexte", commande);
     assert.strictEqual(r.status, 0, commande);
-    assert.doesNotMatch(r.stdout, /----- (Fiche de la pile|Architecture du code)/, commande);
+    assert.doesNotMatch(r.stdout, /----- (Stack sheet|Code architecture)/, commande);
     assert.ok(r.stdout.includes(code), `${commande} : texte de code.md`);
   }
-  assert.doesNotMatch(lancer("contexte", "seo").stdout, /----- Recettes disponibles/);
+  assert.doesNotMatch(lancer("contexte", "seo").stdout, /----- Available recipes/);
   const ui = lancer("contexte", "ui").stdout;
-  assert.doesNotMatch(ui, /----- Le thème/);
-  assert.match(ui, /correspond à `--primary`/);
+  assert.doesNotMatch(ui, /----- The theme/);
+  assert.match(ui, /corresponds to `--primary`/);
   assert.match(ui, /pulse-aidd pile reference theme.md/);
   // polish : un composant ajouté par shadcn reprend ses couleurs et ses tailles d'origine, « Le thème » les recadre.
-  assert.match(ui.split("**polish**")[1].split("\n- **")[0], /relire « Le thème » \(`pulse-aidd pile reference theme\.md`\), règles 5 et 8/);
-  for (const commande of ["seo", "rediger"]) assert.match(lancer("contexte", commande).stdout, /pulse-aidd pile reference fiche.md`, règle (41|47)/, commande);
+  assert.match(ui.split("**polish**")[1].split("\n- **")[0], /reread "The theme" \(`pulse-aidd pile reference theme\.md`\), rules 5 and 8/);
+  for (const commande of ["seo", "rediger"]) assert.match(lancer("contexte", commande).stdout, /pulse-aidd pile reference fiche.md`, rule (41|47)/, commande);
 });
 
 test("contexte review : sous le seuil de lecture, avec la fiche et sans l'architecture", () => {
   const r = lancer("contexte", "review");
   assert.ok(r.stdout.length < 30000, `${r.stdout.length} caractères : une sortie plus longue est enregistrée dans un fichier`);
-  assert.match(r.stdout, /----- Fiche de la pile/);
-  assert.doesNotMatch(r.stdout, /----- Architecture du code/);
+  assert.match(r.stdout, /----- Stack sheet/);
+  assert.doesNotMatch(r.stdout, /----- Code architecture/);
 });
 
 test("contexte tech : ni la fiche, ni l'architecture, ni le thème ; le thème se lit à la demande", () => {
   const r = lancer("contexte", "tech");
-  assert.doesNotMatch(r.stdout, /----- (Fiche de la pile|Architecture du code|Le thème)/);
+  assert.doesNotMatch(r.stdout, /----- (Stack sheet|Code architecture|The theme)/);
   assert.match(r.stdout, /pulse-aidd pile reference theme.md/);
   assert.match(lire(REF, "technical.md"), /pulse-aidd pile reference theme.md/);
 });
@@ -323,7 +323,7 @@ test("contexte tech : ni la fiche, ni l'architecture, ni le thème ; le thème s
 test("contexte security : ni la fiche ni l'architecture, des renvois pour les situer", () => {
   const r = lancer("contexte", "security");
   assert.ok(r.stdout.length < 30000, `${r.stdout.length} caractères`);
-  assert.doesNotMatch(r.stdout, /----- (Fiche de la pile|Architecture du code)/);
+  assert.doesNotMatch(r.stdout, /----- (Stack sheet|Code architecture)/);
   assert.match(r.stdout, /pulse-aidd pile reference fiche.md/);
   assert.match(r.stdout, /pulse-aidd pile reference architecture.md/);
 });
@@ -332,45 +332,47 @@ test("contexte plan et refine : plan garde l'architecture ; refine la lit à la 
   const plan = lancer("contexte", "plan");
   const refine = lancer("contexte", "refine");
   for (const r of [plan, refine]) {
-    assert.doesNotMatch(r.stdout, /----- Fiche de la pile/);
-    assert.match(r.stdout, /----- Recettes disponibles/);
-    assert.match(r.stdout, /recette `limite`[^\n]*`formulaire-public`/);
+    assert.doesNotMatch(r.stdout, /----- Stack sheet/);
+    assert.match(r.stdout, /----- Available recipes/);
+    assert.match(r.stdout, /the `limite` recipe[^\n]*the `formulaire-public` recipe/);
   }
-  assert.match(plan.stdout, /----- Architecture du code/);
-  assert.doesNotMatch(refine.stdout, /----- Architecture du code/);
+  assert.match(plan.stdout, /----- Code architecture/);
+  assert.doesNotMatch(refine.stdout, /----- Code architecture/);
   assert.match(refine.stdout, /pulse-aidd pile reference architecture\.md/);
-  assert.match(plan.stdout, /Découpage mixte. Une tâche tirée d'une recette[^\n]*garde le découpage vérifié de cette recette. Toute autre tâche suit les règles de découpage du cœur/);
+  // Découpage mixte : écrit une seule fois, dans les règles de découpage du cœur (contexte de plan et de refine) ; le pack fournit les tâches prêtes.
+  assert.match(lire(RACINE, "..", "pulse-vibe", "skills", "plan", "references", "decoupage.md"), /\*\*With a stack pack\*\*, a task taken from a recipe[^\n]*keeps its recipe's verified split; every other task follows rules 1, 2 and 4/);
+  for (const r of [plan, refine]) assert.match(r.stdout, /A recipe brings its ready tasks \(section "Ready plan tasks"\): reuse them[^\n]*« Recette : <nom> »/);
 });
 
 test("recette fichiers : la CSP autorise l'envoi direct vers le service S3, valeur connue à la construction", () => {
   const texte = texteRecette("fichiers");
-  assert.match(texte, /\| `next\.config\.ts` \(modifié\) \|/);
+  assert.match(texte, /\| `next\.config\.ts` \(modified\) \|/);
   assert.ok(texte.includes('"connect-src": ['), "bloc connect-src");
   // Le SDK signe « <bucket>.<hôte> », ou « <hôte>/<bucket> » avec S3_FORCE_PATH_STYLE : la CSP vise ces deux hôtes.
   assert.ok(texte.includes("new URL(process.env.S3_ENDPOINT).origin"), "hôte du service dans la CSP");
   assert.ok(texte.includes("`https://${process.env.S3_BUCKET}.${new URL(process.env.S3_ENDPOINT).host}`"), "hôte du bucket dans la CSP");
   assert.match(texte, /pulse-next 0.9.0/, "version du squelette qui porte l'objet sources");
-  assert.match(texte, /### \d+\. La CSP autorise le service S3/);
+  assert.match(texte, /### \d+\. The CSP allows the S3 service/);
   assert.match(texte, /Refused to connect/);
   assert.doesNotMatch(texte, /\bR2\b|[Cc]loudflare/, "aucun fournisseur nommé");
 });
 
 test("contexte security : en-têtes dans next.config.ts, sans nonce, preload décidé par la personne", () => {
   const texte = lire(REF, "contexte", "security.md");
-  for (const attendu of ["next.config.ts", "`sources`", "nonce", "cacheComponents", "preload", "proxy.ts", "pulse-aidd sonder http://localhost:3000 --entetes", "un seul `headers()`"])
+  for (const attendu of ["next.config.ts", "`sources`", "nonce", "cacheComponents", "preload", "proxy.ts", "pulse-aidd sonder http://localhost:3000 --entetes", "Keep a single `headers()`"])
     assert.ok(texte.includes(attendu), attendu);
 });
 
 test("recette mesure-reelle : en développement, la CSP autorise le script de diagnostic de Speed Insights", () => {
   const texte = texteRecette("mesure-reelle");
-  assert.ok(texte.includes("| `next.config.ts` (modifié) | A |"), "ligne du tableau des fichiers");
+  assert.ok(texte.includes("| `next.config.ts` (modified) | A |"), "ligne du tableau des fichiers");
   // Le bloc suit la mise en forme de Biome (sur plusieurs lignes) : espaces et retours à la ligne ignorés.
   assert.ok(texte.replace(/\s+/g, " ").includes(`...(enDeveloppement ? ["'unsafe-eval'", "https://va.vercel-scripts.com"] : [])`), "source de développement");
 });
 
 test("contexte security : sources de toutes les recettes qui touchent la CSP", () => {
   const texte = lire(REF, "contexte", "security.md");
-  for (const attendu of ["mesure-reelle", "va.vercel-scripts.com", "vercel.live", "si elle manque"]) assert.ok(texte.includes(attendu), attendu);
+  for (const attendu of ["mesure-reelle", "va.vercel-scripts.com", "vercel.live", "add the `frame-src` key if missing"]) assert.ok(texte.includes(attendu), attendu);
 });
 
 test("recette limite : trois stratégies, la base par défaut, la garde dans src/lib/limite.ts", () => {
@@ -391,11 +393,11 @@ test("recette formulaire-public : champ piège, jeton signé, limite, Turnstile 
   const texte = texteRecette("formulaire-public");
   for (const attendu of ["champ_verification", "FORMULAIRE_SECRET", "actionFormulairePublic", "useProtectionFormulaire", "app/api/jeton-formulaire/route.ts", "pulse-aidd pile recette limite", "timingSafeEqual", "Rechargez la page et réessayez.", "Envoi trop rapide. Patientez quelques secondes, puis réessayez."])
     assert.ok(texte.includes(attendu), attendu);
-  assert.match(texte, /### Option : Turnstile/);
-  assert.match(texte, /### \d+\. La CSP autorise Turnstile/);
+  assert.match(texte, /### Option: Turnstile/);
+  assert.match(texte, /### \d+\. The CSP allows Turnstile/);
   assert.ok(texte.includes('"frame-src": ["https://challenges.cloudflare.com"]'), "frame-src Turnstile");
   assert.match(texte, /\n## CSRF\n/);
-  assert.match(texte, /\| `next\.config\.ts` \(modifié, option Turnstile\) \|/);
+  assert.match(texte, /\| `next\.config\.ts` \(modified, Turnstile option\) \|/);
 });
 
 test("contexte security : Turnstile parmi les sources ajoutées par les recettes", () => {
@@ -405,7 +407,7 @@ test("contexte security : Turnstile parmi les sources ajoutées par les recettes
 
 test("recette limite : les étapes de base n'utilisent pas Upstash, l'option Redis l'ajoute", () => {
   const texte = texteRecette("limite");
-  const [base, option] = texte.split("### Option : Redis");
+  const [base, option] = texte.split("### Option: Redis");
   assert.ok(option, "section de l'option Redis");
   assert.ok(!base.includes("@src/adapters/limite/upstash.adapter"), "aucun import d'Upstash avant l'option");
   assert.ok(!base.includes("npm install @upstash"), "aucune installation d'Upstash avant l'option");
@@ -425,13 +427,13 @@ test("recette formulaire-public : correctifs de revue (champ neutre, clés Turns
 });
 
 test("nouveau et spec orientent vers formulaire-public", () => {
-  assert.match(lire(REF, "contexte", "nouveau.md"), /formulaires publics → `formulaire-public`/);
-  assert.match(lire(REF, "contexte", "spec.md"), /formulaire public/);
+  assert.match(lire(REF, "contexte", "nouveau.md"), /public forms → `formulaire-public`/);
+  assert.match(lire(REF, "contexte", "spec.md"), /the protection of a public form/);
 });
 
 test("la référence sécurité du cœur accepte le jeton signé et le refus neutre de la recette", () => {
   const texte = lire(RACINE, "..", "pulse-vibe", "references", "qualite", "securite-code.md");
-  assert.match(texte, /jeton signé par le serveur/);
+  assert.match(texte, /token signed by the server/);
   assert.match(texte, /Rechargez la page et réessayez/);
 });
 
@@ -475,14 +477,14 @@ test("le cœur et le pack mesurent les contrastes avec pulse-aidd contraste", ()
   for (const f of [["skills", "ui", "references", "regles-ui.md"], ["agents", "designer.md"], ["agents", "ui-critic.md"], ["skills", "ui", "SKILL.md"]]) {
     const t = lire(coeur, ...f);
     assert.ok(t.includes("pulse-aidd contraste"), f.join("/"));
-    assert.doesNotMatch(t, /calculer précisément|\(calculer\)|le calculer quand/, f.join("/"));
+    assert.doesNotMatch(t, /calculer précisément|\(calculer\)|le calculer quand|(?:calculate|compute) (?:it )?precisely|\((?:calculate|compute)\)|(?:calculate|compute) it when/, f.join("/"));
   }
   assert.ok(lire(REF, "theme.md").includes("pulse-aidd contraste"), "theme.md");
 });
 
 test("theme.md : nuances hors de @theme inline, halo de focus à 50 %", () => {
   const t = lire(REF, "theme.md");
-  for (const attendu of ["ring-ring/50", "hors de `@theme inline`", "var(--", "`--muted-foreground` sur `--muted`", "`--chart-1` à `--chart-5`"]) assert.ok(t.includes(attendu), attendu);
+  for (const attendu of ["ring-ring/50", "outside `@theme inline`", "var(--", "`--muted-foreground` on `--muted`", "`--chart-1` to `--chart-5`"]) assert.ok(t.includes(attendu), attendu);
 });
 
 test("chaque action des recettes et de l'architecture porte un nom (.metadata), journalisé par safe-action", () => {
@@ -524,26 +526,26 @@ test("production : base dev séparée, intégration Vercel–Neon, migrations sa
   for (const attendu of ["nom `dev`", "Automatically delete branch after", "\n## Retour arrière\n", "Instant Rollback", "Undo Rollback", "Restore from history", "DATABASE_URL_UNPOOLED", "NEON_API_KEY", "NEON_ENDPOINT_PRODUCTION", "package-lock.json"])
     assert.ok(technique.includes(attendu), `technical.md : ${attendu}`);
   const deploy = consignesDeploy();
-  for (const attendu of ["Link Existing Neon Account", "preview/<branche Git>", "node scripts/migrer.mjs --vercel && npm run build", "sauvegarde-AAAAMMJJ-HHMM", "Project-scoped", "en deux mises en ligne", "Failed to set environment variables", "/api/sante", "Level", "1 heure", "Erreur dans le navigateur", "100 CU-h", "veille", "app/global-error.tsx", "NEON_ENDPOINT_PRODUCTION"])
+  for (const attendu of ["Link Existing Neon Account", "preview/<branche Git>", "node scripts/migrer.mjs --vercel && npm run build", "sauvegarde-AAAAMMJJ-HHMM", "Project-scoped", "in two go-lives", "Failed to set environment variables", "/api/sante", "Level", "**1 hour**", "Erreur dans le navigateur", "100 CU-h", "Neon can go to sleep", "app/global-error.tsx", "NEON_ENDPOINT_PRODUCTION"])
     assert.ok(deploy.includes(attendu), `deploy.md : ${attendu}`);
   assert.ok(!deploy.includes("essai-surveillance"), "aucune page d'essai dans le site publié");
-  assert.ok(!deploy.includes("appliquer `npm run db:migrate` sur la base de production"), "plus de migration à la main en production");
+  assert.doesNotMatch(deploy, /(?:apply|run) `npm run db:migrate` (?:on|to|against|in) (?:the )?production/i, "plus de migration à la main en production");
   const secrets = lire(REF, "contexte", "secrets-fiches.md");
   assert.match(secrets, /^### `NEON_API_KEY`$/m);
-  assert.ok(secrets.includes("Une valeur par environnement"), "DATABASE_URL : une valeur par environnement");
+  assert.ok(secrets.includes("One value per environment"), "DATABASE_URL : une valeur par environnement");
 });
 
 test("fiche : règles numérotées de 1 à N sans trou, sans note de migration", () => {
   const fiche = lire(REF, "fiche.md");
   const numeros = [...fiche.matchAll(/^(\d+)\. /gm)].map((m) => Number(m[1]));
   assert.deepStrictEqual(numeros, numeros.map((_, i) => i + 1));
-  assert.doesNotMatch(fiche, /créé avant pulse-(?:vibe-)?next/);
+  assert.doesNotMatch(fiche, /(?:créé avant|created before) pulse-(?:vibe-)?next/);
 });
 
 test("renvois « fiche, règle N » : chaque numéro vise la règle annoncée", () => {
   const fiche = lire(REF, "fiche.md");
   const regle = (n) => (fiche.match(new RegExp(`^${n}\. (.*)$`, "m")) || [])[1] || "";
-  const sujets = { 5: "use cache", 22: "src/lib/securite/", 25: "Changer le schéma", 26: "Types", 32: "Images", 42: "Vrai 404", 41: "Métadonnées d'une page publique", 47: "Pages d'authentification" };
+  const sujets = { 5: "use cache", 22: "src/lib/securite/", 25: "Changing the schema", 26: "Types", 32: "Images", 42: "Real 404", 41: "Metadata of a public page", 47: "Authentication pages" };
   const textes = [];
   (function parcourir(dossier) {
     for (const e of fs.readdirSync(dossier, { withFileTypes: true })) {
@@ -553,7 +555,7 @@ test("renvois « fiche, règle N » : chaque numéro vise la règle annoncée", 
     }
   })(RACINE);
   for (const f of textes) {
-    for (const m of lire(f).matchAll(/fiche, règle (\d+)|règle (\d+) de la fiche/g)) {
+    for (const m of lire(f).matchAll(/(?:fiche, règle|stack sheet, rule|`pulse-aidd pile reference fiche\.md`, rule) (\d+)|(?:règle (?=\d+ de la fiche)|rule (?=\d+ of the stack sheet))(\d+)/g)) {
       const n = m[1] || m[2];
       assert.ok(sujets[n], `${path.relative(RACINE, f)} cite la règle ${n} : ajouter son sujet à ce test`);
       assert.ok(regle(n).includes(sujets[n]), `${path.relative(RACINE, f)} : la règle ${n} n'est plus « ${sujets[n]} »`);
@@ -563,13 +565,13 @@ test("renvois « fiche, règle N » : chaque numéro vise la règle annoncée", 
 
 test("migrations.md : notes de mise à niveau, lues par /pulse:init seulement", () => {
   const notes = lire(REF, "migrations.md");
-  for (const version of ["0.9.0", "0.11.0", "0.17.0"]) assert.match(notes, new RegExp(`Projet créé avant pulse-next ${version.replace(/\./g, "\\.")}`));
+  for (const version of ["0.9.0", "0.11.0", "0.17.0"]) assert.match(notes, new RegExp(`Project created before pulse-next ${version.replace(/\./g, "\\.")}`));
   for (const commande of ["tech", "plan", "implement", "review", "security", "deploy", "seo"])
-    assert.ok(!lancer("contexte", commande).stdout.includes("mettre à niveau un projet plus ancien"), commande);
+    assert.ok(!lancer("contexte", commande).stdout.includes("upgrade an older project"), commande);
   assert.strictEqual(lancer("reference", "migrations.md").status, 0);
   // /pulse:init, « Remettre les contrôles du projet à jour » (référence chargée à la demande).
   assert.match(lire(RACINE, "..", "pulse-vibe", "skills", "init", "references", "controles.md"), /pulse-aidd pile reference migrations\.md/);
-  assert.match(notes, /« Remettre les contrôles du projet à jour »/);
+  assert.match(notes, /"Bring the project checks up to date"/);
   assert.match(lire(REF, "contexte", "security.md"), /pulse-aidd pile reference migrations\.md/);
 });
 
@@ -578,12 +580,12 @@ test("README de l'application : technologies, installation et utilisation fourni
   for (const attendu of ["npm install", "npx playwright install chromium", "npm run dev", "http://localhost:3000", "npm run db:migrate", "DATABASE_URL_DIRECT", "mailpit", "http://localhost:8025"]) assert.ok(readme.includes(attendu), attendu);
   const ecoute = texteRecette("paiement").match(/^stripe listen .*$/m)[0];
   assert.ok(readme.includes(ecoute), "même commande stripe listen que la recette paiement");
-  assert.match(lire(REF, "contexte", "tech.md"), /Pour `README\.md`, remplir badges, technologies, installation et utilisation d'après `pulse-aidd pile reference readme\.md`/);
+  assert.match(lire(REF, "contexte", "tech.md"), /For `README\.md`, fill in badges, technologies, installation and usage from `pulse-aidd pile reference readme\.md`/);
   // Les commandes annoncées existent dans le squelette (db:up et db:down : variantes avec Docker), et rien ne renvoie à la méthode.
   const blocs = [...readme.matchAll(/^(`{3,4})markdown\n([\s\S]*?)^\1$/gm)].map((m) => m[2]).join("\n");
   const scripts = Object.keys(JSON.parse(lire(RACINE, "templates", "squelette", "package.json")).scripts);
   for (const [, nom] of blocs.matchAll(/npm run ([a-z:0-9]+)/g)) assert.ok(scripts.includes(nom) || ["db:up", "db:down"].includes(nom), `npm run ${nom}`);
-  assert.doesNotMatch(blocs, /pulse|docs\/technical|recette/i);
+  assert.doesNotMatch(blocs, /pulse|docs\/technical|recette|recipe/i);
   assert.match(lire(REF, "contexte", "implement.md"), /pulse-aidd pile reference readme\.md/);
 });
 
@@ -614,7 +616,7 @@ test("toutes les recettes sont découpées : un dossier avec index.md, plus aucu
   }
   const limite = lancer("recette", "limite", "etape", "option-redis");
   assert.strictEqual(limite.status, 0);
-  assert.match(limite.stdout, /^### Option : Redis/);
+  assert.match(limite.stdout, /^### Option: Redis/);
   assert.strictEqual(lancer("recette", "mesure-reelle", "etape", "option-a").status, 0);
   assert.strictEqual(lancer("recette", "formulaire-public", "etape", "option-turnstile").status, 0);
   assert.strictEqual(lancer("recette", "connexion", "etape", "2").status, 0);
@@ -655,35 +657,35 @@ test("aide : pulse-pile-next sans argument liste exactement ses sous-commandes, 
 
 test("deploy : tests dans la construction, prévisualisations sans vrais destinataires, clé Neon exposée", () => {
   const deploy = consignesDeploy();
-  for (const attendu of ["npm test && node scripts/migrer.mjs --vercel && npm run build", "copie des données réelles", "Deployment Protection", "SMTP de test", "clés de test", "réserver une variable à la construction"])
+  for (const attendu of ["npm test && node scripts/migrer.mjs --vercel && npm run build", "a copy of real data", "Deployment Protection", "a test SMTP", "test keys (Stripe `sk_test_…`)", "cannot restrict a variable to the build"])
     assert.ok(deploy.includes(attendu), `deploy.md : ${attendu}`);
   const secrets = lire(REF, "contexte", "secrets-fiches.md");
-  assert.ok(secrets.includes("lisible par le code du site"), "secrets.md : NEON_API_KEY lisible à l'exécution");
-  assert.match(lire(REF, "migrations.md"), /Projet créé avant pulse-next 0\.22\.0/);
-  assert.match(lire(REF, "migrations.md"), /Projet créé ou mis à niveau avec pulse-next 0\.22\.0\*\* \(dossier `app\/essai-surveillance\/`.*supprimer ce dossier/);
-  assert.doesNotMatch(lire(REF, "migrations.md").split("\n").find((l) => l.includes("Projet créé avant pulse-next 0.22.0")), /essai-surveillance/, "rien à recopier de la page d'essai");
+  assert.ok(secrets.includes("the site's code can read the key at runtime"), "secrets.md : NEON_API_KEY lisible à l'exécution");
+  assert.match(lire(REF, "migrations.md"), /Project created before pulse-next 0\.22\.0/);
+  assert.match(lire(REF, "migrations.md"), /Project created or upgraded with pulse-next 0\.22\.0\*\* \(folder `app\/essai-surveillance\/`.*delete this folder/);
+  assert.doesNotMatch(lire(REF, "migrations.md").split("\n").find((l) => l.includes("Project created before pulse-next 0.22.0")), /essai-surveillance/, "rien à recopier de la page d'essai");
 });
 
 test("deploy : relier Neon à Vercel pas à pas, chaque étape suivie de sa vérification", () => {
   const deploy = lire(REF, "contexte", "deploy-premiere.md");
-  const relier = deploy.slice(deploy.indexOf("- **Relier Neon à Vercel**"), deploy.indexOf("- **Migrations**"));
+  const relier = deploy.slice(deploy.indexOf("- **Link Neon to Vercel**"), deploy.indexOf("- **Migrations**"));
   const etapes = relier.split("\n").filter((l) => /^ {2}\d+\. /.test(l));
   assert.ok(etapes.length >= 6, `${etapes.length} étapes numérotées`);
-  for (const e of etapes) assert.match(e, /Vérifier : /, e.slice(0, 60));
-  assert.match(relier, /Les boutons sont en anglais/);
+  for (const e of etapes) assert.match(e, /Verify: /, e.slice(0, 60));
+  assert.match(relier, /The buttons are in English/);
   assert.match(relier, /`pulse-aidd secrets inventaire`[^\n]*`DATABASE_URL_UNPOOLED`/);
   assert.match(relier, /`pulse-aidd secrets envoyer NEON_PROJECT_ID --env production --depuis \.env\.envoi`/);
-  assert.doesNotMatch(relier, /en type Config/, "l'outil choisit le type : plus de saisie à la main");
+  assert.doesNotMatch(relier, /(?:en|as) type Config/, "l'outil choisit le type : plus de saisie à la main");
   assert.ok(relier.indexOf("NEON_PROJECT_ID --env production") < relier.indexOf("NEON_API_KEY --env production"), "l'identifiant part avant que la clé soit vidée");
   // Le CLI Vercel connecté et lié avant l'envoi ; sans lui, la saisie à la main reste décrite (plan 3).
-  assert.ok(relier.indexOf("`vercel login`, puis `vercel link`") > -1 && relier.indexOf("`vercel link`") < relier.indexOf("NEON_PROJECT_ID --env production"), "vercel login puis vercel link avant l'envoi");
-  assert.match(relier, /Sans le CLI Vercel[^\n]*`NEON_PROJECT_ID`[^\n]*`NEON_ENDPOINT_PRODUCTION`[^\n]*`ep-…`/);
-  assert.match(relier, /Neon injoignable, `NEON_PROJECT_ID` absent de `\.env\.envoi`/);
+  assert.ok(relier.indexOf("`vercel login`, then `vercel link`") > -1 && relier.indexOf("`vercel link`") < relier.indexOf("NEON_PROJECT_ID --env production"), "vercel login puis vercel link avant l'envoi");
+  assert.match(relier, /Without the Vercel CLI[^\n]*`NEON_PROJECT_ID`[^\n]*`NEON_ENDPOINT_PRODUCTION`[^\n]*`ep-…`/);
+  assert.match(relier, /Neon unreachable, `NEON_PROJECT_ID` missing from `\.env\.envoi`/);
   // Le repère des prévisualisations (plan 3, tâche 7b) : enregistré par l'envoi de la clé, puis vérifié, jamais saisi.
-  assert.match(relier, /`NEON_ENDPOINT_PRODUCTION`[^\n]*tout seul/);
-  assert.match(relier, /`pulse-aidd secrets inventaire`[^\n]*`NEON_ENDPOINT_PRODUCTION` en Preview/);
+  assert.match(relier, /This second send also saves `NEON_ENDPOINT_PRODUCTION`/);
+  assert.match(relier, /`pulse-aidd secrets inventaire`[^\n]*`NEON_ENDPOINT_PRODUCTION` in Preview/);
   // La phrase N-N10 du plan 3 (tâche 8) reste dans la liaison.
-  assert.match(relier, /réserver une variable à la construction/);
+  assert.match(relier, /cannot restrict a variable to the build/);
 });
 
 test("info : controles: donne le chemin, lisible par Node, du module de contrôles de fin de tour", () => {
@@ -705,28 +707,28 @@ test("info : le pack déclare les familles de qualité qu'il couvre (organisatio
 test("contexte plan : l'architecture sans les modèles de code, gardés à la demande", () => {
   const r = lancer("contexte", "plan");
   assert.match(r.stdout, /## 10\. Tests/);
-  assert.doesNotMatch(r.stdout, /Modèles de code \(domaine/);
-  assert.match(lire(REF, "modeles-code.md"), /^# Modèles de code \(domaine `factures`\)/);
+  assert.doesNotMatch(r.stdout, /Code models \(domain/);
+  assert.match(lire(REF, "modeles-code.md"), /^# Code models \(domain `factures`\)/);
   assert.match(lire(REF, "architecture.md"), /pulse-aidd pile reference modeles-code\.md/);
   assert.match(lire(REF, "contexte", "implement.md"), /pulse-aidd pile reference modeles-code\.md/);
 });
 
 test("contexte implement : l'architecture (sens des imports) pour tout nouveau fichier, entité ou action", () => {
-  assert.match(lire(REF, "contexte", "implement.md"), /Nouveau fichier ou dossier, entité, use-case, repository, action ou container : appliquer `pulse-aidd pile reference architecture.md`/);
+  assert.match(lire(REF, "contexte", "implement.md"), /New file or folder, entity, use-case, repository, action or container: apply `pulse-aidd pile reference architecture.md`/);
 });
 
 // Un outil cité dans les consignes d'un agent lui est disponible : les commandes que le pack cite à un agent (sa sortie `contexte <x>`)
-// figurent dans la liste « Utiliser … seulement » de l'agent, sauf une ligne réservée à la conversation de la commande.
+// figurent dans la liste « Use … only » de l'agent, sauf une ligne réservée à la conversation de la commande.
 test("agents qui chargent un contexte du pack : les commandes citées par le pack leur sont permises", () => {
   const dossier = path.join(RACINE, "..", "pulse-vibe", "agents");
   const echecs = [];
   for (const fichier of fs.readdirSync(dossier).filter((f) => f.endsWith(".md"))) {
     const texte = fs.readFileSync(path.join(dossier, fichier), "utf8");
-    const liste = texte.split("\n").find((l) => /^- Utiliser .*(Bash|commandes en lecture)/.test(l));
+    const liste = texte.split("\n").find((l) => /^- Use .*(Bash|read commands)/.test(l));
     if (!liste) continue;
     for (const [, libelle] of texte.matchAll(/pulse-aidd pile contexte ([a-z-]+)/g)) {
       const sortie = lancer("contexte", libelle).stdout;
-      for (const ligne of sortie.split("\n").filter((l) => !l.includes("dans la conversation de cette commande")))
+      for (const ligne of sortie.split("\n").filter((l) => !l.includes("in this command's conversation")))
         for (const [, mot1, mot2] of ligne.matchAll(/pulse-aidd ([a-z-]+)(?: ([a-z-]+))?/g)) {
           const permis = liste.includes(`pulse-aidd ${mot1} ${mot2}`) || liste.includes(`pulse-aidd ${mot1} …`) || liste.includes(`pulse-aidd ${mot1}\``);
           if (!permis) echecs.push(`${fichier} (contexte ${libelle}) : pulse-aidd ${mot1} ${mot2 || ""}`.trim());

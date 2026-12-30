@@ -85,7 +85,7 @@ const REGLES = [
     },
   },
   {
-    entree: "écrit en entier",
+    entree: "Each file written in full",
     gravite: "🔴",
     message: "du code a été remplacé par un commentaire « … le reste ne change pas » : écrivez le fichier en entier",
     source: "clean-code",
@@ -112,7 +112,7 @@ const REGLES = [
     trouver: (c) => [...c.matchAll(/\b(lorem ipsum|john doe|jane doe|acme (corp|inc)|titre ici|texte ici)\b/gi)].map((m) => m.index),
   },
   {
-    entree: "plutôt que des bandeaux",
+    entree: "rather than banners",
     gravite: "🟠",
     message: "bandeau de séparation dans un commentaire : séparez par des fonctions ou des fichiers",
     source: "clean-code",
@@ -120,7 +120,7 @@ const REGLES = [
     trouver: (c) => [...c.matchAll(/^[ \t]*(?:\/\/|\/\*|#)[ \t]*[=*#~]{8,}/gm)].map((m) => m.index),
   },
   {
-    entree: "l'historique des changements reste dans Git",
+    entree: "the change history stays in Git",
     gravite: "🟠",
     message: "commentaire d'historique : l'historique des changements reste dans Git",
     source: "clean-code",

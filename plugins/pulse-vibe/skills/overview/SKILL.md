@@ -7,50 +7,43 @@ effort: medium
 allowed-tools: Bash(pulse-aidd contexte overview) Bash(pulse-aidd overview *) Bash(pulse-aidd reference *) Bash(start "" *.html) Bash(open *.html) Bash(xdg-open *.html) Write(aidd_docs/overview.brouillon.json) Read Glob
 ---
 
-# /pulse:overview – La visite de l'application
+# /pulse:overview – The tour of the application
 
-## Objectif
+## Goal
 
-Ouvrir dans le navigateur une page qui répond à trois questions sur l'application : **qu'est-ce qu'on peut y faire, comment ça se passe, et quelles informations sont reliées ?** Chaque fait dit d'où il vient et s'il est décrit dans les documents, repéré dans le code ou à confirmer ; la page montre les écarts entre ce qui était voulu et ce qui est construit.
+Open in the browser a page that answers: **what can be done in the application, how does it happen, and which pieces of information are connected?** Each fact says where it comes from and whether it is described in the documents, found in the code or to be confirmed; the page shows the gaps between what was intended and what is built.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte overview` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte overview` and read its whole output, saved file included) throughout the command.
 
-Cette commande **lit seulement** : `pulse-aidd overview` relève les faits du projet sans rien exécuter ni modifier, et range la page dans le dossier Git. Le seul fichier écrit dans le projet est le brouillon `aidd_docs/overview.brouillon.json`, effacé par `pulse-aidd overview vues` dès sa lecture. Les fichiers de réglages secrets (`.env`) ne sont jamais lus.
+This command **only reads**: `pulse-aidd overview` stores the page in the Git folder. The only file written in the project is the draft `aidd_docs/overview.brouillon.json`, deleted by `pulse-aidd overview vues` as soon as it is read. Secret settings files (`.env`) are never read.
 
-Chaque phrase rédigée cite sa source : un identifiant du résumé ou une ligne du projet. La page n'affiche que ce que `pulse-aidd overview vues` a vérifié.
+## Context
 
-## Contexte
+Argument: `$ARGUMENTS` (empty: the whole tour, views written for all features and all actions, in batches; `US-XXX`: the tour opened on this feature, its views and the sequences of its actions written; `rapide`: the facts only, without writing).
 
-Argument : `$ARGUMENTS` (vide : la visite entière, vues rédigées pour toutes les fonctionnalités et toutes les actions, par lots ; `US-XXX` : la visite ouverte sur cette fonctionnalité, ses vues et les séquences de ses actions rédigées ; `rapide` : les faits seulement, sans rédaction).
+## Process
 
-## Processus
+1. **Collect and open**: run `pulse-aidd overview --redaction` (with `US-XXX`: add `--us US-XXX`; in `rapide` mode: without `--redaction`), then open the page per "Open a page" (in the command's context). The output gives the path (« Page de la visite : <chemin> »), the number of facts per level, the gaps and the written views to redo. The page fills in by itself during the writing. In `rapide` mode, go to step 5.
+2. **Summary**: run `pulse-aidd overview collecter --pour-claude` (with `US-XXX`: `--pour-claude US-XXX`). Its output gives the facts to cite, the views expected in this batch and, on the last line, what remains for the next batches.
+3. **Write**: load `pulse-aidd reference overview/redaction.md` in the same message as step 2, then write `aidd_docs/overview.brouillon.json` with all the expected views, each element sourced.
+4. **Validate**: run `pulse-aidd overview vues`. Code 2: rewrite only the refused elements, as a correction draft (`redaction.md`), and rerun the command; two corrections at most in total, then keep what is accepted.
+   **Next batch**: as long as the summary announces remaining views, run `pulse-aidd overview construire --redaction` (the page fills in), then return to step 2 adding `--suite` to the `collecter` command, until « c'est le dernier lot ». Run all the batches in a row without asking.
+5. **Finish**: run `pulse-aidd overview construire --fini`; the open page shows the written views.
+6. **Say** in three sentences at most: the final reply is the « À dire, tel quel » line of step 5, copied word for word, and nothing else. Page not opened: end its last sentence with « , en double-cliquant sur `<chemin de la page>` ».
 
-1. **Relever et ouvrir** : lancer `pulse-aidd overview --redaction` (avec `US-XXX` : ajouter `--us US-XXX` ; en mode `rapide` : sans `--redaction`), puis ouvrir la page selon « Ouvrir une page » (dans le contexte de la commande). La sortie donne le chemin (« Page de la visite : <chemin> »), le nombre de faits par niveau, les écarts et les vues rédigées à revoir. La page s'affiche tout de suite et se complète seule pendant la rédaction. En mode `rapide`, passer à l'étape 5.
-2. **Résumé** : lancer `pulse-aidd overview collecter --pour-claude` (avec `US-XXX` : `--pour-claude US-XXX`). Sa sortie donne les faits à citer, les vues attendues de ce lot et, en dernière ligne, ce qui reste pour les lots suivants.
-3. **Rédiger** : charger `pulse-aidd reference overview/redaction.md` (une fois), puis écrire `aidd_docs/overview.brouillon.json` avec toutes les vues attendues, chaque élément sourcé.
-4. **Valider** : lancer `pulse-aidd overview vues`. Code 2 : réécrire seulement les éléments refusés, en brouillon de reprise (`redaction.md`), et relancer la commande ; deux reprises au plus en tout, puis garder ce qui est accepté.
-   **Lot suivant** : tant que le résumé annonce qu'il reste des vues, lancer `pulse-aidd overview construire --redaction` (la page se complète), puis reprendre à l'étape 2 en ajoutant `--suite` à la commande `collecter`, jusqu'à « c'est le dernier lot ». Enchaîner tous les lots sans question.
-5. **Terminer** : lancer `pulse-aidd overview construire --fini` ; la page ouverte affiche les vues rédigées.
-6. **Dire** en trois phrases au plus :
-   - ce que la visite montre de nouveau (vues rédigées acceptées ; écrans, actions et tables lus dans le code, quel que soit son langage) ;
-   - les écarts, s'il y en a, en une phrase (« 2 exemples prévus pour être testés ne le sont pas encore ») ;
-   - la vue à regarder en premier : « Écarts » s'il y en a, sinon « Exploration guidée ».
+Without a brief (« Aucun brief » line at step 1), the page opens almost empty: go to step 5, then suggest `/pulse:brainstorm` to tell the idea, or `/pulse:nouveau` for a brand new project.
 
-Sans brief (ligne « Aucun brief » à l'étape 1), la page s'ouvre presque vide : passer à l'étape 5, puis proposer `/pulse:brainstorm` pour raconter l'idée, ou `/pulse:nouveau` pour un projet neuf.
+The sentences of step 6 replace the end-of-command block. Rerunning the command rereads the project: written views whose sources have not changed are kept, the others are marked « à revoir » and rewritten.
 
-Les phrases de l'étape 6 remplacent le bloc de fin de commande. Relancer la commande relit le projet : les vues rédigées dont les sources n'ont pas changé sont gardées, les autres sont marquées « à revoir » et réécrites.
+## Examples
 
-## Exemples
+- `/pulse:overview`: the tour opens in the user's browser; they go through their features, the steps and the project's information, and each fact says where it comes from.
+- `/pulse:overview US-003`: the tour opens on this feature's sheet, and Pulse writes its detailed views, without those of the others.
+- `/pulse:overview rapide`: the tour opens with the collected facts only, in a few seconds.
+- A spec example that no test checks: it appears under « Écarts », so that the user sees it before the go-live.
 
-- `/pulse:overview` : la visite s'ouvre dans votre navigateur ; vous parcourez vos fonctionnalités, leurs étapes et les informations du projet, et chaque fait dit d'où il vient.
-- `/pulse:overview US-003` : la visite s'ouvre sur la fiche de cette fonctionnalité, et Pulse rédige ses vues détaillées, sans celles des autres.
-- `/pulse:overview rapide` : la visite s'ouvre avec les faits relevés seulement, en quelques secondes.
-- Un exemple de la spec qu'aucun test ne vérifie : il apparaît dans « Écarts », pour que vous le voyiez avant la mise en ligne.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte overview`
-
-Ce contexte contient « Règles communes Pulse » et « Ouvrir une page ». Si ce contexte est absent, lancer `pulse-aidd contexte overview` et lire sa sortie en entier, fichier enregistré compris.

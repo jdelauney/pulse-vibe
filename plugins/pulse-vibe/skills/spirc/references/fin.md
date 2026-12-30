@@ -1,38 +1,40 @@
-# /pulse:spirc – Test groupé et fin du plan
+# /pulse:spirc – Grouped test and end of the plan
 
-Lu quand toutes les tâches de la portée sont passées : en mode autonome, « Test groupé » puis « Fin » ; sinon « Fin ». Les renvois « § » et « étape » désignent le Processus de `/pulse:spirc`.
+In autonomous mode, "Grouped test" then "End"; otherwise "End".
 
-## Test groupé (mode autonome)
+## Grouped test (autonomous mode)
 
-À faire après les réponses aux questions en attente et avant la tâche « Mettre en ligne… ». Les tâches restées en pause sont hors du test.
+Tasks still paused are outside the test; the task « Mettre en ligne… » comes after it.
 
-En rythme rapide, d'abord écrire `aidd_docs/tasks/in-progress.md` (« Pour reprendre : `/pulse:spirc <US-XXX>` »), puis lancer `pulse-aidd reference spirc/examen-us.md` et l'appliquer : toute la suite de tests, relecture, vérification de toute l'US et audit de sécurité de fin en parallèle, corrections ; à une reprise, `pulse-aidd revue <US-XXX>` dit où reprendre. Les étapes ci-dessous lisent alors le rapport de l'US au lieu de ceux des tâches.
+At fast pace, first write `aidd_docs/tasks/in-progress.md` (« Pour reprendre : `/pulse:spirc <US-XXX>` »), then run `pulse-aidd reference spirc/examen-us.md` and apply it; on a resume, `pulse-aidd revue <US-XXX>` tells where to resume. The steps below then read the US report instead of the task reports.
 
-**En rythme complet** : d'abord l'audit de sécurité de fin (§ « Audit de sécurité de fin » de `/pulse:spirc`), puis « Tester de bout en bout » (référence « Tests automatiques », § 2 ter), si le projet a ces tests ; un échec est un constat Critique, corrigé comme à l'étape 5.
+**At full pace**: first the final security audit (§ "Final security audit" of `/pulse:spirc`), then « Tester de bout en bout » ("End-to-end tests" of `pulse-aidd reference filet.md`, if not yet loaded), if the project has these tests; a failure is a Critique finding, fixed as in step 5.
 
-1. **Les choix faits par Pulse** d'abord (section du plan), s'il y en a : chacun en une ligne, avec une question (AskUserQuestion, 4 par ronde) « Garder ce choix (Recommandé) » / « Changer ce choix ». Un choix changé : noter la nouvelle décision sur sa ligne, puis corriger la tâche comme à l'étape 5. Dans la même ronde : lancer `pulse-aidd menage` et poser la question « Fichiers restés sans raison » de l'étape **commit**.
-2. Présenter, tâche par tâche, le **rapport de réalisation** (règles communes § 4) et, en langage simple, les constats corrigés et ceux écartés.
-3. Écrire **une fiche de test complète de l'US**, `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<nom>.md`, qui enchaîne les étapes de toutes les tâches dans l'ordre du plan (« 3 bis » de la référence « Examiner une tâche »), lancer l'application en arrière-plan, puis `pulse-aidd realisation etape <US-XXX> test-groupe` et donner le lien vers la fiche, sa durée et sa première étape.
-4. Demander (AskUserQuestion) : « Les tests sont-ils concluants ? » → « Oui, tout fonctionne » / « Non, sur certaines tâches » (puis lesquelles et ce qui ne va pas).
-5. Pour chaque tâche en échec : constat Critique, corrigé comme à l'étape 3 de [R] (implementer, relecture de contrôle), puis commit `fix(<Tâche>): …` ; refaire tester seulement ces tâches. Deux cycles au plus.
-6. Mettre à jour « Test par la personne » de chaque rapport et ajouter une ligne au journal du plan (« test groupé concluant » ou « test groupé : <problème> corrigé »), enregistrées avec un commit `docs: résultat du test groupé de US-XXX`.
-7. Envoyer le travail selon la ligne « Envoi » du plan (§ 2 de la référence « L'envoi du travail »).
-8. Proposer en **une seule question** les ajouts à la mémoire repérés pendant les tâches (lignes exactes et destinations ; règles : `pulse-aidd reference memoire.md`).
+Then group the reads in one message (`pulse-aidd modele smoke-test.md`, `pulse-aidd reference tests/test-manuel.md`, `pulse-aidd menage`, `pulse-aidd bilan <US-XXX>`, `docs/lexique.md`; not in the conversation: `pulse-aidd reference examen.md`), and all the writes in one message with the application's launch.
 
-## Fin
+1. **The choices made by Pulse** first (plan section), if any: each in one line, with a question (AskUserQuestion, 4 per round) « Garder ce choix (Recommandé) » / « Changer ce choix ». Choice changed: note the new decision on its line, then fix the task as in step 5. In the same round, ask the « Fichiers restés sans raison » question of the **commit** step (§ 5), from `menage`.
+2. Present, task by task, the **implementation report** (common rules § 4) and, in plain language, the findings fixed and those set aside.
+3. Write **a complete test sheet for the US**, `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<nom>.md` ("3 bis" of `examen.md`, "Grouped test"), launch the application in the background, then `pulse-aidd realisation etape <US-XXX> test-groupe` and give the link to the sheet, its duration and its first step.
+4. Ask (AskUserQuestion): « Les tests sont-ils concluants ? » → « Oui, tout fonctionne » / « Non, sur certaines tâches » (then which ones and what goes wrong).
+5. For each failed task: Critique finding, fixed as in step 3 of [R] (implementer, control review), then commit `fix(<Tâche>): …`; have only these tasks tested again. Two cycles at most.
+6. Update « Test par la personne » in each report and add a line to the plan journal (« test groupé concluant » or « test groupé : <problème> corrigé »), committed with `docs: résultat du test groupé de US-XXX`.
+7. Send the work per the plan's « Envoi » line ("Sending the work", § 2).
+8. Propose in **a single question** the memory additions spotted during the tasks ("Memory" of the loop).
 
-Rythme complet hors autonome, US faite : l'audit de sécurité de fin (§ « Audit de sécurité de fin » de `/pulse:spirc`), puis « Tester de bout en bout » (§ 2 ter des tests) ; échec = constat Critique. Les tests de la fiche du cambrioleur se présentent ensuite, comme un test par la personne.
+## End
 
-Présenter le récapitulatif calculé : la sortie de `pulse-aidd bilan <US-XXX>` telle quelle (tâches, preuve de chaque critère, constats encore ouverts, fiche de test et sa première étape), puis une phrase sur ce qu'elle montre (une pièce « absent », un critère ⚠️ ou ❓, un constat ouvert).
+Full pace outside autonomous mode, US done: the final security audit (§ "Final security audit" of `/pulse:spirc`), then « Tester de bout en bout » (as above). The burglar sheet's tests are presented next, like a test by the user.
 
-Lancer `pulse-aidd bilan --repetes` : chaque famille de constats revenue deux fois ou plus devient une ligne proposée à la mémoire (« Pièges et leçons » ou « Conventions propres au projet »), montrée avant écriture (`pulse-aidd reference memoire.md`).
+Present the computed recap: the output of `pulse-aidd bilan <US-XXX>` as is, then one sentence on what it shows (an « absent » item, a ⚠️ or ❓ criterion, an open finding).
 
-Ajouter, s'il y en a : `/pulse:perf code <fichiers>` pour chaque tâche qui porte une ligne « Performance », les ajouts à la mémoire, les idées notées « En attente » dans le PRD, les tâches restées `[~]` et pourquoi, les questions encore ouvertes, le travail encore mis de côté (`pulse-aidd attente liste`).
+Run `pulse-aidd bilan --repetes`: each family of findings that came back two or more times becomes a line proposed for the memory (« Pièges et leçons » or « Conventions propres au projet »), shown before writing (`pulse-aidd reference memoire.md`).
 
-**L'image du README** : US terminée qui a changé un écran, `README.md` sans image, et première fois dans ce plan : proposer d'en ajouter une selon `pulse-aidd reference readme-images.md`, pendant que l'application est encore ouverte ; si la personne accepte, l'enregistrer (`docs: image de l'application`).
+Add, if any: `/pulse:perf code <fichiers>` for each task with a « Performance » line, the memory additions, the ideas noted « En attente » in the PRD, the tasks still `[~]` and why, the questions still open, the work still set aside (`pulse-aidd attente liste`).
 
-**Le ménage**, dans le dossier de travail : `pulse-aidd realisation fin` (retire le marqueur), puis `pulse-aidd menage --appliquer`. Il efface les seuls fichiers de travail de Pulse (captures comprises, une fois l'US envoyée) ; le dire en une ligne avec les chiffres de `efface` (« J'ai retiré 12 fichiers de travail de Pulse (4 Mo). Votre application n'a pas changé. ») ; à 0, n'en rien dire.
+**The README image**: finished US that changed a screen, `README.md` without an image, and first time in this plan: offer to add one per `pulse-aidd reference readme-images.md`, while the application is still open; if the user accepts, commit it (`docs: image de l'application`).
 
-**Dans un worktree** : lancer `pulse-aidd reference worktree-dossier.md` et appliquer « 3. Terminer : rassembler le travail » (fusion, demande de fusion ou worktree gardé).
+**Cleanup**, in the working folder: `pulse-aidd realisation fin` (removes the marker), then `pulse-aidd menage --appliquer`. It deletes only Pulse's working files (captures included, once the US is sent); say so in one line with the figures from `efface` (« J'ai retiré 12 fichiers de travail de Pulse (4 Mo). Votre application n'a pas changé. »); at 0, say nothing about it.
 
-Puis le bloc de fin de commande. Prochaine étape : `/pulse:deploy` si la première version (toutes les US Indispensables) est terminée et pas encore en ligne (pousser et déployer seulement avec l'accord de la personne), sinon `/pulse:spirc <US-XXX>` pour continuer, ou `/pulse:spirc <US-XXX suivante du parcours>` si ce plan est terminé (elle passera par la spec et le plan), ou `/pulse:security` pour un audit complet de tout le projet. Plan terminé : la prochaine étape s'écrit en deux lignes à taper, `/clear` puis la commande (« Pulse reprend où vous en étiez, et une conversation neuve consomme bien moins qu'une longue »).
+**Bring together**: in a worktree, apply "3. Finish: bring the work together" of `pulse-aidd reference worktree-dossier.md`. Otherwise, plan finished: « Envoi : version parallèle », "3. End of the plan, in PR mode" of "Sending the work"; another work branch than the main one, suggest `/pulse:pr`.
+
+Then the end-of-command block. Next step: `/pulse:deploy` if the first version (all the Indispensable US) is finished and not yet live (push and deploy only with the user's agreement), otherwise `/pulse:spirc <US-XXX>` to continue, or, this plan finished, `/pulse:spirc <US-XXX suivante du parcours>` (it will go through the spec and the plan) or `/pulse:security` for a full audit of the whole project. Plan finished: write the next step as two lines to type, `/clear` then the command (« Pulse reprend où vous en étiez, et une conversation neuve consomme bien moins qu'une longue »).

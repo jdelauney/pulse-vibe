@@ -1,6 +1,6 @@
-# Valeurs de `docs/technical.md` pour la pile Pulse Next.js
+# Values of `docs/technical.md` for the Pulse Next.js stack
 
-Quand la personne choisit cette pile, `/pulse:tech` recopie ces valeurs dans `docs/technical.md`, adaptées au projet, avec la seule base de développement choisie. Relever les versions exactes avec `npm ls --depth=0` après `npm install` : ce sont celles du `package.json` du squelette (dernières versions publiées depuis 3 jours, délai `min-release-age=3` du `.npmrc` : le temps qu'une version piégée soit retirée).
+When the user chooses this stack, `/pulse:tech` copies these values into `docs/technical.md`, adapted to the project, with only the chosen development database. Read the exact versions with `npm ls --depth=0` after `npm install`: those of the skeleton's `package.json` (latest versions published for at least 3 days, `min-release-age=3` delay of `.npmrc`: time for a compromised version to be withdrawn).
 
 ## Pile retenue
 
@@ -20,11 +20,11 @@ Quand la personne choisit cette pile, `/pulse:tech` recopie ces valeurs dans `do
 **Hébergement** : vercel
 **Base** : neon
 
-Hébergement : `vercel` (ces valeurs), `docker` ou `serveur` (lignes et sections Vercel remplacées par celles de `pulse-aidd pile reference hebergement-<valeur>.md`). Docker ou serveur avec la recette `fichiers` : elle ajoute la ligne `**Stockage des fichiers** : dossier|s3`. Base (`--base` du squelette) : `neon` (ces valeurs), `postgres`, ou `mariadb` (fiche `pulse-aidd pile reference base-mariadb.md`).
+« Hébergement »: `vercel` (these values), `docker` or `serveur` (replace the Vercel lines and sections with those of `pulse-aidd pile reference hebergement-<valeur>.md`). Docker or server with the recipe `fichiers`: it adds the line `**Stockage des fichiers** : dossier|s3`. « Base » (`--base` of the skeleton): `neon` (these values), `postgres`, or `mariadb` (sheet `pulse-aidd pile reference base-mariadb.md`).
 
 ## Organisation des fichiers
 
-Palier : hexagonal simplifié du pack Next.js (référence « Architecture du code » du pack). Noms de dossiers de domaine tirés du glossaire, identiques dans `src/core/`, `src/db/` et `src/features/` ; identifiants de code en anglais simple ou en français selon le métier ; textes affichés en français.
+Palier : hexagonal simplifié du pack Next.js (référence `architecture.md` du pack). Noms de dossiers de domaine tirés du glossaire, identiques dans `src/core/`, `src/db/` et `src/features/` ; identifiants de code en anglais simple ou en français selon le métier ; textes affichés en français.
 
 ```
 app/                      routes ; (connecte)/ pour les pages réservées ; api/ pour les Route Handlers
@@ -90,7 +90,7 @@ drizzle/                  migrations
 4. `npm install` (il écrit `package-lock.json`, enregistré avec le code : les versions exactes de toutes les dépendances), puis `npx playwright install chromium`. Docker : copier `.env.example` en `.env` (adresses prêtes), puis `npm run db:up`.
 5. Vérifier : `npm run dev` (la page d'accueil affiche le nom du projet), `npm run check`, `npm run typecheck`, `npm test`.
 6. Si `docs/design.md` existe : appliquer le thème (`pulse-aidd pile reference theme.md`).
-7. Avant la première version qui lit la base en ligne : relier Neon à Vercel et préparer la sauvegarde avant migration (consignes « Pour la première mise en ligne » du pack, `pulse-aidd pile reference contexte/deploy-premiere.md`).
+7. Avant la première version qui lit la base en ligne : relier Neon à Vercel et préparer la sauvegarde avant migration (consignes "For the first go-live" du pack, `pulse-aidd pile reference contexte/deploy-premiere.md`).
 
 ## Retour arrière
 

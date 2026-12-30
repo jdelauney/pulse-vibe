@@ -1,25 +1,21 @@
-# Pack Pulse Next.js – pour /pulse:plan
+# Pulse Next.js pack – for /pulse:plan
 
-Conception technique (section du plan) :
+Technical design (section « Conception technique » of the plan):
 
-- **Écrans** : la route de chaque écran (`/factures`, `/factures/[id]`), publique ou dans `app/(connecte)/`. Écran public : métadonnées par `metadonneesDePage()` (`src/lib/seo/seo.ts`), entrée dans `app/sitemap.ts` ; une page de détail publique suit l'étape 5 de la recette `seo`.
-- **Données** : pour chaque table, ses colonnes (montants en centimes, dates avec fuseau), son propriétaire (`utilisateurId`) et la condition de propriété vérifiée dans chaque action d'écriture.
-- **Fichiers** : d'après « Architecture du code » (`/pulse:plan` : affichée avec ces consignes ; `/pulse:refine` : lire `pulse-aidd pile reference architecture.md` avant d'écrire la ligne « Fichiers » d'une tâche nouvelle) : `src/core/<domaine>/` (entités et règles, ports, use-cases : classes et interfaces), `src/db/<domaine>/` (table, repository), `src/features/<domaine>/` (`actions/`, `queries/`, `schemas/`, `components/`), la page dans `app/`.
-- **Recettes** : citer chaque recette utilisée (« Recette : connexion ») dans la conception et dans les tâches concernées.
-- **Entités** : un type d'information qui se liste, se crée, se modifie et se supprime fait une seule tâche « Entité : <sujet> », réalisée par le générateur et gardée dans son découpage : `pulse-aidd pile reference entite.md` § 5.
+- « Écrans »: each screen's route (`/factures`, `/factures/[id]`), public or in `app/(connecte)/`. Public screen: metadata with `metadonneesDePage()` (`src/lib/seo/seo.ts`), entry in `app/sitemap.ts`; a public detail page follows step 5 of the `seo` recipe.
+- « Données »: for each table, its columns (amounts in cents, dates with time zone), its owner (`utilisateurId`) and the ownership condition checked in every write action.
+- « Fichiers »: from "Code architecture" (`/pulse:plan`: displayed with these instructions; `/pulse:refine`: read `pulse-aidd pile reference architecture.md` before writing a new task's « Fichiers » line): `src/core/<domaine>/` (entities and rules, ports, use-cases: classes and interfaces), `src/db/<domaine>/` (table, repository), `src/features/<domaine>/` (`actions/`, `queries/`, `schemas/`, `components/`), the page in `app/`.
+- **Recipes**: cite each recipe used (« Recette : connexion ») in the design and in the tasks concerned.
+- **Entities**: a data type that is listed, created, edited and deleted makes a single task « Entité : <sujet> », built by the generator and kept in its own split: `pulse-aidd pile reference entite.md` § 5.
 
-Découpage mixte. Une tâche tirée d'une recette (titre « Recette : <nom> » ou ligne « Recette : <nom> ») garde le découpage vérifié de cette recette. Toute autre tâche suit les règles de découpage du cœur : une tranche visible et testable, 3 fichiers au plus, le stockage dans la première tranche qui en a besoin.
+Task order within a recipe, each task delivering something tested:
 
-Ordre des tâches à l'intérieur d'une recette, chacune livrant quelque chose de testé :
+1. **Table and migration**: `src/db/<domaine>/<sujet>.table.ts`, `npm run db:generate`, migration reviewed; the user applies `npm run db:migrate` to their database (« Action manuelle » line).
+2. **Business rule**: the entity `src/core/<domaine>/<sujet>.entity.ts` (class, one method per rule; `<sujet>.rules.ts` for a rule covering several entities) and `.errors.ts`, unit tests of the `@unitaire` scenarios in `__tests__/`.
+3. **Read**: repository (`src/db/<domaine>/<sujet>.repository.ts`, PGlite integration test), query (`queries/<lecture>.query.ts`), container and sections; then the page and its states (empty, loading, error).
+4. **Write**: Zod schema (`schemas/<sujet>.schema.ts`), use-case if there is a business rule, action (`actions/<action>.action.ts`, `actionConnectee`), repository integration test; then the form (section + container).
+5. **Path**: end-to-end test of the main scenario (`e2e/`).
 
-1. **Table et migration** : `src/db/<domaine>/<sujet>.table.ts`, `npm run db:generate`, migration relue ; la personne applique `npm run db:migrate` sur sa base (ligne « Action manuelle »).
-2. **Règle métier** : l'entité `src/core/<domaine>/<sujet>.entity.ts` (classe, une méthode par règle ; `<sujet>.rules.ts` pour une règle qui porte sur plusieurs entités) et `.errors.ts`, tests unitaires des scénarios `@unitaire` dans `__tests__/`.
-3. **Lecture** : repository (`src/db/<domaine>/<sujet>.repository.ts`, test d'intégration PGlite), query (`queries/<lecture>.query.ts`), container et sections ; puis la page et ses états (vide, chargement, erreur).
-4. **Écriture** : schéma Zod (`schemas/<sujet>.schema.ts`), use-case s'il y a une règle métier, action (`actions/<action>.action.ts`, `actionConnectee`), test d'intégration du repository ; puis le formulaire (section + container).
-5. **Parcours** : test de bout en bout du scénario principal (`e2e/`).
+A recipe brings its ready tasks (section "Ready plan tasks"): reuse them, numbered in the project's sequence, with the line « Recette : <nom> » in each task concerned. The `connexion` recipe comes before any US with personal data.
 
-Une recette apporte ses tâches prêtes (section « Tâches de plan prêtes ») : les reprendre en les numérotant dans la suite du projet, avec la ligne « Recette : <nom> » dans chaque tâche concernée. La recette `connexion` vient avant toute US qui a des données personnelles.
-
-Écran public : mettre ses métadonnées et son entrée du sitemap dans la même tâche que l'écran. Avant « Mettre en ligne la première version » d'un site à trouver : la recette `seo` (tâches prêtes).
-
-Avant d'ouvrir au public un site avec connexion : la recette `limite`. Un formulaire ouvert à tous (contact, devis, avis) : la recette `formulaire-public`.
+Before opening a site with sign-in to the public: the `limite` recipe. A form open to everyone (contact, quote, review): the `formulaire-public` recipe.

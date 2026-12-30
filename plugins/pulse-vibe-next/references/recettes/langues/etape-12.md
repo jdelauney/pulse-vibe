@@ -1,6 +1,6 @@
-### 12. Traduire les messages d'une action
+### 12. Translate an action's messages
 
-`next/root-params` ne fonctionne pas dans une Server Action. Le formulaire envoie la langue (`useLocale()` de `next-intl`), et l'action la passe à `getTranslations`. Exemple, avec les clés `Contact.merci` et `Contact.liensRefuses` ajoutées aux deux fichiers de messages, après `Compte` :
+`next/root-params` does not work in a Server Action or a Route Handler. The form sends the language (`useLocale()` of `next-intl`), and the action passes it to `getTranslations`. Example, with the keys `Contact.merci` and `Contact.liensRefuses` added to the two message files, after `Compte`:
 
 <!-- remplacer: src/lib/i18n/messages/fr.json -->
 ```json
@@ -30,7 +30,7 @@
   }
 ```
 
-Le schéma accepte seulement les langues déclarées. Exception à la règle « message des erreurs attendues dans `constants/erreur-messages.ts` » : ces messages viennent des dictionnaires, car ils dépendent de la langue.
+The schema accepts only the declared languages. Exception to the rule that puts expected error messages in `constants/erreur-messages.ts`: these messages come from the dictionaries, because they depend on the language.
 
 <!-- fichier: src/features/contact/schemas/contact.schema.ts -->
 ```ts

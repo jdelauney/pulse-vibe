@@ -1,6 +1,6 @@
-### 11. Supprimer son compte
+### 11. Delete the account
 
-En deux temps : dans « Mon compte », la personne demande la suppression et reçoit un lien par e-mail ; le lien ouvre une page qui dit ce qui va disparaître et demande une dernière confirmation. Après cette confirmation, le compte et toutes ses données sont effacés, la session se ferme, et une page l'annonce.
+In two stages: in « Mon compte », the user requests the deletion and receives a link by e-mail; the link opens a page that says what will disappear and asks for a last confirmation. After it, the account and all its data are erased, the session closes, and a page announces it.
 
 <!-- fichier: src/features/compte/actions/demander-suppression-compte.action.ts -->
 ```ts
@@ -58,7 +58,7 @@ export const confirmerSuppressionCompte = actionConnectee
   });
 ```
 
-La section de « Mon compte » : ce que fait la suppression, et le bouton qui envoie le lien.
+The « Mon compte » section: what the deletion does, and the button that sends the link.
 
 <!-- fichier: src/features/compte/components/sections/suppression-compte.tsx -->
 ```tsx
@@ -132,7 +132,7 @@ export function SuppressionCompteContainer() {
 }
 ```
 
-La page ouverte par le lien : la dernière confirmation.
+The page opened by the link: the last confirmation.
 
 <!-- fichier: src/features/compte/components/sections/confirmation-suppression.tsx -->
 ```tsx
@@ -203,7 +203,7 @@ export function ConfirmationSuppressionContainer({ token }: { token: string }) {
 }
 ```
 
-Le container serveur de la page lit la session (page réservée) puis l'adresse (`?token=…`). Le jeton va au container du bouton, jamais à la section.
+The page's server container reads the session (reserved page), then the address (`?token=…`). The token goes to the button's container, never to the section.
 
 <!-- fichier: src/features/compte/components/containers/lien-suppression.container.tsx -->
 ```tsx
@@ -283,4 +283,4 @@ export default function PageCompteSupprime() {
 }
 ```
 
-Le `matcher` de `proxy.ts` (`/compte/:path*`) couvre déjà `/compte/supprimer`. Si le lien est ouvert sans session, la personne passe par la connexion, puis rouvre le lien de l'e-mail.
+The `matcher` of `proxy.ts` (`/compte/:path*`) already covers `/compte/supprimer`. If the link is opened without a session, the user goes through the login, then reopens the link from the e-mail.

@@ -5,96 +5,92 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte annuler) Bash(pulse-aidd annuler *) Bash(pulse-aidd etape pr --sans-communes) Bash(pulse-aidd reference *) Bash(pulse-aidd sessions *) Read Glob Grep Bash(git status *) Bash(git log *) Bash(git show *) Bash(git diff *) Bash(git revert --abort) Bash(git merge --abort) Bash(git remote -v) Bash(git remote get-url *) Bash(git symbolic-ref *) Edit(aidd_docs/tasks/**)
 ---
 
-# /pulse:annuler – Revenir en arrière
+# /pulse:annuler – Go back
 
-## Objectif
+## Goal
 
-Revenir en arrière **sans rien perdre** : chaque annulation est elle-même réversible. Une phrase d'explication : « Annuler ne gomme rien : j'ajoute une nouvelle version qui défait l'ancienne, ou je mets vos changements de côté. Vous pourrez toujours récupérer ce que nous annulons. »
+Go back **without losing anything**: each undo can itself be undone. Say: « Annuler ne gomme rien : j'ajoute une nouvelle version qui défait l'ancienne, ou je mets vos changements de côté. Vous pourrez toujours récupérer ce que nous annulons. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte annuler` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte annuler` and read its whole output, saved file included) throughout the command.
 
-Appliquer aussi « L'envoi du travail » à l'étape 6 (`pulse-aidd reference envoi.md`).
+## Context
 
-## Contexte
+Arguments: `$ARGUMENTS` — a task (`T3`) or a US (`US-003`: all its committed tasks), optional.
 
-Arguments : `$ARGUMENTS` — une tâche (`T3`) ou une US (`US-003` : toutes ses tâches enregistrées), facultatif.
+### Prerequisites
 
-### Prérequis
+- `depot: non` or `commits: 0` in the state (no Git repository, or no commit): suggest `/pulse:init`.
+- A Git operation is in progress (`operation:` other than `aucune`): handle it before any other step, by the first case that applies:
+  - `autres-sessions` > 0: this operation may belong to the other session; say so and let the user finish it in the other session.
+  - `suite d'annulations` or `suite de reports` (several versions undone or copied at once, outside Pulse): the user finishes or abandons it themselves. Explain that the command waits for its end and that nothing changed; suggest typing `/pulse:get-help` if in doubt.
+  - Interrupted merge or revert: explain it and offer to abort it (`git revert --abort` or `git merge --abort`).
 
-- `depot: non` ou `commits: 0` dans l'état (aucun dépôt Git, ou aucun commit) : proposer `/pulse:init`.
-- Une opération Git est en cours (`operation:` différent de `aucune`) : la traiter avant toute autre étape, selon le premier cas qui s'applique :
-  - `autres-sessions` > 0 : cette opération est peut-être celle de l'autre session ; le dire et laisser la personne la terminer dans l'autre session.
-  - `suite d'annulations` ou `suite de reports` (plusieurs versions défaites ou recopiées d'un coup, hors de Pulse) : la personne la termine ou l'abandonne elle-même. Expliquer simplement que la commande attend la fin de cette suite et que rien n'a changé ; proposer de taper `/pulse:get-help` en cas de doute.
-  - Fusion ou annulation interrompue : l'expliquer et proposer de l'interrompre proprement (`git revert --abort` ou `git merge --abort`).
+## Process
 
-## Processus
+### 1. Read the state
 
-### 1. Lire l'état
+`pulse-aidd annuler etat --session ${CLAUDE_SESSION_ID}`: repository state, last 15 versions with their tasks, stashes, backups, other sessions (`autres-sessions` > 0: another Claude Code session works on this folder).
 
-`pulse-aidd annuler etat --session ${CLAUDE_SESSION_ID}` : l'état du dépôt, les 15 dernières versions reliées à leurs tâches, les mises de côté, les sauvegardes, les autres sessions (`autres-sessions` > 0 : une autre session Claude Code travaille sur ce dossier).
+### 2. Choose the case
 
-### 2. Choisir le cas
+- Argument `T3` or `US-003`: case « Annuler une tâche enregistrée ».
+- Otherwise, ask (AskUserQuestion, question « Que voulez-vous annuler ? »), the recommendation fitting the state first:
+  - « Abandonner les changements en cours » (only if there are any; recommended in that case);
+  - « Annuler une tâche enregistrée »;
+  - « Revenir à une version précédente »;
+  - « Récupérer quelque chose que j'ai annulé » (only if a `pulse-annuler` stash, a `revert` commit or a `sauvegarde/` branch exists).
 
-- Argument `T3` ou `US-003` : cas « Annuler une tâche enregistrée ».
-- Sinon, demander (AskUserQuestion, question « Que voulez-vous annuler ? »), la recommandation selon l'état en premier :
-  - « Abandonner les changements en cours » (seulement s'il y en a ; recommandé dans ce cas) ;
-  - « Annuler une tâche enregistrée » ;
-  - « Revenir à une version précédente » ;
-  - « Récupérer quelque chose que j'ai annulé » (seulement s'il existe une mise de côté `pulse-annuler`, un commit `revert` ou une branche `sauvegarde/`).
+### 3. Specify and show the preview
 
-### 3. Préciser et montrer l'aperçu
+**Changes in progress**: list the changed files (`changement` lines), one per line, with what each represents (« la page d'accueil », « le plan de US-003 »). Ask: « Tout abandonner » / « Seulement certains fichiers » (then which ones). **Another session is working on this folder**: some of these changes may be its own: say so, offer only « Seulement certains fichiers », and stash only the files the user names.
 
-**Changements en cours** : lister les fichiers modifiés (lignes `changement`), un par ligne, avec ce que chacun représente (« la page d'accueil », « le plan de US-003 »). Demander : « Tout abandonner » / « Seulement certains fichiers » (puis lesquels). **Une autre session travaille sur ce dossier** : dire que certains de ces changements sont peut-être les siens, proposer seulement « Seulement certains fichiers », et mettre de côté uniquement les fichiers que la personne nomme.
+**A task, a US or a version**: `pulse-aidd annuler apercu <T3 | US-003 | version <commit>>` gives the commits to undo, their files, the later tasks touching the same files (they might stop working: offer to undo them too or to stop), what is already sent and the plan's manual actions. Present it in plain language (title, goal, files; for a version: « hier 17 h – T4 : permet de cocher une tâche terminée »). A US is undone in one preview, one approval, one commit. Without an argument for a task, propose the last committed task (`version` lines), or another from the list.
 
-**Une tâche, une US ou une version** : `pulse-aidd annuler apercu <T3 | US-003 | version <commit>>` donne les commits à défaire, leurs fichiers, les tâches postérieures qui touchent les mêmes fichiers (elles pourraient ne plus fonctionner : proposer de les annuler aussi ou de s'arrêter), ce qui est déjà envoyé et les actions manuelles du plan. Présenter cet aperçu en langage simple (titre, objectif, fichiers ; pour une version : « hier 17 h – T4 : permet de cocher une tâche terminée »). Une US s'annule en un seul aperçu, un seul accord, un seul commit. Sans argument pour une tâche, proposer la dernière tâche enregistrée (lignes `version`), ou une autre de la liste.
+In all cases, add:
+- **Already sent or live?** (`envoyes`, `en-ligne`) Say so.
+- **What undoing does not undo**, when applicable: a schema applied in the data provider's console, data entered on the live site, variables entered at the host, an account created on a service (`action-manuelle` lines). Name them and say how to undo them by hand.
 
-Dans tous les cas, ajouter :
-- **Déjà envoyé ou en ligne ?** (`envoyes`, `en-ligne`) Le dire.
-- **Ce qu'annuler ne défait pas**, quand cela s'applique : un schéma appliqué dans la console du fournisseur de données, des données saisies sur le site en ligne, des variables saisies chez l'hébergeur, un compte créé sur un service (lignes `action-manuelle`). Les nommer et expliquer comment les défaire à la main.
+### 4. Get approval
 
-### 4. Obtenir l'accord
+Ask (AskUserQuestion): « Annuler » / « Ne rien faire ». Any other answer, even ambiguous, means « Ne rien faire »: say so and stop.
 
-Demander (AskUserQuestion) : « Annuler » / « Ne rien faire ». Toute autre réponse, même ambiguë, vaut « Ne rien faire » : le dire et s'arrêter.
+### 5. Operate
 
-### 5. Opérer
+**Changes in progress**: `pulse-aidd annuler mettre-de-cote --resume "<quelques mots>"` (with `-- <fichiers>` for part of the changes, and always when another session is working on this folder). Line `tache-en-cours: <Tn>`: the command already set this `[~]` task back to `[ ]` in its plan; leave the plan as is.
 
-**Changements en cours** : `pulse-aidd annuler mettre-de-cote --resume "<quelques mots>"` (avec `-- <fichiers>` pour une partie des changements, et toujours quand une autre session travaille sur ce dossier). Avec la ligne `tache-en-cours: <Tn>`, la commande a déjà repassé à `[ ]` dans son plan cette tâche `[~]`, dont tous les changements sont partis : laisser le plan tel quel.
+**Task, US or version**:
+- Changes in progress (`etat: changements-en-cours`): first offer to stash them; without approval, stop.
+- Then, with `autres-sessions` > 0: ask the user to pause the other session.
+- Then run `pulse-aidd annuler defaire <T3 | US-003 | version <commit>>`.
 
-**Tâche, US ou version** :
-- Des changements en cours existent (`etat: changements-en-cours`) : proposer d'abord de les mettre de côté ; sans l'accord de la personne, s'arrêter.
-- Puis, avec `autres-sessions` > 0 : demander à la personne de mettre l'autre session en pause.
-- Lancer ensuite `pulse-aidd annuler defaire <T3 | US-003 | version <commit>>`.
+Depending on the answer: `etat: operation-en-cours` (here or for Recover): nothing changed; follow the Prerequisites according to the `operation` line. `etat: fait`: the undo commit is made and the plans are updated (a version also keeps a `sauvegarde/` branch). `etat: echec`: everything is back to the previous state. With `conflit: oui`: explain simply (« une tâche plus récente a modifié les mêmes lignes »). Without a conflict (a check refused the commit): explain the `raison`. In both cases, suggest typing `/pulse:get-help`.
 
-Selon la réponse : `etat: operation-en-cours` (ici ou pour Récupérer) : rien n'a changé ; suivre les Prérequis selon la ligne `operation`. `etat: fait` : le commit d'annulation est fait et les plans sont mis à jour (une version garde aussi une branche `sauvegarde/`). `etat: echec` : tout est revenu à l'état d'avant. Avec `conflit: oui` : expliquer simplement (« une tâche plus récente a modifié les mêmes lignes »). Sans conflit (un contrôle a refusé le commit) : expliquer la `raison` en mots simples. Dans les deux cas, proposer de taper `/pulse:get-help`.
+**Recover**: for an undo commit, first show `pulse-aidd annuler apercu annulation <commit>` and get approval (step 4). Run `pulse-aidd annuler recuperer <entrée | commit>`:
+- `etat: arbre-occupe`: changes in progress or a file in the same place prevent the recovery, nothing changed; explain, list the `fichier` lines, and offer to finish or commit first.
+- `etat: echec`: everything is back as before, the entry stays in place.
+- `etat: conflit-non-nettoye`: explain simply, suggest typing `/pulse:get-help` and undo nothing more.
+- Stash recovered (`a-supprimer`): once the user has checked the result, offer to delete this stash (`git stash drop <entrée>`).
 
-**Récupérer** : pour un commit d'annulation, montrer d'abord `pulse-aidd annuler apercu annulation <commit>` et obtenir l'accord (étape 4). Lancer `pulse-aidd annuler recuperer <entrée | commit>` :
-- `etat: arbre-occupe` : des changements en cours ou un fichier au même endroit gênent la reprise, rien n'a changé ; expliquer, lister les `fichier`, et proposer de terminer ou d'enregistrer d'abord.
-- `etat: echec` : tout est revenu comme avant, l'entrée reste en place.
-- `etat: conflit-non-nettoye` : expliquer simplement, proposer de taper `/pulse:get-help` et ne rien défaire de plus.
-- Mise de côté récupérée (`a-supprimer`) : une fois le résultat vérifié par la personne, proposer de supprimer cette mise de côté (`git stash drop <entrée>`).
+`sauvegarde/` branch: explain it; to start again from it (delicate operation), suggest typing `/pulse:get-help`.
 
-Pour une branche `sauvegarde/` : l'expliquer ; si la personne veut repartir de cette branche (opération délicate), proposer de taper `/pulse:get-help`.
+### 6. Send
 
-### 6. Envoyer
+For a task or a version: apply "2. Send after each committed task" of `pulse-aidd reference envoi.md`, per the « Envoi » line of the plan concerned. Site live with automatic deployment: remind the user that this push puts the site back in the chosen state. Always a simple push: **never `--force`**.
 
-Pour une tâche ou une version : lire `pulse-aidd reference envoi.md` et appliquer « 2. Envoyer après chaque tâche enregistrée », selon la ligne « Envoi » du plan concerné. Si le site est en ligne et le déploiement automatique en place, rappeler que cet envoi remettra le site dans l'état choisi. Toujours un envoi simple : **jamais `--force`**.
+### 7. Summary
 
-### 7. Compte rendu
+In three lines: what was undone, the commit ID (or the name of the stash, of the backup branch), and how to recover it: « relancez `/pulse:annuler` et choisissez *Récupérer* ».
 
-En trois lignes : ce qui a été annulé, l'identifiant du commit (ou le nom de la mise de côté, de la branche de sauvegarde), et comment le récupérer : « relancez `/pulse:annuler` et choisissez *Récupérer* ».
+End with the end-of-command block. Next step: `/pulse:status`, or `/pulse:implement <US-XXX> <Tâche>` to redo an undone task differently.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:status`, ou `/pulse:implement <US-XXX> <Tâche>` pour refaire autrement une tâche annulée.
+## Examples
 
-## Exemples
+- `/pulse:annuler T3`: task T3 shown (goal, files); after approval, a new version undoes it, and it can be recovered.
+- `/pulse:annuler` without argument: the question « Que voulez-vous annuler ? »; changes in progress can be stashed, without losing anything.
+- `/pulse:annuler` then « Récupérer quelque chose que j'ai annulé »: what had been stashed comes back.
 
-- `/pulse:annuler T3` : la tâche T3 montrée (son objectif, ses fichiers) ; après votre accord, une nouvelle version la défait, et vous pourrez la récupérer.
-- `/pulse:annuler` sans argument : la question « Que voulez-vous annuler ? » ; vos changements en cours peuvent être mis de côté, sans rien perdre.
-- `/pulse:annuler` puis « Récupérer quelque chose que j'ai annulé » : ce qui avait été mis de côté revient.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte annuler`
-
-Si ce contexte est absent, lancer `pulse-aidd contexte annuler` et lire sa sortie en entier, fichier enregistré compris.

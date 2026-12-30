@@ -39,7 +39,7 @@ test("Codex : stocker les commandes de la copie, leurs agents et la langue dans 
   const prompt = codex.preparer(projet, racine, "/pulse:plan US-001");
   assert.match(prompt, /français/);
   assert.match(prompt, /pulse-plan US-001/);
-  assert.match(fs.readFileSync(path.join(projet, ".agents/skills/pulse-plan/SKILL.md"), "utf8"), /Première étape/);
+  assert.match(fs.readFileSync(path.join(projet, ".agents/skills/pulse-plan/SKILL.md"), "utf8"), /First step/);
   assert.ok(fs.existsSync(path.join(projet, ".codex/agents/pulse-ui-juge.toml")));
   assert.match(fs.readFileSync(path.join(projet, "AGENTS.md"), "utf8"), /CLAUDE.md/);
   assert.throws(() => codex.preparer(projet, racine, "/pulse:inconnue"), /inconnue/);
@@ -108,7 +108,7 @@ test("Codex : précharger la consigne et le contexte complet du plan une seule f
   const fichier = path.join(projet, ".agents/skills/pulse-plan/SKILL.md");
   const commande = fs.readFileSync(fichier, "utf8");
   assert.ok(texte.includes(commande));
-  assert.equal(texte.split("===== Règles communes Pulse =====").length, 2);
+  assert.equal(texte.split("===== Pulse common rules =====").length, 2);
   const contexte = require("node:child_process").execFileSync(
     "bash", [path.join(racine, "plugins/pulse-vibe/bin/pulse-aidd"), "contexte", "plan"],
     { cwd: projet, encoding: "utf8", env },

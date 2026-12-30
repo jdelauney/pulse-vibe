@@ -1,16 +1,16 @@
-# Présentation des écrans (`/pulse:spec`)
+# Screen presentation (`/pulse:spec`)
 
-La présentation est une décision de la personne : la poser, sans la choisir à sa place.
+Presentation is the user's decision: ask, without choosing for them.
 
-Sans question :
+Without a question:
 
-- Un écran sans informations ni formulaire : « sans objet » dans la colonne « Présentation ».
-- Un écran déjà décidé dans une autre spec : reprendre sa présentation.
+- A screen with neither information nor form: « sans objet » in the « Présentation » column.
+- A screen already decided in another spec: reuse its presentation.
 
-Pour chaque autre écran, une ronde (AskUserQuestion, 4 questions au plus ; réponse recommandée en premier, choisie selon les critères entre parenthèses, avec sa raison en quelques mots) :
+For every other screen, one round (common rule 5; recommended answer chosen by the criteria in parentheses, with its reason in a few words):
 
-- **Montrer les informations** : « Comment présenter <les factures> ? » → « Un tableau, une ligne par <facture> » (beaucoup d'éléments ou de colonnes à comparer) / « Des cartes » (peu d'éléments, une image ou un résumé) / « Une liste simple » (un ou deux renseignements par élément).
-- **Créer ou modifier** : « Où créer ou modifier <une facture> ? » → « Sur une page à part » (formulaire long, plus de 5 champs) / « Dans une fenêtre par-dessus la liste » (formulaire court) / « Dans un volet sur le côté » (modifier en gardant la liste sous les yeux) / « Directement dans la liste » (un ou deux champs).
-- **Supprimer**, si l'écran le permet : « Supprimer <une facture> : demander confirmation (Recommandé) » / « Supprimer tout de suite, avec la possibilité d'annuler quelques secondes ».
+- **Show the information**: « Comment présenter <les factures> ? » → « Un tableau, une ligne par <facture> » (many items or columns to compare) / « Des cartes » (few items, an image or a summary) / « Une liste simple » (one or two details per item).
+- **Create or edit**: « Où créer ou modifier <une facture> ? » → « Sur une page à part » (long form, more than 5 fields) / « Dans une fenêtre par-dessus la liste » (short form) / « Dans un volet sur le côté » (edit while keeping the list in view) / « Directement dans la liste » (one or two fields).
+- **Delete**, if the screen allows it: « Supprimer <une facture> : demander confirmation (Recommandé) » / « Supprimer tout de suite, avec la possibilité d'annuler quelques secondes ».
 
-Noter chaque réponse dans la colonne « Présentation » de « Ce que l'utilisateur voit et fait ». Puis proposer (AskUserQuestion) : « Voir 2 ou 3 propositions d'écran à comparer avant de coder (Recommandé) » / « Suivre ces choix, sans maquette » (en rythme rapide du profil de `CLAUDE.md`, la seconde est recommandée). Noter la réponse sur la ligne « Maquettes » de la spec ; « Voir » mène à `/pulse:ui maquettes US-XXX` une fois la spec verrouillée.
+Write each answer in the « Présentation » column of « Ce que l'utilisateur voit et fait ». Then offer (AskUserQuestion): « Voir 2 ou 3 propositions d'écran à comparer avant de coder (Recommandé) » / « Suivre ces choix, sans maquette » (when the `CLAUDE.md` profile is on fast pace, the second is recommended). Write the answer on the spec's « Maquettes » line; « Voir » leads to `/pulse:ui maquettes US-XXX` once the spec is locked.

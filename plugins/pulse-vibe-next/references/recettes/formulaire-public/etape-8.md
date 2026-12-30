@@ -1,6 +1,6 @@
-### 8. Protéger un formulaire : l'exemple de contact
+### 8. Protect a form: the contact example
 
-Le nom du formulaire est une constante du schéma : le container l'utilise pour demander le jeton, l'action pour le vérifier.
+The form name is a constant of the schema: the container uses it to request the token, the action to check it. With two different names, every submission is refused.
 
 <!-- fichier: src/features/contact/schemas/contact.schema.ts -->
 ```ts
@@ -40,7 +40,7 @@ export const envoyerMessage = actionFormulairePublic(FORMULAIRE_CONTACT)
   });
 ```
 
-La section affiche le champ piège et désactive le bouton tant que le jeton n'est pas arrivé :
+The section displays the honeypot field and disables the button until the token arrives:
 
 <!-- fichier: src/features/contact/components/sections/formulaire-contact.tsx -->
 ```tsx
@@ -163,7 +163,7 @@ export function FormulaireContact({
 }
 ```
 
-Le container appelle le hook et ajoute les champs de protection aux valeurs envoyées :
+The container calls the hook and adds the protection fields to the submitted values:
 
 <!-- fichier: src/features/contact/components/containers/contact.container.tsx -->
 ```tsx
@@ -224,5 +224,5 @@ export default function PageContact() {
 }
 ```
 
-Pour un autre formulaire public, choisir un nom (lettres minuscules, chiffres, tirets), puis écrire `actionFormulairePublic(<nom>)` dans l'action, `useProtectionFormulaire(<nom>)` dans le container, `<ChampPiege ref={…} />` dans la section. Pour une autre règle de limite : `actionFormulairePublic(<nom>, "inscription")`.
+For another public form, choose a name (lowercase letters, digits, hyphens), then write `actionFormulairePublic(<nom>)` in the action, `useProtectionFormulaire(<nom>)` in the container, `<ChampPiege ref={…} />` in the section. For another limit rule: `actionFormulairePublic(<nom>, "inscription")`.
 

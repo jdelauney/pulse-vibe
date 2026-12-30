@@ -1,9 +1,9 @@
-# Une image de l'application dans son README
+# An image of the application in its README
 
-Facultatif. Complète « Le README de l'application » : l'image se place sous le lien vers l'application, avec un texte de remplacement qui dit ce que montre l'écran.
+Optional. Complements "The application's README": the image goes under the link to the application, with alt text saying what the screen shows.
 
-Demander l'accord de la personne (AskUserQuestion) : « Ajouter une image de l'application à sa page de présentation (Recommandé) » / « Sans image ».
+Ask for the user's approval (AskUserQuestion): « Ajouter une image de l'application à sa page de présentation (Recommandé) » / « Sans image ».
 
-- **Capture** : l'application ouverte (en ligne ou en local) sur son écran le plus parlant, avec des **données fictives** : `pulse-aidd ecran mesurer <adresse> --largeurs 1280 --prefixe docs/images/accueil` écrit `docs/images/accueil-1280.png`. La regarder avant de l'insérer : page complète, aucune donnée personnelle, aucun message d'erreur. Si l'écran est derrière une connexion : la personne fait la capture et la dépose dans `docs/images/`. Trois images au plus, les suivantes sous « Fonctionnalités ».
-- **Courte vidéo** : la personne filme 10 à 20 secondes d'un parcours. GIF : le déposer dans `docs/images/` et l'insérer comme une image. MP4 : sur GitHub, ouvrir `README.md` avec le crayon, y glisser le fichier (10 Mo au plus sur l'offre gratuite), puis enregistrer ; récupérer ensuite ce changement avec `git pull`.
-- Si un écran montré a changé : refaire sa capture, ou la retirer.
+- **Capture**: the application open (live or local) on its most telling screen, with **fictitious data**: `pulse-aidd ecran mesurer <adresse> --largeurs 1280 --prefixe docs/images/accueil` writes `docs/images/accueil-1280.png`. Look at it before inserting it: complete page, no personal data, no error message. If the screen is behind a login: the user takes the capture and drops it in `docs/images/`. Three images at most, the later ones under « Fonctionnalités ».
+- **Short video**: the user films 10 to 20 seconds of a journey. GIF: drop it in `docs/images/` and insert it like an image. MP4: on GitHub, open `README.md` with the pencil, drag the file in (10 MB at most on the free plan), then save; then fetch this change with `git pull`.
+- If a screen shown has changed: redo its capture, or remove it.

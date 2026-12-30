@@ -1,6 +1,6 @@
-### 3. Les contenus des e-mails
+### 3. The e-mail contents
 
-La classe `EmailsCompte` (`src/core/compte/`) compose les contenus, sans état, sans Next ni Nodemailer. Chaque valeur insérée dans le HTML passe par `echapperHtml`, une aide sans règle métier, donc une fonction.
+The class `EmailsCompte` (`src/core/compte/`) composes them, stateless, without Next or Nodemailer. Each value inserted in the HTML goes through `echapperHtml`, a helper without business rules, hence a function.
 
 <!-- fichier: src/core/compte/emails-compte.rules.ts -->
 ```ts

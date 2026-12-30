@@ -1,82 +1,58 @@
-# Choisir la pile technique (`/pulse:tech`)
+# Choose the tech stack (`/pulse:tech`)
 
-Start from the user's needs. Explain facts, trade-offs and a justified recommendation in plain French. Let the user accept or reject each proposal. Use `docs/technical.md` as the single source of truth for every command.
+Start from the needs, not the tools. Explain facts, trade-offs and a justified recommendation in plain French; the user accepts or rejects each proposal.
 
-## B · New project only (steps 2–4)
+## Principles
 
-Write all questions, choices, explanations and deliverables in French. Address the user as « vous ». Keep every quoted label verbatim.
+- **The simplest solution that meets the need**: add a part only when the need requires it.
+- **Need first, technology second**, whatever its popularity and even if Claude knows another better.
+- **Few dependencies**: add a library only if it saves a lot of code, with a pinned version.
 
-#### 2. Les questions qui restent (par rondes)
+## Questions to ask
 
-Ask only unanswered questions from step 1. Follow common rule 5. Ask about needs now and tools in step 3. Quantify vague answers. « beaucoup d'utilisateurs », « une dizaine ? une centaine ? ».
+Ask only the questions step 1 left unanswered, in rounds (common rule 5): needs now, tools in step 3. Quantify vague answers: « beaucoup d'utilisateurs » → « une dizaine ? une centaine ? ».
 
-After the last round, flag contradictions and ask the user to decide. Examples: « paiement en ligne » avec « aucun compte », ou « données de santé » avec « hébergement sans garantie de localisation ».
+1. **Users and volume**: how many people will use the tool (one, a team, the public)? How much data, how often?
+2. **Data sharing**: does the data stay on a single device, or must it be shared between people or devices?
+3. **Accounts and roles**: is sign-in needed? Are there different roles (customer, manager, administrator)?
+4. **Personal or sensitive data**: which? Where must it be hosted to comply with the data protection law that applies to the project?
+5. **External services**: email, payment, map, artificial intelligence, calendar, files… Which are essential to the MVP? 1 to 2 at most; the others wait for a later version.
+6. **Platforms**: computer, phone, both? Browser or installed application?
+7. **SEO**: must search engines find the tool?
+8. **Offline**: must it work without an internet connection?
+9. **Budget**: read it in the brief or PRD if given; otherwise, each option shows its monthly cost (today and in 6 months), and the user decides by choosing.
+10. **Experience**: does the user or their team already know a technology? Are they supported by a developer?
+11. **Constraints and exclusions**: a technology imposed by the client, the employer or an existing tool? A technology the user refuses?
 
-#### 3. Construire 2 ou 3 options
+After the last round, flag contradictions and ask the user to decide: « paiement en ligne » with « aucun compte », or « données de santé » with « hébergement sans garantie de localisation ».
 
-Build **2 or 3 genuinely distinct options** per « Construire 2 à 3 options ». For each, give the language, optional framework, storage, authentication, server code, hosting and services, estimated monthly cost (state uncertainty), and data region when relevant.
+## Build 2 to 3 options
 
-#### 4. Vérifier les options sur la documentation officielle
+- **Genuinely different** (for example: no server or account, a managed data service, a server of one's own), not variants of the same approach. At least one is **the simplest possible** that covers the MVP.
+- For each: in one sentence, what it is; language, optional framework, storage, sign-in, server code, hosting and services; estimated monthly **cost** at 6 months (state uncertainty); data region when relevant; the **strengths** for this project; **1 to 3 honest risks** (free tier limit, complexity, lock-in, data location).
+- **Hosting**: compare web application platforms (go-live from Git, often a free tier) and general-purpose fixed-price hosts, many of them European, according to what the stack requires: shared hosting, Node.js or private server. Look for offers at the time of the choice.
+- **Evaluate** each option:
 
-Before recommending anything, verify each option. Run one `general-purpose` agent per option **in parallel**, using `model: "sonnet"` (multiple Agent calls in one message). Check official docs and pricing via context7 if available, otherwise WebFetch or web search. Confirm current maintained version, compatibility, free tier or published price, relevant hosting region, official setup and recent pitfalls. Return a ✅ / ⚠️ / ❌ verdict and three sourced bullets per option. Without agents, check each option yourself.
-
-Add verdicts to the cards for step 5. If all options fail (❌), explain the common blocker and return to step 2 or 3.
-
-## Principes
-
-- **La solution la plus simple qui répond au besoin.** Moins il y a de pièces à comprendre, mieux la personne maîtrise ce qui tourne. Une pièce s'ajoute seulement quand le besoin l'exige.
-- **Le besoin d'abord, la technologie ensuite.** Choisir un outil pour ce qu'il apporte au besoin, quelle que soit sa popularité et même si Claude en connaît mieux un autre.
-- **Peu de dépendances.** Une bibliothèque s'ajoute seulement si elle évite beaucoup de code, avec une version fixée.
-- **Lisible avant d'être malin.** Des fonctions courtes, des noms explicites, des commentaires en français qui expliquent le *pourquoi*. Identifiants en anglais simple, textes affichés en français.
-- **Tout vérifier à la source.** Chaque affirmation sur une technologie (offre gratuite, limite, prix, fonctionnalité, API, région d'hébergement) est vérifiée sur sa documentation officielle et sa page de tarifs actuelles.
-
-## Projet neuf
-
-Poser les questions ci-dessous, puis construire 2 à 3 options.
-
-## Les questions à se poser
-
-Chercher d'abord les réponses dans `docs/brief.md` et `docs/prd.md` ; poser à la personne seulement les questions restées ouvertes, par rondes (règle commune 5).
-
-1. **Utilisateurs et volume** : combien de personnes utiliseront l'outil (une, une équipe, le public) ? Combien de données, à quelle fréquence ?
-2. **Partage de données** : les données restent-elles sur un seul appareil, ou doivent-elles être partagées entre personnes ou appareils ?
-3. **Comptes et rôles** : faut-il se connecter ? Y a-t-il des rôles différents (client, gestionnaire, administrateur) ?
-4. **Données personnelles ou sensibles** : lesquelles ? Où doivent-elles être hébergées pour respecter la loi de protection des données qui s'applique au projet ?
-5. **Services externes** : email, paiement, carte, intelligence artificielle, calendrier, fichiers… Lesquels sont indispensables au MVP ?
-6. **Plateformes** : ordinateur, téléphone, les deux ? Navigateur ou application installée ?
-7. **Référencement** : l'outil doit-il être trouvé par les moteurs de recherche ?
-8. **Hors-ligne** : doit-il fonctionner sans connexion internet ?
-9. **Budget** : se lit dans le brief ou le PRD s'il y figure ; sinon, chaque option montre son coût mensuel (aujourd'hui et dans 6 mois), et la personne tranche en choisissant.
-10. **Expérience** : la personne ou son équipe connaît-elle déjà une technologie ? Est-elle accompagnée d'un développeur ?
-11. **Contraintes et exclusions** : une technologie imposée par le client, l'employeur ou un outil existant ? Une technologie que la personne refuse ?
-
-## Critères d'évaluation
-
-Pour chaque option, évaluer :
-
-| Critère | Question |
+| Criterion | Question |
 |---|---|
-| Simplicité | Combien de pièces faut-il comprendre pour savoir ce qui tourne ? Y a-t-il une étape de construction ? |
-| Courbe d'apprentissage | La personne peut-elle lire et modifier le code après quelques heures ? |
-| Coût réel à 6 mois | Avec le volume prévu, que coûtent l'hébergement, la base et les services ? Que se passe-t-il à la sortie de l'offre gratuite ? |
-| Sécurité intégrée | Le contrôle d'accès aux données se vérifie-t-il côté serveur ou dans la base ? L'authentification est-elle fournie et éprouvée, ou à écrire soi-même ? |
-| Maturité et documentation | La technologie est-elle maintenue, largement utilisée, documentée clairement (si possible en français) ? |
-| Localisation des données | Peut-on choisir la région d'hébergement ? Le contrat de traitement des données est-il disponible ? |
-| Verrouillage fournisseur | Peut-on exporter ses données et changer de fournisseur sans tout réécrire ? |
-| Mise en ligne et test local | Peut-on tester sur son ordinateur facilement ? La mise en ligne est-elle automatique depuis le dépôt ? |
+| Simplicity | How many parts must one understand to know what runs? Is there a build step? |
+| Learning curve | Can the user read and change the code after a few hours? |
+| Real cost at 6 months | With the expected volume, what do hosting, database and services cost? What happens beyond the free tier? |
+| Built-in security | Is data access control verified server-side or in the database? Is authentication provided and proven, or to be written? |
+| Maturity and documentation | Is the technology maintained, widely used, clearly documented (in French if possible)? |
+| Data location | Can the hosting region be chosen? Is the data processing agreement available? |
+| Vendor lock-in | Can the data be exported and the provider changed without rewriting everything? |
+| Go-live and local testing | Is it easy to test on one's own computer? Is go-live automatic from the repository? |
 
-## Construire 2 à 3 options
+## Verify the options
 
-- Les options doivent être **réellement différentes** (par exemple : sans serveur ni compte, avec un service de données géré, avec un serveur à soi), et non des variantes de la même approche.
-- Au moins une option est **la plus simple possible** qui couvre le MVP.
-- **Hébergement** : comparer les plateformes d'applications web (mise en ligne depuis Git, offre gratuite fréquente) et les hébergeurs généralistes à prix fixe, dont beaucoup d'européens, selon ce que la pile demande : hébergement mutualisé, Node.js ou serveur privé. Les offres se cherchent au moment du choix et se vérifient comme le reste.
-- Pour chaque option : en une phrase, ce que c'est ; le **coût** mensuel estimé à 6 mois ; les **points forts** pour ce projet ; **1 à 3 risques honnêtes** (limite de l'offre gratuite, complexité, verrouillage, localisation des données).
-- **Vérifier chaque option** sur sa documentation officielle et sa page de tarifs actuelle (outil de documentation comme context7 s'il est disponible, sinon WebFetch) : existence et nom exact, offre gratuite et limites, région d'hébergement, fonctionnalités nécessaires. Signaler toute information restée invérifiable.
-- Donner une **recommandation** et sa raison en une phrase, puis laisser la personne choisir.
+Before recommending anything, run one `general-purpose` agent per option **in parallel**, with `model: "sonnet"` (several Agent calls in one message); without agents, check each option yourself. Each checks the current official documentation and pricing page (context7 if available, otherwise WebFetch or web search): existence and exact name, maintained version, compatibility between parts, required features, free tier and limits, published price, hosting region, official setup, recent pitfalls. It returns a ✅ / ⚠️ / ❌ verdict and three sourced bullets, saying what could not be verified.
 
-## Présenter une option
+Add verdicts to the cards. If all options fail (❌), explain the common blocker and return to step 2 or 3.
 
-Chaque option se présente en mots de tous les jours ; les noms des technologies et le tableau s'affichent sur demande.
+## Present an option
+
+In everyday words; technology names and the table on request.
 
 ```
 Option A : <ce que c'est, en quelques mots>
@@ -88,33 +64,21 @@ Risque principal    : …
 Changer plus tard   : facile | coûteux, parce que …
 ```
 
-Le tableau comparatif, sur demande :
-
 | Option | Pile | Hébergement | Coût / mois | Points forts | Risques | Changer plus tard | Verdict |
 |---|---|---|---|---|---|---|---|
 | **A** | | | | | | facile / coûteux | ✅ / ⚠️ / ❌ |
 
-## Règles transverses, quelle que soit la technologie
+**Candor over agreement**: if the technology the user asks for is oversized, costly or risky for their data, say so tactfully with verified facts, show the cost (parts to understand, time, lock-in), ask whether they have a reason you do not know, then respect their decision. Point out what is unknown, and what will cost more later (migration, scaling up).
 
-- **Secrets** : uniquement dans des variables d'environnement, jamais dans le code envoyé au client (navigateur, application installée) ni dans une variable exposée au client. Les placer en local dans un fichier d'environnement non versionné (listé dans `.gitignore`), en production dans les réglages de l'hébergeur. `.env.example` liste les noms, sans valeur.
-- **Une clé publique** (prévue par le service pour être visible côté client) peut être dans le code client ; ce qui protège alors les données, c'est le contrôle d'accès côté serveur ou dans la base.
-- **Contrôle d'accès** : toujours vérifié côté serveur ou par des règles au niveau de la base ; masquer un bouton relève seulement de l'affichage. Phrase à retenir : **« Si ce n'est pas interdit côté serveur, c'est autorisé. »**
-- **Paiements en mode test** d'abord : cartes de test, transactions fictives uniquement ; le passage en mode réel est une décision de la personne, au moment de la mise en ligne.
-- **Services payants** (email, IA, SMS) : vérifier les tarifs, fixer une limite de dépense si le service le permet, empêcher le déclenchement en boucle.
-- **Visibilité sur les moteurs de recherche importante** : les pages publiques sont servies en HTML complet par le serveur (rendu serveur ou pages statiques) ; une page construite seulement dans le navigateur reste vide pour la plupart des robots (assistants IA, robots de partage). Critère de choix, à vérifier dans la documentation de chaque option.
-- **1 à 2 services externes au plus** pour un MVP. Les autres attendent une version suivante.
-- **Données personnelles** : en collecter le moins possible ; pour des données sensibles, la région d'hébergement exigée par la loi de protection des données qui s'applique au projet, vérifiée dans l'offre du service.
-- **Confidentialité** : noter où sont hébergées les données personnelles ; ce sera repris dans la mention de confidentialité (`pulse-aidd modele confidentialite.md`). Préférer un outil de statistiques de visite sans cookies, respectueux de la vie privée.
+## Cross-cutting rules, whatever the technology
 
-## Anti-complaisance
+- **A public key** (meant by the service to be visible client-side) may be in client code; the data is then protected by access control server-side or in the database.
+- **Access control**: always verified server-side or by database-level rules; hiding a button is display only. Sentence to remember: **« Si ce n'est pas interdit côté serveur, c'est autorisé. »**
+- **Payments in test mode** first: test cards, fictitious transactions only; switching to live mode is the user's decision, at go-live.
+- **Paid services** (email, AI, SMS): set a spending limit if the service allows it, prevent looped triggering.
+- **Search engine visibility matters**: the server delivers public pages as complete HTML (server rendering or static pages); a page built only in the browser stays empty for most robots (AI assistants, sharing robots). A selection criterion, to verify in each option's documentation.
+- **Personal data**: collect as little as possible; note where it is hosted, for the privacy notice (`pulse-aidd modele confidentialite.md`). Prefer a cookie-free, privacy-friendly visit statistics tool.
 
-- Juger chaque choix de la personne sur les faits, avec franchise : si la technologie demandée est surdimensionnée, coûteuse ou risquée pour ses données, le dire avec tact et les faits vérifiés, montrer le coût (pièces à comprendre, temps, verrouillage), demander si elle a une raison que l'on ignore, puis respecter sa décision.
-- Signaler ce qu'on ne sait pas, et ce qui coûtera plus tard (migration, montée en charge).
+## Choose the test tool
 
-## Choisir l'outil de test
-
-Choix technique (règle commune « La personne décide ») : l'outil de test recommandé par la documentation officielle de la pile retenue, version fixée, vérifié à l'étape 4 avec le reste ; sinon le lanceur de tests intégré au langage s'il en a un (`unittest` pour Python ; `node --test` pour JavaScript avec Node.js, et pour TypeScript avec Node.js 22.19 ou plus quand le code s'en tient à la syntaxe effaçable, importe ses fichiers avec l'extension `.ts` et n'utilise pas d'alias de chemins, sinon l'outil de test recommandé pour la pile) ; à défaut, s'il y a du code à tester, l'outil de test le plus répandu pour ce langage, version fixée. Un outil de bout en bout seulement si `docs/prd.md` montre un parcours critique qui le justifie, sinon « aucun ».
-
-## Ce que `/pulse:tech` écrit
-
-Le modèle `tech/technical.md` donne les sections : la pile retenue, sans les besoins ni les options comparées. Le choix, sa raison et les options écartées tiennent en une ligne datée dans « Décisions techniques » de `aidd_docs/memory/technical.md`.
+Technical choice (common rule "The user decides"): the test tool recommended by the retained stack's official documentation, pinned version, verified at step 4 with the rest; otherwise the language's built-in test runner if it has one (`unittest` for Python; `node --test` for JavaScript with Node.js, and for TypeScript with Node.js 22.19 or later when the code sticks to erasable syntax, imports its files with the `.ts` extension and uses no path aliases, otherwise the test tool recommended for the stack); failing that, if there is code to test, the most widespread test tool for that language, pinned version. An end-to-end tool only if `docs/prd.md` shows a critical journey that justifies it, otherwise « aucun ».

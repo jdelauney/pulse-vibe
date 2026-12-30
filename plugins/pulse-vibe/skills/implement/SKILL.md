@@ -3,117 +3,110 @@ description: Réaliser une tâche d'un plan et l'expliquer, en coulisse ou devan
 argument-hint: "<US-XXX> <T3>"
 disable-model-invocation: true
 model: sonnet
-allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd carte *) Bash(pulse-aidd contexte implement) Bash(pulse-aidd contexte implement --partie *) Bash(pulse-aidd etape implement) Bash(pulse-aidd etape pr --sans-communes) Bash(git add *) Bash(pulse-aidd agent *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile entite *) Bash(pulse-aidd sessions *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd seo *) Bash(pulse-aidd verifier) Bash(pulse-aidd preuve *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd pile contexte *) Edit(docs/lexique.md) Write(docs/lexique.md) Read Glob Grep Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git rev-parse *) Bash(git worktree list*) Bash(git worktree add *) Bash(pulse-aidd copier-env *) Bash(git branch --show-current) Bash(git branch --list *) Bash(git switch -c *) Bash(git switch feat/*) Bash(git remote -v) Bash(git remote get-url *) Bash(gh auth status*) Bash(gh pr view*) Bash(gh pr create --draft *) Bash(glab auth status*) Bash(glab mr view*) Bash(glab mr create --draft *) EnterWorktree ExitWorktree Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Edit(docs/prd.md) Bash(git fetch origin) Bash(pulse-aidd revue *) Bash(pulse-aidd travail-fini) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd realisation *) Bash(pulse-aidd tests-figes *) Edit(./README.md)
+allowed-tools: Bash(pulse-aidd avant-commit) Bash(pulse-aidd avant-commit --sans-textes) Bash(pulse-aidd impact *) Bash(pulse-aidd carte *) Bash(pulse-aidd contexte implement) Bash(pulse-aidd contexte implement --partie *) Bash(pulse-aidd etape implement) Bash(pulse-aidd etape pr --sans-communes) Bash(git add *) Bash(pulse-aidd agent *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile entite *) Bash(pulse-aidd sessions *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd seo *) Bash(pulse-aidd verifier) Bash(pulse-aidd preuve *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd pile contexte *) Edit(docs/lexique.md) Write(docs/lexique.md) Read Glob Grep Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git rev-parse *) Bash(git worktree list*) Bash(git worktree add *) Bash(pulse-aidd copier-env *) Bash(git branch --show-current) Bash(git branch --list *) Bash(git switch -c *) Bash(git switch feat/*) Bash(git remote -v) Bash(git remote get-url *) Bash(gh auth status*) Bash(gh pr view*) Bash(gh pr create --draft *) Bash(glab auth status*) Bash(glab mr view*) Bash(glab mr create --draft *) EnterWorktree ExitWorktree Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Edit(docs/prd.md) Bash(git fetch origin) Bash(pulse-aidd revue *) Bash(pulse-aidd travail-fini) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd realisation *) Bash(pulse-aidd tests-figes *) Edit(./README.md)
 ---
 
-# /pulse:implement – Réaliser une tâche
+# /pulse:implement – Implement a task
 
-## Objectif
+## Goal
 
-Réaliser **une tâche** d'un plan (`aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md`), en coulisse ou devant la personne, puis expliquer ce qui a été fait et comment le tester. La relecture et le commit se font ensuite avec `/pulse:review` et `/pulse:commit`. Pour enchaîner toutes les tâches d'un plan (réaliser, relire, tester, enregistrer, tâche suivante), la personne tape `/pulse:spirc <US-XXX>`.
+Implement **one task** of a plan (`aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md`), behind the scenes or in front of the user, then explain what was done and how to test it. Review and commit come next, with `/pulse:review` and `/pulse:commit`.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte implement` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte implement` and read its whole output, saved file included) throughout the command.
 
-## Contexte
+## Context
 
-Arguments reçus : `$ARGUMENTS` (les options, l'US, puis la tâche)
+Arguments received: `$ARGUMENTS` (the options, the US, then the task)
 
-Identifiant de cette session : `${CLAUDE_SESSION_ID}` (à passer à `pulse-aidd sessions`).
+Identifier of this session: `${CLAUDE_SESSION_ID}` (pass it to `pulse-aidd sessions`).
 
-### Raccourcis (facultatifs)
+### Shortcuts (optional)
 
-La façon de travailler se choisit par une question au démarrage (§ 0), ou d'avance par ces lettres, placées avant l'US et regroupables (`-sw` = `-s -w`). Une lettre inconnue : la signaler et demander ce que la personne voulait. `-s` et `-d` ensemble se contredisent : demander lequel garder.
-- `-s` **en coulisse** : confier la réalisation au sous-agent `pulse:implementer`, qui code dans son propre contexte.
-- `-d` **devant vous** : réaliser dans cette conversation, sous les yeux de la personne.
-- `-w` **dossier à part (worktree)** : travailler dans un dossier à part, sur sa propre branche (référence « Travailler dans un worktree »).
-- `-t` **tests d'abord** : `pulse:test-writer` écrit les tests de la tâche, qu'on voit échouer ; le code doit les faire passer, contrôlé par `pulse:test-runner` (référence « Tests d'abord »).
+They answer the questions of § 0 in advance; placed before the US, combinable (`-sw` = `-s -w`). Unknown letter: report it and ask what the user wanted. `-s` with `-d`: ask which one to keep.
+- `-s` **behind the scenes**: the `pulse:implementer` subagent codes in its own context.
+- `-d` **in front of the user**: implement in this conversation, before the user's eyes.
+- `-w` **separate folder (worktree)**: work in a separate folder, on its own branch.
+- `-t` **tests first**: `pulse:test-writer` writes the task's tests, which are seen failing; the code must make them pass, checked by `pulse:test-runner`.
 
-### Prérequis
+### Prerequisites
 
-- **Le plan** : celui de l'US désignée (règles « User stories, specs et plans »). Introuvable : lister les plans (celui qui a une tâche `[~]` en premier) et demander lequel. Aucun plan : proposer `/pulse:plan`.
-- **La tâche** : elle doit appartenir au plan ; sinon, indiquer le plan qui la contient et demander. **Sans tâche** : dire en une phrase que tout le plan s'enchaîne avec `/pulse:spirc <US-XXX>`, à taper par la personne, puis demander (AskUserQuestion) : « Je tape /pulse:spirc US-XXX pour enchaîner tout le plan (Recommandé) » / « Réaliser seulement <Tn> – <titre> ici » (la première tâche `[~]`, sinon `[ ]`, du plan).
-- La spec et l'US du même dossier et `docs/technical.md` sont nécessaires ; sinon, proposer la commande manquante (sans `docs/technical.md` : `/pulse:tech`, et attendre le choix de la pile pour installer ou coder).
-- Des modifications non enregistrées qui concernent **une autre tâche** (`git status`) : proposer de taper d'abord `/pulse:review` puis `/pulse:commit` pour celle-là. Un commit = une seule tâche.
-- Tâche déjà `[~]` : lire de haut en bas, la première ligne qui s'applique décide.
+- **The plan**: that of the designated US ("Task rules"). Not found: list the plans (the one with a `[~]` task first) and ask which one. No plan: suggest `/pulse:plan`.
+- **The task**: if it is not in the plan, name the plan that contains it and ask. **Without a task**: say in one sentence that the whole plan is chained with `/pulse:spirc <US-XXX>`, typed by the user, then ask (AskUserQuestion): « Je tape /pulse:spirc US-XXX pour enchaîner tout le plan (Recommandé) » / « Réaliser seulement <Tn> – <titre> ici » (the plan's first `[~]` task, otherwise `[ ]`).
+- The spec and the US in the same folder and `docs/technical.md` are required; otherwise, suggest the missing command (without `docs/technical.md`: `/pulse:tech`, and wait for the stack choice before installing or coding).
+- Uncommitted changes that concern **another task** (`git status`): suggest typing `/pulse:review` then `/pulse:commit` for that one first. One commit = one task.
+- Task already `[~]`: read from top to bottom, the first line that applies decides.
 
-  | Situation | Reprise |
+  | Situation | Resume |
   |---|---|
-  | `aidd_docs/tasks/in-progress.md` concerne cette commande et cette tâche | reprendre à son étape (règle commune 16) |
-  | `pulse-aidd realisation` montre `commande: implement`, `us: <US-XXX>`, `tache: <Tn>`, `etape: realisation` ou `test`, sans `perime: oui`, et des fichiers de test sont déjà à l'index (`git diff --cached --name-only`) | ce sont les tests figés des tests d'abord : reprendre à « Vert : réaliser » de `pulse-aidd reference tests-dabord.md` ; le § 3 va jusqu'au verdict ✅ Vert |
-  | le même marqueur, sans tests à l'index | code commencé : reprendre au § 2, devant vous si `devant: true` |
-  | sinon | lancer `pulse-aidd revue <Tn>` : `examen`, `test`, `correction` ou `aide` → proposer de taper `/pulse:review <Tn>` ; `commit` → `/pulse:commit` ; `decision` (tâche en pause sur une question) → `/pulse:spirc <US-XXX>`, qui pose la question puis reprend la tâche ; `aucune` → le dire et demander de quelle tâche il s'agit |
-- Tâche « Mettre en ligne… » : elle se fait avec `/pulse:deploy`. Toutes les tâches `[x]` : féliciter la personne et proposer `/pulse:deploy`.
+  | `aidd_docs/tasks/in-progress.md` concerns this command and this task | resume at its step (common rule 16) |
+  | `pulse-aidd realisation` shows `commande: implement`, `us: <US-XXX>`, `tache: <Tn>`, `etape: realisation` or `test`, without `perime: oui`, and test files are already staged (`git diff --cached --name-only`) | these are the frozen tests of tests first: resume at "Green: implement" of `pulse-aidd reference tests-dabord.md`; § 3 goes on until the ✅ Vert verdict |
+  | the same marker, without staged tests | code started: resume at § 2, in front of the user if `devant: true` |
+  | otherwise | run `pulse-aidd revue <Tn>`: `examen`, `test`, `correction` or `aide` → suggest typing `/pulse:review <Tn>`; `commit` → `/pulse:commit`; `decision` (task paused on a question) → `/pulse:spirc <US-XXX>`, which asks the question then resumes the task; `aucune` → say so and ask which task is meant |
+- Task « Mettre en ligne… »: it is done with `/pulse:deploy`. All tasks `[x]`: congratulate the user and suggest `/pulse:deploy`.
 
-## Rôle
+## Process
 
-Cette commande prépare, contrôle, explique et parle à la personne ; en mode « devant vous », elle réalise elle-même. Ses moyens :
-- `pulse:implementer` : réalise la tâche en coulisse, puis corrige les erreurs qu'on lui renvoie ;
-- `pulse:test-writer` et `pulse:test-runner` (tests d'abord).
+### 0. Choose how to work
 
-## Processus
+**Discovery mode** ("Implementation rules"): no question, tests first. Otherwise, **a single round** (AskUserQuestion, 4 questions at most) with, as applicable:
+- **Mode** (without `-s` or `-d`): « Comment réaliser la tâche ? » → « Je code en coulisse (Recommandé) » (« un assistant spécialisé code à part : la conversation reste légère ») / « Je code devant vous » (« vous voyez chaque étape »). No answer possible: behind the scenes. `pulse:implementer` subagent unavailable: in front of the user, and say so.
+- **Tests** (without `-t`): "2. Choose at the start" of "Automated tests".
+- **Separate folder** (without `-w`): "1. Is a worktree needed?", if the question arises.
+- **Sending**: as soon as a remote repository exists, run `pulse-aidd reference envoi.md` (at every launch, including a resume); apply "1. Choose how to send a plan's work" if the plan's « Envoi » line is « à choisir »; in PR mode, prepare the US branch or return to it.
 
-### 0. Choisir la façon de travailler
+**With a separate folder**: `pulse-aidd reference worktree-dossier.md`, "2. Create the worktree or return to it", **before** marking the task `[~]`.
 
-**Mode découverte** (règles de réalisation) : aucune question ; chaque choix prend sa réponse recommandée, annoncée en une phrase. Sinon, **une seule ronde** (AskUserQuestion, 4 questions au plus) avec, selon le cas :
-- **Mode** (sans `-s` ni `-d`) : « Comment réaliser la tâche ? » → « Je code en coulisse (Recommandé) » (un assistant spécialisé code à part : la conversation reste légère) / « Je code devant vous » (vous voyez chaque étape). Sous-agent `pulse:implementer` indisponible : devant vous, en le signalant.
-- **Tests** (sans `-t`) : « 2. Choisir au démarrage » de « Tests automatiques ».
-- **Dossier à part** (sans `-w`) : « 1. Faut-il un worktree ? » de la référence worktree, si la question se pose.
-- **Envoi** : dès qu'un dépôt distant existe, lancer `pulse-aidd reference envoi.md` (à chaque lancement, y compris à une reprise) ; appliquer « 1. Choisir comment envoyer le travail d'un plan » si la ligne « Envoi » du plan vaut « à choisir » ; en mode PR, préparer la branche de l'US ou y revenir (selon « L'envoi du travail »).
+Announce the choice in one line (« Je code en coulisse · tests d'abord · dans le dossier à part `us-003-<nom>` »). Then "4. Suggest a US to run in parallel" of the worktree reference.
 
-**Avec un dossier à part** : `pulse-aidd reference worktree-dossier.md`, puis le créer ou y revenir (« 2. Créer le worktree ou y revenir »), **avant** de marquer la tâche `[~]`.
+### 1. Announce
 
-Annoncer le choix en une ligne (« Je code en coulisse · tests d'abord · dans le dossier à part `us-003-<nom>` »). Puis « 4. Suggérer une US à mener en parallèle » de la référence worktree.
+Mark the task `[~]` in the plan, then announce in 4 lines at most: « **T3 – Titre**. Je vais : … (2 à 4 puces). Fichiers concernés : … »
 
-### 1. Annoncer
+**Implementation marker**: `pulse-aidd realisation debut <US-XXX> --commande implement --rythme <rapide|complet>` (`rapide` if the profile is « rapide », otherwise `complet`), plus `--devant` in front of the user; at each step, `pulse-aidd realisation etape <Tn> <test|realisation>`; before the end block, `pulse-aidd realisation fin`.
 
-Marquer la tâche `[~]` dans le plan, puis annoncer en 4 lignes au plus : « **T3 – Titre**. Je vais : … (2 à 4 puces). Fichiers concernés : … »
+**Work in progress** (common rule 16): at each stop for the user (blocker, choice), write `aidd_docs/tasks/in-progress.md` with « Pour reprendre : `/pulse:implement <US-XXX> <Tn>` »; delete it (`pulse-aidd travail-fini`) as soon as they answer.
 
-**Marqueur de réalisation** : `pulse-aidd realisation debut <US-XXX> --commande implement --rythme <rapide si le profil vaut « rapide », sinon complet>`, plus `--devant` devant vous ; à chaque étape, `pulse-aidd realisation etape <Tn> <test|realisation>` ; avant le bloc de fin, `pulse-aidd realisation fin`.
+### 2. Implement
 
-**Travail en cours** (règle commune 16) : à chaque arrêt pour la personne (blocage, choix), écrire `aidd_docs/tasks/in-progress.md` avec « Pour reprendre : `/pulse:implement <US-XXX> <Tn>` » ; l'effacer (`pulse-aidd travail-fini`) dès sa réponse.
+Follow "Group each transition".
 
-### 2. Réaliser
+**Tests first** (by default; exceptions: fast pace, « Sans tests automatiques » chosen, or a task without automated test in the plan): run `pulse-aidd realisation etape <Tn> test` and `pulse-aidd reference tests-dabord.md`, then apply "Red: write the tests" before any code. Then implement as below, with its step 4.
 
-**Tests d'abord** : lancer `pulse-aidd reference tests-dabord.md` et appliquer « Rouge : écrire les tests », puis réaliser comme ci-dessous, avec ce que prévoit l'étape 4 de cette référence.
+**Behind the scenes**: delegate to **`pulse:implementer`** per `deleguer.md` (message, then return).
 
-**En coulisse** : déléguer à **`pulse:implementer`** selon « Déléguer à l'implementer » (message, puis retour).
+**In front of the user** (marker started with `--devant`; tests first is recommended there too, so also when the question gets no answer): load in one message `realisation etape`, `agent implementer`, families, recipes. Read the output of `pulse-aidd realisation etape <Tn> realisation`, stack pack sheet included, in full before writing the first file. Apply here, from `pulse-aidd agent implementer`, its "Absolute rules", its "Method" (quality rules per family included) and that sheet (its "Stack pack"), announcing each step: what you read, what you write and why. A fix made by this conversation outside this step starts with `pulse-aidd pile contexte implement`, read in full, if it is not in the conversation. Stop as soon as a choice for the user appears (« Bloqué – décision nécessaire »), as when the agent returns.
 
-**Devant vous** (marqueur lancé avec `--devant`) : la sortie de `pulse-aidd realisation etape <Tn> realisation`, fiche du pack de pile comprise, se lit en entier avant le premier fichier écrit. Puis lancer `pulse-aidd agent implementer` et appliquer, dans cette conversation, ses « Règles absolues », sa « Méthode » (règles de qualité par famille comprises) et la fiche ainsi chargée (son « Pack de pile »), en annonçant chaque étape : ce que vous lisez, ce que vous écrivez et pourquoi. Une correction faite par cette conversation hors de cette étape commence par `pulse-aidd pile contexte implement`, lu en entier, s'il ne figure pas dans la conversation. S'arrêter dès qu'un choix de la personne apparaît (« Bloqué – décision nécessaire »), comme au retour de l'agent.
+### 3. Verify
 
-### 3. Vérifier
+**Tests first**, in front of the user and behind the scenes alike: delegate to **`pulse:test-runner`**, "Green: implement" (step 5), then "Sort the failures", until its ✅ Vert verdict or the stop after two cycles.
 
-**Tests d'abord**, devant vous comme en coulisse : déléguer à **`pulse:test-runner`**, « Vert : réaliser » (étape 5), puis « Trier les échecs » de « Tests d'abord », jusqu'à son verdict ✅ Vert ou à l'arrêt après deux cycles.
+Reread each acceptance criterion of the task and check that the code fulfills it (behind the scenes: in the implementer's changes, beyond its report; an unmet criterion is sent back to it as an error, within the same two attempts).
+- **Behind the scenes**: rely on « Vérifications lancées » and « Tests » in the implementer's report and on the end-of-turn check; do not rerun these checks. Error reported: rerun the implementer with the list (`deleguer.md`, a fix), two attempts at most.
+- **In front of the user**: run the automatic checks of « Commandes du projet » (lint, format, types, and the task's tests when the test-runner did not run them; « aucune »: say so) and fix, two attempts at most.
 
-Relire chaque critère d'acceptation de la tâche et vérifier que le code le réalise (en coulisse : dans les changements de l'implementer, au-delà de son rapport ; un critère non rempli lui est renvoyé comme une erreur, dans les mêmes deux essais).
-- **En coulisse** : s'appuyer sur « Vérifications lancées » et « Tests » du rapport de l'implementer et sur le contrôle de fin de tour ; ne pas relancer ces contrôles. Une erreur signalée : relancer l'implementer avec la liste (« Déléguer à l'implementer », une correction), deux essais au plus.
-- **Devant vous** : lancer les contrôles automatiques de « Commandes du projet » (lint, format, types, et les tests quand le test-runner ne les a pas lancés, selon ce qui existe ; « aucune » : le signaler) et corriger, deux essais au plus.
+A remaining error is cited in the implementation report, and the end block suggests typing `/pulse:auto-fix`. A criterion that can only be checked by clicking goes into the manual test.
 
-Une erreur qui reste se cite dans le rapport de réalisation, et le bloc de fin propose de taper `/pulse:auto-fix`. Un critère qui se vérifie seulement en cliquant va dans le test manuel.
+### 4. Explain
 
-### 4. Expliquer
+1. **What changed**: one file per line, with its role.
+2. **« 💡 La notion du jour »**: **one** programming concept present in the code written, preferably absent from the lexicon (then add it there), a 3 to 8 line excerpt explained simply.
+3. **« 🧪 À vous de tester »**: write the task's test sheet, `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (template `pulse-aidd modele smoke-test.md`; rules `pulse-aidd reference tests/test-manuel.md` § 1), launch the application in the background, then give the link to the sheet, its duration and its first step. With a stack pack, run `pulse-aidd impact --changements --phrase --us <US-XXX>` and copy its `a-reessayer` sentence when it names a page; in the other cases (« aucune autre page », result « inconnu » or « aucun »), say nothing about it.
+4. **The implementation report** (common rules § 4), built from the « Vérifications lancées » and « Tests » sections of the implementer's report (behind the scenes) or from the checks of § 3 (in front of the user). It says that the independent proof will come from `/pulse:review`.
 
-Présenter, en expliquant chaque terme technique :
-1. **Ce qui a changé** : un fichier par ligne, avec son rôle.
-2. **💡 La notion du jour** : **une** notion de programmation présente dans le code écrit, un extrait de 3 à 8 lignes expliqué simplement ; choisir de préférence une notion absente du lexique, puis l'y ajouter (règle commune § 1, « Le lexique »).
-3. **🧪 À vous de tester** : écrire la fiche de test de la tâche, `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (modèle `pulse-aidd modele smoke-test.md` ; règles `pulse-aidd reference tests/test-manuel.md` § 1), lancer l'application en arrière-plan, puis donner le lien vers la fiche, sa durée et sa première étape. Avec un pack de pile, lancer `pulse-aidd impact --changements --phrase --us <US-XXX>` et recopier sa phrase `a-reessayer` quand elle nomme une page ; dans les autres cas (« aucune autre page », bilan « inconnu » ou « aucun »), n'en rien dire.
-4. **Le rapport de réalisation** (règles communes § 4), construit à partir des rubriques « Vérifications lancées » et « Tests » du rapport de l'implementer (en coulisse) ou des contrôles du § 3 (devant vous). Il dit que la preuve indépendante viendra de `/pulse:review`.
+The task **stays `[~]`**: it will be finished after review and commit.
 
-La tâche **reste `[~]`** : elle sera terminée après relecture et commit.
+Finish with the end-of-command block. Next step: `/pulse:review`, where two independent assistants review the task and try it running, then `/pulse:commit`. In a separate folder, stay there; once the plan is finished, `/pulse:commit` offers to bring the work together.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review`, où deux assistants indépendants relisent la tâche et l'essaient en marche, puis `/pulse:commit`. Dans un dossier à part, y rester ; une fois le plan terminé, `/pulse:commit` propose de rassembler le travail.
+## Examples
 
-## Exemples
+- `/pulse:implement US-003 T3`: task T3 is implemented, then explained: what changed, the concept of the day and the steps for the user to test it.
+- `/pulse:implement -d US-003 T3`: the same work, done in front of the user step by step, to learn by watching.
+- `/pulse:implement US-003` without a task: Pulse suggests typing `/pulse:spirc US-003` to chain the whole plan, or implementing only the next task here.
 
-- `/pulse:implement US-003 T3` : la tâche T3 est réalisée, puis expliquée : ce qui a changé, la notion du jour et les étapes pour la tester vous-même.
-- `/pulse:implement -d US-003 T3` : le même travail, fait devant vous étape par étape, pour apprendre en regardant.
-- `/pulse:implement US-003` sans tâche : Pulse vous propose de taper `/pulse:spirc US-003` pour enchaîner tout le plan, ou de réaliser seulement la tâche suivante ici.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte implement --partie 1`
 
 !`pulse-aidd contexte implement --partie 2`
-
-Ce contexte contient aussi « Tests automatiques », « Travailler dans un worktree », « Déléguer à l'implementer » et « Modèle : docs/lexique.md ». Les autres références et modèles se lancent à l'étape qui les cite. Si ce contexte est absent, lancer `pulse-aidd contexte implement` et lire sa sortie en entier, fichier enregistré compris.

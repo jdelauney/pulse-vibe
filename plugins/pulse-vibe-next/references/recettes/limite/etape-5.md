@@ -1,6 +1,6 @@
-### 5. Les variables
+### 5. The variables
 
-Dans `src/config/env.ts`, ajouter dans `server: { … }` :
+In `src/config/env.ts`, add in `server: { … }`:
 
 <!-- ajout: src/config/env.ts après: server: { -->
 ```ts

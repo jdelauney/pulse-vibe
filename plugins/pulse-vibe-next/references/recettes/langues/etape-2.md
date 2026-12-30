@@ -1,6 +1,6 @@
-### 2. La langue de chaque requête
+### 2. The language of each request
 
-La langue se lit dans le segment `[locale]` avec `next/root-params`, sans en-tête de requête : les pages restent prérendues avec Cache Components. Ne pas ajouter `setRequestLocale` : inutile ici, next-intl le présente comme une API ancienne.
+The language is read in the `[locale]` segment with `next/root-params`, without a request header: the pages stay prerendered with Cache Components. Leave out `setRequestLocale`: next-intl presents it as a legacy API.
 
 <!-- fichier: src/lib/i18n/request.ts -->
 ```ts

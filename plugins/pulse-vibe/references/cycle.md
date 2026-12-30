@@ -1,15 +1,15 @@
-# Le cycle Pulse en un coup d'œil
+# The Pulse cycle at a glance
 
 ```
 /pulse:init → /pulse:brainstorm → /pulse:prd → /pulse:tech → (/pulse:ui identite) → /pulse:us
-   (ou, pour démarrer vite : /pulse:init → /pulse:nouveau, qui fait tout cela en une conversation)
-   → pour chaque US : /pulse:spec <US-XXX ou demande> → (/pulse:ui maquettes <US-XXX>) → /pulse:plan <US-XXX>
-   → pour chaque tâche : /pulse:implement <US-XXX> <tâche> → /pulse:review → (correction) → /pulse:commit
-     (ou tout d'un coup : /pulse:spirc <US-XXX>, ou /pulse:spirc version)
+   (or, for a quick start: /pulse:init → /pulse:nouveau, which does all this in one conversation)
+   → for each US: /pulse:spec <US-XXX or request> → (/pulse:ui maquettes <US-XXX>) → /pulse:plan <US-XXX>
+   → for each task: /pulse:implement <US-XXX> <task> → /pulse:review → (fix) → /pulse:commit
+     (or all at once: /pulse:spirc <US-XXX>, or /pulse:spirc version)
    → (/pulse:cicd) → /pulse:deploy
 ```
 
-Les étapes entre parenthèses sont facultatives. Pour démarrer vite, `/pulse:nouveau` remplace brainstorm, PRD et US par une seule conversation, puis enchaîne l'identité visuelle et les choix techniques. Pour travailler sur une version parallèle : répondre « Une version parallèle pour l'US, publiée quand vous l'acceptez sur le site du dépôt » à la question d'envoi de `/pulse:implement` ou de `/pulse:spirc` (référence « L'envoi du travail », § 1) ; la version parallèle et sa proposition se préparent alors d'elles-mêmes. `/pulse:pr` les prépare à la main.
+Steps in parentheses are optional. `/pulse:nouveau` replaces brainstorm, PRD and US with a single conversation, then moves on to the visual identity and the technical choices. To work on a parallel version: answer « Une version parallèle pour l'US, publiée quand vous l'acceptez sur le site du dépôt » to the sending question of `/pulse:implement` or `/pulse:spirc` ; the parallel version and its proposal are then prepared automatically. `/pulse:pr` prepares them by hand.
 
-`/pulse:spirc <US-XXX> [tâche | "demande"]` orchestre Implémentation, Revue et Commit du plan d'une US avec des agents indépendants (et crée la spec et le plan s'ils manquent) ; il accepte aussi une demande libre (« ajouter un filtre… »), ajoutée au plan.
-`/pulse:init` (préparer, puis remettre les contrôles à jour), `/pulse:status` (où en suis-je ?), `/pulse:guide` (les prochaines commandes), `/pulse:fix`, `/pulse:annuler` (revenir en arrière sans rien perdre), `/pulse:get-help` (préparer une demande d'aide), `/pulse:refine`, `/pulse:explain`, `/pulse:learn`, `/pulse:pr`, `/pulse:security`, `/pulse:secrets` (les clés du projet, sans jamais afficher leur valeur), `/pulse:seo` (être trouvé sur Google et par les assistants IA), `/pulse:rediger` (les textes des pages, dans la voix du site), `/pulse:perf` (la vitesse vécue par les visiteurs), `/pulse:search-console` (ce que Google voit du site, après la mise en ligne), `/pulse:audit-website` (le bilan d'un site en ligne, le vôtre ou celui d'un autre), `/pulse:memory`, `/pulse:auto-fix`, `/pulse:test` et `/pulse:ui` (pour `audit` et `polish`) s'utilisent à tout moment.
+`/pulse:spirc <US-XXX> [tâche | "demande"]` orchestrates Implementation, Review and Commit of a US's plan with independent agents (and creates the spec and the plan if missing); it also accepts a free request (« ajouter un filtre… »), added to the plan.
+Usable at any time: `/pulse:init` (prepare, then bring the checks up to date), `/pulse:status` (where am I?), `/pulse:guide` (the next commands), `/pulse:fix`, `/pulse:annuler` (go back without losing anything), `/pulse:get-help` (prepare a help request), `/pulse:refine`, `/pulse:explain`, `/pulse:learn`, `/pulse:pr`, `/pulse:security`, `/pulse:secrets` (the project's keys, never showing their value), `/pulse:seo` (be found on Google and by AI assistants), `/pulse:rediger` (page copy, in the site's voice), `/pulse:perf` (speed as visitors experience it), `/pulse:search-console` (what Google sees of the site, after go-live), `/pulse:audit-website` (the report on a live site, the user's or someone else's), `/pulse:memory`, `/pulse:auto-fix`, `/pulse:test` and `/pulse:ui` (for `audit` and `polish`).

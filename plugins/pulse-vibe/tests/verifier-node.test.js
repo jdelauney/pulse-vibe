@@ -59,7 +59,7 @@ test("Node.js minimum : le même dans le hook, les README, /pulse:init et le squ
   assert.ok(MINIMUM, "MINIMUM=\"x.y\" dans scripts/verifier-node.sh");
   for (const f of ["README.md", "plugins/pulse-vibe/README.md", "plugins/pulse-vibe-next/README.md"])
     if (fs.existsSync(path.join(DEPOT, f))) assert.ok(lire(DEPOT, f).includes(`Node.js ${MINIMUM} ou plus`), f);
-  assert.ok(lire(RACINE, "skills", "init", "SKILL.md").includes(`inférieure à ${MINIMUM}`), "/pulse:init");
+  assert.ok(lire(RACINE, "skills", "init", "SKILL.md").includes(`version below ${MINIMUM}`), "/pulse:init");
   const squelette = path.join(DEPOT, "plugins", "pulse-vibe-next", "templates", "squelette", "package.json");
   if (fs.existsSync(squelette)) assert.strictEqual(JSON.parse(fs.readFileSync(squelette, "utf8")).engines.node, `>=${MINIMUM}.0`);
 });

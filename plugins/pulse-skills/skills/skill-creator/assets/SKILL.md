@@ -5,41 +5,42 @@ disable-model-invocation: true
 allowed-tools: <un motif précis par commande lancée, par exemple Bash(git status *) Read Write(docs/rapports/**)>
 ---
 
-# <Titre de la skill>
+# <Title of the skill>
 
-## Objectif
+## Goal
 
-<Le travail de la skill en deux ou trois phrases : ce qu'elle fait, pour qui, ce qu'elle rend et où.>
+<The skill's job in two or three sentences: what it does, for whom, what it returns and where.>
 
-## Règles
+## Rules
 
-- <Une règle valable pendant tout le travail, dite positivement : ce qu'il faut faire.>
-- <Un geste sensible (envoi, suppression, mise en ligne) : annoncé en une phrase, puis laissé à la demande d'accord de Claude Code.>
+- Write everything the user reads in <the chosen language and tone, e.g. French, with « vous »>.
+- <A rule that holds throughout the work, stated positively: what to do.>
+- <A sensitive action (push, deletion, go-live): announced in one sentence, then left to Claude Code's approval request.>
 
-## Contexte
+## Context
 
-Demande : `$ARGUMENTS` (<ce que vaut une demande vide>).
+Request: `$ARGUMENTS` (<what an empty request means>).
 
-<Les fichiers lus et écrits, avec leur chemin.>
+<The files read and written, with their path.>
 
-## Processus
+## Process
 
-### 1. <Première étape>
+### 1. <First step>
 
-<Ce qu'il faut faire. Une question clé à la fois, la réponse recommandée en premier.>
+<What to do. One key question at a time, the recommended answer first.>
 
-### 2. <Étape suivante>
+### 2. <Next step>
 
-<Ce qu'il faut faire. Pour <cas précis> : lire `references/<fichier>.md`.>
+<What to do. For <precise case>: read `references/<fichier>.md`.>
 
-### 3. Rendre le résultat
+### 3. Deliver the result
 
-<Ce qui est montré à la fin, et où le résultat est écrit.>
+<What is shown at the end, and where the result is written.>
 
-## Exemples
+## Examples
 
-- `/<nom-de-la-skill> <exemple de demande>` : <ce qui se passe>.
+- `/<nom-de-la-skill> <exemple de demande>`: <what happens>.
 
-## Références
+## Command references
 
-- `references/<fichier>.md` : <son contenu, et l'étape qui le lit>.
+- `references/<fichier>.md`: <its content, and the step that reads it>.

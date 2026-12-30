@@ -1,32 +1,30 @@
-# Travailler dans un worktree, et en parallèle
+# Work in a worktree, and in parallel
 
-Utilisé par `/pulse:implement` et `/pulse:spirc` (option `-w`, ou sur proposition quand une autre session est ouverte). `<session>` est l'identifiant de la session, donné par la commande (« Identifiant de cette session »).
+`<session>`: the identifier of this session, given by the command.
 
-À expliquer en deux phrases, la première fois : « Un worktree est un dossier à part du projet, sur sa propre version parallèle (une branche Git). Deux sessions peuvent ainsi avancer en même temps, chacune sur sa user story, sans se gêner ; on rassemble ensuite le travail dans la version principale. »
+Explain in two sentences, the first time: « Un worktree est un dossier à part du projet, sur sa propre version parallèle (une branche Git). Deux sessions peuvent ainsi avancer en même temps, chacune sur sa user story, sans se gêner ; on rassemble ensuite le travail dans la version principale. »
 
-## 1. Faut-il un worktree ?
+## 1. Is a worktree needed?
 
-- **Déjà dans un worktree** (`git rev-parse --git-dir` différent de `git rev-parse --git-common-dir`) : y continuer.
-- **Option `-w`** : oui, directement.
-- **Sinon**, rechercher les signes d'une autre session au travail sur ce dossier :
-  1. `pulse-aidd sessions <session>` : la ligne `autres=N` (N > 0 : une autre session Claude Code est ouverte sur ce dossier) ;
-  2. une tâche `[~]` dans le plan d'**une autre US** que celle demandée ;
-  3. des modifications non enregistrées (`git status`) étrangères à la tâche demandée.
-  4. un worktree existe déjà pour cette US (`git worktree list` montre `.claude/worktrees/us-xxx-<nom>`) : proposer d'y revenir, « Reprendre dans le dossier à part (Recommandé) » / « Travailler dans le dossier principal ».
-- **Au moins un signe** : proposer le worktree (AskUserQuestion) : « Travailler dans un dossier à part (Recommandé) » / « Continuer dans le dossier principal », en citant le signe trouvé en une ligne. **Aucun signe** : travailler directement dans le dossier principal.
+- **Already in a worktree** (`git rev-parse --git-dir` different from `git rev-parse --git-common-dir`): continue there.
+- **Option `-w`**: yes.
+- **Otherwise**, look for signs of another session working on this folder:
+  1. `pulse-aidd sessions <session>`: the `autres=N` line (N > 0: another Claude Code session is open on this folder);
+  2. a `[~]` task in the plan of **another US** than the one requested;
+  3. uncommitted changes (`git status`) unrelated to the requested task;
+  4. a worktree already exists for this US (`git worktree list` shows `.claude/worktrees/us-xxx-<nom>`): offer to return to it, « Reprendre dans le dossier à part (Recommandé) » / « Travailler dans le dossier principal ».
+- **At least one sign**: offer the worktree (AskUserQuestion): « Travailler dans un dossier à part (Recommandé) » / « Continuer dans le dossier principal », citing the sign found in one line. **No sign**: work directly in the main folder.
 
-Créer, entrer, rassembler : `pulse-aidd reference worktree-dossier.md`.
+Create, enter, bring together: `pulse-aidd reference worktree-dossier.md`.
 
-## 4. Suggérer une US à mener en parallèle
+## 4. Suggest a US to run in parallel
 
-Une seule fois par commande, au démarrage (après le choix du mode et du worktree), en simple information :
+Once per command, after the choice of mode and worktree, as simple information:
 
-1. Lire la ligne « En parallèle avec » du plan de l'US en cours.
-2. Garder les US citées dont le plan a encore des tâches `[ ]`, aucune tâche `[~]`, et pas de worktree en cours (`git worktree list` : pas de `.claude/worktrees/us-xxx-…` pour elles).
-3. S'il en reste, l'indiquer en deux lignes, la première dans l'ordre du parcours :
+1. Read the « En parallèle avec » line of the current US's plan.
+2. Keep the cited US whose plan still has `[ ]` tasks, no `[~]` task, and no worktree in progress (`git worktree list`: no `.claude/worktrees/us-xxx-…` for them).
+3. If any remain, state it in two lines, taking the first in journey order:
    « 💡 US-004 – <titre> peut avancer en même temps que celle-ci, sans toucher aux mêmes fichiers. Si vous le souhaitez, ouvrez une deuxième session Claude Code dans ce projet et lancez-y `/pulse:spirc US-004` : Pulse lui proposera son propre dossier à part. »
-4. Sinon, passer directement à la suite.
+4. Otherwise, move straight on.
 
-Laisser la personne lancer elle-même la deuxième session, plutôt qu'une session ou un sous-agent lancé à sa place. Sauf dans une série (`spirc/serie.md`), avec son accord.
-
-Les tâches d'**un même plan** se mènent l'une après l'autre : elles touchent souvent les mêmes fichiers, et chacune est testée à la main avant la suivante.
+The user launches the second session themselves: never launch a session or a subagent in their place. Except in a series (`spirc/serie.md`), with their approval.

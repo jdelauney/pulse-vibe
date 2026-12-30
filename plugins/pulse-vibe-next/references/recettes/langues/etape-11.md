@@ -1,14 +1,14 @@
-### 11. Traduire les écrans
+### 11. Translate the screens
 
-**Recette `email` appliquée** : garder son `compte.container.tsx`, avec les sections « Changer mon adresse e-mail » et « Supprimer mon compte », et y remplacer seulement les textes par `t("…")`, comme dans l'exemple ci-dessous ; ajouter leurs clés dans `Compte` de chaque langue.
+**Recipe `email` applied**: keep its `compte.container.tsx`, with the sections « Changer mon adresse e-mail » and « Supprimer mon compte », and replace only the texts with `t("…")`, as in the example below; add their keys in `Compte` of each language.
 
-- Composant serveur non `async`, ou composant client : `const t = useTranslations("Compte");` puis `t("titre")`.
-- Composant serveur `async` : `const t = await getTranslations("Compte");` (de `next-intl/server`) puis `t("connecteEnTantQue", { nom: utilisateur.nom })`.
-- Liens internes : `Link` de `@src/lib/i18n/navigation` à la place de `next/link` (par exemple dans `app/[locale]/not-found.tsx` et les formulaires de `connexion`).
-- Les lectures de session et de données restent sous `<Suspense>`.
-- Les containers et les pages portent les textes ; une section, un composite ou un élément qui a besoin d'un texte le reçoit en props (comme `ChoixLangue`, qui reçoit ses libellés de `ChoixLangueContainer`).
+- Server component that is not `async`, or client component: `const t = useTranslations("Compte");` then `t("titre")`.
+- `async` server component: `const t = await getTranslations("Compte");` (from `next-intl/server`) then `t("connecteEnTantQue", { nom: utilisateur.nom })`.
+- Internal links and redirects: `Link` and `redirect` of `@src/lib/i18n/navigation` instead of `next/link` and `next/navigation`, which lose `/en` (for example in `app/[locale]/not-found.tsx` and the forms of `connexion`).
+- Session and data reads stay under `<Suspense>`.
+- Containers and pages hold the texts; a section, composite or element that needs a text receives it as props (like `ChoixLangue`, which receives its labels from `ChoixLangueContainer`).
 
-Exemple avec l'écran « Mon compte » (version de la recette `connexion`) : le container serveur lit la traduction, la page lit son titre et son texte de chargement, et `generateMetadata` traduit le titre de l'onglet (la langue vient de `params`).
+Example with the screen « Mon compte » (version of the recipe `connexion`): the server container reads the translation, the page reads its title and loading text, and `generateMetadata` translates the tab title (the language comes from `params`).
 
 <!-- fichier: src/features/compte/components/containers/compte.container.tsx -->
 ```tsx

@@ -1,6 +1,6 @@
-### 10. Les containers : actions branchées, session lue
+### 10. The containers: actions wired, session read
 
-Un container client par formulaire : il appelle `useAction(action)` de `next-safe-action/hooks` et passe `envoyer`, `erreurServeur` (`result.serverError`) et `enCours` (`isPending`) à sa section.
+One client container per form: it calls `useAction(action)` from `next-safe-action/hooks` and passes `envoyer`, `erreurServeur` (`result.serverError`) and `enCours` (`isPending`) to its section.
 
 <!-- fichier: src/features/compte/components/containers/inscription.container.tsx -->
 ```tsx
@@ -103,7 +103,7 @@ export function BoutonDeconnexionContainer() {
 }
 ```
 
-Le contenu de « Mon compte » lit la session : c'est un container serveur, rendu sous `<Suspense>` par la page.
+The content of « Mon compte » reads the session: it is a server container, rendered under `<Suspense>` by the page.
 
 <!-- fichier: src/features/compte/components/containers/compte.container.tsx -->
 ```tsx

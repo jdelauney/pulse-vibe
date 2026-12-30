@@ -1,64 +1,59 @@
-# Réagir à une fuite de clé
+# React to a key leak
 
-Utilisé par `/pulse:secrets fuite`. Traiter une fuite **dans l'ordre des étapes** ci-dessous. Priorité absolue, l'étape 2 : révoquer la clé chez son fournisseur.
+Follow **the order of the steps** below. Absolute priority, step 2: revoke the key at its provider.
 
-Image à donner : « Une clé d'API, c'est la clé de votre local. Si elle est perdue, on change la serrure, puis on donne la nouvelle clé aux bonnes personnes. Effacer la photo de la clé ne change pas la serrure. »
+Image to give: « Une clé d'API, c'est la clé de votre local. Si elle est perdue, on change la serrure, puis on donne la nouvelle clé aux bonnes personnes. Effacer la photo de la clé ne change pas la serrure. »
 
-## Quand parler de fuite
+## When it is a leak
 
-La clé est **exposée** quand elle a été :
+The key is **exposed** when it was:
 
-| Vue où | Exposition |
+| Seen where | Exposure |
 |---|---|
-| dans un dépôt **public**, ou signalée par une alerte (GitHub, le fournisseur) | certaine : des robots lisent les dépôts publics en quelques minutes |
-| collée dans la conversation avec une IA | certaine : elle est enregistrée dans la transcription et envoyée au service du modèle |
-| à l'écran pendant un partage, une vidéo, une capture envoyée | probable |
-| dans un e-mail, une messagerie, un document partagé | probable |
-| dans un dépôt **privé** | possible : toutes les personnes et intégrations qui y ont accès ont pu la lire, et un dépôt peut devenir public plus tard |
+| in a **public** repository, or reported by an alert (GitHub, the provider) | certain: robots read public repositories within minutes |
+| pasted in the conversation with an AI | certain: it is saved in the transcript and sent to the model's service |
+| on screen during a share, a video, a sent capture | probable |
+| in an email, a messaging app, a shared document | probable |
+| in a **private** repository | possible: every person and integration with access may have read it, and a repository can become public later |
 
-Dans tous ces cas : révoquer et remplacer. En cas de doute, traiter comme une fuite.
+In all these cases, and when in doubt: revoke and replace.
 
-## Les étapes
+## The steps
 
-1. **Identifier** (une question à la fois). Premier message court et calme, qui donne aussitôt l'action n° 1 (dans les 30 premières secondes). Exemple : « On s'en occupe tout de suite. Première chose : rendre l'ancienne clé inutilisable chez le fournisseur. Je vous guide. » Puis une seule question : quelle clé (menu tiré de `pulse-aidd secrets inventaire`, avec « Je ne sais pas laquelle »). Si la personne ne sait pas : chercher des traces avec `pulse-aidd secrets historique`, et poser la question des lieux d'exposition (tableau ci-dessus). Désigner une clé collée dans cette conversation par son fournisseur, sans la répéter.
-2. **Révoquer d'abord**, chez le fournisseur, avec le chemin exact de la fiche du pack (`pulse-aidd pile secrets fiche <NOM>`, ou la documentation officielle) et le réglage **immédiat** (pas de délai de grâce après une fuite). Annoncer la coupure : « Votre site ne pourra plus <payer / envoyer d'e-mails / lire la base> pendant quelques minutes. C'est voulu : cela ferme la porte. » Attendre le « C'est fait » de la personne avant de passer au remplacement.
-3. **Remplacer** : un secret inventé par le projet se génère avec `pulse-aidd secrets generer <NOM>` sans `--versionne` (ou avec `--seul`), pour que l'ancienne valeur n'ouvre plus rien ; nouvelle valeur dans `.env` (gestes de `secrets/sans-conversation.md`), `pulse-aidd secrets verifier <NOM>`, envoi vers l'hébergeur (`pulse-aidd secrets envoyer`), **redéploiement** (`pulse-aidd secrets redeployer`), vérification en production (`pulse-aidd sonder` et le test de la fonction concernée).
-4. **Couper ce qui reste ouvert** : un mot de passe de base de données changé laisse les connexions déjà ouvertes actives tant que la base n'est pas redémarrée ; une clé de session changée laisse les sessions en base. La fiche du pack dit quoi faire pour chaque variable.
-5. **Chercher des traces d'utilisation** : les journaux du fournisseur sur toute la période d'exposition (requêtes, envois, connexions, dépenses), l'activité de l'hébergeur. Noter chaque endroit regardé et son résultat.
-6. **Nettoyer la source** : retirer la clé du fichier (commit normal), supprimer le message ou la capture. Laisser l'historique Git tel quel : une clé révoquée ne sert plus à rien. Réécrire l'historique reste un choix de la personne, à faire avec une personne compétente (la réécriture casse les copies existantes et ne protège rien sans révocation).
-7. **Données personnelles** : trois questions fermées, une à la fois (section suivante). Pulse informe ; la personne décide.
-8. **Écrire le journal d'incident** `docs/incidents/<AAAA-MM-JJ>-<sujet>.md` (`pulse-aidd modele secrets/incident.md`) et la ligne du journal des rotations : `pulse-aidd secrets journal <NOM> fuite --revoquee <date> --production oui`.
-9. **Prévenir la récidive** : une phrase sur la cause, puis les protections qui manquent (règle `deny` sur `.env`, type Secret chez l'hébergeur, clé à droits restreints, double authentification sur le compte du fournisseur), et `/pulse:security` si aucun audit récent n'existe.
+1. **Identify** (one question at a time). Short, calm first message that gives action no. 1 immediately (within the first 30 seconds). Example: « On s'en occupe tout de suite. Première chose : rendre l'ancienne clé inutilisable chez le fournisseur. Je vous guide. » Then a single question: which key (menu taken from `pulse-aidd secrets inventaire`, with « Je ne sais pas laquelle »). If the user does not know: look for traces with `pulse-aidd secrets historique`, and ask where it was exposed (table above). Refer to a key pasted in this conversation by its provider, without repeating it.
+2. **Revoke first**, at the provider, with the exact path from the pack's sheet (`pulse-aidd pile secrets fiche <NOM>`, or the official documentation) and the **immediate** setting (no grace period after a leak). Announce the interruption: « Votre site ne pourra plus <payer / envoyer d'e-mails / lire la base> pendant quelques minutes. C'est voulu : cela ferme la porte. » Wait for the user's « C'est fait » before moving on to the replacement.
+3. **Replace**: generate a secret invented by the project with `pulse-aidd secrets generer <NOM>` without `--versionne` (or with `--seul`), so that the old value no longer opens anything; new value in `.env` (actions of `secrets/sans-conversation.md`), `pulse-aidd secrets verifier <NOM>`, send to the host (`pulse-aidd secrets envoyer`), **redeployment** (`pulse-aidd secrets redeployer`), verification in production (`pulse-aidd sonder` and the test of the feature concerned).
+4. **Cut off what stays open**: a changed database password leaves already open connections active until the database restarts; a changed session key leaves the sessions in the database. The pack's sheet says what to do for each variable.
+5. **Look for traces of use**: the provider's logs over the whole exposure period (requests, sends, sign-ins, spending), the host's activity. Record each place checked and its result.
+6. **Clean the source**: remove the key from the file (normal commit), delete the message or capture. Leave the Git history as is: a revoked key is useless. Rewriting the history remains the user's choice, to be done with a competent person (rewriting breaks existing copies and protects nothing without revocation).
+7. **Personal data**: three closed questions, one at a time (next section). Pulse informs; the user decides.
+8. **Write the incident journal** `docs/incidents/<AAAA-MM-JJ>-<sujet>.md` (`pulse-aidd modele secrets/incident.md`) and the rotation journal line: `pulse-aidd secrets journal <NOM> fuite --revoquee <date> --production oui`.
+9. **Prevent a recurrence**: one sentence on the cause, then the missing protections (`deny` rule on `.env`, type Secret at the host, key with restricted rights, two-factor authentication on the provider account), and `/pulse:security` if there is no recent audit.
 
-## Données personnelles : informer, sans décider à la place de la personne
+## Personal data: inform, without deciding for the user
 
-Les trois questions :
-1. La clé donnait-elle accès à des données de personnes (base de données, fichiers déposés, clients d'un service de paiement, carnet d'adresses d'un service d'e-mail) ?
-2. L'exposition était-elle publique ?
-3. Voit-on un signe d'utilisation par un tiers ?
+The three questions:
+1. Did the key give access to people's data (database, uploaded files, customers of a payment service, address book of an email service)?
+2. Was the exposure public?
+3. Is there any sign of use by a third party?
 
-Information à donner (information générale, pas un avis juridique) :
+Information to give (general information, not legal advice):
 
-- Une clé exposée n'est pas, à elle seule, une violation de données. Elle le devient quand un accès non autorisé aux données ne peut pas être exclu.
-- **Union européenne (RGPD)** : toute violation de données personnelles se documente dans un registre interne (le journal d'incident en tient lieu). Quand elle présente un risque pour les personnes, elle se notifie à l'autorité de protection des données (la CNIL en France) dans les meilleurs délais, si possible dans les 72 heures après en avoir pris connaissance ; les personnes concernées sont informées quand le risque est élevé. La CNIL conseille de notifier en cas de doute. Téléservice : https://notifications.cnil.fr/notifications/
-- **Suisse (nLPD, art. 24)** : annonce au Préposé fédéral (PFPDT) dans les meilleurs délais quand la violation entraîne vraisemblablement un risque élevé pour les personnes.
-- Ailleurs : l'autorité de protection des données du pays.
-- La décision revient à la personne responsable du traitement, qui peut prendre conseil. La noter dans le journal d'incident : ce qui a été décidé, par qui, quand et pourquoi.
+- An exposed key is not, by itself, a data breach. It becomes one when unauthorized access to the data cannot be ruled out.
+- **European Union (GDPR, « RGPD »)**: document every personal data breach in an internal register (the incident journal serves as one). When it presents a risk to people, notify the data protection authority (the CNIL in France) as soon as possible, if possible within 72 hours of becoming aware of it; inform the people concerned when the risk is high. The CNIL advises notifying when in doubt. Online service: https://notifications.cnil.fr/notifications/
+- **Switzerland (« nLPD », art. 24)**: report to the Federal Commissioner (« PFPDT ») as soon as possible when the breach is likely to entail a high risk for people.
+- Elsewhere: the country's data protection authority.
+- The decision belongs to the person responsible for the processing, who may seek advice. Record it in the incident journal: what, by whom, when and why.
 
-## Où regarder les traces, par type de service
+## Where to look for traces, by type of service
 
-| Service | Où regarder |
+| Service | Where to look |
 |---|---|
-| Paiement | journal des requêtes de l'API par clé, paiements et remboursements inhabituels |
-| Base de données | métriques de connexions et de requêtes, pics d'activité, rôles créés |
-| E-mail | journal des envois, volumes, rebonds, plaintes pour spam |
-| Stockage de fichiers | métriques de lecture et d'écriture, objets ajoutés ou supprimés |
-| Hébergeur | journal d'activité du compte, déploiements inconnus, variables modifiées |
-| Dépôt Git | accès, clés de déploiement, intégrations ajoutées |
+| Payment | API request log per key, unusual payments and refunds |
+| Database | connection and query metrics, activity peaks, roles created |
+| Email | send log, volumes, bounces, spam complaints |
+| File storage | read and write metrics, objects added or deleted |
+| Host | account activity log, unknown deployments, changed variables |
+| Git repository | accesses, deploy keys, integrations added |
 
-La fiche du pack donne le chemin exact chez chaque fournisseur de la pile.
-
-## Chiffres qui aident à comprendre
-
-- GitGuardian, *State of Secrets Sprawl 2026* : environ 29 millions de secrets trouvés sur GitHub public en 2025 ; 64 % des secrets valides en 2022 l'étaient encore en 2026. Le danger vient des clés jamais révoquées.
-- Le même rapport : les commits faits avec un assistant de code contiennent environ deux fois plus de secrets que la moyenne. D'où les garde-fous de Pulse.
+The pack's sheet gives the exact path at each provider of the stack.

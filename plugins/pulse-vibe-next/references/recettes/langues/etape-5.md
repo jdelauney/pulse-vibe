@@ -1,6 +1,6 @@
-### 5. Les versions de langue pour Google
+### 5. The language versions for Google
 
-Chaque page déclare sa propre adresse et celles de ses traductions, elle-même comprise, plus `x-default` (la version française) : Google ignore les liens non réciproques.
+Each page declares its own address and those of its translations, itself included, plus `x-default` (the French version): Google ignores non-reciprocal links (`pulse-aidd seo`, check L23).
 
 <!-- fichier: src/lib/i18n/referencement.ts -->
 ```ts
@@ -26,7 +26,7 @@ export function versionsDeLangue(chemin: string): Record<string, string> {
 }
 ```
 
-L'accueil du squelette devient la page d'exemple : ses métadonnées dépendent de la langue de l'adresse, donc `generateMetadata` remplace `metadata`, et son `alternates` remplace celui de `metadonneesDePage()`. Chaque autre page publique suit ce modèle, avec son propre chemin (`"/tarifs"`).
+The skeleton's home becomes the example page: its metadata depend on the language of the address, so `generateMetadata` replaces `metadata`, and its `alternates` replaces that of `metadonneesDePage()`. Every other public page follows this model, with its own path (`"/tarifs"`).
 
 <!-- fichier: app/[locale]/page.tsx -->
 ```tsx
@@ -75,7 +75,7 @@ export default function Accueil() {
 }
 ```
 
-Dans `app/sitemap.ts`, chaque page donne une entrée par langue, et chaque entrée porte les adresses complètes de toutes les versions (construites avec `adresseDuSite()`).
+In `app/sitemap.ts`, each page gives one entry per language, and each entry carries the full addresses of all the versions (built with `adresseDuSite()`).
 
 <!-- fichier: app/sitemap.ts -->
 ```ts

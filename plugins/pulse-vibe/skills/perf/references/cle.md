@@ -1,23 +1,21 @@
-# La clé Google (PageSpeed Insights et CrUX)
+# The Google key (PageSpeed Insights and CrUX)
 
-> Référence de `/pulse:perf`, chargée quand la personne crée sa clé ou quand une clé apparaît dans la conversation.
+The key is personal, free and valid for all the user's projects. Without it, PageSpeed Insights in practice refuses every request (error 429) and CrUX does not answer.
 
-La clé est personnelle, gratuite et valable pour tous les projets de la personne. Sans clé, PageSpeed Insights refuse en pratique toute demande (erreur 429, quota de 0), et CrUX exige une clé.
-
-**Créer la clé** (une fois, par la personne, guidée pas à pas ; libellés de la console Google Cloud à vérifier à l'écran) :
-1. Ouvrir https://console.cloud.google.com et se connecter avec un compte Google.
-2. Créer un projet (sélecteur de projet → « Nouveau projet »), par exemple « mesure-vitesse ».
-3. « API et services » → « Bibliothèque » : activer **PageSpeed Insights API**, puis **Chrome UX Report API**.
+**Create the key** (once, by the user, guided step by step; check the Google Cloud console labels on screen):
+1. Open https://console.cloud.google.com and sign in with a Google account.
+2. Create a project (project selector → « Nouveau projet »), for example « mesure-vitesse ».
+3. « API et services » → « Bibliothèque »: enable **PageSpeed Insights API**, then **Chrome UX Report API**.
 4. « API et services » → « Identifiants » → « Créer des identifiants » → « Clé API ».
-5. Restreindre la clé : « Restrictions d'API » → « Restreindre la clé » → cocher seulement **PageSpeed Insights API** et **Chrome UX Report API** → Enregistrer. Ainsi, une clé qui fuit ne sert à rien d'autre.
+5. Restrict the key: « Restrictions d'API » → « Restreindre la clé » → tick only **PageSpeed Insights API** and **Chrome UX Report API** → « Enregistrer ». A leaked key is then useless for anything else.
 
-**La ranger sur le poste**, dans la variable d'environnement `PULSE_PSI_CLE`, hors de tout projet. La personne colle elle-même la valeur dans la fenêtre de son système ; la clé reste hors de la conversation.
-- Windows : menu Démarrer → « Modifier les variables d'environnement pour votre compte » → « Nouvelle… » → nom `PULSE_PSI_CLE`, valeur : la clé → OK.
-- macOS et Linux : ouvrir `~/.zshrc` (macOS) ou `~/.bashrc` (Linux) dans un éditeur de texte, ajouter la ligne `export PULSE_PSI_CLE="<la clé>"`, enregistrer.
-- Puis fermer et rouvrir le terminal et Claude Code (la variable est lue au démarrage), et lancer `pulse-aidd perf cle` : il vérifie que la clé est présente et acceptée, sans l'afficher.
+**Store it on the machine**, in the environment variable `PULSE_PSI_CLE`, outside any project. The user pastes the value into their system's window themselves; the key stays out of the conversation.
+- Windows: Start menu → « Modifier les variables d'environnement pour votre compte » → « Nouvelle… » → name `PULSE_PSI_CLE`, value: the key → OK.
+- macOS and Linux: open `~/.zshrc` (macOS) or `~/.bashrc` (Linux) in a text editor, add the line `export PULSE_PSI_CLE="<la clé>"`, save.
+- Then close and reopen the terminal and Claude Code (the variable is read at startup), and run `pulse-aidd perf cle`: it checks that the key is present and accepted, without displaying it.
 
-**Ailleurs** : pour la tâche hebdomadaire de CI, la personne saisit la clé dans les secrets du dépôt, sous le nom `PULSE_PSI_CLE`. Le garde-fou anti-secrets de Pulse bloque une clé Google écrite dans un fichier du projet.
+**Elsewhere**: for the weekly CI job, the user enters the key in the repository secrets, under the name `PULSE_PSI_CLE`. Pulse's anti-secret guardrail blocks a Google key written in a project file.
 
-**Clé compromise** (collée dans une conversation, un fichier ou un message) : la supprimer dans « Identifiants », en créer une nouvelle, mettre à jour la variable du poste et le secret de CI.
+**Compromised key** (pasted in a conversation, a file or a message): delete it in « Identifiants », create a new one, update the machine's variable and the CI secret.
 
-Quota gratuit indiqué dans la console (« Quotas ») ; CrUX : 150 requêtes par minute.
+Free quota shown in the console (« Quotas »); CrUX: 150 requests per minute.

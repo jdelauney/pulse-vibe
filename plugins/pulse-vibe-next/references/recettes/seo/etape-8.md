@@ -1,4 +1,4 @@
-### 8. La politique des robots IA
+### 8. The AI robots policy
 
-La politique se décide avec `/pulse:seo ia`. Changer `politiqueRobotsIa` dans `src/lib/seo/politique-robots.ts` (« A », « B », « C » ou « D ») ; options : `signalDeContenu` (ligne Content-Signal), `cheminsFermes` (chemins à ne pas explorer, rien de secret). Les listes de robots reprennent la référence du cœur (`pulse-aidd reference seo/robots-ia.json`).
+The policy is decided with `/pulse:seo ia`. Change `politiqueRobotsIa` in `src/lib/seo/politique-robots.ts` ("A", "B", "C" or "D"); options: `signalDeContenu` (Content-Signal line), `cheminsFermes` (paths not to crawl, nothing secret). The robot lists come from the core reference (`pulse-aidd reference seo/robots-ia.json`).
 

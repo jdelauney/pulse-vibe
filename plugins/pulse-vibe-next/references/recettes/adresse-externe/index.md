@@ -1,37 +1,36 @@
-# Recette : adresse-externe
+# Recipe: adresse-externe
 
-> Quand l'utiliser : le serveur va chercher une adresse donnée par quelqu'un (aperçu de lien, image ou flux à importer).
+> When to use: the server fetches an address given by someone (link preview, image or feed to import).
 
-## Prérequis
+## Prerequisites
 
-- Squelette du pack avec `src/lib/securite/adresse-web.ts` (pulse-next 0.60.0 ou plus : sinon, note de migration de cette version).
-- La recette `connexion` est faite pour l'exemple de l'étape 3 (`actionConnectee`). Les étapes 1 et 2 n'en dépendent pas.
-- Aucun paquet de plus : `node:net`, `node:dns`, `node:http` et `node:https`.
-- Vérifiée par la CI du pack (chaîne `connexion,adresse-externe` de `verifier-recettes.js`) : contrôles, types, tests unitaires (dont un serveur local qui joue les sites), construction.
+- Pack skeleton with `src/lib/securite/adresse-web.ts` (pulse-next 0.60.0 or later: otherwise, that version's migration note).
+- The `connexion` recipe is done for the step 3 example (`actionConnectee`). Steps 1 and 2 do not depend on it.
+- No extra package: `node:net`, `node:dns`, `node:http` and `node:https`.
 
-## Variables d'environnement
+## Environment variables
 
-Aucune.
+None.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/lib/securite/adresses-interdites.ts` | `adresseInterdite()` : réseau local, machine elle-même, adresses réservées (IPv4 et IPv6) |
-| `src/lib/securite/recuperer-adresse.ts` | `recupererAdresse()`, `AdresseRefusee` : la récupération vérifiée |
-| `src/features/apercus/titre-de-page.ts` | `titreDePage()` : titre d'une page en texte simple |
-| `src/features/apercus/actions/apercu-lien.action.ts` | Action « aperçu d'un lien » (exemple) |
-| `src/lib/securite/__tests__/adresses-interdites.test.ts` | Tests unitaires des adresses |
-| `src/lib/securite/__tests__/recuperer-adresse.test.ts` | Tests avec un serveur local et un résolveur remplacé |
-| `src/features/apercus/__tests__/titre-de-page.test.ts` | Tests unitaires du titre |
+| `src/lib/securite/adresses-interdites.ts` | `adresseInterdite()`: local network, the machine itself, reserved addresses (IPv4 and IPv6) |
+| `src/lib/securite/recuperer-adresse.ts` | `recupererAdresse()`, `AdresseRefusee`: the checked fetch |
+| `src/features/apercus/titre-de-page.ts` | `titreDePage()`: a page's title as plain text |
+| `src/features/apercus/actions/apercu-lien.action.ts` | Link preview action (example) |
+| `src/lib/securite/__tests__/adresses-interdites.test.ts` | Address unit tests |
+| `src/lib/securite/__tests__/recuperer-adresse.test.ts` | Tests with a local server and a replaced resolver |
+| `src/features/apercus/__tests__/titre-de-page.test.ts` | Title unit tests |
 
-## Étapes
+## Steps
 
-- Étape 1 – Les adresses interdites : `pulse-aidd pile recette adresse-externe etape 1`
-- Étape 2 – Récupérer une adresse sans ouvrir le réseau interne : `pulse-aidd pile recette adresse-externe etape 2`
-- Étape 3 – Un exemple : l'aperçu d'un lien : `pulse-aidd pile recette adresse-externe etape 3`
+- Step 1 – The forbidden addresses: `pulse-aidd pile recette adresse-externe etape 1`
+- Step 2 – Fetch an address without opening the internal network: `pulse-aidd pile recette adresse-externe etape 2`
+- Step 3 – An example: link preview: `pulse-aidd pile recette adresse-externe etape 3`
 
-## Scénarios Gherkin à ajouter à la spec
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -69,7 +68,7 @@ Fonctionnalité: Lire une adresse donnée par une personne
       Alors la lecture s'arrête et rien n'est affiché
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 - [ ] **Tn – Lire une adresse donnée par une personne** · US-XXX
   - Objectif : le serveur lit une page publique sans jamais toucher son propre réseau
@@ -79,32 +78,27 @@ Fonctionnalité: Lire une adresse donnée par une personne
   - Tests : adresses interdites, récupération (serveur local), titre (unitaires, `src/lib/securite/__tests__/` et `src/features/apercus/__tests__/`)
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette adresse-externe tests`
+Test code: `pulse-aidd pile recette adresse-externe tests`
 
-## Points de sécurité
+## Security points
 
-- **Jugée sur l'adresse IP**, après la résolution du nom, et la connexion se fait sur l'adresse jugée : un nom qui pointe vers le réseau interne ou qui change d'adresse entre deux résolutions est refusé.
-- **Toutes les adresses d'un nom** sont vérifiées : une seule adresse interne parmi elles fait tout refuser.
-- **IPv4 et IPv6**, adresses IPv4 écrites en IPv6 (`::ffff:127.0.0.1`) et formes abrégées (`http://2130706433/`, normalisée en `127.0.0.1`) comprises.
-- **Redirections** : 3 au plus, chacune revérifiée comme une nouvelle adresse.
-- **Limites** : 5 secondes, 1 Mo (512 Ko pour l'aperçu), ports 80 et 443, sans identifiant dans l'adresse.
-- **Même message** pour un refus, un délai dépassé et un site injoignable : la réponse ne sert pas à sonder le réseau.
-- **Contenu reçu** : du texte affiché comme du texte ; jamais inséré en HTML, jamais exécuté.
-- **Liste de sites** (`sitesPermis`) : la protection la plus forte ; la donner dès que les sites sont connus d'avance (vidéos d'un seul service, API connue).
+- **Judged on the IP address** obtained after name resolution (IPv4 and IPv6), for every address of the name and every redirect; the connection uses the judged address (steps 1 and 2).
+- **Limits**: 5 seconds, 1 MB (512 KB for the preview), 3 redirects, ports 80 and 443, no credentials in the address.
+- **Same message** for a refusal, a timeout and an unreachable site: a detail (« connexion refusée », « délai dépassé ») would reveal the open ports of the internal network.
+- **Received content**: text displayed as text; never inserted as HTML, never executed.
+- **Site list** (`sitesPermis`): the strongest protection; give it whenever the sites are known in advance (videos from a single service, known API).
 
-## Pièges connus
+## Known pitfalls
 
-- **`fetch(adresse)`** avec une adresse saisie : il suit les redirections et résout le nom lui-même, sans contrôle. Appeler toujours `recupererAdresse`.
-- **Proxy sortant** (variable `HTTP_PROXY` de certains hébergeurs) : le proxy résoudrait lui-même le nom, hors de la vérification. `node:http` ne lit pas cette variable ; garder la connexion sans proxy.
-- **Message d'erreur détaillé** (« connexion refusée », « délai dépassé ») renvoyé à la personne : il dirait quels ports sont ouverts sur le réseau interne.
-- **Adresse en `https` vers un certificat invalide** : refusée par Node, comme une panne. Garder la vérification des certificats active.
+- **Outgoing proxy** (`HTTP_PROXY` variable of some hosts): the proxy would resolve the name itself, outside the check. `node:http` does not read this variable; keep the connection without a proxy.
+- **`https` address with an invalid certificate**: refused by Node, like a failure. Keep certificate verification active.
 
 ## Sources
 
-- Node.js : `net.BlockList` (reconnaît une adresse IPv4 écrite en IPv6), `http.request` (option `lookup`, appelée avec `all: true` quand Node essaie plusieurs familles d'adresses), `dns.promises.lookup`.
-- IANA, registres « IPv4 Special-Purpose Address Registry » et « IPv6 Special-Purpose Address Registry ».
-- OWASP, « Server Side Request Forgery Prevention Cheat Sheet ».
+- Node.js: `net.BlockList` (recognizes an IPv4 address written in IPv6), `http.request` (`lookup` option, called with `all: true` when Node tries several address families), `dns.promises.lookup`.
+- IANA, registries "IPv4 Special-Purpose Address Registry" and "IPv6 Special-Purpose Address Registry".
+- OWASP, "Server Side Request Forgery Prevention Cheat Sheet".
 
-## Points à vérifier
+## Points to check
 
-- Un hébergeur qui impose un proxy sortant : la recette ne l'a pas essayé.
+- A host that imposes an outgoing proxy: not tried with this recipe.

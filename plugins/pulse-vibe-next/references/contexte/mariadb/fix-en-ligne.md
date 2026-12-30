@@ -1,5 +1,5 @@
-# Pack Pulse Next.js – base MariaDB, corriger un problème du site en ligne
+# Pulse Next.js pack – MariaDB database, fix a problem on the live site
 
-- **Un 503 de `/api/sante`** oriente vers la base : docker, `docker compose -f compose.production.yml ps` (conteneur `db`) puis `docker compose -f compose.production.yml logs db` ; serveur, `systemctl status mariadb` ; Vercel, la page d'état et le tableau de bord du service de la base.
-- **Causes fréquentes** : `Access denied` (mot de passe de `DATABASE_URL` changé, ou un caractère spécial du mot de passe à écrire en `%XX` dans l'adresse) ; `Too many connections` (la limite de l'offre du service : chaque fonction de Vercel ouvre ses connexions) ; connexion chiffrée refusée (`ssl` absent de l'adresse, ou demandé alors que le service ne chiffre pas) ; disque plein sur le serveur (copies de `sauvegardes/`).
-- **Sur l'ordinateur** : un test qui s'arrête sur « La base MariaDB des tests ne répond pas » demande Docker Desktop ouvert, puis `npm run db:up`.
+- **A 503 from `/api/sante`** points to the database: docker, `docker compose -f compose.production.yml ps` (`db` container) then `docker compose -f compose.production.yml logs db`; serveur, `systemctl status mariadb`; Vercel, the database service's status page and dashboard.
+- **Frequent causes**: `Access denied` (password of `DATABASE_URL` changed, or a special character of the password to write as `%XX` in the address); `Too many connections` (the service plan's limit: each Vercel function opens its own connections); encrypted connection refused (`ssl` missing from the address, or requested when the service does not encrypt); full disk on the server (copies in `sauvegardes/`).
+- **On the computer**: a test that stops on « La base MariaDB des tests ne répond pas » needs Docker Desktop open, then `npm run db:up`.

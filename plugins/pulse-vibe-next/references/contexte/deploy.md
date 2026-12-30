@@ -1,8 +1,7 @@
-# Pack Pulse Next.js – pour mettre en ligne
+# Pulse Next.js pack – to go live
 
-**Vercel** (hébergeur), **GitHub** (dépôt) et **Neon** (base) :
+**Vercel** (host), **GitHub** (repository) and **Neon** (database):
 
-- Vercel lance les tests, puis les migrations (`scripts/migrer.mjs`), puis la construction, en Production comme en prévisualisation. Un échec arrête la suite (un test en échec : avant toute migration) : la version en ligne reste celle d'avant, même pour un envoi sur `main` fait hors de `/pulse:deploy`, et la prévisualisation n'est pas créée.
-- **Migrations** : le code de la version précédente sert encore pendant la construction : retirer ou renommer une colonne ou une table, ou changer son type, se fait en deux mises en ligne (d'abord le code qui ne l'emploie plus ou accepte les deux formes, puis la migration).
-- Preuve : `pulse-aidd sonder <adresse> --texte "<nom du projet>"`, puis `pulse-aidd seo <adresse> --essentiel`.
-- IndexNow, seulement si `public/<clé>.txt` existe : envoyer après les preuves, d'après « IndexNow » des consignes Search Console du pack (`pulse-aidd pile reference contexte/search-console.md`).
+- Vercel runs the tests, then the migrations (`scripts/migrer.mjs`), then the build, in Production and in preview alike. A failure stops the rest (a failing test: before any migration): the live version stays the previous one, even for a push to `main` made outside `/pulse:deploy`, and the preview is not created.
+- **Migrations**: the previous version's code still serves during the build: remove or rename a column or table, or change its type, in two go-lives (first the code that no longer uses it or accepts both forms, then the migration).
+- IndexNow, only if `public/<clé>.txt` exists: send after the go-live proofs (`pulse-aidd sonder`, `pulse-aidd seo`), per "IndexNow" of the pack's Search Console instructions (`pulse-aidd pile reference contexte/search-console.md`).

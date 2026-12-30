@@ -1,6 +1,6 @@
-# Modèle : docs/securite-next.md (fiche rendue par /pulse-next:securiser)
+# Template: docs/securite-next.md (sheet delivered by /pulse-next:securiser)
 
-Écrire pour la personne : phrases courtes, mots de tous les jours, une ligne par élément. Garder les titres du modèle.
+Write in French for the user: short sentences, everyday words, one line per item. Keep the template's titles.
 
 ```markdown
 # Sécurité de l'application – <date>
@@ -19,7 +19,7 @@
 
 ## Risques assumés
 
-- <risque> : <pourquoi il est accepté> (grille de sécurité du pack, « Choix assumés »)
+- <risque> : <pourquoi il est accepté> (grille de sécurité du pack, "Accepted choices")
 
 ## À vérifier à la main
 

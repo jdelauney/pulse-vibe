@@ -1,6 +1,6 @@
-### 6. Un vrai 404 pour un `slug` inconnu
+### 6. A real 404 for an unknown `slug`
 
-Avec Cache Components, une adresse inconnue de ce segment répond **200 avec `noindex`** à Googlebot et aux robots IA (la coquille prérendue part avant `notFound()`) ; Google l'écarte des résultats, mais la compte comme « soft 404 ». Pour un vrai 404, vérifier l'existence dans `proxy.ts` (à la racine), qui agit avant le rendu. Un `slug` hors du format (`^[a-z0-9-]{1,100}$`) répond 404 sans requête. Pour les autres, le proxy appelle `existePubliee` de `DrizzleRealisationRepository` : la seule lecture de base permise dans le proxy, sur une colonne indexée, jamais le contenu entier. Si la base est indisponible, le proxy journalise un message fixe (`logger.warn`, sans donnée de la requête) et laisse la page répondre : un « soft 404 » vaut mieux qu'une erreur 500 pour tout le segment.
+With Cache Components, an unknown address of this segment answers **200 with `noindex`** to Googlebot and AI robots (the prerendered shell leaves before `notFound()`); Google removes it from results but counts it as a "soft 404". For a real 404, check existence in `proxy.ts` (at the root), which acts before rendering. A `slug` outside the format (`^[a-z0-9-]{1,100}$`) answers 404 without a query. For the others, the proxy calls `existePubliee` of `DrizzleRealisationRepository`: the only database read allowed in the proxy, on an indexed column, never the whole content. If the database is unavailable, the proxy logs a fixed message (`logger.warn`, without request data) and lets the page answer: a "soft 404" is better than a 500 error for the whole segment.
 
 <!-- fichier: proxy.ts -->
 ```ts
@@ -48,5 +48,5 @@ export const config = {
 };
 ```
 
-Le bloc des réalisations passe en premier et rend la main : une page publique n'est jamais renvoyée vers la connexion. Garder une seule fonction `proxy` et réunir les listes de `matcher` (le fichier montre `compte` et `factures` ; garder les lignes du projet).
+The `realisations` block comes first and returns: a public page is never redirected to sign-in. Keep a single `proxy` function and merge the `matcher` lists (the file shows `compte` and `factures`; keep the project's lines).
 

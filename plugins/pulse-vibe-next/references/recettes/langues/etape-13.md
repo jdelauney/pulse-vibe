@@ -1,6 +1,6 @@
-### 13. Playwright en français
+### 13. Playwright in French
 
-Dans `playwright.config.ts`, bloc `use` :
+The test browser announces English by default, and the proxy would send it to `/en`. In `playwright.config.ts`, block `use`:
 
 <!-- ajout: playwright.config.ts après: trace: "on-first-retry", -->
 ```ts

@@ -1,6 +1,6 @@
-### 11. La page, le chargement et l'erreur
+### 11. The page, loading and error
 
-Avec Cache Components, tout ce qui lit la requête (session, `searchParams`) ou la base sans cache se place **sous `<Suspense>`**. La page reste synchrone : elle passe la promesse `searchParams` au container sans l'attendre. Le titre, le formulaire et les squelettes partent tout de suite ; la liste arrive ensuite. Pas de `loading.tsx` : la documentation recommande `<Suspense>` au plus près de la lecture.
+With Cache Components, everything that reads the request (session, `searchParams`) or the database without cache goes **under `<Suspense>`**. The page stays synchronous: it passes the `searchParams` promise to the container without awaiting it. The title, the form and the skeletons are sent at once; the list follows. No `loading.tsx`: it does not cover a read made in a `layout.tsx`; place `<Suspense>` as close as possible to the read.
 
 <!-- fichier: app/(connecte)/factures/page.tsx -->
 ```tsx
@@ -88,7 +88,7 @@ export default function ErreurFactures({
 }
 ```
 
-Dans `proxy.ts` (recette `connexion`), si la recette `langues` ou `csp-stricte` est appliquée : ajouter `"/factures"` à `PAGES_CONNECTEES`. Sinon, ajouter l'adresse de la page au `matcher` :
+In `proxy.ts` (recipe `connexion`), if the recipe `langues` or `csp-stricte` is applied: add `"/factures"` to `PAGES_CONNECTEES`. Otherwise, add the page's address to the `matcher`:
 
 <!-- remplacer: proxy.ts -->
 ```ts
@@ -98,7 +98,7 @@ export const config = {
 };
 ```
 
-Les réponses de cette page dépendent de la session : dans `next.config.ts`, ajoutez son adresse à `cheminsPrives` (aucun cache ne les garde) :
+The responses of this page depend on the session: in `next.config.ts`, add its address to `cheminsPrives` (no cache keeps them):
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts
@@ -106,5 +106,5 @@ Les réponses de cette page dépendent de la session : dans `next.config.ts`, aj
   "/factures/:path*",
 ```
 
-Si la recette `langues` est appliquée : y ajouter aussi `"/:langue/factures/:path*"`.
+If the recipe `langues` is applied: also add `"/:langue/factures/:path*"` there.
 

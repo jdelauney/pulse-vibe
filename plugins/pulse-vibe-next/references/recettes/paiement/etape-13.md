@@ -1,4 +1,4 @@
-### 13. Mettre en ligne (toujours en mode test)
+### 13. Go live (still in test mode)
 
-Dans le tableau de bord Stripe, mode test, créez une destination de webhook vers `https://<adresse du site>/api/stripe/webhook`, avec les événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`. Saisissez dans Vercel `STRIPE_SECRET_KEY` et le secret `whsec_…` **de cette destination**, puis redéployez.
+In the Stripe dashboard, test mode, create a webhook destination to `https://<adresse du site>/api/stripe/webhook`, with the events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Enter at the host (Vercel, or the server's `.env`) `STRIPE_SECRET_KEY` and the secret `whsec_…` **of this destination**, different from the local one, then redeploy.
 

@@ -1,8 +1,8 @@
-### 6. L'adapter de paiement
+### 6. The payment adapter
 
-`StripePaiementAdapter` implémente le port `PasserellePaiement` : le client Stripe et la vérification de signature vivent dans `src/adapters/payment/`. Les deux clés lui arrivent par le constructeur (l'action et le webhook les lisent dans `env`). Le client est créé à la première utilisation : la construction du site n'a pas besoin de la clé. Toute panne de Stripe devient une `ErreurService("paiement", …)` : son message est sans secret ni donnée personnelle, et sa `cause` garde seulement des champs techniques (`name`, `type`, `code`, `requestId`, code HTTP), lus un par un, jamais le texte de l'erreur d'origine, qui peut citer une adresse e-mail ou une clé (architecture.md §8). Dans l'action, `safe-action` journalise la panne et affiche un message générique ; le webhook de l'étape 8 y répond par `reponseErreur()`.
+`StripePaiementAdapter` implements the port `PasserellePaiement`: the Stripe client and the signature check live in `src/adapters/payment/`. Both keys arrive through the constructor (the action and the webhook read them in `env`). The client is created on first use: the site build does not need the key. Every Stripe failure becomes an `ErreurService("paiement", …)`: its message has no secret or personal data, and its `cause` keeps only technical fields (`name`, `type`, `code`, `requestId`, HTTP code), read one by one, never the original error text, which can quote an email address or a key (architecture.md §8). In the action, `safe-action` logs the failure and shows a generic message; the webhook of step 8 answers it with `reponseErreur()`.
 
-`lireEvenement` reçoit le corps **brut** : la signature porte sur ces octets exacts. Une signature fausse donne `echec("signature-invalide")`, sans lever d'exception.
+`lireEvenement` receives the **raw** body: the signature covers these exact bytes. A false signature gives `echec("signature-invalide")`, without throwing.
 
 <!-- fichier: src/adapters/payment/payment.adapter.ts -->
 ```ts

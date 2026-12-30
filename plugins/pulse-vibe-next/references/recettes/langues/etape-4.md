@@ -1,6 +1,6 @@
-### 4. L'extension next-intl
+### 4. The next-intl plugin
 
-Dans `next.config.ts`, ajouter l'import en tête, puis remplacer la dernière ligne. Donner à `createNextIntlPlugin` le chemin de `request.ts` : sans lui, next-intl le cherche dans `src/i18n/`, absent de ce pack.
+In `next.config.ts`, add the import at the top, then replace the last line. Give `createNextIntlPlugin` the path of `request.ts`: without it, next-intl looks in `src/i18n/`, absent from this pack.
 
 <!-- ajout: next.config.ts après: import type { NextConfig } from "next"; -->
 ```ts

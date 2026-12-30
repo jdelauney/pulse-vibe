@@ -1,4 +1,4 @@
-### 9. Mettre en ligne
+### 9. Go live
 
-Avec la base, il n'y a rien à saisir dans Vercel : la migration de l'étape 3 suffit. Redéployer, puis refaire l'essai sur le site en ligne.
+With the database, nothing to enter in Vercel: the migration of step 3 is enough. Redeploy, then repeat the trial on the online site.
 

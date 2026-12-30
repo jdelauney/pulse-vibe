@@ -7,59 +7,55 @@ effort: low
 allowed-tools: Bash(pulse-aidd contexte guide) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd guide) Bash(pulse-aidd etat *) Bash(pulse-aidd pile reference *) Read Glob Grep Bash(git status *) Edit(aidd_docs/tasks/**)
 ---
 
-# /pulse:guide – Le guide de réalisation
+# /pulse:guide – The implementation guide
 
-## Objectif
+## Goal
 
-Donner à la personne une **feuille de route** qu'elle suit seule, dans l'ordre :
+Give the user a **roadmap** to follow alone:
 
-- `docs/guide/index.md` : où en est le projet, la prochaine commande à lancer, les étapes avant le plan, les plans par epic et l'avancement du MVP, quoi faire en cas de blocage ;
-- `docs/guide/<epic>/US-XXX-<nom>.md` (une page par plan) : pour chaque tâche, les commandes à copier-coller (🔵 obligatoires, ⚪ facultatives), les actions manuelles et prérequis (⚠️), ce qu'il faudra vérifier.
+- `docs/guide/index.md`: where the project stands, the next command to run, the steps before the plan, the plans by epic and MVP progress, what to do when stuck;
+- `docs/guide/<epic>/US-XXX-<nom>.md` (one page per plan): for each task, the commands to copy and paste (🔵 required, ⚪ optional), the manual actions and prerequisites (⚠️), what to verify.
 
-Phrase à dire : « Ce guide est votre carnet de route : chaque ligne est une commande à copier dans Claude Code. Il se met à jour tout seul chaque fois que le plan change. »
+Say: « Ce guide est votre carnet de route : chaque ligne est une commande à copier dans Claude Code. Il se met à jour tout seul chaque fois que le plan change. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte guide` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte guide` and read its whole output, saved file included) throughout the command.
 
-### Principes
+### Principles
 
-- **Le plan est la seule source** : un script reproduit le guide entier à chaque fois, à partir des plans de `aidd_docs/tasks/<epic>/`, avec exactement leurs tâches et leurs statuts.
-- **Mise à jour automatique** : un hook du plugin régénère le guide dès qu'un plan de `aidd_docs/tasks/` est modifié (par `/pulse:plan`, `/pulse:commit`, `/pulse:refine`…), en silence.
-- **Écriture** : le script seul écrit `docs/guide/` ; modifier un plan seulement pour le remettre au format, avec l'accord de la personne. Les autres documents et le code restent en lecture seule.
-- **La personne lance elle-même chaque commande** : le guide se copie-colle.
+- **The plans in `aidd_docs/tasks/<epic>/` are the only source**: a script regenerates the whole guide from them, also through a hook as soon as a plan changes.
+- **Writing**: only the script writes `docs/guide/`; change a plan only to restore its format, with the user's agreement. The other documents and the code stay read-only.
 
-## Contexte
+## Context
 
-Argument : `$ARGUMENTS`
+Argument: `$ARGUMENTS`
 
-### Prérequis
+### Prerequisites
 
-- Au moins un plan dans `aidd_docs/tasks/` est nécessaire. Sinon, proposer `/pulse:plan` (ou `/pulse:init` pour retrouver la bonne étape).
+- At least one plan in `aidd_docs/tasks/` is required. Otherwise, propose `/pulse:plan`, or `/pulse:init` to find the right step.
 
-## Processus
+## Process
 
-1. Lancer `pulse-aidd guide`.
-   - **Plan absent ou non reconnu** : la sortie l'explique. Vérifier dans le plan signalé que les tâches suivent le format du modèle (`- [ ] **Tn – Titre** · US-XXX` sous `## Tâches`, et la ligne « **Priorité** : … » dans la vue d'ensemble) ; sinon, proposer de remettre le plan au format en gardant intact le contenu des tâches ; après accord, le faire, puis relancer `pulse-aidd guide`.
-2. Lire `docs/guide/index.md` et la page du plan en cours.
-3. **Contrôler la cohérence** avec le projet, en lecture seule :
-   - une tâche `[~]` sans trace de travail (ligne `en-cours-sans-trace` de `pulse-aidd etat --tableau`) ou une tâche `[ ]` déjà réalisée dans le code : le signaler, et proposer `/pulse:refine` pour corriger le plan ;
-   - une action manuelle qui manque probablement dans le plan (ex. appliquer un schéma dans la console du fournisseur de données, saisir une variable d'environnement chez l'hébergeur, selon `docs/technical.md`) : la signaler de la même façon.
-4. **Présenter** :
-   - la **prochaine commande à copier** : lancer `pulse-aidd etat` et donner sa `prochaine` (la même que `/pulse:status`) ; si elle diffère de « Où en êtes-vous ? » du guide (site en ligne, versions pas encore envoyées), dire que l'étape à jour est `prochaine` ;
-   - la progression en une ligne ;
-   - les actions manuelles ⚠️ à prévoir.
-5. Avec l'argument `expliquer` : parcourir avec la personne la page du plan en cours, une tâche à la fois : ce que fait chaque commande, et pourquoi cet ordre (réaliser → relire et tester → enregistrer).
+1. Run `pulse-aidd guide`.
+   - **Plan absent or not recognized**: the output explains it. Verify in the reported plan that the tasks follow the template format (`- [ ] **Tn – Titre** · US-XXX` under `## Tâches`, and the line « **Priorité** : … » in the overview); otherwise, propose restoring the format, task content intact; after agreement, do it, then rerun `pulse-aidd guide`.
+2. Read `docs/guide/index.md` and the current plan's page.
+3. **Check consistency** with the project, read-only:
+   - a `[~]` task with no trace of work (line `en-cours-sans-trace` of `pulse-aidd etat --tableau`) or a `[ ]` task already implemented in the code: report it, and propose `/pulse:refine` to correct the plan;
+   - a manual action probably missing from the plan (e.g. applying a schema in the data provider's console, entering an environment variable at the host, per `docs/technical.md`): report it the same way.
+4. **Present**:
+   - the **next command to copy**: run `pulse-aidd etat` and give its `prochaine` (the same as `/pulse:status`); if it differs from the guide's « Où en êtes-vous ? » (site online, versions not sent yet), say that the up-to-date step is `prochaine`;
+   - progress in one line;
+   - the manual actions ⚠️ to plan for.
+5. With the `expliquer` argument: go through the current plan's page with the user, one task at a time: what each command does, and why this order (implement → review and test → commit).
 
-Terminer avec le bloc de fin de commande. Prochaine étape : la `prochaine` de `pulse-aidd etat` (étape 4).
+Finish with the end-of-command block. Next step: the `prochaine` of `pulse-aidd etat` (step 4).
 
-## Exemples
+## Examples
 
-- `/pulse:guide` : le guide est mis à jour à partir du plan, puis vous voyez où en est le projet et la prochaine commande à copier.
-- `/pulse:guide expliquer` : la page du plan en cours, parcourue avec vous une tâche à la fois, avec le rôle de chaque commande.
+- `/pulse:guide`: the guide is updated from the plan, then the user sees where the project stands and the next command to copy.
+- `/pulse:guide expliquer`: the current plan's page, covered with the user one task at a time, with each command's role.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte guide`
-
-Si ce contexte est absent, lancer `pulse-aidd contexte guide` et lire sa sortie en entier, fichier enregistré compris.

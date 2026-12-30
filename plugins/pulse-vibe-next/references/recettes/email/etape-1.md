@@ -1,3 +1,3 @@
-### 1. Mailpit lancé
+### 1. Mailpit started
 
-Lancer `mailpit`, puis ouvrir http://localhost:8025 : la boîte est vide. Les variables SMTP de `.env` gardent les valeurs « En local » de la recette `envoi-email`.
+Start `mailpit`, then open http://localhost:8025: the mailbox is empty. The SMTP variables of `.env` keep the "Locally" values of the recipe `envoi-email`.

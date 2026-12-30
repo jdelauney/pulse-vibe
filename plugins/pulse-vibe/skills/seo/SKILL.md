@@ -5,111 +5,101 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte seo) Bash(pulse-aidd contexte seo --partie *) Bash(pulse-aidd textes *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd seo *) Bash(pulse-aidd sonder *) Bash(pulse-aidd pile seo-code*) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(git status *) Bash(git log *) Read Glob Grep Write(docs/seo.md) Edit(docs/seo.md) Write(docs/seo/**) Edit(docs/seo/**) Edit(docs/technical.md) Bash(pulse-aidd search-console lire*) Bash(pulse-aidd search-console proprietes*) Bash(pulse-aidd search-console connecter *)
 ---
 
-# /pulse:seo – Être trouvé
+# /pulse:seo – Being found
 
-## Objectif
+## Goal
 
-Aider la personne à être trouvée par ceux qui cherchent ce qu'elle offre, avec quatre questions, dans l'ordre : Google peut-il **venir** ? peut-il **garder** la page ? comment la page **se présente** ? mérite-t-elle d'être **choisie** ? Phrase à dire : « On vérifie d'abord que Google peut entrer et lire ; ensuite, comment vous vous présentez ; le reste, c'est votre contenu. »
+Help the user be found, with four questions, in order: can Google **come in**? can it **keep** the page? how does the page **present itself**? does it deserve to be **chosen**? Sentence to say: « On vérifie d'abord que Google peut entrer et lire ; ensuite, comment vous vous présentez ; le reste, c'est votre contenu. »
 
-Le script `pulse-aidd seo` lit le site **servi**, comme un robot. Les textes sont **choisis par la personne** et gardés dans `docs/seo.md` (modèle `seo.md`), source unique pour le code.
+The `pulse-aidd seo` script reads the **served** site, like a robot. Texts are **chosen by the user** and kept in `docs/seo.md`, the single source for the code; missing: create it from `pulse-aidd modele seo/seo.md`, shown only when writing it (`pulse-seo` block included).
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte seo` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte seo` and read its whole output, saved file included) throughout the command.
 
-Appliquer de même « Référencement : les règles », chargées au même endroit.
+Only for `audit` and `bases`, also run and apply "SEO: the rules": `pulse-aidd reference seo/regles.md`, in the message that reads the files of "Before any action".
 
-## Contexte
+## Context
 
-Action demandée : `$ARGUMENTS` (vide = `audit`)
+Requested action: `$ARGUMENTS` (empty = `audit`)
 
-Fichiers de cette commande : [references/regles.md](references/regles.md), [references/ia.md](references/ia.md), [references/textes.md](references/textes.md), [references/lancer.md](references/lancer.md), [references/robots-ia.json](references/robots-ia.json), [assets/seo.md](assets/seo.md), [assets/seo-audit.md](assets/seo-audit.md), [scripts/seo.js](scripts/seo.js), [scripts/seo-html.js](scripts/seo-html.js), [scripts/seo-regles.js](scripts/seo-regles.js), [scripts/robots.js](scripts/robots.js).
+### Choose the action
 
-### Choisir l'action
-
-| Action | Quand | Section |
+| Action | When | Section |
 |---|---|---|
-| `audit` (par défaut) | Avant une mise en ligne publique, après une refonte, à chaque rendez-vous de suivi | « audit » |
-| `bases` | Une fois, avant la première mise en ligne publique, ou quand l'audit signale des fondations manquantes | « bases » |
-| `textes [page]` | Pour chaque page publique dont le contenu est stable | « textes » |
-| `ia` | Décider ce que les robots des assistants IA peuvent faire, ou changer d'avis | « ia » |
-| `lancer` | Après la mise en ligne sur le domaine définitif | « lancer » |
+| `audit` (default) | Before a public go-live, after a redesign, at each follow-up appointment | "audit" |
+| `bases` | Once, before the first public go-live, or when the audit reports missing foundations | "bases" |
+| `textes [page]` | For each public page whose content is stable | "textes" |
+| `ia` | Decide what AI assistants' robots may do, or change one's mind | "ia" |
+| `lancer` | After the go-live on the final domain | "lancer" |
 
-### Avant toute action
+### Before any action
 
-1. Lire `docs/technical.md` (pile, « Commandes du projet », « Hébergement et mise en ligne »), « Être trouvé » de `docs/prd.md` et `docs/seo.md` s'ils existent. Sans `docs/technical.md`, proposer `/pulse:tech`.
-2. **Outil interne** (« Être trouvé » répond non, ou bloc `pulse-seo` avec `site: privé`) : le référencement se résume à rester hors de Google. Proposer `ia` avec le choix D, puis `audit` avec `--prive`.
-3. **L'adresse à lire** : l'adresse en ligne (« Hébergement et mise en ligne ») ; sinon le serveur local **de production** : lancer la construction, puis le démarrage (« Commandes du projet »), en arrière-plan, et attendre que l'accueil réponde. À la fin, arrêter ce serveur seulement (son numéro de processus). Éviter le serveur de développement : ses résultats diffèrent de la production.
+1. Read `docs/technical.md` (stack, « Commandes du projet », « Hébergement et mise en ligne »), « Être trouvé » of `docs/prd.md` and `docs/seo.md` if they exist. Without `docs/technical.md`, suggest `/pulse:tech`.
+2. **Internal tool** (« Être trouvé » answers no, or `pulse-seo` block with `site: privé`): SEO comes down to staying out of Google. Suggest `ia` with choice D, then `audit` with `--prive`.
+3. **The address to read**: the online address (« Hébergement et mise en ligne »); otherwise the local **production** server: run the build, then the start command (« Commandes du projet ») in the background, never the development server, and wait until the home page responds. At the end, stop only this server (its process number).
 
-## Processus
+## Process
 
 ### audit
 
-1. **Pages à lire.** Avec un pack de pile : `pulse-aidd pile seo-code --pages` donne les pages publiques fixes. Pages privées : lignes `privee:` de `docs/seo.md`, sinon les pages qui exigent la connexion d'après les specs.
-2. **Lancer** `pulse-aidd seo <adresse> --ia [--chemins <pages>] [--privees <pages privées>] [--previsualisation]`, puis, avec un pack, `pulse-aidd pile seo-code` (contrôles du code). Dire en une phrase que ces deux contrôles sont en lecture seule.
-3. **Enregistrer** le rapport dans `docs/seo/audits/seo-<AAAA-MM-JJ>.md` (ajouter `-2`, `-3` si le fichier existe), selon le modèle `pulse-aidd modele seo/seo-audit.md`, chargé à cette étape seulement : constats rangés par les quatre questions, chacun avec sa conséquence concrète et sa correction.
-4. **Présenter** en 5 lignes : le bilan, les Critiques et Hautes avec leur conséquence (« Google ne peut pas ouvrir cette adresse, donc… »), ce qui va bien. Pour la quatrième question (mérite-t-elle d'être choisie ?), charger `pulse-aidd reference seo/textes.md` et poser deux ou trois questions de son § 3, sans note.
-5. **Traiter** les constats selon les règles de relecture : une fondation manquante → `bases` ; un titre ou une description → `textes` ; une politique IA absente → `ia` ; une page privée exposée → `/pulse:security` ; l'accessibilité → `/pulse:ui audit`. Avant de corriger du code : `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite securite` (chaque sortie lue en entier). Après correction : relancer `pulse-aidd seo` et remplir « Avant / après » du rapport.
+1. **Pages to read.** With a stack pack: `pulse-aidd pile seo-code --pages` gives the fixed public pages. Private pages: `privee:` lines of `docs/seo.md`, otherwise the pages that require sign-in per the specs.
+2. **Run** `pulse-aidd seo <adresse> --ia [--chemins <pages>] [--privees <pages privées>] [--previsualisation]`, then, with a pack, `pulse-aidd pile seo-code` (code checks).
+3. **Save** the report in `docs/seo/audits/seo-<AAAA-MM-JJ>.md` (add `-2`, `-3` if the file exists), per the template `pulse-aidd modele seo/seo-audit.md`, loaded only at this step: findings filed under the four questions, each with its concrete consequence and its fix.
+4. **Present** in 5 lines: the overall result, the « Critique » and « Haute » findings with their consequence (« Google ne peut pas ouvrir cette adresse, donc… »), what is fine. For the fourth question, run `pulse-aidd reference seo/textes.md` and ask two or three questions from its § 3, without a score.
+5. **Handle** the findings per the review rules: a missing foundation → `bases`; a title or description → `textes`; a missing AI policy → `ia`; an exposed private page → `/pulse:security`; accessibility → `/pulse:ui audit`. Before fixing code: `pulse-aidd qualite clean-code` and `pulse-aidd qualite securite`. After fixing: run `pulse-aidd seo` again and fill in « Avant / après » of the report.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : la première action de traitement, sinon `/pulse:seo lancer` si le site est en ligne sur son domaine définitif.
+Finish with the command's end block. Next step: the first handling action, otherwise `/pulse:seo lancer` if the site is online on its final domain.
 
 ### bases
 
-Les fondations, posées une fois : adresse du site (variable de production), modèle de titre, description par défaut, robots.txt, sitemap, image de partage, icône, nom du site (`WebSite` sur l'accueil), organisation (`Organization`, ou `LocalBusiness` pour un commerce avec adresse), `noindex` des pages privées, vraie page 404.
+Site address (production variable), title template, default description, robots.txt, sitemap, share image, icon, site name (`WebSite` on the home page), organization (`Organization`, or `LocalBusiness` for a shop with an address), `noindex` on private pages, real 404 page.
 
-1. Avec un pack : suivre `pulse-aidd pile recette seo`. Sans pack : suivre la documentation officielle de la pile pour chaque fondation.
-2. Montrer la liste des fichiers à créer ou modifier avant d'écrire. Lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite <famille>` pour `securite` et `composants` (chaque sortie lue en entier), et appliquer ces règles.
-3. Créer `docs/seo.md` à partir du modèle `seo.md` s'il manque (bloc `pulse-seo` compris) ; y laisser la politique des robots IA « à décider », avec un robots.txt ouvert (choix A) en attendant.
-4. **Preuve** : construire, servir, `pulse-aidd seo <adresse locale> --ia` : aucun Critique ni Haute ; avec un pack, `pulse-aidd pile seo-code`. Lancer aussi les contrôles automatiques de « Commandes du projet ».
+1. With a pack: follow `pulse-aidd pile recette seo`; otherwise the stack's official documentation for each foundation.
+2. Show the list of files to create or modify before writing. Apply `pulse-aidd qualite clean-code`, `pulse-aidd qualite securite` and `pulse-aidd qualite composants`.
+3. Create `docs/seo.md` if missing; leave its AI robot policy « à décider », with an open robots.txt (choice A) in the meantime.
+4. **Proof**: build, serve, `pulse-aidd seo <adresse locale> --ia`: no « Critique » or « Haute » finding; with a pack, `pulse-aidd pile seo-code`. Also run the automatic checks of « Commandes du projet ».
 
-Terminer avec le rapport de réalisation et le bloc de fin de commande. Prochaine étape : `/pulse:seo textes`, puis `/pulse:seo ia`.
+Finish with the implementation report and the command's end block. Next step: `/pulse:seo textes`, then `/pulse:seo ia`.
 
 ### textes
 
-Suivre `pulse-aidd reference seo/textes.md`, page par page. Argument : une adresse ou un nom de page ; vide : les pages publiques sans texte validé dans `docs/seo.md`, dans l'ordre choisi par la personne.
+Load `pulse-aidd reference seo/textes.md` at the start and follow its §§ 1 to 6, page by page; the key facts (§ 4) once for the site. Argument: an address or page name; empty: the public pages without validated text in `docs/seo.md`, in the order the user chooses.
 
-1. Entretien court : qui arrive sur la page, avec quels mots, quelle promesse.
-2. Proposer 2 titres et 2 descriptions ; la personne choisit ou réécrit. Vérifier l'unicité.
-3. Recueillir les faits clés (une fois pour le site), et rappeler que la personne relit et vérifie chaque fait des textes générés par l'IA.
-4. Écrire `docs/seo.md`, puis reporter les textes dans le code (consignes de la pile) ; preuve par `pulse-aidd seo <adresse locale> --chemins <page>`.
-
-Terminer avec le bloc de fin de commande. Prochaine étape : la page suivante, ou `/pulse:seo ia`.
+Finish with the command's end block. Next step: the next page, or `/pulse:seo ia`.
 
 ### ia
 
-Avant la première étape, charger `pulse-aidd reference seo/ia.md` et le suivre.
+Before the first step, load `pulse-aidd reference seo/ia.md` and follow it.
 
-1. Afficher la politique actuelle de `docs/seo.md` (choix et date), ou « à décider ».
-2. Expliquer en trois lignes les trois familles de robots, puis poser **une** question à quatre réponses (A, B, C, D) avec leurs conséquences, sans recommandation ; B porte la mention « (le plus courant pour un site vitrine) ». Proposer les options (Content-Signal, Amazonbot, `nosnippet`) seulement si la personne s'y intéresse.
-3. Écrire la décision dans `docs/seo.md` (section « Assistants IA » et bloc `pulse-seo`), puis robots.txt selon la pile (consignes du pack, ou `pulse-aidd seo robots <choix> --sitemap <adresse>`) ; montrer robots.txt avant de l'écrire.
-4. Preuve : `pulse-aidd seo <adresse> --ia` (IA1, IA4). Choix C : guider le réglage Search Console d'après `pulse-aidd reference search-console/search-console.md`, § 6.
+1. Display the current policy of `docs/seo.md` (choice and date), or « à décider ».
+2. Explain the three robot families in three lines, then ask the question of § 3 (four answers, no recommendation).
+3. Write the decision, then robots.txt shown before being written, and prove it (§ 4). Choice C: guide the Search Console setting per `pulse-aidd reference search-console/search-console.md#6`.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:seo audit`, ou `/pulse:seo lancer` si le site est en ligne.
+Finish with the command's end block. Next step: `/pulse:seo audit`, or `/pulse:seo lancer` if the site is online.
 
 ### lancer
 
-Prérequis : le site est en ligne sur son domaine définitif (sinon proposer `/pulse:deploy`) et `pulse-aidd seo <adresse> --essentiel` ne relève aucun Critique.
+Prerequisite: the site is online on its final domain (otherwise suggest `/pulse:deploy`) and `pulse-aidd seo <adresse> --essentiel` reports no « Critique ».
 
-Suivre `pulse-aidd reference seo/lancer.md`, une étape à la fois : la personne agit sur chaque site. Demander le résultat de chaque étape (AskUserQuestion : « Fait ✅ » / « Bloqué » / « Plus tard ») et le noter dans « Suivi » de `docs/seo.md`. Sauter une étape déjà notée « Fait ». Ajouter le prochain rendez-vous (1 mois, puis 3 mois).
+Follow `pulse-aidd reference seo/lancer.md`, one step at a time. Ask for each step's result (AskUserQuestion: « Fait ✅ » / « Bloqué » / « Plus tard ») and record it in « Suivi » of `docs/seo.md`. Skip a step already recorded « Fait ».
 
-Au moment de Search Console et Bing (§ 2 de la référence), charger `pulse-aidd reference search-console/relier.md` et noter l'avancement selon sa section « Avancement » ; après un compactage, recharger `pulse-aidd reference search-console/relier.md` avant de reprendre l'étape en cours. Deux gestes propres à cette commande, chacun après avoir noté l'avancement :
-- balise (1b) : la personne tape `/pulse:commit push`, puis `/pulse:deploy`, puis relance `/pulse:seo lancer`, qui reprend à la preuve ;
-- vérification DNS en attente (1c) : la noter aussi « Plus tard » dans « Suivi ».
+When reaching Search Console and Bing (§ 2 of the reference), load `pulse-aidd reference search-console/relier.md` and record progress per its "Progress" section; after a compaction, reload `pulse-aidd reference search-console/relier.md`. Two moves specific to this command, each after recording progress:
+- tag (1b): the user types `/pulse:commit push`, then `/pulse:deploy`, then runs `/pulse:seo lancer` again, which resumes at the proof;
+- pending DNS verification (1c): also record it « Plus tard » in « Suivi ».
 
-Noter « Fait » pour le § 2 de la référence une fois 1g écrit.
+Record « Fait » for § 2 of the reference once 1g is written.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : le rendez-vous noté et `/pulse:seo audit` ; dans 28 jours, `/pulse:search-console lire` (premier vrai rapport, avec l'accès aux données choisi à ce moment).
+Finish with the command's end block. Next step: the recorded appointment and `/pulse:seo audit`; in 28 days, `/pulse:search-console lire` (first real report).
 
-## Exemples
+## Examples
 
-- `/pulse:seo` : votre site lu comme le ferait Google, un rapport rangé par les quatre questions, et la première correction à faire.
-- `/pulse:seo textes /tarifs` : deux titres et deux descriptions proposés pour la page des tarifs ; vous choisissez ou réécrivez.
-- `/pulse:seo ia` : une question à quatre réponses sur ce que les assistants IA peuvent faire de votre site, puis votre choix noté dans `docs/seo.md`.
+- `/pulse:seo`: the site read as Google would, a report filed under the four questions, and the first fix to make.
+- `/pulse:seo textes /tarifs`: two titles and two descriptions proposed for the pricing page; the user chooses or rewrites.
+- `/pulse:seo ia`: one question on what AI assistants may do with the site, then the choice recorded in `docs/seo.md`.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte seo --partie 1`
 
 !`pulse-aidd contexte seo --partie 2`
-
-Ce contexte contient aussi « Référencement : les règles », « Modèle : docs/seo.md » et « Modèle : docs/lexique.md » ; la politique IA, le modèle d'audit et les autres références se chargent à leur étape. Si ce contexte est absent, lancer `pulse-aidd contexte seo` et lire sa sortie en entier, fichier enregistré compris.

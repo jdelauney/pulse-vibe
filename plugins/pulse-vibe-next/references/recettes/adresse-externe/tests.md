@@ -1,4 +1,4 @@
-### Unitaires (Vitest)
+### Unit (Vitest)
 
 <!-- fichier: src/lib/securite/__tests__/adresses-interdites.test.ts -->
 ```ts
@@ -201,4 +201,4 @@ describe("Titre d'une page", () => {
 });
 ```
 
-Commande : `npm test`.
+Command: `npm test`.

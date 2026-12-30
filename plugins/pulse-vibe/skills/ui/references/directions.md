@@ -1,103 +1,98 @@
-# Directions visuelles
+# Visual directions
 
-**Une idée d'abord, une famille éprouvée pour la servir.** Les règles de `regles-ui.md` valent pour toutes les familles ; les polices se choisissent selon son § 2, dans la catégorie indiquée.
+**An idea first, a proven family to serve it.** Choose fonts per `regles-ui.md` § 2, in the category indicated. Family and style names stay in French: theses and documents cite them.
 
-## Partir d'une idée
+## Start from an idea
 
-Une famille donne un style ; l'idée fait qu'il appartient à ce projet. Pulse propose l'idée, à partir d'une simple phrase de description s'il n'a rien d'autre.
+Pulse proposes the idea, from a single descriptive sentence if it has nothing else.
 
-- **Ancrage** : ce que l'outil fait manipuler, et à qui. Prendre la première source qui donne une idée : ce que les documents ou l'entretien disent de particulier ; l'objet central et le geste principal (une tâche qu'on coche, un journal qu'on filtre) ; la situation d'usage (pressé, le soir, dix fois par jour) ; une image choisie pour cet objet (« un tableau de départs »), présentée comme un parti pris, jamais comme un fait sur la personne.
-- **Thèse** : l'ancrage et ce qu'il change à l'écran, puis la famille et le style qui servent. « Une tâche est une ligne qu'on raye : la liste occupe tout l'écran, ce qui est fait reste visible, barré (Technique, riche en données). »
-- **Test d'échange** : si la thèse tient encore pour un outil qui sert à autre chose, c'est un style, pas une idée : la réécrire.
-- **Décisions** : 4 au moins en vitrine, 2 en outil, tirées de l'ancrage : mise en page, typographie, couleur, forme, mouvement, mots.
-- **Signature** : un seul détail qu'on retient ; en outil, il est discret et utile au geste.
+- **Anchor** (« Ancrage »): what the tool has people handle, and whom. Take the first source that yields an idea: anything distinctive in the documents or the interview; the central object and main gesture (a task being checked off, a log being filtered); the usage situation (in a hurry, in the evening, ten times a day); an image chosen for this object (« un tableau de départs »), presented as a design stance, never as a fact about the user. The thesis says what the tool's object does on screen (« les lignes écartées pâlissent »), never a habit or scene the documents and the interview don't give (« on relit son journal comme un carnet », « pendant une panne »).
+- **Thesis** (« Thèse »): the anchor and what it changes on screen, then the family and style that serve it. « Une tâche est une ligne qu'on raye : la liste occupe tout l'écran, ce qui est fait reste visible, barré (Technique, riche en données). »
+- **Swap test**: if the thesis still holds for a tool with another purpose, it is a style, not an idea: rewrite it.
+- **Decisions** (« Décisions »): at least 4 in `vitrine`, 2 in `outil`, drawn from the anchor: layout, typography, color, shape, motion, words.
+- **Signature**: a single memorable detail; in `outil`, discreet and useful to the gesture.
 
-## Choisir une famille
+## Choose a family
 
-Partir des réponses de l'entretien. Recommander la famille de la ligne qui correspond le mieux, et proposer en alternative une famille d'une autre ligne.
+From the interview answers, recommend the family of the best-matching row, and as alternative a family from another row.
 
-| Format | Public | Personnalité | Famille recommandée |
+| Format | Audience | Personality | Recommended family |
 |---|---|---|---|
-| Contenus longs, magazine, récit | Lecteurs, grand public cultivé | Posée, exigeante | Éditoriale |
-| Logiciel en ligne, outil métier | Professionnels, décideurs | Sérieuse, digne de confiance | Moderne |
-| Outil pour développeurs, données | Techniciens | Précise, efficace | Technique |
-| Campagne, lancement, marque à part | Public à convaincre vite | Audacieuse, marquante | Affirmée |
-| Service grand public, communauté | Particuliers, familles | Chaleureuse, accessible | Chaleureuse |
+| Long content, magazine, story | Readers, cultured general public | Composed, demanding | Éditoriale |
+| Online software, business tool | Professionals, decision-makers | Serious, trustworthy | Moderne |
+| Developer tool, data | Technicians | Precise, efficient | Technique |
+| Campaign, launch, brand apart | Audience to convince fast | Bold, striking | Affirmée |
+| Consumer service, community | Individuals, families | Warm, accessible | Chaleureuse |
 
-Deux directions d'une même famille prennent deux styles différents.
+Two directions of the same family take two different styles.
 
 ## Éditoriale
 
-La typographie porte le design, comme dans un magazine.
-- **Registre habituel** : vitrine, ou outil de lecture.
-- **Couleur** : sobre avec une touche ; un fond blanc ou teinté dans la couleur de l'identité, un noir teinté, un accent profond.
-- **Typographie** : une police à empattements (avec de petits traits au bout des lettres), choisie hors des polices réflexes, pour les titres, en grand ; une police sans empattements pour le texte.
-- **Densité et forme** : confortable ; grilles asymétriques, grandes marges, images pleine largeur.
-- **Mouvement** : rare ; apparitions douces au défilement en vitrine.
-- **Références** : The Atlantic, Medium, le blog de Stripe.
+- **Usual register**: `vitrine`, or a reading `outil`.
+- **Color**: « Sobre avec une touche »; a white background or one tinted in the identity's color, a tinted black, a deep accent.
+- **Typography**: a serif, chosen outside the reflex fonts, for titles, large; a sans serif for the text.
+- **Density and shape**: comfortable; asymmetric grids, wide margins, full-width images.
+- **Motion**: rare; soft scroll reveals in `vitrine`.
+- **References**: The Atlantic, Medium, the Stripe blog.
 
-Styles :
-- **Page blanche éditoriale** : blanc dominant, titres à empattements, images en pleine largeur.
-- **Mise en page de magazine** : plusieurs colonnes, hiérarchie typographique forte.
-- **Essai long** : une seule colonne, un texte courant soigné, presque aucune couleur.
+Styles:
+- **Page blanche éditoriale**: dominant white, serif titles, full-width images.
+- **Mise en page de magazine**: several columns, strong typographic hierarchy.
+- **Essai long**: a single column, refined body text, almost no color.
 
 ## Moderne
 
-Un produit professionnel, fiable et efficace.
-- **Registre habituel** : outil, avec une page vitrine.
-- **Couleur** : sobre avec une touche pour le produit ; une couleur affirmée pour la vitrine ; neutres froids.
-- **Typographie** : une grotesque (sans empattements, aux formes simples et régulières), choisie hors des polices réflexes, pour tout ; une graisse (épaisseur du trait) plus forte pour les titres.
-- **Densité et forme** : normale ; grille stricte, espacements réguliers, composants prévisibles.
-- **Mouvement** : transitions nettes et courtes.
-- **Références** : Linear, Vercel, Notion.
+- **Usual register**: `outil`, with a `vitrine` page.
+- **Color**: « Sobre avec une touche » for the product; « Une couleur affirmée » for the `vitrine`; cold neutrals.
+- **Typography**: a grotesque, chosen outside the reflex fonts, for everything; a heavier weight (stroke thickness) for titles.
+- **Density and shape**: normal; strict grid, regular spacing, predictable components.
+- **Motion**: crisp, short transitions.
+- **References**: Linear, Vercel, Notion.
 
-Styles :
-- **Minimal net** : beaucoup d'espace, une seule couleur d'accent, aucune décoration.
-- **Grille suisse** : alignements stricts, contrastes francs, un accent rouge ou vif.
-- **Logiciel sombre haut de gamme** : mode sombre d'abord, fond teinté, un accent et ses nuances, surfaces en léger relief.
+Styles:
+- **Minimal net**: lots of space, a single accent color, no decoration.
+- **Grille suisse**: strict alignments, strong contrasts, a red or vivid accent.
+- **Logiciel sombre haut de gamme**: dark mode first, tinted background, an accent and its shades, slightly raised surfaces.
 
 ## Technique
 
-L'information d'abord, pour des personnes qui travaillent vite.
-- **Registre habituel** : outil.
-- **Couleur** : sobre avec une touche ; neutres presque sans teinte ; la couleur sert surtout aux rôles (succès, alerte, erreur).
-- **Typographie** : une grotesque pour l'interface ; une police à chasse fixe (chaque lettre a la même largeur) pour les codes, chiffres et identifiants.
-- **Densité et forme** : compacte ; tableaux denses, petits rayons.
-- **Mouvement** : minimal ; un fondu, un indicateur de chargement.
-- **Références** : GitHub, Warp, Grafana.
+- **Usual register**: `outil`.
+- **Color**: « Sobre avec une touche »; almost hueless neutrals; color mostly serves roles (success, warning, error).
+- **Typography**: a grotesque for the interface; a monospaced font for codes, numbers and identifiers.
+- **Density and shape**: compact; dense tables, small radii.
+- **Motion**: minimal; a fade, a loading indicator.
+- **References**: GitHub, Warp, Grafana.
 
-Styles :
-- **Terminal** : fond sombre, texte à chasse fixe, interface inspirée de la ligne de commande.
-- **Sombre pour développeurs** : mode sombre, accent froid, forte densité.
-- **Riche en données** : tableaux denses, couleurs de rôle seulement.
+Styles:
+- **Terminal**: dark background, monospaced text, interface inspired by the command line.
+- **Sombre pour développeurs**: dark mode, cold accent, high density.
+- **Riche en données**: dense tables, role colors only.
 
 ## Affirmée
 
-Un impact fort et une identité qu'on retient.
-- **Registre habituel** : vitrine.
-- **Couleur** : la couleur partout, ou une couleur affirmée ; contrastes extrêmes (noir, blanc, une couleur saturée).
-- **Typographie** : une grotesque très grasse ou étroite, en très grand, pour les titres.
-- **Densité et forme** : asymétrie voulue, grilles cassées, blocs pleins.
-- **Mouvement** : effets courts et nets ; en vitrine, le système de `regles-ui.md` § 6.
-- **Références** : Gumroad, Mailchimp, la page d'accueil de Figma.
-- Elle bouscule les conventions visuelles ; contrastes, focus et lisibilité restent ceux de `regles-ui.md` § 7.
+- **Usual register**: `vitrine`.
+- **Color**: « La couleur partout », or « Une couleur affirmée »; extreme contrasts (black, white, one saturated color).
+- **Typography**: a very bold or narrow grotesque, very large, for titles.
+- **Density and shape**: deliberate asymmetry, broken grids, solid blocks.
+- **Motion**: short, crisp effects; in `vitrine`, the system of `regles-ui.md` § 6.
+- **References**: Gumroad, Mailchimp, the Figma home page.
+- It shakes up visual conventions; contrast, focus and readability stay those of `regles-ui.md` § 7.
 
-Styles :
-- **Marque saturée** : une couleur très saturée couvre 40 à 60 % de la surface.
-- **Ouverture pleine couleur** : toute la première vue dans la couleur de la marque.
-- **Grille brutale** : grilles cassées, contrastes francs, typographie démesurée.
+Styles:
+- **Marque saturée**: a highly saturated color covers 40 to 60% of the surface.
+- **Ouverture pleine couleur**: the whole first view in the brand color.
+- **Grille brutale**: broken grids, strong contrasts, oversized typography.
 
 ## Chaleureuse
 
-Un service proche, accueillant, pour tout le monde.
-- **Registre habituel** : vitrine et outil grand public.
-- **Couleur** : plusieurs couleurs, ou une couleur affirmée ; tons francs et chaleureux, tirés de l'ancrage ; neutres teintés dans la même famille.
-- **Typographie** : une police arrondie ou humaniste (aux formes proches de l'écriture) pour les titres ; une sans empattements lisible pour le texte.
-- **Densité et forme** : confortable ; rayons généreux, illustrations ou photos de vraies personnes.
-- **Mouvement** : doux, qui s'arrête net sur sa position.
-- **Références** : Headspace, Duolingo, Airbnb.
+- **Usual register**: `vitrine` and consumer `outil`.
+- **Color**: « Plusieurs couleurs », or « Une couleur affirmée »; frank, warm tones drawn from the anchor; neutrals tinted in the same family.
+- **Typography**: a rounded or humanist font for titles; a readable sans serif for the text.
+- **Density and shape**: comfortable; generous radii, illustrations or photos of real people.
+- **Motion**: soft.
+- **References**: Headspace, Duolingo, Airbnb.
 
-Styles :
-- **Doux et chaud** : couleurs chaudes et douces, formes arrondies.
-- **Illustré et joueur** : illustrations sur mesure, icônes en couleur, mouvement léger.
-- **Nature** : tons de terre et verts sourds, choisis d'après la personnalité plutôt que d'après le secteur ; textures naturelles.
+Styles:
+- **Doux et chaud**: warm soft colors, rounded shapes.
+- **Illustré et joueur**: custom illustrations, colored icons, light motion.
+- **Nature**: earth tones and muted greens, chosen from the personality rather than the sector; natural textures.

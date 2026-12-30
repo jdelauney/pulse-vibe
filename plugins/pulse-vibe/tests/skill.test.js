@@ -364,10 +364,10 @@ test("regles-skills.md : K1 à K14, chacune avec son niveau, sa gravité et un a
   assert.deepStrictEqual(sections.map((s) => s.match(/^K\d+/)[0]), Array.from({ length: 14 }, (_, i) => `K${i + 1}`));
   for (const s of sections) {
     const id = s.match(/^K\d+/)[0];
-    assert.match(s, /\b(Universelle|universelle|Convention|convention)\b/, `${id} : niveau`);
-    assert.match(s, /(bloquant|à corriger|conseil)/, `${id} : gravité`);
-    assert.match(s, /\b(script|jugement)\b/, `${id} : vérification`);
-    assert.match(s, /^- Avant → après : .+ → .+$/m, `${id} : exemple`);
+    assert.match(s, /\b(universal|convention)\b/i, `${id} : niveau`);
+    assert.match(s, /(blocking|to fix|advice)/, `${id} : gravité`);
+    assert.match(s, /\b(script|judgment)\b/, `${id} : vérification`);
+    assert.match(s, /^- Before → after: .+ → .+$/m, `${id} : exemple`);
   }
 });
 
@@ -567,7 +567,7 @@ test("regles-skills.md : K5 rappelle --sans-communes dans Pulse ; K11 sépare l'
   const convention = corps.slice(corps.search(/Convention|convention/));
   assert.ok(corps.search(/Convention|convention/) > 0, "K11 : une partie convention dans le texte");
   assert.match(convention, /`model`/);
-  assert.match(convention, /seulement pour/);
+  assert.match(convention, /Use Bash only for/);
 });
 
 // ---------------------------------------------------------------- Correctifs du groupe B (audit-skill)
@@ -697,11 +697,11 @@ test("empreinte sur un très gros dossier : résumé sous 30 000 caractères, sk
 test("regles-skills.md, K7 : sortie de commande (fichier enregistré, aperçu), outil Read (2 000 lignes, ~25 000 jetons), injection, commandes citées", () => {
   const texte = fs.readFileSync(path.join(RACINE, "..", "pulse-skills", "references", "regles-skills.md"), "utf8");
   const k7 = texte.split(/^## /m).find((s) => s.startsWith("K7 "));
-  for (const attendu of [/aperçu/, /fichier enregistré/, /à corriger/, /outil Read/, /2 000 lignes/, /25 000 jetons/, /injection/, /citée/, /jugement/, /lu par le script seul/])
+  for (const attendu of [/shows a preview/, /saved file/, /to fix/, /Read tool/, /2,000 lines/, /25,000 tokens/, /injection/, /cited/, /judgment/, /lu par le script seul/])
     assert.match(k7, attendu, `K7 : ${attendu}`);
-  const bloquants = texte.match(/^- \*\*Bloquant\*\*[^\n]*/m)[0];
-  assert.match(bloquants, /fichier enregistré[^;]*\(K7\)|\(K7\)/);
-  assert.match(bloquants, /outil Read/, "la liste des bloquants suit K7");
+  const bloquants = texte.match(/^- \*\*(?:Bloquant|Blocking)\*\*[^\n]*/m)[0];
+  assert.match(bloquants, /\(K7\)/);
+  assert.match(bloquants, /Read tool/, "la liste des bloquants suit K7");
 });
 
 test("empreinte : chaque fichier d'une skill ou d'un agent, son empreinte (celle de git hash-object), sa taille et sa date ; sans Git", (t) => {

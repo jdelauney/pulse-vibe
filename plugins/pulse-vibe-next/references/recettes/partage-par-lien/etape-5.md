@@ -1,14 +1,14 @@
-### 5. La page publique du lien
+### 5. The link's public page
 
-La page `/partage/<jeton>` s'ouvre sans compte. Un lien inconnu, révoqué ou expiré affiche le même message : la page ne dit jamais si un jeton a existé.
+The `/partage/<jeton>` page opens without an account. An unknown, revoked or expired link shows the same message: the page never says whether a token existed.
 
-Elle reste hors des moteurs de recherche de trois façons :
+Three ways keep it out of search engines:
 
-- `robots: { index: false, follow: false }` dans ses métadonnées ;
-- l'en-tête `X-Robots-Tag: noindex` sur tout le préfixe `/partage/`, posé par `next.config.ts`, qui vaut aussi pour un fichier ou une image servis sous ce préfixe ;
-- la page est absente du sitemap et **absente de `robots.txt`** : un `Disallow: /partage/` publierait le préfixe et empêcherait les robots de lire le `noindex`.
+- `robots: { index: false, follow: false }` in its metadata;
+- the `X-Robots-Tag: noindex` header on the whole `/partage/` prefix, set by `next.config.ts`, which also covers a file or image served under it;
+- the page is absent from the sitemap and **absent from `robots.txt`**: a `Disallow: /partage/` would publish the prefix and keep robots from reading the `noindex`.
 
-`referrer: "no-referrer"` : un lien cliqué dans la facture n'envoie pas l'adresse de la page, donc pas le jeton, au site visité.
+`referrer: "no-referrer"`: a link clicked in the invoice does not send the page address, hence the token, to the visited site.
 
 <!-- fichier: src/features/partages/components/sections/facture-partagee.tsx -->
 ```tsx
@@ -70,7 +70,7 @@ export async function FacturePartageeContainer({
 }
 ```
 
-Avec Cache Components, la lecture se place **sous `<Suspense>`** : la page reste synchrone et passe la promesse `params` au container.
+With Cache Components, place the read **under `<Suspense>`**: the page stays synchronous and passes the `params` promise to the container.
 
 <!-- fichier: app/partage/[jeton]/page.tsx -->
 ```tsx
@@ -98,7 +98,7 @@ export default function PagePartage(props: PageProps<"/partage/[jeton]">) {
 }
 ```
 
-Dans `next.config.ts`, ajouter le préfixe à `cheminsNonIndexes` (en-tête `X-Robots-Tag`) :
+In `next.config.ts`, add the prefix to `cheminsNonIndexes` (`X-Robots-Tag` header):
 
 <!-- ajout: next.config.ts après: const cheminsNonIndexes: string[] = [ -->
 ```ts
@@ -106,7 +106,7 @@ Dans `next.config.ts`, ajouter le préfixe à `cheminsNonIndexes` (en-tête `X-R
   "/partage/:path*",
 ```
 
-Puis à `cheminsPrives` : sans cela, un cache partagé (hébergeur, proxy d'entreprise) garderait une copie de la page, lisible après la révocation.
+Then to `cheminsPrives`: otherwise a shared cache (host, company proxy) would keep a copy of the page, readable after revocation.
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts
@@ -114,4 +114,4 @@ Puis à `cheminsPrives` : sans cela, un cache partagé (hébergeur, proxy d'entr
   "/partage/:path*",
 ```
 
-Une image d'aperçu servie sous `/partage/` et affichée par un autre site (carte de partage d'une messagerie) demande aussi le préfixe dans `sourcesCrossOrigin`. Les factures n'en ont pas : rien à ajouter ici.
+A preview image served under `/partage/` and displayed by another site (a messaging app's share card) also needs the prefix in `sourcesCrossOrigin`. Invoices have none: nothing to add here.

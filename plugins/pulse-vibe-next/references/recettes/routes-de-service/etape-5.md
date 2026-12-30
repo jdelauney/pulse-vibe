@@ -1,8 +1,8 @@
-### 5. Le rafraîchissement du cache à la demande
+### 5. On-demand cache refresh
 
-Une page publique lue en cache (`"use cache"` et `cacheTag`, recette `seo`) se met à jour quand une action du site appelle `updateTag`. Quand le contenu change **ailleurs** (outil d'édition, import, script), l'outil qui l'a changé appelle cette route avec `REVALIDATION_SECRET`.
+A public page read from cache (`"use cache"` and `cacheTag`, `seo` recipe) updates when a site action calls `updateTag`. When the content changes **elsewhere** (editing tool, import, script), the tool that changed it calls this route with `REVALIDATION_SECRET`.
 
-La route accepte seulement les étiquettes de sa liste : un appelant ne vide pas tout le cache du site, et une étiquette inconnue répond 400. `revalidateTag(…, "max")` marque le contenu comme ancien ; la visite suivante reçoit encore l'ancien et lance la relecture ; celles d'après voient le nouveau.
+The route accepts only the tags on its list: a caller cannot clear the site's whole cache, and an unknown tag answers 400. `revalidateTag(…, "max")` marks the content as stale; the next visit still gets the old one and triggers the re-read; later visits see the new one.
 
 <!-- fichier: app/api/revalidation/route.ts -->
 ```ts
@@ -50,7 +50,7 @@ export async function POST(requete: Request) {
     "secret REVALIDATION_SECRET vérifié en temps constant (routes-de-service)",
 ```
 
-Appel depuis un script ou un autre service (le secret se lit dans une variable, jamais écrit en clair dans un fichier partagé) :
+Call from a script or another service (the secret is read from a variable, never written in clear in a shared file):
 
 ```bash
 curl -fsS -X POST "$SITE_URL/api/revalidation" \

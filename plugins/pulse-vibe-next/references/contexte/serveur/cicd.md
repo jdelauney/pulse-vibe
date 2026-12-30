@@ -1,1 +1,1 @@
-**Sortie autonome** (hébergement serveur), après les autres étapes : `npm run build` avec `PULSE_SORTIE=standalone` et `SKIP_ENV_VALIDATION=1` (la construction du serveur), puis `bash -n scripts/deployer.sh` (syntaxe du script de mise en ligne).
+**Standalone output** (serveur hosting), after the other steps: `npm run build` with `PULSE_SORTIE=standalone` and `SKIP_ENV_VALIDATION=1` (the server's build), then `bash -n scripts/deployer.sh` (syntax of the go-live script).

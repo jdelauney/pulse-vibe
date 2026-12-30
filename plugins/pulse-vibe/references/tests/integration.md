@@ -1,28 +1,28 @@
-# Tests d'intégration
+# Integration tests
 
-Un test d'intégration prouve que **plusieurs morceaux réels fonctionnent ensemble** : le code du projet avec sa base, ses fichiers, ses routes, sa configuration. Il donne plus de confiance qu'un test unitaire et coûte plus cher : on en écrit quelques-uns, ciblés (`tests/strategie.md` §1). Règles communes d'écriture : `tests/ecrire-un-test.md`, dont la préparation et le nettoyage (§9).
+An integration test proves that **several real parts work together**: the project's code with its database, files, routes, configuration. Write a few, targeted (`tests/strategie.md` §1). Common writing rules: `tests/ecrire-un-test.md`, including setup and cleanup (§9).
 
-## 1. Caractéristiques
+## 1. Characteristics
 
-- **Frontières du projet réelles** : base de test, fichiers temporaires, serveur du projet démarré en mode test. Quelques secondes par test.
-- **Services tiers doublés** (paiement, envoi d'e-mails, API externes) : faux serveur local ou doublure à la frontière. Un service tiers réel rendrait le test lent, payant et instable.
+- **Real project boundaries**: test database, temporary files, project server started in test mode. A few seconds per test.
+- **Third-party services doubled** (payment, email sending, external APIs): local fake server or test double at the boundary.
 
-## 2. Ce qu'on teste en intégration
+## 2. What to test in integration
 
-| Partie du code | Ce qu'on vérifie |
+| Part of the code | What to check |
 |---|---|
-| **Accès aux données** (dépôts, requêtes) | Enregistrement puis relecture, filtres et tris, transactions (tout ou rien), contraintes (unicité, champ obligatoire), cas d'erreur |
-| **Services externes** (adaptateurs d'API) | Traduction entre le format du service et les types du projet, erreurs renvoyées, délai dépassé, nouvelles tentatives |
-| **Points d'entrée serveur** (routes, actions serveur) | Validation des entrées, contrôle d'accès, réponse, codes d'erreur, contrôles S1–S13 de `qualite/securite-code.md` |
-| **Code exécuté côté serveur** | Avec la base de test et un utilisateur de test : un cas « connecté et autorisé », un cas « non connecté », un cas « pas le droit » |
-| **Configuration** | L'application démarre avec la configuration attendue, et refuse de démarrer quand un réglage obligatoire manque |
-| **Passage entre couches** | Une action complète côté serveur : entrée reçue → règle appliquée → donnée enregistrée → réponse |
-| **Accès aux données simple** (lire, créer, modifier, supprimer sans règle) | Un test du parcours suffit, sans test unitaire en plus |
+| **Data access** (repositories, queries) | Save then read back, filters and sorting, transactions (all or nothing), constraints (uniqueness, required field), error cases |
+| **External services** (API adapters) | Translation between the service's format and the project's types, returned errors, timeout, retries |
+| **Server entry points** (routes, server actions) | Input validation, access control, response, error codes, checks S1–S13 of `qualite/securite-code.md` |
+| **Server-side code** | With the test database and a test user: one "logged in and authorized" case, one "not logged in" case, one "no permission" case |
+| **Configuration** | The application starts with the expected configuration, and refuses to start when a required setting is missing |
+| **Crossing layers** | A complete server-side action: input received → rule applied → data saved → response |
+| **Simple data access** (read, create, update, delete without a rule) | One test of the journey is enough, with no extra unit test |
 
-## 3. Préparation, nettoyage et données
+## 3. Setup, cleanup and data
 
-- **Base de test dédiée**, distincte de toute base réelle ; ses accès viennent de la configuration de test, jamais d'un secret de production.
-- **Le SUT d'intégration** prépare les ressources et expose `cleanup()`, appelé après chaque test :
+- **Dedicated test database**, separate from any real one; its credentials come from the test configuration, never from a production secret.
+- **The integration SUT** prepares the resources and exposes `cleanup()`, called after each test:
 
 ```
 fonctionnalité "Inscription"
@@ -39,7 +39,7 @@ fonctionnalité "Inscription"
 
 fonction createIntegrationSut() :
   database = startTestDatabase()
-  emailService = spyEmailService()            // espion : service tiers doublé
+  emailService = spyEmailService()            // spy: doubled third-party service
   app = startApp({ database, emailService })
   RETOURNER {
     givenEmptyUserDatabase()       : database.clear("users")
@@ -51,16 +51,15 @@ fonction createIntegrationSut() :
   }
 ```
 
-Ici, deux assertions vérifient le même résultat (l'inscription réussie et ses deux effets) : c'est toujours un seul comportement (`tests/ecrire-un-test.md` §3).
 
-## 4. Pannes et erreurs
+## 4. Outages and errors
 
-Une frontière en panne se simule par une doublure qui échoue (`sut.givenDatabaseIsUnavailable()`) ; « Alors » vérifie le comportement prévu par la spec (erreur remontée, erreur journalisée). Cas à couvrir selon la spec : base indisponible, délai dépassé, réponse malformée d'un service tiers, nouvelle tentative puis abandon, valeur de repli.
+Simulate a boundary outage with a test double that fails (`sut.givenDatabaseIsUnavailable()`); « Alors » checks the behavior the spec provides for (error raised, error logged). Cases to cover according to the spec: database unavailable, timeout, malformed third-party response, retry then give up, fallback value.
 
-## 5. Liste de contrôle
+## 5. Checklist
 
-- [ ] Chaque test d'intégration prouve un assemblage qu'un test unitaire ne peut pas prouver.
-- [ ] Base de test dédiée, remise à zéro entre deux tests.
-- [ ] Services tiers doublés ; aucun appel réel vers l'extérieur.
-- [ ] Points d'entrée : cas autorisé, non connecté et refusé présents.
-- [ ] Ressources fermées après chaque test (connexions, serveurs, fichiers temporaires).
+- [ ] Each integration test proves an assembly that a unit test cannot prove.
+- [ ] Dedicated test database, reset between two tests.
+- [ ] Third-party services doubled; no real outside call.
+- [ ] Entry points: authorized, not logged in and refused cases present.
+- [ ] Resources closed after each test (connections, servers, temporary files).

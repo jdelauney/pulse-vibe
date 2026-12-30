@@ -1,84 +1,78 @@
-# Search Console : relier le site (une fois)
+# Search Console: link the site (once)
 
-> Procédure unique, suivie par `/pulse:search-console relier` (étapes 1a à 1g) et par `/pulse:seo lancer` (étapes 1a à 1e puis 1g). La personne fait chaque geste avec **son** compte ; Pulse guide une étape à la fois. Les libellés des interfaces changent souvent : guider d'après ce que la personne voit à l'écran et d'après l'aide officielle (règle 15).
+Followed by `/pulse:search-console relier` (steps 1a to 1g) and `/pulse:seo lancer` (1a to 1e then 1g). The user does each action with **their own** account, one step at a time. Interface labels change often: guide from what they see on screen and from the official help.
 
-## Avancement
+## Progress
 
-Noter chaque étape dès qu'elle est faite, dans la section « Référencement » de `docs/technical.md` (la créer si elle manque) : les deux commandes y lisent l'avancement. Tant que la propriété n'est pas vérifiée, la ligne « Search Console » garde « à relier », suivi des étapes faites : « à relier – préfixe d'URL `https://…/` ajouté le … ; balise posée dans `<fichier>` le … ; vérification à faire », ou « à relier – domaine `sc-domain:…` ; TXT ajouté le … ; vérification DNS en attente ». Avec cette ligne, `/pulse:search-console` sans argument reprend la liaison, et `/pulse:status` la signale.
+Record each step as soon as it is done, in the « Référencement » section of `docs/technical.md` (create it if missing): both commands read progress there. Until the property is verified, the « Search Console » line keeps « à relier », followed by the steps done: « à relier – préfixe d'URL `https://…/` ajouté le … ; balise posée dans `<fichier>` le … ; vérification à faire », or « à relier – domaine `sc-domain:…` ; TXT ajouté le … ; vérification DNS en attente ». 
 
-À la reprise, relire cette section et sauter chaque étape notée comme faite (« déjà fait le … ») :
-- balise déjà dans le code (1b) : passer directement à la preuve `pulse-aidd sonder <adresse> --texte "google-site-verification"`, puis à « Vérifier » ; si la preuve échoue, revenir à la mise en ligne ;
-- vérification DNS en attente (1c) : reprendre à « Vérifier » ; tant qu'elle échoue, 1d, 1e et 1g attendent une propriété vérifiée.
+On resuming, reread this section and skip each step recorded as done (« déjà fait le … »):
+- tag already in the code (1b): go straight to the proof `pulse-aidd sonder <adresse> --texte "google-site-verification"`, then to « Vérifier »; if the proof fails, return to the go-live;
+- DNS verification pending (1c): resume at « Vérifier »; as long as it fails, 1d, 1e and 1g wait for a verified property.
 
-## 1a. Choisir le type de propriété
+## 1a. Choose the property type
 
-- Adresse sur un sous-domaine d'hébergeur (`*.vercel.app`, `*.netlify.app`…), dont le DNS appartient à l'hébergeur → **préfixe d'URL** (`https://<adresse>/`) vérifié par **balise meta** (1b). Il couvre seulement les adresses qui commencent exactement par ce préfixe, protocole et `www` compris : déclarer l'adresse **réellement servie après redirection** (`https://www.` et `https://` font deux propriétés différentes).
-- Domaine personnel → **propriété de domaine** (`sc-domain:exemple.fr`, tous les sous-domaines et protocoles), vérifiée par **enregistrement DNS** TXT seulement (1c). Trouver où est géré le DNS : chez l'hébergeur ou chez le registraire (la société où le nom de domaine a été acheté) ; si `docs/technical.md` ne le dit pas, demander à la personne.
-- Personne bloquée sur le DNS → repli sur le préfixe d'URL avec balise meta (1b), en expliquant que la propriété ne couvrira que cette adresse exacte.
+- Address on a host's subdomain (`*.vercel.app`, `*.netlify.app`…), whose DNS belongs to the host → **URL prefix** (`https://<adresse>/`) verified by **meta tag** (1b). It covers only the addresses starting with exactly this prefix, protocol and `www` included: declare the address **actually served after redirection** (`https://www.` and `https://` are two different properties).
+- Own domain → **domain property** (`sc-domain:exemple.fr`, all subdomains and protocols), verified by TXT **DNS record** only (1c). Find where the DNS is managed: at the host or at the registrar (the company where the domain name was bought); if `docs/technical.md` does not say, ask the user.
+- User stuck on DNS → fall back to the URL prefix with meta tag (1b), explaining that the property will cover only this exact address.
 
-La personne ouvre Search Console (search.google.com/search-console) avec son compte Google, choisit « Ajouter une propriété » et le type retenu.
+The user opens search.google.com/search-console, chooses « Ajouter une propriété » and the selected type.
 
-Partage de la propriété (« Utilisateurs et autorisations » : propriétaire, utilisateur complet ou restreint) : seul un propriétaire peut le faire, une fois la propriété vérifiée. Vérifier d'abord, partager ensuite.
+Sharing the property (« Utilisateurs et autorisations »: owner, full or restricted user): only an owner can do it, once the property is verified. Verify first, share afterwards.
 
-## 1b. Balise meta (préfixe d'URL)
+## 1b. Meta tag (URL prefix)
 
-1. La personne copie **le contenu** de la balise que montre Search Console et le colle ici. Lui dire que ce code est public : il s'écrit dans le code du site et s'enregistre dans Git.
-2. L'écrire à l'endroit indiqué par le pack de pile ; sans pack, dans le `<head>` de la page d'accueil, d'après la documentation officielle de la technologie retenue.
-3. Enregistrer et mettre en ligne comme le dit la commande en cours, puis prouver que la balise est servie : `pulse-aidd sonder <adresse> --texte "google-site-verification"`.
-4. Une fois la preuve obtenue, la personne clique « Vérifier ». Expliquer que la balise reste en place pour toujours : si elle disparaît, la propriété se perd après un délai de grâce.
+1. The user copies **the content** of the tag shown by Search Console and pastes it here. Tell them this code is public (site's code, Git).
+2. Write it where the stack pack says; without a pack, in the `<head>` of the home page, per the official documentation of the chosen technology.
+3. Commit and put online as the current command says, then prove the tag is served: `pulse-aidd sonder <adresse> --texte "google-site-verification"`.
+4. Once proven, the user clicks « Vérifier ». Explain that the tag stays in place forever: if it disappears, the property is lost after a grace period.
 
-## 1c. Enregistrement DNS (domaine)
+## 1c. DNS record (domain)
 
-1. La personne copie la valeur TXT que montre Search Console (elle n'est pas secrète).
-2. DNS chez l'hébergeur : suivre les consignes du pack de pile s'il y en a un (tableau de bord, ou commande de l'hébergeur avec l'accord de la personne). DNS chez le registraire : guider pas à pas d'après sa documentation officielle.
-3. La propagation peut prendre jusqu'à 24 heures. Si « Vérifier » échoue, noter l'étape en attente comme le dit la commande en cours, et proposer de reprendre plus tard avec `/pulse:search-console relier`.
+1. The user copies the TXT value shown by Search Console (it is not secret).
+2. DNS at the host: follow the stack pack's instructions if there is one (dashboard, or host command with the user's approval). DNS at the registrar: guide step by step from its official documentation.
+3. Propagation can take up to 24 hours. If « Vérifier » fails, record the step as pending as the current command says, and suggest resuming later with `/pulse:search-console relier`.
 
 ## 1d. Sitemap
 
-1. `pulse-aidd sonder <adresse>/sitemap.xml --texte "<urlset"` (ou `"<sitemapindex"`) : le sitemap est servi. Lire quelques adresses et vérifier qu'elles portent **le domaine définitif** (ni adresse de prévisualisation, ni exemple recopié). Si le sitemap est absent ou faux : proposer `/pulse:seo bases`, puis revenir ici.
-2. `pulse-aidd sonder <adresse>/robots.txt --texte "Sitemap:"` : la ligne `Sitemap: https://…/sitemap.xml` est présente ; sinon proposer de l'ajouter.
-3. La personne déclare le sitemap dans Search Console (Sitemaps → adresse → Envoyer). Statut attendu : « Réussi » (parfois après quelques heures). Une déclaration reste une indication pour Google, pas un ordre ; le nombre d'adresses « découvertes » ne dit pas combien sont indexées.
+1. `pulse-aidd sonder <adresse>/sitemap.xml --texte "<urlset"` (or `"<sitemapindex"`): the sitemap is served. Read a few addresses and check that they carry **the final domain** (no preview address, no copied example). If the sitemap is absent or wrong: suggest `/pulse:seo bases`, then return here.
+2. `pulse-aidd sonder <adresse>/robots.txt --texte "Sitemap:"`: the line `Sitemap: https://…/sitemap.xml` is present; otherwise suggest adding it.
+3. The user declares the sitemap in Search Console (Sitemaps → address → Envoyer). Expected status: « Réussi » (sometimes after a few hours). A declaration is a hint, not an order; the number of « découvertes » addresses does not tell how many are indexed.
 
 ## 1e. Bing
 
-1. Proposer l'import dans Bing Webmaster Tools (deux minutes, juste après la vérification Google) : bing.com/webmasters → connexion → Mes sites → importer depuis Google Search Console. Les sites importés sont vérifiés d'office, leurs sitemaps repris. Sans import : balise meta `msvalidate.01`, fichier `BingSiteAuth.xml` ou DNS.
-2. Signaler le rapport **AI Performance** (aperçu public depuis le 2026-02-10) : nombre de citations du site dans Microsoft Copilot et les résumés IA de Bing, pages citées, requêtes d'ancrage ; ni clics ni classement. À regarder dans l'interface.
-3. **IndexNow** (facultatif, si le pack de pile le propose) : un envoi qui prévient Bing, Yandex, Seznam, Naver, Yep, Internet Archive et Amazonbot qu'une page a changé ; Google n'y participe pas. La clé est publique par conception (fichier `<clé>.txt` servi par le site). L'envoi se fait **après** la mise en ligne prouvée par `pulse-aidd sonder`. Réponse 422 : hôte ou clé incorrects (une erreur de configuration à corriger) ; 429 : trop d'envois.
+1. Suggest the import into Bing Webmaster Tools (two minutes, right after the Google verification): bing.com/webmasters → sign in → Mes sites → import from Google Search Console. Imported sites are verified automatically, their sitemaps carried over. Without import: meta tag `msvalidate.01`, file `BingSiteAuth.xml` or DNS.
+2. Mention the **AI Performance** report (public preview since 2026-02-10): number of citations of the site in Microsoft Copilot and Bing's AI summaries, cited pages, grounding queries; no clicks or ranking. To view in the interface.
+3. **IndexNow** (optional, if the stack pack offers it): one submission tells Bing, Yandex, Seznam, Naver, Yep, Internet Archive and Amazonbot that a page changed; Google does not take part. The key is public by design (file `<clé>.txt` served by the site). Submit **after** the go-live is proven by `pulse-aidd sonder`. Response 422: wrong host or key (a configuration error to fix); 429: too many submissions.
 
-## 1f. Accès aux données pour Pulse (facultatif)
+## 1f. Data access for Pulse (optional)
 
-Présenter les trois réponses (AskUserQuestion) :
+Present the three answers (AskUserQuestion):
 
-- « Un fichier exporté de Search Console, quand vous voulez un rapport (Recommandé pour commencer) » : aucun secret, rien à installer ;
-- « Connexion Google en lecture seule » : rapport sans export manuel, avec sitemap et inspection ; demande une configuration d'environ 15 minutes dans la console Google Cloud ;
+- « Un fichier exporté de Search Console, quand vous voulez un rapport (Recommandé pour commencer) »: no secret, nothing to install;
+- « Connexion Google en lecture seule »: report without manual export, with sitemap and inspection; requires about 15 minutes of configuration in the Google Cloud console;
 - « Plus tard ».
 
-**Connexion choisie.** Les droits sont exactement ceux de la personne, en lecture seule ; aucun compte technique à ajouter dans Search Console, aucune clé privée. Guider la personne, une étape à la fois (relire les libellés sur la documentation Google au moment de le faire) :
+**Connection chosen.** The rights are exactly the user's, read-only; no technical account to add in Search Console, no private key. Guide the user, one step at a time (reread the labels in the Google documentation when doing it):
 
-1. Console Google Cloud : créer un projet à elle ; activer « Google Search Console API ».
-2. Google Auth Platform : configurer l'écran de consentement. Audience **Externe** (compte Gmail) ou **Interne** (compte Google Workspace : aucun avertissement, aucune limite). Ajouter son propre compte comme utilisateur de test.
-3. Accès aux données : ajouter la seule portée `https://www.googleapis.com/auth/webmasters.readonly`.
-4. Clients → créer un client de type **Application de bureau** → télécharger le JSON (`client_secret_….json`).
-5. Publier l'application (**En production**). Demander **le chemin** du fichier téléchargé, jamais son contenu, puis lancer `pulse-aidd search-console connecter --client <chemin>`. Le navigateur s'ouvre sur l'écran Google ; la personne choisit son compte et clique « Autoriser ». Le script range l'accès dans le dossier de configuration de la personne, hors du projet.
-6. Lancer `pulse-aidd search-console proprietes` : il montre les propriétés visibles. Dire ensuite que le fichier téléchargé peut être supprimé.
+1. Google Cloud console: create a project of their own; enable « Google Search Console API ».
+2. Google Auth Platform: configure the consent screen. Audience **Externe** (Gmail account) or **Interne** (Google Workspace account: no warning, no limit). Add their own account as a test user.
+3. Data access: add the single scope `https://www.googleapis.com/auth/webmasters.readonly`.
+4. Clients → create a client of type **Application de bureau** → download the JSON (`client_secret_….json`).
+5. Publish the application (**En production**). Ask for **the path** of the downloaded file, never its content, then run `pulse-aidd search-console connecter --client <chemin>`. The browser opens on the Google screen; the user chooses their account and clicks « Autoriser ». The script stores the access in the user's configuration folder, outside the project.
+6. Run `pulse-aidd search-console proprietes`: it shows the visible properties. Then say that the downloaded file can be deleted.
 
-Pourquoi publier : en statut « Testing » avec une audience Externe, Google limite l'accès durable à **7 jours** (developers.google.com/identity/protocols/oauth2, màj 2026-05-26) ; il faudrait se reconnecter chaque semaine. Une application à usage personnel (moins de 100 utilisateurs) est dispensée de vérification (support.google.com/cloud/answer/13464323). ⚠️ à vérifier : le classement de `webmasters.readonly` (sensible ou non) n'est publié dans aucune documentation officielle consultée ; si la console la classe « sensible », l'écran « Google n'a pas validé cette application » apparaît à la connexion ; la personne peut continuer (« Paramètres avancés » → « Accéder à … »), car c'est sa propre application. La console affiche la catégorie de la portée à l'étape 3.
+Why publish: in « Testing » status with an Externe audience, Google limits lasting access to **7 days**; the user would have to reconnect every week. A personal-use application (fewer than 100 users) is exempt from verification. If the console classes the scope as « sensible » (shown at step 3; ⚠️ to verify: not published), the screen « Google n'a pas validé cette application » appears at sign-in; the user can continue (« Paramètres avancés » → « Accéder à … »): it is their own application.
 
-Où va l'accès, combien de temps il dure, comment le retirer : « Connexion enregistrée » de `pulse-aidd reference search-console/search-console.md`.
+Where the access goes, how long it lasts, how to remove it: "Saved connection" in `pulse-aidd reference search-console/search-console.md`.
 
-**Pour aller plus loin : compte de service** (automatisation seulement, par exemple un rapport mensuel en CI) :
-- seulement si l'organisation Google Cloud autorise les clés de compte de service (bloquées par défaut dans les organisations créées depuis le 2024-05-03) ;
-- ajouté dans Search Console comme utilisateur **restreint** (ou complet si l'inspection l'exige), jamais propriétaire ;
-- la clé va dans un secret de la CI, désignée par la variable `PULSE_GSC_COMPTE_SERVICE` (chemin du fichier) ; renouvelée chaque année.
+**Going further: service account** (automation only, for example a monthly report in CI):
+- only if the Google Cloud organization allows service account keys (blocked by default in organizations created since 2024-05-03);
+- added in Search Console as a **restricted** user (or full if inspection requires it), never owner;
+- the key goes in a CI secret, designated by the variable `PULSE_GSC_COMPTE_SERVICE` (file path); renewed every year.
 
-## 1g. Noter
+## 1g. Record
 
-Compléter la section « Référencement » de `docs/technical.md` : la ligne « Search Console » passe de « à relier » à la propriété vérifiée, avec sa méthode de vérification et sa date ; puis l'emplacement de la balise, le sitemap, Bing, le mode d'accès choisi et le dossier des rapports. Proposer `/pulse:memory retenir "balise de vérification Google à garder dans <fichier>"` si une balise a été posée.
+Complete the « Référencement » section of `docs/technical.md`: the « Search Console » line goes from « à relier » to the verified property, with its verification method and date; then the tag's location, the sitemap, Bing, the chosen access mode and the reports folder. Suggest `/pulse:memory retenir "balise de vérification Google à garder dans <fichier>"` if a tag was placed.
 
-Clore avec le calendrier : premières données dans 2 à 3 jours, premier vrai rapport dans 28 jours (`/pulse:search-console lire`).
-
-## Sources (consultées le 2026-10-07)
-
-- Aide Search Console : vérification (answer/9008080), propriétés (answer/34592), droits (answer/7687615).
-- OAuth 2.0 Google (màj 2026-05-26) ; applications natives (màj 2026-09-14) ; exceptions à la vérification (support.google.com/cloud/answer/13464323) ; applications non vérifiées (answer/7454865).
-- Bing : vérification et import (bing.com/webmasters/help), blog Bing Webmaster (2026-02-10) ; indexnow.org/documentation.
+Close with the calendar: first data in 2 to 3 days, first real report in 28 days (`/pulse:search-console lire`).

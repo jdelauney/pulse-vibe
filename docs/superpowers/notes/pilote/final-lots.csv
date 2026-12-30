@@ -1,0 +1,136 @@
+﻿Série;Cas;Version;Essais;Entrée hors cache;Sortie;Cache lu;Cache écrit;Total moyen;Appels moyens;Sous-agents moyens;Essais sans échec automatique;Contrôles en échec;Essais refusés par le juge
+L0-divers;readme-fin-us;francais;2;33;5272;938177;51442;994924;24;0;2;;0
+L0-divers;realisation-boucle;francais;2;35614;164052;9122656;685716;10008039;306;22;2;;0
+L0-divers;ui-maquettes;francais;2;126;106658;3754830;295184;4156798;116;3;2;;0
+L0-divers;ui-vitrine-sans-image;francais;2;143;146843;6573440;331053;7051480;136;2;2;;0
+L0-echecs-a;menage-fichier-essai;687743cf;3;27;4653;750717;49637;805034;18;0;2;enregistre;0
+L0-echecs-a;menage-fichier-essai;francais;3;29;4796;788171;50028;843023;17;0;3;;0
+L0-echecs-a;menage-fin-us;687743cf;3;37;11210;865225;101723;978195;30;2;3;;0
+L0-echecs-a;menage-fin-us;francais;3;23;6118;603155;70012;679307;19;1;2;essais-vides menage-lance;0
+L0-echecs-a;nouveau-documents-depart;687743cf;3;9;2093;192783;48456;243341;4;0;3;;2
+L0-echecs-a;nouveau-documents-depart;francais;3;8;1998;174059;48347;224412;4;0;3;;3
+L0-echecs-a;overview-visite;687743cf;3;21;5114;465534;40368;511037;11;0;3;;3
+L0-echecs-a;overview-visite;francais;3;23;5987;541261;41653;588925;12;0;3;;3
+L0-echecs-b;implement-tache-coulisses;687743cf;2;90;26500;1709042;156982;1892614;64;4;2;;0
+L0-echecs-b;implement-tache-coulisses;francais;2;85;27516;1823371;170410;2021382;70;4;2;;1
+L0-echecs-b;overview-base;687743cf;2;24;10053;655462;56708;722246;12;0;2;;2
+L0-echecs-b;overview-base;francais;2;19;9473;496292;56028;561812;11;0;2;;2
+L0-echecs-b;securiser-ancien-projet;687743cf;2;106;29851;3179387;160557;3369901;88;3;1;route-protegee;0
+L0-echecs-b;securiser-ancien-projet;francais;2;98;27512;2777398;144884;2949893;80;3;2;;0
+L0-echecs-b;ui-critique-juges;687743cf;2;49;31856;997021;172008;1200934;65;3;2;;0
+L0-echecs-b;ui-critique-juges;francais;2;51;32575;1051184;174038;1257848;64;3;2;;0
+L0-lourds;fix-regression;francais;2;45;13504;837134;100479;951162;34;4;2;;0
+L0-lourds;fix-tache-finie;francais;2;43;15071;777942;105616;898672;38;4;2;;0
+L0-lourds;memoire-piege-next;francais;2;41;15910;1159106;120228;1295284;38;2;1;colonne-entiere migration;0
+L0-lourds;relecture-defaut;francais;2;68;25286;1351406;108710;1485468;49;2;2;;0
+L0-lourds;securite-audit;francais;2;39;20576;786928;105948;913490;34;1;2;;0
+L0-lourds;ui-audit-ecran;francais;2;50;34190;985844;169510;1189594;53;3;2;;0
+L0-plan;plan-composants;687743cf;3;20;22026;676022;78584;776651;19;0;3;;0
+L0-plan;plan-composants;francais;3;23;17438;828198;75279;920938;22;0;3;;0
+L0-plan;plan-controle;687743cf;3;18;11994;568781;68280;649073;17;0;3;;0
+L0-plan;plan-controle;francais;3;19;12395;635565;69806;717786;18;0;3;;2
+L0-plan;plan-ecart;687743cf;3;35;6189;1029058;53077;1088359;27;0;3;;0
+L0-plan;plan-ecart;francais;3;32;5438;910520;51579;967569;24;0;3;;0
+L0-real;implement-tache;francais;2;71;27107;1876720;172692;2076590;63;3;2;;0
+L0-real;relecture-experience;francais;2;32868;35760;2431304;185616;2685548;79;6;2;;0
+L0-real;relecture-simplicite;francais;2;32833;25866;1990466;156300;2205465;56;4;2;;0
+L0-spec;spec-zone-ombre;687743cf;4;14;9070;377403;53283;439770;13;0;4;;1
+L0-spec;spec-zone-ombre;francais;4;16;9441;427694;53602;490752;12;0;4;;0
+L0-ui;ui-identite-sans-reference;687743cf;3;66;29378;1264427;129543;1423414;49;2;3;;1
+L0-ui;ui-identite-sans-reference;francais;3;66;27873;1296072;140119;1464130;50;2;3;;0
+L1-spec;spec-zone-ombre;anglais;4;15;9638;399834;54783;464270;14;0;4;;1
+L11;implement-tache;anglais;2;77;26523;1699782;158015;1884398;68;3;2;;0
+L11;menage-fin-us;anglais;2;27;8658;651587;73442;733714;22;1;1;essais-vides menage-lance;0
+L11;plan-composants;anglais;2;16;28822;467136;79670;575644;16;0;2;;0
+L11;plan-controle;anglais;2;14;13150;359298;63234;435696;13;0;2;;0
+L11;realisation-boucle;anglais;2;2769;151204;8669632;625086;9448692;304;24;2;;0
+L11;spec-zone-ombre;anglais;2;10;8987;216052;52753;277802;8;0;2;;0
+L12;menage-fin-us;anglais;2;46;12657;931834;90876;1035413;34;2;2;;0
+L12;realisation-boucle;anglais;2;2724;183232;10882897;676716;11745570;358;20;2;;0
+L12c;implement-tache;anglais;2;57;18184;1312784;118929;1449954;48;2;1;rouge-confirme vert-confirme;1
+L12c;realisation-boucle;anglais;2;2936;168282;9309848;646229;10127295;322;24;2;;0
+L13-130;implement-tache;anglais;3;1768;22215;1366154;144289;1534426;58;2;2;rouge-confirme vert-confirme;0
+L13-130;realisation-boucle;anglais;3;12906;162477;7580722;728872;8484976;317;25;1;lecture-entiere;0
+L14;implement-tache;anglais;3;89;30918;1817868;154169;2003044;74;3;3;;0
+L14;realisation-boucle;anglais;3;2642;184457;10713076;695018;11595193;361;27;2;lecture-entiere;1
+L14;relecture-fabrique;anglais;3;62;24424;1149800;108066;1282352;50;2;3;;0
+L14;relecture-simplicite;anglais;3;9;1404;197035;41142;239590;6;0;0;agent rapport;3
+L15;realisation-boucle;anglais;3;2031;147354;9210359;544876;9904621;307;21;3;;0
+L15;relecture-experience;anglais;3;93;31773;1840832;170247;2042946;74;6;3;;0
+L15;relecture-simplicite;anglais;3;73;23368;1433286;125178;1581904;61;4;2;rapport;0
+L16;menage-fin-us;anglais;3;45;12821;939462;77657;1029986;35;2;3;;0
+L17;implement-tache;anglais;2;83;27062;1632690;152478;1812312;71;3;2;;0
+L17;plan-composants;anglais;2;16;31176;465156;88044;584392;14;0;2;;0
+L18;relecture-defaut;anglais;2;47;20840;731274;94582;846744;42;2;2;;0
+L18;relecture-fabrique;anglais;2;58;25388;1049763;99245;1174454;48;2;2;;0
+L19;implement-tache;anglais;2;76;26318;1745500;148582;1920475;70;3;2;;0
+L19;relecture-experience;anglais;2;92;30437;2312566;148103;2491198;84;4;2;;0
+L2;menage-fichier-essai;anglais;3;31;5629;874732;51714;932106;31;0;3;;0
+L2;menage-fin-us;anglais;3;41;13077;1056115;107225;1176459;35;2;2;essais-vides menage-lance;0
+L2;plan-composants;anglais;3;14;27435;476166;84983;588598;17;0;3;;0
+L2;plan-controle;anglais;3;12;12810;371611;69526;453960;13;0;3;;2
+L2;plan-ecart;anglais;3;31;6847;884902;52964;944744;32;0;3;;0
+L2;spec-zone-ombre;anglais;3;11;8979;288124;52568;349683;9;0;3;;0
+L20;menage-fin-us;anglais;2;44;12077;878083;74299;964503;36;2;2;;0
+L20;relecture-simplicite;anglais;2;83;27062;1707910;150580;1885634;74;5;2;;0
+L21-agents;memoire-compacter;anglais;1;22;8786;285631;80407;374846;18;1;1;;0
+L21-agents;ui-audit-ecran;anglais;1;42;33855;686561;174919;895377;61;3;1;;0
+L21-agents;ui-critique-juges;anglais;1;46;31051;737262;158307;926666;71;3;1;;0
+L22;realisation-boucle;anglais;4;4420;136597;8789586;567034;9497638;311;22;4;;0
+L3;menage-fichier-essai;anglais;3;29;5595;822944;51999;880566;27;0;3;;0
+L3;nouveau-documents-depart;anglais;3;8;2191;177930;43986;224115;5;0;3;;0
+L3;overview-base;anglais;3;23;9614;612147;56244;678028;12;0;3;;3
+L3;overview-visite;anglais;3;23;5493;537526;40847;583889;12;0;3;;3
+L3;plan-controle;anglais;3;12;13209;372077;70000;455297;12;0;3;;0
+L3;plan-ecart;anglais;3;27;5220;767626;51081;823955;25;0;3;;0
+L4;menage-fichier-essai;anglais;3;25;4963;701485;50858;757331;18;0;0;controle;0
+L4;menage-fin-us;anglais;3;37;12175;932188;106848;1051248;28;2;1;essais-vides menage-lance;0
+L4;overview-base;anglais;3;23;9794;635360;56603;701780;12;0;3;;3
+L4;overview-visite;anglais;3;24;6528;562865;42292;611710;12;0;3;;3
+L4;plan-ecart;anglais;3;27;4567;755884;50206;810684;20;0;0;controle;0
+L4;readme-fin-us;anglais;3;27;5234;785524;50996;841781;21;0;3;;0
+L4;ui-identite-sans-reference;anglais;3;33;24466;627627;120908;773034;37;2;3;;2
+L4-maquettes;ui-maquettes;anglais;2;90;102720;2628698;292994;3024502;109;3;2;;0
+L4-maquettes;ui-vitrine-sans-image;anglais;2;103;138120;4678590;315790;5132604;141;2;2;;0
+L5;implement-tache;anglais;2;86;31034;2255740;183000;2469860;75;4;2;;1
+L5;menage-fichier-essai;anglais;2;22;5726;620851;51911;678510;24;0;2;;0
+L5;menage-fin-us;anglais;2;40;13148;1059615;113522;1186325;34;2;1;essais-vides menage-lance;0
+L5;plan-ecart;anglais;2;20;5094;553160;50862;609136;20;0;2;;0
+L5;realisation-boucle;anglais;2;36246;136556;8649454;621728;9443982;288;21;2;;0
+L5;relecture-experience;anglais;2;6;1061;137994;52365;191426;4;0;0;agent rapport;2
+L5;relecture-simplicite;anglais;2;7;1287;170860;52839;224993;5;0;0;agent rapport;1
+L6;menage-fin-us;anglais;2;47;12170;1328324;100038;1440580;33;2;2;;0
+L6;overview-base;anglais;2;23;10297;625710;57164;693194;12;0;2;;0
+L6;overview-visite;anglais;2;24;5304;552388;40852;598569;12;0;2;;0
+L6;relecture-experience;anglais;2;32865;34650;2932761;195728;3196004;79;6;2;;0
+L6;relecture-simplicite;anglais;2;32859;34206;2617500;185394;2869959;88;5;2;;0
+L6;ui-identite-sans-reference;anglais;2;31;24667;585375;124004;734078;36;2;2;;0
+L6-tech;tech-existant;687743cf;2;29;10958;874434;60943;946364;28;0;2;;1
+L6-tech;tech-existant;francais;2;28;10556;828146;59024;897754;26;0;2;;2
+L6-tech;tech-existant;anglais;2;28;11042;845528;60754;917353;29;0;2;;2
+L6-tech;tech-existant-next;687743cf;2;36;14434;1351488;85542;1451500;39;0;2;;1
+L6-tech;tech-existant-next;francais;2;39;16123;1473011;83386;1572559;40;0;2;;0
+L6-tech;tech-existant-next;anglais;2;32;14960;1160994;82118;1258104;40;0;2;;0
+L6-tech;tech-neuf;687743cf;2;14478;17510;835109;126523;993620;41;3;2;;0
+L6-tech;tech-neuf;francais;2;33502;17433;799655;127152;977742;46;3;2;;1
+L6-tech;tech-neuf;anglais;2;7068;15334;816877;125553;964832;40;3;2;;2
+L6-tech;tech-neuf-next;687743cf;2;31;10812;636816;105592;753252;32;2;2;;0
+L6-tech;tech-neuf-next;francais;2;12278;10236;657578;98513;778606;28;1;2;;0
+L6-tech;tech-neuf-next;anglais;2;12284;11080;549796;106802;679961;30;2;2;;0
+L7;fix-regression;anglais;2;48;14927;849089;113924;977988;38;4;2;;0
+L7;fix-tache-finie;anglais;2;57;17153;1102904;111260;1231375;44;4;2;;0
+L7;implement-tache;anglais;2;92;30677;2334700;172264;2537733;72;4;2;;0
+L7;memoire-piege-next;anglais;2;41;16229;1132714;117558;1266542;39;2;1;colonne-entiere migration;0
+L7;realisation-boucle;anglais;2;23580;191596;10269751;841892;11326820;376;30;1;lecture-entiere;0
+L7;relecture-defaut;anglais;2;48;19704;759020;102543;881314;36;2;2;;0
+L8;implement-tache;anglais;3;38;14109;1070856;115404;1200407;40;1;1;rouge-confirme vert-confirme;2
+L8;memoire-piege-next;anglais;3;76;25779;1905793;178548;2110196;63;4;3;;0
+L8;realisation-boucle;anglais;3;26060;156845;8647072;692881;9522858;307;24;2;lecture-entiere;0
+REJEU;overview-ecarts;anglais;3;6;684;91039;27253;118982;3;0;3;;0
+REJEU;relecture-simplicite;anglais;3;55;20645;964317;126181;1111197;53;3;3;;0
+REJEU2;menage-fichier-essai;francais;2;32;6517;924920;53698;985167;26;0;2;;0
+REJEU2;menage-fichier-essai;anglais;2;19;5745;476214;45588;527566;22;0;2;;0
+REJEU2;relecture-simplicite-propre;francais;2;32828;22702;1704842;141291;1901664;52;3;2;;0
+REJEU2;relecture-simplicite-propre;anglais;2;64;20517;1410352;114308;1545241;56;3;2;;0
+REJEU2;statut-prochaine-etape;francais;2;4;1652;59435;34487;95578;1;0;2;;0
+REJEU2;statut-prochaine-etape;anglais;2;4;1575;56066;31090;88736;1;0;2;;0

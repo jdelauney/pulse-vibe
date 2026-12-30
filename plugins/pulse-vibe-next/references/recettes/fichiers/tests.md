@@ -1,7 +1,7 @@
 
-### Unitaires
+### Unit
 
-Les règles et les use-cases s'essaient sans base ni réseau : le repository et le stockage sont remplacés par des classes en mémoire qui implémentent les mêmes interfaces.
+Rules and use-cases are tested without database or network: in-memory classes implementing the same interfaces replace the repository and storage.
 
 <!-- fichier: src/core/fichiers/__tests__/fichier.rules.test.ts -->
 ```ts
@@ -28,7 +28,7 @@ describe("Fichiers", () => {
 });
 ```
 
-Les trois use-cases partagent les mêmes classes en mémoire, dans un fichier d'aide ; chacun a son fichier de tests.
+The three use-cases share these in-memory classes, in a helper file; each has its own test file.
 
 <!-- fichier: src/core/fichiers/use-cases/__tests__/sut-fichiers.ts -->
 ```ts
@@ -312,7 +312,7 @@ describe("Fichiers", () => {
 });
 ```
 
-Stockage `s3` : l'adapter se teste avec le client du SDK doublé. Le test choisit l'erreur du service et relit les adresses signées (calculées en local, sans réseau).
+`s3` storage: the adapter is tested with a double of the SDK client. The test picks the service error and reads the signed addresses (computed locally, without network).
 
 <!-- fichier: src/adapters/storage/__tests__/storage.adapter.test.ts stockage: s3 -->
 ```ts
@@ -467,7 +467,7 @@ describe("Stockage des fichiers", () => {
 });
 ```
 
-Stockage `dossier` : l'adapter du disque se teste sur un dossier temporaire du système, avec une horloge choisie par le test.
+`dossier` storage: the disk adapter is tested on a system temporary folder, with a clock set by the test.
 
 <!-- fichier: src/adapters/storage/__tests__/storage.adapter.test.ts stockage: dossier -->
 ```ts
@@ -624,9 +624,9 @@ describe("Stockage des fichiers sur le disque", () => {
 });
 ```
 
-### Intégration (Vitest et la base de test)
+### Integration (Vitest and the test database)
 
-Le repository reçoit la base de test : aucune doublure de session ni de `getDb()`.
+The repository receives the test database: no double of the session or `getDb()`.
 
 <!-- fichier: src/db/fichiers/__tests__/fichier.repository.test.ts -->
 ```ts
@@ -727,9 +727,9 @@ describe("Fichiers", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End-to-end (Playwright)
 
-Le premier test envoie un vrai fichier. Stockage `s3` : vers un bucket de test, distinct de celui de production (en local et en CI) ; stockage `dossier` : dans le dossier local. Le second test coupe l'envoi du fichier (`page.route`, toute requête PUT : service S3 ou route du site) : il tourne sans compte chez un service S3.
+The first test sends a real file. `s3` storage: to a test bucket, separate from production (locally and in CI); `dossier` storage: to the local folder. The second test cuts the upload (`page.route`, any PUT request: S3 service or site route): it runs without an S3 service account.
 
 <!-- fichier: e2e/fichiers.spec.ts -->
 ```ts

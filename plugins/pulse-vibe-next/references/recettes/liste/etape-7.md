@@ -1,6 +1,6 @@
-### 7. La lecture et l'action
+### 7. The read and the action
 
-La lecture traduit les filtres de l'adresse en filtres du repository et l'appelle directement, sans use-case (architecture.md §6). Elle renvoie à l'écran des données simples (`FactureVue`), jamais une instance de classe.
+The read translates the URL filters into repository filters and calls the repository directly, without a use case (architecture.md §6). It returns plain data (`FactureVue`) to the screen, never a class instance.
 
 <!-- fichier: src/features/factures/queries/lister-factures.query.ts -->
 ```ts
@@ -25,7 +25,7 @@ export async function listerFactures(
 }
 ```
 
-L'identifiant du propriétaire vient **de la session** (`ctx.utilisateur.id`), jamais de la saisie. L'action crée le use-case et le repository, traduit un échec en message, puis appelle `refresh()` : la page revient à jour dans la même réponse. La liste est lue sans cache (`"use cache"` absent) : aucune étiquette de cache à invalider.
+The owner's identifier comes **from the session** (`ctx.utilisateur.id`), never from the input. The action creates the use case and the repository, translates a failure into a message, then calls `refresh()`: the page comes back up to date in the same response. The list is read without cache: no cache tag to invalidate. If the read moves to `"use cache"` with `cacheTag`: replace `refresh()` with `updateTag(<étiquette>)` (tag stored in `constants/cache-tags.ts`). Export only the action from this file: every function exported from a `"use server"` file becomes a public endpoint.
 
 <!-- fichier: src/features/factures/actions/creer-facture.action.ts -->
 ```ts

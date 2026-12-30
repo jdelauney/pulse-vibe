@@ -15,15 +15,15 @@ const lancer = (...args) => spawnSync("bash", ["bin/pulse-aidd", ...args], { cwd
 test("contexte ui : les règles communes seules (références et modèles chargés à l'étape qui les cite)", () => {
   const r = lancer("contexte", "ui");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("===== Règles communes Pulse ====="));
+  assert.ok(r.stdout.includes("===== Pulse common rules ====="));
   for (const titre of [
-    "===== Registres d'interface =====",
-    "===== Règles d'interface =====",
-    "===== Anti-patterns d'interface =====",
-    "===== Motifs d'écrans =====",
-    "===== Modèle : docs/design.md =====",
-    "===== Modèle : note de variante =====",
-    "===== Modèle : rapport d'audit d'interface =====",
+    "===== Interface registers =====",
+    "===== Interface rules =====",
+    "===== Interface anti-patterns =====",
+    "===== Screen patterns =====",
+    "===== Template: docs/design.md =====",
+    "===== Template: variant note =====",
+    "===== Template: interface audit report =====",
   ]) assert.ok(!r.stdout.includes(titre), titre);
   assert.doesNotMatch(r.stdout, /commande inconnue/);
 });
@@ -32,9 +32,9 @@ test("contexte learn : règles communes, pédagogie et modèle du carnet", () =>
   const r = lancer("contexte", "learn");
   assert.strictEqual(r.status, 0, r.stderr);
   for (const titre of [
-    "===== Règles communes Pulse =====",
-    "===== Pédagogie du professeur =====",
-    "===== Modèle : docs/apprentissage.md =====",
+    "===== Pulse common rules =====",
+    "===== Teaching method =====",
+    "===== Template: docs/apprentissage.md =====",
   ]) assert.ok(r.stdout.includes(titre), titre);
   assert.doesNotMatch(r.stdout, /commande inconnue/);
 });
@@ -42,16 +42,16 @@ test("contexte learn : règles communes, pédagogie et modèle du carnet", () =>
 test("contexte commit et pr : conventions Git partagées, modèles lancés à la demande", () => {
   const commit = lancer("contexte", "commit");
   assert.strictEqual(commit.status, 0, commit.stderr);
-  assert.ok(commit.stdout.includes("===== Conventions Git ====="));
-  assert.ok(commit.stdout.includes("===== L'envoi du travail ====="));
-  assert.ok(!commit.stdout.includes("===== Modèle : .gitignore ====="), "le modèle .gitignore se lance seulement s'il manque");
+  assert.ok(commit.stdout.includes("===== Git conventions ====="));
+  assert.ok(commit.stdout.includes("===== Sending the work ====="));
+  assert.ok(!commit.stdout.includes("===== Template: .gitignore ====="), "le modèle .gitignore se lance seulement s'il manque");
   const pr = lancer("contexte", "pr");
   assert.strictEqual(pr.status, 0, pr.stderr);
   for (const titre of [
-    "===== Règles communes Pulse =====",
-    "===== Conventions Git =====",
+    "===== Pulse common rules =====",
+    "===== Git conventions =====",
   ]) assert.ok(pr.stdout.includes(titre), titre);
-  assert.ok(!pr.stdout.includes("===== Modèle : description de demande de fusion ====="), "le modèle se lance au moment de rédiger");
+  assert.ok(!pr.stdout.includes("===== Template: pull request description ====="), "le modèle se lance au moment de rédiger");
   assert.doesNotMatch(pr.stdout, /commande inconnue/);
 });
 
@@ -87,12 +87,42 @@ test("l'aide cite secrets, seo, perf et search-console", () => {
     assert.ok(r.stdout.includes(sc), sc);
 });
 
-test("contexte secrets : règles communes, saisie hors conversation, modèle des secrets ; la fuite et le journal d'incident à la demande", () => {
+test("contexte secrets : règles communes ; la saisie hors conversation, la fuite et les modèles à la demande", () => {
   const r = lancer("contexte", "secrets");
   assert.strictEqual(r.status, 0);
-  for (const titre of ["Règles communes Pulse", "Garder la valeur d'un secret hors de la conversation", "Modèle : docs/secrets.md", "Modèle : docs/lexique.md"])
-    assert.ok(r.stdout.includes(`===== ${titre}`), titre);
-  for (const titre of ["Réagir à une fuite de clé", "Modèle : journal d'incident"]) assert.ok(!r.stdout.includes(`===== ${titre}`), `sans ${titre}`);
+  assert.ok(r.stdout.includes("===== Pulse common rules"), "règles communes");
+  assert.match(r.stdout, /`pulse-aidd modele lexique\.md`/, "le lexique : cité par les règles communes");
+  for (const titre of ["React to a key leak", "Template: incident log", "Keep a secret's value out of the conversation", "Template: docs/secrets.md"]) assert.ok(!r.stdout.includes(`===== ${titre}`), `sans ${titre}`);
+  const skill = require("fs").readFileSync(path.join(RACINE, "skills", "secrets", "SKILL.md"), "utf8");
+  for (const appel of ["`pulse-aidd reference secrets/renouveler.md secrets/sans-conversation.md`", "`pulse-aidd reference secrets/fuite.md secrets/sans-conversation.md`", "`pulse-aidd modele secrets/secrets.md`"]) assert.ok(skill.includes(appel), appel);
+});
+
+test("reference : un nom deviné d'après un titre propose le bon fichier, sans la liste entière", () => {
+  const cas = { "examiner.md": "examen.md", "deleguer-implementer.md": "deleguer.md", "examine-a-task.md": "examen.md", "delegate-to-the-implementer.md": "deleguer.md" };
+  for (const [devine, juste] of Object.entries(cas)) {
+    const r = lancer("reference", devine);
+    assert.strictEqual(r.status, 1, devine);
+    assert.ok(r.stdout.includes(`Référence introuvable : ${devine}.`) && r.stdout.includes(`\npulse-aidd reference ${juste}\n`), r.stdout);
+    assert.ok(r.stdout.split("\n").length < 7, r.stdout);
+  }
+  // Un nom sans parent proche garde la liste entière.
+  assert.match(lancer("reference", "zzz.md").stdout, /Disponibles :\naudit-fin\.md/);
+  // Une référence affichée par un contexte donne le nom qui la recharge.
+  assert.match(lancer("contexte", "review").stdout, /^===== Examine a task =====\n\[examen\.md\]$/m);
+});
+
+test("reference <fichier>.md#<n> : l'introduction et ce seul paragraphe ; un numéro absent ne sort rien d'autre", () => {
+  const un = lancer("reference", "fidelite-maquette.md#2");
+  assert.strictEqual(un.status, 0);
+  assert.deepStrictEqual(un.stdout.match(/^#+ .*$/gm).map((t) => t.slice(0, 5)), ["# Fid", "## 2."]);
+  assert.ok(lancer("reference", "fidelite-maquette.md").stdout.includes(un.stdout.slice(un.stdout.indexOf("## 2.")).trim()), "paragraphe entier");
+  // Les titres d'un bloc de code (le modèle de README, § 1) ne coupent ni ne s'ajoutent.
+  assert.match(lancer("reference", "readme-projet.md#1").stdout, /## Licence/);
+  assert.doesNotMatch(lancer("reference", "readme-projet.md#5").stdout, /## Licence/);
+  assert.match(lancer("reference", "search-console/relier.md#1f").stdout, /^## 1f\. /m);
+  const absent = lancer("reference", "gestes.md", "fidelite-maquette.md#9");
+  assert.strictEqual(absent.status, 1);
+  assert.match(absent.stdout, /^Paragraphe introuvable : fidelite-maquette\.md#9/);
 });
 
 test("reference : un nom sans dossier retrouve le seul fichier de ce nom ; un nom ambigu reste introuvable", () => {
@@ -106,95 +136,111 @@ test("reference : un nom sans dossier retrouve le seul fichier de ce nom ; un no
   assert.strictEqual(lancer("reference", "*.md").status, 1);
 });
 
-test("contexte deploy : les règles communes seules, chaque mode lance sa référence ; contexte security : le modèle de docs/securite.md seul", () => {
+test("contexte deploy : les règles communes seules, chaque mode lance sa référence ; contexte security : le modèle de docs/securite.md à l'écriture", () => {
   const deploy = lancer("contexte", "deploy").stdout;
-  assert.ok(deploy.includes("===== Règles communes Pulse ====="), "deploy : règles communes");
-  assert.deepStrictEqual([...deploy.matchAll(/^===== (.+) =====$/gm)].map((m) => m[1]), ["Règles communes Pulse"], "deploy : rien d'autre");
+  assert.ok(deploy.includes("===== Pulse common rules ====="), "deploy : règles communes");
+  assert.deepStrictEqual([...deploy.matchAll(/^===== (.+) =====$/gm)].map((m) => m[1]), ["Pulse common rules"], "deploy : rien d'autre");
   for (const mode of ["premiere", "production", "variables"]) assert.strictEqual(lancer("reference", `deploy/${mode}.md`).status, 0, mode);
   const security = lancer("contexte", "security").stdout;
-  assert.ok(security.includes("===== Modèle : docs/securite.md ====="), "security : modèle");
-  for (const titre of ["Garder la valeur d'un secret hors de la conversation", "Checklist sécurité", "Modèle : mention de confidentialité"])
+  assert.match(require("fs").readFileSync(path.join(RACINE, "skills", "security", "SKILL.md"), "utf8"), /`pulse-aidd modele security\/securite\.md`, shown only when writing it/, "security : modèle à l'écriture");
+  for (const titre of ["Keep a secret's value out of the conversation", "Security checklist", "Template: privacy notice", "Template: docs/securite.md"])
     assert.ok(!security.includes(`===== ${titre}`), `security sans « ${titre} »`);
 });
 
-test("contexte seo, perf et search-console : leurs références, leurs modèles et le lexique ; la politique IA, le modèle d'audit et le modèle du travail en cours se chargent à l'étape qui les cite", () => {
-  const attendus = {
-    seo: ["Référencement : les règles", "Modèle : docs/seo.md"],
-    perf: ["La vitesse vécue par les visiteurs", "Modèle : docs/performance.md"],
-    "search-console": ["Search Console : relier, lire, suivre", "Modèle : docs/referencement/search-console-<date>.md"],
+test("contexte seo, perf et search-console : règles communes seules ; chaque référence et chaque modèle se charge dans l'action qui s'en sert", () => {
+  const absents = {
+    seo: ["SEO: the rules", "Template: docs/seo.md", "SEO: AI assistants", "Template: SEO audit report"],
+    perf: ["Speed as visitors experience it", "Template: docs/performance.md"],
+    "search-console": ["Search Console: link, read, track", "Template: docs/referencement/search-console-<date>.md", "Template: work in progress"],
   };
-  const absents = { seo: ["Référencement : assistants IA", "Modèle : rapport d'audit de référencement"], "search-console": ["Modèle : travail en cours"] };
-  for (const [commande, titres] of Object.entries(attendus)) {
+  const appels = {
+    seo: [/Only for `audit` and `bases`[^\n]*`pulse-aidd reference seo\/regles\.md`/, /`pulse-aidd modele seo\/seo\.md`, shown only when writing it/],
+    perf: [/Only for `mesurer` and `corriger`[^\n]*`pulse-aidd reference perf\/performance\.md`/, /`pulse-aidd modele perf\/performance\.md` only when writing it/, /`pulse-aidd reference perf\/budget\.md`/],
+    "search-console": [/Only for `lire`, `suivre` and `inspecter`[^\n]*`pulse-aidd reference search-console\/search-console\.md`/, /`pulse-aidd modele search-console\/rapport-search-console\.md`/],
+  };
+  for (const [commande, titres] of Object.entries(absents)) {
     const r = lancer("contexte", commande);
     assert.strictEqual(r.status, 0, commande);
     assert.doesNotMatch(r.stdout, /commande inconnue/, commande);
-    for (const titre of [...titres, "Modèle : docs/lexique.md"]) assert.ok(r.stdout.includes(`===== ${titre} =====`), `${commande} : ${titre}`);
-    for (const titre of absents[commande] || []) assert.ok(!r.stdout.includes(`===== ${titre} =====`), `${commande} sans « ${titre} »`);
+    assert.ok(r.stdout.includes("===== Pulse common rules ====="), commande);
+    for (const titre of titres) assert.ok(!r.stdout.includes(`===== ${titre} =====`), `${commande} sans « ${titre} »`);
+    const skill = require("fs").readFileSync(path.join(RACINE, "skills", commande, "SKILL.md"), "utf8");
+    for (const appel of appels[commande]) assert.match(skill, appel, commande);
   }
 });
 
 test("contexte annuler : règles communes seules ; l'envoi du travail se lit à l'étape 6", () => {
   const r = lancer("contexte", "annuler");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("===== Règles communes Pulse ====="));
-  for (const titre of ["Conventions Git", "Le dépôt distant", "L'envoi du travail"]) assert.ok(!r.stdout.includes("===== " + titre + " ====="), titre);
+  assert.ok(r.stdout.includes("===== Pulse common rules ====="));
+  for (const titre of ["Git conventions", "The remote repository", "Sending the work"]) assert.ok(!r.stdout.includes("===== " + titre + " ====="), titre);
   assert.doesNotMatch(r.stdout, /commande inconnue/);
 });
 
 test("contexte get-help : règles communes et modèle de demande d'aide", () => {
   const r = lancer("contexte", "get-help");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("===== Règles communes Pulse ====="));
-  assert.ok(r.stdout.includes("===== Modèle : demande d'aide ====="));
+  assert.ok(r.stdout.includes("===== Pulse common rules ====="));
+  assert.ok(r.stdout.includes("===== Template: help request ====="));
   assert.doesNotMatch(r.stdout, /commande inconnue/);
 });
 
 test("contexte init : la bannière seule ; guide : le cycle Pulse seul ; status : ni l'un ni l'autre (le tableau vient de pulse-aidd etat --tableau)", () => {
   const init = lancer("contexte", "init");
   assert.strictEqual(init.status, 0, init.stderr);
-  const communes = /^Règles (communes Pulse|des tâches|de relecture|de réalisation)$/; // noyau et modules
+  const communes = /^(Pulse common|Task|Review|Implementation) rules$/; // noyau et modules
   const titres = [...init.stdout.matchAll(/^===== (.+) =====$/gm)].map((m) => m[1]).filter((t) => !communes.test(t));
-  assert.deepStrictEqual(titres, ["Bannière"], "init : chaque référence ou modèle se charge à l'action qui le cite");
+  assert.deepStrictEqual(titres, ["Banner"], "init : chaque référence ou modèle se charge à l'action qui le cite");
   for (const commande of ["guide", "status"]) {
     const r = lancer("contexte", commande);
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes("===== Règles communes Pulse ====="), commande);
-    assert.strictEqual(r.stdout.includes("===== Le cycle Pulse ====="), commande !== "status", `${commande} : cycle Pulse`);
-    assert.ok(!r.stdout.includes("===== Les fichiers du projet ====="), `${commande} : fichiers du projet`);
+    assert.ok(r.stdout.includes("===== Pulse common rules ====="), commande);
+    assert.strictEqual(r.stdout.includes("===== The Pulse cycle ====="), commande !== "status", `${commande} : cycle Pulse`);
+    assert.ok(!r.stdout.includes("===== Pulse project files ====="), `${commande} : fichiers du projet`);
   }
-  assert.ok(!lancer("contexte", "implement").stdout.includes("===== Les fichiers du projet ====="), "implement : à la demande");
+  assert.ok(!lancer("contexte", "implement").stdout.includes("===== Pulse project files ====="), "implement : à la demande");
 });
 
 test("contexte memory : les règles de la mémoire seules, chaque modèle affiché à l'action qui le cite", () => {
   const r = lancer("contexte", "memory");
   assert.strictEqual(r.status, 0, r.stderr);
-  const titres = [...r.stdout.matchAll(/^===== (.+) =====$/gm)].map((m) => m[1]).filter((t) => t !== "Règles communes Pulse");
-  assert.deepStrictEqual(titres, ["Règles de la mémoire projet"]);
+  const titres = [...r.stdout.matchAll(/^===== (.+) =====$/gm)].map((m) => m[1]).filter((t) => t !== "Pulse common rules");
+  assert.deepStrictEqual(titres, ["Project memory rules"]);
 });
 
 test("contexte implement et fix : règles de qualité chargées à la demande", () => {
   for (const commande of ["implement", "fix"]) {
     const r = lancer("contexte", commande);
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(!r.stdout.includes("===== Règles de qualité du code ====="), commande);
+    assert.ok(!r.stdout.includes("===== Code quality rules ====="), commande);
     assert.ok(!r.stdout.includes("===== Clean code ====="), commande);
   }
   const sansFamille = lancer("qualite").stdout;
   assert.ok(!sansFamille.includes("===== Clean code ====="), "pulse-aidd qualite sans famille : règle de choix, pas les familles");
-  assert.ok(sansFamille.includes("Relancez avec les familles utiles"));
+  assert.ok(sansFamille.includes("Run again with the useful families"));
   assert.ok(lancer("qualite", "--tout").stdout.includes("===== Clean code ====="), "--tout garde l'ancien comportement");
   const lireSkill = (nom) => require("fs").readFileSync(path.join(RACINE, "skills", nom, "SKILL.md"), "utf8");
-  assert.match(lireSkill("implement"), /Puis lancer `pulse-aidd agent implementer` et appliquer, dans cette conversation, ses « Règles absolues », sa « Méthode » \(règles de qualité par famille comprises\)/);
-  assert.match(lireSkill("fix"), /Lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite <famille>` pour chaque famille utile des fichiers à corriger, chaque sortie lue en entier[^\n]*règle commune 12\), puis évaluer/);
+  assert.match(lireSkill("implement"), /Apply here, from `pulse-aidd agent implementer`, its "Absolute rules", its "Method" \(quality rules per family included\)/);
+  // fix : le fixer charge les familles lui-même ; la conversation ne les charge que lorsqu'elle écrit la correction.
+  assert.match(lireSkill("fix"), /the quality families \(`clean-code`, plus `composants`[^\n]*The fixer loads the families itself; run `pulse-aidd qualite <famille>` here only when this conversation writes the fix/);
+  assert.doesNotMatch(lireSkill("fix"), /`pulse-aidd qualite clean-code`/);
   const communes = require("fs").readFileSync(path.join(RACINE, "references", "regles-communes.md"), "utf8");
-  assert.ok(!communes.includes("incluses dans `pulse-aidd contexte implement`"), "règles communes à jour");
+  assert.ok(!/(?:incluses dans|included in) `pulse-aidd contexte implement`/.test(communes), "règles communes à jour");
 });
 
-test("contexte implement, spirc, fix, learn et explain : modèle du lexique", () => {
+// Le lexique : son modèle se charge à la demande, au premier terme ; les règles communes, présentes dans chaque contexte, disent quand.
+const COMMANDE_LEXIQUE = "- **The lexicon** `docs/lexique.md` (`pulse-aidd modele lexique.md`, only to create it, at the first term)";
+function lexiqueALaDemande(sortie, libelle) {
+  assert.ok(!sortie.includes("===== Template: docs/lexique.md ====="), `${libelle} : modèle du lexique à la demande`);
+  assert.ok(sortie.includes(COMMANDE_LEXIQUE), `${libelle} : la commande qui le charge`);
+}
+
+test("contexte implement, spirc, fix, learn et explain : modèle du lexique à la demande, sa commande dans les règles communes", () => {
+  assert.ok(fsP.readFileSync(path.join(RACINE, "references", "regles-communes.md"), "utf8").includes(COMMANDE_LEXIQUE), "regles-communes.md");
   for (const commande of ["implement", "spirc", "fix", "learn", "explain"]) {
     const r = lancer("contexte", commande);
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes("===== Modèle : docs/lexique.md ====="), commande);
+    lexiqueALaDemande(r.stdout, commande);
   }
 });
 
@@ -202,16 +248,15 @@ test("contexte brainstorm, prd et us : la référence « Penser avant d'écrire 
   for (const commande of ["brainstorm", "prd", "us"]) {
     const r = lancer("contexte", commande);
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes("===== Penser avant d'écrire ====="), commande);
+    assert.ok(r.stdout.includes("===== Think before writing ====="), commande);
   }
 });
 
-test("contexte us et nouveau : les règles des user stories, écrites une fois pour us, spec et nouveau", () => {
-  for (const commande of ["us", "nouveau"]) {
-    const r = lancer("contexte", commande);
-    assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes("===== Les règles des user stories ====="), commande);
-  }
+test("contexte us : les règles des user stories, écrites une fois pour us, spec et nouveau (qui les lance à la fin de ses quatre blocs)", () => {
+  const r = lancer("contexte", "us");
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes("===== User story rules ====="));
+  assert.ok(!lancer("contexte", "nouveau").stdout.includes("===== User story rules ====="));
 });
 
 test("travail-fini : efface le travail en cours du dossier courant, sans erreur s'il est absent", () => {
@@ -258,22 +303,22 @@ test("etape --sans-communes : instructions et contexte de l'étape, sans les rè
   const avec = lancer("etape", "commit");
   const sans = lancer("etape", "commit", "--sans-communes");
   assert.strictEqual(sans.status, 0, sans.stderr);
-  assert.ok(avec.stdout.includes("===== Règles communes Pulse ====="), "sans option : règles communes");
-  assert.ok(!sans.stdout.includes("===== Règles communes Pulse ====="), "avec l'option : sans règles communes");
-  for (const titre of ["===== Instructions de l'étape /pulse:commit =====", "===== Conventions Git =====", "===== L'envoi du travail ====="])
+  assert.ok(avec.stdout.includes("===== Pulse common rules ====="), "sans option : règles communes");
+  assert.ok(!sans.stdout.includes("===== Pulse common rules ====="), "avec l'option : sans règles communes");
+  for (const titre of ["===== Instructions of the /pulse:commit step =====", "===== Git conventions =====", "===== Sending the work ====="])
     assert.ok(sans.stdout.includes(titre), titre);
-  assert.ok(!sans.stdout.includes("===== Le dépôt distant ====="), "relier un dépôt distant : init, cicd et deploy");
+  assert.ok(!sans.stdout.includes("===== The remote repository ====="), "relier un dépôt distant : init, cicd et deploy");
 });
 
 test("etape : le SKILL.md sans son en-tête ni sa section Exemples", () => {
   for (const args of [["etape", "nouveau", "--sans-communes"], ["etape", "nouveau"]]) {
     const r = lancer(...args);
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes("===== Instructions de l'étape /pulse:nouveau ====="));
+    assert.ok(r.stdout.includes("===== Instructions of the /pulse:nouveau step ====="));
     assert.ok(!r.stdout.includes("allowed-tools:"), "sans l'en-tête du fichier");
-    assert.ok(!r.stdout.includes("## Exemples"), "sans la section Exemples");
-    assert.ok(r.stdout.includes("## Processus"), "le Processus reste");
-    assert.ok(!r.stdout.includes("## Références de la commande") && !r.stdout.includes("!`pulse-aidd contexte"), "sans la ligne d'injection du contexte, que l'étape affiche elle-même");
+    assert.ok(!r.stdout.includes("## Examples"), "sans la section Exemples");
+    assert.ok(r.stdout.includes("## Process"), "le Processus reste");
+    assert.ok(!r.stdout.includes("## Command references") && !r.stdout.includes("!`pulse-aidd contexte"), "sans la ligne d'injection du contexte, que l'étape affiche elle-même");
   }
 });
 
@@ -285,42 +330,48 @@ test("tests --tout : affiche toute la méthode de tests, Gherkin compris", () =>
   const r = lancer("tests", "--tout");
   assert.strictEqual(r.status, 0, r.stderr);
   for (const titre of [
-    "===== Stratégie de tests =====",
-    "===== Écrire un test =====",
-    "===== Tests unitaires =====",
-    "===== Tests d'intégration =====",
-    "===== Tests de bout en bout =====",
-    "===== Développement piloté par les tests (TDD) =====",
-    "===== Scénarios Gherkin =====",
+    "===== Test strategy =====",
+    "===== Write a test =====",
+    "===== Unit tests =====",
+    "===== Integration tests =====",
+    "===== End-to-end tests =====",
+    "===== Test-driven development (TDD) =====",
+    "===== Gherkin scenarios =====",
   ]) assert.ok(r.stdout.includes(titre), titre);
 });
 
 test("contexte implement : la procédure des tests automatiques ; contexte test : sans elle ni Gherkin, chargés à la demande", () => {
   const r = lancer("contexte", "implement");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("===== Tests automatiques ====="));
+  assert.ok(r.stdout.includes("===== Automated tests ====="));
   assert.doesNotMatch(r.stdout, /commande inconnue/);
   const t = lancer("contexte", "test");
   assert.strictEqual(t.status, 0, t.stderr);
-  for (const titre of ["===== Tests automatiques =====", "===== Scénarios Gherkin ====="]) assert.ok(!t.stdout.includes(titre), titre);
-  assert.ok(t.stdout.includes("===== Modèle : docs/lexique.md ====="));
+  for (const titre of ["===== Automated tests =====", "===== Gherkin scenarios ====="]) assert.ok(!t.stdout.includes(titre), titre);
+  lexiqueALaDemande(t.stdout, "test");
 });
 
-test("contexte spec : Gherkin, sans checklist (le comment va au plan) ; contexte plan : stratégie de tests et checklist", () => {
-  assert.ok(lancer("contexte", "spec").stdout.includes("===== Scénarios Gherkin ====="));
-  assert.ok(!lancer("contexte", "spec").stdout.includes("===== Checklist sécurité ====="));
+test("contexte spec : Gherkin, sans checklist (le comment va au plan) ; contexte plan : les exigences de la checklist, sans ses essais ; la stratégie de tests va à la spec, qui donne le niveau", () => {
+  assert.ok(lancer("contexte", "spec").stdout.includes("===== Gherkin scenarios ====="));
+  assert.ok(!lancer("contexte", "spec").stdout.includes("===== Security checklist ====="));
   // La présentation des écrans sert à chaque spec ; le modèle d'US, seulement à une US créée (pulse-aidd modele us.md).
-  assert.ok(lancer("contexte", "spec").stdout.includes("===== Présentation des écrans ====="));
-  assert.ok(!lancer("contexte", "spec").stdout.includes("US-XXX-<nom>.md (pour une nouvelle US)"));
-  assert.ok(lancer("contexte", "plan").stdout.includes("===== Stratégie de tests ====="));
-  assert.ok(lancer("contexte", "plan").stdout.includes("===== Checklist sécurité ====="));
+  assert.ok(lancer("contexte", "spec").stdout.includes("===== Screen presentation ====="));
+  assert.ok(!lancer("contexte", "spec").stdout.includes("===== Template: aidd_docs/tasks/<epic>/US-XXX-<nom>.md"));
+  const spec = lancer("contexte", "spec").stdout;
+  assert.ok(spec.includes("===== Test strategy =====") && spec.includes("## 2. Choose the level") && !spec.includes("## 3. Coverage"), "le niveau seul");
+  assert.ok(!spec.includes("## 6. From scenario to test"), "du scénario au test : pour le test-writer");
+  const plan = lancer("contexte", "plan").stdout;
+  assert.ok(!plan.includes("===== Test strategy ====="));
+  assert.ok(plan.includes("===== Security checklist ====="));
+  for (let n = 1; n <= 13; n++) assert.ok(plan.includes(`## S${n} – `), `S${n}`);
+  assert.doesNotMatch(plan, /^- (?:Burglar test|Test):|^## Burglar sheet/m, "les essais servent à l'audit");
 });
 
 test("contexte plan et refine : les règles de découpage, écrites une fois ; refine sans le SKILL de plan ni son modèle", () => {
-  for (const commande of ["plan", "refine"]) assert.ok(lancer("contexte", commande).stdout.includes("===== Règles de découpage du plan ====="), commande);
+  for (const commande of ["plan", "refine"]) assert.ok(lancer("contexte", commande).stdout.includes("===== Splitting rules ====="), commande);
   const refine = lancer("contexte", "refine").stdout;
-  assert.ok(!refine.includes("===== Règles du plan (/pulse:plan) ====="));
-  assert.ok(!refine.includes("===== Modèle : aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md ====="));
+  assert.ok(!refine.includes("===== Plan rules (/pulse:plan) ====="));
+  assert.ok(!refine.includes("===== Template: aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md ====="));
 });
 
 test("agents test-writer et test-runner disponibles, et cités dans le message d'erreur", () => {
@@ -394,7 +445,7 @@ test("piles : avec le vrai pack Next.js, ses points de vigilance sous la ligne �
   const outil = OUTIL.split(path.sep).join("/");
   const r = spawnSync("bash", ["-c", `PATH="$(cd "${bin}" && pwd):$PATH" exec bash "${outil}" piles`], { cwd: RACINE, encoding: "utf8" });
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^- next : [^\n]*\n {2}[^\n]*\n(?:.*\n)*? {2}[^\n]*non commercial/m);
+  assert.match(r.stdout, /^- next : [^\n]*\n {2}[^\n]*\n(?:.*\n)*? {2}[^\n]*reserved for \*\*non-commercial\*\* use/m);
 });
 
 test("pile contexte : sans pack déclaré, sortie vide et code 0", () => {
@@ -418,26 +469,26 @@ test("pile contexte : pack déclaré mais absent, la façon de l'installer et le
 test("contexte : ajoute les consignes du pack déclaré et installé", () => {
   const r = projetAvecPack({ declare: "essai", installe: "essai" }).lancerIci("contexte", "fix");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("===== Pack de pile : Pile essai ====="), r.stdout.slice(-300));
+  assert.ok(r.stdout.includes("===== Stack pack: Pile essai ====="), r.stdout.slice(-300));
   assert.match(r.stdout, /Consignes du pack pour fix/);
 });
 
 test("contexte : pack déclaré mais absent, un avertissement et aucune erreur", () => {
   const r = projetAvecPack({ declare: "essai" }).lancerIci("etape", "tech");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Pack de pile : essai \(non installé\)/);
+  assert.match(r.stdout, /Stack pack: essai \(not installed\)/);
   assert.match(r.stdout, /pulse-essai@pulseia/);
 });
 
 test("contexte : l'en-tête du pack seulement quand le pack a du contenu pour la commande", () => {
   const p = projetAvecPack({ declare: "essai", installe: "essai" });
-  assert.doesNotMatch(p.lancerIci("contexte", "annuler").stdout, /===== Pack de pile/);
-  assert.ok(p.lancerIci("contexte", "fix").stdout.includes("===== Pack de pile : Pile essai ====="));
+  assert.doesNotMatch(p.lancerIci("contexte", "annuler").stdout, /===== Stack pack/);
+  assert.ok(p.lancerIci("contexte", "fix").stdout.includes("===== Stack pack: Pile essai ====="));
 });
 
 test("contexte : sans pack déclaré, aucune section de pack", () => {
   const r = projetAvecPack({ installe: "essai" }).lancerIci("contexte", "implement");
-  assert.doesNotMatch(r.stdout, /===== Pack de pile/);
+  assert.doesNotMatch(r.stdout, /===== Stack pack/);
 });
 
 test("contexte review : la conversation principale sans les consignes du pack, que le reviewer charge lui-même", () => {
@@ -445,7 +496,7 @@ test("contexte review : la conversation principale sans les consignes du pack, q
   for (const args of [["contexte", "review"], ["etape", "review"], ["etape", "review", "--sans-communes"]]) {
     const r = p.lancerIci(...args);
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.doesNotMatch(r.stdout, /Consignes du pack pour review|===== Pack de pile/, args.join(" "));
+    assert.doesNotMatch(r.stdout, /Consignes du pack pour review|===== Stack pack/, args.join(" "));
   }
   assert.match(p.lancerIci("pile", "contexte", "review").stdout, /Consignes du pack pour review/, "le reviewer les obtient par le relais");
   assert.match(p.lancerIci("contexte", "fix").stdout, /Consignes du pack pour fix/, "les commandes qui codent elles-mêmes gardent le pack");
@@ -454,14 +505,17 @@ test("contexte review : la conversation principale sans les consignes du pack, q
 test("spirc, auto-fix et implement : la ligne de repli charge le pack avant d'écrire du code, et les règles communes le disent", () => {
   const lireSkill = (nom) => fsP.readFileSync(path.join(RACINE, "skills", nom, "SKILL.md"), "utf8");
   // spirc -d et implement devant vous : l'étape de réalisation affiche la fiche (pulse-aidd realisation etape, marqueur --devant).
-  assert.match(lireSkill("spirc"), /Avec `-d`, ou quand l'agent est indisponible \(dans les deux cas, marqueur lancé avec `--devant`\) : la sortie de `pulse-aidd realisation etape <Tn> realisation`, fiche du pack de pile comprise, se lit en entier avant le premier fichier écrit/);
-  assert.match(lireSkill("spirc"), /avec `-d`, corriger ici : `pulse-aidd pile contexte implement` s'il ne figure pas dans la conversation/);
-  assert.match(lireSkill("auto-fix"), /sans agent : `pulse-aidd pile contexte fix` avant d'écrire du code/);
-  assert.match(lireSkill("implement"), /Une correction faite par cette conversation hors de cette étape commence par `pulse-aidd pile contexte implement`, lu en entier, s'il ne figure pas dans la conversation/);
-  for (const agent of ["implementer", "fixer"]) assert.match(fsP.readFileSync(path.join(RACINE, "agents", agent + ".md"), "utf8"), /pack n'est pas installé, le signaler dans « À signaler »/);
+  // La boucle est une référence que la commande charge avant la première tâche.
+  assert.match(lireSkill("spirc"), /with the implementation marker \(resume: before the first task, the grouped test or the end\): `pulse-aidd reference spirc\/boucle\.md deleguer\.md`/);
+  const boucle = fsP.readFileSync(path.join(RACINE, "skills", "spirc", "references", "boucle.md"), "utf8");
+  assert.match(boucle, /With `-d`, or when the agent is unavailable \(in both cases, marker started with `--devant`\): read the output of `pulse-aidd realisation etape <Tn> realisation`, stack pack sheet included, in full before writing the first file/);
+  assert.match(boucle, /with `-d`, fix here: `pulse-aidd pile contexte implement`, then `pulse-aidd qualite <famille>` for each family of the findings/);
+  assert.match(lireSkill("auto-fix"), /without an agent: `pulse-aidd pile contexte fix` before writing code/);
+  assert.match(lireSkill("implement"), /A fix made by this conversation outside this step starts with `pulse-aidd pile contexte implement`, read in full, if it is not in the conversation/);
+  for (const agent of ["implementer", "fixer"]) assert.match(fsP.readFileSync(path.join(RACINE, "agents", agent + ".md"), "utf8"), /pack is not installed, report it in « À signaler »/);
   const communes = fsP.readFileSync(path.join(RACINE, "references", "regles-communes.md"), "utf8");
-  assert.match(communes, /review, spirc, implement, auto-fix : les agents qui codent ou relisent les chargent eux-mêmes/);
-  assert.doesNotMatch(lireSkill("review"), /elles y sont dans les boucles/);
+  assert.match(communes, /review, spirc, implement, auto-fix: the agents that code or review load them themselves/);
+  assert.doesNotMatch(lireSkill("review"), /elles y sont dans les boucles|they are (?:already )?there in the loops/);
 });
 
 test("contexte spirc, auto-fix et implement : le pack reste aux agents qui codent (pulse-aidd pile contexte)", () => {
@@ -470,7 +524,7 @@ test("contexte spirc, auto-fix et implement : le pack reste aux agents qui coden
     for (const args of [["contexte", commande], ["etape", commande], ["etape", commande, "--sans-communes"]]) {
       const r = p.lancerIci(...args);
       assert.strictEqual(r.status, 0, r.stderr);
-      assert.doesNotMatch(r.stdout, /===== Pack de pile|Consignes du pack pour/, args.join(" "));
+      assert.doesNotMatch(r.stdout, /===== Stack pack|Consignes du pack pour/, args.join(" "));
     }
     assert.match(p.lancerIci("pile", "contexte", commande).stdout, new RegExp("Consignes du pack pour " + commande), "les agents l'obtiennent par le relais");
   }
@@ -482,10 +536,10 @@ test("contexte spirc, auto-fix et implement : pack déclaré mais absent, l'aver
     for (const args of [["contexte", commande], ["etape", commande, "--sans-communes"]]) {
       const r = p.lancerIci(...args);
       assert.strictEqual(r.status, 0, r.stderr);
-      assert.match(r.stdout, /Pack de pile : essai \(non installé\)[\s\S]*\/plugin install pulse-essai@pulseia/, args.join(" "));
+      assert.match(r.stdout, /Stack pack: essai \(not installed\)[\s\S]*\/plugin install pulse-essai@pulseia/, args.join(" "));
     }
   }
-  assert.doesNotMatch(projetAvecPack({}).lancerIci("contexte", "spirc").stdout, /===== Pack de pile/, "sans pack déclaré, rien");
+  assert.doesNotMatch(projetAvecPack({}).lancerIci("contexte", "spirc").stdout, /===== Stack pack/, "sans pack déclaré, rien");
 });
 
 test("pile <sous-commande> : relaie vers le pack déclaré, arguments et code de sortie compris", () => {
@@ -508,9 +562,9 @@ test("pile <sous-commande> : sans pack déclaré ou pack absent, message et code
 test("contexte rediger : règles communes, règles de rédaction, modèle de la voix (le texte de page : chargé par le redacteur)", () => {
   const r = lancer("contexte", "rediger");
   assert.strictEqual(r.status, 0, r.stderr);
-  for (const titre of ["===== Règles communes Pulse =====", "===== Rédiger les textes des pages =====", "===== Modèle : docs/voix.md ====="])
+  for (const titre of ["===== Pulse common rules =====", "===== Write the page copy =====", "===== Template: docs/voix.md ====="])
     assert.ok(r.stdout.includes(titre), titre);
-  assert.ok(!r.stdout.includes("===== Modèle : docs/textes/<page>.md ====="));
+  assert.ok(!r.stdout.includes("===== Template: docs/textes/<page>.md ====="));
 });
 
 test("textes verifier : relaie vers le contrôle des tics d'écriture IA", () => {
@@ -519,9 +573,10 @@ test("textes verifier : relaie vers le contrôle des tics d'écriture IA", () =>
   assert.match(r.stdout, /LEX-001/);
 });
 
-test("contexte plan : les motifs d'écrans (ui les laisse à ses agents)", () => {
-  assert.ok(lancer("contexte", "plan").stdout.includes("===== Motifs d'écrans ====="));
-  assert.ok(!lancer("contexte", "ui").stdout.includes("===== Motifs d'écrans ====="));
+test("motifs d'écrans : lancés par plan pour un tableau, un graphique ou une page vitrine sans maquette (ui les laisse à ses agents)", () => {
+  assert.ok(!lancer("contexte", "plan").stdout.includes("===== Screen patterns ====="));
+  assert.match(fsP.readFileSync(path.join(RACINE, "skills", "plan", "SKILL.md"), "utf8"), /Run `pulse-aidd reference ui\/motifs\.md` only when a screen without a retained mockup has a data table/);
+  assert.ok(!lancer("contexte", "ui").stdout.includes("===== Screen patterns ====="));
 });
 
 test("identite extraire et maquettes verifier : relaient vers leurs scripts", () => {
@@ -686,47 +741,52 @@ test("installer-hook : un hooksPath réglé pour tous les projets n'est jamais m
   assert.deepStrictEqual(fs.readdirSync(globaux), ["gitconfig"]);
 });
 
-test("contexte review et spirc : la référence « Examiner une tâche »", () => {
-  for (const commande of ["review", "spirc"]) {
-    const r = lancer("contexte", commande);
-    assert.strictEqual(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes("===== Examiner une tâche ====="), commande);
-  }
+test("référence « Examiner une tâche » : dans le contexte de review ; chargée par la boucle de spirc au premier examen", () => {
+  const r = lancer("contexte", "review");
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes("===== Examine a task ====="), "review");
+  const spirc = lancer("contexte", "spirc");
+  assert.strictEqual(spirc.status, 0, spirc.stderr);
+  assert.ok(!spirc.stdout.includes("===== Examine a task ====="), "spirc : à la demande");
+  assert.match(fsP.readFileSync(path.join(RACINE, "skills", "spirc", "SKILL.md"), "utf8"), /`pulse-aidd reference spirc\/boucle\.md deleguer\.md`/, "spirc charge la boucle");
+  assert.match(fsP.readFileSync(path.join(RACINE, "skills", "spirc", "references", "boucle.md"), "utf8"), /\*\*Examine\*\*: at the first examination only, load `pulse-aidd reference examen\.md filet\.md`/, "la boucle charge l'examen");
+  assert.ok(lancer("reference", "examen.md").stdout.includes("Examine a task"), "la référence s'affiche");
 });
 
 test("etape --sans-communes : les consignes du pack restent", () => {
   const r = projetAvecPack({ declare: "essai", installe: "essai" }).lancerIci("etape", "fix", "--sans-communes");
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /Consignes du pack pour fix/);
-  assert.doesNotMatch(r.stdout, /===== Règles communes Pulse =====/);
+  assert.doesNotMatch(r.stdout, /===== Pulse common rules =====/);
 });
 
 test("etape --sans-communes : une ligne rappelle que les règles communes sont déjà chargées", () => {
   const sans = lancer("etape", "commit", "--sans-communes").stdout;
-  assert.ok(sans.includes("(Règles communes, noyau et modules : déjà chargés. Enchaînée : son Processus ; rechargée après compaction : toutes ses sections.)"));
-  assert.ok(!lancer("etape", "commit").stdout.includes("déjà chargées par la commande en cours"));
+  assert.ok(sans.includes("(Common rules, core and modules: already loaded. Chained: its Process; reloaded after compaction: all its sections.)"));
+  assert.ok(!lancer("etape", "commit").stdout.includes("Common rules: already loaded"));
 });
 
 test("contexte review : sans le modèle de rapport (chargé à l'étape du rapport) ni la checklist (chargée par le reviewer), chaque partie sous 30 000 caractères", () => {
   const r = lancer("contexte", "review");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(!r.stdout.includes("===== Modèle : rapport de revue ====="));
-  for (const n of [1, 2]) {
-    const partie = lancer("contexte", "review", "--partie", String(n));
-    assert.ok(partie.status === 0 && partie.stdout.length > 0 && partie.stdout.length < 30000, `partie ${n} : ${partie.stdout.length} caractères`);
-  }
-  assert.ok(!r.stdout.includes("===== Checklist sécurité ====="));
-  assert.ok(!lancer("contexte", "spirc").stdout.includes("===== Checklist sécurité ====="), "spirc sans checklist");
-  assert.ok(lancer("contexte", "plan").stdout.includes("===== Checklist sécurité ="), "plan la garde");
-  assert.ok(!lancer("contexte", "security").stdout.includes("===== Checklist sécurité ====="), "security sans checklist : l'auditeur la charge");
+  assert.ok(!r.stdout.includes("===== Template: review report ====="));
+  // Les deux parties que le SKILL.md injecte redonnent tout le contexte ; la seconde est vide quand la première suffit (parties.js).
+  const parties = [1, 2].map((n) => lancer("contexte", "review", "--partie", String(n)));
+  parties.forEach((partie, i) => assert.ok(partie.status === 0 && partie.stdout.length < 30000, `partie ${i + 1} : ${partie.stdout.length} caractères`));
+  assert.ok(parties[0].stdout.length > 0, "partie 1 affichée");
+  assert.strictEqual(parties.map((p) => p.stdout.replace(/^\(Command context, part \d+ of \d+\.\)\n/, "")).join(""), r.stdout, "aucun bloc perdu entre les parties");
+  assert.ok(!r.stdout.includes("===== Security checklist ====="));
+  assert.ok(!lancer("contexte", "spirc").stdout.includes("===== Security checklist ====="), "spirc sans checklist");
+  assert.ok(lancer("contexte", "plan").stdout.includes("===== Security checklist ="), "plan la garde");
+  assert.ok(!lancer("contexte", "security").stdout.includes("===== Security checklist ====="), "security sans checklist : l'auditeur la charge");
 });
 
-test("contexte spirc : règles communes et lexique ; modèle de revue et références de réalisation à la demande", () => {
+test("contexte spirc : règles communes ; lexique, modèle de revue et références de réalisation à la demande", () => {
   const r = lancer("contexte", "spirc");
   assert.strictEqual(r.status, 0, r.stderr);
-  for (const titre of ["===== Règles communes Pulse =====", "===== Modèle : docs/lexique.md ====="])
-    assert.ok(r.stdout.includes(titre), titre);
-  for (const titre of ["===== Modèle : rapport de revue =====", "===== Travailler dans un worktree =====", "===== Tests automatiques =====", "===== Règles de la mémoire projet =====", "===== Checklist sécurité =====", "===== L'envoi du travail ====="])
+  assert.ok(r.stdout.includes("===== Pulse common rules ====="), "règles communes");
+  lexiqueALaDemande(r.stdout, "spirc");
+  for (const titre of ["===== Template: review report =====", "===== Work in a worktree =====", "===== Automated tests =====", "===== Project memory rules =====", "===== Security checklist =====", "===== Sending the work ====="])
     assert.ok(!r.stdout.includes(titre), titre);
 });
 
@@ -887,7 +947,7 @@ test("limite connue (Windows) : sous une stratégie Restricted, PowerShell refus
   const r = spawnSync(exe, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")], { encoding: "utf8" });
   assert.notStrictEqual(r.status, 0);
   assert.match(r.stdout + r.stderr, /about_Execution_Policies/);
-  assert.match(fsP.readFileSync(path.join(RACINE, "references", "regles-communes.md"), "utf8"), /stratégie d'entreprise bloque les scripts PowerShell : outil Bash/);
+  assert.match(fsP.readFileSync(path.join(RACINE, "references", "regles-communes.md"), "utf8"), /tools with the Bash tool[^\n]*from PowerShell, their `\.ps1` relay runs them too, unless the company blocks scripts/);
 });
 
 // ------------------------------------------------------------ Aide et commandes inconnues
@@ -918,7 +978,7 @@ test("contexte d'une commande inconnue : un message, sans charger les règles co
     const r = lancer("contexte", nom);
     assert.strictEqual(r.status, 0, "contexte ne sort jamais en erreur");
     assert.match(r.stdout, /commande inconnue/, nom);
-    assert.doesNotMatch(r.stdout, /Règles communes Pulse/, nom);
+    assert.doesNotMatch(r.stdout, /Pulse common rules/, nom);
   }
 });
 
@@ -927,13 +987,13 @@ test("contexte de chaque commande du cœur : reconnue", () => {
 });
 
 // Modules des règles communes (tâches T, relecture C, réalisation R) : chaque commande reçoit ceux de sa ligne de la matrice.
-const MODULES = { T: "===== Règles des tâches =====", C: "===== Règles de relecture =====", R: "===== Règles de réalisation =====" };
+const MODULES = { T: "===== Task rules =====", C: "===== Review rules =====", R: "===== Implementation rules =====" };
 const MATRICE = {
-  "": ["audit-website", "brainstorm", "cicd", "deploy", "explain", "learn", "memory", "overview", "perf", "prd", "rediger", "search-console", "secrets", "tech"],
-  T: ["us", "spec", "guide", "get-help", "pr", "nouveau", "init"],
+  "": ["audit-website", "brainstorm", "cicd", "deploy", "explain", "learn", "memory", "nouveau", "overview", "perf", "prd", "rediger", "search-console", "secrets", "tech"],
+  T: ["us", "spec", "plan", "refine", "guide", "get-help", "pr", "init"],
   C: ["security", "seo"],
   TC: ["ui"],
-  TR: ["status", "plan", "refine", "commit", "annuler", "fix", "auto-fix"],
+  TR: ["status", "commit", "annuler", "fix", "auto-fix"],
   TCR: ["test", "review", "implement", "spirc"],
 };
 
@@ -942,7 +1002,7 @@ test("contexte : le noyau puis les modules de la matrice (T tâches, C relecture
     for (const commande of commandes) {
       const r = lancer("contexte", commande);
       assert.strictEqual(r.status, 0, r.stderr);
-      assert.ok(r.stdout.includes("===== Règles communes Pulse ====="), `${commande} : noyau`);
+      assert.ok(r.stdout.includes("===== Pulse common rules ====="), `${commande} : noyau`);
       for (const [lettre, titre] of Object.entries(MODULES))
         assert.strictEqual(r.stdout.includes(titre), modules.includes(lettre), `${commande} : module ${lettre}`);
     }
@@ -950,14 +1010,14 @@ test("contexte : le noyau puis les modules de la matrice (T tâches, C relecture
 });
 
 test("contexte explain n'a pas « ## 6. Les constats de relecture » ; contexte review l'a, dans les règles de relecture", () => {
-  assert.ok(!lancer("contexte", "explain").stdout.includes("Les constats de relecture"));
-  assert.ok(lancer("contexte", "review").stdout.includes("Chaque constat d'une relecture"));
+  assert.ok(!lancer("contexte", "explain").stdout.includes("Each finding of a review"));
+  assert.ok(lancer("contexte", "review").stdout.includes("Each finding of a review"));
 });
 
 test("etape --sans-communes : ni noyau ni modules", () => {
   const r = lancer("etape", "review", "--sans-communes");
   assert.strictEqual(r.status, 0, r.stderr);
-  for (const titre of ["===== Règles communes Pulse =====", ...Object.values(MODULES)]) assert.ok(!r.stdout.includes(titre), titre);
+  for (const titre of ["===== Pulse common rules =====", ...Object.values(MODULES)]) assert.ok(!r.stdout.includes(titre), titre);
   assert.ok(lancer("etape", "review").stdout.includes(MODULES.C), "sans l'option : les modules suivent");
 });
 
@@ -970,9 +1030,9 @@ test("MATRICE des modules : chaque commande du dossier skills/ y figure, une seu
 test("etape --sans-noyau : sans le noyau, avec les modules de l'étape, et une ligne qui le dit", () => {
   const r = lancer("etape", "commit", "--sans-noyau");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(!r.stdout.includes("===== Règles communes Pulse ====="), "sans le noyau");
+  assert.ok(!r.stdout.includes("===== Pulse common rules ====="), "sans le noyau");
   assert.ok(r.stdout.includes(MODULES.T) && r.stdout.includes(MODULES.R) && !r.stdout.includes(MODULES.C), "modules T et R de commit");
-  assert.ok(r.stdout.includes("(Règles communes (noyau) : déjà chargées"), "la ligne dit que seul le noyau est omis");
-  assert.ok(lancer("etape", "commit", "--sans-communes").stdout.includes("(Règles communes, noyau et modules : déjà chargés"), "la ligne dit que noyau et modules sont omis");
+  assert.ok(r.stdout.includes("(Common rules (core): already loaded"), "la ligne dit que seul le noyau est omis");
+  assert.ok(lancer("etape", "commit", "--sans-communes").stdout.includes("(Common rules, core and modules: already loaded"), "la ligne dit que noyau et modules sont omis");
   assert.match(lancer().stdout, /etape <commande> --sans-noyau/);
 });

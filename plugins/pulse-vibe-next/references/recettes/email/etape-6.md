@@ -1,6 +1,6 @@
-### 6. Les actions
+### 6. The actions
 
-Une action par fichier : `inscrire` renvoie un message au lieu de rediriger, et passe `callbackURL` (les liens de confirmation ramènent sur `/adresse-verifiee`, étape 9) ; `connecter` traduit `EMAIL_NOT_VERIFIED` ; les deux dernières sont nouvelles. Si la recette `limite` est déjà appliquée : garder ses lignes `await exigerLimite(…)` en tête de `inscrire` et `connecter`, et ajouter celles des nouvelles actions (tableau de l'étape 7 de `limite`).
+One action per file: `inscrire` returns a message instead of redirecting, and passes `callbackURL` (the confirmation links lead to `/adresse-verifiee`, step 9); `connecter` translates `EMAIL_NOT_VERIFIED`; the last two are new. If the recipe `limite` is already applied: keep its `await exigerLimite(…)` lines at the top of `inscrire` and `connecter`, and add those of the new actions (table of step 7 of `limite`).
 
 <!-- fichier: src/features/compte/actions/inscrire.action.ts -->
 ```ts

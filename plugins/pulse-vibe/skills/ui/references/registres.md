@@ -1,58 +1,51 @@
-# Registres d'interface
+# Interface registers
 
-**Une page = un registre.** Avant toute décision visuelle, savoir si l'écran sert à *utiliser* (outil) ou à *persuader* (vitrine).
+**One page = one register**, known before any visual decision: the screen is there to *use* (`outil`) or to *persuade* (`vitrine`).
 
-Chaque registre a ses propres règles de couleur, de texte, de densité et de mouvement.
+## 1. The two registers
 
-## 1. Les deux registres
-
-| Aspect | Outil (utiliser) | Vitrine (persuader) |
+| Aspect | `outil` (use) | `vitrine` (persuade) |
 |---|---|---|
-| But | Aider à accomplir ce que l'on est venu faire, vite et sans erreur | Convaincre, donner envie, faire agir |
-| Exemples d'écrans | Espace de travail, tableau de bord, formulaire, réglages | Page d'accueil publique, présentation d'une offre, portfolio |
-| Test de réussite | Une personne habituée aux meilleurs outils du domaine lui ferait-elle confiance ? La familiarité est une qualité. | Peut-on dire sans hésiter « une IA a fait ça » ? Si oui, c'est raté. |
-| Couleur | Sobre, accent rare | Stratégie plus affirmée possible |
-| Typographie | Lisibilité d'abord ; une seule famille suffit souvent | Titres avec du caractère, un titre d'affiche |
-| Composition | Prévisible : maître-détail, listes, tableaux (`composition.md`) | Une composition par section, avec au moins une rupture d'échelle (`composition.md`) |
-| Densité | Élevée : beaucoup d'information utile visible d'un coup | Aérée : une idée par écran défilé |
-| Mouvement | Court ; le mouvement signale un changement d'état | Une séquence d'ouverture soignée (apparitions décalées, révélation au défilement une fois) |
-| Images | Rares et utiles | Au moins une image forte, ou son emplacement (`composition.md`) |
+| Goal | Help people do what they came for, fast and without error | Convince, create desire, prompt action |
+| Example screens | Workspace, dashboard, form, settings | Public home page, offer presentation, portfolio |
+| Success test | Would someone used to the best tools of the field trust it? Familiarity is a quality. | Can one say without hesitation « une IA a fait ça »? If so, it failed. |
+| Color | Sober, rare accent | Bolder strategy possible |
+| Typography | Readability first; a single family is often enough | Titles with character, a display title |
+| Composition | Predictable: master-detail, lists, tables | One composition per section, with at least one break in scale (`composition.md`) |
+| Density | High: much useful information visible at once | Airy: one idea per scrolled screen |
+| Motion | Short; motion signals a state change | A polished opening sequence (staggered entrances, one-time scroll reveal) |
+| Images | Rare and useful | At least one strong image, or its placeholder |
 
-**Ce que chaque registre écarte**
+**What each register rules out**
 
-- **Vitrine** : tableaux de données, navigation dense, squelettes de chargement.
-- **Outil** : héros plein écran, texte d'ambiance, animations d'entrée, fonds décoratifs.
+- **`vitrine`**: data tables, dense navigation, loading skeletons.
+- **`outil`**: full-screen hero, mood text, entrance animations, decorative backgrounds.
 
-Les durées et la densité de chaque registre sont détaillées dans `regles-ui.md` (§ 3 et § 6).
+Durations and density per register: `regles-ui.md` (§ 3 and § 6).
 
-## 2. Reconnaître le registre
+## 2. Recognize the register
 
-Chercher les indices dans trois endroits.
+- **The request**: « je veux que mes équipes puissent… » points to `outil`; « je veux que les visiteurs aient envie de… » points to `vitrine`.
+- **The PRD** (`docs/prd.md`): who uses the screen, and to do what? Repeated, daily use leans toward `outil`. A single visit, to decide, leans toward `vitrine`.
+- **The screen's address**: an area behind a sign-in is almost always `outil`; a page open to everyone is often `vitrine`.
 
-- **La demande** : « je veux que mes équipes puissent… » indique un outil ; « je veux que les visiteurs aient envie de… » indique une vitrine.
-- **Le PRD** (`docs/prd.md`) : qui utilise l'écran, et pour faire quoi ? Un usage répété, au quotidien, penche vers l'outil. Un passage unique, pour se décider, penche vers la vitrine.
-- **L'adresse de l'écran** : un espace derrière une connexion est presque toujours un outil ; une page ouverte à tout le monde est souvent une vitrine.
+**If the project has both**, choose one register per part (for example, `vitrine` for the public page, `outil` for the signed-in area) and note it.
 
-**Si le projet a les deux**, choisir un registre par partie (par exemple, vitrine pour la page publique, outil pour l'espace connecté) et le noter.
+**State a hypothesis, then have it confirmed**, in everyday words rather than « quel registre voulez-vous ? ».
 
-**Affirmer une hypothèse, puis la faire confirmer**, avec des mots courants plutôt que « quel registre voulez-vous ? » : le mot est inconnu de la personne. Dire par exemple :
+## 3. The usage scene
 
-> « Votre outil sert à *utiliser*, pas à *convaincre* : je pars sur le registre outil, d'accord ? »
-
-## 3. La scène d'usage
-
-Avant tout choix visuel, écrire **une phrase** qui décrit la situation réelle :
+Before any visual choice, write **one sentence** describing the real situation:
 
 > « <qui> utilise <l'écran> <où>, <quand>, <lumière>, <humeur>. »
 
+This sentence then decides:
 
-Cette phrase décide ensuite :
-
-| Ce qu'elle décide | Comment |
+| What it decides | How |
 |---|---|
-| Clair ou sombre | Lumière vive ou extérieur : thème clair, contraste fort. Pièce sombre ou usage prolongé le soir : thème sombre possible. |
-| Densité | Humeur pressée ou concentrée : dense et net. Humeur détendue ou découverte : plus d'air. |
-| Taille des cibles tactiles | Usage debout, d'une main, en mouvement : cibles grandes (au moins 44 × 44 px). |
-| Contraste | Écran regardé en plein jour ou sur un petit appareil : contraste renforcé, au-dessus du minimum de 4,5:1. |
+| Light or dark | Bright light or outdoors: light theme, strong contrast. Dark room or long evening use: dark theme possible. |
+| Density | Rushed or focused mood: dense and crisp. Relaxed or exploring mood: more air. |
+| Touch target size | Use standing, one-handed, on the move: large targets (at least 44 × 44 px). |
+| Contrast | Screen viewed in daylight or on a small device: reinforced contrast, above the 4.5:1 minimum. |
 
-S'il manque une information pour écrire la phrase, la demander à la personne, une question à la fois.
+If information is missing to write the sentence, ask the user, one question at a time.

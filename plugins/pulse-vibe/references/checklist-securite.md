@@ -1,87 +1,85 @@
-# Checklist sécurité Pulse
+# Security checklist
 
-Utilisée par `/pulse:spec` (exigences), `/pulse:review` et `/pulse:spirc` (vérification), `/pulse:security` (audit).
 
-Les rapports citent chaque point par son identifiant. Un point dont la condition (**serveur, base, comptes**…) est absente de l'application se marque « non concerné ». La façon de vérifier dépend de la pile retenue : lire « Pile retenue », « Données et contrôle d'accès » et « Secrets et variables d'environnement » de `docs/technical.md`, et la documentation officielle de la technologie.
+Reports cite each point by its identifier. Mark a point « non concerné » when its condition (**server, database, accounts**…) is absent from the application. How to check depends on the chosen stack: read « Pile retenue », « Données et contrôle d'accès » and « Secrets et variables d'environnement » of `docs/technical.md`, and the technology's official documentation.
 
-## S1 – Secrets hors du code
-- Les clés, mots de passe et chaînes de connexion restent hors du code et de l'historique Git.
-- Le fichier d'environnement local est listé dans `.gitignore`. `.env.example` existe et contient seulement des noms de variables (valeurs vides ou factices).
-- Chez l'hébergeur, chaque variable secrète est enregistrée en type **Secret** (non relisible), avec des valeurs différentes en production et en prévisualisation pour les secrets générés.
-- Test : `git ls-files` montre au plus `.env.example` comme fichier d'environnement ; `pulse-aidd verifier` reste muet.
-- Test : `pulse-aidd secrets historique` reste muet ; `pulse-aidd secrets inventaire` ne signale aucun ⛔.
+## S1 – Secrets out of the code
+- Keys, passwords and connection strings stay out of the code and the Git history.
+- The local environment file is listed in `.gitignore`. `.env.example` exists and contains only variable names (empty or dummy values).
+- At the host, each secret variable is saved with type **Secret** (not readable again), with different values in production and preview for generated secrets.
+- Test: `git ls-files` shows at most `.env.example` as an environment file; `pulse-aidd verifier` stays silent.
+- Test: `pulse-aidd secrets historique` stays silent; `pulse-aidd secrets inventaire` reports no ⛔.
 
-## S2 – Clés côté client (si l'application appelle un service avec une clé)
-- Seules les clés **publiques** (prévues par le service pour être visibles) apparaissent dans le code envoyé au client (navigateur, application installée).
-- Les clés secrètes (accès complet à la base, paiement, email, IA…) restent côté serveur : jamais dans le code envoyé au client, ni dans une variable exposée au client (voir la convention de la pile retenue dans sa documentation).
-- Les appels qui nécessitent une clé secrète passent par du code serveur.
+## S2 – Client-side keys (if the application calls a service with a key)
+- Only **public** keys (meant by the service to be visible) appear in the code sent to the client (browser, installed application).
+- Secret keys (full database access, payment, email, AI…) and the calls that need them stay in server code: never in code sent to the client, nor in a variable exposed to the client (see the chosen stack's convention in its documentation).
 
-## S3 – Contrôle d'accès aux données (si l'application a une base partagée ou des comptes)
-- Le contrôle d'accès est vérifié **côté serveur ou par des règles au niveau de la base**, pour chaque table ou collection, tel que décrit dans « Données et contrôle d'accès ».
-- Chaque table ou collection a des règles explicites : qui peut lire, créer, modifier, supprimer. Les données privées ont des règles restreintes, jamais « tout le monde peut tout faire ».
-- Un utilisateur voit et modifie seulement **ses** données, sauf rôle autorisé (admin, manager).
-- Les données de la base sont **sauvegardées** automatiquement (fonction de l'hébergeur de la base), et la **restauration** a été essayée une fois ; la procédure est écrite dans « Données et contrôle d'accès » de `docs/technical.md`.
-- Test du cambrioleur : connecté en « Client B », peut-on voir ou modifier une donnée du « Client A » en changeant un identifiant dans l'adresse ou dans la requête ?
+## S3 – Data access control (if the application has a shared database or accounts)
+- Access control is checked **on the server or by database-level rules**, for each table or collection, as described in « Données et contrôle d'accès ».
+- Each table or collection has explicit rules: who can read, create, modify, delete. Private data has restricted rules, never "everyone can do everything".
+- Users see and modify only **their own** data, except for an authorized role (admin, manager).
+- Database data is **backed up** automatically (feature of the database host), and **restoring** has been tried once; the procedure is written in « Données et contrôle d'accès » of `docs/technical.md`.
+- Burglar test: signed in as « Client B », can one see or modify data of « Client A » by changing an identifier in the address or the request?
 
-## S4 – Pages et actions réservées (si l'application a des comptes ou des rôles)
-- Les pages et actions d'administration sont protégées **côté serveur ou dans la base** (rôle vérifié à chaque requête) ; cacher un bouton vient seulement en complément.
-- `robots.txt` est public et sert seulement aux moteurs de recherche : une page réservée est protégée par la connexion.
-- Test : ouvrir directement l'adresse de la page admin avec un compte non admin.
+## S4 – Restricted pages and actions (if the application has accounts or roles)
+- Admin pages and actions are protected **on the server or in the database** (role checked at each request); hiding a button only comes as a complement.
+- `robots.txt` is public and only serves search engines: a restricted page is protected by sign-in.
+- Test: open the admin page's address directly with a non-admin account.
 
-## S5 – Validation des entrées
-- Les champs obligatoires, les longueurs maximales et les formats sont contrôlés **côté serveur** (code serveur, contraintes de la base : non nul, vérification, longueur) en plus de l'interface. Sans serveur, la validation dans l'interface suffit, puisque les données restent sur l'appareil.
-- Seuls les champs attendus sont acceptés (liste blanche).
-- Les requêtes à la base sont **paramétrées** (requêtes préparées, ou constructeur de requêtes de la pile) : une saisie reste toujours une valeur, séparée du texte de la requête.
-- Une adresse de retour reçue dans une requête (`next`, `redirect`, `returnTo`…) mène seulement vers une page du site : chemin relatif, ou domaine d'une liste blanche (sinon : redirection ouverte, utile à l'hameçonnage).
-- Le serveur appelle seulement des adresses prévues : une adresse fournie par l'utilisateur (aperçu de lien, import) passe par une liste blanche de domaines, et les adresses internes (`localhost`, réseau privé, `169.254.169.254`) restent hors d'atteinte (SSRF).
-- Test : envoyer un formulaire vide, un texte très long, des caractères spéciaux (`<script>`, `' OR 1=1 --`, émojis) ; ajouter `?redirect=https://exemple.com` à l'adresse de connexion et vérifier qu'on reste sur le site.
+## S5 – Input validation
+- Required fields, maximum lengths and formats are checked **on the server** (server code, database constraints: not null, check, length) in addition to the interface. Without a server, validation in the interface is enough, since the data stays on the device.
+- Only expected fields are accepted (allowlist).
+- Database queries are **parameterized** (prepared statements, or the stack's query builder): an input always stays a value, separate from the query text.
+- A return address received in a request (`next`, `redirect`, `returnTo`…) leads only to a page of the site: relative path, or allowlisted domain (otherwise: open redirect, useful for phishing).
+- The server calls only expected addresses: an address supplied by the user (link preview, import) goes through a domain allowlist, and internal addresses (`localhost`, private network, `169.254.169.254`) stay out of reach (SSRF).
+- Test: send an empty form, a very long text, special characters (`<script>`, `' OR 1=1 --`, emojis); add `?redirect=https://exemple.com` to the sign-in address and check that you stay on the site.
 
-## S6 – Affichage sans injection (XSS)
-- Les données saisies par un utilisateur sont **affichées comme du texte**, avec le mécanisme d'affichage sûr de la technologie retenue.
-- On n'interprète **jamais** du HTML construit avec une saisie. Un contenu riche indispensable est nettoyé par une bibliothèque reconnue.
-- Test : créer un élément dont le titre est `<img src=x onerror=alert(1)>` et vérifier qu'il s'affiche comme du texte.
+## S6 – Injection-free display (XSS)
+- Data entered by a user is **displayed as text**, with the chosen technology's safe display mechanism.
+- **Never** interpret HTML built from an input. Indispensable rich content is cleaned by a recognized library.
+- Test: create an item titled `<img src=x onerror=alert(1)>` and check that it displays as text.
 
-## S7 – Fichiers (si l'application stocke des fichiers envoyés)
-- Les espaces de stockage contenant des documents privés sont **privés**. Les téléchargements utilisent des **liens temporaires** (signés, à durée limitée).
-- Le type et la taille des fichiers envoyés sont contrôlés côté serveur.
-- Test : copier un lien de téléchargement, se déconnecter, l'ouvrir en navigation privée.
+## S7 – Files (if the application stores uploaded files)
+- Storage spaces holding private documents are **private**. Downloads use **temporary links** (signed, time-limited).
+- The type and size of uploaded files are checked on the server.
+- Test: copy a download link, sign out, open it in private browsing.
 
-## S8 – Dépendances
-- Chaque bibliothèque est connue, existe sous ce nom exact (vérifié dans sa documentation officielle ou son registre), et sa **version est fixée** (un numéro précis plutôt que « dernière version »).
-- Si l'outil de gestion des dépendances de la pile produit un **fichier de verrouillage**, il est versionné dans Git.
-- L'**outil d'audit des vulnérabilités** de la pile (voir sa documentation) signale zéro faille critique ou élevée.
-- Chaque bibliothèque est réellement utile et chargée depuis une source officielle.
+## S8 – Dependencies
+- Each library is known, exists under that exact name (checked in its official documentation or registry), and its **version is pinned** (a precise number rather than "latest version").
+- If the stack's dependency manager produces a **lockfile**, it is versioned in Git.
+- The stack's **vulnerability audit tool** (see its documentation) reports zero critical or high vulnerability.
+- Each library is really useful and loaded from an official source.
 
-## S9 – Données personnelles
-- On collecte seulement les données **nécessaires** (minimisation).
-- Une mention de confidentialité explique quelles données sont collectées, pourquoi, où elles sont hébergées, et comment demander leur suppression (modèle : `pulse-aidd modele confidentialite.md`).
-- Il est possible de supprimer les données d'une personne sur demande.
-- Le développement et les prompts utilisent uniquement des données personnelles fictives.
+## S9 – Personal data
+- Only **necessary** data is collected (minimization).
+- A privacy notice explains what data is collected, why, where it is hosted, and how to request its deletion (template: `pulse-aidd modele confidentialite.md`).
+- A person's data can be deleted on request.
+- Development and prompts use only fictitious personal data.
 
-## S10 – Abus et coûts
-- Les formulaires publics sont protégés contre le spam (champ piège invisible, limite de fréquence, ou confirmation).
-- Les fonctions qui coûtent de l'argent (email, IA, SMS) sont protégées contre un déclenchement en boucle par un inconnu (limitation de fréquence côté serveur).
-- Les opérations sensibles évitent les doublons (même opération enregistrée deux fois, double paiement) par une contrainte d'unicité dans la base.
+## S10 – Abuse and costs
+- Public forms are protected against spam (invisible honeypot field, rate limit, or confirmation).
+- Features that cost money (email, AI, SMS) are protected against looped triggering by a stranger (server-side rate limiting).
+- Sensitive operations avoid duplicates (same operation saved twice, double payment) through a uniqueness constraint in the database.
 
-## S11 – Messages d'erreur
-- Les erreurs affichées à l'utilisateur sont compréhensibles ; le détail interne (clé, requête à la base, chemin de fichier) reste côté serveur.
-- Les journaux (logs) sont exempts de données personnelles et de jetons.
+## S11 – Error messages
+- Errors shown to users are understandable; internal detail (key, database query, file path) stays on the server.
+- Logs are free of personal data and tokens.
 
-## S12 – En-têtes de sécurité (si l'application est servie par le web)
-- Le site envoie des en-têtes de sécurité (CSP, HSTS, X-Frame-Options ou `frame-ancestors`, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy), configurés là où la pile retenue le permet : voir `/pulse:security entetes`.
+## S12 – Security headers (if the application is served over the web)
+- The site sends security headers (CSP, HSTS, X-Frame-Options or `frame-ancestors`, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy), configured where the chosen stack allows it: see `/pulse:security entetes`.
 
-## S13 – CSRF, sessions et cookies (si l'application a des comptes ou des actions qui modifient des données)
-- Chaque action qui modifie des données vérifie l'origine de la requête : jeton anti-CSRF, ou contrôle de l'en-tête `Origin` par le framework (voir sa documentation). Une requête `GET` laisse les données intactes.
-- Les cookies de session portent `HttpOnly`, `Secure` et `SameSite` (`Lax` ou `Strict`), avec une durée de vie limitée.
-- La session expire après une période d'inactivité, change d'identifiant à la connexion, et devient inutilisable côté serveur à la déconnexion.
-- Un webhook reçu (paiement, service externe) est accepté seulement après vérification de sa **signature** avec le secret fourni par le service.
-- Test : se déconnecter, revenir en arrière avec le navigateur, puis recharger : la page privée redemande la connexion.
+## S13 – CSRF, sessions and cookies (if the application has accounts or actions that modify data)
+- Each action that modifies data checks the request's origin: anti-CSRF token, or `Origin` header check by the framework (see its documentation). A `GET` request leaves data intact.
+- Session cookies carry `HttpOnly`, `Secure` and `SameSite` (`Lax` or `Strict`), with a limited lifetime.
+- The session expires after a period of inactivity, changes identifier at sign-in, and becomes unusable on the server at sign-out.
+- A received webhook (payment, external service) is accepted only after checking its **signature** with the secret supplied by the service.
+- Test: sign out, go back with the browser, then reload: the private page asks for sign-in again.
 
 ---
 
-## Fiche du cambrioleur (tests manuels, sans compétence technique)
+## Burglar sheet (manual tests, no technical skill needed)
 
-À adapter au projet par `/pulse:security`. Chaque test se coche ✅ (protégé) ou ❌ (faille).
+Adapted to the project by `/pulse:security`, in French as below. Each test is ticked ✅ (protected) or ❌ (flaw).
 
 1. **Sans être connecté** : en navigation privée, ouvrez chaque page de l'appli. Voyez-vous des données ?
 2. **Changer de compte** : connectez-vous avec le compte test « Client B ». Voyez-vous une donnée du « Client A », y compris en changeant un numéro dans l'adresse ?

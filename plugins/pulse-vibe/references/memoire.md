@@ -1,50 +1,50 @@
-# La mémoire projet Pulse
+# Pulse project memory
 
-La mémoire projet, c'est ce que l'IA doit savoir **à chaque session** : les choix faits, les mots du métier, les pièges déjà rencontrés. Elle vit dans `aidd_docs/memory/`, enregistrée dans Git.
+Project memory (`aidd_docs/memory/`, committed to Git) is what the AI must know **at every session**: the choices made, the business terms, the pitfalls already met.
 
-## Comment elle se charge
+## How it loads
 
 ```
-aidd_docs/memory/*.md            → chargés automatiquement à chaque session (bloc mémoire de CLAUDE.md)
-aidd_docs/memory/internal/**     → lus seulement quand la tâche le demande
-aidd_docs/memory/external/**     → lus seulement quand la tâche le demande
+aidd_docs/memory/*.md            → loaded automatically at every session (memory block of CLAUDE.md)
+aidd_docs/memory/internal/**     → read only when the task requires it
+aidd_docs/memory/external/**     → read only when the task requires it
 ```
 
-Le bloc mémoire de `CLAUDE.md` se trouve entre `<!-- pulse_memoire:debut -->` et `<!-- pulse_memoire:fin -->`. **Seul le remplissage automatique l'écrit**, à l'ouverture de chaque session ou à la demande avec `pulse-aidd memoire`.
+The memory block of `CLAUDE.md` sits between `<!-- pulse_memoire:debut -->` and `<!-- pulse_memoire:fin -->`. **Only the automatic fill writes it**, when each session opens or on request with `pulse-aidd memoire`.
 
-## Où va chaque information
+## Where each piece of information goes
 
-| Information | Destination | Chargée |
+| Information | Destination | Loaded |
 |---|---|---|
-| Vision, public, périmètre MVP, règles produit stables, outils du projet (outil de ticketing) | `aidd_docs/memory/project.md` | à chaque session |
-| Conventions de code propres au projet, sécurité propre, pièges et leçons techniques, décisions techniques (la pile : bloc « Stack technique » de `CLAUDE.md` et `docs/technical.md`) | `aidd_docs/memory/technical.md` | à chaque session |
-| Les mots du métier et leur définition commune | `aidd_docs/memory/glossary.md` | à chaque session |
-| Une décision difficile à défaire (voir les 3 critères ci-dessous) | `aidd_docs/memory/internal/decisions/NNNN-titre.md` | à la demande |
-| Un document externe utile (doc d'un service, retour client anonymisé) | `aidd_docs/memory/external/<nom>.md` | à la demande |
-| Un détail utile mais rarement nécessaire (procédure longue, historique d'un choix), avec une ligne de renvoi dans le fichier chargé | `aidd_docs/memory/internal/<sujet>.md` | à la demande |
-| Un fait remplacé ou retiré | `aidd_docs/memory/internal/archive.md` | à la demande |
-| Le détail du besoin, des écrans, des tâches | **hors mémoire** : `docs/` (brief, PRD, US, spec, plan) | — |
+| Vision, audience, MVP scope, stable product rules, project tools (ticketing tool) | `aidd_docs/memory/project.md` | every session |
+| Project-specific code conventions, specific security, technical pitfalls and lessons, technical decisions (the stack: « Stack technique » block of `CLAUDE.md` and `docs/technical.md`) | `aidd_docs/memory/technical.md` | every session |
+| Business terms and their shared definition | `aidd_docs/memory/glossary.md` | every session |
+| A decision hard to undo (see the 3 criteria below) | `aidd_docs/memory/internal/decisions/NNNN-titre.md` | on demand |
+| A useful external document (a service's docs, anonymized client feedback) | `aidd_docs/memory/external/<nom>.md` | on demand |
+| A useful but rarely needed detail (long procedure, history of a choice), with a pointer line in the loaded file | `aidd_docs/memory/internal/<sujet>.md` | on demand |
+| A replaced or removed fact | `aidd_docs/memory/internal/archive.md` | on demand |
+| The detail of the need, screens, tasks | **outside memory**: `docs/` (brief, PRD, US, spec, plan) | — |
 
-Une petite décision tient en **une ligne**, dans « Décisions importantes » de `project.md` ou « Décisions techniques » de `technical.md`, au format `- AAAA-MM-JJ · <décision>. Pourquoi : <raison>. (<source : US, personne, correction ou fichier>)`. Si elle a aussi un fichier de décision, la ligne renvoie vers lui.
+A small decision takes **one line**, in « Décisions importantes » of `project.md` or « Décisions techniques » of `technical.md`, in the format `- AAAA-MM-JJ · <décision>. Pourquoi : <raison>. (<source : US, personne, correction ou fichier>)`. If it also has a decision file, the line points to it.
 
-## Règles d'écriture
+## Writing rules
 
-- **Ce que le code ne montre pas** : une intention, un choix et son *pourquoi*, une convention, un piège. Pointer vers le fichier plutôt que copier le code, un schéma ou l'arborescence.
-- **Un fait, un seul endroit.** S'il existe déjà ailleurs (mémoire ou `docs/`), y renvoyer au lieu de le recopier.
-- **Court** : des puces brèves, les noms de fichiers et de code entre backticks. Les fichiers chargés à chaque session restent sous **200 lignes et 14 000 caractères au total** : à 95 % de l'une des deux limites, le démarrage et `pulse-aidd memoire` le signalent ; proposer alors `/pulse:memory compacter`, dont l'agent resserre la mémoire et déplace le détail vers `internal/` ou `docs/`.
-- **L'état actuel seulement** : des sections remplies, chaque `{{…}}` remplacé, des faits acquis plutôt que des souhaits. Corriger ou supprimer une information devenue fausse.
-- **Secrets et données personnelles réelles restent hors de la mémoire** : clé, mot de passe, nom ou email de client.
-- **En français**, en expliquant chaque terme technique : la personne doit pouvoir relire sa mémoire.
-- **La personne approuve** chaque ajout ou modification : montrer la ligne proposée et sa destination avant d'écrire.
-- **Deux faits contradictoires** (mémoire ou `docs/`) : les montrer à la personne, qui tranche.
+- **What the code does not show**: an intent, a choice and its *why*, a convention, a pitfall. Point to the file rather than copying code, a schema or the file tree.
+- **One fact, one place**: if it already exists elsewhere (memory or `docs/`), point to it.
+- **Short**: brief bullets, file and code names in backticks. Files loaded at every session stay under **200 lines and 14,000 characters in total**: at 95% of either limit, startup and `pulse-aidd memoire` report it; then offer `/pulse:memory compacter`, whose agent tightens the memory and moves detail to `internal/` or `docs/`.
+- **Current state only**: filled sections, every `{{…}}` replaced, established facts rather than wishes. Correct or delete information that has become false.
+- **Real secrets and personal data stay out of memory**: key, password, client name or email.
+- **In French**, explaining each technical term.
+- **The user approves** each addition or change: show the proposed line and its destination before writing.
+- **Two contradictory facts** (memory or `docs/`): show them to the user, who decides.
 
-## Le glossaire (`glossary.md`)
+## The glossary (`glossary.md`)
 
-- **Trancher** : quand plusieurs mots désignent la même chose, retenir le meilleur et lister les autres sous *À éviter*.
-- **Définitions courtes** : une ou deux phrases, ce que la chose **est**, plutôt que ce qu'elle fait.
-- **Seulement les mots du métier de ce projet** ; les termes techniques généraux (variable, base de données, API) restent en dehors.
-- **Uniquement le sens des mots** : les détails techniques vont dans la spec.
-- Format d'une entrée :
+- **Decide**: when several words mean the same thing, keep the best one and list the others under « À éviter ».
+- **Short definitions**: one or two sentences, what the thing **is**, rather than what it does.
+- **Only this project's business terms**; general technical terms (variable, database, API) stay out.
+- **Only the meaning of words**: technical details go in the spec.
+- Entry format:
 
 ```
 **<Mot du métier>** :
@@ -52,18 +52,18 @@ Une petite décision tient en **une ligne**, dans « Décisions importantes » d
 _À éviter_ : <autres mots employés pour la même chose>
 ```
 
-## Les décisions (ADR)
+## Decisions (ADR)
 
-Proposer un fichier de décision **seulement si les trois conditions sont réunies** :
+Offer a decision file **only if all three conditions are met**:
 
-1. **Difficile à défaire** : changer d'avis plus tard coûterait cher.
-2. **Surprenante sans contexte** : quelqu'un qui lit le code se demanderait « pourquoi ont-ils fait ça ? ».
-3. **Fruit d'un vrai choix** : une option retenue parmi de vraies alternatives, pour des raisons précises.
+1. **Hard to undo**: changing one's mind later would be costly.
+2. **Surprising without context**: someone reading the code would wonder « pourquoi ont-ils fait ça ? ».
+3. **Result of a real choice**: one option picked among real alternatives, for precise reasons.
 
-Sinon, une ligne dans la section « Décisions » suffit, ou rien du tout.
+Otherwise, one line in the « Décisions » section, or nothing at all.
 
-Exemples qui méritent une décision : « Les données restent dans le navigateur (pas de compte) », « Pas de paiement en ligne : facture envoyée par email », « Données hébergées dans la région exigée par la loi applicable ».
+Examples worth a decision: « Les données restent dans le navigateur (pas de compte) », « Pas de paiement en ligne : facture envoyée par email », « Données hébergées dans la région exigée par la loi applicable ».
 
-Numérotation : prendre le plus grand numéro de `internal/decisions/` et ajouter 1 (`0001-…`, `0002-…`). Créer le dossier seulement à la première décision.
+Numbering: take the highest number in `internal/decisions/` and add 1 (`0001-…`, `0002-…`). Create the folder only at the first decision.
 
-Une convention vérifiable dans le code peut porter son contrôle : `pulse-aidd reference regles-controlees.md`.
+A convention verifiable in the code can carry its check: `pulse-aidd reference regles-controlees.md`.

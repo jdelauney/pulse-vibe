@@ -1,78 +1,78 @@
-# Motifs d'écrans
+# Screen patterns
 
-**Ces motifs décrivent des comportements, quelle que soit la technologie.** Le pack de pile donne le composant correspondant. Les durées d'animation, les contrastes et l'accessibilité sont dans `regles-ui.md` ; le comportement des états, des formulaires et du clavier dans `qualite/experience.md`.
+**Behaviors, whatever the technology**; the stack pack gives the matching component. Durations, contrast and accessibility: `regles-ui.md`; states, forms and keyboard: `qualite/experience.md`.
 
-## 1. Messages et retours
+## 1. Messages and feedback
 
-- **Notification** (un message bref qui apparaît puis disparaît) : en bas à droite sur ordinateur, en bas au centre sur téléphone ; 4 à 6 secondes ; 3 au plus à la fois. Elle propose « Annuler » quand l'action peut se défaire. Une erreur reste affichée jusqu'à ce que la personne la ferme.
-- **Attente** : une roue qui tourne s'accompagne d'un texte (« Envoi en cours… ») ; en registre outil, une liste ou une page qui charge affiche un squelette de chargement (des blocs gris à la forme du contenu attendu). En vitrine, le contenu arrive déjà prêt.
-- **Action destructive** (supprimer, vider) : une confirmation qui nomme ce qui disparaît (« Supprimer la facture F-2026-014 ? »), avec le bouton de l'action en couleur d'erreur.
-- **Succès** : un retour visible à l'endroit de l'action (le bouton change, la ligne apparaît), et une notification pour ce qui se passe ailleurs.
+- **Notification**: bottom right on desktop, bottom center on phone; 4 to 6 seconds; 3 at most at once; « Annuler » when the action can be undone. An error stays until the user closes it.
+- **Waiting**: a spinner comes with a text (« Envoi en cours… »); in the `outil` register, a loading list or page shows a skeleton (gray blocks shaped like the expected content). In `vitrine`, content arrives ready.
+- **Destructive action** (delete, empty): a confirmation naming what disappears (« Supprimer la facture F-2026-014 ? »), with the action button in the error color.
+- **Success**: visible feedback at the place of the action (the button changes, the row appears); a notification for what happens elsewhere.
 
-## 2. Choisir dans une liste
+## 2. Choosing from a list
 
-| Nombre de choix | Contrôle |
+| Number of choices | Control |
 |---|---|
-| 2 à 6 | Boutons d'option, tous visibles d'un coup (cases à cocher quand on peut en choisir plusieurs) |
-| 7 à 15 | Liste déroulante |
-| Plus de 15 | Champ de sélection avec recherche : on tape quelques lettres, la liste se filtre |
+| 2 to 6 | Radio buttons, all visible (checkboxes when several can be chosen) |
+| 7 to 15 | Drop-down list |
+| More than 15 | Select field with search |
 
-Chaque choix passe par un vrai contrôle de formulaire, utilisable au clavier et lu par les lecteurs d'écran.
+Every choice uses a real form control, usable by keyboard and read by screen readers.
 
-## 3. Panneaux et fenêtres
+## 3. Panels and windows
 
-- **Panneau latéral** (un volet qui glisse sur le côté) : pour voir ou modifier un élément sans quitter la liste. À droite sur ordinateur, depuis le bas sur téléphone.
-- **Fenêtre modale** (elle s'ouvre par-dessus la page et bloque le reste) : pour une décision courte qui demande toute l'attention (confirmer, choisir). Clavier et focus : `qualite/experience.md` § 6.
-- **Formulaire courant** (créer, modifier) : en place, ou sur une page dédiée.
+- **Side panel**: to view or edit an item without leaving the list. On the right on desktop, from the bottom on phone.
+- **Modal window**: for a short decision that needs full attention (confirm, choose). Keyboard and focus: `qualite/experience.md` § 6.
+- **Everyday form** (create, edit): in place, or on a dedicated page.
 
-## 4. Tableaux de données
+## 4. Data tables
 
-- **En-tête qui reste visible** quand on fait défiler ; le **tri** se signale dans l'en-tête de la colonne triée (flèche, et sens écrit pour les lecteurs d'écran).
-- **Nombres alignés à droite**, avec le même nombre de décimales dans une colonne et des chiffres de même largeur (`font-variant-numeric: tabular-nums`) ; textes alignés à gauche.
-- **Actions d'une ligne** : sur ordinateur, elles apparaissent au survol de la ligne et dès que le focus clavier entre dans la ligne ; elles restent atteignables avec la touche Tab. Sur téléphone, elles restent toujours visibles.
-- **Pagination** (le découpage en pages, avec des boutons pour passer de l'une à l'autre) qui situe : « 1 à 20 sur 134 ».
-- **Chargement** : un squelette de 5 à 8 lignes. **État vide** : une phrase et le bouton de création.
-- **Sur téléphone** : les colonnes prioritaires seulement, ou une carte par ligne, empilées.
+- **Header stays visible** on scroll; the **sort** shows in the sorted column's header (arrow, and direction written for screen readers).
+- **Numbers aligned right**, same number of decimals in a column, digits of equal width (`font-variant-numeric: tabular-nums`); texts aligned left.
+- **Row actions**: on desktop, they appear on row hover and as soon as keyboard focus enters the row (reachable with Tab); on phone, always visible.
+- **Pagination** that situates: « 1 à 20 sur 134 ».
+- **Loading**: a skeleton of 5 to 8 rows. **Empty state**: a sentence and the create button.
+- **On phone**: priority columns only, or one card per row, stacked.
 
-## 5. Indicateurs
+## 5. Indicators
 
-Un indicateur (un chiffre clé suivi dans le temps) se compose d'un libellé, d'une valeur et d'une évolution ; un petit graphique est facultatif. L'évolution s'écrit aussi en mots ou avec un signe (« +12 % depuis mars »), en plus de la couleur. 5 au plus sur un écran, seulement s'ils servent une décision de l'écran (voir « Bandeau gros chiffres » dans `anti-patterns.md`).
+A key figure has a label, a value and a trend, written in words or with a sign too (« +12 % depuis mars »); a small chart is optional. 5 at most on a screen, only if they serve a decision of that screen.
 
 ## 6. Navigation
 
-- **Jusqu'à 5 sections** : une barre en haut. **Au-delà** : une barre latérale d'environ 240 px, repliable.
-- **Section active** marquée par une forme (fond, trait, ou graisse : l'épaisseur des lettres) en plus de la couleur, et signalée comme page en cours (`regles-ui.md` § 7).
-- **Sur téléphone** : une barre d'onglets en bas (5 entrées au plus) ou un menu.
-- **Fil d'Ariane** (le chemin « Accueil › Clients › Dupont ») à partir de 3 niveaux de profondeur.
+- **Up to 5 sections**: a top bar. **Beyond**: a collapsible sidebar of about 240 px.
+- **Active section** marked by a shape (background, line, weight) in addition to color, and flagged as the current page (`regles-ui.md` § 7).
+- **On phone**: a bottom tab bar (5 entries at most) or a menu.
+- **Breadcrumb** (« Accueil › Clients › Dupont ») from 3 levels of depth.
 
-## 7. Page vitrine
+## 7. `vitrine` page
 
-Suivre cet ordre de persuasion, dont chaque étape est facultative. Donner à chaque étape une composition (`composition.md`) différente de la précédente :
+Persuasion order, each step optional and with a composition (`composition.md`) different from the previous one:
 
-1. **Ouverture** : la promesse en une ligne, dans les mots du public, et un bouton principal.
-2. **Une preuve** : des logos de clients, ou un chiffre vérifiable (l'un ou l'autre).
-3. **Problème, puis solution.**
-4. **Fonctionnalités hiérarchisées** : une grande, deux ou trois moyennes, puis une liste courte, en bento à tailles variées ou en index à filets (voir « Grille de cartes identiques » dans `anti-patterns.md`).
-5. **Fonctionnement en quelques étapes** (3 le plus souvent) : une vraie suite, numérotée.
-6. **Témoignages réels**, avec l'accord de leur auteur : nom, fonction, photo si possible.
-7. **Tarifs** : 3 offres au plus, la recommandée mise en avant.
-8. **Questions fréquentes** : 5 à 8 vraies questions de clients.
-9. **Appel final** : le même bouton principal qu'à l'ouverture.
+1. **Opening**: the promise in one line, in the audience's words, and one main button.
+2. **One proof**: customer logos or a verifiable number.
+3. **Problem, then solution.**
+4. **Ranked features**: one large, two or three medium, then a short list, as « Bento à tailles variées » or « Index à filets ».
+5. **How it works in a few steps** (usually 3): a real sequence, numbered.
+6. **Real testimonials**, with their author's consent: name, role, photo if possible.
+7. **Pricing**: 3 offers at most, the recommended one highlighted.
+8. **Frequent questions**: 5 to 8 real customer questions.
+9. **Final call**: the same main button as in the opening.
 
-## 8. Graphiques
+## 8. Charts
 
-| Question | Graphique |
+| Question | Chart |
 |---|---|
-| Comment ça évolue ? | Courbe |
-| Qui est plus grand ? | Barres (horizontales quand les libellés sont longs) |
-| Quelle part du tout ? (5 parts au plus) | Anneau (un cercle évidé, découpé en parts) ou barre empilée (une seule barre découpée en segments) |
-| Comment c'est réparti ? | Histogramme (des barres accolées, une par tranche de valeurs) |
+| How does it evolve? | Line |
+| Which is larger? | Bars (horizontal when labels are long) |
+| What share of the whole? (5 shares at most) | Donut (a hollow circle) or stacked bar |
+| How is it distributed? | Histogram (adjoining bars, one per range of values) |
 
-- **Sobriété** : une légende seulement à partir de deux séries ; un axe des barres qui part de zéro ; une grille légère, horizontale ; les valeurs exactes au survol ou à côté des barres.
-- **Accessibilité** : un titre qui dit ce que montre le graphique ; une alternative en texte ou en tableau ; chaque série reconnaissable par une étiquette ou un motif, en plus de sa couleur.
+- **Sobriety**: a legend only from two series up; bar axis starting at zero; a light, horizontal grid; exact values on hover or beside the bars.
+- **Accessibility**: a title saying what the chart shows; a text or table alternative; each series recognizable by a label or pattern, in addition to its color.
 
-## 9. Icônes, logo et images de partage
+## 9. Icons, logo and share images
 
-- **Un seul jeu d'icônes** : dessinées sur la même grille (24 × 24 le plus souvent), même épaisseur de trait, couleur héritée du texte ; tailles 16, 20 et 24 px. Nom accessible et icônes décoratives : `regles-ui.md` § 7.
-- **Logo** : une version principale, une version d'une seule couleur et une icône d'onglet (favicon) ; l'essayer sur fond clair et sur fond sombre ; réserver un dégradé à une forme, et garder uni le texte du logo.
-- **Image de partage** (l'aperçu affiché quand on partage un lien) : 1 200 × 630 px, avec le nom et la promesse lisibles en petit.
+- **A single icon set**: same grid (usually 24 × 24), same stroke width, color inherited from the text; sizes 16, 20 and 24 px.
+- **Logo**: a main version, a single-color version and a tab icon (favicon); try it on light and dark backgrounds; keep a gradient for a shape, the logo text solid.
+- **Share image** (preview of a shared link): 1200 × 630 px, name and promise readable at small size.

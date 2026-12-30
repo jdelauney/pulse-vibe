@@ -1,26 +1,26 @@
-# Pack Pulse Next.js – pour la sécurité
+# Pulse Next.js pack – for security
 
-## En-têtes de sécurité (`/pulse:security entetes`, point S12)
+## Security headers (`/pulse:security entetes`, point S12)
 
-- **Où** : `next.config.ts`, fonction `headers()`, appliquée à toutes les adresses (`/:path*`). Le squelette envoie déjà huit en-têtes (CSP, HSTS, COOP, CORP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), jamais `X-Powered-By`. Listes par adresse : `sourcesCrossOrigin` (fichier chargé par un autre site), `cheminsPrives` (`private, no-store` : chaque page connectée), `cheminsNonIndexes` (`noindex`). Pas de COEP : il bloquerait l'anti-robot et les contenus intégrés. `next.config.ts` sans objet `sources` (projet plus ancien) : appliquer sa note de `pulse-aidd pile reference migrations.md`.
-- **Ajouter un service à la CSP** : compléter l'objet `sources` de `next.config.ts`, dans la directive concernée (`connect-src` pour un appel depuis le navigateur, `img-src` pour une image, `script-src` pour un script, `frame-src` pour un contenu intégré : ajouter la clé `frame-src` si elle manque). Écrire l'adresse exacte donnée par la documentation du service. Garder un seul `headers()` : quand deux règles posent le même en-tête sur la même adresse, la dernière remplace la première.
-- **Pourquoi `'unsafe-inline'` dans `script-src`** : Next.js insère des scripts dans chaque page. L'autre méthode, un nonce, recalcule chaque page à chaque visite : plus de prérendu (`cacheComponents`) ni de cache. Les empreintes (`experimental.sri`) laissent bloqués les scripts insérés (essayé avec Next.js 16.4.0). La CSP garde ces protections : scripts limités au site et aux sources listées, ni plugin, ni formulaire envoyé ailleurs, ni cadre. L'affichage sans injection repose sur React et `<JsonLd>` (S6).
-- **HSTS** : `max-age=63072000` ; `includeSubDomains` se décide à la mise en ligne. Vercel envoie aussi cet en-tête ; la valeur du projet vaut chez tout hébergeur. L'option `preload` inscrit le domaine dans les navigateurs, pour tous ses sous-domaines, et se retire difficilement : expliquer cette conséquence à la personne, puis l'ajouter seulement si elle le décide.
-- **`proxy.ts`** (ajouté par la recette `connexion`) fait seulement un renvoi rapide vers la connexion. L'autorisation se décide côté serveur : `actionConnectee` pour les actions, `utilisateurConnecte()` pour les pages.
-- **Sources ajoutées par les recettes** : `fichiers` (stockage `s3`) ajoute à `connect-src` l'hôte du service S3 et celui du bucket ; `mesure-reelle` (option A) ajoute `https://va.vercel-scripts.com` à `script-src`, en développement seulement ; `formulaire-public` (option Turnstile) ajoute `https://challenges.cloudflare.com` à `script-src` et à `frame-src`. Les autres recettes passent par le serveur et gardent la CSP telle quelle.
-- **Prévisualisations Vercel** : la CSP bloque la barre d'outils de Vercel (`https://vercel.live`) ; accepter ces violations, ou couper la barre dans les réglages Vercel.
+- **Where**: `next.config.ts`, function `headers()`, applied to all addresses (`/:path*`). The skeleton already sends eight headers (CSP, HSTS, COOP, CORP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), never `X-Powered-By`. Per-address lists: `sourcesCrossOrigin` (file loaded by another site), `cheminsPrives` (`private, no-store`: every signed-in page), `cheminsNonIndexes` (`noindex`). No COEP (accepted choice of the grid). `next.config.ts` without a `sources` object (older project): apply its note in `pulse-aidd pile reference migrations.md`.
+- **Add a service to the CSP**: complete the `sources` object of `next.config.ts`, in the directive concerned (`connect-src` for a call from the browser, `img-src` for an image, `script-src` for a script, `frame-src` for embedded content: add the `frame-src` key if missing). Write the exact address given by the service's documentation. Keep a single `headers()`: when two rules set the same header on the same address, the last one replaces the first.
+- **Why `'unsafe-inline'` in `script-src`**: Next.js inserts scripts in every page. The other method, a nonce, recomputes each page at each visit: no more prerendering (`cacheComponents`) or cache. Hashes (`experimental.sri`) leave the inserted scripts blocked (tried with Next.js 16.4.0). The CSP keeps these protections: scripts limited to the site and the listed sources, no plugin, no form sent elsewhere, no frame. Injection-free display relies on React and `<JsonLd>` (S6).
+- **HSTS**: `max-age=63072000`; `includeSubDomains` is decided at go-live. Vercel also sends this header; the project's value holds at any host. The `preload` option registers the domain in browsers, for all its subdomains, and is hard to remove: explain this consequence to the user, then add it only if they decide so.
+- **`proxy.ts`** (added by the `connexion` recipe) only does a quick redirect to sign-in. Authorization is decided server-side: `actionConnectee` for actions, `utilisateurConnecte()` for pages.
+- **Sources added by recipes**: `fichiers` (`s3` storage) adds the S3 service's and the bucket's hosts to `connect-src`; `mesure-reelle` (option A) adds `https://va.vercel-scripts.com` to `script-src`, in development only; `formulaire-public` (Turnstile option) adds `https://challenges.cloudflare.com` to `script-src` and `frame-src`. The other recipes go through the server and leave the CSP as is.
+- **Vercel previews**: the CSP blocks Vercel's toolbar (`https://vercel.live`); accept these violations, or turn the toolbar off in the Vercel settings.
 
-Audit : `pulse-aidd pile reference grille-securite.md` (17 points, preuves, choix assumés).
+Audit: `pulse-aidd pile reference grille-securite.md` (17 points, proofs, accepted choices).
 
-## Outils du squelette (`src/lib/securite/`)
+## Skeleton tools (`src/lib/securite/`)
 
-Corps d'une requête : `lireCorpsBorne(requete, max)` (413 au-delà) ; adresse de retour : `cheminDeRetour` ; secret ou jeton : `secretEgal`, `porteurValide`, jamais `===` ; IP : `ipDuClient` ; adresse saisie : `adresseWeb` ; type d'un fichier : `typeReel`. Une route qui écrit sans contrôler l'origine (webhook signé, jeton) s'inscrit avec sa raison dans `ROUTES_SANS_ORIGINE` de `tests/securite.test.ts`, un appel payant dans `APPELS_COUTEUX`. `npm test` vérifie ces règles ; le contrôle de fin de tour vérifie celles de niveau 🔴.
+Request body: `lireCorpsBorne(requete, max)` (413 beyond it); return address: `cheminDeRetour`; secret or token: `secretEgal`, `porteurValide`, never `===`; IP: `ipDuClient`; entered address: `adresseWeb`; file type: `typeReel`. Register a route that writes without checking the origin (signed webhook, token), with its reason, in `ROUTES_SANS_ORIGINE` of `tests/securite.test.ts`, and a paid call in `APPELS_COUTEUX`. `npm test` checks these rules; the end-of-turn check covers those of level 🔴.
 
-## Vérifier
+## Verify
 
-1. `npm run build`, puis `npm run start`.
-2. `pulse-aidd sonder http://localhost:3000 --entetes` : les huit en-têtes apparaissent, sans `x-powered-by`.
-3. `npm run test:e2e` : `e2e/securite.spec.ts` vérifie les en-têtes servis et l'absence de violation de la CSP.
-4. Après la mise en ligne : `pulse-aidd sonder <adresse du site> --entetes` montre une seule ligne `strict-transport-security`, puis https://securityheaders.com.
+1. `npm run build`, then `npm run start`.
+2. `pulse-aidd sonder http://localhost:3000 --entetes`: the eight headers appear, without `x-powered-by`.
+3. `npm run test:e2e`: `e2e/securite.spec.ts` checks the headers served and the absence of CSP violations.
+4. After the go-live: `pulse-aidd sonder <adresse du site> --entetes` shows a single `strict-transport-security` line, then https://securityheaders.com.
 
-Pour situer un fichier (actions, lectures, adapters, proxy) : `pulse-aidd pile reference architecture.md`. Règles de la pile : `pulse-aidd pile reference fiche.md` (§ 3 et 4).
+To locate a file (actions, reads, adapters, proxy): `pulse-aidd pile reference architecture.md`. Stack rules: `pulse-aidd pile reference fiche.md` (§ 3 and 4).

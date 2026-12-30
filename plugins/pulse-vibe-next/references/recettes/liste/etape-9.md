@@ -1,6 +1,6 @@
-### 9. Les contrôles de filtre et de pagination (containers client)
+### 9. The filter and pagination controls (client containers)
 
-Ces contrôles lisent et écrivent l'état de l'adresse (`useQueryStates`) : ce sont des containers. `shallow: false` fait refaire la liste par le serveur à chaque changement d'adresse. `startTransition` donne l'indicateur « Mise à jour… ». Chaque changement de filtre ramène à la page 1.
+These controls read and write the URL state (`useQueryStates`): they are containers. `shallow: false` makes the server rebuild the list on each URL change. `startTransition` drives the indicator « Mise à jour… ». Each filter change returns to page 1, otherwise the displayed page can be empty. Keep both containers under a `<Suspense>`: outside it, the build fails ("URL data in a Client Component outside of Suspense").
 
 <!-- fichier: src/features/factures/components/containers/filtres-factures.container.tsx -->
 ```tsx

@@ -1,11 +1,11 @@
-### 3. Le repository
+### 3. The repository
 
-Le repository porte toute la lecture et l'écriture des liens. Deux conditions reviennent partout :
+The repository holds all reads and writes of links. Two conditions apply everywhere:
 
-- **la propriété** : la personne connectée ne crée, ne voit et ne révoque que les liens de ses propres factures (`utilisateurId` vient de la session) ;
-- **l'ouverture** : un lien compte seulement s'il n'est ni révoqué ni expiré, vérifié par la base à chaque lecture. Une révocation vaut donc tout de suite, sans cache à vider.
+- **ownership**: the signed-in user creates, sees and revokes only the links of their own invoices (`utilisateurId` comes from the session);
+- **openness**: a link counts only if neither revoked nor expired, checked by the database at each read. A revocation therefore takes effect at once, with no cache to clear.
 
-La lecture publique (`lireFacturePartagee`) cherche par empreinte et rend seulement les champs partagés : ni identifiant de facture, ni propriétaire.
+The public read (`lireFacturePartagee`) searches by fingerprint and returns only the shared fields: no invoice identifier, no owner.
 
 <!-- fichier: src/db/partages/partage.repository.ts -->
 ```ts

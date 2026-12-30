@@ -5,104 +5,102 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-skills contexte optimize-skill) Bash(pulse-aidd skill mesurer *) Bash(pulse-aidd skill verifier *) Bash(pulse-aidd skill empreinte *) Bash(pulse-skills modele audit-skill/*) Bash(pulse-skills reference *) Bash(pulse-skills reference optimize-skill/*) Bash(pulse-skills agent skill-auditor) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd reference gestes.md) Bash(pulse-aidd reference secrets/fuite.md) Read Glob Grep Write(.claude/skills/**) Edit(.claude/skills/**) Write(docs/audits-skills/**) Edit(docs/audits-skills/**)
 ---
 
-# /pulse-skills:optimize-skill – Optimiser une skill
+# /pulse-skills:optimize-skill – Optimize a skill
 
-## Objectif
+## Goal
 
-Alléger une skill Claude Code (moins de texte chargé, donc moins de jetons à chaque lancement) en gardant la qualité de ce qu'elle produit. Une skill est une compétence que Claude Code charge : un dossier avec son fichier `SKILL.md`. Le bilan s'ajoute au rapport d'audit, dans `docs/audits-skills/`.
+Lighten a Claude Code skill (less text loaded, so fewer tokens at each launch) while keeping the quality of what it produces. The summary is added to the audit report, in `docs/audits-skills/`.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-skills contexte optimize-skill` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-skills contexte optimize-skill` and read its whole output, saved file included) throughout the command.
 
-- Appliquer les règles des skills (« Règles des skills », dans le même contexte) : chaque point du plan cite sa règle `K<n>`.
-- Garder chaque question clé, validation, point d'arrêt, refus et garde-fou de la skill (K12). Un texte déplacé dans `references/` se charge à l'étape qu'il sert, avec sa condition (K6).
-- Modifier seulement ce que la personne a validé, après la sauvegarde (étape 5).
-- Expliquer chaque terme technique la première fois, en mots simples : la description (la phrase qui dit à Claude quand utiliser la skill), le contexte (le texte que Claude garde en tête pendant le travail), les jetons (l'unité que compte Claude, environ 2,4 caractères en français, 2,8 en anglais).
+- Apply the "Skill rules" (same context): each point of the plan cites its rule `K<n>`.
+- Keep each key question, validation, stop point, refusal and guardrail of the skill (K12). A text moved to `references/` loads at the step it serves, with its condition (K6).
+- Change only what the user validated, after the backup (step 5).
+- Explain each technical term the first time, in simple words: « une skill (une compétence que Claude Code charge : un dossier avec son fichier `SKILL.md`) », « la description (la phrase qui dit à Claude quand utiliser la skill) », « le contexte (le texte que Claude garde en tête pendant le travail) », « les jetons (l'unité que compte Claude, environ 2,4 caractères en français, 2,8 en anglais) ».
 
-## Contexte
+## Context
 
-Skill : `$ARGUMENTS`, son dossier ou son `SKILL.md` (vide : demander laquelle, en listant celles du projet, Glob `.claude/skills/*/SKILL.md`).
+Skill: `$ARGUMENTS`, its folder or its `SKILL.md` (empty: ask which one, listing the project's, Glob `.claude/skills/*/SKILL.md`).
 
-Optimiser une skill à la fois. Pour un audit sans modification : `/pulse-skills:audit-skill`.
+Optimize one skill at a time. For an audit without changes: `/pulse-skills:audit-skill`.
 
-## Rôle
+## Role
 
-- La conversation principale orchestre et garde tout le reste du déroulé.
-- L'agent **`pulse-skills:skill-auditor`** juge en lecture seule : l'audit de la skill, puis la comparaison avant / après.
+- The main conversation orchestrates and keeps all the rest of the flow.
+- The agent **`pulse-skills:skill-auditor`** judges read-only: the audit of the skill, then the before / after comparison.
 
-## Processus
+## Process
 
-### 1. Vérifier la cible
+### 1. Check the target
 
-1. Lancer `pulse-aidd skill mesurer <chemin>` et lire sa première ligne : `introuvable:` → le chemin n'existe pas, le dire et demander le bon ; `hors-format:` → ce n'est pas une skill Claude Code, le dire et s'arrêter ; plusieurs lignes `skill:` → demander laquelle optimiser.
-2. Lancer `pulse-aidd skill verifier <chemin>`. Avec `installe: oui` en tête (chemin sous `plugins/cache/`, le dossier où Claude Code range les plugins installés) : laisser la skill telle quelle, car la prochaine mise à jour du plugin effacerait le changement. Si le dossier source du plugin est connu (catalogue local de `~/.claude/plugins/known_marketplaces.json`), l'indiquer ; sinon, dire que la correction se fait chez l'auteur du plugin. Puis s'arrêter. Prochaine étape : tapez `/pulse-skills:optimize-skill <chemin dans le dossier source>` depuis ce dossier.
-3. Lancer `pulse-aidd skill empreinte <chemin>` : l'empreinte de chaque fichier, puis la ligne `suivi-git:` (`oui` : la skill est enregistrée par Git ; `non` : pas encore, ou hors de tout dépôt ; `ignore` : exclue par Git).
+1. Run `pulse-aidd skill mesurer <chemin>` and read its first line: `introuvable:` → the path does not exist, say so and ask for the right one; `hors-format:` → it is not a Claude Code skill, say so and stop; several `skill:` lines → ask which one to optimize.
+2. Run `pulse-aidd skill verifier <chemin>`. With `installe: oui` at the top (path under `plugins/cache/`, the folder where Claude Code stores installed plugins): leave the skill as is, because the plugin's next update would erase the change. If the plugin's source folder is known (local catalog of `~/.claude/plugins/known_marketplaces.json`), give it; otherwise, say that the fix is made by the plugin's author. Then stop. Next step: suggest typing `/pulse-skills:optimize-skill <chemin dans le dossier source>` from that folder.
+3. Run `pulse-aidd skill empreinte <chemin>`: the fingerprint of each file, then the `suivi-git:` line (`oui`: the skill is tracked by Git; `non`: not yet, or outside any repository; `ignore`: excluded by Git).
 
-Ces trois sorties sont la mesure « avant » : les garder pour le bilan.
+These three outputs are the "before" measurement: keep them for the summary.
 
-### 2. L'audit
+### 2. The audit
 
-- Si un rapport du jour existe (`docs/audits-skills/<nom>-<AAAA-MM-JJ>.md`, le nom de la skill) et que sa section « Empreinte » donne, pour chaque fichier, la même empreinte que l'étape 1 : le reprendre, et le dire.
-- Sinon : utiliser l'outil Agent avec **`pulse-skills:skill-auditor`** en mode `audit`, avec le chemin de la skill, les lignes de `mesurer` et de `verifier`, l'usage « non lu », et si la skill est dans un plugin Pulse (`pulse`, `pulse-next`, `pulse-skills`). Écrire ensuite le rapport d'après `pulse-skills modele audit-skill/rapport.md`. Si l'assistant est indisponible, juger en suivant strictement `pulse-skills agent skill-auditor`, en lecture seule.
-- Cet audit est court (sans l'usage observé). Pour un audit complet, tapez `/pulse-skills:audit-skill <chemin>`.
+- If a report of the day exists (`docs/audits-skills/<nom>-<AAAA-MM-JJ>.md`, named after the skill) and its « Empreinte » section gives, for each file, the same fingerprint as step 1: reuse it, and say so.
+- Otherwise: use the Agent tool with **`pulse-skills:skill-auditor`** in `audit` mode, with the skill's path, the lines of `mesurer` and `verifier`, the usage « non lu », and whether the skill is in a Pulse plugin (`pulse`, `pulse-next`, `pulse-skills`). Then write the report from `pulse-skills modele audit-skill/rapport.md`, in French. If the assistant is unavailable, judge by strictly following `pulse-skills agent skill-auditor`, read-only.
+- This audit is short (without the observed usage). For a full audit, suggest typing `/pulse-skills:audit-skill <chemin>`.
 
-### 3. Le plan, point par point
+### 3. The plan, point by point
 
-Lancer `pulse-skills reference optimize-skill/plan.md` et lire sa sortie en entier. Tirer du rapport un plan numéroté, selon cette référence. Ajouter ce plan au rapport (« Plan d'optimisation »). Si le rapport n'a aucun constat : dire que la skill est déjà optimisée, et s'arrêter.
+Run `pulse-skills reference optimize-skill/plan.md` and read its output in full. Draw a numbered plan from the report, following this reference. Add this plan to the report (« Plan d'optimisation »). If the report has no finding: say that the skill is already optimized, and stop.
 
-### 4. Votre validation
+### 4. The user's validation
 
-Montrer le plan : chaque point en une phrase de tous les jours, avec son gain, et le lien de chaque fichier touché (règle commune 19). Valider (AskUserQuestion : « Tout appliquer (Recommandé) » / « Une partie » / « Rien »). Une partie : demander les numéros, en texte. Rien : laisser le plan dans le rapport, et s'arrêter.
+Show the plan: each point in one everyday sentence, with its gain, and the link of each file touched (common rule 19). Validate (AskUserQuestion: « Tout appliquer (Recommandé) » / « Une partie » / « Rien »). « Une partie »: ask for the numbers, as text. « Rien »: leave the plan in the report, and stop.
 
-### 5. La sauvegarde, toujours
+### 5. The backup, always
 
-Avant toute modification, copier tout le dossier de la skill, avec les noms d'origine de ses fichiers, hors des dossiers de skills, pour que Claude Code ne charge pas la copie :
+Before any change, copy the skill's whole folder, with the original names of its files, outside the skill folders, so that Claude Code does not load the copy:
 
-- skill du projet (dans le dossier du projet) : `docs/audits-skills/sauvegardes/<nom>-<AAAA-MM-JJ>/`, écrite sans demande, fichier par fichier (Read puis Write) ;
-- skill personnelle (`~/.claude/skills/`), ou toute skill hors du projet : `~/.claude/skills-sauvegardes/<nom>-<AAAA-MM-JJ>/` ; dire en une phrase que Claude Code demande l'accord pour cette écriture.
+- project skill (in the project's folder): `docs/audits-skills/sauvegardes/<nom>-<AAAA-MM-JJ>/`, written without asking, file by file (Read then Write);
+- personal skill (`~/.claude/skills/`), or any skill outside the project: `~/.claude/skills-sauvegardes/<nom>-<AAAA-MM-JJ>/`; say in one sentence that Claude Code asks for agreement for this write.
 
-Un fichier binaire (image, police, PDF : reconnu à `binaire` dans les lignes `reference:` de `pulse-aidd skill mesurer`, ou à son extension) ne se copie pas par Read puis Write : le lister, et dire à la personne qu'il n'est pas dans la sauvegarde et reste tel quel, car l'optimisation ne le modifie jamais (« copiez-le vous-même si vous le souhaitez »).
+A binary file (image, font, PDF: recognized by `binaire` in the `reference:` lines of `pulse-aidd skill mesurer`, or by its extension) cannot be copied by Read then Write: list it, and tell the user that it is not in the backup and stays as is, because the optimization leaves it untouched (« copiez-le vous-même si vous le souhaitez »).
 
-Si une sauvegarde du même jour existe déjà : la garder sans la réécrire, car elle contient l'état d'avant la première optimisation du jour.
+If a backup of the same day already exists: keep it without rewriting it, because it holds the state before the day's first optimization.
 
-### 6. Appliquer
+### 6. Apply
 
-- Appliquer les points validés, et eux seuls. Dans `.claude/skills/` du projet, l'écriture se fait sans demande ; ailleurs (skills personnelles, plugin), Claude Code demande l'accord pour chaque fichier : le dire une fois.
-- Dans un plugin Pulse : suivre en plus le `CLAUDE.md` du dépôt (plafond de `budget-contexte.test.js` abaissé avec la mesure et la raison, tests).
-- Lancer `pulse-aidd skill mesurer <chemin>` et `pulse-aidd skill verifier <chemin>`, puis corriger tout de suite chaque nouveau constat bloquant.
+- Apply the validated points, and only them. In the project's `.claude/skills/`, writing needs no request; elsewhere (personal skills, plugin), Claude Code asks for agreement for each file: say so once.
+- In a Pulse plugin: also follow the repository's `CLAUDE.md` (ceiling of `budget-contexte.test.js` lowered with the measurement and the reason, tests).
+- Run `pulse-aidd skill mesurer <chemin>` and `pulse-aidd skill verifier <chemin>`, then fix each new blocking finding at once.
 
-### 7. La relecture avant / après
+### 7. The before / after review
 
-Utiliser l'outil Agent avec **`pulse-skills:skill-auditor`** en mode `avant-apres`, avec le paramètre `model` à `opus` (la comparaison demande le jugement le plus fin). Le message donne deux chemins, l'avant (la sauvegarde) et l'après (la skill), et les points appliqués.
+Use the Agent tool with **`pulse-skills:skill-auditor`** in `avant-apres` mode, with the `model` parameter set to `opus` (the comparison needs the finest judgment). The message gives two paths, the before (the backup) and the after (the skill), and the applied points.
 
-- `Verdict : aucune perte` : passer au bilan.
-- `Verdict : pertes (<n>)` : rendre chaque perte selon la correction proposée, une fois, puis relire une seconde fois avec le même assistant (même mode, même modèle).
-- Si des pertes restent après la seconde relecture : s'arrêter, et dire chaque perte en mots de tous les jours (ce que la skill faisait avant, ce qu'elle ne fait plus). Choisir (AskUserQuestion : « Remettre la sauvegarde (Recommandé) » / « Garder ainsi »). Remettre la sauvegarde : recopier chaque fichier de la sauvegarde à sa place dans la skill (un fichier binaire, jamais modifié, est resté en place) ; un fichier ajouté par l'optimisation se retire avec l'accord de la personne (Claude Code le demande). Garder ainsi : les pertes vont en tête du bilan.
+- `Verdict : aucune perte`: go to the summary.
+- `Verdict : pertes (<n>)`: restore each loss following the proposed fix, once, then review a second time with the same assistant (same mode, same model).
+- If losses remain after the second review: stop, and state each loss in everyday words (what the skill did before, what it no longer does). Choose (AskUserQuestion: « Remettre la sauvegarde (Recommandé) » / « Garder ainsi »). « Remettre la sauvegarde »: copy each file of the backup back to its place in the skill (a binary file, left untouched, is still in place); a file added by the optimization is removed with the user's agreement (Claude Code asks for it). « Garder ainsi »: the losses go at the top of the summary.
 
-Skill modifiée pendant cette étape : relancer `mesurer` et `verifier` ; le bilan donne ces dernières mesures.
+Skill changed during this step: rerun `mesurer` and `verifier`; the summary gives these last measurements.
 
-Si l'assistant est indisponible, faire la comparaison en suivant strictement le mode `avant-apres` de `pulse-skills agent skill-auditor`, en lecture seule.
+If the assistant is unavailable, make the comparison by strictly following the `avant-apres` mode of `pulse-skills agent skill-auditor`, read-only.
 
-### 8. Le bilan
+### 8. The summary
 
-Si la description d'une skill que Claude peut lancer a changé, et que `docs/audits-skills/<nom>-phrases.json` existe : relancer `pulse-skills declenchement lancer <dossier> --phrases <fichier>` (accord demandé) et comparer son bilan à celui de l'audit.
+If the description of a skill that Claude can launch changed, and `docs/audits-skills/<nom>-phrases.json` exists: rerun `pulse-skills declenchement lancer <dossier> --phrases <fichier>` (agreement requested) and compare its summary with the audit's.
 
-Ajouter au rapport le « Bilan avant / après » de `plan.md` : les tailles et les constats avant et après, le verdict de la relecture, les points appliqués et laissés. Présenter :
+Add to the report the « Bilan avant / après » of `plan.md`: the sizes and findings before and after, the review's verdict, the points applied and left. Present:
 
-- le gain : caractères et jetons estimés en moins, au lancement et à chaque lecture ;
-- le verdict de la relecture ;
-- le lien du rapport et celui de la sauvegarde (à supprimer quand le résultat vous convient).
+- the gain: characters and estimated tokens saved, at launch and at each read;
+- the review's verdict;
+- the link of the report and that of the backup (to delete once the user is happy with the result).
 
-Terminer avec le bloc de fin de commande. Prochaine étape : avec `suivi-git: oui` (étape 1), quand le résultat vous convient, supprimez la sauvegarde du projet avant l'enregistrement (sous `docs/`, elle serait enregistrée avec la skill ; Claude Code demande l'accord pour la supprimer), puis tapez `/pulse:commit` pour enregistrer la skill optimisée ; sinon, tapez `/<nom>` avec un exemple réel, pour l'essayer.
+End with the end-of-command block. Next step: with `suivi-git: oui` (step 1), once the user is happy with the result, suggest deleting the project's backup before the commit (under `docs/`, it would be committed with the skill; Claude Code asks for agreement to delete it), then suggest typing `/pulse:commit` to commit the optimized skill; otherwise, suggest typing `/<nom>` with a real example, to try it.
 
-## Exemples
+## Examples
 
-- `/pulse-skills:optimize-skill .claude/skills/rediger-devis` : un plan en 4 points (« le détail des remises lu seulement quand il y a une remise : 3 000 caractères en moins à chaque devis »), vous validez, la skill est allégée, puis relue pour vérifier qu'aucune question ni vérification ne s'est perdue.
-- `/pulse-skills:optimize-skill ~/.claude/skills/resumer-reunion` : une skill personnelle ; sa sauvegarde va dans `~/.claude/skills-sauvegardes/`, avant tout changement.
+- `/pulse-skills:optimize-skill .claude/skills/rediger-devis`: a plan in 4 points (« le détail des remises lu seulement quand il y a une remise : 3 000 caractères en moins à chaque devis »), the user validates, the skill is lightened, then reviewed to check that no question or verification was lost.
+- `/pulse-skills:optimize-skill ~/.claude/skills/resumer-reunion`: a personal skill; its backup goes to `~/.claude/skills-sauvegardes/`, before any change.
 
-## Références de la commande
+## Command references
 
 !`pulse-skills contexte optimize-skill`
-
-Ce contexte contient « Règles des skills » (K1 à K14). Si ce contexte est absent, lancer `pulse-skills contexte optimize-skill` et lire sa sortie en entier, fichier enregistré compris.

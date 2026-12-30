@@ -1,4 +1,4 @@
-### Unitaire (contenu de l'e-mail)
+### Unit (email content)
 
 <!-- fichier: src/core/compte/__tests__/code-de-connexion.rules.test.ts -->
 ```ts
@@ -20,9 +20,9 @@ describe("E-mail du code de connexion", () => {
 });
 ```
 
-### Intégration (Vitest et la base de test)
+### Integration (Vitest and the test database)
 
-better-auth tourne sur une base de test neuve, avec le plugin et les migrations du projet ; l'envoyeur d'e-mails est une doublure qui garde les messages, où le test lit le code. Les cookies passent d'une étape à l'autre comme dans un navigateur.
+better-auth runs on a fresh test database, with the plugin and the project's migrations; the email sender is a test double that keeps the messages, where the test reads the code. Cookies pass from one step to the next as in a browser.
 
 <!-- fichier: src/adapters/auth/__tests__/auth-double-authentification.test.ts -->
 ```ts
@@ -286,11 +286,11 @@ describe("Double authentification par code envoyé par e-mail", () => {
 });
 ```
 
-Les chemins `/two-factor/…` du plugin sont couverts par le test « seuls les chemins de lecture restent ouverts » de la recette `connexion` : il échoue si l'un d'eux reste ouvert.
+The plugin's `/two-factor/…` paths are covered by the `connexion` recipe's test « seuls les chemins de lecture restent ouverts »: it fails if one of them stays open.
 
-### Bout en bout (Playwright + Mailpit)
+### End-to-end (Playwright + Mailpit)
 
-Mailpit doit tourner (recette `envoi-email`). Le parcours active la double authentification sur un compte neuf, se reconnecte et lit le code dans Mailpit.
+Mailpit must be running (`envoi-email` recipe). The journey activates two-factor authentication on a new account, signs in again and reads the code in Mailpit.
 
 <!-- fichier: e2e/double-authentification.spec.ts -->
 ```ts
@@ -328,4 +328,4 @@ test.describe("Double authentification", () => {
 });
 ```
 
-Commandes : `npm test` (unitaires et intégration), `npm run test:e2e` (bout en bout, Mailpit lancé).
+Commands: `npm test` (unit and integration), `npm run test:e2e` (end-to-end, Mailpit running).

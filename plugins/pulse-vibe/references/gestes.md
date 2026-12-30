@@ -1,48 +1,44 @@
-# Les gestes de la personne, pas à pas
+# The user's gestures, step by step
 
-La personne n'est pas développeuse : lui donner chaque action comme une recette, et faire soi-même tout ce qui peut l'être.
+## 1. Do it yourself first
 
-## 1. Faire soi-même d'abord
+- Create a file, write a **non-secret** value in it, start or stop the application, run a check or tests: do it, then say in one line what you did.
+- Leave to the user only: a **secret value** (it passes through their hands, reference `secrets/sans-conversation.md`), an **account** or a **setting at a provider** (website), a **test in the application** (test sheet), a **decision**.
 
-- Créer un fichier, y écrire une valeur **non secrète**, lancer ou arrêter l'application, lancer un contrôle ou des tests : l'assistant le fait, puis dit en une ligne ce qu'il a fait.
-- Restent à la personne seulement : une **valeur secrète** (elle passe par ses mains, référence `secrets/sans-conversation.md`), un **compte** ou un **réglage chez un fournisseur** (site web), un **test dans l'application** (fiche de test), une **décision**.
+## 2. The template of a requested action
 
-## 2. Le gabarit d'une action demandée
+In the conversation as in a file:
 
-Présenter chaque action ainsi, dans la conversation comme dans un fichier :
+1. **Why**, in one sentence (« Les tests de parcours complets ont besoin d'un compte de test pour se connecter. »).
+2. **Where**: the application (browser, VS Code, provider's site), and the file as a clickable link (`[.env.e2e](.env.e2e)`).
+3. **The gestures, numbered**: exact menu or keyboard shortcut, button text in bold, what to type word for word. Copy the common gestures of § 4 as they are.
+4. **What the user should see** when it worked.
+5. **The check**: check by yourself (command, test), then say so.
 
-1. **Pourquoi**, en une phrase (« Les tests de parcours complets ont besoin d'un compte de test pour se connecter. »).
-2. **Où** : l'application (navigateur, VS Code, site du fournisseur), et le fichier en lien cliquable (`[.env.e2e](.env.e2e)`).
-3. **Les gestes, numérotés** : menu ou raccourci clavier exact, texte du bouton en gras, ce qu'il faut taper mot pour mot. Les gestes courants du § 4 se recopient tels quels.
-4. **Ce que vous devez voir** quand c'est réussi.
-5. **La vérification** : l'assistant contrôle lui-même (commande, test), puis le dit.
+## 3. An environment file (`.env`, `.env.local`, `.env.e2e`, `.env.test`…)
 
-## 3. Un fichier d'environnement (`.env`, `.env.local`, `.env.e2e`, `.env.test`…)
-
-Un nouveau fichier d'environnement ou une nouvelle variable se met en place dans cet ordre :
-
-1. **Expliquer** en une phrase à quoi sert le fichier et qui le lit (l'application, les tests de parcours…), et qu'il reste sur l'ordinateur, hors de Git.
-2. **Créer** chaque ligne avec `pulse-aidd secrets preparer <NOM> --fichier <fichier>` (le fichier est créé et gardé hors de Git).
-3. **Remplir soi-même** ce qui n'est pas secret (adresse locale, port, nom d'un compte de test fictif) et générer les secrets à inventer (`pulse-aidd secrets generer <NOM> --fichier <fichier>`).
-4. **Déclarer** chaque nom dans `.env.example`, avec un commentaire qui dit à quoi il sert et où trouver sa valeur, et dans « Secrets et variables d'environnement » de `docs/technical.md`.
-5. **Pour chaque valeur que seule la personne peut obtenir**, donner le gabarit du § 2 :
-   - où la trouver, écran par écran (site du fournisseur, menu, bouton, d'après sa documentation officielle) ;
+1. **Explain** in one sentence what the file is for and what reads it (the application, the journey tests…), and that it stays on the computer, outside Git.
+2. **Create** each line with `pulse-aidd secrets preparer <NOM> --fichier <fichier>` (the file is created and kept outside Git).
+3. **Fill in yourself** what is not secret (local address, port, name of a fictitious test account) and generate the secrets to invent (`pulse-aidd secrets generer <NOM> --fichier <fichier>`).
+4. **Declare** each name in `.env.example`, with a comment saying what it is for and where to find its value, and in « Secrets et variables d'environnement » of `docs/technical.md`.
+5. **For each value only the user can obtain**, give the § 2 template:
+   - where to find it, screen by screen (provider's site, menu, button, from its official documentation);
    - « Ouvrez le fichier » (§ 4), « sur la ligne `NOM=`, collez la valeur juste après le signe `=`, sans espace ni guillemets », « Enregistrez », « Fermez l'onglet du fichier ».
-6. **Vérifier** : `pulse-aidd secrets verifier <NOM> --fichier <fichier>` pour chaque nom, puis relancer ce qui en avait besoin.
+6. **Check**: `pulse-aidd secrets verifier <NOM> --fichier <fichier>` for each name, then relaunch what needed it.
 
-## 4. Les gestes courants, mot pour mot
+## 4. Common gestures, word for word
 
-| Geste | À écrire pour la personne |
+| Gesture | To write for the user |
 |---|---|
-| Ouvrir un terminal | « Dans VS Code, menu **Terminal** tout en haut, puis **Nouveau terminal** : un panneau s'ouvre en bas de la fenêtre. » |
-| Lancer l'application | « Dans ce terminal, tapez `<commande « lancer en local » de « Commandes du projet »>` puis appuyez sur **Entrée**. Attendez qu'une adresse comme `http://localhost:3000` s'affiche : l'application tourne. Laissez ce terminal ouvert pendant le test. » |
-| Arrêter l'application | « Cliquez dans le terminal où elle tourne, puis appuyez sur **Ctrl + C** (Mac : **Control + C**). » |
-| Ouvrir une adresse | « Ouvrez votre navigateur, cliquez dans la barre d'adresse tout en haut, tapez `<adresse>` puis appuyez sur **Entrée**. » |
-| Navigation privée | « Ouvrez une fenêtre de navigation privée : **Ctrl + Maj + N** dans Chrome ou Edge, **Ctrl + Maj + P** dans Firefox (Mac : **Cmd** au lieu de **Ctrl**). Elle démarre sans connexion enregistrée. » |
-| Voir en taille téléphone | « Appuyez sur **F12** (Mac : **Cmd + Option + I**) : un panneau s'ouvre. Appuyez sur **Ctrl + Maj + M** (Mac : **Cmd + Maj + M**), puis choisissez un téléphone dans la liste en haut de la page. **F12** referme le panneau. » |
-| Voir les erreurs de la page | « **F12**, puis l'onglet **Console** : les lignes rouges sont des erreurs ; copiez-les dans la conversation. » |
-| Ouvrir un fichier du projet | « Dans VS Code, appuyez sur **Ctrl + P** (Mac : **Cmd + P**), tapez `<nom du fichier>` puis **Entrée**. » |
-| Enregistrer, fermer un fichier | « **Ctrl + S** pour enregistrer, **Ctrl + W** pour fermer l'onglet (Mac : **Cmd**). » |
-| Recharger la page sans mémoire | « **Ctrl + Maj + R** (Mac : **Cmd + Maj + R**). » |
+| Open a terminal | « Dans VS Code, menu **Terminal** tout en haut, puis **Nouveau terminal** : un panneau s'ouvre en bas de la fenêtre. » |
+| Start the application | « Dans ce terminal, tapez `<commande « lancer en local » de « Commandes du projet »>` puis appuyez sur **Entrée**. Attendez qu'une adresse comme `http://localhost:3000` s'affiche : l'application tourne. Laissez ce terminal ouvert pendant le test. » |
+| Stop the application | « Cliquez dans le terminal où elle tourne, puis appuyez sur **Ctrl + C** (Mac : **Control + C**). » |
+| Open an address | « Ouvrez votre navigateur, cliquez dans la barre d'adresse tout en haut, tapez `<adresse>` puis appuyez sur **Entrée**. » |
+| Private browsing | « Ouvrez une fenêtre de navigation privée : **Ctrl + Maj + N** dans Chrome ou Edge, **Ctrl + Maj + P** dans Firefox (Mac : **Cmd** au lieu de **Ctrl**). Elle démarre sans connexion enregistrée. » |
+| View at phone size | « Appuyez sur **F12** (Mac : **Cmd + Option + I**) : un panneau s'ouvre. Appuyez sur **Ctrl + Maj + M** (Mac : **Cmd + Maj + M**), puis choisissez un téléphone dans la liste en haut de la page. **F12** referme le panneau. » |
+| See the page's errors | « **F12**, puis l'onglet **Console** : les lignes rouges sont des erreurs ; copiez-les dans la conversation. » |
+| Open a project file | « Dans VS Code, appuyez sur **Ctrl + P** (Mac : **Cmd + P**), tapez `<nom du fichier>` puis **Entrée**. » |
+| Save, close a file | « **Ctrl + S** pour enregistrer, **Ctrl + W** pour fermer l'onglet (Mac : **Cmd**). » |
+| Reload the page without cache | « **Ctrl + Maj + R** (Mac : **Cmd + Maj + R**). » |
 
-Un geste absent de ce tableau s'écrit avec le même niveau de détail, d'après la documentation officielle de l'outil.
+Write a gesture absent from this table with the same level of detail, from the tool's official documentation.

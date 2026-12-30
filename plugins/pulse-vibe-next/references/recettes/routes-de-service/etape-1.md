@@ -1,14 +1,8 @@
-### 1. Les secrets
+### 1. The secrets
 
-Chaque route de service a son propre secret : une fuite n'en ouvre qu'une. Ils sont **facultatifs** dans `env.ts`, pour que le site se construise sans eux ; une route dont le secret manque répond 503 et note au journal le nom de la variable.
+Each service route has its own secret: a leak opens only one. They are **optional** in `env.ts`, so the site builds without them; a route whose secret is missing answers 503 and logs the variable name.
 
-| Nom | Rôle |
-|---|---|
-| `CRON_SECRET` | Tâches planifiées. Sur Vercel, ce nom est imposé : Vercel l'envoie lui-même dans l'en-tête `Authorization` |
-| `REVALIDATION_SECRET` | Rafraîchissement du cache à la demande, appelé par un outil d'édition ou un script |
-| `WEBHOOK_SECRET` | Signature des événements envoyés par un service extérieur |
-
-Les trois sont générés (`pulse-aidd secrets generer <NOM>`) : 32 caractères au moins, lettres, chiffres, `-` et `_`, sans espace ni retour à la ligne (ils voyagent dans un en-tête). Le secret du webhook se saisit ensuite chez le service qui envoie les événements ; si ce service impose le sien, mettre ce dernier dans `WEBHOOK_SECRET` ; s'il fait moins de 32 caractères, abaisser à sa longueur le `min(32)` de cette variable.
+Generate all three (`pulse-aidd secrets generer <NOM>`): at least 32 characters, letters, digits, `-` and `_`, no space or line break (they travel in a header: each call would answer 401). Then the webhook secret is entered at the service that sends the events; if this service imposes its own, put that one in `WEBHOOK_SECRET`; if it is under 32 characters, lower this variable's `min(32)` to its length.
 
 <!-- ajout: src/config/env.ts après: server: { -->
 ```ts
@@ -25,7 +19,7 @@ REVALIDATION_SECRET=
 WEBHOOK_SECRET=
 ```
 
-La réponse commune d'une route de service mal réglée ou mal appelée, sans aucun détail pour l'appelant :
+The common response of a service route badly configured or badly called, with no detail for the caller:
 
 <!-- fichier: src/lib/securite/reponses-de-service.ts -->
 ```ts

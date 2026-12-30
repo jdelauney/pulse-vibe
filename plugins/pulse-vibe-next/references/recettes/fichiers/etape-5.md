@@ -1,6 +1,6 @@
-### 5. Le repository
+### 5. The repository
 
-`DrizzleFichierRepository` implémente le port des use-cases (patron Repository) ; la base arrive par le constructeur (`getDb()` dans l'application, `creerBaseDeTest()` dans les tests). Chaque requête commence par la **condition de propriété** (`utilisateurId`, venu de la session). `trouver` renvoie l'entité `Fichier`, car un use-case s'en sert. `listerEnvoyes` et `trouverEnvoye` servent seulement l'affichage : ils renvoient des objets simples et ignorent les lignes `en_attente`.
+`DrizzleFichierRepository` implements the use-cases' port (Repository pattern); the database comes through the constructor (`getDb()` in the application, `creerBaseDeTest()` in tests). Every query starts with the **ownership condition** (`utilisateurId`, from the session). `trouver` returns the `Fichier` entity, because a use-case uses it. `listerEnvoyes` and `trouverEnvoye` only serve display: they return plain objects and ignore `en_attente` rows.
 
 <!-- fichier: src/db/fichiers/fichier.repository.ts -->
 ```ts
@@ -93,7 +93,7 @@ export class DrizzleFichierRepository implements FichierRepository {
 }
 ```
 
-Base MariaDB : une suppression ne rend pas la ligne supprimée ; `supprimer` lit la clé, puis supprime, dans une transaction :
+MariaDB database: a delete does not return the deleted row; `supprimer` reads the key, then deletes, in one transaction:
 
 <!-- remplacer: src/db/fichiers/fichier.repository.ts base: mariadb -->
 ```ts

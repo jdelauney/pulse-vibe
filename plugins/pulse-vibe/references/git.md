@@ -1,16 +1,15 @@
-# Conventions Git (/pulse:commit, /pulse:pr)
+# Git conventions (/pulse:commit, /pulse:pr)
 
-Ces conventions s'appliquent **par défaut** ; celles que fixe le projet passent avant (règle commune 13) : « Conventions propres au projet » de `aidd_docs/memory/technical.md`, un fichier `CONTRIBUTING.md`, ou les habitudes visibles dans `git log`.
+The project's own conventions come first (common rule 13): « Conventions propres au projet » of `aidd_docs/memory/technical.md`, a `CONTRIBUTING.md` file, or the habits visible in `git log`.
 
-## 1. Un commit = un sujet
+## 1. One commit = one subject
 
-- Un commit regroupe **une seule raison de changer** : une tâche du plan, une mise à jour de la mémoire, une correction isolée. Deux sujets mélangés font deux commits.
-- On ajoute **seulement** les fichiers du sujet (`git add <fichiers>`), jamais `git add -A` à l'aveugle (le garde-fou des commandes refuse l'indexation globale dès que le dépôt a un premier commit). Garder un fichier déjà préparé par la personne (`git diff --cached`) ; ajouter un fichier hors du sujet, qu'elle n'a pas cité, seulement avec son accord.
-- Pourquoi : un commit propre se relit, s'annule et s'explique facilement (« revenir sur la tâche T4 » sans perdre le reste).
+- A commit groups **a single reason to change**: a plan task, a memory update, an isolated fix.
+- Add **only** the subject's files (`git add <fichiers>`), never `git add -A` (the guardrail refuses it once the repository has a first commit). Keep a file already staged by the user (`git diff --cached`); add an off-subject file they did not mention only with their approval.
 
-## 2. Le message
+## 2. The message
 
-Format :
+Format:
 
 ```
 <type>(<Tâche>): <description>
@@ -20,72 +19,69 @@ Format :
 Réf. : <US-03, ticket…>   (facultatif)
 ```
 
-- **Description** : en français, à l'impératif (« ajoute », « corrige »), en minuscules, sans point final, **72 caractères au plus** pour toute la première ligne. Elle dit ce qu'y gagne la personne qui utilise l'appli, plutôt que le détail technique.
-- **`(<Tâche>)`** : le numéro de tâche du plan (`T3`). Sans tâche, omettre la parenthèse, ou mettre une zone courte du projet (`docs`, `memoire`).
-- **Corps** : seulement s'il apporte le **pourquoi** (une contrainte, un choix, un piège évité). Une ligne vide le sépare de la description.
-- **Réf.** : les US concernées (identifiants `US-XXX` du référentiel `docs/user-stories.md`), ou un ticket.
-- **Commande** : `git commit -m "<description>"`, avec un `-m` de plus pour chaque paragraphe (corps, `Réf.`). C'est la forme que les commandes Pulse lancent sans demande ; toute autre forme passe par la demande d'autorisation de Claude Code.
+- **Description**: in French, imperative (« ajoute », « corrige »), lowercase, no final period, **72 characters at most** for the whole first line. It says what the app's user gains rather than the technical detail.
+- **`(<Tâche>)`**: the plan's task number (`T3`). Without a task: no parentheses, or a short project area (`docs`, `memoire`).
+- **Body**: only if it brings the **why** (a constraint, a choice, a pitfall avoided).
+- **« Réf. »**: the US concerned, or a ticket.
+- **Command**: `git commit -m "<description>"`, with one more `-m` for each paragraph (body, `Réf.`); any other form triggers Claude Code's permission request.
 
-Types :
+Types:
 
-| Type | Quand |
+| Type | When |
 |---|---|
-| `feat` | Nouvelle fonctionnalité visible |
-| `fix` | Correction d'un problème |
-| `docs` | Documentation, plans, mémoire |
-| `style` | Présentation du code ou de l'interface, sans changement de comportement |
-| `refactor` | Réorganisation du code sans changement visible |
-| `test` | Ajout ou modification de tests |
-| `perf` | Rendre plus rapide |
-| `ci` | Contrôles automatiques, mise en ligne automatique |
-| `chore` | Entretien : configuration, dépendances |
-| `revert` | Annuler un commit précédent |
+| `feat` | New visible feature |
+| `fix` | Fix of a problem |
+| `docs` | Documentation, plans, memory |
+| `style` | Presentation of the code or the interface, no behavior change |
+| `refactor` | Code reorganization with no visible change |
+| `test` | Tests added or changed |
+| `perf` | Make faster |
+| `ci` | Automatic checks, automatic go-live |
+| `chore` | Upkeep: configuration, dependencies |
+| `revert` | Undo a previous commit |
 
-Exemples : `feat(T3): permet de cocher une tâche terminée` · `fix(T7): empêche l'envoi d'un formulaire vide` · `docs(memoire): note le piège des dates`.
-À éviter : `modifs`, `WIP`, `fix`, `mise à jour`.
+Examples: `feat(T3): permet de cocher une tâche terminée` · `fix(T7): empêche l'envoi d'un formulaire vide` · `docs(memoire): note le piège des dates`.
+Avoid: `modifs`, `WIP`, `fix`, `mise à jour`.
 
-## 3. Quand un contrôle refuse le commit
+## 3. When a check refuses the commit
 
-Un contrôle automatique (garde-fou anti-secrets, lint, format…) peut refuser le commit.
+- **Secret detected**: remove the key from the code, put it in the local environment file, then retry; never bypass.
+- **Mechanical fix** (formatting, unused import…) in **this commit's files**: fix, add these files again, retry. **3 attempts at most.**
+- Stop and explain the blockage if the fix requires a choice, touches other files, makes no progress, or fails a third time.
+- **Never** `--no-verify`, never a change widened to other files.
 
-- **Secret détecté** : retirer la clé du code, la placer dans le fichier d'environnement local, puis recommencer ; jamais de contournement.
-- **Correction mécanique** (formatage, import inutilisé…) dans les **fichiers de ce commit** : corriger, ajouter de nouveau ces fichiers, recommencer. **3 essais au plus.**
-- Arrêter et expliquer le blocage si la correction demande un choix, touche d'autres fichiers, ne progresse pas, ou échoue une troisième fois.
-- Faire passer un contrôle en corrigeant ce commit lui-même : **jamais** `--no-verify`, jamais de changement élargi à d'autres fichiers.
+## 4. Send (push)
 
-## 4. Envoyer (push)
+- `git push` sends the current branch; the first time for a branch: `git push -u origin <branche>`.
+- **Never force a push**: the guardrail refuses it (`--force`, `--force-with-lease`). If the send is refused because the remote repository has newer changes: `git pull`, then send again.
+- The secrets guardrail blocks a send if a local environment file is tracked by Git.
+- **Main branch**: the one the host publishes (often `main`). Always read it with `git symbolic-ref --short refs/remotes/origin/HEAD` (result `origin/<nom>`), otherwise `gh repo view --json defaultBranchRef` or `glab repo view`, otherwise ask for it.
 
-- `git push` envoie la branche courante ; la première fois pour une branche : `git push -u origin <branche>`.
-- **Jamais d'envoi forcé** : le garde-fou le refuse (`--force`, `--force-with-lease`). Si l'envoi est refusé parce que le dépôt distant a des changements plus récents : `git pull`, puis un nouvel envoi.
-- Le garde-fou anti-secrets bloque un envoi si un fichier d'environnement local est suivi par Git.
+## 5. Branches
 
-## 5. Les branches
+A **branch** is a parallel version of the project: work moves forward there without touching the published version, then is proposed for merging into the main branch (merge request, or PR).
 
-Une **branche** est une version parallèle du projet : on y avance sans toucher à la version publiée, puis on propose de la rassembler dans la branche principale (demande de fusion, ou PR). La **branche principale** (souvent `main`) est celle que l'hébergeur publie.
+Name: `<type>/<sujet-court>`, lowercase, no accents, words separated by hyphens, 40 characters at most.
 
-Nom : `<type>/<sujet-court>`, en minuscules, sans accent, mots séparés par des tirets, 40 caractères au plus.
-
-| Préfixe | Quand |
+| Prefix | When |
 |---|---|
-| `feat/` | Nouvelle fonctionnalité (souvent l'US du plan : `feat/us-003-<nom>`) |
-| `fix/` | Correction |
+| `feat/` | New feature (often the plan's US: `feat/us-003-<nom>`) |
+| `fix/` | Fix |
 | `docs/` | Documentation |
-| `refactor/` | Réorganisation |
-| `chore/` | Entretien |
-| `hotfix/` | Correction urgente du site en ligne |
+| `refactor/` | Reorganization |
+| `chore/` | Upkeep |
+| `hotfix/` | Urgent fix of the live site |
 
-Exemples : `feat/us-03-filtre-par-date`, `fix/formulaire-vide`. À éviter : `ma-branche`, `test`, `nouveau`.
+Examples: `feat/us-03-filtre-par-date`, `fix/formulaire-vide`. Avoid: `ma-branche`, `test`, `nouveau`.
 
-**Branche principale** : toujours la lire avec `git symbolic-ref --short refs/remotes/origin/HEAD` (résultat `origin/<nom>`), sinon `gh repo view --json defaultBranchRef` ou `glab repo view`, sinon la demander.
+## 6. Merge requests (PR)
 
-## 6. Les demandes de fusion (PR)
+- Create the request **as a draft**: the user marks it « prête » themselves.
+- **Base**: the one given by the user, otherwise the project's convention, otherwise the remote repository's main branch.
+- **Tool**: deduced from the remote repository's address (`git remote get-url origin`): `github.com` → `gh pr create --draft`; `gitlab` → `glab mr create --draft`. Tool missing or not signed in (`gh auth status`, `glab auth status`): give the creation link to open and the text to paste, leaving any installation to the user.
+- **Description**: the repository's template if it has one (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/`), otherwise the Pulse template.
+- Only the user merges, on the repository's site.
 
-- Toujours créer la demande **en brouillon** : la personne la passe « prête » elle-même.
-- **Base** : celle donnée par la personne, sinon la convention du projet, sinon la branche principale du dépôt distant.
-- **Outil** : déduit de l'adresse du dépôt distant (`git remote get-url origin`) : `github.com` → `gh pr create --draft` ; `gitlab` → `glab mr create --draft`. Outil absent ou non connecté (`gh auth status`, `glab auth status`) : donner le lien de création à ouvrir et le texte à coller, en laissant toute installation à la personne.
-- **Description** : le modèle du dépôt s'il en a un (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/`), sinon le modèle Pulse.
-- Seule la personne fusionne, sur le site du dépôt.
+## 7. Undo
 
-## 7. Annuler
-
-Se fait par `/pulse:annuler` : chaque annulation ajoute une version qui défait l'ancienne, l'historique reste entier.
+Through `/pulse:annuler`: each undo adds a version that reverses the old one, the history stays whole.

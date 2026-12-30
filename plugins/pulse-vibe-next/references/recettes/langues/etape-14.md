@@ -1,4 +1,4 @@
-### 14. Adapter le test du lien d'évitement
+### 14. Adapt the skip link test
 
-Le texte du lien d'évitement vient maintenant du message `Accessibilite.allerAuContenu`. Dans `e2e/accueil.spec.ts`, le test « le lien d'évitement est le premier arrêt au clavier » cherche `Aller au contenu` : rien à changer tant que le navigateur de test est en français (étape 13). Si la langue du test ou ce message change : mettre le nouveau texte dans le test.
+The skip link's text now comes from the message `Accessibilite.allerAuContenu`. In `e2e/accueil.spec.ts`, the test « le lien d'évitement est le premier arrêt au clavier » looks for `Aller au contenu`: nothing to change while the test browser is in French (step 13). If the test language or this message changes: put the new text in the test.
 

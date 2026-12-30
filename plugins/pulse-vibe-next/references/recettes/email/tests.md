@@ -1,7 +1,7 @@
 
-### Unitaires
+### Unit tests
 
-`EmailsCompte` est sans état : aucune doublure nécessaire.
+`EmailsCompte` is stateless: no double needed.
 
 <!-- fichier: src/core/compte/__tests__/emails-compte.rules.test.ts -->
 ```ts
@@ -59,11 +59,11 @@ describe("E-mails de compte", () => {
 });
 ```
 
-Le test « L'échec de l'envoi lève une erreur de service « email » sans l'adresse » se trouve dans la recette `envoi-email` (transport).
+The test « L'échec de l'envoi lève une erreur de service « email » sans l'adresse » is in the recipe `envoi-email` (transport).
 
-### Intégration (Vitest et la base de test)
+### Integration (Vitest and the test database)
 
-better-auth tourne sur une base de test neuve. `creerAuth` reçoit deux doublures : un `EnvoyeurEmail` qui garde les messages au lieu de les envoyer, et le service des mots de passe compromis. Les liens et jetons se lisent dans les e-mails gardés.
+better-auth runs on a new test database. `creerAuth` receives two doubles: an `EnvoyeurEmail` that keeps the messages instead of sending them, and the compromised password service. Links and tokens are read in the kept e-mails.
 
 <!-- fichier: src/adapters/auth/__tests__/auth-email.test.ts -->
 ```ts
@@ -417,13 +417,13 @@ describe("E-mails de compte", () => {
 });
 ```
 
-### Bout en bout (Playwright + Mailpit)
+### End to end (Playwright + Mailpit)
 
-Lancer Mailpit ; le serveur lancé par Playwright utilise `SMTP_HOST=localhost` et `SMTP_PORT=1025` (valeurs de `.env` en local). En CI, ajouter le conteneur `axllent/mailpit` comme service, ports 1025 et 8025. Chaque test utilise une adresse unique : inutile de vider Mailpit.
+Start Mailpit (`SMTP_HOST=localhost`, `SMTP_PORT=1025`; in CI, the container `axllent/mailpit` as a service, ports 1025 and 8025).
 
-L'aide `e2e/aides/mailpit.ts` (lecture de Mailpit) vient de la recette `envoi-email`.
+The helper `e2e/aides/mailpit.ts` (reading Mailpit) comes from the recipe `envoi-email`.
 
-Remplacer `e2e/aides/connexion.ts` (recette `connexion`) : un nouveau compte confirme son adresse, se connecte, puis arrive sur « Mon compte ». Les tests qui appellent `connecterNouvelUtilisateur` restent inchangés.
+Replace `e2e/aides/connexion.ts` (recipe `connexion`): a new account confirms its address, logs in, then lands on « Mon compte ». The tests that call `connecterNouvelUtilisateur` stay unchanged.
 
 <!-- fichier: e2e/aides/connexion.ts -->
 ```ts

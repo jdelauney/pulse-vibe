@@ -1,8 +1,8 @@
-# Pack Pulse Next.js – pour /pulse:secrets
+# Pulse Next.js pack – for /pulse:secrets
 
-Remplir `docs/secrets.md` d'après cet index des variables du squelette et des recettes. Au moment de traiter une variable, lire sa fiche (chemin exact chez le fournisseur, effet, délai de grâce, préfixe attendu, test, traces) : `pulse-aidd pile secrets fiche <NOM>`. Les libellés des tableaux de bord changent : en cas d'écart, la documentation officielle fait foi (règle 15).
+Fill in `docs/secrets.md` from this index of the variables of the skeleton and recipes (cells ready to copy, in French). When handling a variable, read its sheet: `pulse-aidd pile secrets fiche <NOM>`. Dashboard labels change: on a discrepancy, the official documentation prevails (rule 15).
 
-## Index des variables
+## Variable index
 
 | NOM | rôle | fournisseur | page de renouvellement |
 |---|---|---|---|
@@ -21,8 +21,8 @@ Remplir `docs/secrets.md` d'après cet index des variables du squelette et des r
 | `CRON_SECRET`, `REVALIDATION_SECRET`, `WEBHOOK_SECRET` | routes appelées par des services : tâche planifiée, rafraîchissement du cache, webhook entrant (recette `routes-de-service`) ; `WEBHOOK_SECRET` se saisit aussi chez le service | projet (valeur générée) | aucune : `pulse-aidd secrets generer` |
 | `TURNSTILE_SECRET_KEY` | contrôle anti-robot des formulaires (recette `formulaire-public`, option Turnstile), avec `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (publique) | Cloudflare Turnstile | Cloudflare → Turnstile → le widget → Settings → Rotate Secret Key |
 
-## Comptes du poste
+## Accounts on the computer
 
-Les comptes de l'hébergeur sont plus bas, avec ses variables.
+The host's accounts are further down, with its variables.
 
-- **Jeton GitHub** (`gh`, CI) : https://github.com/settings/tokens → créer le nouveau, mettre à jour la CI, supprimer l'ancien ; `gh auth refresh` pour le jeton de `gh`. Test : `gh auth status`. Un jeton poussé dans un dépôt public est révoqué automatiquement par GitHub.
+- **GitHub token** (`gh`, CI): https://github.com/settings/tokens → create the new one, update the CI, delete the old one; `gh auth refresh` for `gh`'s token. Test: `gh auth status`. GitHub automatically revokes a token pushed to a public repository.

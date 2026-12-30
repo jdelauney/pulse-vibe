@@ -1,21 +1,21 @@
-# Pack Pulse Next.js – pour /pulse:seo
+# Pulse Next.js pack – for /pulse:seo
 
-**Où vivent les choses** (squelette du pack) :
+**Where things live** (pack skeleton):
 
-| Quoi | Fichier |
+| What | File |
 |---|---|
-| Adresse du site (`SITE_URL`, sinon domaine de production Vercel, sinon `http://localhost:3000`) | `src/config/site.ts` : `adresseDuSite()` |
-| Métadonnées d'une page publique (titre, description, adresse officielle, carte de partage complète) | `src/lib/seo/seo.ts` : `metadonneesDePage()` |
-| Modèle de titre, `metadataBase`, carte de partage commune | `app/layout.tsx` |
-| Politique des robots IA (A, B, C, D) | `src/lib/seo/politique-robots.ts` ; `app/robots.ts` la lit |
-| Sitemap (pages publiques, vraies dates) | `app/sitemap.ts` |
-| Image de partage, icônes | `app/opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx` |
-| Données structurées | `src/lib/seo/donnees-structurees.ts` (fonctions typées avec `schema-dts`) et `src/components/shared/elements/json-ld.tsx` (`<JsonLd>`) |
-| Pages connectées hors de Google | `app/(connecte)/layout.tsx` (`robots: { index: false, follow: false }`) |
-| Pages d'authentification (connexion, inscription, mot de passe) | `robots: { index: false, follow: false }` dans leur `metadata`, hors du sitemap, ouvertes à robots.txt (`pulse-aidd pile reference fiche.md`, règle 47) |
+| Site address (`SITE_URL`, otherwise Vercel production domain, otherwise `http://localhost:3000`) | `src/config/site.ts`: `adresseDuSite()` |
+| Metadata of a public page (title, description, official address, full share card) | `src/lib/seo/seo.ts`: `metadonneesDePage()` |
+| Title template, `metadataBase`, common share card | `app/layout.tsx` |
+| AI robot policy (A, B, C, D) | `src/lib/seo/politique-robots.ts`; `app/robots.ts` reads it |
+| Sitemap (public pages, real dates) | `app/sitemap.ts` |
+| Share image, icons | `app/opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx` |
+| Structured data | `src/lib/seo/donnees-structurees.ts` (functions typed with `schema-dts`) and `src/components/shared/elements/json-ld.tsx` (`<JsonLd>`) |
+| Signed-in pages kept out of Google | `app/(connecte)/layout.tsx` (`robots: { index: false, follow: false }`) |
+| Authentication pages (sign-in, sign-up, password) | `robots: { index: false, follow: false }` in their `metadata`, out of the sitemap, open to robots.txt (`pulse-aidd pile reference fiche.md`, rule 47) |
 
-- **audit** : construire avec `npm run build`, servir avec `npm run start` (adresse `http://localhost:3000`), puis `pulse-aidd seo http://localhost:3000 --ia --chemins "$(pulse-aidd pile seo-code --pages)"`. Ensuite `pulse-aidd pile seo-code` (contrôles C1 à C13, NC1 à NC3). Corriger dans cet ordre : C1 et C6 (adresse du site, robots, sitemap) ; L4, L5, L11 ; C3 et C4 (métadonnées des pages) ; le reste.
-- **bases** : lire la vue d'ensemble avec `pulse-aidd pile recette seo`, puis charger chaque étape utile avec `pulse-aidd pile recette seo etape <id>` (et `tests` à la demande).
-- **textes** : chaque page publique exporte `metadata = metadonneesDePage({ titre, description, chemin })` avec les textes de `docs/seo.md`, et figure dans `PAGES_PUBLIQUES` de `app/sitemap.ts`, sauf les pages d'authentification (`pulse-aidd pile reference fiche.md`, règle 47). L'accueil passe `accueil: true` (titre affiché tel quel).
-- **ia** : changer `politiqueRobotsIa` (et, si choisis, `signalDeContenu`, `cheminsFermes`) dans `src/lib/seo/politique-robots.ts` ; montrer le robots.txt produit (`npm run build`, `npm run start`, puis ouvrir `/robots.txt`). Les métadonnées des pages publiques restent prérendables (lectures en `"use cache"`, sans `cookies()` ni `headers()`) : Googlebot et les robots IA les reçoivent alors dans `<head>`, sans toucher à `htmlLimitedBots`.
-- **lancer** : variable `SITE_URL` = l'adresse officielle (ex. `https://www.mon-site.fr`) dans Vercel, pour Production seulement, puis redéployer ; domaine et redirection des variantes dans Vercel (Project → Settings → Domains) ; vérification Search Console : « Balise de vérification » ou « Domaine personnel » des consignes Search Console du pack (`pulse-aidd pile reference contexte/search-console.md`).
+- **audit**: build with `npm run build`, serve with `npm run start` (address `http://localhost:3000`), then `pulse-aidd seo http://localhost:3000 --ia --chemins "$(pulse-aidd pile seo-code --pages)"`. Then `pulse-aidd pile seo-code` (checks C1 to C13, NC1 to NC3). Fix in this order: C1 and C6 (site address, robots, sitemap); L4, L5, L11; C3 and C4 (page metadata); the rest.
+- **bases**: read the overview with `pulse-aidd pile recette seo`, then load each useful step with `pulse-aidd pile recette seo etape <id>` (and `tests` on demand).
+- **textes**: every public page exports `metadata = metadonneesDePage({ titre, description, chemin })` with the texts of `docs/seo.md`, and is listed in `PAGES_PUBLIQUES` of `app/sitemap.ts`, except the authentication pages. The home page passes `accueil: true` (title displayed as is).
+- **ia**: change `politiqueRobotsIa` (and, if chosen, `signalDeContenu`, `cheminsFermes`) in `src/lib/seo/politique-robots.ts`; show the robots.txt produced (`npm run build`, `npm run start`, then open `/robots.txt`). Public page metadata stays prerenderable (reads in `"use cache"`, without `cookies()` or `headers()`): Googlebot and AI robots then receive it in `<head>`, without touching `htmlLimitedBots`.
+- **lancer**: variable `SITE_URL` = the official address (e.g. `https://www.mon-site.fr`) in Vercel, for Production only, then redeploy; domain and redirection of variants in Vercel (Project → Settings → Domains); Search Console verification: "Verification tag" or "Own domain" of the pack's Search Console instructions (`pulse-aidd pile reference contexte/search-console.md`).

@@ -1,84 +1,84 @@
-# En-têtes de sécurité (`/pulse:security entetes`)
+# Security headers (`/pulse:security entetes`)
 
-Les en-têtes de sécurité sont des consignes envoyées au navigateur avec chaque page : « n'affiche pas ce site dans un cadre », « charge les scripts seulement depuis ces adresses »… Ils limitent les dégâts d'une faille d'affichage (XSS) ou d'un site piégé.
+Security headers tell the browser what a page may do (framing, script addresses…); they limit the damage of a display flaw (XSS) or a booby-trapped site.
 
-Concerné seulement si l'application est servie par le web. Lire d'abord « Pile retenue » et « Hébergement et mise en ligne » de `docs/technical.md`.
+Applies only if the application is served over the web. First read « Pile retenue » and « Hébergement et mise en ligne » of `docs/technical.md`.
 
-## 1. Repérer les sources externes (pour la CSP)
+## 1. Find the external sources (for the CSP)
 
-La **Content-Security-Policy** (CSP) liste les adresses autorisées. Tout le reste est bloqué : repérer d'abord ce que l'appli charge.
+The **Content-Security-Policy** (CSP) blocks every address it does not list: first find what the app loads.
 
 ```bash
 git grep -n -E "https?://|wss?://" -- . ":!docs" ":!aidd_docs" ":!*.md"
 ```
 
-Puis lire chaque résultat du code client et le classer, en ajoutant les services listés dans « Pile retenue » et dans `.env.example` :
+Then read each client code result and classify it, adding the services listed in « Pile retenue » and in `.env.example`:
 
-| Ce que l'appli charge | Directive de la CSP |
+| What the app loads | CSP directive |
 |---|---|
-| Scripts externes | `script-src` |
-| Feuilles de style externes | `style-src` |
-| Polices | `font-src` |
-| Images, tuiles de carte, fichiers stockés | `img-src` |
-| Appels à une API, connexions en temps réel (`https://`, `wss://`) | `connect-src` |
-| Contenus intégrés dans un cadre (paiement, vidéo) | `frame-src` |
+| External scripts | `script-src` |
+| External stylesheets | `style-src` |
+| Fonts | `font-src` |
+| Images, map tiles, stored files | `img-src` |
+| API calls, real-time connections (`https://`, `wss://`) | `connect-src` |
+| Content embedded in a frame (payment, video) | `frame-src` |
 
-Pour chaque service, vérifier dans sa documentation officielle les adresses exactes à autoriser, et s'en tenir à celles-ci.
+Take the exact addresses to allow from each service's official documentation, and keep to those.
 
-Présenter la liste à la personne : « Voici les services que votre appli utilise. Ils seront autorisés, tout le reste sera bloqué. »
+Present the list to the user: « Voici les services que votre appli utilise. Ils seront autorisés, tout le reste sera bloqué. »
 
-## 2. Où configurer les en-têtes
+## 2. Where to configure the headers
 
-Selon la pile retenue : configuration du serveur, de l'hébergeur ou du framework. Consulter la documentation officielle de l'élément retenu (outil de documentation comme context7 s'il est disponible, sinon WebFetch) pour savoir quel fichier ou quel réglage utiliser et son écriture exacte. Déclarer chaque en-tête une seule fois, tous au même endroit. Si un fichier de configuration existe déjà, le compléter en laissant le reste intact.
+Server, host or framework configuration, per the stack: file or setting and exact syntax from its official documentation. Declare each header only once, all in the same place. If a configuration file already exists, complete it and leave the rest intact.
 
-Écrire un commentaire en français au-dessus de chaque en-tête pour expliquer son rôle.
+Write a comment in French above each header to explain its role.
 
-## 3. Les en-têtes attendus
+## 3. The expected headers
 
-| En-tête | Valeur de départ | Rôle |
+| Header | Starting value | Role |
 |---|---|---|
-| `Content-Security-Policy` | voir ci-dessous | Seules les sources listées peuvent charger du code, des styles, des images… |
-| `Strict-Transport-Security` | `max-age=63072000` | Toujours en HTTPS (2 ans) ; `includeSubDomains` seulement quand la personne confirme que chaque sous-domaine répond en HTTPS ; `preload` seulement sur sa décision (voir plus bas) |
-| `X-Frame-Options` | `DENY` | Interdit d'afficher le site dans un cadre (anti-clickjacking) |
-| `X-Content-Type-Options` | `nosniff` | Le navigateur respecte le type annoncé des fichiers |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | Envoie seulement l'origine du site aux autres sites |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), browsing-topics=()` | Coupe les fonctions sensibles non utilisées et le suivi publicitaire du navigateur |
-| `Cross-Origin-Opener-Policy` | `same-origin` | Une page d'un autre site, ouverte depuis l'appli, ne peut pas piloter sa fenêtre |
+| `Content-Security-Policy` | see below | Only the listed sources can load code, styles, images… |
+| `Strict-Transport-Security` | `max-age=63072000` | Always HTTPS (2 years); `includeSubDomains` only when the user confirms that every subdomain responds over HTTPS; `preload` only on their decision (see below) |
+| `X-Frame-Options` | `DENY` | Forbids displaying the site in a frame (anti-clickjacking) |
+| `X-Content-Type-Options` | `nosniff` | The browser respects the declared file type |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Sends only the site's origin to other sites |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), browsing-topics=()` | Turns off unused sensitive features and the browser's ad tracking |
+| `Cross-Origin-Opener-Policy` | `same-origin` | A page of another site, opened from the app, cannot control its window |
 
-CSP de départ, directive par directive, à compléter avec les sources repérées à l'étape 1 :
+Starting CSP, directive by directive, to complete with the sources found in step 1:
 
 - `default-src 'self'`
-- `script-src 'self'` + scripts externes repérés
-- `style-src 'self'` + feuilles de style externes repérées
-- `img-src 'self' data:` + images externes repérées
-- `font-src 'self'` + polices externes repérées
-- `connect-src 'self'` + API et connexions en temps réel repérées
-- `frame-src` seulement si un contenu intégré est nécessaire
+- `script-src 'self'` + external scripts found
+- `style-src 'self'` + external stylesheets found
+- `img-src 'self' data:` + external images found
+- `font-src 'self'` + external fonts found
+- `connect-src 'self'` + APIs and real-time connections found
+- `frame-src` only if embedded content is needed
 - `frame-ancestors 'none'`
 - `base-uri 'self'`
 - `form-action 'self'`
 - `object-src 'none'`
 - `upgrade-insecure-requests`
 
-Les directives sont séparées par `; ` dans la valeur de l'en-tête.
+Directives are separated by `; ` in the header value.
 
-- Viser un `script-src` sans `'unsafe-inline'` : mettre le code dans des fichiers séparés, hors des attributs d'événement et des scripts en ligne. Si la technologie retenue injecte des scripts en ligne, chercher dans sa documentation la méthode recommandée (nonce ou empreinte) ; à défaut, accepter `'unsafe-inline'` en l'expliquant à la personne.
-- Nonce et pages prérendues : un nonce change à chaque visite, donc chaque page qui le porte est recalculée à chaque visite (plus lente, plus coûteuse, sans cache). Si la technologie prérend des pages, préférer les empreintes quand elle les propose ; sinon garder `'unsafe-inline'` et l'expliquer à la personne.
-- `preload` dans `Strict-Transport-Security` inscrit le domaine dans les navigateurs, pour tous ses sous-domaines, et se retire difficilement : l'ajouter seulement si la personne le décide, informée de cette conséquence.
-- `'unsafe-eval'` seulement si la documentation l'exige, et uniquement en développement.
-- Si l'appli utilise la géolocalisation, la caméra ou le micro, retirer la valeur correspondante de `Permissions-Policy`.
-- En développement, la commande « lancer en local » peut nécessiter une connexion locale supplémentaire (rechargement automatique) : l'autoriser seulement en développement.
-- `X-XSS-Protection` est **obsolète** (ignoré par les navigateurs récents) : s'en tenir à la CSP, qui le remplace.
+- Aim for a `script-src` without `'unsafe-inline'`: put the code in separate files, outside event attributes and inline scripts. If the chosen technology injects inline scripts, look in its documentation for the recommended method (nonce or hash); failing that, accept `'unsafe-inline'` and explain it to the user.
+- Nonce and prerendered pages: a nonce changes at each visit, so every page carrying it is recomputed at each visit (slower, costlier, no cache). If the technology prerenders pages, prefer hashes when it offers them; otherwise keep `'unsafe-inline'` and explain it to the user.
+- `preload` in `Strict-Transport-Security` registers the domain in browsers, for all its subdomains, and is hard to remove: add it only if the user decides so, informed of this consequence.
+- `'unsafe-eval'` only if the documentation requires it, and only in development.
+- If the app uses geolocation, the camera or the microphone, remove the matching value from `Permissions-Policy`.
+- In development, the « lancer en local » command may need an extra local connection (automatic reload): allow it only in development.
+- `X-XSS-Protection` is **obsolete** (ignored by recent browsers): keep to the CSP, which replaces it.
 
-## 4. Vérifier
+## 4. Verify
 
-1. Lancer l'appli avec la commande « lancer en local » de « Commandes du projet ». Si les en-têtes sont configurés chez l'hébergeur et que l'outil local les ignore, vérifier après la mise en ligne.
-2. `pulse-aidd sonder <adresse> --entetes` : les en-têtes apparaissent dans la réponse.
-3. Ouvrir l'appli, parcourir les écrans principaux avec la console du navigateur ouverte (F12) : la console doit rester exempte d'erreur « Content Security Policy ». Sinon, ajouter l'adresse exacte de la source légitime bloquée, jamais `*`.
-4. Après la mise en ligne : https://securityheaders.com et https://csp-evaluator.withgoogle.com.
-5. Si « Commandes du projet » prévoit des tests de bout en bout : écrire un test qui demande la page d'accueil, une adresse inconnue et un fichier comme `robots.txt`, puis vérifie la présence de chaque en-tête du tableau et des directives `frame-ancestors`, `object-src`, `base-uri` et `form-action` de la CSP. Il protège les en-têtes réellement servis, à chaque lancement des tests.
+1. Start the app with the « lancer en local » command of « Commandes du projet ». If the headers are configured at the host and the local tool ignores them, verify after the go-live.
+2. `pulse-aidd sonder <adresse> --entetes`: the headers appear in the response.
+3. Open the app and go through the main screens with the browser console open (F12): the console must stay free of "Content Security Policy" errors. Otherwise, add the exact address of the legitimate blocked source, never `*`.
+4. After the go-live: https://securityheaders.com and https://csp-evaluator.withgoogle.com.
+5. If « Commandes du projet » includes end-to-end tests: write a test that requests the home page, an unknown address and a file such as `robots.txt`, then checks the presence of each header of the table and of the CSP directives `frame-ancestors`, `object-src`, `base-uri` and `form-action`.
 
-## 5. Rapport
+## 5. Report
 
 ```
 🛡️ En-têtes de sécurité – <projet>
@@ -88,4 +88,4 @@ En-têtes : ✅ CSP · ✅ HSTS · ✅ X-Frame-Options · ✅ X-Content-Type-Opt
 À tester : <étapes de la section 4>
 ```
 
-Prochaine étape : tester (section 4), puis `/pulse:commit`.
+Next step: test (section 4), then `/pulse:commit`.

@@ -1,8 +1,8 @@
-### 1. Le métier : jeton, durée, création d'un partage
+### 1. Business logic: token, duration, creating a share
 
-Le lien contient un **jeton** de 128 bits tiré au hasard, impossible à deviner. La base garde seulement son **empreinte** (SHA-256) : une copie de la base ne donne aucun lien valable. Le jeton se montre une seule fois, à la création ; la personne le copie et l'envoie.
+The link contains a random 128-bit **token**, impossible to guess. The database keeps only its **fingerprint** (SHA-256): a copy of the database gives no valid link. The token is shown once, at creation; the user copies it and sends it.
 
-Le jeton et son empreinte passent par Web Crypto (`crypto.getRandomValues`, `crypto.subtle`), présent dans Node et dans le navigateur : le métier ne dépend d'aucun paquet.
+The token and its fingerprint use Web Crypto (`crypto.getRandomValues`, `crypto.subtle`), present in Node and the browser: business logic depends on no package.
 
 <!-- fichier: src/core/partages/jeton-de-partage.ts -->
 ```ts
@@ -38,7 +38,7 @@ export async function empreinteDuJeton(jeton: string): Promise<string> {
 }
 ```
 
-La durée se choisit à la création : 7 jours, 30 jours ou sans limite. Un lien sans limite reste valable jusqu'à sa révocation (« Fermer ce lien » à l'écran).
+The duration is chosen at creation: 7 days, 30 days or no limit. A link without limit stays valid until revoked (« Fermer ce lien » on screen).
 
 <!-- fichier: src/core/partages/partage.entity.ts -->
 ```ts
@@ -100,7 +100,7 @@ export interface PartageRepository {
 }
 ```
 
-Le use-case tire le jeton, passe seulement son empreinte au stockage, et rend le jeton à l'action, qui en fait le lien.
+The use-case generates the token, passes only its fingerprint to storage, and returns the token to the action, which builds the link.
 
 <!-- fichier: src/core/partages/use-cases/creer-partage.use-case.ts -->
 ```ts

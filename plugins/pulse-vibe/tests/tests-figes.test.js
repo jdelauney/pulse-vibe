@@ -182,6 +182,6 @@ test("figer rappelle le verdict du test-runner pendant une réalisation (impleme
 
 test("tests d'abord devant la personne : le test-runner reste seul juge du rouge et du vert", () => {
   const lire = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
-  assert.match(lire("references", "tests-dabord.md"), /se confirment par le `pulse:test-runner`, même devant vous \(`-d`\) et pour une petite tâche/);
-  assert.match(lire("skills", "implement", "SKILL.md"), /\*\*Tests d'abord\*\*, devant vous comme en coulisse : déléguer à \*\*`pulse:test-runner`\*\*/);
+  assert.match(lire("references", "tests-dabord.md"), /`pulse:test-runner` confirms red and green, even in front of the user \(`-d`\) and for a small task/);
+  assert.match(lire("skills", "implement", "SKILL.md"), /\*\*Tests first\*\*, in front of the user and behind the scenes alike: delegate to \*\*`pulse:test-runner`\*\*/);
 });

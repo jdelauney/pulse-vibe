@@ -1,6 +1,6 @@
-### 4. Le client React et la route de better-auth
+### 4. The React client and the better-auth route
 
-Le client tourne dans le navigateur : il reste dans `src/lib/`, hors de `src/adapters/` (réservé au serveur).
+The client runs in the browser: it stays in `src/lib/`, outside `src/adapters/` (server only).
 
 <!-- fichier: src/lib/auth-client.ts -->
 ```ts
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 }
 ```
 
-Inscrire cette route dans `tests/securite.test.ts` : better-auth contrôle lui-même l'origine des requêtes.
+Register this route in `tests/securite.test.ts`: better-auth checks the request origin itself.
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { -->
 ```ts

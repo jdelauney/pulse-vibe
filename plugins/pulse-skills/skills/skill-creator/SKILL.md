@@ -5,93 +5,91 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-skills contexte skill-creator) Bash(pulse-aidd skill mesurer *) Bash(pulse-aidd skill verifier *) Bash(pulse-skills modele skill-creator/*) Bash(pulse-skills reference *) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd reference gestes.md) Bash(pulse-aidd reference secrets/fuite.md) Read Glob Grep Write(.claude/skills/**) Edit(.claude/skills/**)
 ---
 
-# /pulse-skills:skill-creator – Créer une skill
+# /pulse-skills:skill-creator – Create a skill
 
-## Objectif
+## Goal
 
-Écrire avec la personne une skill Claude Code : un seul travail, une description claire, des autorisations précises, un déroulé court, et le détail chargé au moment où il sert. Une skill est une compétence que Claude Code charge : un dossier avec son fichier `SKILL.md`. Le résultat est une skill ordinaire, qui fonctionne sans Pulse.
+Write a Claude Code skill with the user: a single job, a clear description, precise permissions, a short flow, and the detail loaded when it serves. The result is an ordinary skill, which works without Pulse.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-skills contexte skill-creator` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-skills contexte skill-creator` and read its whole output, saved file included) throughout the command.
 
-- Appliquer à la skill écrite les règles des skills (« Règles des skills », dans le même contexte) : K1 à K14.
-- Écrire une skill ordinaire, sans `pulse-aidd` : ses consignes citent les outils de Claude Code et ceux du projet. Dans un plugin Pulse, suivre en plus les conventions du dépôt (étape 3).
-- Poser seulement les questions qui changent ce qui est construit ; reprendre sans question ce que l'argument ou le projet dit déjà.
-- Expliquer chaque terme technique la première fois, en mots simples : la description (la phrase qui dit à Claude quand utiliser la skill), les autorisations (les commandes que la skill lance sans vous demander), le contexte (le texte que Claude garde en tête pendant le travail), les jetons (l'unité que compte Claude, environ 2,4 caractères en français, 2,8 en anglais).
+- Apply the "Skill rules" (same context), K1 to K14, to the written skill.
+- Write an ordinary skill, without `pulse-aidd`: its instructions cite the tools of Claude Code and of the project. In a Pulse plugin, also follow the repository's conventions (step 3).
+- Ask only the questions that change what is built; reuse without asking what the argument or the project already says.
+- Explain each technical term the first time, in simple words: « une skill (une compétence que Claude Code charge : un dossier avec son fichier `SKILL.md`) », « la description (la phrase qui dit à Claude quand utiliser la skill) », « les autorisations (les commandes que la skill lance sans vous demander) », « le contexte (le texte que Claude garde en tête pendant le travail) », « les jetons (l'unité que compte Claude, environ 2,4 caractères en français, 2,8 en anglais) ».
 
-## Contexte
+## Context
 
-Demande : `$ARGUMENTS` (vide : la première question vous la demande).
+Request: `$ARGUMENTS` (empty: the first question asks for it).
 
-Fichiers de cette commande : [assets/SKILL.md](assets/SKILL.md) (le modèle d'une skill).
+Files of this command: [assets/SKILL.md](assets/SKILL.md) (the template of a skill).
 
-Où ranger une skill :
+Where to store a skill:
 
-- dans le projet, `.claude/skills/<nom>/` : elle suit le projet ; écrite sans demande ;
-- pour la personne, `~/.claude/skills/<nom>/` : dans tous ses projets, sur cet ordinateur ; Claude Code demande l'accord pour chaque fichier ;
-- dans un plugin, `<plugin>/skills/<nom>/` : Claude Code demande l'accord pour chaque fichier.
+- in the project, `.claude/skills/<nom>/`: it follows the project; written without asking;
+- for the user, `~/.claude/skills/<nom>/`: in all their projects, on this computer; Claude Code asks for agreement for each file;
+- in a plugin, `<plugin>/skills/<nom>/`: Claude Code asks for agreement for each file.
 
-## Processus
+## Process
 
-### 1. Comprendre le travail
+### 1. Understand the job
 
-Poser les questions de fond une à la fois, dans cet ordre (règles communes 4 et 5) :
+Ask the substantive questions one at a time, in this order (common rules 4 and 5):
 
-1. **Le travail** : ce que la skill fait, du début à la fin, et ce qu'elle rend (réponse libre, en texte). Si la réponse décrit deux travaux distincts : proposer deux skills (K1).
-2. **Les phrases** que la personne dira pour s'en servir (réponse libre) : elles donnent les exemples, et les déclencheurs de la description si Claude peut la lancer.
-3. **Qui la lance** (AskUserQuestion, la réponse recommandée selon ses effets en premier, K3) : « Vous seul, en tapant /<nom> » pour une skill qui écrit, envoie, coûte ou charge beaucoup ; « Vous, et Claude quand la demande s'y prête » pour une skill sans effet, utile en plein travail.
-4. **Ce qu'elle touche** : fichiers lus et écrits, commandes lancées, services en ligne (réponse libre). Un envoi, une suppression, un changement de configuration ou une mise en ligne reste soumis à l'accord de la personne (K4).
-5. **À qui elle parle** : la langue et le ton de ce qu'elle montre (AskUserQuestion : « En français, en vouvoyant (Recommandé) » / « En français, en tutoyant » / « En anglais »).
-6. **Où la ranger** (AskUserQuestion : « Dans ce projet, `.claude/skills/` (Recommandé) » / « Pour moi, dans tous mes projets » / « Dans un plugin »). « Pour moi » : `~/.claude/skills/<nom>/` ; « Dans un plugin » : demander le dossier du plugin.
+1. **The job**: what the skill does, from start to end, and what it returns (free answer, as text). If the answer describes two distinct jobs: propose two skills (K1).
+2. **The phrases** the user will say to use it (free answer): they give the examples, and the triggers of the description if Claude can launch it.
+3. **Who launches it** (AskUserQuestion, the answer recommended by its effects first, K3): « Vous seul, en tapant /<nom> » for a skill that writes, sends, costs or loads a lot; « Vous, et Claude quand la demande s'y prête » for a skill without side effects, useful in the middle of work.
+4. **What it touches**: files read and written, commands run, online services (free answer). A push, a deletion, a configuration change or a go-live stays subject to the user's agreement (K4).
+5. **Who it speaks to**: the language and tone of what it shows (AskUserQuestion: « En français, en vouvoyant (Recommandé) » / « En français, en tutoyant » / « En anglais »).
+6. **Where to store it** (AskUserQuestion: « Dans ce projet, `.claude/skills/` (Recommandé) » / « Pour moi, dans tous mes projets » / « Dans un plugin »). « Pour moi »: `~/.claude/skills/<nom>/`; « Dans un plugin »: ask for the plugin's folder.
 
-Chercher ensuite dans l'emplacement choisi (Glob `<emplacement>/*/SKILL.md`, et `.claude/skills/*/SKILL.md` du projet) une skill qui fait déjà ce travail ; s'il y en a une, le dire (K1). Proposer un nom court, tiré du travail : minuscules, chiffres et tirets, 64 caractères au plus. Si le dossier `<emplacement>/<nom>/` existe déjà : le laisser tel quel et proposer un autre nom ; pour améliorer la skill existante, tapez `/pulse-skills:optimize-skill <chemin>`.
+Then search the chosen location (Glob `<emplacement>/*/SKILL.md`, and the project's `.claude/skills/*/SKILL.md`) for a skill that already does this job; if there is one, say so (K1). Propose a short name, drawn from the job: lowercase letters, digits and hyphens, 64 characters at most. If the folder `<emplacement>/<nom>/` already exists: leave it as is and propose another name; to improve the existing skill, suggest typing `/pulse-skills:optimize-skill <chemin>`.
 
-### 2. Proposer le plan de la skill
+### 2. Propose the skill's plan
 
-Montrer en une liste courte, avec le lien de chaque fichier à créer (règle commune 19) :
+Show in a short list, with the link of each file to create (common rule 19):
 
-- le nom, l'emplacement, et la description proposée (K2) ;
-- qui la lance, et les autorisations : un motif précis par commande lancée (`Bash(git status *)`, `Write(docs/**)`) ; les gestes sensibles passent par l'accord (K4) ;
-- les étapes du Processus, une ligne chacune ;
-- ce qui va dans `references/` (le détail d'un mode ou d'une étape, lu à l'étape qu'il sert, K6), dans `assets/` (les modèles de fichiers) et dans un script (un travail qui se compte, se contrôle ou se déplace, K10).
+- the name, the location, and the proposed description (K2);
+- who launches it, and the permissions: one precise pattern per command run (`Bash(git status *)`, `Write(docs/**)`); sensitive actions go through agreement (K4);
+- the steps of the Process, one line each;
+- what goes in `references/` (the detail of a mode or step, read at the step it serves, K6), in `assets/` (the file templates) and in a script (work that is counted, checked or moved, K10).
 
-Valider (AskUserQuestion : « Écrire cette skill (Recommandé) » / « Changer quelque chose »). Changer : ajuster, puis montrer le plan et le valider à nouveau.
+Validate (AskUserQuestion: « Écrire cette skill (Recommandé) » / « Changer quelque chose »). « Changer quelque chose »: adjust, then show the plan and have it validated again.
 
-### 3. Écrire
+### 3. Write
 
-Lancer `pulse-skills modele skill-creator/SKILL.md` et partir de ce modèle :
+Run `pulse-skills modele skill-creator/SKILL.md` and start from this template:
 
-- **En-tête** : `name` ; `description` qui commence par ce que la skill fait, puis, si Claude peut la lancer, « À utiliser quand … » avec les phrases de la personne ; 50 à 300 caractères ; entre guillemets si elle contient « : » ; `disable-model-invocation: true` si la personne seule la lance ; `allowed-tools` du plan.
-- **Corps** : Objectif, Règles, Contexte, Processus, Exemples, Références. Le Processus se termine dans les 5 000 premiers jetons estimés du fichier (environ 12 000 caractères en français), car une compaction (le résumé automatique d'une longue conversation) garde seulement le début d'une skill (K5). Dans la skill écrite : une question clé à la fois, la réponse recommandée en premier (K12) ; des consignes positives (K9) ; ce qu'elle montre, dans la langue et le ton choisis (K13).
-- **Références** : le détail d'un mode ou d'une étape dans `references/<fichier>.md`, avec sa condition dans le Processus (« Pour une première fois : lire `references/premiere.md` ») ; chaque fichier sous 30 000 caractères (K7).
-- **Script** : dans `scripts/`, il refuse d'avance plutôt que de défaire après, et sort avec un code clair (0 fait, 1 usage, 2 refus avant tout changement, 3 échec rattrapé) ; la skill le lance avec un motif précis dans `allowed-tools` (K10).
+- **Frontmatter**: `name`; `description` in the user's language, starting with what the skill does, then, if Claude can launch it, « À utiliser quand … » with the user's phrases; 50 to 300 characters; in quotes if it contains « : »; `disable-model-invocation: true` if only the user launches it; `allowed-tools` from the plan.
+- **Body**: Goal, Rules, Context, Process, Examples, Command references. Write the instructions in English; what the skill shows (questions, messages, reports) and the user's phrases stay in the chosen language and tone, and a rule of the skill says so (K13). The Process ends within the file's first 5,000 estimated tokens (about 14,000 characters in English), because a compaction (the automatic summary of a long conversation) keeps only the start of a skill (K5). In the written skill: one key question at a time, the recommended answer first (K12); positive instructions (K9).
+- **References**: the detail of a mode or step in `references/<fichier>.md`, with its condition in the Process ("For a first time: read `references/premiere.md`"); each file under 30,000 characters (K7).
+- **Script**: in `scripts/`, it refuses beforehand rather than undoing afterwards, and exits with a clear code (0 done, 1 usage, 2 refused before any change, 3 failure recovered); the skill runs it with a precise pattern in `allowed-tools` (K10).
 
-Dans un plugin Pulse (son `.claude-plugin/plugin.json` s'appelle `pulse`, `pulse-next` ou `pulse-skills`) : suivre en plus le `CLAUDE.md` du dépôt (trame Pulse, contexte de la commande injecté en dernière section, plafonds de `budget-contexte.test.js`, page du wiki, README et mémo).
+In a Pulse plugin (its `.claude-plugin/plugin.json` is named `pulse`, `pulse-next` or `pulse-skills`): also follow the repository's `CLAUDE.md` (Pulse structure, command context injected as the last section, ceilings of `budget-contexte.test.js`, wiki page, README and command memo).
 
-### 4. Contrôler et mesurer
+### 4. Check and measure
 
-1. Lancer `pulse-aidd skill verifier <chemin>` et lire sa sortie en entier ; corriger chaque constat bloquant et relancer, jusqu'à aucun bloquant (code 0). Corriger aussi les points « à corriger » quand la correction garde le plan validé ; sinon, les expliquer. Si un bloquant reste après trois passages : s'arrêter là, et le montrer à la personne avec la correction proposée.
-2. Lancer `pulse-aidd skill mesurer <chemin>` : la taille chargée au lancement, la fin du Processus, la plus grande lecture.
+1. Run `pulse-aidd skill verifier <chemin>` and read its output in full; fix each blocking finding and rerun, until none is blocking (code 0). Also fix the points « à corriger » when the fix keeps the validated plan; otherwise, explain them. If a blocking finding remains after three passes: stop there, and show it to the user with the proposed fix.
+2. Run `pulse-aidd skill mesurer <chemin>`: the size loaded at launch, the end of the Process, the largest read.
 
-### 5. Présenter
+### 5. Present
 
-- Le lien de chaque fichier écrit.
-- Ce que la skill charge : à chaque lancement (caractères et jetons estimés), et en permanence si Claude peut la lancer (sa description).
-- Comment la lancer : `/<nom>` (dans un plugin : `/<plugin>:<nom>`) ; si Claude peut la lancer, les phrases qui la déclenchent. Si la commande n'apparaît pas, relancer Claude Code.
-- Le bilan du contrôle (bloquants, points à corriger, conseils).
+- The link of each file written.
+- What the skill loads: at each launch (characters and estimated tokens), and permanently if Claude can launch it (its description).
+- How to launch it: `/<nom>` (in a plugin: `/<plugin>:<nom>`); if Claude can launch it, the phrases that trigger it. If the command does not appear, restart Claude Code.
+- The summary of the check (blocking findings, points to fix, advice).
 
-Proposer un essai sur un vrai exemple, et dire que la personne peut ensuite décrire simplement ce qui ne va pas, pour le corriger.
+Offer a trial on a real example, and say that the user can then simply describe what is wrong, to get it fixed.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : tapez `/<nom>` avec un exemple réel, pour l'essayer.
+End with the end-of-command block. Next step: suggest typing `/<nom>` with a real example, to try it.
 
-## Exemples
+## Examples
 
-- `/pulse-skills:skill-creator rédiger un devis à partir d'une demande client` : quelques questions (vos phrases, qui la lance, où la ranger), un plan à valider, puis la skill écrite dans `.claude/skills/rediger-devis/` et contrôlée.
-- `/pulse-skills:skill-creator` : Claude vous demande d'abord ce que la skill doit faire.
+- `/pulse-skills:skill-creator rédiger un devis à partir d'une demande client`: a few questions (the user's phrases, who launches it, where to store it), a plan to validate, then the skill written in `.claude/skills/rediger-devis/` and checked.
+- `/pulse-skills:skill-creator`: Claude first asks what the skill must do.
 
-## Références de la commande
+## Command references
 
 !`pulse-skills contexte skill-creator`
-
-Ce contexte contient « Règles des skills » (K1 à K14). Si ce contexte est absent, lancer `pulse-skills contexte skill-creator` et lire sa sortie en entier, fichier enregistré compris.

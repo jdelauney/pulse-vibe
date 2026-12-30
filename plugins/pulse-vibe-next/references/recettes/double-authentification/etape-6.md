@@ -1,6 +1,6 @@
-### 6. Les formulaires : sections et containers
+### 6. The forms: sections and containers
 
-Le formulaire du code : un champ de 6 chiffres (le téléphone propose le code reçu, `autoComplete="one-time-code"`), le bouton « Valider », et « Renvoyer le code ». La section reçoit tout par props ; son container branche les deux actions.
+The code form: one 6-digit field (the phone suggests the received code, `autoComplete="one-time-code"`), the « Valider » button, and « Renvoyer le code ». The section receives everything through props; its container wires both actions.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-code.tsx -->
 ```tsx
@@ -164,7 +164,7 @@ export function CodeConnexionContainer() {
 }
 ```
 
-Le réglage dans « Mon compte » : l'état actuel, le mot de passe, un bouton qui active ou désactive. Le libellé du champ diffère de celui du changement de mot de passe (« Mot de passe actuel »), sur la même page.
+The setting in « Mon compte »: current state, password, a button that activates or deactivates. The field label differs from the password change one (« Mot de passe actuel »), on the same page.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-double-authentification.tsx -->
 ```tsx
@@ -290,7 +290,7 @@ export function FormulaireDoubleAuthentification({
 }
 ```
 
-Le container choisit l'action selon l'état ; la réussite s'annonce par un message (`toast`).
+The container picks the action from the state; a message (`toast`) announces success.
 
 <!-- fichier: src/features/compte/components/containers/double-authentification.container.tsx -->
 ```tsx

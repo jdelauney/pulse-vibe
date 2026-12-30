@@ -1,17 +1,17 @@
-### 11. Le renvoi vers la connexion
+### 11. The redirect to sign-in
 
-Dans `proxy.ts` (racine du projet), ajouter la page au `matcher`, en conservant les pages déjà listées par d'autres recettes (par exemple `/factures/:path*` de `liste`) :
+In `proxy.ts` (project root), add the page to the `matcher`, keeping the pages other recipes already listed (for example `/factures/:path*` from `liste`):
 
 <!-- remplacer-ligne: proxy.ts début: matcher: -->
 ```ts
   matcher: ["/compte/:path*", "/fichiers/:path*"],
 ```
 
-Avec la recette `langues` : suivre `connexion`, étape 12.
+With the `langues` or `csp-stricte` recipe: follow `connexion`, step 12.
 
-La page reste protégée par `utilisateurConnecte()`, et le téléchargement par le Route Handler.
+The page stays protected by `utilisateurConnecte()`, and the download by the Route Handler.
 
-La page et les adresses de téléchargement dépendent de la session. Dans `next.config.ts`, ajouter les deux à `cheminsPrives` (aucun cache ne les garde), et les adresses de téléchargement à `cheminsNonIndexes` (un lien partagé ne finit pas dans un moteur de recherche) :
+The page and the download addresses depend on the session. In `next.config.ts`, add both to `cheminsPrives` (no cache keeps them), and the download addresses to `cheminsNonIndexes` (a shared link stays out of search engines):
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts

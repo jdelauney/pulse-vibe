@@ -1,6 +1,6 @@
 ### 2. better-auth
 
-Dans `src/adapters/auth/auth.adapter.ts` (version de la recette `email`), six retouches. L'import du plugin, après celui de `nextCookies` :
+In `src/adapters/auth/auth.adapter.ts` (`email` recipe version), six edits. The plugin import, after the `nextCookies` one:
 
 <!-- ajout: src/adapters/auth/auth.adapter.ts après: import { nextCookies } from "better-auth/next-js"; -->
 ```ts
@@ -8,7 +8,7 @@ Dans `src/adapters/auth/auth.adapter.ts` (version de la recette `email`), six re
 import { twoFactor as doubleAuthentification } from "better-auth/plugins/two-factor";
 ```
 
-La table du plugin, dans l'import des tables (ordre alphabétique) puis dans l'objet `schema` :
+The plugin's table, in the table import (alphabetical order) then in the `schema` object:
 
 <!-- ajout: src/adapters/auth/auth.adapter.ts après: session, -->
 ```ts
@@ -20,7 +20,7 @@ La table du plugin, dans l'import des tables (ordre alphabétique) puis dans l'o
       schema: { user, session, account, verification, twoFactor },
 ```
 
-Les chemins HTTP du plugin, fermés comme les autres : le code passe par les actions validées.
+The plugin's HTTP paths, closed like the others: the code goes through the validated actions.
 
 <!-- ajout: src/adapters/auth/auth.adapter.ts après: "/verify-password", -->
 ```ts
@@ -35,7 +35,7 @@ Les chemins HTTP du plugin, fermés comme les autres : le code passe par les act
   "/two-factor/verify-totp",
 ```
 
-Le plugin, avant `nextCookies()` (qui reste le dernier) : le commentaire puis la ligne `plugins`.
+The plugin, before `nextCookies()` (which stays last): the comment then the `plugins` line.
 
 <!-- remplacer-ligne: src/adapters/auth/auth.adapter.ts début: // En dernier : écrit les cookies de session quand une Server Action appelle getAuth().api. -->
 ```ts
@@ -71,15 +71,15 @@ Le plugin, avant `nextCookies()` (qui reste le dernier) : le commentaire puis la
     ],
 ```
 
-Ce que font ces options (code de better-auth 1.7.25, `dist/plugins/two-factor/`) :
+What these options do (better-auth 1.7.25 code, `dist/plugins/two-factor/`):
 
-- Connexion d'une personne dont la double authentification est active : better-auth vérifie le mot de passe, n'ouvre pas de session, pose un cookie `two_factor` (10 minutes) et répond `twoFactorRedirect: true`. La session s'ouvre seulement avec le bon code (`verifyTwoFactorOTP`).
-- `sendOTP` part par `advanced.backgroundTasks` (après la réponse, comme les autres e-mails) ; un échec d'envoi est journalisé par better-auth.
-- `allowedAttempts` : après 5 essais faux, le code est refusé, même juste (`TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`) ; « Renvoyer le code » en donne un nouveau.
-- Activation (`method: "otp"`) et désactivation demandent le mot de passe ; elles remplacent la session en cours.
-- Le blocage du compte après 10 codes faux de better-auth (`accountLockout`) ne vaut que pour une application d'authentification, pas pour un code par e-mail (code de better-auth 1.7.29, `otp/index.mjs` : il lit une ligne de la table `two_factor` que `method: "otp"` ne crée pas). Chaque « Renvoyer le code » redonne 5 essais : sans limite par compte, un attaquant qui change d'adresse IP essaie des codes sans fin.
+- Sign-in of a user with two-factor authentication active: better-auth checks the password, opens no session, sets a `two_factor` cookie (10 minutes) and answers `twoFactorRedirect: true`. The session opens only with the right code (`verifyTwoFactorOTP`).
+- `sendOTP` goes through `advanced.backgroundTasks` (after the response, like the other emails); better-auth logs a sending failure.
+- `allowedAttempts`: after 5 wrong attempts, the code is refused, even if right (`TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`); « Renvoyer le code » gives a new one.
+- Activation (`method: "otp"`) and deactivation ask for the password; they replace the current session.
+- better-auth's account lockout after 10 wrong codes (`accountLockout`) applies only to an authenticator app, not to an emailed code (better-auth 1.7.29 code, `otp/index.mjs`: it reads a `two_factor` row that `method: "otp"` does not create). Each « Renvoyer le code » gives 5 more attempts: without a per-account limit, an attacker who changes IP address tries codes endlessly.
 
-Pour compter les essais par compte (recette `limite`, règle `codeParCompte`), le compte qui attend son code se lit dans le cookie `two_factor`, à la fin du même fichier :
+To count attempts per account (`limite` recipe, `codeParCompte` rule), the account awaiting its code is read from the `two_factor` cookie, at the end of the same file:
 
 <!-- ajout: src/adapters/auth/auth.adapter.ts -->
 ```ts

@@ -1,10 +1,10 @@
-# Pack Pulse Next.js – pour Search Console
+# Pulse Next.js pack – for Search Console
 
-**Next.js 16** sur **Vercel**. Les étapes générales (propriété, sitemap, Bing, accès en lecture) sont dans `/pulse:search-console` ; voici où elles se font dans cette pile.
+**Next.js 16** on **Vercel**: where the steps of `/pulse:search-console` are done in this stack.
 
-## Balise de vérification (préfixe d'URL, ou repli quand le DNS bloque)
+## Verification tag (URL prefix, or fallback when DNS is blocked)
 
-Dans l'objet `metadata` du layout racine `app/layout.tsx`, ajouter le champ `verification` (doc Next.js 16.4, `generateMetadata` → `verification`) :
+In the `metadata` object of the root layout `app/layout.tsx`, add the `verification` field (Next.js 16.4 docs, `generateMetadata` → `verification`):
 
 ```tsx
 export const metadata: Metadata = {
@@ -16,28 +16,27 @@ export const metadata: Metadata = {
 };
 ```
 
-- Next.js produit `<meta name="google-site-verification" content="…">` (et `<meta name="msvalidate.01" content="…">`) dans le `<head>` de chaque page.
-- Ce code est public : le commiter et le garder en place, avec un commentaire d'une ligne au-dessus (« vérification Search Console : à garder »).
-- Preuve après la mise en ligne : `pulse-aidd sonder <adresse> --texte "google-site-verification"`, puis la personne clique « Vérifier ».
+- Next.js produces `<meta name="google-site-verification" content="…">` (and `<meta name="msvalidate.01" content="…">`) in the `<head>` of every page.
+- Commit this code and keep it in place, with a one-line comment above (« vérification Search Console : à garder »).
 
-## Domaine personnel : enregistrement DNS
+## Own domain: DNS record
 
-- **DNS chez Vercel** (le domaine utilise les serveurs de noms de Vercel) : la personne ajoute l'enregistrement TXT dans le tableau de bord Vercel (Domains → le domaine → DNS Records → Add, type TXT, valeur copiée depuis Search Console ; le nom de la racine du domaine tel que l'écran le propose). Avec son accord, la commande `vercel dns add` fait la même chose (vercel.com/docs/cli/dns) ; pour la racine du domaine, préférer le tableau de bord, plus sûr. Propagation : jusqu'à 24 heures.
-- **DNS chez le registraire** : l'enregistrement TXT s'ajoute chez lui, d'après sa documentation.
+- **DNS at Vercel** (the domain uses Vercel's name servers): the user adds the TXT record in the Vercel dashboard (Domains → the domain → DNS Records → Add, type TXT, value copied from Search Console; the domain root's name as the screen suggests it). With their agreement, the `vercel dns add` command does the same (vercel.com/docs/cli/dns); for the domain root, prefer the dashboard, which is safer.
+- **DNS at the registrar**: add the TXT record there, per its documentation.
 
-## Une seule adresse indexée
+## A single indexed address
 
-- Les **prévisualisations** Vercel (branches, demandes de fusion) et les anciens déploiements de production reçoivent l'en-tête `X-Robots-Tag: noindex` : rien à faire. Une branche de prévisualisation reliée à un domaine personnalisé ne reçoit pas cet en-tête : la garder sur un sous-domaine privé, ou ajouter `noindex` à ses pages.
-- Avec un domaine personnel, l'adresse `<projet>.vercel.app` continue de servir le site : la rediriger vers le domaine. Tableau de bord Vercel : Settings → Domains → l'adresse `vercel.app` → Edit → « Redirect to » le domaine (redirection permanente). Si l'option manque, une redirection permanente par hôte dans `next.config.ts` (`redirects`, avec `has: [{ type: "host", value: "<projet>.vercel.app" }]`) la remplace.
-- Le sitemap (`app/sitemap.ts`) et `robots.ts` tirent l'adresse du site de la même source que `metadataBase` : toujours le domaine définitif (ni une adresse de prévisualisation, ni l'exemple de la documentation). Contrôle : `pulse-aidd sonder <domaine>/sitemap.xml --texte "<domaine>"`.
+- Vercel **previews** (branches, pull requests) and old production deployments receive the `X-Robots-Tag: noindex` header: nothing to do. A preview branch linked to a custom domain does not receive it: keep it on a private subdomain, or add `noindex` to its pages.
+- With an own domain, the `<projet>.vercel.app` address keeps serving the site: redirect it to the domain. Vercel dashboard: Settings → Domains → the `vercel.app` address → Edit → « Redirect to » the domain (permanent redirect). If the option is missing, use a permanent redirect by host in `next.config.ts` (`redirects`, with `has: [{ type: "host", value: "<projet>.vercel.app" }]`).
+- The sitemap (`app/sitemap.ts`) and `robots.ts` take the site address from the same source as `metadataBase`: always the final domain (neither a preview address nor the documentation's example). Check: `pulse-aidd sonder <domaine>/sitemap.xml --texte "<domaine>"`.
 
-## IndexNow (facultatif, pour Bing et les moteurs partenaires)
+## IndexNow (optional, for Bing and partner engines)
 
-- Clé publique (8 à 128 caractères `a-z A-Z 0-9 -`) servie par `public/<clé>.txt` (le fichier contient la clé seule) ; elle se commite.
-- Envoyer **après** la mise en ligne prouvée (`pulse-aidd sonder`), à la fin de `/pulse:deploy`, la liste des adresses modifiées : `POST https://api.indexnow.org/indexnow` (JSON : `host`, `key`, `urlList`). La construction sur Vercel a lieu avant la mise en ligne : un envoi pendant la construction (`postbuild`) annoncerait des pages pas encore servies.
-- Réponses : 200 ou 202 → reçu ; 422 → hôte ou clé incorrects, à corriger ; 429 → trop d'envois, attendre.
-- Google n'utilise pas IndexNow : pour Google, le sitemap suffit.
+- Public key (8 to 128 characters `a-z A-Z 0-9 -`) served by `public/<clé>.txt` (the file contains only the key); commit it.
+- **After** the go-live is proven (`pulse-aidd sonder`), at the end of `/pulse:deploy`, send the list of changed addresses: `POST https://api.indexnow.org/indexnow` (JSON: `host`, `key`, `urlList`). The Vercel build runs before the go-live: a send during the build (`postbuild`) would announce pages not yet served.
+- Responses: 200 or 202 → received; 422 → wrong host or key, to fix; 429 → too many sends, wait.
+- Google does not use IndexNow: the sitemap is enough for it.
 
-## Corrections issues d'un rapport
+## Fixes from a report
 
-Titres, descriptions, liens internes et redirections suivent la fiche de la pile et la recette `seo` du pack quand elle existe ; une page qui change d'adresse reçoit une redirection permanente dans `next.config.ts` (`redirects`, `permanent: true`).
+Titles, descriptions, internal links and redirects follow the stack sheet and the pack's `seo` recipe; a page whose address changes gets a permanent redirect in `next.config.ts` (`redirects`, `permanent: true`).

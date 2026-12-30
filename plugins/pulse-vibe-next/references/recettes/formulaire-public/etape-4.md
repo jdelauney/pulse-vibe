@@ -1,6 +1,6 @@
-### 4. La route du jeton
+### 4. The token route
 
-Le navigateur demande le jeton à l'ouverture du formulaire : la page reste statique, et le jeton n'est jamais gardé en cache (`no-store`).
+The browser requests the token when the form opens: the page stays static, and the token is never cached (`no-store`).
 
 <!-- fichier: app/api/jeton-formulaire/route.ts -->
 ```ts

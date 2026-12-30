@@ -114,15 +114,21 @@ function textes(commande, vus = new Set()) {
   const fichier = path.join("skills", commande, "SKILL.md");
   if (!fs.existsSync(path.join(RACINE, fichier))) return [];
   const texte = lire(fichier);
-  const resultat = [texte];
+  // Les règles communes accompagnent chaque commande (le lexique y est cité, une fois).
+  const resultat = [texte, lire("references/regles-communes.md")];
+  // Une branche de la commande sortie dans skills/<commande>/references/, que son SKILL.md fait charger.
+  for (const r of new Set([...texte.matchAll(/pulse-aidd reference ([^`\n]+)/g)].flatMap((m) => m[1].split(" ")))) {
+    const reference = path.join("skills", commande, "references", r.slice(commande.length + 1));
+    if (r.startsWith(`${commande}/`) && fs.existsSync(path.join(RACINE, reference))) resultat.push(lire(reference));
+  }
   for (const e of texte.matchAll(/pulse-aidd etape ([\w-]+)/g)) resultat.push(...textes(e[1], vus));
   return resultat;
 }
 
 // Condition de chargement : un moment (étape, avant, au début, au moment) ou un cas (seulement, quand + action).
-// « pour » et « si » seuls ne suffisent pas ; les phrases de repli du contexte (« figurent dans ce contexte »…) ne comptent pas.
-const CONDITION = /(?<![\p{L}])(à l'étape|avant|seulement|au début|au moment|lors(?:que)?|étape \d|quand\s+\S+\s+\S+)(?![\p{L}])/iu;
-const REPLI = /figurent dans ce contexte|ce contexte est absent|si la référence manque|si le modèle manque/i;
+// Les consignes du cœur sont en anglais : « for » et « if » seuls ne suffisent pas ; les phrases de repli du contexte (« are in this context »…) ne comptent pas.
+const CONDITION = /(?<![\p{L}])(at (?:the |this |that |its |their )?step|before|only|at the (?:start|beginning)|at the (?:moment|time)|step \d|when(?!\s+(?:needed|necessary|useful)\b)\s+\S+\s+\S+)(?![\p{L}])/iu;
+const REPLI = /(?:are|is) in this context|this context (?:also )?contains|this context is (?:absent|missing)|if the (?:reference|template) is (?:absent|missing)/i;
 
 // Les formes de pointeur qui désignent ce fichier.
 function pointeurs(fichier) {
@@ -146,12 +152,14 @@ function pointeurs(fichier) {
 
 // Une phrase = une ligne, coupée aux points suivis d'une majuscule, de guillemets, d'un tiret ou d'une étoile.
 function phrases(texte) {
-  return texte.split("\n").flatMap((l) => l.split(/(?<=[.!?])\s+(?=[A-ZÉÈÀ«*`-])/));
+  return texte.split("\n").flatMap((l) => l.split(/(?<=[.!?])\s+(?=[A-ZÉÈÀ«"*`-])/));
 }
 
 // Une phrase est un vrai pointeur si elle cite une forme du fichier avec une condition, hors phrase de repli.
 function phraseValide(phrase, formes) {
-  return !REPLI.test(phrase) && formes.some((f) => phrase.includes(f)) && CONDITION.test(phrase);
+  // Une commande peut citer plusieurs références : chacune compte comme si elle était citée seule.
+  const seules = phrase.replace(/pulse-aidd reference ([^`\n]+)/g, (_, chemins) => chemins.split(" ").map((c) => `pulse-aidd reference ${c}`).join(" "));
+  return !REPLI.test(phrase) && formes.some((f) => seules.includes(f)) && CONDITION.test(phrase);
 }
 
 function pointeurAvecCondition(commande, fichier) {
@@ -180,7 +188,7 @@ test("un fichier sorti du contexte d'une commande garde un pointeur avec sa cond
       assert.ok(
         pointeurAvecCondition(commande, fichier),
         `/pulse:${commande} n'affiche plus ${fichier} et ne le cite nulle part avec sa condition ` +
-          `(attendu dans skills/${commande}/SKILL.md ou une étape enchaînée : « ${pointeurs(fichier)[0]} » dans une phrase avec « à l'étape », « avant », « seulement », « au début », « au moment » ou « quand » suivi d'une action)`,
+          `(attendu dans skills/${commande}/SKILL.md ou une étape enchaînée : « ${pointeurs(fichier)[0]} » dans une phrase avec « at step », « before », « only », « at the start », « at the time » ou « when » suivi d'une action)`,
       );
     }
   }
@@ -194,14 +202,14 @@ test("les exceptions désignent des fichiers de BASE", () => {
 
 test("le repérage accepte un vrai pointeur et refuse le repli et la condition trop faible", () => {
   const formes = pointeurs("skills/ui/references/regles-ui.md");
-  assert.ok(phraseValide("À l'étape 2, lancer `pulse-aidd reference ui/regles-ui.md`.", formes));
-  assert.ok(phraseValide("Lancer `pulse-aidd reference ui/regles-ui.md` seulement pour une refonte.", formes));
-  assert.ok(!phraseValide("Si ce contexte est absent, lancer `pulse-aidd contexte ui` (et `pulse-aidd reference ui/regles-ui.md` si la référence manque).", formes));
-  assert.ok(!phraseValide("Les références figurent dans ce contexte : `pulse-aidd reference ui/regles-ui.md` avant tout.", formes));
-  assert.ok(!phraseValide("Les règles pour l'interface : `pulse-aidd reference ui/regles-ui.md`.", formes));
-  assert.ok(!phraseValide("Si besoin, voir `pulse-aidd reference ui/regles-ui.md`.", formes));
-  assert.ok(!phraseValide("Un avantage : `pulse-aidd reference ui/regles-ui.md`.", formes));
-  assert.ok(!phraseValide("Lorsqu'on veut, voir `pulse-aidd reference ui/regles-ui.md`.", formes));
-  assert.ok(phraseValide("Lorsque la refonte commence, lancer `pulse-aidd reference ui/regles-ui.md`.", formes));
+  assert.ok(phraseValide("At step 2, run `pulse-aidd reference ui/regles-ui.md`.", formes));
+  assert.ok(phraseValide("Run `pulse-aidd reference ui/regles-ui.md` only for a redesign.", formes));
+  assert.ok(!phraseValide("If this context is absent, run `pulse-aidd contexte ui` (and `pulse-aidd reference ui/regles-ui.md` only if the reference is missing).", formes));
+  assert.ok(!phraseValide("The references are in this context: `pulse-aidd reference ui/regles-ui.md` before anything.", formes));
+  assert.ok(!phraseValide("The rules for the interface: `pulse-aidd reference ui/regles-ui.md`.", formes));
+  assert.ok(!phraseValide("If needed, see `pulse-aidd reference ui/regles-ui.md`.", formes));
+  assert.ok(!phraseValide("A commonly used one: `pulse-aidd reference ui/regles-ui.md`.", formes));
+  assert.ok(!phraseValide("When needed, see `pulse-aidd reference ui/regles-ui.md`.", formes));
+  assert.ok(phraseValide("When the redesign starts, run `pulse-aidd reference ui/regles-ui.md`.", formes));
   assert.ok(!pointeurs("references/git.md").some((f) => f.includes("pile reference")));
 });

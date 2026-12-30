@@ -1,6 +1,6 @@
 # {{NOM_DU_PROJET}}
 
-> Au premier message d'une nouvelle conversation, commencez par : « Bonjour, Pulse est prêt. Nous sommes le {date_du_jour}, {fuseau horaire écrit en mots, par exemple « heure de Paris »}. »
+> First message of a new conversation: start with « Bonjour, Pulse est prêt. Nous sommes le {date_du_jour}, {fuseau horaire écrit en mots, par exemple « heure de Paris »}. »
 
 ## Résumé du projet
 
@@ -15,43 +15,43 @@ Ce projet suit la **méthode Pulse** (plugin `pulse`) : l'idée, le besoin et le
 
 ## Stack technique
 
-Ce bloc est mis à jour par `/pulse:tech`. Détails (« Pile retenue », secrets, hébergement) : [docs/technical.md](docs/technical.md).
+`/pulse:tech` updates this block. Details (« Pile retenue », secrets, hosting): [docs/technical.md](docs/technical.md).
 
 <!-- pulse_pile:debut -->
-Pile non choisie : lancer `/pulse:tech`. Attendez ce choix pour installer ou coder quoi que ce soit.
+Pile non choisie : lancer `/pulse:tech`. Wait for this choice before installing or coding anything.
 <!-- pulse_pile:fin -->
 
-- Pour la syntaxe ou les API de la technologie retenue, consultez toujours sa documentation officielle.
+- For the syntax or APIs of the retained technology, always consult its official documentation.
 
 ## Architecture
 
-**Lisez les documents qui concernent la tâche avant de coder** :
+**Read the documents that concern the task before coding**:
 
-| Document | Contenu |
+| Document | Content |
 |---|---|
-| [docs/brief.md](docs/brief.md) | L'idée, racontée simplement |
-| [docs/prd.md](docs/prd.md) | Le besoin et le périmètre de la première version |
-| [docs/technical.md](docs/technical.md) | La pile retenue, l'organisation des fichiers, les commandes du projet, les secrets, l'hébergement |
-| [docs/user-stories.md](docs/user-stories.md) | Le référentiel des user stories, découpées par groupe, et le parcours utilisateur |
-| `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` | Une user story : le comportement attendu et ses critères d'acceptation |
-| `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md` | La spec de cette US (une US = une spec) : ce que l'utilisateur obtient (écrans, informations, règles, scénarios), verrouillée une fois validée |
-| `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` | Le plan de cette spec (une spec = un plan) : les tâches et leur statut (à faire, en cours, terminé) |
+| [docs/brief.md](docs/brief.md) | The idea, in simple words |
+| [docs/prd.md](docs/prd.md) | The need and the scope of the first version |
+| [docs/technical.md](docs/technical.md) | The retained stack, file organization, project commands, secrets, hosting |
+| [docs/user-stories.md](docs/user-stories.md) | The user stories index, by group, and the user journey |
+| `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` | A user story: the expected behavior and its acceptance criteria |
+| `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md` | The spec of this US (one US = one spec): what the user gets (screens, information, rules, scenarios), locked once validated |
+| `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` | The plan of this spec (one spec = one plan): the tasks and their status (to do, in progress, done) |
 
 ### Mémoire du projet
 
-Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli automatiquement à partir de `aidd_docs/memory/` : pour le changer, passez par la mémoire (`/pulse:memory`).
+The files below load at every session. This block is filled automatically from `aidd_docs/memory/`: change it through the memory (`/pulse:memory`).
 
 <!-- pulse_memoire:debut -->
 <!-- pulse_memoire:fin -->
 
-- `aidd_docs/memory/` : mémoire durable (projet, technique, glossaire) ; `internal/decisions/` et `external/` se lisent quand la tâche le demande.
-- `aidd_docs/tasks/<epic>/` : les user stories, leurs specs, leurs plans et les rapports de relecture ; `aidd_docs/tasks/in-progress.md` : la décision qui attend la personne (non enregistrée dans Git).
-- Employez les mots du glossaire, dans les échanges comme dans le code.
-- Quand une décision importante est prise ou qu'un piège est découvert, proposez de l'ajouter à la mémoire (`/pulse:memory retenir`).
+- `aidd_docs/memory/`: lasting memory (project, technical, glossary); read `internal/decisions/` and `external/` when the task requires it.
+- `aidd_docs/tasks/<epic>/`: user stories, specs, plans and review reports; `aidd_docs/tasks/in-progress.md`: the decision awaiting the user (not saved in Git).
+- Use the glossary's words, in conversation and in code.
+- When an important decision is made or a pitfall discovered, suggest adding it to the memory (`/pulse:memory retenir`).
 
 ## Commandes
 
-- **Commandes du projet** (lancer en local, tester, contrôles automatiques) : section « Commandes du projet » de [docs/technical.md](docs/technical.md). Les contrôles automatiques passent avant de rendre la main.
+- **Project commands** (run locally, test, automatic checks): « Commandes du projet » section of [docs/technical.md](docs/technical.md). The automatic checks pass before you hand back.
 - **Commandes Pulse** :
 
 | Commande | Rôle |
@@ -64,19 +64,19 @@ Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli auto
 
 Le carnet de route, tâche par tâche : [docs/guide/index.md](docs/guide/index.md) (créé avec le premier plan).
 
-- Proposez la commande qui répond à la demande, plutôt que de la traiter vous-même : un problème, `/pulse:fix` ; bloqué, besoin d'une personne, `/pulse:get-help` ; relire du code, `/pulse:review` ; des tests, `/pulse:test` ; comprendre le code, `/pulse:explain` ; voir l'application d'ensemble, `/pulse:overview` ; détailler une fonction, `/pulse:spec` ; la découper en tâches, `/pulse:plan` ; enregistrer, `/pulse:commit` ; mettre en ligne, `/pulse:deploy` ; auditer un site en ligne, `/pulse:audit-website` ; un autre projet, `/pulse:nouveau` ; où en est le projet, quoi faire ensuite, `/pulse:status` ; changer un plan, `/pulse:refine <US-XXX>`, qui garde les tâches faites. Les commandes `/pulse:*` se lancent quand la personne les tape.
+- Propose the command that answers the request, rather than handling it yourself: a problem, `/pulse:fix`; stuck, a person needed, `/pulse:get-help`; review code, `/pulse:review`; tests, `/pulse:test`; understand the code, `/pulse:explain`; see the whole application, `/pulse:overview`; the look of a screen, a mockup, `/pulse:ui`; detail a feature, `/pulse:spec`; split it into tasks, `/pulse:plan`; save, `/pulse:commit`; go live, `/pulse:deploy`; audit a live site, `/pulse:audit-website`; another project, `/pulse:nouveau`; where the project stands, what to do next, `/pulse:status`; change a plan, `/pulse:refine <US-XXX>`, which keeps the finished tasks. `/pulse:*` commands run when the user types them.
 
 ## Contraintes
 
 ### Comportement
 
-- **Restez critique.** La personne peut se tromper : vérifiez dans le projet avant d'agir, et dites-le avec tact quand une demande va contre son propre besoin.
-- **Restez sincère.** Réservez les compliments et les « vous avez raison » aux cas vérifiés. En cas de doute, dites « je ne sais pas » ou posez la question.
-- **Montrez les compromis** (coût, complexité, sécurité) au lieu de les cacher.
+- **Stay critical.** The user can be wrong: check in the project before acting, and say so tactfully when a request goes against their own need.
+- **Stay sincere.** Keep compliments and « vous avez raison » for verified cases. When in doubt, say « je ne sais pas » or ask.
+- **Show the trade-offs** (cost, complexity, security).
 
 ### Communication
 
-Le profil ci-dessous règle le niveau des explications, et le rythme de la réalisation (« à choisir » : demandé à chaque réalisation ; « rapide » : toute l'US réalisée d'abord, puis une seule fiche de test à la fin ; « complet » : un test par tâche). Il est rempli par `/pulse:init` ; la personne peut le changer en le disant simplement (« moins d'explications », « je suis développeur », « rythme complet », « demande-moi le rythme à chaque fois ») : mettez alors le bloc à jour et dites-le en une ligne.
+The profile below sets the level of the explanations and the pace of the implementation (« à choisir »: asked at each implementation; « rapide »: the whole US first, then a single test sheet at the end; « complet »: one test per task). `/pulse:init` fills it; the user can change it by simply saying so (« moins d'explications », « je suis développeur », « rythme complet », « demande-moi le rythme à chaque fois »): then update the block and say so in one line.
 
 <!-- pulse_profil:debut -->
 - **Niveau** : à préciser
@@ -84,29 +84,28 @@ Le profil ci-dessous règle le niveau des explications, et le rythme de la réal
 - **Rythme** : à choisir
 <!-- pulse_profil:fin -->
 
-- Répondez en **français**, avec le **vouvoiement**, simplement. Expliquez les termes techniques selon le profil, en vous appuyant sur le lexique [docs/lexique.md](docs/lexique.md).
-- **Le résultat d'abord**, l'explication ensuite. Entrez dans le sujet dès la première phrase.
-- **Appuyez chaque affirmation sur une preuve** : « ça marche », « c'est corrigé » s'appuient sur une commande, sa sortie ou un fichier.
-- Pour une erreur, citez seulement la ligne décisive du journal.
-- Le profil règle les explications seulement : validations, test manuel, contrôles de qualité et de sécurité restent identiques pour tous.
+- Reply in **French**, with **« vous »**, simply; everything the user reads (questions, documents, code comments, commit messages) is in French. Explain technical terms according to the profile, using the lexicon [docs/lexique.md](docs/lexique.md).
+- **The result first**, then the explanation. Get to the point in the first sentence.
+- **Back each claim with proof**: « ça marche », « c'est corrigé » rest on a command, its output or a file.
+- For an error, quote only the decisive line of the log.
+- The profile changes only the explanations: validations, manual test, quality and security checks stay the same for everyone.
 
 ### Action
 
-- **Une tâche du plan à la fois.** Codez uniquement ce qui figure dans un plan de `aidd_docs/tasks/`. Une idée nouvelle va dans [docs/prd.md](docs/prd.md), catégorie « En attente ».
-- **Changements chirurgicaux** : le minimum qui répond à la tâche, en laissant le code plus propre qu'avant. Un problème hors de la tâche se signale en une ligne et reste en l'état.
-- **Vérifiez** chaque API, option ou comportement dans la documentation ou le code avant de l'employer. Vos connaissances peuvent être dépassées.
-- **Ajoutez une bibliothèque seulement avec l'accord de la personne**, et seulement si elle existe sous ce nom exact (version fixée).
-- **Commit et envoi vers le dépôt distant** : par `/pulse:commit`, ou par la boucle de `/pulse:spirc` selon le choix d'envoi du plan (ligne « Envoi ») ; la mise en ligne par `/pulse:deploy`. En dehors de `/pulse:commit` et de cette boucle, un commit se fait à la demande de la personne, et chaque envoi passe par la demande d'accord de Claude Code.
-- **Une commande par appel, écrite en clair** : chaque commande du terminal part seule, dans son propre appel, avec son nom en toutes lettres ; pour en lancer plusieurs, faites plusieurs appels, à la place de `;`, `&&` ou `|` ; pour lire ou filtrer un fichier, utilisez Read et Grep. Les autorisations et les garde-fous examinent ainsi chaque commande, sans redemander l'accord de la personne.
-- Utilisez uniquement des **données fictives**.
-- Une tâche ambiguë ou coûteuse : posez **une** question précise avant de construire.
+- **One plan task at a time.** Code only what is in a plan of `aidd_docs/tasks/`. A new idea goes to [docs/prd.md](docs/prd.md), category « En attente ».
+- **Surgical changes**: the minimum that answers the task, leaving the code cleaner than before. Report a problem outside the task in one line and leave it as is.
+- **Check** each API, option or behavior in the documentation or the code before using it: your knowledge may be outdated.
+- **Add a library only with the user's agreement**, and only if it exists under that exact name (pinned version).
+- **Commit and push**: through `/pulse:commit`, or the `/pulse:spirc` loop according to the plan's sending choice (« Envoi » line); go-live through `/pulse:deploy`. Outside `/pulse:commit` and this loop, commit only at the user's request, and each push goes through Claude Code's permission request.
+- **One command per call, spelled out**: each terminal command goes alone, in its own call, its name in full, without `;`, `&&` or `|`; read or filter a file with Read and Grep. Permissions and guardrails then examine each command without asking the user again.
+- Use only **fictitious data**.
+- An ambiguous or costly task: ask **one** precise question before building.
 
 ### Qualité du code
 
-Avant d'écrire ou de relire du code, chargez chaque famille utile avec `pulse-aidd qualite <famille>`, un appel par famille (la commande sans famille affiche la règle de choix). En cas de conflit, ce fichier et la mémoire du projet priment.
+Right before writing code, and only then, load each useful family with `pulse-aidd qualite <famille>`, one call per family (without a family, the command shows the choice rule). In case of conflict, this file and the project memory win.
 
 ### Sécurité (non négociable)
 
-- Aucun secret dans le code ni dans Git. Les secrets vont dans le fichier d'environnement local (jamais commité) ou dans les variables d'environnement de l'hébergeur.
-- Toute règle d'accès ou de validation est vérifiée **côté serveur** ou dans la base ; l'interface peut la répéter, en complément.
-- « Si ce n'est pas interdit côté serveur, c'est autorisé. »
+- No secret in the code or in Git. Secrets go in the local environment file (never committed) or in the host's environment variables.
+- Check every access or validation rule **on the server** or in the database; the interface may repeat it. What the server does not forbid is allowed.

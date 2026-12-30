@@ -1,4 +1,4 @@
-### 15. Vérifier
+### 15. Verify
 
-`npm run build` liste `/fr/…` et `/en/…` pour chaque page. Ouvrir `/` et `/en`, puis `/en/compte` sans être connecté : le site renvoie vers `/en/connexion`.
+`npm run build` lists `/fr/…` and `/en/…` for each page. Open `/` and `/en`, then `/en/compte` without being logged in: the site redirects to `/en/connexion`.
 

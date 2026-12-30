@@ -5,71 +5,67 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte get-help) Bash(pulse-aidd reference *) Bash(pulse-aidd revue *) Bash(pulse-aidd modele *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile contexte *) Read Glob Grep Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git remote -v) Bash(git remote get-url *) Bash(git rev-parse *) Write(docs/aide/**) Edit(docs/aide/**) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd sonder *)
 ---
 
-# /pulse:get-help – Préparer une demande d'aide
+# /pulse:get-help – Prepare a help request
 
-## Objectif
+## Goal
 
-Quand Pulse n'arrive pas à débloquer une situation, préparer une **demande d'aide** qu'une personne qui programme pourra comprendre en deux minutes : le contexte, l'erreur exacte, ce qui a déjà été essayé, une question précise. Une phrase d'explication : « Une bonne demande d'aide obtient une réponse rapide : je rassemble pour vous tout ce qu'un développeur aurait besoin de savoir, sans vos secrets. »
+When Pulse cannot unblock a situation, prepare a **help request** that someone who programs can understand in two minutes: the context, the exact error, what was already tried, a precise question. One explanatory sentence: « Une bonne demande d'aide obtient une réponse rapide : je rassemble pour vous tout ce qu'un développeur aurait besoin de savoir, sans vos secrets. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte get-help` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte get-help` and read its whole output, saved file included) throughout the command.
 
-Écrire seulement la fiche `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md`, sans rien publier : la personne choisit où l'envoyer.
+Write only the sheet `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md`, without publishing anything: the user chooses where to send it.
 
-## Contexte
+## Context
 
-Description reçue (facultative) : `$ARGUMENTS`
+Description received (optional): `$ARGUMENTS`
 
-Fichiers de cette commande : [assets/demande-aide.md](assets/demande-aide.md).
+## Role
 
-## Rôle
+The main conversation understands the blockage, cleans out the secrets, writes the sheet and helps choose where to send it; if there is code, the `pulse:explorer` agent searches the project (step 2).
 
-La conversation principale orchestre : elle comprend le blocage, nettoie les secrets, écrit la fiche et aide à choisir où l'envoyer ; s'il y a du code, l'agent `pulse:explorer` cherche dans le projet (étape 2).
+## Process
 
-## Processus
+### 1. Understand
 
-### 1. Comprendre
+Reuse what the conversation, the description received and the project already say (last blockage explained by `/pulse:fix`, `/pulse:review`, `/pulse:implement` or `/pulse:spirc`). Ask only what is missing: what the user wanted to do and what happens instead (free answer, as text), then, if a remote repository is linked, whether they agree to share its address (AskUserQuestion).
 
-Reprendre ce que la conversation, la description reçue et le projet disent déjà (dernier blocage expliqué par `/pulse:fix`, `/pulse:review`, `/pulse:implement` ou `/pulse:spirc`). Poser seulement ce qui manque : ce que la personne voulait faire et ce qui se passe à la place (réponse libre, en texte), puis, si un dépôt distant est relié, si elle accepte de partager son adresse (AskUserQuestion).
+### 2. Gather
 
-### 2. Rassembler
+First collect the **decisive line** of the error (message, console or log) and the fixes already attempted in the conversation, which a subagent does not see, then the last review of the current task (`pulse-aidd revue <Tn>`). If there is code, pass these to the **`pulse:explorer`** subagent and give it the following searches (without code, do them yourself):
+- the stack and its versions (« Pile retenue » of `docs/technical.md`, dependency file);
+- the US and task concerned (`[~]` plan, US file);
+- the plan's « Journal » and `git log --oneline -10`;
+- the steps to reproduce from the spec, with fictitious data;
+- the files concerned, with their role.
 
-Relever d'abord la **ligne décisive** de l'erreur (message, console ou journal) et les corrections déjà tentées dans la conversation, qu'un sous-agent ne voit pas, puis la dernière relecture de la tâche en cours (`pulse-aidd revue <Tn>`). S'il y a du code, transmettre ces éléments au sous-agent **`pulse:explorer`** et lui confier les recherches suivantes (sans code, les faire soi-même) :
-- la pile et ses versions (« Pile retenue » de `docs/technical.md`, fichier de dépendances) ;
-- l'US et la tâche concernées (plan `[~]`, fichier de l'US) ;
-- le Journal du plan et `git log --oneline -10` ;
-- les étapes pour reproduire d'après la spec, avec des données fictives ;
-- les fichiers concernés, avec leur rôle.
+« Déjà essayé » combines the fixes collected in the conversation and what the explorer reports.
 
-« Déjà essayé » réunit les corrections relevées dans la conversation et ce que rapporte l'explorer.
+### 3. Clean
 
-### 3. Nettoyer
+Replace every key, password, database address and piece of real data with a fictitious value (`sk_test_XXXX`, `client@example.com`), and say so in one line. Pulse's anti-secrets guardrail also checks the sheet when it is written. If the user pasted a real key or password, or if the guardrail blocks writing the sheet, the value is exposed: immediately apply `pulse-aidd reference secrets/fuite.md` before sending the request.
 
-Remplacer toute clé, tout mot de passe, toute adresse de base de données et toute donnée réelle par une valeur fictive (`sk_test_XXXX`, `client@example.com`), et le dire en une ligne. Le garde-fou anti-secrets de Pulse vérifie aussi la fiche à l'écriture. Si la personne a collé une vraie clé ou un vrai mot de passe pendant l'échange, ou si le garde-fou bloque l'écriture de la fiche, la valeur est exposée : appliquer tout de suite `pulse-aidd reference secrets/fuite.md` avant d'envoyer la demande.
+### 4. Write
 
-### 4. Écrire
+Fill in the "help request" template and write `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md` (`<sujet>`: lowercase, no accents, words separated by hyphens, 40 characters at most). The **short message** at the top fits in 10 lines and stands on its own.
 
-Remplir le modèle « demande d'aide » et écrire `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md` (`<sujet>` : minuscules, sans accent, mots séparés par des tirets, 40 caractères au plus). Le **message court** en tête tient en 10 lignes et se suffit à lui-même.
+### 5. Where to ask
 
-### 5. Où demander
+Propose (AskUserQuestion) where to send it:
+- **the official community of the chosen technology** (forum, Discord, GitHub Discussions): find it in its official documentation and give the verified link;
+- **a freelance platform**, for fast paid help;
+- **someone they know** who programs: pass them the full sheet.
 
-Proposer (AskUserQuestion) où l'envoyer, la personne choisit :
-- **la communauté officielle de la technologie retenue** (forum, Discord, GitHub Discussions) : la trouver dans sa documentation officielle et donner le lien vérifié ;
-- **une plateforme de freelances**, pour une aide payante et rapide ;
-- **une personne de son entourage** qui programme : lui transmettre la fiche complète.
+Explain in one line how to send it (copy the short message, attach or paste the full sheet). Remind the user that the sheet contains no secret and that they decide what they share.
 
-Expliquer en une ligne comment l'envoyer (copier le message court, joindre ou coller la fiche complète). Rappeler que la fiche est sans secret et que la personne décide de ce qu'elle partage.
+End with the end-of-command block. Next step: once the answer is received, `/pulse:fix "<la piste proposée>"` to apply it with Pulse.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : une fois la réponse reçue, `/pulse:fix "<la piste proposée>"` pour l'appliquer avec Pulse.
+## Examples
 
-## Exemples
+- `/pulse:get-help "la page de connexion reste blanche"`: a few questions if needed, then a sheet ready to send, without the user's passwords or keys, and the choice of where to ask.
+- `/pulse:get-help` without argument: the last blockage of the conversation is the starting point.
 
-- `/pulse:get-help "la page de connexion reste blanche"` : quelques questions si besoin, puis une fiche prête à envoyer, sans vos mots de passe ni vos clés, et le choix de l'endroit où demander.
-- `/pulse:get-help` sans argument : le dernier blocage de la conversation sert de point de départ.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte get-help`
-
-Ce contexte contient aussi « Modèle : demande d'aide » ; la réaction à une fuite (`pulse-aidd reference secrets/fuite.md`) se lance à l'étape qui la cite. Si ce contexte est absent, lancer `pulse-aidd contexte get-help` et lire sa sortie en entier, fichier enregistré compris.

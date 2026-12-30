@@ -1,6 +1,6 @@
-### 4. Le service et l'assemblage
+### 4. The service and the assembly
 
-`ServiceEmail` est ce que le métier reçoit : il ajoute l'expéditeur et l'en-tête de développement, confie l'e-mail au transport reçu par son constructeur, puis journalise l'envoi sans adresse. `getEnvoyeurEmail()` lit `env` et crée l'envoyeur une seule fois, à la première demande.
+`ServiceEmail` is what the business code receives: it adds the sender and the development header, hands the e-mail to the transport received by its constructor, then logs the sending without address. `getEnvoyeurEmail()` reads `env` and creates the sender once, on the first request.
 
 <!-- fichier: src/adapters/email/email.adapter.ts -->
 ```ts
@@ -82,5 +82,5 @@ export function getEnvoyeurEmail(): EnvoyeurEmail {
 }
 ```
 
-Un seul expéditeur, celui de `MAIL_FROM` : le serveur SMTP refuse, ou range dans les indésirables, un e-mail qui part au nom d'une autre adresse. Pour qu'une réponse aille à quelqu'un d'autre (la personne qui a rempli le formulaire de contact), le message porte `repondreA`.
+One sender only, `MAIL_FROM`: the SMTP server refuses, or files as spam, an e-mail sent in the name of another address. For a reply to go to someone else (the person who filled in the contact form), the message carries `repondreA`.
 

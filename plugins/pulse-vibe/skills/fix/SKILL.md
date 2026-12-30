@@ -5,85 +5,78 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte fix) Bash(pulse-aidd contexte fix --partie *) Bash(pulse-aidd impact *) Bash(pulse-aidd agent fixer) Bash(pulse-aidd agent test-writer) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd tests-figes *) Bash(pulse-aidd preuve *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd verifier) Bash(pulse-aidd pile contexte *) Edit(docs/lexique.md) Write(docs/lexique.md) Read Glob Grep Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Edit(aidd_docs/tasks/**) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd sonder *)
 ---
 
-# /pulse:fix – Corriger une erreur
+# /pulse:fix – Fix an error
 
-## Objectif
+## Goal
 
-Trouver la **vraie cause** d'un problème précis, la reproduire par un test quand c'est possible, la corriger avec le plus petit changement possible, le **prouver**, puis expliquer à la personne ce qui s'est passé et comment l'éviter. Phrase à dire : « Une erreur est une étape normale. On va d'abord comprendre pourquoi, avant de toucher au code. »
+Find the **real cause** of a precise problem, reproduce it with a test when possible, fix it with the smallest change, **prove** it, then explain what happened and how to avoid it. Sentence to say: « Une erreur est une étape normale. On va d'abord comprendre pourquoi, avant de toucher au code. »
 
-Pour une liste d'erreurs de lint ou de types sur tout le projet : `/pulse:auto-fix`. Pour un comportement **nouveau** (une demande, pas une erreur) : le noter dans `docs/prd.md` (« En attente ») ou proposer `/pulse:spirc <US-XXX> "<demande>"`.
+A list of lint or type errors across the project: `/pulse:auto-fix`. A **new** behavior (a request, not an error): note it in `docs/prd.md` (« En attente ») or propose `/pulse:spirc <US-XXX> "<demande>"`.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte fix` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte fix` and read its whole output, saved file included) throughout the command.
 
-## Contexte
+## Context
 
-Problème signalé : `$ARGUMENTS`
+Reported problem: `$ARGUMENTS`
 
-Site en ligne en panne (`en-ligne`) : `pulse-aidd reference fix/en-ligne.md`, lu en entier.
+Live site down (`en-ligne`): `pulse-aidd reference fix/en-ligne.md`.
 
-## Rôle
+## Process
 
-- La conversation principale comprend le problème, trouve la cause, choisit la correction avec la personne et apporte la preuve (contrôles relancés, action refaite par la personne).
-- `pulse:test-writer` écrit le test qui reproduit l'erreur, `pulse:test-runner` le vérifie (étape 4).
-- La correction est confiée à `pulse:fixer` (outil Agent, `model: "sonnet"`), selon sa section « Correction de comportement » (étape 5).
+### 1. Understand the problem
 
-## Processus
+Accepted: pasted error message, terminal output, browser console error, error code, file path, or description (« le bouton Ajouter ne fait rien »).
 
-### 1. Comprendre le problème
+If the argument is empty or vague, ask **a single round** of questions (AskUserQuestion) among:
+- « Que faisiez-vous ? » (the exact action, with the fictitious data used);
+- « Qu'attendiez-vous, et que s'est-il passé à la place ? »;
+- « Y a-t-il un message en rouge ? »: guide the user to get it: F12 key → « Console » tab, copy the red line; for server code: the server log (locally: the terminal of the « lancer en local » command; online: the host's logs); for the database: the message returned.
 
-Formats acceptés : message d'erreur collé, sortie du terminal, erreur de la console du navigateur, code d'erreur (d'un outil, du serveur ou de la base), chemin de fichier, ou description (« le bouton Ajouter ne fait rien »).
+**Search the files first**; ask only for the rest, with fictitious data (common rule 6).
 
-Si l'argument est vide ou flou, poser **une seule ronde** de questions (AskUserQuestion) parmi :
-- « Que faisiez-vous ? » (l'action exacte, avec les données fictives utilisées) ;
-- « Qu'attendiez-vous, et que s'est-il passé à la place ? » ;
-- « Y a-t-il un message en rouge ? » : guider pour l'obtenir : touche F12 → onglet « Console », copier la ligne rouge ; pour du code serveur : le journal du serveur (en local : le terminal de la commande « lancer en local » ; en ligne : les journaux de l'hébergeur) ; pour la base : le message renvoyé.
+### 2. Find the cause (before any fix)
 
-**Chercher d'abord dans les fichiers** ; demander seulement le reste. **Travailler avec des données fictives** ; ne jamais demander de vraie donnée ni de vraie clé : si la personne en colle une, le signaler et la faire remplacer.
+1. **Reproduce or locate**: link the message to the file and line; otherwise, follow the action's path (button → event handling → function → storage or server call → access control).
+2. **Diagnostics**: the automatic checks of « Commandes du projet » in `docs/technical.md` (lint, types…), filtered on the file concerned, and `pulse-aidd verifier`; the « construire » command if the error appears only online; for a denied access or invisible data, the rules described in « Données et contrôle d'accès » (and the file where they are written). If no check command exists (all « aucune »), say so and propose adding some with `/pulse:tech`. Message or code specific to the technology: look up its exact meaning in its official documentation.
+3. **Look for errors with the same cause** (one omission repeated elsewhere).
+4. **Distinguish symptom from cause**: state the cause in one sentence (« le script est chargé avant que le bouton existe dans la page »). Several hypotheses possible: check them one by one.
 
-### 2. Trouver la cause (avant toute correction)
-
-1. **Reproduire ou localiser** : relier le message au fichier et à la ligne ; sinon, suivre le parcours de l'action (bouton → gestion de l'événement → fonction → stockage ou appel serveur → contrôle d'accès).
-2. **Diagnostics** : les contrôles automatiques de « Commandes du projet » de `docs/technical.md` (lint, types…), filtrés sur le fichier concerné, et `pulse-aidd verifier` ; la commande « construire » si l'erreur apparaît seulement en ligne ; pour un accès refusé ou des données invisibles, les règles décrites dans « Données et contrôle d'accès » (et le fichier où elles sont écrites). Si aucune commande de contrôle n'existe (toutes à « aucune »), le dire et proposer d'en ajouter avec `/pulse:tech`. Message ou code d'erreur propre à la technologie retenue : en chercher le sens exact dans sa documentation officielle.
-3. **Chercher les erreurs de même cause** (un même oubli répété ailleurs).
-4. **Distinguer symptôme et cause** : énoncer la cause en une phrase (« le script est chargé avant que le bouton existe dans la page »). Si plusieurs hypothèses restent possibles, les vérifier une par une.
-
-Repères fréquents :
-
-| Symptôme | Cause habituelle |
+| Symptom | Usual cause |
 |---|---|
-| Module, import ou fichier introuvable | chemin ou nom mal écrit, élément non exporté, dépendance non installée (commande « installer » de « Commandes du projet »), ou page ouverte directement depuis le disque au lieu de la commande « lancer en local » |
-| Accès refusé par la base ou le serveur à une action légitime | règle de contrôle d'accès manquante ou trop stricte pour cette action (« Données et contrôle d'accès ») : corriger la règle, sans l'ouvrir à tous |
-| Liste vide alors que les données existent | règle de contrôle d'accès en lecture absente pour cet utilisateur, ou filtre erroné |
-| Fonctionne en local, pas en ligne | variable d'environnement non saisie chez l'hébergeur (« Secrets et variables d'environnement »), fichier non publié ou hors du dossier publié (« Organisation des fichiers »), commande « construire » qui échoue |
-| Erreur de type (types incompatibles) | corriger la donnée à la source plutôt que forcer le type |
+| Module, import or file not found | misspelled path or name, element not exported, dependency not installed (« installer » command of « Commandes du projet »), or page opened directly from the disk instead of the « lancer en local » command |
+| Database or server denies a legitimate action | access control rule missing or too strict for this action (« Données et contrôle d'accès »): fix the rule, without opening it to everyone |
+| Empty list although the data exist | read access control rule missing for this user, or wrong filter |
+| Works locally, not online | environment variable not entered at the host (« Secrets et variables d'environnement »), file not published or outside the published folder (« Organisation des fichiers »), « construire » command failing |
+| Type error (incompatible types) | fix the data at the source rather than force the type |
 
-### 3. Choisir la correction
+### 3. Choose the fix
 
-Lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite <famille>` pour chaque famille utile des fichiers à corriger, chaque sortie lue en entier (`composants` pour l'interface, `securite` pour un point d'entrée serveur, une action, une route ou la base, `organisation` pour un fichier créé ; règle commune 12), puis évaluer 1 à 3 solutions selon : **corrige la cause**, **préserve ce qui fonctionne**, **le plus petit changement**, **cohérent avec le code existant** et les règles de qualité. Écarter toute « correction » qui affaiblit la sécurité ou les contrôles : désactiver une règle de contrôle d'accès ou du lint, ignorer ou contourner un avertissement de type, ouvrir l'accès à tous, déplacer une clé côté client, interpréter comme du HTML une saisie qui doit s'afficher comme du texte.
+Assess 1 to 3 solutions on: **fixes the cause**, **preserves what works**, **the smallest change**, **consistent with the existing code**. Discard any "fix" that weakens security or checks: disabling an access control or lint rule, ignoring or bypassing a type warning, opening access to everyone, moving a key to the client side, interpreting as HTML an input that must display as text.
 
-Si la correction **change le comportement attendu** (une règle métier, un écran) : c'est une décision ; la poser à la personne (AskUserQuestion), et proposer de mettre à jour la user story. Sinon (comportement attendu inchangé, même si le stockage ou le calcul changent), enchaîner avec la meilleure solution, annoncée en une phrase.
+If the fix **changes the expected behavior** (a business rule, a screen): it is a decision; put it to the user (AskUserQuestion), and propose updating the user story. Otherwise (even if storage or calculation change), go on with the best solution, announced in one sentence. A choice the memory, spec or plan already makes (amounts in cents, column type) is decided: apply it, with a migration that converts any existing data, instead of asking.
 
-### 4. Reproduire par un test
+### 4. Reproduce with a test
 
-Appliquer `pulse-aidd reference fix/test-regression.md`, lu en entier : un test qui échoue à cause de l'erreur, vérifié rouge puis figé, quand la cause tient dans une règle.
+When the cause lies in a rule a program can observe (calculation, validation, access right, data, response): apply `pulse-aidd reference fix/test-regression.md` (test checked red, then frozen). Cause in the display, the environment or a tool's configuration: say so in one sentence (« Cette erreur se voit à l'écran : nous vérifierons ensemble, après la correction, que tout est revenu. »), then step 5.
 
-### 5. Corriger
+### 5. Fix
 
-- **Confier la correction à `pulse:fixer`** quand elle tient en 5 fichiers au plus. Le message donne : l'erreur ou le symptôme, la cause trouvée, la solution retenue, les fichiers, les familles de qualité de l'étape 3, les tests figés de l'étape 4 et la commande qui prouve la correction (ce test, un contrôle de « Commandes du projet », ou le parcours à refaire). Plus de 5 fichiers : une demande par groupe de 5 au plus, chaque fichier dans un seul groupe ; chaque message redonne toute la cause et toute la solution retenue, les groupes se lancent l'un après l'autre, et la relecture du résultat se fait à la fin. Agent indisponible : `pulse-aidd agent fixer`, puis appliquer sa section « Correction de comportement » dans cette conversation.
-- Relire son rapport et ses changements (`git diff -- <fichiers>`) : ils s'en tiennent à la solution retenue. Si le fixer signale une autre solution (« Une autre solution paraît nécessaire »), revenir à l'étape 3 avec la personne.
-- Une action manuelle est nécessaire (appliquer une règle d'accès dans la console de la base ou du fournisseur, saisir une variable chez l'hébergeur) : guider la personne pas à pas.
+- A fix that fits in 5 files at most is entrusted to `pulse:fixer` (Agent tool, `model: "sonnet"`), per its "Behavior fix" section. The message gives: the error or symptom, the cause found, the chosen solution, the files, the quality families (`clean-code`, plus `composants` for the interface, `securite` for a server entry point, an action, a route or the database, `organisation` for a created file), the frozen tests of step 4 and the command that proves the fix (this test, a check of « Commandes du projet », or the path to redo). More than 5 files: one request per group of 5 at most, each file in a single group; each message restates the whole cause and the whole chosen solution, the groups run one after the other, and the result is reviewed at the end. The fixer loads the families itself; run `pulse-aidd qualite <famille>` here only when this conversation writes the fix.
+- Agent unavailable: `pulse-aidd agent fixer`, then apply its "Behavior fix" section in this conversation.
+- Review its report and changes (`git diff -- <fichiers>`): they keep to the chosen solution. If the fixer reports another solution (« Une autre solution paraît nécessaire »), go back to step 3 with the user.
+- Manual action needed (access rule in a console, variable at the host): guide the user step by step.
 
-### 6. Prouver
+### 6. Prove
 
-- Test de l'étape 4 : vert, puis libéré (`fix/test-regression.md` § 2).
-- Relancer les diagnostics de l'étape 2 sur les fichiers touchés : zéro erreur, ancienne ou nouvelle.
-- `pulse-aidd impact <fichiers corrigés>` : lancer les tests cités, puis recopier sa phrase `a-reessayer` à la personne quand elle nomme une page.
-- **La personne refait l'action** qui échouait (même parcours, mêmes données fictives) : « Est-ce que ça fonctionne maintenant ? » → « Oui » / « Toujours le même problème » / « Un autre problème est apparu ».
-- Échec : revenir à l'étape 2 avec ce nouvel élément. **Deux tentatives au maximum** ; ensuite, arrêter, expliquer simplement où l'on en est, et proposer de taper `/pulse:get-help`, qui prépare une demande d'aide à transmettre.
+- Test of step 4: green, then released (`fix/test-regression.md` § 2).
+- Run the diagnostics of step 2 again on the files touched: zero errors, old or new.
+- `pulse-aidd impact <fichiers corrigés>`: run the tests cited, then copy its `a-reessayer` sentence to the user when it names a page.
+- **The user redoes the action** that failed (same path, same fictitious data): « Est-ce que ça fonctionne maintenant ? » → « Oui » / « Toujours le même problème » / « Un autre problème est apparu ».
+- Failure: back to step 2 with this new element. **Two attempts at most**; then stop, explain where things stand, and propose typing `/pulse:get-help`.
 
-### 7. Expliquer et retenir
+### 7. Explain and retain
 
 ```
 🩺 Correction
@@ -94,22 +87,20 @@ Preuve   : <✅ test rouge avant, vert après · ✅ commande et résultat · �
 Pour l'éviter : <réflexe à retenir>
 ```
 
-- **💡 La notion du jour** : la notion de programmation au cœur de l'erreur (ordre de chargement, portée d'une variable, asynchrone, contrôle d'accès…), en 3 à 6 lignes. Choisir de préférence une notion absente du lexique, puis l'y ajouter (règle commune § 1, « Le lexique »).
-- Si la correction touche une **tâche d'un plan** (fichier listé, ou comportement de son US) : une ligne au journal du plan (date, tâche, commit à venir, « démenti : <problème> » si la tâche est `[x]`, sinon « correction : … »), enregistrée avec la correction.
-- Si la cause est un **piège qui peut revenir** : proposer de l'ajouter à la mémoire (section « Pièges et leçons » de `aidd_docs/memory/technical.md`) en montrant la ligne exacte.
+- **« 💡 La notion du jour »**: the programming concept behind the error (loading order, variable scope, asynchrony, access control…), in 3 to 6 lines. Prefer one absent from the lexicon, then add it there.
+- If the fix touches a **plan's task** (listed file, or behavior of its US): a line in the plan's journal (date, task, upcoming commit, « démenti : <problème> » if the task is `[x]`, otherwise « correction : … »), committed with the fix.
+- If the cause is a **trap that can come back**: propose adding it to the memory (section « Pièges et leçons » of `aidd_docs/memory/technical.md`), showing the exact line.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review` si la correction touche une tâche en cours ou plusieurs fichiers, sinon `/pulse:commit` (message `fix(<Tâche>): …`, ou `fix: …` hors tâche).
+Finish with the end-of-command block. Next step: `/pulse:review` if the fix touches a task in progress or several files, otherwise `/pulse:commit` (message `fix(<Tâche>): …`, or `fix: …` outside a task).
 
-## Exemples
+## Examples
 
-- `/pulse:fix "le bouton Ajouter ne fait rien"` : la cause dite en une phrase, la correction, puis vous refaites l'action pour confirmer que tout fonctionne.
-- `/pulse:fix "le total oublie la remise"` : un test montre l'erreur, la correction le fait passer, il reste dans le projet.
-- `/pulse:fix` sans argument : une seule ronde de questions (« Que faisiez-vous ? », « Y a-t-il un message en rouge ? ») avant toute recherche.
+- `/pulse:fix "le bouton Ajouter ne fait rien"`: the cause in one sentence, the fix, then the user redoes the action to confirm everything works.
+- `/pulse:fix "le total oublie la remise"`: a test shows the error, the fix makes it pass, it stays in the project.
+- `/pulse:fix` without argument: a single round of questions before any search.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte fix --partie 1`
 
 !`pulse-aidd contexte fix --partie 2`
-
-Les règles de qualité du code se chargent à l'étape 3, par famille. Si ce contexte est absent, lancer `pulse-aidd contexte fix` et lire sa sortie en entier, fichier enregistré compris.

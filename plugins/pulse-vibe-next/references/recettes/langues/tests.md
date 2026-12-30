@@ -1,5 +1,5 @@
 
-### Unitaires
+### Unit tests
 
 <!-- fichier: src/lib/i18n/__tests__/chemins.test.ts -->
 ```ts
@@ -69,7 +69,7 @@ describe("Référencement des langues", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End to end (Playwright)
 
 <!-- fichier: e2e/langues.spec.ts -->
 ```ts

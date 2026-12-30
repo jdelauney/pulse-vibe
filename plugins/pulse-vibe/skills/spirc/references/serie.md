@@ -1,63 +1,61 @@
-# Une série d'US : préparer d'abord, construire ensuite
+# A series of US: prepare first, build next
 
-Utilisé par `/pulse:spirc` quand il reçoit plusieurs US (`/pulse:spirc US-001 US-003`) ou `version` (toutes les US Indispensables encore à faire). À expliquer en deux phrases, la première fois : « On prépare d'abord toutes ces user stories ensemble : leurs specs et leurs plans, que vous validez. Ensuite je les réalise à la suite, sans vous déranger, et vous revenez pour les questions mises de côté et les tests. »
+Used by `/pulse:spirc` when it receives several US or `version` (all the Indispensable US still to do). Explain in two sentences, the first time: « On prépare d'abord toutes ces user stories ensemble : leurs specs et leurs plans, que vous validez. Ensuite je les réalise à la suite, sans vous déranger, et vous revenez pour les questions mises de côté et les tests. »
 
-## 1. Composer la série
+## 1. Compose the series
 
-- **Les US** : celles demandées (`version` : les US Indispensables de `docs/user-stories.md`), dans l'**ordre du parcours** (« Ordre de réalisation » du référentiel). Retirer celles dont le plan est terminé, et le dire en une ligne.
-- **Où en est chacune** : à spécifier, spec en brouillon, à planifier, plan à valider, prête (plan validé), en cours.
-- Annoncer la série en un tableau court (US, titre, ce qui reste), puis écrire `aidd_docs/tasks/in-progress.md` (règle commune 16) : Commande `/pulse:spirc <les US de la série>`, et une section « Série » qui donne l'état de chaque US (à préparer, prête, en cours, en attente : <la question exacte>, terminée). Ce fichier se met à jour à chaque changement d'état ; il est la mémoire de la série, à relire à la place de la conversation.
+- **The US**: those requested (`version`: the Indispensable US of `docs/user-stories.md`), in **journey order** (« Ordre de réalisation » of the US index). Remove those whose plan is finished, and say so in one line.
+- **Where each one stands**: to specify, draft spec, to plan, plan to validate, ready (validated plan), in progress.
+- Announce the series in a short table (US, title, what remains), then write `aidd_docs/tasks/in-progress.md` (common rule 16): « Commande » `/pulse:spirc <les US de la série>`, and a « Série » section giving the state of each US (« à préparer », « prête », « en cours », « en attente : <la question exacte> », « terminée »). Update it at each change of state; it is the memory of the series, to reread instead of the conversation.
 
-## 2. La ronde de départ, une seule fois
+## 2. The starting round, only once
 
-La ronde de départ de `/pulse:spirc` vaut pour **toute la série** (rythme, options, tests, envoi). Une série se construit toujours **en mode autonome** (`-a`) : le dire dans l'annonce des choix.
+The starting round of `/pulse:spirc` holds for **the whole series** (pace, options, tests, sending). A series is always built **in autonomous mode** (`-a`): say so when announcing the choices.
 
-- **Envoi** : « Directement sur la version principale (Recommandé) » / « Ne rien envoyer pour l'instant ». Les US d'une série s'appuient souvent l'une sur l'autre : une version parallèle par US les séparerait. `/pulse:pr` permet ensuite une proposition à relire sur le site du dépôt. Écrire la réponse dans la ligne « Envoi » de chaque plan.
-- **Autorisations** : la série tourne sans la personne ; lancer `pulse-aidd reference autorisations.md` et l'appliquer, pour que les contrôles ne s'arrêtent pas sur une demande d'accord.
-- **Dossier à part** : la série se réalise dans le dossier courant (le dossier principal, ou le dossier à part où la session se trouve déjà), sauf deux US menées en même temps (§ 4 bis).
+- **Sending**: « Directement sur la version principale (Recommandé) » / « Ne rien envoyer pour l'instant ». The US of a series often build on each other: one parallel version per US would separate them. `/pulse:pr` later allows a proposal to review on the repository's site. Write the answer in the « Envoi » line of each plan.
+- **Permissions**: run `pulse-aidd reference autorisations.md` and apply it, even if no permission seems missing: the series runs without the user.
+- **Separate folder**: the series is implemented in the current folder (the main folder, or the separate folder the session is already in), except for two US run at the same time (§ 4 bis).
 
-## 3. Préparer, avec la personne
+## 3. Prepare, with the user
 
-Pour chaque US à préparer, dans l'ordre : § S (spec, puis maquettes si la personne le souhaite), puis § P (plan, contrôle, validation). **La spec et le plan d'une US se valident dans le même tour** :
+For each US to prepare, in order: [S] (spec, then mockups if the user wants them), then [P] (plan, check, validation). **A US's spec and plan are validated in the same turn**:
 
-1. Spec : tout son déroulé (ajouts proposés, questions, `TBD:` tranchés, `pulse-aidd verifier-spec` sans constat « à corriger »), sauf la question de validation ; elle reste en brouillon.
-2. Plan : écrit d'après cette spec, contrôlé par `pulse-aidd verifier-plan <US-XXX> --spec-a-valider`.
-3. Un seul appel AskUserQuestion, deux questions : « Validez-vous la spec ? » (« Valider (la spec ne bougera plus) » / « Corriger un scénario ou un point ») et « Validez-vous le plan ? » (« Valider le plan (Recommandé) » / « Changer quelque chose »), chacune précédée de son résumé habituel.
-4. Les deux validées : écrire `Statut : verrouillée le <date du jour>` dans la spec, puis la validation du plan (étape **plan**), et `pulse-aidd verifier-plan <US-XXX>`. Spec à corriger : la corriger, ajuster le plan, puis reposer les deux questions. Plan seul à changer : le corriger, puis reposer la seule question du plan.
+1. Spec: its whole process (proposed additions, questions, `TBD:` settled, `pulse-aidd verifier-spec` without an « à corriger » finding), except the validation question; it stays a draft.
+2. Plan: written from this spec, checked by `pulse-aidd verifier-plan <US-XXX> --spec-a-valider`.
+3. A single AskUserQuestion call, two questions: « Validez-vous la spec ? » (« Valider (la spec ne bougera plus) » / « Corriger un scénario ou un point ») and « Validez-vous le plan ? » (« Valider le plan (Recommandé) » / « Changer quelque chose »), each preceded by its usual summary.
+4. Both validated: write `Statut : verrouillée le <date du jour>` in the spec, then the plan's validation (**plan** step), and `pulse-aidd verifier-plan <US-XXX>`. Spec to correct: correct it, adjust the plan, then ask both questions again. Only the plan to change: correct it, then ask only the plan question again.
 
-Une spec qui garde des `TBD:` ou un constat « à corriger » suit le déroulé d'une US seule (sa propre validation). Entre deux US, rien d'autre ne se demande. Enregistrer chaque spec et chaque plan validés (`docs: spec et plan de US-XXX`).
+A spec that keeps `TBD:` items or an « à corriger » finding follows the process of a single US (its own validation). Commit each validated spec and plan (`docs: spec et plan de US-XXX`). Between two US, ask nothing else.
 
-Une US dont la spec reste en brouillon (la personne veut réfléchir) : la noter « en attente : <question> » et passer à la suivante ; les US qui en dépendent attendent aussi.
+A US whose spec stays a draft (the user wants to think): note it « en attente : <question> » and move on to the next one; the US that depend on it wait too.
 
-À la fin de la préparation, annoncer : « Tout est prêt : <n> user stories, <m> tâches. Je les réalise maintenant, à la suite. Laissez cette fenêtre ouverte. », suivi de la phrase du « Mode autonome » de `/pulse:spirc` (« Vous pouvez faire autre chose… »). Si la ligne d'état n'est pas encore réglée, proposer en une ligne `/pulse:status ligne`, pour suivre l'avancement en bas de l'écran.
+At the end of the preparation, announce: « Tout est prêt : <n> user stories, <m> tâches. Je les réalise maintenant, à la suite. Laissez cette fenêtre ouverte. », followed by the sentence of "Autonomous mode" of `/pulse:spirc` (« Vous pouvez faire autre chose… »). If the status line is not set up yet, suggest `/pulse:status ligne` in one line, to follow progress at the bottom of the screen.
 
-## 4. Construire, sans la personne
+## 4. Build, without the user
 
-Pour chaque US prête, dans l'ordre : la boucle par tâche de `/pulse:spirc` en mode autonome, avec son marqueur (`pulse-aidd realisation debut <US-XXX> … --autonome` à chaque nouvelle US, puis `pulse-aidd realisation questions <n>` avec les questions ouvertes de toute la série) ; puis, en rythme rapide, l'examen de toute l'US (`pulse-aidd reference spirc/examen-us.md`), sans l'audit de sécurité. Le test groupé et l'envoi de chaque US attendent le retour de la personne (§ 5).
+For each ready US, in order: the loop per task in autonomous mode, with its marker (`pulse-aidd realisation debut <US-XXX> … --autonome` at each new US, then `pulse-aidd realisation questions <n>` with the open questions of the whole series); then, at fast pace, the examination of the whole US (`pulse-aidd reference spirc/examen-us.md`), without the security audit. The grouped test and the sending of each US wait for the user's return (§ 5).
 
-- **Une décision revient à la personne** sur une tâche (constat Critique persistant compris) : elle attend dans le plan (§ « Questions en attente » de `/pulse:spirc`) et les autres tâches de l'US continuent. Quand plus aucune tâche de l'US ne peut avancer, noter l'US dans la section « Série » (« US-002 : en attente : <n> questions dans le plan »), puis **passer à l'US suivante qui n'en dépend pas** (« Dépend de » du référentiel, « S'appuie sur » des plans, « Dépend de » des tâches). Une US qui dépend d'elle attend aussi. L'arrêt pour les questions se fait au § 5, pour toute la série.
-- **Entre deux US**, et à toute reprise : relire `in-progress.md`, `pulse-aidd realisation` et les documents de l'US (spec, plan et `pulse-aidd revue`, `docs/technical.md`) à la place de la conversation.
-- **Arrêt** avant toute tâche « Mettre en ligne… » : elle se fait au retour, avec l'accord de la personne.
+- **A decision belongs to the user** on a task (persistent Critique finding included): it waits in the plan ("Pending questions") and the US's other tasks continue. When no task of the US can move forward any more, note the US in the « Série » section (« US-002 : en attente : <n> questions dans le plan »), then **move on to the next US that does not depend on it** (« Dépend de » of the US index, « S'appuie sur » of the plans, « Dépend de » of the tasks). The stop for questions happens in § 5, for the whole series.
+- **Between two US**, and at any resume: reread `in-progress.md`, `pulse-aidd realisation` and the US's documents (spec, plan and `pulse-aidd revue`, `docs/technical.md`) instead of the conversation.
+- **Stop** before any task « Mettre en ligne… »: it is done on return, with the user's agreement.
 
-**Audit de sécurité, une seule fois** : quand plus aucune US ne peut avancer seule, avant le § 5, l'audit de sécurité de fin de toute la série (`pulse-aidd reference audit-fin.md`), sur tout ce que la série a construit, avec, en rythme complet, la relecture de la simplicité de chaque US et celle de l'expérience de chaque US qui a changé un écran ; ses tests du cambrioleur rejoignent la fiche de la dernière US testée, les gestes à vérifier de chaque US sa propre fiche.
+**Security audit, only once**: when no US can move forward on its own any more, before § 5, the final security audit of the whole series (`pulse-aidd reference audit-fin.md`), on everything the series built, with, at full pace, the simplicity review of each US and the experience review of each US that changed a screen; its burglar tests join the sheet of the last US tested, and the gestures to check of each US join its own sheet.
 
-## 4 bis. Deux US en même temps
+## 4 bis. Two US at the same time
 
-Deux US prêtes de la série peuvent se construire en même temps quand leurs deux plans se citent l'un l'autre dans « En parallèle avec » (indépendantes : ni dépendance, ni fichier, ni donnée en commun). **Deux à la fois au plus.**
+Two ready US of the series can be built at the same time when their two plans cite each other in « En parallèle avec » (independent: no dependency, file or data in common). **Two at a time at most.**
 
-1. **Le proposer une fois**, à la fin de la préparation (AskUserQuestion) : « Faire avancer US-002 et US-004 en même temps, chacune dans un dossier à part (Recommandé) » / « L'une après l'autre ». Dire le coût en une phrase : chaque dossier à part installe les outils du projet (place sur le disque, quelques minutes).
-2. **Préparer** chaque dossier à part selon la référence worktree (`pulse-aidd reference worktree-dossier.md`), « 2. Créer le worktree ou y revenir », étapes 1 à 6, **sans y entrer** : la session reste dans le dossier principal.
-3. **Construire en parallèle** : à chaque pas de la boucle par tâche, un appel Agent par US dans le même message. Chaque message de délégation commence par « Dossier de travail : `<chemin absolu du dossier à part>` ». Les contrôles, `git status`, `git diff` et les commits de chaque US se lancent dans son dossier (`cd <dossier> && …`), et son plan s'y met à jour. Une US qui s'arrête (décision, blocage) laisse l'autre continuer.
-4. **Rassembler dès la fin de la construction** de chaque US (examen de l'US compris en rythme rapide) : « Fusionner », étapes 3 à 6 de la référence worktree (`worktree-dossier.md`), sans `ExitWorktree` (la session n'y est pas entrée). Les US qui en dépendent se construisent ensuite dans le dossier principal. L'envoi, lui, attend toujours les tests de la personne (§ 5). Conflit : `git merge --abort`, garder le dossier à part et noter l'US « en attente : rassembler » ; au retour, l'expliquer simplement et proposer `/pulse:pr` ou `/pulse:get-help`, sans jamais écraser le travail d'aucune des deux US.
+1. **Offer it once**, at the end of the preparation (AskUserQuestion): « Faire avancer US-002 et US-004 en même temps, chacune dans un dossier à part (Recommandé) » / « L'une après l'autre ». State the cost in one sentence: each separate folder installs the project's tools (disk space, a few minutes).
+2. **Prepare** each separate folder per `pulse-aidd reference worktree-dossier.md`, "2. Create the worktree or return to it", steps 1 to 6, **without entering it**: the session stays in the main folder.
+3. **Build in parallel**: at each step of the loop per task, one Agent call per US in the same message. Each delegation message starts with « Dossier de travail : `<chemin absolu du dossier à part>` ». Each US's checks, `git status`, `git diff` and commits run in its folder (`cd <dossier> && …`), and its plan is updated there. A US that stops (decision, blocker) lets the other continue.
+4. **Bring together as soon as the build ends** for each US (US examination included at fast pace): "Merge", steps 3 to 6 of `worktree-dossier.md`. The US that depend on it are then built in the main folder. The sending still waits for the user's tests (§ 5). Conflict: `git merge --abort`, keep the separate folder and note the US « en attente : rassembler »; on return, explain it simply and suggest `/pulse:pr` or `/pulse:get-help`, never overwriting the work of either US.
 
-## 5. Au retour de la personne
+## 5. When the user returns
 
-Quand plus aucune US ne peut avancer seule :
+1. **The status**, one line per US: « `US-001 ✅ prête à tester · US-002 ⏸ une question · US-003 ✅ prête à tester` ».
+2. **The pending questions** of all the plans of the series, in a single round (AskUserQuestion, 4 at most; beyond that, several rounds), handled as in steps 4 and 5 of "Pending questions". With the answers: resume building the unblocked US (§ 4), then come back here.
+3. **The grouped test, US by US**, in order: "Grouped test" of `pulse-aidd reference spirc/fin.md` for each one (one sheet per US), fixes included.
+4. **The sending**, per the « Envoi » line of the plans, once the tests are conclusive; then the memory additions, in a single question for the whole series.
+5. **The recap**: that of "End" of `fin.md`, one line per task, grouped by US; the US still waiting and why. Delete `in-progress.md` (`pulse-aidd travail-fini`) only when the whole series is finished.
 
-1. **Le point**, en une ligne par US : `US-001 ✅ prête à tester · US-002 ⏸ une question · US-003 ✅ prête à tester`.
-2. **Les questions en attente** de tous les plans de la série, en une seule ronde (AskUserQuestion, 4 au plus ; au-delà, plusieurs rondes), traitées comme aux étapes 4 et 5 du § « Questions en attente » de `/pulse:spirc` (réponses notées, travail mis de côté remis en place). Avec les réponses : reprendre la construction des US débloquées (§ 4), puis revenir ici.
-3. **Le test groupé, US par US**, dans l'ordre : le § « Test groupé » de `pulse-aidd reference spirc/fin.md` pour chacune (une fiche par US), corrections comprises.
-4. **L'envoi**, selon la ligne « Envoi » des plans, une fois les tests concluants ; puis les ajouts à la mémoire, en une seule question pour toute la série.
-5. **Le récapitulatif** : celui de la « Fin » de `pulse-aidd reference spirc/fin.md`, une ligne par tâche, groupées par US ; les US restées en attente et pourquoi. Effacer `in-progress.md` (`pulse-aidd travail-fini`) seulement quand toute la série est terminée.
-
-Prochaine étape : `/pulse:deploy` si la première version est terminée et pas encore en ligne, sinon `/pulse:spirc <les US restées en attente>`.
+Next step: `/pulse:deploy` if the first version is finished and not yet live, otherwise `/pulse:spirc <les US restées en attente>`.

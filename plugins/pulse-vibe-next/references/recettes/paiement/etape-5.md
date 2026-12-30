@@ -1,6 +1,6 @@
-### 5. Le repository
+### 5. The repository
 
-`DrizzleCommandeRepository` implémente le port `CommandeRepository`. Chaque requête qui touche la commande d'une personne commence par la **condition de propriété** (`utilisateurId`, venu de la session). La base arrive par le constructeur : `getDb()` dans l'application, `creerBaseDeTest()` dans les tests. La méthode qu'un use-case appelle (`creer`) renvoie l'entité `Commande` ; la lecture qui sert seulement l'écran (`trouverParSession`) renvoie des données simples (`CommandeAffichee`).
+`DrizzleCommandeRepository` implements the port `CommandeRepository`. Every query on a user's order starts with the **ownership condition** (`utilisateurId`, from the session). The database arrives through the constructor: `getDb()` in the application, `creerBaseDeTest()` in the tests. The method called by a use case (`creer`) returns the entity `Commande`; the read that serves only the screen (`trouverParSession`) returns plain data (`CommandeAffichee`).
 
 <!-- fichier: src/db/paiement/commande.repository.ts -->
 ```ts
@@ -138,7 +138,7 @@ export class DrizzleCommandeRepository implements CommandeRepository {
 }
 ```
 
-Base MariaDB : une écriture ne rend pas ses lignes. `creer` tire l'identifiant, puis relit la commande ; `enregistrerConfirmation` note l'événement par `INSERT IGNORE` (un événement déjà noté est ignoré) et compte les lignes touchées (`affectedRows`).
+MariaDB database: a write does not return its rows. `creer` generates the identifier, then reads the order back; `enregistrerConfirmation` records the event with `INSERT IGNORE` (an event already recorded is ignored) and counts the affected rows (`affectedRows`).
 
 <!-- remplacer: src/db/paiement/commande.repository.ts base: mariadb -->
 ```ts

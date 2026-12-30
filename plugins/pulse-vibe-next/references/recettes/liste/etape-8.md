@@ -1,11 +1,11 @@
-### 8. Le formulaire : section et container
+### 8. The form: section and container
 
-La section porte les champs et le schéma Zod. La validation du navigateur (`validators.onDynamic`) se fait à la sortie du champ, puis à chaque frappe après le premier envoi ; un envoi refusé place le focus sur le premier champ en erreur. Si la validation passe, `onSubmit` appelle `envoyer` ; le formulaire se vide après une création réussie. La section reçoit tout par props :
+The section holds the fields and the Zod schema. Browser validation (`validators.onDynamic`) runs when leaving a field, then on each keystroke after the first submission; a refused submission focuses the first field in error. If validation passes, `onSubmit` calls `envoyer`; the form empties after a successful creation. The section receives everything through props:
 
-- `envoyer(valeurs)` : répond `true` si l'action a réussi, `false` sinon (architecture.md §4) ;
-- `erreursChamps` : erreurs renvoyées par le serveur, chacune affichée sous son champ jusqu'à la modification de ce champ ;
-- `erreurServeur` : message affiché sous l'ensemble des champs ;
-- `enCours` : bouton désactivé pendant l'envoi.
+- `envoyer(valeurs)`: answers `true` if the action succeeded, otherwise `false` (architecture.md §4);
+- `erreursChamps`: errors returned by the server, each shown under its field until that field changes;
+- `erreurServeur`: message shown below all the fields;
+- `enCours`: button disabled while sending.
 
 <!-- fichier: src/features/factures/components/sections/formulaire-facture.tsx -->
 ```tsx
@@ -166,7 +166,7 @@ export function FormulaireFacture({
 }
 ```
 
-Le container (client) appelle `useAction` de `next-safe-action/hooks`, affiche les messages `toast` et passe ses props à la section.
+The (client) container calls `useAction` from `next-safe-action/hooks`, shows the `toast` messages and passes its props to the section.
 
 <!-- fichier: src/features/factures/components/containers/creation-facture.container.tsx -->
 ```tsx

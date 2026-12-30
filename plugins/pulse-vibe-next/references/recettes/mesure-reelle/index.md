@@ -1,59 +1,59 @@
-# Recette : mesure-reelle
+# Recipe: mesure-reelle
 
-> Quand l'utiliser : le site est en ligne et la personne veut la vitesse vécue par ses vrais visiteurs, page par page.
+> When to use: the site is online and the user wants the speed experienced by its real visitors, page by page.
 
-## Prérequis
+## Prerequisites
 
-- Le squelette du pack est en place (`pulse-aidd pile squelette`), mis en ligne (`/pulse:deploy`) : `src/db/db-client.ts` exporte `getDb()` et le type `Db` ; `src/lib/errors/reponse-erreur.ts` fournit `reponseErreur()` ; `tests/helpers/base-de-test.ts` fournit `creerBaseDeTest()` ; `vitest.config.ts` tourne en environnement `node`, avec les alias `@src` et `@app`.
-- Sur Vercel, deux options : présenter leurs limites, puis demander à la personne de choisir (AskUserQuestion). Sur un hébergement docker ou serveur, l'option B seule : Speed Insights est un service de Vercel (ses blocs portent `hebergement: vercel`).
+- The pack skeleton is in place (`pulse-aidd pile squelette`) and online (`/pulse:deploy`): `src/db/db-client.ts` exports `getDb()` and the type `Db`; `src/lib/errors/reponse-erreur.ts` provides `reponseErreur()`; `tests/helpers/base-de-test.ts` provides `creerBaseDeTest()`; `vitest.config.ts` runs in the `node` environment, with the aliases `@src` and `@app`.
+- On Vercel, two options: present their limits, then ask the user to choose (AskUserQuestion). On docker or serveur hosting, option B only: Speed Insights is a Vercel service (its blocks carry `hebergement: vercel`).
 
-| | A. Speed Insights de Vercel | B. Mesure envoyée au site lui-même |
+| | A. Vercel Speed Insights | B. Measurement sent to the site itself |
 |---|---|---|
-| Mise en place | un paquet, une ligne dans le layout, un réglage dans Vercel | une table, une route, un composant (code fourni et testé) |
-| Coût | gratuit jusqu'à 10 000 mesures sur 30 jours glissants pour toute l'équipe (une visite en envoie 3 à 6) ; au-delà, collecte arrêtée au moins 14 jours | gratuit (base du projet déjà en place) |
-| Ce que l'on voit | offre gratuite : seulement le « Real Experience Score » dans le tableau de bord ; le détail par mesure et par page demande Speed Insights Plus (offre Pro, payante) | le 75e centile de chaque mesure, par page, lu dans la base (Neon : SQL Editor) |
-| Navigations internes | premier chargement de la visite seulement | aussi les changements de page sans rechargement (Chrome récents) |
-| Données | chez Vercel ; anonymes (ni IP ni identifiant) | dans votre base ; anonymes, effacées après 90 jours |
-| Recommandé pour | voir une tendance générale sans code | lire les chiffres par page, garder les données chez soi |
+| Setup | one package, one line in the layout, one setting in Vercel | one table, one route, one component (code provided and tested) |
+| Cost | free up to 10,000 measurements over 30 rolling days for the whole team (a visit sends 3 to 6); beyond that, collection stops for at least 14 days | free (project database already in place) |
+| What you see | free plan: only the "Real Experience Score" in the dashboard; detail per metric and per page requires Speed Insights Plus (Pro plan, paid) | the 75th percentile of each metric, per page, read in the database (Neon: SQL Editor) |
+| Internal navigations | first load of the visit only | also page changes without reload (recent Chrome) |
+| Data | at Vercel; anonymous (no IP or identifier) | in the user's database; anonymous, deleted after 90 days |
+| Recommended for | seeing a general trend without code | reading figures per page, keeping the data in-house |
 
-- Option B : `DATABASE_URL` et `DATABASE_URL_DIRECT` remplies (`.env`, et Vercel ou le `.env` du serveur), comme pour toute table ; derrière un proxy, `SITE_URL` sert à reconnaître les envois du site.
-- Paquets : option A, `npm install @vercel/speed-insights` (dernière version ; recette vérifiée avec 2.0.0). Option B : aucun paquet ; `useReportWebVitals` est fourni par Next.js 16.4.
-- Vérifiée automatiquement par la CI du pack (chaîne `mesure-reelle` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration (PGlite), construction. Les deux options sont posées ensemble pour cette vérification ; un projet n'en garde qu'une. La réception réelle des mesures (Speed Insights, ou lignes dans Neon) se constate en ligne, après quelques visites.
+- Option B: `DATABASE_URL` and `DATABASE_URL_DIRECT` filled (`.env`, and Vercel or the server's `.env`), as for any table; behind a proxy, `SITE_URL` serves to recognize the site's own requests.
+- Packages: option A, `npm install @vercel/speed-insights` (latest version; recipe verified with 2.0.0). Option B: none; Next.js 16.4 provides `useReportWebVitals`.
+- Reception of the measurements (Speed Insights, or rows in Neon) is observed online, after a few visits.
 
-## Variables d'environnement
+## Environment variables
 
-Aucune nouvelle variable.
+No new variable.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Option | Rôle |
+| File | Option | Role |
 |---|---|---|
-| `app/layout.tsx` (modifié) | A et B | Ajoute `<SpeedInsights />` (A) ou `<MesureVitesse />` (B) |
-| `next.config.ts` (modifié) | A | Script de diagnostic de Speed Insights autorisé par la CSP, en développement |
-| `src/core/vitesse/mesure.entity.ts` | B | Mesures et notes acceptées, durée de conservation, `MesureVitesseVue` (données simples) et classe `MesureVitesse` |
-| `src/core/vitesse/mesure.rules.ts` | B | Classe `ReglesMesure` : chemin sans identifiant, effacement au plus une fois par heure, date limite de conservation |
-| `src/core/vitesse/mesure-repository.port.ts` | B | Interface `MesureVitesseRepository` : ce dont le use-case a besoin (enregistrer, effacer les anciennes) |
-| `src/core/vitesse/use-cases/enregistrer-mesure.use-case.ts` | B | Classe `EnregistrerMesure` (use-case « enregistrer une mesure ») |
+| `app/layout.tsx` (modified) | A and B | Adds `<SpeedInsights />` (A) or `<MesureVitesse />` (B) |
+| `next.config.ts` (modified) | A | Speed Insights diagnostic script allowed by the CSP, in development |
+| `src/core/vitesse/mesure.entity.ts` | B | Accepted metrics and ratings, retention period, `MesureVitesseVue` (plain data) and class `MesureVitesse` |
+| `src/core/vitesse/mesure.rules.ts` | B | Class `ReglesMesure`: path without identifier, deletion at most once per hour, retention limit date |
+| `src/core/vitesse/mesure-repository.port.ts` | B | Interface `MesureVitesseRepository`: what the use case needs (save, delete old ones) |
+| `src/core/vitesse/use-cases/enregistrer-mesure.use-case.ts` | B | Class `EnregistrerMesure` (use case « enregistrer une mesure ») |
 | `src/db/vitesse/mesure-vitesse.table.ts` | B | Table `mesures_vitesse` |
-| `drizzle/<numéro>_<nom>.sql` | B | Migration générée par `npm run db:generate` |
-| `src/db/vitesse/mesure-vitesse.repository.ts` | B | Classe `DrizzleMesureVitesseRepository` : `enregistrer`, `effacerAvant`, `p75ParPage` |
-| `src/features/vitesse/schemas/mesure.schema.ts` | B | Schéma Zod d'une mesure reçue |
-| `src/features/vitesse/webhooks/recevoir-mesure.webhook.ts` | B | Contrôles de la requête, puis use-case (le webhook assemble les objets) |
-| `app/api/vitesse/route.ts` | B | Route qui reçoit les mesures des navigateurs |
-| `tests/securite.test.ts` (modifié) | B | Route inscrite parmi celles dont le webhook contrôle l'origine |
-| `src/components/shared/elements/mesure-vitesse.tsx` | B | Composant client qui mesure et envoie |
-| `src/core/vitesse/__tests__/mesure.rules.test.ts`, `src/core/vitesse/__tests__/enregistrer-mesure.use-case.test.ts` | B | Tests unitaires de `ReglesMesure` et du use-case (repository en mémoire) |
-| `src/features/vitesse/schemas/__tests__/mesure.schema.test.ts`, `src/features/vitesse/webhooks/__tests__/recevoir-mesure.webhook.test.ts` | B | Tests unitaires du schéma et de la réception |
-| `src/db/vitesse/__tests__/mesure-vitesse.repository.test.ts` | B | Tests d'intégration sur la base de test |
-| Mention de confidentialité du site (modifiée) | A et B | Mesure de la vitesse, anonyme |
+| `drizzle/<numéro>_<nom>.sql` | B | Migration generated by `npm run db:generate` |
+| `src/db/vitesse/mesure-vitesse.repository.ts` | B | Class `DrizzleMesureVitesseRepository`: `enregistrer`, `effacerAvant`, `p75ParPage` |
+| `src/features/vitesse/schemas/mesure.schema.ts` | B | Zod schema of a received measurement |
+| `src/features/vitesse/webhooks/recevoir-mesure.webhook.ts` | B | Request checks, then use case (the webhook assembles the objects) |
+| `app/api/vitesse/route.ts` | B | Route that receives the browsers' measurements |
+| `tests/securite.test.ts` (modified) | B | Route registered among those whose origin the webhook checks |
+| `src/components/shared/elements/mesure-vitesse.tsx` | B | Client component that measures and sends |
+| `src/core/vitesse/__tests__/mesure.rules.test.ts`, `src/core/vitesse/__tests__/enregistrer-mesure.use-case.test.ts` | B | Unit tests of `ReglesMesure` and of the use case (in-memory repository) |
+| `src/features/vitesse/schemas/__tests__/mesure.schema.test.ts`, `src/features/vitesse/webhooks/__tests__/recevoir-mesure.webhook.test.ts` | B | Unit tests of the schema and of the reception |
+| `src/db/vitesse/__tests__/mesure-vitesse.repository.test.ts` | B | Integration tests on the test database |
+| The site's privacy notice (modified) | A and B | Speed measurement, anonymous |
 
-## Étapes
+## Steps
 
-- Étape option-a – Option A – Speed Insights de Vercel : `pulse-aidd pile recette mesure-reelle etape option-a`
-- Étape option-b – Option B – Mesure envoyée au site : `pulse-aidd pile recette mesure-reelle etape option-b`
-- Étape option-b-pour-mariadb – Option B pour MariaDB – la table, le centile et sa lecture : `pulse-aidd pile recette mesure-reelle etape option-b-pour-mariadb`
-- Étape mention-de-confidentialite – Mention de confidentialité (A et B) : `pulse-aidd pile recette mesure-reelle etape mention-de-confidentialite`
-## Scénarios Gherkin à ajouter à la spec
+- Step option-a – Option A – Vercel Speed Insights: `pulse-aidd pile recette mesure-reelle etape option-a`
+- Step option-b – Option B – Measurement sent to the site: `pulse-aidd pile recette mesure-reelle etape option-b`
+- Step option-b-pour-mariadb – Option B for MariaDB – the table, the percentile and reading it: `pulse-aidd pile recette mesure-reelle etape option-b-pour-mariadb`
+- Step mention-de-confidentialite – Privacy notice (A and B): `pulse-aidd pile recette mesure-reelle etape mention-de-confidentialite`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -126,9 +126,9 @@ Fonctionnalité: Mesure réelle de la vitesse
       Alors la requête du SQL Editor de Neon montre des lignes pour ces deux pages
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
-> Tâche de l'option B. Option A : modifier `app/layout.tsx`, `next.config.ts` et la mention de confidentialité (étape `option-a`).
+> Task for option B. Option A: modify `app/layout.tsx`, `next.config.ts` and the privacy notice (step `option-a`).
 
 - [ ] **Tn – Mesurer la vitesse chez les vrais visiteurs** · US-XXX
   - Objectif : chaque visite envoie ses mesures de vitesse au site, anonymes, lisibles par page
@@ -139,33 +139,28 @@ Fonctionnalité: Mesure réelle de la vitesse
   - Action manuelle : quelques jours après la mise en ligne (elle applique la migration), lancer la requête de l'option B, étape 6
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette mesure-reelle tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette mesure-reelle tests`
+## Security points
 
-- **S10 – Abus et coûts** : la route est publique (un navigateur l'appelle sans session). Elle refuse les autres origines, et les envois sans `Origin` que le navigateur n'annonce pas `same-origin` ; elle lit ensuite le corps, 2 000 octets au plus, et refuse tout ce qui sort du schéma. Chaque envoi accepté ajoute une petite ligne. Si la recette `limite` est appliquée : ajouter en tête de `recevoirMesure` une vérification `verifierLimite("formulairePublic", ipDuClient(request.headers, env.PROXYS_DE_CONFIANCE))` (`verifierLimite` de `@src/lib/limite`, `ipDuClient` de `@src/lib/securite/ip-du-client`) qui répond 429 quand la limite est atteinte.
-- **S9 – Données personnelles** : ni IP, ni cookie, ni identifiant de compte, ni adresse complète (les identifiants des adresses deviennent `[id]`) ; effacement après 90 jours ; mention de confidentialité à jour.
-- **S11 – Messages d'erreur** : la route répond par un code seul pour une requête refusée, et par le message générique de `reponseErreur()` pour une panne ; l'erreur de base va dans le journal du serveur, sans le contenu reçu.
-- Option A : les données vont chez Vercel (sous-traitant déjà utilisé pour l'hébergement) ; le citer dans la mention.
+- **S10 – Abuse and costs**: the route is public (a browser calls it without a session); it refuses other origins, reads 2,000 bytes at most and refuses anything outside the schema. If the recipe `limite` is applied: add at the top of `recevoirMesure` a check `verifierLimite("formulairePublic", ipDuClient(request.headers, env.PROXYS_DE_CONFIANCE))` (`verifierLimite` from `@src/lib/limite`, `ipDuClient` from `@src/lib/securite/ip-du-client`) that answers 429 when the limit is reached.
+- **S9 – Personal data**: no IP, cookie, account identifier or full address (identifiers in addresses become `[id]`); deletion after 90 days; privacy notice up to date.
+- **S11 – Error messages**: the route answers with a bare code for a refused request, and with the generic message of `reponseErreur()` for a failure; the database error goes to the server log, without the received content.
 
-## Pièges connus
+## Known pitfalls
 
-- **Composant monté hors du layout racine** : `<MesureVitesse />` va dans `app/layout.tsx`, une seule fois ; ailleurs, les mesures d'une page arrivent en double ou manquent.
-- **Fonction de rappel recréée à chaque rendu** : `envoyer` est définie hors du composant ; une fonction créée dans le composant fait renvoyer les mesures déjà envoyées (documentation de `useReportWebVitals`).
-- **Rien en développement** : `npm run dev` n'envoie rien (voulu). Pour essayer : `npm run build` puis `npx next start`.
-- **CLS et INP arrivent à la sortie de la page** : ils partent quand l'onglet est caché ou fermé ; un essai qui reste sur la page voit seulement TTFB, FCP et LCP.
-- **Selon le navigateur** : le CLS et les navigations internes se mesurent seulement sous Chrome et Edge ; les autres mesures dépendent de la version du navigateur. Les chiffres décrivent donc surtout les visiteurs de Chrome et Edge.
-- **Effacement des anciennes mesures** : il a lieu au plus une fois par heure et par instance du serveur (date gardée en mémoire dans le webhook), pas à chaque mesure. Une mesure de plus de 90 jours peut donc rester jusqu'à une heure de plus ; après un redémarrage ou sur une nouvelle instance, le premier envoi efface. Si le projet demande un effacement indépendant des visites : une tâche planifiée (cron de Vercel) appelle `effacerAvant`.
-- **Mesure perdue** : un bloqueur de contenu ou une coupure réseau en perd quelques-unes ; le 75e centile reste fiable avec assez de visites.
+- **CLS and INP arrive when leaving the page**: they are sent when the tab is hidden or closed; a trial that stays on the page sees only TTFB, FCP and LCP.
+- **Depending on the browser**: CLS and internal navigations are measured only in Chrome and Edge; the other metrics depend on the browser version. The figures mostly describe Chrome and Edge visitors.
+- **Deletion independent of visits**: if the project needs it, a scheduled task (Vercel cron) calls `effacerAvant`.
+- **Lost measurement**: a content blocker or a network cut loses a few; the 75th percentile stays reliable with enough visits.
 
 ## Sources
 
-- Next.js 16.4, documentation livrée : `01-app/02-guides/analytics.md`, `01-app/03-api-reference/04-functions/use-report-web-vitals.md` (`rating`, `navigationType` dont `soft-navigation`, `navigationURL`, référence de fonction stable).
-- `@vercel/speed-insights` 2.0.0, paquet installé : `README.md`, `dist/next/index.d.mts` (`SpeedInsights`, `sampleRate`, `beforeSend`) ; Vercel : https://vercel.com/docs/speed-insights/limits-and-pricing, https://vercel.com/docs/speed-insights/privacy-policy (relevés le 2026-10-06).
-- Seuils et 75e centile : web.dev/articles/vitals ; CNIL : cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience.
-- Vérifications locales (squelette du pack, 2026-10-08) : `npm run check`, `npm run typecheck`, `npm test` et `npm run build` passent (accueil statique, `/api/vitesse` dynamique) ; l'option A (`<SpeedInsights />`) passe `typecheck` et `build` avec `@vercel/speed-insights` 2.0.0 ; en 2026-10-07, dans Chromium (Playwright), une visite de deux pages envoyait TTFB, FCP et LCP avec la page et la note attendues et `<SpeedInsights />` chargeait `/_vercel/speed-insights/script.js`.
+- Next.js 16.4, bundled documentation: `01-app/02-guides/analytics.md`, `01-app/03-api-reference/04-functions/use-report-web-vitals.md` (`rating`, `navigationType` including `soft-navigation`, `navigationURL`, stable function reference).
+- `@vercel/speed-insights` 2.0.0, installed package: `README.md`, `dist/next/index.d.mts` (`SpeedInsights`, `sampleRate`, `beforeSend`); Vercel: https://vercel.com/docs/speed-insights/limits-and-pricing, https://vercel.com/docs/speed-insights/privacy-policy (read on 2026-10-06).
+- Thresholds and 75th percentile: web.dev/articles/vitals; CNIL: cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience.
 
-## Points à vérifier
+## Points to check
 
-- L'en-tête `Origin` derrière Vercel (ou derrière le proxy d'un serveur ; l'origine de `SITE_URL` est aussi acceptée) : `request.nextUrl.origin` vaut-il bien l'adresse publique du site (domaine personnalisé compris) ? Vérifier la première mesure enregistrée après la mise en ligne ; une réponse 403 sur `/api/vitesse` dans les journaux de Vercel signale l'écart.
-- Speed Insights sur l'offre Hobby : les mesures par page sont-elles lisibles avec `vercel metrics` sans Speed Insights Plus ?
-- Les libellés exacts de l'onglet Speed Insights dans Vercel.
+- The `Origin` header behind Vercel (or behind a server's proxy; the origin of `SITE_URL` is also accepted): is `request.nextUrl.origin` the site's public address (custom domain included)? Check the first measurement saved after go-live; a 403 on `/api/vitesse` in the Vercel logs signals the gap.
+- Speed Insights on the Hobby plan: are per-page measurements readable with `vercel metrics` without Speed Insights Plus?
+- The exact labels of the Speed Insights tab in Vercel.

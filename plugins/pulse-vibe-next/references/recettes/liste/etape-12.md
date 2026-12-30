@@ -1,11 +1,11 @@
-### 12. Quand utiliser TanStack Query ou Zustand
+### 12. When to use TanStack Query or Zustand
 
-**Par défaut, ni l'un ni l'autre.** La liste se lit dans le container serveur, l'état partageable vit dans l'adresse (nuqs), et l'écriture passe par une action suivie de `refresh()`.
+**By default, neither.** The list is read in the server container, shareable state lives in the URL (nuqs), and writes go through an action followed by `refresh()`.
 
-- **TanStack Query** : pour une donnée qui se met à jour **seule, sans navigation** (rafraîchissement régulier, défilement infini, autocomplétion). Il lit une route API (Route Handler) qui vérifie la session.
-- **Zustand** : pour un état d'interface **partagé entre composants clients sans lien parent** (panneau ouvert, panier non enregistré). Une donnée de la base reste lue en base ; un filtre partageable reste dans l'adresse.
+- **TanStack Query**: for data that updates **by itself, without navigation** (regular refresh, infinite scroll, autocomplete). It reads an API route (Route Handler) that checks the session.
+- **Zustand**: for interface state **shared between client components without a parent link** (open panel, unsaved cart). Database data stays read from the database; a shareable filter stays in the URL.
 
-Mini-exemple TanStack Query : le total impayé, rafraîchi toutes les 30 secondes. Installer le paquet : `npm install @tanstack/react-query` (dernière version ; vérifié avec 5.104.1). Le fournisseur va dans `src/providers/`.
+TanStack Query mini-example: the unpaid total, refreshed every 30 seconds. Install the package: `npm install @tanstack/react-query` (latest version; verified with 5.104.1). The provider goes in `src/providers/`.
 
 <!-- sans-verification: exemple facultatif, hors chaîne -->
 ```tsx
@@ -43,7 +43,7 @@ export default function Layout({ children }: LayoutProps<"/factures">) {
 }
 ```
 
-Ajouter cette méthode à la classe `DrizzleFactureRepository` (`src/db/factures/facture.repository.ts`), et `ne`, `sql` à l'import de `"drizzle-orm"`. La méthode sert seulement l'affichage : elle renvoie un nombre, pas une entité.
+Add this method to the class `DrizzleFactureRepository` (`src/db/factures/facture.repository.ts`), and `ne`, `sql` to the import of `"drizzle-orm"`. The method serves only the display: it returns a number, not an entity.
 
 <!-- sans-verification: exemple facultatif, hors chaîne -->
 ```ts
@@ -122,9 +122,9 @@ export function TotalImpayeContainer() {
 }
 ```
 
-Dans la page, placez `<TotalImpayeContainer />` dans son propre `<Suspense fallback={<Skeleton className="h-6 w-48" />}>` : avec Cache Components, Next.js pré-rend aussi les composants clients, et TanStack Query lit l'heure courante.
+In the page, place `<TotalImpayeContainer />` in its own `<Suspense fallback={<Skeleton className="h-6 w-48" />}>`: with Cache Components, Next.js also prerenders client components, and TanStack Query reads the current time.
 
-Mini-exemple Zustand : un panneau d'aide ouvert depuis l'en-tête et fermé depuis le panneau. Installer le paquet : `npm install zustand` (dernière version ; vérifié avec 5.0.15). Le magasin va dans `src/stores/`, son fournisseur dans `src/providers/`. Le magasin se crée **dans ce fournisseur** (`useState`), jamais en variable globale.
+Zustand mini-example: a help panel opened from the header and closed from the panel. Install the package: `npm install zustand` (latest version; verified with 5.0.15). The store goes in `src/stores/`, its provider in `src/providers/`. Create the store **in this provider** (`useState`): a global store would be shared between visitors on the server.
 
 <!-- sans-verification: exemple facultatif, hors chaîne -->
 ```ts
@@ -174,5 +174,5 @@ export function usePanneau<T>(selecteur: (etat: PanneauStore) => T): T {
 }
 ```
 
-Usage dans un container client : `const ouvrir = usePanneau((etat) => etat.ouvrir);`, puis `ouvrir` passé en prop à la section. Les composants serveur ne lisent pas ce magasin.
+Usage in a client container: `const ouvrir = usePanneau((etat) => etat.ouvrir);`, then `ouvrir` passed as a prop to the section. Server components do not read this store.
 

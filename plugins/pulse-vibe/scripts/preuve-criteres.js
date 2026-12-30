@@ -5,10 +5,10 @@
 //     pour chaque critère d'acceptation de l'US (de la tâche seulement avec --tache : ceux que citent ses lignes
 //     « Vérification »), calculé sans le modèle, à partir de la spec (scénarios étiquetés @US-XXX-n : le critère n,
 //     lecture de verifier-plan.js), des tests qui citent l'étiquette dans leur titre, de la preuve et des captures ;
-//     quand la preuve de toute la suite garde le rapport de chaque test (variable PULSE_RAPPORT_TESTS, scripts/preuve.js),
+//     quand la preuve garde le rapport de chaque test (variable PULSE_RAPPORT_TESTS, scripts/preuve.js),
 //     un scénario compte comme testé seulement si un test qui porte son étiquette a réussi dans ce lancement (« test
 //     ignoré ou étiquette hors du titre » sinon) :
-//       critere 1 · ✅ automatique · US-003-1 (2 tests)            scénarios automatisés testés, preuve de toute la suite à jour et verte
+//       critere 1 · ✅ automatique · US-003-1 (2 tests)            scénarios automatisés testés, preuve des tests de l'US (ou de toute la suite) à jour et verte
 //       critere 2 · ❓ à essayer · scénario manuel US-003-2         (aussi : scénario automatisé sans test ; partie automatique prouvée, partie manuelle)
 //       critere 3 · ⚠️ preuve périmée | aucune preuve | portée insuffisante · … · relancez : …
 //       critere 4 · ❌ preuve rouge · …                             la suite échoue : échecs à corriger d'abord
@@ -58,15 +58,15 @@ function intitules(texteUs) {
   return m;
 }
 
-/** L'état de la preuve, comme `preuve etat --exiger suite` : { etat: "verte"|"rouge"|"périmée"|"aucune"|"en cours"|"portée", fichiersTest, relance }. */
-function etatPreuve(racine, outils) {
+/** L'état de la preuve, comme `preuve etat --exiger us <US-XXX>` (portée us de cette US, ou toute la suite) : { etat: "verte"|"rouge"|"périmée"|"aucune"|"en cours"|"portée", fichiersTest, relance }. */
+function etatPreuve(racine, us, outils) {
   const preuve = outils.lirePreuve(racine);
-  const relance = `relancez : pulse-aidd preuve lancer --portee suite${outils.finRelance(preuve)}`;
+  const relance = `relancez : pulse-aidd preuve lancer --portee us ${us}${outils.finRelance(preuve)}`;
   if (!preuve) return { etat: "aucune", relance };
   if (outils.enCours(racine, preuve)) return { etat: "en cours", relance: outils.ATTENDRE };
   if (outils.empreinte(outils.etatFichiers(racine)) !== preuve.empreinte) return { etat: "périmée", relance };
   if (!preuve.ok) return { etat: "rouge", relance: "échecs à corriger d'abord : pulse-aidd preuve etat" };
-  if (preuve.portee !== "suite") return { etat: "portée", fichiersTest: preuve.fichiersTest || [], relance };
+  if (preuve.portee !== "suite" && !(preuve.portee === "us" && preuve.us === us)) return { etat: "portée", fichiersTest: preuve.fichiersTest || [], relance };
   return { etat: "verte", rapport: preuve.rapport || null };
 }
 
@@ -161,7 +161,7 @@ function calculer(racine, usBrut, tache, outils) {
   }
   const scenarios = fichiers.spec ? scenariosDeSpec(lireSi(fichiers.spec) || "").filter((s) => normaliserUs(s.id.replace(/-\d+$/, "")) === us) : [];
   const parTest = testsParScenario(racine, [...new Set(scenarios.map((s) => s.id))], outils);
-  const preuve = etatPreuve(racine, outils);
+  const preuve = etatPreuve(racine, us, outils);
   const notees = lireCaptures(racine, outils);
   const actuelle = outils.empreinte(outils.etatFichiers(racine));
   const noms = intitules(texteUs);
@@ -185,7 +185,7 @@ function calculer(racine, usBrut, tache, outils) {
     const sansTest = automatises.filter((id) => !testes.includes(id) && !nonLances.includes(id));
     const decrire = (liste) => liste.map((id) => `${id} (${nombre(id)} test${nombre(id) > 1 ? "s" : ""})`).join(", ");
 
-    // La part automatique : prouvée seulement par une preuve de toute la suite, à jour et verte.
+    // La part automatique : prouvée seulement par une preuve des tests de l'US, ou de toute la suite, à jour et verte.
     let auto = null;
     if (testes.length) {
       if (preuve.etat === "verte") auto = { icone: "✅", mot: "automatique" };

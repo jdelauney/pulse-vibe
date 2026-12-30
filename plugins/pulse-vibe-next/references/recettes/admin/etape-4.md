@@ -1,4 +1,4 @@
-### 4. La personne qui administre, côté pages
+### 4. The administrator, on the page side
 
 <!-- fichier: src/features/compte/queries/admin-connecte.query.ts -->
 ```ts
@@ -32,5 +32,5 @@ export const adminConnecte = cache(async (): Promise<UtilisateurConnecte> => {
 });
 ```
 
-Comme `utilisateurConnecte()`, `adminConnecte()` s'appelle dans un container placé sous `<Suspense>`, jamais directement dans une page ou un layout.
+Like `utilisateurConnecte()`, call `adminConnecte()` in a container placed under `<Suspense>`, never directly in a page or layout.
 

@@ -1,65 +1,67 @@
-# Relectures de fin de réalisation : sécurité, expérience et simplicité
+# End-of-implementation reviews: security, experience and simplicity
 
-Utilisé par `/pulse:spirc`, une seule fois, quand la réalisation est finie : à la fin du plan d'une US, ou à la fin d'une série (une fois pour toutes ses US). Pendant les tâches, aucun contrôle de sécurité ne se lance ; les garde-fous immédiats restent actifs (règles de sécurité de l'implementer, contrôle des clés à chaque commit, tests des règles d'accès `@securite`).
+Used by `/pulse:spirc`, once only, when the implementation is finished: at the end of a US's plan, or at the end of a series (once for all its US). During the tasks, only the immediate guardrails apply (the implementer's security rules, key check at each commit, tests of the `@securite` access rules).
 
-À expliquer en une phrase, la première fois : « Des assistants spécialisés passent maintenant en revue, en une seule fois, la sécurité de tout ce qui vient d'être construit, ce que vivront les utilisateurs sur ses écrans, et ce qui peut s'écrire plus simplement. »
+Explain in one sentence, the first time: « Des assistants spécialisés passent maintenant en revue, en une seule fois, la sécurité de tout ce qui vient d'être construit, ce que vivront les utilisateurs sur ses écrans, et ce qui peut s'écrire plus simplement. »
 
-Ces relectures partent ensemble : l'audit de sécurité (§ 2), pour chaque US la relecture de la simplicité (§ 2 ter) et, pour chaque US dont la réalisation a changé un écran, la relecture de l'expérience (§ 2 bis). Le § 1 (quand les lancer) et le § 4 (tri et corrections) valent pour toutes.
+These reviews start together: the security audit (§ 2), the simplicity review for each US (§ 2 ter) and, for each US whose implementation changed a screen, the experience review (§ 2 bis).
 
-**Rythme rapide** (règles de réalisation) : seul l'audit de sécurité part ; les relectures de l'expérience et de la simplicité sont réservées au rythme complet. Le dire en une phrase dans le récapitulatif de fin (« Les relectures de l'expérience et de la simplicité se font en rythme complet. »).
+**Fast pace** (Implementation rules): only the security audit runs. Say so in one sentence in the final summary (« Les relectures de l'expérience et de la simplicité se font en rythme complet. »).
 
-## 1. Quand
+## 1. When
 
-- Toutes les tâches de la portée sont passées (celles restées en pause en sont exclues), avant le test groupé ou la « Fin », et avant toute tâche « Mettre en ligne… ».
-- Une seule fois par réalisation. Sauter l'audit si aucune tâche n'a été réalisée, ou si le journal du plan (dans une série, celui de la dernière US construite) porte déjà la ligne « audit de sécurité de fin » de cette réalisation. Sauter de même, pour une US, la relecture que son journal porte déjà (« relecture de l'expérience de fin » ou « relecture de la simplicité de fin »).
-- En rythme rapide, l'audit part en même temps que l'examen de l'US (`spirc/examen-us.md`). Dans une série, il attend la fin de la construction de toute la série (`spirc/serie.md` § 4).
+- Every task in scope is done (tasks left paused are excluded), before the grouped test or "End", and before any « Mettre en ligne… » task.
+- Once per implementation. Skip the audit if no task was implemented, or if the plan journal (in a series, that of the last US built) already has this implementation's « audit de sécurité de fin » line. Likewise, skip for a US the review its journal already has (« relecture de l'expérience de fin » or « relecture de la simplicité de fin »).
+- At fast pace, the audit starts together with the US examination (`spirc/examen-us.md`). In a series, it waits until the whole series is built (`spirc/serie.md` § 4).
 
-## 2. Lancer l'audit
+## 2. Run the audit
 
-Écrire d'abord `aidd_docs/tasks/in-progress.md` (« Pour reprendre : `/pulse:spirc <US de la portée>` »). Lancer `pulse-aidd secrets historique`, puis l'outil Agent avec **`pulse:security-auditor`**, portée `realisation` : la racine du projet, les US réalisées et le chemin de leurs documents (US, spec, plan), le commit `<départ>` (celui qui précède le premier commit des tâches : journal du plan, `git log`), la liste `git diff --stat <départ>..HEAD`, et la sortie de `pulse-aidd secrets historique` (noms et types seulement, aucune valeur). L'agent lit lui-même la checklist et les documents du projet.
+Group by message: (1) this reference, `pulse-aidd secrets historique`, `git log`, `git diff --stat <départ>..HEAD`, `pulse-aidd modele in-progress.md`; (2) `in-progress.md` and all the Agents; (3) all the reports and the journal, then `git add` and `pulse-aidd verifier --index`; (4) the commit, with the reads of the next step.
 
-Agent indisponible : faire l'audit soi-même en suivant **strictement** `pulse-aidd agent security-auditor`, en lecture seule, et le signaler.
+First write `aidd_docs/tasks/in-progress.md` (« Pour reprendre : `/pulse:spirc <US de la portée>` »). Then the Agent tool with **`pulse:security-auditor`**, scope `realisation`: the project root, the implemented US and the paths of their documents (US, spec, plan), the commit `<départ>` (the one before the tasks' first commit: plan journal, `git log`), the `git diff --stat <départ>..HEAD` list, and the output of `pulse-aidd secrets historique` (names and types only, no value). The agent reads the checklist and the project's documents itself.
 
-## 2 bis. Lancer la relecture de l'expérience
+Agent unavailable (here and in § 2 bis and 2 ter): do its work yourself, **strictly** following `pulse-aidd agent security-auditor`, `pulse-aidd agent ux-reviewer` or `pulse-aidd agent simplicity-reviewer`, read-only, and say so.
 
-Dans le même message que l'audit (appels Agent en parallèle), pour chaque US de la portée dont `git diff --stat <départ>..HEAD` montre un fichier d'interface (écran, composant, formulaire, selon « Organisation des fichiers » de `docs/technical.md`) : **`pulse:ux-reviewer`**, avec la racine du projet, l'US et le chemin de ses documents (US, spec, plan), le même `<départ>`, et, s'ils existent, les chemins de `docs/design.md`, `docs/voix.md`, `aidd_docs/memory/glossary.md` et des maquettes retenues de l'US (`docs/design/maquettes/US-XXX-<nom>/retenue/`). L'agent lit lui-même ses règles (`pulse-aidd qualite experience`) et les consignes du pack.
+## 2 bis. Run the experience review
 
-Agent indisponible : faire la relecture soi-même en suivant **strictement** `pulse-aidd agent ux-reviewer`, en lecture seule, et le signaler.
+In the same message as the audit, for each US in scope where `git diff --stat <départ>..HEAD` shows an interface file (screen, component, form, per « Organisation des fichiers » of `docs/technical.md`): **`pulse:ux-reviewer`**, with the project root, the US and the paths of its documents (US, spec, plan), the same `<départ>`, and, if they exist, the paths of `docs/design.md`, `docs/voix.md`, `aidd_docs/memory/glossary.md` and the US's retained mockups (`docs/design/maquettes/US-XXX-<nom>/retenue/`). The agent loads its rules and the pack's instructions itself.
 
-Sa réponse s'écrit telle quelle dans `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/experience-<AAAA-MM-JJ>.md` (suffixe `-2` si le fichier existe), avec en tête le titre `# Relecture de l'expérience de fin – US-XXX – <date>` et la ligne `**Portée** : <départ>..<dernier commit>`. Un verdict « ✅ Rien à signaler » termine cette relecture, sans correction.
+Write its reply verbatim to `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/experience-<AAAA-MM-JJ>.md` (suffix `-2` if the file exists), headed by the title `# Relecture de l'expérience de fin – US-XXX – <date>` and the line `**Portée** : <départ>..<dernier commit>`. A « ✅ Rien à signaler » verdict ends this review, with no fix.
 
-## 2 ter. Lancer la relecture de la simplicité
+## 2 ter. Run the simplicity review
 
-Dans le même message (appels Agent en parallèle), pour chaque US de la portée : **`pulse:simplicity-reviewer`**, avec la racine du projet, l'US et le chemin de ses documents (US, spec, plan) et le même `<départ>`. L'agent lit lui-même ses règles (`pulse-aidd qualite clean-code`) et l'architecture du pack.
+In the same message, for each US in scope: **`pulse:simplicity-reviewer`**, with the project root, the US and the paths of its documents and the same `<départ>`. The agent loads its rules and the pack's architecture itself.
 
-Agent indisponible : faire la relecture soi-même en suivant **strictement** `pulse-aidd agent simplicity-reviewer`, en lecture seule, et le signaler.
+Write its reply to `simplicite-<AAAA-MM-JJ>.md` in the same folder, per the rules of § 2 bis (suffix, `**Portée**` line, verdict with no fix): each finding copied word for word, with the class or function it names, its `fichier:ligne` and its simpler version, under the title `# Relecture de la simplicité de fin – US-XXX – <date>`.
 
-Sa réponse s'écrit selon les règles du § 2 bis (texte tel quel, suffixe, ligne `**Portée**`, verdict sans correction), dans `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/simplicite-<AAAA-MM-JJ>.md`, sous le titre `# Relecture de la simplicité de fin – US-XXX – <date>`.
+## 3. The report
 
-## 3. Le rapport
+Write the auditor's reply verbatim to `aidd_docs/securite/<AAAA-MM-JJ>-<US-XXX>.md` (a series: the US one after another, `2026-11-13-US-001-US-003.md`; suffix `-2` if the file exists), headed by the title `# Audit de sécurité de fin – <US> – <date>` and the line `**Portée** : <départ>..<dernier commit>`.
 
-Écrire la réponse de l'auditeur, telle quelle, dans `aidd_docs/securite/<AAAA-MM-JJ>-<US-XXX>.md` (une série : les US à la suite, `2026-11-13-US-001-US-003.md` ; suffixe `-2` si le fichier existe), avec en tête le titre `# Audit de sécurité de fin – <US> – <date>` et la ligne `**Portée** : <départ>..<dernier commit>`.
+## 4. Sort, then fix
 
-## 4. Trier, puis corriger
+Before any fix, put each finding of the end reviews (security, experience, simplicity) through three questions, in order:
 
-Avant toute correction, chaque constat des relectures de fin (sécurité, expérience, simplicité) passe par trois questions, dans l'ordre :
+1. **Can it really happen to someone using the application?** No: discard it, with its reason in « Suite donnée aux constats » of the report.
+2. **Does it stop the US from working, or expose data?** Yes: fix without asking, in any mode.
+3. **Does it need a choice from the user** (an addition, a change in what they see, a trade-off)? Yes: « à décider ». Otherwise: « suggestion », handled per the Review rules (its severity). A decision that neither blocks the US nor exposes data doesn't hold up the end: commit the reports, finish "End" (cleanup, `menage`, included), then ask it last; accepted, it is fixed as below.
 
-1. **Peut-il vraiment arriver à quelqu'un qui utilise l'application ?** Non : écarté, avec sa raison dans « Suite donnée aux constats » du rapport.
-2. **Empêche-t-il l'US de fonctionner, ou expose-t-il des données ?** Oui : à corriger sans demander, quel que soit le mode.
-3. **Demande-t-il un choix de la personne** (un ajout, un changement de ce qu'elle voit, un compromis) ? Oui : « à décider ». Sinon : « suggestion », traitée selon les règles de relecture (sa gravité).
+The user sees **at most 3 decisions and 3 suggestions**, most severe first; the others stay in the reports, given as a count (« et 4 autres points, dans le rapport »). Beyond three, further decisions wait in « Questions en attente » of the plan. Do not show the reviewers' limits (« Limites de la relecture »).
 
-La personne voit **3 décisions et 3 suggestions au plus**, les plus graves d'abord ; les autres restent dans les rapports, citées par leur nombre (« et 4 autres points, dans le rapport »). Au-delà de trois, les décisions suivantes attendent dans « Questions en attente » du plan. Les limites des relecteurs (« Limites de la relecture ») ne se montrent pas.
+Then hand the findings to implementation like review findings (Review rules; `pulse:implementer`, a fix), one commit per review, and rerun the review's agent, limited to the fixed points, its result appended to its report under `## Contrôle après correction`:
 
-- Chaque ⛔ est un constat Critique, chaque ⚠️ un constat Moyenne : les trier et les confier à la réalisation comme les constats d'une relecture (règles de relecture ; `pulse:implementer`, une correction, avec la famille `securite`), puis un commit `fix(securite): …`.
-- Relancer ensuite l'auditeur, portée `realisation`, limité aux points corrigés ; ajouter son résultat à la fin du rapport de sécurité, dans `## Contrôle après correction`. Deux cycles au plus ; un ⛔ qui persiste devient une question pour la personne (mode autonome : « Questions en attente » de `/pulse:spirc`).
-- Les constats des relectures de l'expérience et de la simplicité gardent leur gravité (🔴 Critique, 🟠 Haute, 🟡 Moyenne, 🔵 Basse) et se traitent avec ceux de l'audit, selon les mêmes règles de relecture :
-  - **expérience** : `pulse:implementer`, une correction, avec les familles `experience` et `composants` ; un commit `fix(experience): …` ; puis `pulse:ux-reviewer` relancé, limité aux constats corrigés, son résultat ajouté à la fin de son rapport, dans `## Contrôle après correction` ;
-  - **simplicité** : `pulse:implementer`, une correction, avec la famille `clean-code`, sans changer ce que voit la personne ; la suite de tests verte (preuve relancée) ; un commit `refactor(simplicite): …` ; puis `pulse:simplicity-reviewer` relancé, limité aux constats corrigés.
-- Deux cycles au plus ; un Critique qui persiste devient une question pour la personne, comme un ⛔. Un constat marqué « ajout à décider » se présente d'abord à la personne (mode autonome : « Questions en attente » de `/pulse:spirc`) ; accepté, il se note dans « Ajouts proposés par Pulse » du plan avant la correction.
-- Ajouter au journal de chaque plan concerné une ligne « audit de sécurité de fin : <niveau>, <n> bloquant(s), <n> corrigé(s) · <chemin du rapport> » et, après la relecture de l'expérience, « relecture de l'expérience de fin : <verdict>, <n> constat(s), <n> corrigé(s) · <chemin du rapport> » (« relecture de la simplicité de fin : … » de même), enregistrées avec les rapports (`docs: relectures de fin de <US>`).
+| Review | Severity | Families | Commit | Rerun |
+|---|---|---|---|---|
+| security | ⛔ Critique, ⚠️ Moyenne | `securite` | `fix(securite): …` | the auditor, scope `realisation` |
+| experience | the finding's own | `experience`, `composants` | `fix(experience): …` | `pulse:ux-reviewer` |
+| simplicity | the finding's own | `clean-code`, without changing what the user sees; the US's tests green (proof rerun) | `refactor(simplicite): …` | `pulse:simplicity-reviewer` |
 
-## 5. La fiche du cambrioleur et les gestes à vérifier
+- At most two cycles; a ⛔ or a Critique that persists becomes a question for the user (autonomous mode: "Pending questions" of `/pulse:spirc`). Present a finding marked « ajout à décider » to the user first (same rule in autonomous mode); accepted, note it in « Ajouts proposés par Pulse » of the plan before the fix.
+- Add to the journal of each plan concerned a line « audit de sécurité de fin : <niveau>, <n> bloquant(s), <n> corrigé(s) · <chemin du rapport> » and, after each other review, « relecture de l'expérience de fin : <verdict>, <n> constat(s), <n> corrigé(s) · <chemin du rapport> » (likewise « relecture de la simplicité de fin : … »), committed with the reports (`docs: relectures de fin de <US>`).
 
-Les points « À vérifier à la main » de la relecture de l'expérience rejoignent la fiche du test de la personne, juste après ses critères ❓, comme les tests de la « Fiche du cambrioleur ».
+## 5. The burglar sheet and the actions to check
 
-Les tests de la « Fiche du cambrioleur » de l'auditeur rejoignent le test de la personne : après les critères ❓ de la fiche du test groupé ; en rythme complet hors autonome, présentés à la « Fin », comme une courte fiche à part (`aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-securite.md`, mêmes règles : `pulse-aidd reference tests/test-manuel.md` § 1).
+Two groups of tests join the user's test:
+
+- the « À vérifier à la main » points of the experience review: right after the ❓ criteria of the user's test sheet;
+- the auditor's « Fiche du cambrioleur » tests: after the ❓ criteria of the grouped test's sheet; at full pace outside autonomous mode, presented at "End" as a short separate sheet (`aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-securite.md`, same rules: `pulse-aidd reference tests/test-manuel.md` § 1).

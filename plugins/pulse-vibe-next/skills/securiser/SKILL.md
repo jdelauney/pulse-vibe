@@ -5,55 +5,53 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-pile-next contexte securiser) Bash(pulse-aidd reference fichiers-projet.md) Bash(pulse-aidd reference cycle.md) Bash(pulse-aidd reference gestes.md) Bash(pulse-aidd reference secrets/fuite.md) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd agent fixer) Bash(pulse-aidd agent implementer) Bash(pulse-aidd defauts*) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(npm run check) Bash(npm run typecheck) Bash(npm test) Bash(npm run build) Bash(npm run test:e2e) Bash(npm ci --dry-run *) Bash(npm audit *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(git grep -n *) Bash(git grep -l *) Read Glob Grep Write(docs/securite-next.md)
 ---
 
-# /pulse-next:securiser – Mettre la sécurité au niveau du pack
+# /pulse-next:securiser – Bring security up to the pack's level
 
-## Objectif
+## Goal
 
-Amener une application Next.js déjà construite avec le pack (même une ancienne version) au niveau de sécurité du pack actuel, sans rien casser : chaque protection posée est prouvée sur une construction de production locale. La personne repart avec une fiche courte, `docs/securite-next.md` : ce qui est protégé, les choix faits, les risques assumés et les vérifications à refaire en ligne.
+Bring a Next.js application already built with the pack (even an old version) to the current pack's security level, without breaking anything: each protection added is proven on a local production build. The user gets a short sheet, `docs/securite-next.md`: what is protected, the choices made, the accepted risks and the checks to redo online.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-pile-next contexte securiser` and read its whole output, saved file included) throughout the command.
 
-- Attendre l'accord de la personne sur la liste de l'étape 3 avant toute modification. `relever` s'arrête après l'étape 3.
-- Chaque correction a son test, ou sa preuve par `sonder` ; une correction sans preuve reste « à vérifier » dans la fiche.
-- Un serveur lancé par la commande s'arrête à la fin, lui seul (étape 5).
+- Wait for the user's approval of the step 3 list before any change. `relever` stops after step 3.
+- Each fix has its test, or its proof by `sonder`; a fix without proof stays « à vérifier » in the sheet.
+- Stop any server started by the command at the end, and only that one (step 5).
 
-## Contexte
+## Context
 
-Action demandée : `$ARGUMENTS` (vide = tout le parcours)
+Requested action: `$ARGUMENTS` (empty = the full path)
 
-Si `docs/technical.md` ne déclare pas le pack (« **Pack de pile Pulse** : next ») : le dire, et proposer `/pulse:security`, qui vaut pour toute technologie. Références du pack, chacune lue en entier au moment de son étape : `pulse-aidd pile reference grille-securite.md` (17 points, preuves, choix assumés), `pulse-aidd pile reference migrations.md` (notes de mise à niveau, chacune avec son signe), `pulse-aidd pile reference fiche-securite.md` (modèle de la fiche).
+If `docs/technical.md` does not declare the pack (« **Pack de pile Pulse** : next »): say so, and suggest `/pulse:security`, which applies to any technology. Pack references, each read in full at its step: `pulse-aidd pile reference grille-securite.md` (17 points, proofs, accepted choices), `pulse-aidd pile reference migrations.md` (upgrade notes, each with its sign), `pulse-aidd pile reference fiche-securite.md` (template of the sheet).
 
-## Rôle
+## Role
 
-- La conversation principale relève, compare, présente, prouve et rédige la fiche.
-- Les corrections vont à `pulse:fixer` (5 fichiers au plus par demande) ou à `pulse:implementer` (une note de migration plus large), par l'outil Agent avec `model: "sonnet"` ; agent indisponible : `pulse-aidd agent fixer` (ou `implementer`), puis appliquer ses consignes dans cette conversation.
+- The main conversation surveys, compares, presents, proves and writes the sheet.
+- Fixes go to `pulse:fixer` (5 files at most per request) or to `pulse:implementer` (a broader migration note), through the Agent tool with `model: "sonnet"`; agent unavailable: `pulse-aidd agent fixer` (or `implementer`), then apply its instructions in this conversation.
 
-## Processus
+## Process
 
-1. **Relever** (lecture seule) :
-   - la version d'origine : les signes de chaque note de `migrations.md` présents ou absents ;
-   - les recettes appliquées : leurs fichiers caractéristiques (`pulse-aidd pile recette <nom>` donne la liste) ;
-   - les services externes : sources de la CSP dans `next.config.ts`, `remotePatterns`, scripts, cadres intégrés, fenêtres surgissantes (paiement, connexion par un autre site) ;
-   - les routes de service (`app/api/**/route.ts` : cron, webhook, santé) et les contenus partagés par lien ;
-   - `npm test` (avec `tests/securite.test.ts` s'il existe), `pulse-aidd defauts`, `npm ci --dry-run --ignore-scripts`, `npm audit --omit=dev --audit-level=high`.
-2. **Comparer** à la grille (`grille-securite.md`) : pour chacun des 17 points, « en place » (avec sa preuve), « à corriger » (la note de migration ou le correctif), ou « choix à faire ». `tests/securite.test.ts` absent : sa note de migration est la première correction.
-3. **Présenter** à la personne, en mots simples et en une liste courte : ce qui est déjà protégé ; ce qui sera corrigé, dans l'ordre ; les choix qui lui reviennent, chacun avec sa conséquence (HSTS `includeSubDomains` ou `preload`, COEP, recette `csp-stricte`) ; les risques assumés et pourquoi (« Choix assumés » de la grille). Lui demander son accord, correction par correction ou pour la liste entière.
-4. **Corriger**, par tâches courtes : une note de migration ou un point de la grille par demande à l'agent, avec les fichiers, le test qui prouve la correction et la commande à lancer. Après chaque groupe : `npm run check`, `npm run typecheck`, `npm test`.
-5. **Prouver** sur une construction de production locale :
-   - `npm run build`, puis le serveur de production en arrière-plan (`npm run start -- --port <port>`) sur un port libre, choisi à chaque essai ; noter son numéro de processus ;
-   - `pulse-aidd sonder http://localhost:<port> --entetes` sur `/`, un fichier de `/_next/static/` (lu dans le code de la page d'accueil), `/favicon.ico`, `/robots.txt` et une adresse inconnue : vérifier les huit en-têtes partout, sans `x-powered-by` ;
-   - arrêter ce serveur, lui et ses processus enfants (sous Windows : `taskkill /PID <numéro> /T /F` ; ailleurs : `kill` du groupe), puis `npm run test:e2e`, qui lance son propre serveur.
-6. **Rendre** la fiche `docs/securite-next.md` d'après `fiche-securite.md`, puis le bloc de fin de commande. Dire à la personne de refaire la vérification de la fiche sur l'adresse du site après la mise en ligne (une seule ligne `strict-transport-security`).
+1. **Survey** (read-only):
+   - the original version: the signs of each note of `migrations.md`, present or absent;
+   - the recipes applied: their characteristic files (`pulse-aidd pile recette <nom>` gives the list);
+   - the external services: CSP sources in `next.config.ts`, `remotePatterns`, scripts, embedded frames, pop-up windows (payment, sign-in through another site);
+   - the service routes (`app/api/**/route.ts`: cron, webhook, health) and the content shared by link;
+   - `npm test` (with `tests/securite.test.ts` if it exists), `pulse-aidd defauts`, `npm ci --dry-run --ignore-scripts`, `npm audit --omit=dev --audit-level=high`.
+2. **Compare** with the grid (`grille-securite.md`): for each of the 17 points, "in place" (with its proof), "to fix" (the migration note or the fix), or "choice to make". `tests/securite.test.ts` absent: its migration note is the first fix.
+3. **Present** to the user, in simple words and one short list: what is already protected; what will be fixed, in order; the choices that are theirs, each with its consequence (HSTS `includeSubDomains` or `preload`, COEP, recipe `csp-stricte`); the accepted risks and why ("Accepted choices" of the grid). Ask for their approval, fix by fix or for the whole list.
+4. **Fix**, in short tasks: one migration note or one grid point per request to the agent, with the files, the test that proves the fix and the command to run. After each group: `npm run check`, `npm run typecheck`, `npm test`.
+5. **Prove** on a local production build:
+   - `npm run build`, then the production server in the background (`npm run start -- --port <port>`) on a free port, chosen at each try; note its process number;
+   - `pulse-aidd sonder http://localhost:<port> --entetes` on `/`, a file of `/_next/static/` (read in the home page's code), `/favicon.ico`, `/robots.txt` and an unknown address: check the eight headers everywhere, without `x-powered-by`;
+   - stop this server and its child processes (on Windows: `taskkill /PID <numéro> /T /F`; elsewhere: `kill` of the group), then `npm run test:e2e`, which starts its own server.
+6. **Deliver** the sheet `docs/securite-next.md` from `fiche-securite.md`, then the end-of-command block. Tell the user to redo the sheet's check on the site's address after the go-live (a single `strict-transport-security` line).
 
-## Exemples
+## Examples
 
-- `/pulse-next:securiser` : tout le parcours, corrections après votre accord.
-- `/pulse-next:securiser relever` : l'état des lieux seul, sans rien modifier.
+- `/pulse-next:securiser`: the full path, fixes after the user's approval.
+- `/pulse-next:securiser relever`: the survey alone, without changing anything.
 
-## Références de la commande
+## Command references
 
 !`pulse-pile-next contexte securiser`
-
-Si ce contexte est absent, lancer `pulse-pile-next contexte securiser` et lire sa sortie en entier, fichier enregistré compris.

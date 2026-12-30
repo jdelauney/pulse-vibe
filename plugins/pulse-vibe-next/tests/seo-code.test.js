@@ -168,9 +168,9 @@ test("la politique des robots du squelette reprend les rôles de robots-ia.json 
 
 test("la recette seo suit le format commun des recettes", () => {
   const texte = require("../scripts/decouper-recette.js").texteRecette("seo");
-  assert.match(texte, /^# Recette : seo$/m);
-  assert.match(texte, /^> Quand l'utiliser : .+$/m);
-  for (const section of ["## Prérequis", "## Variables d'environnement", "## Fichiers créés ou modifiés", "## Étapes", "## Scénarios Gherkin à ajouter à la spec", "## Tâches de plan prêtes", "## Tests", "## Points de sécurité", "## Pièges connus"])
+  assert.match(texte, /^# Recipe: seo$/m);
+  assert.match(texte, /^> When to use: .+$/m);
+  for (const section of ["## Prerequisites", "## Environment variables", "## Created or modified files", "## Steps", "## Gherkin scenarios to add to the spec", "## Ready plan tasks", "## Tests", "## Security points", "## Known pitfalls"])
     assert.ok(texte.includes(`\n${section}\n`), section);
   assert.match(texte, /# language: fr/);
   assert.ok(fs.existsSync(path.join(RACINE, "references", "contexte", "seo.md")));

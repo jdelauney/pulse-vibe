@@ -1,8 +1,8 @@
-### 3. Les événements reçus : métier et stockage
+### 3. Received events: business logic and storage
 
-Un service renvoie un événement tant qu'il n'a pas reçu de réponse 2xx, parfois deux fois même après. Chaque événement porte un identifiant donné par le service : la table `evenements_recus` le garde, et un événement déjà reçu n'est pas traité une seconde fois (**idempotence**). Les lignes de plus de 30 jours sont effacées par la tâche planifiée de l'étape 6.
+A service resends an event until it gets a 2xx response, sometimes twice even after. Each event carries an identifier given by the service: the `evenements_recus` table keeps it, and an event already received is not processed again (**idempotence**). The scheduled task of step 6 deletes rows older than 30 days.
 
-L'ordre compte : traiter, **puis** enregistrer. Si le traitement échoue, rien n'est enregistré, la route répond 500 et le service renvoie l'événement plus tard.
+Order matters: process, **then** record. If processing fails, nothing is recorded, the route answers 500 and the service resends the event later.
 
 <!-- fichier: src/core/evenements/evenement.entity.ts -->
 ```ts
@@ -87,7 +87,7 @@ export const evenementsRecus = pgTable(
 );
 ```
 
-Base MariaDB : identifiant en `varchar(200)` (la longueur maximale acceptée par la route), date en `datetime` UTC.
+MariaDB database: identifier in `varchar(200)` (the maximum length the route accepts), date in UTC `datetime`.
 
 <!-- fichier: src/db/evenements/evenement.table.ts base: mariadb -->
 ```ts
@@ -111,7 +111,7 @@ npm run db:generate
 npm run db:migrate
 ```
 
-Deux envois simultanés du même événement peuvent passer tous les deux `dejaRecu`, et être traités deux fois ; le second échoue à l'insertion (clé primaire), la route répond 500, et le service renvoie l'événement, alors « déjà reçu ». Écrire donc chaque traitement pour qu'un second passage ne change rien (une commande marquée payée le reste).
+Two simultaneous deliveries of one event can both pass `dejaRecu` and be processed twice; the second fails on insert (primary key), the route answers 500, and the service resends the event, then "already received". So write each processing so that a second run changes nothing (an order marked paid stays paid).
 
 <!-- fichier: src/db/evenements/evenement.repository.ts -->
 ```ts
@@ -147,7 +147,7 @@ export class DrizzleEvenementRepository implements EvenementRepository {
 }
 ```
 
-Le traitement propre au projet : une fonction par type d'événement, rangées dans une `Map` (un objet simple répondrait aussi à des types comme `constructor`). L'exemple écrit seulement au journal ; remplacez-le par le vrai travail (marquer une commande payée, ajouter une inscription).
+The project's own processing: one function per event type, stored in a `Map` (a plain object would also answer to types like `constructor`). The example only writes to the log; replace it with the real work (mark an order paid, add a registration).
 
 <!-- fichier: src/features/webhooks/traiter-evenement.ts -->
 ```ts

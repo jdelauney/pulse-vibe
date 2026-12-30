@@ -50,13 +50,13 @@ case "$1" in
       printf '\n(pulse-skills : commande inconnue « %s ». Commandes : %s)\n' "$2" "$(ls "$SK" | tr '\n' ' ')"
       exit 0
     fi
-    printf '\n===== Règles communes Pulse =====\n\n'
+    printf '\n===== Pulse common rules =====\n\n'
     if command -v pulse-aidd >/dev/null 2>&1; then
       pulse-aidd reference regles-communes.md
     else
-      printf "Le plugin pulse manque sur cette machine. Proposer à la personne de l'installer : /plugin install pulse@pulseia, puis de redémarrer Claude Code.\n"
+      printf "The pulse plugin is missing on this machine. Suggest that the user install it: /plugin install pulse@pulseia, then restart Claude Code.\n"
     fi
-    printf '\n===== Règles des skills =====\n\n'
+    printf '\n===== Skill rules =====\n\n'
     cat "$REF/regles-skills.md"
     printf '\n'
     exit 0 ;;

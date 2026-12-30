@@ -1,4 +1,4 @@
-### 15. Mettre en ligne
+### 15. Go live
 
-Vérifier que les cinq variables de la recette `envoi-email` sont saisies dans Vercel (ou dans le `.env` du serveur), puis redéployer. La personne s'inscrit sur le site en ligne avec sa propre adresse : l'e-mail arrive.
+Check that the five variables of the recipe `envoi-email` are entered in Vercel (or in the server's `.env`), then redeploy. The user signs up on the live site with their own address: the e-mail arrives.
 

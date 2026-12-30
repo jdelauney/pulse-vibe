@@ -161,7 +161,7 @@ function trouverPluginPulse(depart) {
     const manifeste = path.join(d, ".claude-plugin", "plugin.json");
     if (fs.existsSync(manifeste)) {
       try {
-        return ["pulse", "pulse-next"].includes(JSON.parse(fs.readFileSync(manifeste, "utf8")).name);
+        return ["pulse", "pulse-next", "pulse-skills"].includes(JSON.parse(fs.readFileSync(manifeste, "utf8")).name);
       } catch {
         return false;
       }
@@ -263,9 +263,9 @@ const commandesCitees = (texte) =>
   texte.split("\n").flatMap((l, i) => [...l.matchAll(/(?<!!)`(pulse-aidd [^`\n]+)`/g)].map((m) => ({ commande: m[1].trim(), ligne: i, texteLigne: l })));
 /** Vrai pour une ligne qui dit de lire en entier la sortie que Claude Code enregistre dans un fichier. */
 const litFichierEnregistre = (ligne) =>
-  /en entier|toute sa sortie|in full|entirely/i.test(ligne) && /fichier enregistré|enregistr\p{L}* dans un fichier|saved (?:to |in )?(?:a )?file/iu.test(ligne);
+  /en entier|toute sa sortie|in full|entirely|whole output/i.test(ligne) && /fichier enregistré|enregistr\p{L}* dans un fichier|saved (?:to |in )?(?:a )?file/iu.test(ligne);
 /** Une ligne qui dit qu'un fichier sert seulement à un script (« lu par le script seul »). */
-const LU_PAR_SCRIPT = /\blue?s? (?:seulement )?par (?:le|un|son|ses|les) scripts?\b|\b(?:read|used) (?:only )?by (?:the|a) script/i;
+const LU_PAR_SCRIPT = /\blue?s? (?:seulement )?par (?:le|un|son|ses|les) scripts?\b|\b(?:read|used) (?:only )?by (?:the|a) (?:[\p{L}'’]+ )?scripts?\b/iu;
 const milliers = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 
 /** Les injections !`commande` d'un texte : { commande, index, ligne (dans ce texte, à partir de 0) }. */
@@ -454,7 +454,7 @@ const SECTIONS_TRAME = [
   ["Contexte", /^(Contexte|Context)/i],
   ["Processus", /^(Processus|Process|Workflow|Déroulé|Procédure|Procedure|Étapes|Steps)/i],
   ["Exemples", /^(Exemples|Examples)/i],
-  ["Références", /^(Références|References)/i],
+  ["Références", /^(Références|References|Command references)/i],
 ];
 const NEGATIONS = [
   /\bne\s+(?:jamais|pas|rien)\b/giu,
@@ -771,7 +771,7 @@ async function afficherUsage(args) {
 
 const USAGE = [
   "Usage : pulse-aidd skill mesurer <chemin>    tailles d'une skill, d'un agent ou d'un dossier de skills",
-  "        pulse-aidd skill verifier <chemin>   règles K vérifiables par script (pulse-aidd reference skills/regles-skills.md)",
+  "        pulse-aidd skill verifier <chemin>   règles K vérifiables par script (references/regles-skills.md du plugin pulse-skills)",
   "        pulse-aidd skill empreinte <chemin>  empreinte, taille et date de chaque fichier (une skill a-t-elle changé ?), et suivi-git: oui|non|ignore",
   "<chemin> : une skill (dossier ou SKILL.md), un agent (agents/<nom>.md), un dossier de skills (.claude/skills/),",
   "ou un dossier qui contient skills/ ou agents/ (.claude/, un plugin).",

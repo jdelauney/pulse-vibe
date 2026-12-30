@@ -1,134 +1,134 @@
-# Les règles des skills (K1 à K14)
+# The skill rules (K1 to K14)
 
-Utilisé par `/pulse-skills:skill-creator`, `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` et l'agent `pulse-skills:skill-auditor`. Ces règles valent pour toute skill Claude Code : du projet (`.claude/skills/`), de l'utilisateur (`~/.claude/skills/`) ou d'un plugin (`skills/`, avec ses `agents/`). Un autre format (règles Cursor, `AGENTS.md`) est « hors format ».
+Used by `/pulse-skills:skill-creator`, `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` and the agent `pulse-skills:skill-auditor`. These rules hold for any Claude Code skill: of the project (`.claude/skills/`), of the user (`~/.claude/skills/`) or of a plugin (`skills/`, with its `agents/`). Another format (Cursor rules, `AGENTS.md`) is « hors format ».
 
-## Lire une règle
+## Read a rule
 
-- **Niveau** : *universelle* = vaut pour toute skill ; *convention* = recommandée : « conseil », ou « à corriger » dans un plugin Pulse (`pulse`, `pulse-next`, `pulse-skills`).
-- **Gravité** : *bloquant* = skill fausse ou risquée, à corriger avant usage (code 1 de `pulse-aidd skill verifier`) ; *à corriger* = perte de qualité ou de contexte mesurable ; *conseil* = amélioration.
-- **Vérification** : *script* = `pulse-aidd skill verifier <chemin>` donne les constats, `pulse-aidd skill mesurer <chemin>` donne les tailles ; *jugement* = la question à trancher en lisant la skill.
-- **Jetons estimés** : caractères ÷ 2,4 (anglais : 2,8).
-- **Bloquant**, en tout : description absente ou de plus de 1 024 caractères (K2) ; geste sensible autorisé d'avance ou motif trop large (K4) ; fin du Processus au-delà des 5 000 premiers jetons estimés, sans ligne de rechargement (K5) ; sortie de commande de plus de 30 000 caractères non lue en entier depuis le fichier enregistré, fichier au-delà de l'outil Read (K7) ; outil cité dans les consignes d'un agent sans lui être disponible (K11).
+- **Level**: *universal* = holds for any skill; *convention* = recommended: advice, or to fix in a Pulse plugin (`pulse`, `pulse-next`, `pulse-skills`).
+- **Severity**: *blocking* (« bloquant ») = wrong or risky skill, to fix before use (code 1 of `pulse-aidd skill verifier`); *to fix* (« à corriger ») = measurable loss of quality or context; *advice* (« conseil ») = improvement.
+- **Check**: *script* = `pulse-aidd skill verifier <chemin>` gives the findings, `pulse-aidd skill mesurer <chemin>` gives the sizes; *judgment* = the question to settle by reading the skill.
+- **Estimated tokens**: characters ÷ 2.8 in English, ÷ 2.4 in French.
+- **Blocking**, in all: description missing or over 1,024 characters (K2); sensitive action allowed in advance or pattern too broad (K4); end of the Process beyond the first 5,000 estimated tokens, without a reload line (K5); command output over 30,000 characters not read in full from the saved file, file beyond the Read tool (K7); tool cited in an agent's instructions but unavailable to it (K11).
 
-## K1 – Une skill, un travail
+## K1 – One skill, one job
 
-Universelle · à corriger · jugement, aidé du script.
+Universal · to fix · judgment, helped by the script.
 
-Donner à chaque skill un seul travail, que son nom et sa description disent. Fusionner deux skills qui font le même travail ; si elles se recoupent en partie, écrire dans chacune ce qui la distingue.
+Give each skill a single job, stated by its name and description. Merge two skills that do the same job; if they partly overlap, write in each what sets it apart.
 
-- Script : `recoupement:` de `mesurer` sur un dossier (6 lignes identiques ou plus entre deux skills).
-- Jugement : « Quelle autre skill fait déjà ce travail ? Celle-ci sert-elle encore ? » Avec l'usage observé (`pulse-aidd skill usage`, après l'accord de la personne), une skill jamais lancée est signalée « non observée sur la période » et reste en place ; une skill d'incident, de sécurité, de reprise ou de migration garde sa place, même jamais lancée.
-- Avant → après : `/pulse:implement` sans tâche refaisait la boucle de `/pulse:spirc` → implement réalise une tâche, et renvoie à spirc pour le reste.
+- Script: `recoupement:` of `mesurer` on a folder (6 or more identical lines between two skills).
+- Judgment: "Which other skill already does this job? Is this one still useful?" With the observed usage (`pulse-aidd skill usage`, after the user's agreement), a skill with no recorded launch is reported « non observée sur la période » and stays in place; an incident, security, recovery or migration skill keeps its place, even with no launch.
+- Before → after: `/pulse:implement` without a task repeated the loop of `/pulse:spirc` → implement does one task, and refers to spirc for the rest.
 
-## K2 – La description : capacité, puis déclencheurs
+## K2 – The description: capability, then triggers
 
-Universelle · bloquant si absente ou de plus de 1 024 caractères ; à corriger sans « À utiliser quand » pour une skill invocable par le modèle ; conseil au-delà de 300 caractères chargés en permanence · script et jugement.
+Universal · blocking if missing or over 1,024 characters; to fix without « À utiliser quand » for a skill the model can invoke; advice beyond 300 characters permanently loaded · script and judgment.
 
-Commencer par ce que la skill fait, en une phrase. Si le modèle peut lancer la skill : ajouter « À utiliser quand … » (ou « Use when … ») et les mots de la personne. Viser 50 à 300 caractères. La description d'une skill invocable par le modèle, et celle de chaque agent, restent chargées en permanence. Pour une skill lancée seulement par la personne : décrire la capacité en peu de mots. Mettre entre guillemets une description qui contient « : ».
+Start with what the skill does, in one sentence. If the model can launch the skill: add « À utiliser quand … » (or "Use when …") and the user's words. Aim for 50 to 300 characters. The description of a skill the model can invoke, and of each agent, stays permanently loaded. For a skill only the user launches: describe the capability in few words. Put a description that contains « : » in quotes.
 
-- Script : présence, longueur, « À utiliser quand », deux-points hors guillemets ; en-tête illisible = description absente.
-- Jugement : « Les phrases de la personne déclenchent-elles cette skill, et elle seule ? »
-- Avant → après : descriptions des agents « … Utilisé par /pulse:review et /pulse:spirc » (1 Ko chargé en permanence) → « … en lecture seule (commandes Pulse) ».
+- Script: presence, length, « À utiliser quand », unquoted colon; unreadable frontmatter = missing description.
+- Judgment: "Do the user's phrases trigger this skill, and only this one?"
+- Before → after: agent descriptions « … Utilisé par /pulse:review et /pulse:spirc » (1 KB permanently loaded) → "… read-only (Pulse commands)".
 
-## K3 – Qui lance la skill
+## K3 – Who launches the skill
 
-Convention · conseil (à corriger dans un plugin Pulse) · script (présence de `disable-model-invocation`) et jugement.
+Convention · advice (to fix in a Pulse plugin) · script (presence of `disable-model-invocation`) and judgment.
 
-Mettre `disable-model-invocation: true` à une skill qui écrit, envoie, coûte ou charge beaucoup de contexte : la personne la lance par `/<nom>`. Une skill sans effet, utile au modèle en plein travail, reste invocable par lui, avec une description qui la déclenche (K2). Une skill qu'une autre appelle comme étape reste invocable par le modèle, ou se charge par un outil (dans Pulse : `pulse-aidd etape <commande> --sans-communes`).
+Put `disable-model-invocation: true` on a skill that writes, sends, costs or loads a lot of context: the user launches it with `/<nom>`. A skill without side effects, useful to the model in the middle of work, stays invocable by it, with a description that triggers it (K2). A skill that another one calls as a step stays invocable by the model, or loads through a tool (in Pulse: `pulse-aidd etape <commande> --sans-communes`).
 
-- Avant → après : `/pulse:explain` invocable aurait chargé 27 Ko à chaque « explique » d'une réalisation → lancée par la personne.
+- Before → after: `/pulse:explain`, if invocable, would have loaded 27 KB at each « explique » during an implementation → launched by the user.
 
-## K4 – Des autorisations précises
+## K4 – Precise permissions
 
-Universelle · bloquant (geste sensible autorisé d'avance, motif trop large) ; à corriger (`Write`, `Edit(**)` : sans chemin précis) · script et jugement.
+Universal · blocking (sensitive action allowed in advance, pattern too broad); to fix (`Write`, `Edit(**)`: no precise path) · script and judgment.
 
-Écrire dans `allowed-tools` des motifs précis : `Bash(git status *)`, `Write(docs/**)`. Laisser passer par la demande d'accord de Claude Code les envois (`git push`), suppressions (`rm`, `git clean`, `git branch -D`), fusions, envois forcés, changements de configuration (`git config`, `git remote`, `.claude/settings.json`) et gestes de production (mise en ligne, secrets). Chaque commande que la skill ou ses références font lancer, hors gestes sensibles, est couverte par un motif, et chaque motif sert.
+Write precise patterns in `allowed-tools`: `Bash(git status *)`, `Write(docs/**)`. Leave to Claude Code's approval request: pushes (`git push`), deletions (`rm`, `git clean`, `git branch -D`), merges, forced pushes, configuration changes (`git config`, `git remote`, `.claude/settings.json`) and production actions (go-live, secrets). Each command the skill or its references have run, sensitive actions aside, is covered by a pattern, and each pattern is used.
 
-- Script : motifs trop larges (`Bash`, `Bash(*)`, `Bash(git *)`, `Bash(pulse-aidd *)`…) et motifs qui couvrent un geste sensible.
-- Avant → après : `Bash(git branch -M main)` dans deploy, qui écrase une `main` existante → `git branch -m`, qui échoue proprement.
+- Script: patterns too broad (`Bash`, `Bash(*)`, `Bash(git *)`, `Bash(pulse-aidd *)`…) and patterns that cover a sensitive action.
+- Before → after: `Bash(git branch -M main)` in deploy, which overwrites an existing `main` → `git branch -m`, which fails cleanly.
 
-## K5 – Trame et compaction
+## K5 – Structure and compaction
 
-Position du Processus : universelle, bloquant (à corriger avec une ligne de rechargement placée tôt) · trame des sections : convention · script et jugement.
+Position of the Process: universal, blocking (to fix with a reload line placed early) · section structure: convention · script and judgment.
 
-Placer le Processus tôt : sa fin tient dans les 5 000 premiers jetons estimés du `SKILL.md`, car une compaction garde seulement le début de ce fichier. Sinon, écrire dans ce début une ligne qui parle de compaction et cite la commande qui réaffiche les consignes (son `SKILL.md` ; dans Pulse, son étape avec `--sans-communes`). Trame recommandée : Objectif, Règles, Contexte, Rôle (facultatif), Processus, Exemples, Références. Une injection dynamique (``!`commande` ``) ferme le fichier, après le Processus, suivie d'une ligne de repli (« Si ce contexte est absent, lancer … et lire sa sortie »).
+Place the Process early: its end fits in the first 5,000 estimated tokens of `SKILL.md`, because a compaction keeps only the start of this file. Otherwise, write in that start a line that mentions compaction and cites the command that shows the instructions again (its `SKILL.md`; in Pulse, its step with `--sans-communes`). Recommended structure, section titles in English: Goal, Rules, Context, Role (optional), Process, Examples, Command references. A dynamic injection (``!`commande` ``) closes the file, after the Process, followed by a fallback line ("If this context is missing, run … and read its output").
 
-- Script : `processus-fin:` de `mesurer` ; sections présentes ; injection placée avant la fin du Processus.
-- Jugement : « Après une compaction, la skill sait-elle quoi faire ? »
-- Avant → après : 22,9 k de règles communes injectés avant le Processus → injection `!pulse-aidd contexte <commande>` en dernière section, Processus dans les premiers jetons.
+- Script: `processus-fin:` of `mesurer`; sections present; injection placed before the end of the Process.
+- Judgment: "After a compaction, does the skill know what to do?"
+- Before → after: 22.9 k of common rules injected before the Process → injection `!pulse-aidd contexte <commande>` as the last section, Process within the first tokens.
 
-## K6 – Charger à l'étape qui sert
+## K6 – Load at the step that needs it
 
-Universelle · à corriger · jugement, aidé des tailles de `mesurer`.
+Universal · to fix · judgment, helped by the sizes of `mesurer`.
 
-Garder dans le `SKILL.md` le déroulé et ce qui sert à chaque lancement. Mettre le détail d'un mode ou d'une étape dans `references/`, chargé à l'étape qu'il sert, avec sa condition (« Pour une première mise en ligne : lire `premiere.md` »). Ranger les modèles dans `assets/`, lus au moment d'écrire.
+Keep in `SKILL.md` the flow and what serves at each launch. Put the detail of a mode or step in `references/`, loaded at the step it serves, with its condition ("For a first go-live: read `premiere.md`"). Store the templates in `assets/`, read when writing.
 
-- Jugement : « Ce texte sert-il à chaque lancement ? Sinon, à quelle étape ? »
-- Avant → après : `/pulse:deploy` chargeait la première mise en ligne et la production à chaque mise à jour (52 861 octets) → une référence par mode, lue dans ce mode (21 766 octets).
+- Judgment: "Does this text serve at each launch? If not, at which step?"
+- Before → after: `/pulse:deploy` loaded the first go-live and production at each update (52,861 bytes) → one reference per mode, read in that mode (21,766 bytes).
 
-## K7 – Sous la limite de lecture
+## K7 – Under the reading limit
 
-Universelle · bloquant au-delà de ce qu'un outil montre ; à corriger : lecture longue mais entière, injection trop longue, règle coupée · script et jugement.
+Universal · blocking beyond what a tool shows; to fix: long but complete read, injection too long, truncated rule · script and judgment.
 
-Claude Code enregistre une sortie de commande de plus de 30 000 caractères dans un fichier et en montre un aperçu : bloquant, ou à corriger (un coût) si la ligne qui cite la commande dit de lire ce fichier enregistré en entier. Un fichier lu par l'outil Read passe en entier jusqu'à 2 000 lignes et environ 25 000 jetons : bloquant au-delà, à corriger au-delà de 30 000 caractères. Une injection (``!`commande` ``) se charge en entier, à chaque lancement : à corriger au-delà de 30 000 caractères. Dans chaque cas, scinder en appels séparés. Lire les règles en entier, sans `head`, `tail` ni tube qui les coupe.
+Claude Code saves a command output over 30,000 characters to a file and shows a preview of it: blocking, or to fix (a cost) if the line that cites the command says to read this saved file in full. A file read by the Read tool passes whole up to 2,000 lines and about 25,000 tokens: blocking beyond, to fix beyond 30,000 characters. An injection (``!`commande` ``) loads whole, at each launch: to fix beyond 30,000 characters. In each case, split into separate calls. Read the rules in full, without `head`, `tail` or a pipe that cuts them.
 
-- Script : chaque fichier de `references/` et `assets/` (données JSON, YAML, CSV : à corriger ; « lu par le script seul » à côté de son lien : rien), chaque injection et chaque commande `pulse-aidd` d'affichage citée (autre injection : « non mesurée ») ; `head` ou `tail`.
-- Jugement : les autres commandes citées (sortie sous 30 000 ?).
-- Avant → après : le reviewer lisait la checklist sécurité par `| head -60` (S10 à S13 jamais lus) → une commande par famille, lue en entier.
+- Script: each file of `references/` and `assets/` (JSON, YAML, CSV data: to fix; « lu par le script seul » or "read only by the script" next to its link: nothing), each injection and each cited `pulse-aidd` display command (other injection: « non mesurée »); `head` or `tail`.
+- Judgment: the other cited commands (output under 30,000?).
+- Before → after: the reviewer read the security checklist through `| head -60` (S10 to S13 left unread) → one command per family, read in full.
 
-## K8 – Un fait, un seul endroit
+## K8 – One fact, one place
 
-Universelle · à corriger · script (`recoupement:` sur un dossier) et jugement.
+Universal · to fix · script (`recoupement:` on a folder) and judgment.
 
-Écrire une règle partagée par plusieurs skills dans une référence commune, et y renvoyer depuis chaque skill. Garder une règle propre à une skill dans les `references/` de cette skill.
+Write a rule shared by several skills in a common reference, and refer to it from each skill. Keep a rule specific to one skill in that skill's `references/`.
 
-- Avant → après : délégation à l'implementer recopiée dans spirc et implement (2,2 Ko chacune) → `references/deleguer.md`, lu par les deux.
+- Before → after: delegation to the implementer copied in spirc and implement (2.2 KB each) → `references/deleguer.md`, read by both.
 
-## K9 – Des consignes positives
+## K9 – Positive instructions
 
-Universelle · conseil dès 3 tournures négatives dans un fichier · script (comptage) et jugement.
+Universal · advice from 3 negative phrasings in a file · script (count) and judgment.
 
-Dire quoi faire. Garder une interdiction pour la sécurité ou l'irréversible, avec son alternative (« Pour défaire un travail envoyé : `git revert`, l'historique reste intact »).
+Say what to do. Keep a prohibition for security or the irreversible, with its alternative ("To undo sent work: `git revert`, the history stays intact").
 
-- Avant → après : « Jamais `--force` », répété dans quatre commandes alors que le garde-fou le refuse → retiré.
+- Before → after: "Never use `--force`", repeated in four commands although the guardrail refuses it → removed.
 
-## K10 – Le travail déterministe dans un script
+## K10 – Deterministic work in a script
 
-Convention · conseil (à corriger dans un plugin Pulse) · jugement.
+Convention · advice (to fix in a Pulse plugin) · judgment.
 
-Confier à un script les contrôles, comptages, déplacements de fichiers et gestes Git. Le script refuse d'avance plutôt que de défaire après, et sort avec un code clair : 0 fait, 1 usage, 2 refus avant tout changement, 3 échec rattrapé (état d'avant remis). La skill lance le script et suit son verdict.
+Give a script the checks, counts, file moves and Git actions. The script refuses beforehand rather than undoing afterwards, and exits with a clear code: 0 done, 1 usage, 2 refused before any change, 3 failure recovered (previous state restored). The skill runs the script and follows its verdict.
 
-- Avant → après : `/pulse:pr` déplaçait les commits à la main → `pulse-aidd deplacer-commits <branche>`, qui vérifie avant et après.
+- Before → after: `/pulse:pr` moved the commits by hand → `pulse-aidd deplacer-commits <branche>`, which checks before and after.
 
-## K11 – Les agents
+## K11 – The agents
 
-Outils cités : universelle, bloquant · le reste : convention · script et jugement.
+Cited tools: universal, blocking · the rest: convention · script and judgment.
 
-Donner à chaque agent les outils que ses consignes citent (entre accents graves, ou avec le mot « outil ») : listés dans `tools` si l'agent a ce champ (`*` : tous), et absents de `disallowedTools`. Convention : `model` écrit (`haiku`, `sonnet`, `opus`) et une liste Bash « seulement pour … » qui nomme chaque commande. Le message de délégation donne des chemins, pas des recopies. Une preuve produite par un agent (tests lancés, contrôle passé) est réutilisée par les suivants.
+Give each agent the tools its instructions cite (between backticks, or with the word "tool"): listed in `tools` if the agent has this field (`*`: all), and absent from `disallowedTools`. Convention: `model` written (`haiku`, `sonnet`, `opus`) and a "Use Bash only for …" list that names each command. The delegation message gives paths, not copies. A proof produced by an agent (tests run, check passed) is reused by the next ones.
 
-- Avant → après : designer et ui-critic devaient lancer `pulse-aidd contraste`, absent de leur liste Bash → ajouté.
+- Before → after: designer and ui-critic had to run `pulse-aidd contraste`, absent from their Bash list → added.
 
-## K12 – Les validations gardées
+## K12 – Validations kept
 
-Universelle · à corriger ; en relecture avant / après, une perte se corrige avant le bilan · jugement.
+Universal · to fix; in a before / after review, a loss is fixed before the summary · judgment.
 
-Raccourcir une skill en gardant chaque question clé, validation, point d'arrêt et garde-fou. Poser une question clé à la fois, l'option recommandée en premier.
+Shorten a skill while keeping each key question, validation, stop point and guardrail. Ask one key question at a time, the recommended option first.
 
-- Jugement : « Comparée à l'avant, la skill pose-t-elle les mêmes questions, aux mêmes arrêts, avec les mêmes refus ? »
-- Avant → après : `/pulse:us` posait ses questions clés en bloc → une à une, en réponse libre, aucune retirée.
+- Judgment: "Compared with before, does the skill ask the same questions, at the same stops, with the same refusals?"
+- Before → after: `/pulse:us` asked its key questions in a block → one by one, as free answers, none removed.
 
-## K13 – Parler au destinataire
+## K13 – Speak to the recipient
 
-Convention · conseil (à corriger dans un plugin Pulse) · jugement.
+Convention · advice (to fix in a Pulse plugin) · judgment.
 
-Écrire ce qui est montré dans la langue et le registre du destinataire déclaré par la skill. Pour Pulse : une personne sans expérience en programmation, vouvoyée, phrases courtes, mots de tous les jours ; un terme technique inévitable s'explique en mots simples la première fois (« la description, la phrase qui dit à Claude quand utiliser la skill »).
+Write the instructions in English, and everything the user reads (questions, messages, reports, description in the command menu) in French, or in the other language the skill declares for its recipient. An English skill says so in its rules ("Write everything the user reads in French"). Use the recipient's register. For Pulse: a person without programming experience, addressed as « vous », short sentences, everyday words; an unavoidable technical term is explained in simple words the first time (« la description, la phrase qui dit à Claude quand utiliser la skill »).
 
-- Avant → après : « sous-agent » dans les pages lues par la personne → « assistant ».
+- Before → after: « sous-agent » in the pages the user reads → « assistant ».
 
-## K14 – Mesurer avant et après
+## K14 – Measure before and after
 
-Universelle · à corriger · script (`mesurer`).
+Universal · to fix · script (`mesurer`).
 
-Mesurer avant et après chaque changement : taille chargée au lancement, taille de chaque forme lue (référence, injection, sortie de commande). Baisser le plafond de taille avec le gain ; le monter seulement avec la mesure et la raison.
+Measure before and after each change: size loaded at launch, size of each form read (reference, injection, command output). Lower the size ceiling with the gain; raise it only with the measurement and the reason.
 
-- Avant → après : « plus léger » → `/pulse:tech` chargeait 81 629 octets, 43 337 après (−47 %), plafond du test abaissé à la mesure.
+- Before → after: "lighter" → `/pulse:tech` loaded 81,629 bytes, 43,337 after (−47%), test ceiling lowered to the measurement.
