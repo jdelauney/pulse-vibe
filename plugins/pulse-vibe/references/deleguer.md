@@ -8,14 +8,14 @@ Send each line as **one** message, Agent included, calls in this order. Settle a
 
 | Transition | One message |
 |---|---|
-| Start | `carte`, every Read the delegation needs; then plan `[~]`, `realisation etape`, first agent |
-| Red confirmed | `git add <tests>`, `tests-figes figer`, `realisation etape`, `pulse:implementer` |
+| Launch | `realisation debut`, then the "Start" calls |
+| Start | `pulse-aidd tache commencer <US> <Tn>` (plan `[~]`, marker, task map), every Read the delegation needs; then the first agent |
+| Red confirmed | `pulse-aidd tests-figes figer <tests>` (index, lock, marker), `pulse:implementer` |
 | Implementer back | `git status --short`, `pulse:test-runner` |
 | Green | `realisation etape`, `pulse:reviewer`, `pulse:verifier` |
 | Findings | every cited passage, `modele revue.md` if absent |
-| Tests to correct | `tests-figes liberer`, `pulse:test-writer`; then `git add`, `figer`, next agent |
-| Examined | report, plan, `realisation etape`, `avant-commit --sans-textes`, `menage`, `verifier-plan --apres` |
-| Committed | `tests-figes liberer`, then "Start" of the next task |
+| Tests to correct | `tests-figes liberer <tests>`, `pulse:test-writer`; then `tests-figes figer <tests>`, next agent |
+| Examined (`/pulse:spirc`) | the report, then one command: `tache terminer … && git commit … && tache commencer <US> <next>` (`spirc/commit.md`) |
 
 ## The message
 
@@ -23,7 +23,7 @@ Send each line as **one** message, Agent included, calls in this order. Settle a
 - the path of the US's spec and, for each screen of the task, its « Présentation » line;
 - the task's edge cases (« Cas limites et états à couvrir » section of the plan);
 - for a mocked-up screen: the path of `retenue/`, the mockup zones the task implements and the instruction to reproduce them (`pulse-aidd reference fidelite-maquette.md#3`);
-- the task's map: `pulse-aidd carte <US-XXX> <Tn>`, copied verbatim (once per task, reused for the reviewer);
+- the task's map: the output of `tache commencer` from its `tache:` line, copied verbatim (once per task, reused for the reviewer);
 - the task's quality families: `clean-code`, plus `composants` and `experience` (interface), `securite` (server entry point, action, route, database), `organisation` (file or folder created);
 - the conventions and pitfalls from the project memory (`aidd_docs/memory/technical.md`) and the glossary words useful to the task;
 - at fast pace: the "essential tests" instruction (reference "Automated tests", § 2 bis);

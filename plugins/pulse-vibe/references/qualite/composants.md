@@ -33,7 +33,7 @@ A function about the feature (rules, data, sequencing) goes in its state or its 
 ## 3. State
 
 - **Single source**: each piece of data has one owner (a feature's state, or the server); if two components share it, lift it to their common parent.
-- **Derived state computed at display time** (total, filtered list, label), rather than copied into a second variable to keep in sync.
+- **Derived state recomputed by orchestration at each display** (total, filtered list, label) and passed down ready, rather than copied into a second variable to keep in sync.
 - **Local state first**: what concerns only the interface (field being typed, open panel) stays in its component; a global state (signed-in user, theme) only when actually shared.
 - **Every state change goes through a named action** (`addItem`, `toggleItem`, `removeItem`).
 - **Explicit variants** for a screen's state: `{ status: loading | ready | error, items, errorMessage }` rather than several booleans.

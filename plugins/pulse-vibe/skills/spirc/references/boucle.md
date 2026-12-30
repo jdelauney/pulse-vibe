@@ -14,7 +14,7 @@ Apply "Red: write the tests". A task whose `Tests` line is « aucun » goes stra
 
 ## [I] Implement
 
-1. Mark the task `[~]` in the plan. Announce in 3 lines: « **T3 – Titre**. Ce qui va être fait : … »
+1. Task not started by `tache commencer`: run it. Announce in 3 lines: « **T3 – Titre**. Ce qui va être fait : … »
 2. Delegate to **`pulse:implementer`** per `deleguer.md` (the message, then the return). With `-d`, or when the agent is unavailable (in both cases, marker started with `--devant`): read the output of `pulse-aidd realisation etape <Tn> realisation`, stack pack sheet included, in full before writing the first file; run `pulse-aidd agent implementer` and apply, in this conversation, its "Absolute rules", its "Method" and that sheet (its "Stack pack"), announcing each step; stop as the agent would, as soon as a choice for the user appears.
 3. « **Terminé** » (with `-d`: the code is written): with tests first, apply "Green: implement" (step 5) and "Sort the failures", until the ✅ Vert verdict or the stop after two cycles; then move on to the examination.
 
@@ -35,7 +35,7 @@ Apply "Red: write the tests". A task whose `Tests` line is « aucun » goes stra
 
 ## [C] Commit
 
-First task: load `pulse-aidd etape commit --tache` with the calls of the transition "Examined", unless the prerequisites already loaded the commit step; it serves every task. Apply it, **except** its end-of-command block: the subject is the task; commit its files, with the memory files accepted for this commit; report the other files, left out, in one line. When § 2 of the commit step gives `commit`, go straight to committing.
+First task: load `pulse-aidd reference spirc/commit.md` with the calls of the transition "Green"; it serves every task. Apply it.
 
 In autonomous mode: commit locally, and **wait for the end of the grouped test before sending**; the journal remark is « mode autonome · test reporté ».
 

@@ -32,6 +32,7 @@
 #   pulse-aidd dossier <US-XXX>     les documents d'une US en un seul appel (US, spec, plan, documents du projet, autres specs et plans, fichiers du projet), sous la limite d'affichage ; un document trop long est nommé, à lire avec Read (/pulse:spec, /pulse:plan)
 #   pulse-aidd avant-commit [--sans-textes]          l'état du dépôt avant un commit en un seul appel : branche, dépôt distant, modifications, .gitignore, README, tâches en cours avec leur relecture, textes utiles à la suite (/pulse:commit)
 #   pulse-aidd carte <US-XXX> <Tn>  la carte d'une tâche pour la déléguer : fichiers à modifier et ce qui les importe, fichiers à créer et le voisin dont suivre le style, tests existants, US voisines, décisions de la mémoire qui les citent ; bilan comme impact
+#   pulse-aidd tache commencer <US-XXX> <Tn> | terminer <US-XXX> <Tn> --message "<sujet>" [--remarque "…"] [--ecart "…"] [--avec <f,f>] [--laisser <f,f>] [--construction] [--readme-ok] | relire <US-XXX> | noter <US-XXX> "<remarque>"…  les transitions d'une tâche, chacune en un appel : plan, marqueur, contrôles d'avant commit et fichiers préparés ; le commit reste lancé à part (/pulse:spirc)
 #   pulse-aidd scenarios [US-XXX …]  état de couverture des scénarios des specs (testés, sans test, manuels) ; sans US, un projet de plus de 40 scénarios est résumé, une ligne par US
 #   pulse-aidd etat [--sans-git] [--tableau]  état du projet et prochaine étape conseillée (lignes « clé: valeur », pour /pulse:init et /pulse:status) ; --tableau : le tableau de bord de /pulse:status (tâches, Git, dossiers à part, référencement, revue, mémoire)
 #   pulse-aidd copier-env <dossier>  copie les fichiers d'environnement locaux (.env, .env.local…) du dossier principal dans un worktree du projet, sans afficher leur contenu ; garde ceux déjà présents, refuse ceux que Git n'y ignore pas
@@ -533,11 +534,12 @@ case "$1" in
     shift; exec node "$RACINE/skills/ui/scripts/maquettes.js" "$@" ;;
   defauts)
     shift; exec node "$RACINE/scripts/defauts.js" "$@" ;;
-  overview|impact|carte)
+  overview|impact|carte|tache)
     # Le module de visite du pack déclaré (ligne overview: de son info) lit le code de l'application.
     script_ov="$RACINE/scripts/overview/index.js"
     if [ "$1" = impact ]; then script_ov="$RACINE/scripts/impact.js"; fi
     if [ "$1" = carte ]; then script_ov="$RACINE/scripts/carte.js"; fi
+    if [ "$1" = tache ]; then script_ov="$RACINE/scripts/tache.js"; fi
     shift; pack_ov="$(pack_declare)"; chemin_ov=""
     [ -n "$pack_ov" ] && command -v "pulse-pile-$pack_ov" >/dev/null 2>&1 && chemin_ov="$(pack_info "$pack_ov" overview)"
     if [ -n "$chemin_ov" ]; then exec node "$script_ov" "$@" --pack "$chemin_ov"; fi

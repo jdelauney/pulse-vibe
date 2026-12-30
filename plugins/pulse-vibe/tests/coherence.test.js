@@ -1452,11 +1452,11 @@ test("auditeur de sécurité : deux portées, projet (/pulse:security) ou realis
 
 test("la boucle sur le plan vit dans spirc seule : commit chargée une fois par déroulé", () => {
   const spirc = lire(RACINE, "skills", "spirc", "SKILL.md");
-  // Deux emplois : aux prérequis (modifications à enregistrer d'abord) et au premier commit de la boucle (--tache) ; le second se saute si le premier a eu lieu.
+  // L'étape commit sert aux prérequis (modifications à enregistrer d'abord) ; la boucle a sa fiche courte, spirc/commit.md, chargée une fois.
   const boucle = lire(RACINE, "skills", "spirc", "references", "boucle.md");
   assert.strictEqual((spirc.match(/pulse-aidd etape commit --sans-communes/g) || []).length, 1, "spirc : commit chargée une fois par déroulé");
-  assert.strictEqual((boucle.match(/pulse-aidd etape commit/g) || []).length, 1, "boucle : commit chargée une fois");
-  assert.match(boucle, /First task: load `pulse-aidd etape commit --tache`[^\n]*unless the prerequisites already loaded the commit step/);
+  assert.strictEqual((boucle.match(/pulse-aidd etape commit/g) || []).length, 0, "boucle : l'étape commit entière reste hors de la boucle");
+  assert.match(boucle, /First task: load `pulse-aidd reference spirc\/commit\.md`[^\n]*serves every task/);
   for (const ref of ["pulse-aidd reference worktree.md", "pulse-aidd reference worktree-dossier.md", "pulse-aidd reference tests-dabord.md", "pulse-aidd reference spirc/boucle.md deleguer.md"])
     assert.strictEqual(spirc.split(ref).length - 1, 1, ref);
   for (const ref of ["pulse-aidd reference examen.md filet.md", "pulse-aidd reference memoire.md"]) assert.strictEqual(boucle.split(ref).length - 1, 1, ref);
@@ -1704,8 +1704,11 @@ test("reprise après une interruption : commit, implement, spirc et review suive
   assert.match(spirc, /A `\[~\]` task is resumed where it stood: run `pulse-aidd revue <Tn>`/);
   assert.doesNotMatch(spirc, /reprendre à l'examen\)|resume at the examination\)/);
   assert.match(skillTexte("review"), /`pulse-aidd revue <Tn>`: `test` → go straight to § 5/);
-  // Les boucles passent à l'enregistrement sur la réponse du § 2 de commit, pas sur la seule existence d'un rapport.
-  assert.match(spirc, /§ 2 of the commit step gives `commit`/);
+  // La boucle enregistre quand `tache terminer` a lu la relecture et le test (tache.test.js), pas sur la seule existence d'un rapport.
+  const fiche = lire(RACINE, "skills", "spirc", "references", "commit.md");
+  assert.match(fiche, /`tache terminer` checks the review and the user's test/);
+  assert.match(fiche, /pulse-aidd tache terminer [^\n]* && git commit -m [^\n]* && pulse-aidd tache commencer/, "un contrôle refusé arrête la commande avant le commit");
+  assert.match(fiche, /\| `relecture : reprendre à …` \|[^\n]*the user's test/);
   assert.doesNotMatch(spirc, /Le rapport de revue existe : la relecture est faite|review report exists: the (?:review|examination) is done/);
   // Le résultat du test s'écrit avec les choix du modèle, que pulse-aidd revue sait lire.
   for (const nom of ["review", "spirc"]) assert.match(skillTexte(nom), /« ✅ concluant » or « ❌ non concluant : <ce qui ne va pas> »/, nom);

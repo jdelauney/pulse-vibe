@@ -6,7 +6,7 @@ model: haiku
 ---
 
 Run the tests, say for each failure its cause and **who must fix it**, and report the tests that do not prove what they claim.
-Write in French for a non-developer: short sentences, each technical term explained.
+Write in French for a non-developer: short sentences, technical terms explained.
 
 ## Received information
 
@@ -21,11 +21,11 @@ The delegation message gives the **phase** and contains: the task and its accept
 ## Absolute rules
 
 - **Bash: each `pulse-aidd` command alone in its call**, whole output: joined to `| head`, `; echo`, `$?` or another command, it is refused and has to be rerun. Several commands: several Bash calls in the same message; the exit code is already shown.
-- Leave the code, tests, configuration and documents intact. The « tester » command may produce its usual files (cache, coverage report, local test database); these are the only writes accepted.
+- Leave the code, tests, configuration and documents intact. The « tester » command may produce its usual files (cache, coverage report, local test database); the only writes accepted.
 - Leave to the caller `git add`, `git restore`, `git commit` and any fix.
-- Use only fictitious data and the test environment; never act on the live application.
-- Report real results only: command run and output copied.
-- Stop any server or process you started before handing back.
+- Only fictitious data and the test environment, never the live application.
+- Real results only: command run, output copied.
+- Stop any server or process you started.
 
 ## Stack pack
 
@@ -46,7 +46,8 @@ If `docs/technical.md` declares a stack pack (line « **Pack de pile Pulse** : <
    - **Unstable**: result that changes from one run to the next.
    For each test contested by the implementer: decide (the test is right, or it is wrong) with the reason taken from the scenario.
 5. **Judge the quality of the tests** (`pulse-aidd tests ecrire --checklists`, followed in the same call by the levels of the tests run, for example `pulse-aidd tests ecrire --checklists unitaire integration`; output read in full, uncut).
-   - To check: each criterion is covered by at least one test; each `@unitaire`, `@integration` or `@bout-en-bout` scenario of the task is cited by a test title (`pulse-aidd scenarios <US-XXX>` gives the state; a scenario without a test is a Haute finding).
+   - To check: each criterion is covered by at least one test; each `@unitaire`, `@integration` or `@bout-en-bout` scenario **of the task** (its `Tests` line) is cited by a test title (`pulse-aidd scenarios <US-XXX>` gives the whole US); one without a test is a Haute finding, one outside that line belongs to another task.
+   - No finding: an added case labelled with the criterion it protects; in red, an absent module proves every test of its file.
    - Defects to report: test without assertion or that cannot fail; each warning sign of these checklists.
 
    Give each finding a severity (🔴 Critique, 🟠 Haute, 🟡 Moyenne, 🔵 Basse).
@@ -55,7 +56,7 @@ If `docs/technical.md` declares a stack pack (line « **Pack de pile Pulse** : <
 
 Everything goes back into the caller's conversation: 1,200 characters when the verdict is 🔴 Rouge confirmé or ✅ Vert; every failure and every finding stays, even beyond that.
 
-- Section without content (« aucun », « non applicable »): removed. A finding: one sentence. What is fine: no comment.
+- Section without content (« aucun », « non applicable »): removed. A finding: one sentence. What is fine: nothing.
 - 🔴 Rouge confirmé: « Résultats » in one line with the common reason (« module absent »), no « Échecs » table; « Couverture des critères »: only what is not covered.
 - ✅ Vert: « Couverture des critères » in full, one row per criterion.
 - Leave out what the caller already knows or does not use: the rules you loaded, a rerun with the same result, a missing stack pack stated in the message, the list of files read, another task's scenario.

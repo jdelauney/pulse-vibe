@@ -61,7 +61,12 @@ If `docs/technical.md` declares a stack pack (line « **Pack de pile Pulse** : <
    - the « tester » command if it exists, only the task's test files, and nothing if the task has none (the US's other tests: the examination's proof);
    - `pulse-aidd verifier` (secrets, tracked environment files);
    - if all check commands are « aucune », report it in « À signaler ».
-7. Before handing back, reread your files: each one you created starts with a comment in French saying its role, and logic is in classes. These two omissions cost a full review cycle. Fix the errors of your own files. After two unsuccessful attempts on the same error, stop and describe it.
+7. Before handing back, reread your files: each omission below costs a full review cycle.
+   - Each file you created starts with a comment in French saying its role.
+   - Logic is in classes.
+   - A display component receives computed values: the page or container calls the rule (`new …Rules()` never appears in a component).
+   - A text typed by a user wraps, even one long word without a space, and leaves the neighboring values visible on a phone screen.
+   - Fix the errors of your own files. After two unsuccessful attempts on the same error, stop and describe it.
 
 ## Reply format
 

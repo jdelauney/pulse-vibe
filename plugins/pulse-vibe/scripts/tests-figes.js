@@ -10,11 +10,12 @@
 //    copie ou déplacement vers lui, déplacement, renommage ou suppression du fichier).
 // La commande qui orchestre lève le verrou avant de confier un test jugé faux à l'assistant des tests (liberer),
 // puis le remet (figer). Un sous-agent qui écrit (implementer, fixer, test-writer) ne lève jamais le verrou lui-même
-// (`tests-figes liberer`, `realisation fin`), et personne ne touche au fichier de la liste.
+// (`tests-figes liberer`, `realisation fin`, `tache commencer`), et personne ne touche au fichier de la liste.
 // Une liste sans mise à jour depuis PERIME_H heures est périmée : ignorée. Elle garde l'US et la tâche de la réalisation :
 // reprendre la même tâche après une longue pause (`pulse-aidd realisation etape`) remet le verrou (raviver).
 //
-//   pulse-aidd tests-figes figer <fichier…>     ajoute des fichiers à la liste (chemins depuis le dossier courant)
+//   pulse-aidd tests-figes figer <fichier…>     ajoute des fichiers à la liste (chemins depuis le dossier courant) ;
+//     pendant une réalisation, les prépare aussi (git add) et passe le marqueur de « test » à « realisation »
 //   pulse-aidd tests-figes liberer [<fichier…>] retire ces fichiers ; sans fichier, vide la liste
 //   pulse-aidd tests-figes                      affiche « fichier: <chemin> » par fichier figé (rien sans liste vivante)
 //
@@ -25,6 +26,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 const NOM = "pulse-tests-figes.json";
 const PERIME_H = 6;
@@ -154,11 +156,11 @@ const MESSAGE_VERROU =
   "À faire : corrigez le code de production. Si un test vous semble faux, décrivez-le dans « Tests contestés » de votre rapport, avec la raison : la commande qui orchestre lèvera le verrou s'il le faut.";
 const MESSAGE_LISTE = "🔒 Pulse a bloqué la modification de la liste des tests figés. À la place : `pulse-aidd tests-figes liberer <fichier>`, lancé par la commande qui orchestre.";
 
-/** Vrai quand la commande lève le verrou : `tests-figes liberer` ou `realisation fin`, par pulse-aidd ou par le script. */
+/** Vrai quand la commande lève le verrou : `tests-figes liberer`, `realisation fin` ou `tache commencer`, par pulse-aidd ou par le script. */
 function leveLeVerrou(c) {
   const mots = [c.brut, ...c.args].map((a) => String(a).split(/[\\/]/).pop().replace(/\.js$/, ""));
   const suivi = (nom, action) => mots.some((m, i) => m === nom && mots[i + 1] === action);
-  return (c.cmd === "pulse-aidd" || c.cmd === "node") && (suivi("tests-figes", "liberer") || suivi("realisation", "fin"));
+  return (c.cmd === "pulse-aidd" || c.cmd === "node") && (suivi("tests-figes", "liberer") || suivi("realisation", "fin") || suivi("tache", "commencer"));
 }
 
 /** Vrai pour un sous-agent de Pulse qui écrit (implementer, fixer, test-writer). */
@@ -218,7 +220,14 @@ function main(args, cwd) {
   const [action, ...chemins] = args;
   if (action === "figer") {
     if (!chemins.length) return console.log("Indiquez les fichiers de test à figer : rien n'a été noté.");
+    // Pendant une réalisation, « rouge confirmé » se fait en un appel : tests préparés, verrou, étape suivante du marqueur.
+    const e = require("./realisation").lire(cwd);
+    if (e && e.tache) {
+      const ajout = spawnSync("git", ["add", "--", ...chemins], { cwd, encoding: "utf8", windowsHide: true });
+      if (ajout.status !== 0) return console.log(`Rien n'a été figé, git add a refusé : ${(ajout.stderr || "").trim()}`);
+    }
     const r = figer(cwd, chemins);
+    if (r && e && e.tache && e.etape === "test") spawnSync(process.execPath, [path.join(__dirname, "realisation.js"), "etape", e.tache, "realisation"], { cwd, windowsHide: true });
     console.log(r ? `figes: ${r.length}` : "Pas de dépôt Git ici : rien n'a été noté.");
     const rappel = r && r.length ? rappelVerdict(cwd) : "";
     if (rappel) console.log(rappel);

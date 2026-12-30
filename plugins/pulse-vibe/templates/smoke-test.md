@@ -1,7 +1,7 @@
 # Fiche de test – US-{{XXX}} {{Tâche}} – {{Titre de la tâche}}
 
 > À faire par vous, dans l'application, comme un futur utilisateur. Durée : environ {{n}} minutes.
-> **Contrôles déjà faits par l'assistant** : {{chaque contrôle réellement lancé pour cette tâche et son résultat observé ; sinon « aucun contrôle automatique lancé » et la raison}}. Vous n'avez aucune commande à taper.
+> **Contrôles déjà faits par l'assistant** : {{chaque contrôle réellement lancé pour cette tâche et son résultat observé ; sinon « aucun contrôle automatique lancé » et la raison}}. {{Vous n'avez aucune commande à taper. | seulement si l'application n'a pas pu rester lancée : Pour ouvrir l'application, tapez `<commande>` dans un terminal, à la racine du projet.}}
 
 - **Ce que cette tâche apporte** : {{l'objectif de la tâche, du point de vue de l'utilisateur}}
 - **Date** : {{AAAA-MM-JJ}}

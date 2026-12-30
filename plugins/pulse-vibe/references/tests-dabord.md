@@ -22,11 +22,11 @@ A task whose `Tests` line in the plan is « aucun » (setup, layout without a ru
 ### Red: write the tests
 
 1. Delegate to **`pulse:test-writer`**, mode « avant le code »: the task (identifier, title, goal, files), its complete acceptance criteria, its `Tests` line, the paths of the spec and the plan, the identifiers of the **Gherkin scenarios** it covers, the useful glossary words, and the instruction to load `pulse-aidd tests ecrire gherkin`, then `tdd` and each level of the `Tests` line, one command each. The agent reads the spec (scenarios, business rules, « Informations manipulées »), the plan's « Données » and `docs/technical.md` itself.
-2. Delegate to **`pulse:test-runner`**, phase « rouge attendu »: the test files written, the « tester » command, the task's criteria.
+2. Delegate to **`pulse:test-runner`**, phase « rouge attendu »: the test files written, the « tester » command, the task's criteria and its `Tests` line.
    - **🔴 Rouge confirmé** (each test fails because the behavior is missing): continue.
    - **⚠️ Rouge pour une mauvaise raison** (error in the test itself) or a test that already passes: send the test-runner's list back to the test-writer, then rerun the test-runner. At most two cycles.
    - **⛔ Impossible à lancer** (tool absent or broken): `pulse-aidd reference tests-outil.md`, or explain the blockage.
-3. **Freeze the tests**: `git add <fichiers de test>` (added to the index, no commit), then `pulse-aidd tests-figes figer <fichiers de test>`: the guardrail then refuses to modify them. Any change that still got through will show in `git diff -- <fichiers de test>`.
+3. **Freeze the tests**: `pulse-aidd tests-figes figer <fichiers de test>` (added to the index, no commit, then locked): the guardrail then refuses to modify them. Any change that still got through will show in `git diff -- <fichiers de test>`.
 
 ### Green: implement
 
@@ -39,7 +39,7 @@ A task whose `Tests` line in the plan is « aucun » (setup, layout without a ru
 |---|---|---|
 | ✅ Green, tests intact | — | go to the review (and, in `/pulse:implement`, to "Verify") |
 | ❌ failure **due to the code** | `pulse:implementer`, with the list of failures | rerun the test-runner |
-| ❌ failure **due to the test** (or contested test confirmed) | `pulse:test-writer`, mode « corriger », with the list | before delegating, `pulse-aidd tests-figes liberer <fichiers transmis>`; after, `git add` the corrected files and `pulse-aidd tests-figes figer <les mêmes>`, then rerun the test-runner |
+| ❌ failure **due to the test** (or contested test confirmed) | `pulse:test-writer`, mode « corriger », with the list | before delegating, `pulse-aidd tests-figes liberer <fichiers transmis>`; after, `pulse-aidd tests-figes figer <les mêmes>`, then rerun the test-runner |
 | Tests modified during implementation (`git diff -- <fichiers de test>` not empty) | — | Critique finding: restore the frozen tests (`git restore -- <fichiers de test>`, with the agreement Claude Code asks for), then send back to the implementer |
 | ⛔ failure **due to the environment** (test database, variable, tool, timeout) | the user or the command | guide step by step, then rerun the test-runner once: the cause is outside the files, so its red proof is rerun |
 | **Flaky** test | `pulse:test-writer` | fix the cause (`tests/strategie.md` §4) |
@@ -54,5 +54,5 @@ A task whose `Tests` line in the plan is « aucun » (setup, layout without a ru
 - **Review report**: « Tests automatiques » section, filled with the test-runner's verdict and tables (red, then green).
 - **Implementation report**: the « Contrôles » line gives the tests written, run and their result (`tests : 6 écrits, 6 lancés, tous réussis`).
 - **Plan journal**: remark « tests d'abord » on the task's line; « tests figés modifiés puis restaurés » if it happened.
-- **End of the task**: `pulse-aidd tests-figes liberer` after its commit, by the orchestrating command only (the guardrail refuses it to sub-agents that write). `pulse-aidd realisation fin` also empties the frozen tests list, which expires after 6 hours without an update; resuming the same task puts it back in force.
+- **End of the task**: `pulse-aidd tests-figes liberer` after its commit (`tache commencer` of the next task does it), by the orchestrating command only (the guardrail refuses both to sub-agents that write). `pulse-aidd realisation fin` also empties the frozen tests list, which expires after 6 hours without an update; resuming the same task puts it back in force.
 - **Commit**: the tests are part of the task's commit (`feat(T3): …`). Tests added alone, on existing code (`/pulse:test ecrire`): `test(T3): …` or `test: …`.

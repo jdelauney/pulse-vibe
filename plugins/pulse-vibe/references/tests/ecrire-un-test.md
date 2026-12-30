@@ -181,7 +181,7 @@ While writing:
 - [ ] Nominal case **and** refused cases.
 
 After:
-- [ ] Each test was seen failing for the right reason.
+- [ ] Each test was seen failing for the right reason (code still absent included).
 - [ ] The suite passes, in any order, and stays fast.
 - [ ] Business rules and critical journeys are covered (`tests/strategie.md` §3).
 - [ ] An unusual test scenario carries a comment explaining why.
