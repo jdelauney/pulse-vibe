@@ -69,7 +69,7 @@ Les lignes ajoutées et retirées de chaque fichier sont dans [final-fichiers.cs
 
 Publié le 30 décembre 2026 : `pulse` 0.91.0, `pulse-next` 0.76.0, `pulse-skills` 0.5.0, `pulseia` 0.47.0, étiquettes posées. Rien ne reste à faire pour cette livraison.
 
-## Suite : la conversation principale (30 décembre, branche `feat/moins-d-echanges`)
+## Suite : la conversation principale (30 décembre)
 
 La conversation principale renvoie environ 104 000 jetons à chaque échange. Le levier est donc le nombre d'échanges.
 
@@ -85,6 +85,8 @@ La conversation principale renvoie environ 104 000 jetons à chaque échange. Le
 - **Aucune relecture ni aucun agent retiré.** Séries M2 à M4 : 1 échec automatique et 1 refus du juge sur 32 essais (`relecture-experience`, `relecture-fabrique`), puis 4 sur 4 pour chacun dans M4.
 - **Limites** : l'écart entre 8,1 et 7,6 M tient dans la variation d'un essai à l'autre. Le composant d'affichage calcule encore souvent son total, constat que le relecteur rattrape.
 - **Reste** : le bloc de départ (46 000 jetons, 45 % de la conversation principale) vient surtout de Claude Code et des outils du poste.
+
+Publié le 30 décembre 2026 : `pulse` 0.92.0, `pulse-next` 0.77.0, `pulse-skills` 0.5.1, `pulseia` 0.48.0, étiquettes posées.
 
 Outils de mesure : `porteur.py` (jetons par origine), `cycles.py` (suite des agents et constats).
 
