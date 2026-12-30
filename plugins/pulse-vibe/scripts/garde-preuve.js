@@ -100,4 +100,4 @@ function evaluer(entree) {
   }
 }
 
-module.exports = { evaluer };
+module.exports = { evaluer, exigencesDe };

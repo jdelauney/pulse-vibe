@@ -16,9 +16,9 @@ These reviews start together: the security audit (§ 2), the simplicity review f
 
 ## 2. Run the audit
 
-Group by message: (1) this reference, `pulse-aidd secrets historique`, `git log`, `git diff --stat <départ>..HEAD`, `pulse-aidd modele in-progress.md`; (2) `in-progress.md` and all the Agents; (3) all the reports and the journal, then `git add` and `pulse-aidd verifier --index`; (4) the commit, with the reads of the next step.
+Group by message: (1) this reference and `pulse-aidd tache relire <US-XXX>`; (2) all the Agents; (3) all the reports, one Write each, then one command: `pulse-aidd tache noter <US-XXX> "<audit>" "<expérience>" "<simplicité>" && git add <rapports et plan> && pulse-aidd verifier --index && git commit …`, with the reads of the next step.
 
-First write `aidd_docs/tasks/in-progress.md` (« Pour reprendre : `/pulse:spirc <US de la portée>` »). Then the Agent tool with **`pulse:security-auditor`**, scope `realisation`: the project root, the implemented US and the paths of their documents (US, spec, plan), the commit `<départ>` (the one before the tasks' first commit: plan journal, `git log`), the `git diff --stat <départ>..HEAD` list, and the output of `pulse-aidd secrets historique` (names and types only, no value). The agent reads the checklist and the project's documents itself.
+`tache relire` writes `aidd_docs/tasks/in-progress.md` and gives `<départ>`, the changed files and the history's secrets. Then the Agent tool with **`pulse:security-auditor`**, scope `realisation`: the project root, the implemented US and the paths of their documents (US, spec, plan), the commit `<départ>` (the one before the tasks' first commit), the changed files, and the history's secrets (names and types only, no value). The agent reads the checklist and the project's documents itself.
 
 Agent unavailable (here and in § 2 bis and 2 ter): do its work yourself, **strictly** following `pulse-aidd agent security-auditor`, `pulse-aidd agent ux-reviewer` or `pulse-aidd agent simplicity-reviewer`, read-only, and say so.
 
@@ -57,7 +57,7 @@ Then hand the findings to implementation like review findings (Review rules; `pu
 | simplicity | the finding's own | `clean-code`, without changing what the user sees; the US's tests green (proof rerun) | `refactor(simplicite): …` | `pulse:simplicity-reviewer` |
 
 - At most two cycles; a ⛔ or a Critique that persists becomes a question for the user (autonomous mode: "Pending questions" of `/pulse:spirc`). Present a finding marked « ajout à décider » to the user first (same rule in autonomous mode); accepted, note it in « Ajouts proposés par Pulse » of the plan before the fix.
-- Add to the journal of each plan concerned a line « audit de sécurité de fin : <niveau>, <n> bloquant(s), <n> corrigé(s) · <chemin du rapport> » and, after each other review, « relecture de l'expérience de fin : <verdict>, <n> constat(s), <n> corrigé(s) · <chemin du rapport> » (likewise « relecture de la simplicité de fin : … »), committed with the reports (`docs: relectures de fin de <US>`).
+- Add to the journal of each plan concerned (`tache noter`) a line « audit de sécurité de fin : <niveau>, <n> bloquant(s), <n> corrigé(s) · <chemin du rapport> » and, after each other review, « relecture de l'expérience de fin : <verdict>, <n> constat(s), <n> corrigé(s) · <chemin du rapport> » (likewise « relecture de la simplicité de fin : … »), committed with the reports (`docs: relectures de fin de <US>`).
 
 ## 5. The burglar sheet and the actions to check
 

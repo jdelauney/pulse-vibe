@@ -69,7 +69,24 @@ Les lignes ajoutées et retirées de chaque fichier sont dans [final-fichiers.cs
 
 Publié le 30 décembre 2026 : `pulse` 0.91.0, `pulse-next` 0.76.0, `pulse-skills` 0.5.0, `pulseia` 0.47.0, étiquettes posées. Rien ne reste à faire pour cette livraison.
 
-Pour aller plus loin que −24 %, il reste la réalisation : sa conversation principale porte 55 à 77 % des jetons. La réduire demande moins de cycles de relecture ou moins d'agents, donc un choix de qualité qui revient à l'auteur.
+## Suite : la conversation principale (30 décembre, branche `feat/moins-d-echanges`)
+
+La conversation principale renvoie environ 104 000 jetons à chaque échange. Le levier est donc le nombre d'échanges.
+
+| `realisation-boucle` | Essais | Jetons en moyenne | Échanges |
+|---|---|---|---|
+| Version française `99acf1c4` | 2 | 10,0 M | |
+| pulse 0.91.0 (séries L19, L20, L22, FINAL) | 13 | 9,1 M | 62 |
+| Transitions regroupées (M1, M2) | 8 | 8,1 M | 57 |
+| Et causes de cycles inutiles corrigées (M3, M4) | 8 | 7,6 M (5,4 à 9,8) | 50 |
+
+- **`pulse-aidd tache`** réunit chaque transition d'une tâche en un appel : plan, marqueur, contrôles d'avant commit, fichiers préparés. Le commit reste une commande à part, avec ses garde-fous. `tests-figes figer` prépare aussi les fichiers et avance le marqueur pendant une réalisation.
+- **Cycles inutiles** : fausses alertes du `test-runner` (scénario d'une autre tâche, rouge dû au code absent), règles du relecteur données plus tôt à l'auteur, contradiction levée dans `composants.md`.
+- **Aucune relecture ni aucun agent retiré.** Séries M2 à M4 : 1 échec automatique et 1 refus du juge sur 32 essais (`relecture-experience`, `relecture-fabrique`), puis 4 sur 4 pour chacun dans M4.
+- **Limites** : l'écart entre 8,1 et 7,6 M tient dans la variation d'un essai à l'autre. Le composant d'affichage calcule encore souvent son total, constat que le relecteur rattrape.
+- **Reste** : le bloc de départ (46 000 jetons, 45 % de la conversation principale) vient surtout de Claude Code et des outils du poste.
+
+Outils de mesure : `porteur.py` (jetons par origine), `cycles.py` (suite des agents et constats).
 
 ## Refaire une mesure
 
