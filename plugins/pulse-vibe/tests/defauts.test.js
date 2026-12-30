@@ -81,7 +81,7 @@ test("fichier mauvais : chaque défaut trouvé, à sa ligne, avec sa gravité", 
     "🟠 12 commentaire d'historique : l'historique des changements reste dans Git",
   ]);
   assert.deepStrictEqual(constats(d, "src/app/page.tsx", MAUVAIS, { graves: true }).map((c) => c.gravite), ["🔴", "🔴", "🔴"]);
-  assert.match(constats(d, "src/app/page.tsx", MAUVAIS)[0].message, /à la place : Une couleur unie du texte/);
+  assert.match(constats(d, "src/app/page.tsx", MAUVAIS)[0].message, /à la place : One solid text color/);
 });
 
 test("fichier propre : rien à signaler (focus programmatique, anneau de focus, chaîne hors balise, dégradé de l'identité)", () => {

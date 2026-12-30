@@ -1,6 +1,6 @@
-### 1. Le contrat des limiteurs
+### 1. The limiters' contract
 
-Trois limiteurs savent compter : la base (par défaut), Redis (option) et la mémoire (tests). Ce sont trois classes interchangeables (patron Strategy) qui implémentent la même interface, placée dans `src/core/shared/` : la garde de l'étape 6 les utilise sans savoir lequel est choisi.
+Three limiters can count: the database (default), Redis (option) and memory (tests). They are three interchangeable classes (Strategy pattern) implementing the same interface, placed in `src/core/shared/`: the guard of step 6 uses them without knowing which one is chosen.
 
 <!-- fichier: src/core/shared/limiteur.port.ts -->
 ```ts

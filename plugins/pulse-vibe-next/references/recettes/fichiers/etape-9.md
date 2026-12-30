@@ -1,6 +1,6 @@
-### 9. Le téléchargement
+### 9. The download
 
-Le Route Handler lit la session hors du `try` (sans session, `utilisateurConnecte()` redirige vers `/connexion`, ce qu'un `catch` avalerait). Seule la signature, qui appelle le service, est protégée par `reponseErreur()`.
+The Route Handler reads the session outside the `try` (without a session, `utilisateurConnecte()` redirects to `/connexion`; a `catch` would swallow it). Only the signing (service call) is protected by `reponseErreur()`.
 
 <!-- fichier: app/api/fichiers/[id]/route.ts -->
 ```ts

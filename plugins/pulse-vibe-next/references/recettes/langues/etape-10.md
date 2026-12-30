@@ -1,6 +1,6 @@
-### 10. Le proxy : connexion et langues
+### 10. The proxy: login and languages
 
-Remplacer `proxy.ts` (à la racine). Le `matcher` couvre désormais toutes les pages (next-intl en a besoin) ; la liste `PAGES_CONNECTEES` reprend les lignes de l'ancien `matcher`, sans `/:path*` (ajouter `"/factures"`, `"/fichiers"`, `"/paiement"` quand ces recettes sont appliquées, et chaque page connectée ajoutée ensuite). La redirection vers la connexion passe en premier, dans la langue de l'adresse, et seulement à l'ouverture d'une page (GET). next-intl gère ensuite le préfixe, la détection de la langue et la réécriture vers `/[locale]/…`.
+Replace `proxy.ts` (at the root). The `matcher` now covers every page (next-intl needs it); the list `PAGES_CONNECTEES` takes the lines of the old `matcher`, without `/:path*` (add `"/factures"`, `"/fichiers"`, `"/paiement"` when these recipes are applied, and each logged-in page added later). The redirect to the login comes first, in the language of the address, and only when a page opens (GET). next-intl then handles the prefix, the language detection and the rewrite to `/[locale]/…`.
 
 <!-- fichier: proxy.ts -->
 ```ts
@@ -42,7 +42,7 @@ export const config = {
 ```
 
 
-Les pages connectées ont aussi une adresse avec la langue (`/en/compte`) : dans `next.config.ts`, ajouter à `cheminsPrives`, pour qu'aucun cache ne les garde, chaque ligne de `PAGES_CONNECTEES` précédée de `/:langue` et suivie de `/:path*` :
+The logged-in pages also have an address with the language (`/en/compte`): in `next.config.ts`, so that no cache keeps them, add to `cheminsPrives` each line of `PAGES_CONNECTEES` preceded by `/:langue` and followed by `/:path*`:
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts

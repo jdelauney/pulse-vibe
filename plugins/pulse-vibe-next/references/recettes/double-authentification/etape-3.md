@@ -1,6 +1,6 @@
-### 3. L'e-mail du code
+### 3. The code email
 
-Dans la classe `EmailsCompte` (`src/core/compte/emails-compte.rules.ts`, recette `email`), ajouter ce contenu. Le code figure dans le corps seulement : l'objet d'un e-mail s'affiche sur l'écran verrouillé d'un téléphone et dans les aperçus.
+In the `EmailsCompte` class (`src/core/compte/emails-compte.rules.ts`, `email` recipe), add this content. The code appears in the body only: an email subject shows on a phone's locked screen and in previews.
 
 <!-- ajout: src/core/compte/emails-compte.rules.ts après: export class EmailsCompte { -->
 ```ts

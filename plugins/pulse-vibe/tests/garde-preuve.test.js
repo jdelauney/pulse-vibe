@@ -58,6 +58,17 @@ test("rythme complet : preuve absente, périmée ou rouge → accord demandé ; 
   assert.match(commit(d).raison, /❌/);
 });
 
+test("les tests de l'US suffisent au commit d'une tâche ; toute la suite quand l'US est la dernière à finaliser", () => {
+  const d = projet("us");
+  ecrire(d, PLAN, "# Plan\n\n## Tâches\n\n- [~] **T3 – Facture**\n- [ ] **T4 – Export**\n");
+  prouver(d, "--portee", "us", "US-003");
+  assert.strictEqual(commit(d), null);
+  ecrire(d, PLAN, "# Plan\n\n## Tâches\n\n- [~] **T3 – Facture**\n");
+  assert.match(commit(d).raison, /toute la suite est due/);
+  prouver(d, "--portee", "us", "US-003");
+  assert.strictEqual(commit(d), null);
+});
+
 test("portée tâche : insuffisante, sauf filet limité noté au plan", () => {
   const d = projet("filet");
   prouver(d, "--portee", "tache", "tests.js");

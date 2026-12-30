@@ -1,4 +1,4 @@
-### 1. Les variables
+### 1. The variables
 
-Remplissez `STRIPE_SECRET_KEY` dans `.env` ; complétez `src/config/env.ts` et `.env.example`. `STRIPE_WEBHOOK_SECRET` vient à l'étape 11.
+Fill `STRIPE_SECRET_KEY` in `.env`; complete `src/config/env.ts` and `.env.example`. `STRIPE_WEBHOOK_SECRET` comes in step 11.
 

@@ -1,12 +1,12 @@
-# React dans la pile Next.js
+# React in the Next.js stack
 
-React 19.3 avec React Compiler, Next.js 16 (App Router, Cache Components). Le rôle de chaque composant (container, section, composite, élément) est dans « Architecture du code » § 4 ; le comportement vu par la personne dans `pulse-aidd qualite experience` ; l'apparence (thème, rôles de couleur, composants shadcn) dans `theme.md` et `/pulse:ui`. En cas de doute sur une API, lire `node_modules/next/dist/docs/` et la documentation officielle de React.
+React 19.3 with React Compiler, Next.js 16 (App Router, Cache Components). Each component's role (container, section, composite, element) is in "Code architecture" § 4; the behavior the user sees in `pulse-aidd qualite experience`; the appearance (theme, color roles, shadcn components) in `theme.md` and `/pulse:ui`. When in doubt about an API, read `node_modules/next/dist/docs/` and React's official documentation.
 
-Chaque règle part d'un réflexe du code généré : **par défaut**, ce qu'il produit ; **ici**, ce qu'il faut faire ; **parce que**, la raison.
+Each rule starts from a reflex of generated code (**reflex**), then says what to do (**here**) and why.
 
-## 1. Serveur par défaut, client au plus bas
+## 1. Server by default, client as low as possible
 
-Par défaut, `"use client"` se pose en tête de la page dès qu'un bouton réagit. Ici, la page, les containers qui lisent et les sections sans interaction restent des composants serveur ; `"use client"` va sur le plus petit composant qui a un état, un effet ou un gestionnaire d'événement, parce que tout ce qui est sous `"use client"` part dans le code envoyé au navigateur, et que les lectures de données ne peuvent plus s'y faire.
+Reflex: `"use client"` at the top of the page as soon as a button reacts. Here, the page, the containers that read and the sections without interaction stay server components; `"use client"` goes on the smallest component that has a state, an effect or an event handler, because everything under `"use client"` goes into the browser code, and data reads can no longer happen there.
 
 ```tsx
 // ✗ toute la page devient client pour un seul bouton
@@ -22,16 +22,16 @@ export default function PageFactures() {
 export function ArchiverFactureContainer({ id }: { id: string }) { /* useAction(archiverFacture), puis <BoutonArchiver surClic={…} /> de elements/ */ }
 ```
 
-Un composant serveur peut être passé en `children` à un composant client : il reste serveur.
+A server component can be passed as `children` to a client component: it stays server.
 
-## 2. État : au plus près, dérivé plutôt que copié
+## 2. State: as close as possible, derived rather than copied
 
-Par défaut, chaque valeur affichée reçoit son `useState`, et une prop est recopiée dans un état. Ici, parce que deux copies d'une même donnée finissent par se contredire :
+Reflex: a `useState` for each displayed value, and props copied into a state. Here, because two copies of the same data end up contradicting each other:
 
-- **Une valeur qui se calcule** (total, liste filtrée, libellé) se calcule pendant l'affichage, sans état : React Compiler évite le recalcul inutile.
-- **Une prop reste une prop** : un état initialisé depuis une prop ne suit plus ses changements.
-- **L'état vit dans le plus petit composant qui en a besoin** ; il remonte au parent commun seulement quand deux composants le partagent.
-- **État dans l'adresse avec nuqs** (filtres, tri, page, onglet) : il survit au rechargement et se partage par lien ; le composant client qui l'utilise est sous `<Suspense>`. **Zustand** seulement pour un état d'interface partagé entre composants clients sans lien direct. **TanStack Query** seulement pour un écran très interactif (rafraîchissement automatique, défilement infini), sous `<Suspense>`.
+- **A computable value** (total, filtered list, label) is computed while rendering, without state: React Compiler avoids needless recomputation.
+- **A prop stays a prop**: a state initialized from a prop no longer follows its changes.
+- **State lives in the smallest component that needs it**; it moves up to the common parent only when two components share it.
+- **State in the address with nuqs** (filters, sort, page, tab): it survives a reload and is shared by link; the client component that uses it is under `<Suspense>`. **Zustand** only for interface state shared between client components without a direct link. **TanStack Query** only for a very interactive screen (automatic refresh, infinite scroll), under `<Suspense>`.
 
 ```tsx
 // ✗ copie à synchroniser
@@ -42,17 +42,17 @@ useEffect(() => setTotal(totalCentimes(articles)), [articles]);
 const total = totalCentimes(articles);
 ```
 
-## 3. Effets : seulement pour parler à l'extérieur
+## 3. Effects: only to talk to the outside
 
-Par défaut, `useEffect` sert à tout. Ici, un effet synchronise le composant avec quelque chose **hors de React** (abonnement, minuterie, API du navigateur, bibliothèque non React), parce qu'un effet qui modifie un état provoque un second affichage, des valeurs fausses entre les deux, et des boucles difficiles à suivre.
+Reflex: `useEffect` for everything. Here, an effect synchronizes the component with something **outside React** (subscription, timer, browser API, non-React library), because an effect that changes a state causes a second render, wrong values in between, and loops that are hard to follow.
 
-| Réflexe | Ici |
+| Reflex | Here |
 |---|---|
-| Effet qui calcule une valeur depuis l'état ou les props | Calcul pendant l'affichage (§ 2) |
-| Effet qui réagit à un clic ou à un envoi (« quand `envoye` passe à vrai, afficher… ») | Le code va dans le gestionnaire de l'événement |
-| Effet qui remet un état à zéro quand une prop change | `key={id}` sur le composant : React le recrée avec un état neuf |
-| Effet qui lit des données au montage | Lecture côté serveur (container + query, sous `<Suspense>`) |
-| Effet qui prévient le parent d'un changement | Le parent passe un rappel (`onChange`), appelé dans l'événement |
+| Effect that computes a value from state or props | Computation while rendering (§ 2) |
+| Effect that reacts to a click or a submission ("when `envoye` becomes true, display…") | The code goes in the event handler |
+| Effect that resets a state when a prop changes | `key={id}` on the component: React recreates it with a fresh state |
+| Effect that reads data on mount | Server-side read (container + query, under `<Suspense>`) |
+| Effect that tells the parent about a change | The parent passes a callback (`onChange`), called in the event |
 
 ```tsx
 // ✗ remise à zéro par effet : un affichage avec l'ancien brouillon, puis un second
@@ -62,18 +62,18 @@ useEffect(() => setBrouillon(""), [factureId]);
 <FormulaireCommentaire key={factureId} factureId={factureId} />
 ```
 
-## 4. Mémoïsation : React Compiler s'en charge
+## 4. Memoization: React Compiler handles it
 
-Par défaut, `useMemo`, `useCallback` et `React.memo` s'ajoutent par précaution. Ici, React Compiler est actif : les composants restent simples, sans ces trois outils, parce qu'ajoutés sans mesure ils compliquent la lecture et ne gagnent rien. Une exception s'écrit avec sa raison en commentaire et la mesure qui la justifie (`/pulse:perf`).
+Reflex: precautionary `useMemo`, `useCallback` and `React.memo`. Here, React Compiler is active: components stay simple, without these three tools, because added without measuring they complicate reading and gain nothing. An exception is written with its reason in a comment and the measurement that justifies it (`/pulse:perf`).
 
-## 5. API des composants : composition avant les booléens
+## 5. Component API: composition before booleans
 
-Par défaut, un composant gagne une prop booléenne à chaque variante (`avecIcone`, `compact`, `sansBordure`), et elles finissent par se contredire. Ici, parce qu'un composant à dix booléens a des centaines de combinaisons jamais essayées :
+Reflex: one more boolean prop per variant (`avecIcone`, `compact`, `sansBordure`), until they contradict each other. Here, because a component with ten booleans has hundreds of combinations never tried:
 
-- **Contenu par `children`** (ou une prop par emplacement : `actions`, `titre`) plutôt qu'une prop par morceau de texte ou d'icône.
-- **Variantes par `cva`** (`variant: "defaut" | "danger"`), une seule prop qui choisit, plutôt que des booléens.
-- **Props typées et minimales** : le composant reçoit ce qu'il affiche (`facture`), pas tout l'objet de la page ; un rappel se nomme `onX` (`onArchiver`).
-- Un composant se définit **au niveau du module**, parce que défini dans un autre composant, il est recréé à chaque affichage et perd son état.
+- **Content through `children`** (or one prop per slot: `actions`, `titre`) rather than one prop per piece of text or icon.
+- **Variants through `cva`** (`variant: "defaut" | "danger"`), a single prop that chooses, rather than booleans.
+- **Typed, minimal props**: the component receives what it displays (`facture`), not the page's whole object; name a callback `onX` (`onArchiver`).
+- Define a component **at module level**: defined inside another component, it is recreated at each render and loses its state.
 
 ```tsx
 // ✗
@@ -82,23 +82,23 @@ Par défaut, un composant gagne une prop booléenne à chaque variante (`avecIco
 <CarteFacture facture={f} actions={<BoutonArchiver id={f.id} />} />
 ```
 
-## 6. HTML d'abord, ARIA ensuite
+## 6. HTML first, ARIA next
 
-Par défaut, un `<div onClick>` fait office de bouton et des attributs ARIA compensent. Ici, l'élément HTML qui porte déjà le rôle (`<button>`, `<a>`, `<label>`, `<ul>`, `<nav>`, titres dans l'ordre) vient d'abord, parce qu'il apporte le clavier, le focus et la lecture d'écran sans code en plus. ARIA complète seulement ce que le HTML ne dit pas (`aria-label` d'un bouton-icône, `aria-invalid`, zone d'annonce). Les composants shadcn sur Base UI le font déjà : les garder plutôt que les réécrire.
+Reflex: a `<div onClick>` as a button, with ARIA attributes to compensate. Here, the HTML element that already has the role (`<button>`, `<a>`, `<label>`, `<ul>`, `<nav>`, headings in order) comes first, because it brings keyboard, focus and screen reading without extra code. ARIA completes only what HTML does not say (`aria-label` of an icon button, `aria-invalid`, live region). shadcn components on Base UI already do it: keep them rather than rewriting them.
 
-Les composants shadcn se composent comme leur documentation le prévoit (`npx shadcn@latest docs <composant>`), parce qu'un assemblage fait main perd leurs liens d'accessibilité :
+Compose shadcn components as their documentation describes (`npx shadcn@latest docs <composant>`), because a handmade assembly loses their accessibility links:
 
-- **Champ** : `Field` contient `FieldLabel`, le contrôle, puis `FieldDescription` ou `FieldError` ; en erreur, `data-invalid` sur `Field` **et** `aria-invalid` sur le contrôle (recette `connexion`).
-- **Fenêtres** : `Dialog`, `AlertDialog`, `Sheet` et `Drawer` portent toujours leur titre (`DialogTitle`…), caché avec `sr-only` quand il ne doit pas se voir.
-- **Statut** (payée, en retard, brouillon) : un `Badge` et sa variante (`variant="destructive"`, `"secondary"`, `"outline"`) ; une couleur de rôle seulement si aucune variante ne convient.
-- **Mode sombre** : par les variables de `.dark` (`theme.md`, règle 3) ; aucune classe `dark:` hors de `src/components/ui/`.
+- **Field**: `Field` contains `FieldLabel`, the control, then `FieldDescription` or `FieldError`; in error, `data-invalid` on `Field` **and** `aria-invalid` on the control (recipe `connexion`).
+- **Windows**: `Dialog`, `AlertDialog`, `Sheet` and `Drawer` always carry their title (`DialogTitle`…), hidden with `sr-only` when it must not be seen.
+- **Status** (paid, overdue, draft): a `Badge` and its variant (`variant="destructive"`, `"secondary"`, `"outline"`); a role color only if no variant fits.
+- **Dark mode**: through the variables of `.dark` (`theme.md`, rule 3); no `dark:` class outside `src/components/ui/`.
 
-## 7. Checklist (implémentation et relecture)
+## 7. Checklist (implementation and review)
 
-- [ ] `"use client"` seulement sur le plus petit composant interactif ; pages, containers de lecture et sections sans interaction restent serveur.
-- [ ] Aucune valeur calculable gardée dans un état ; aucune prop recopiée dans un état ; état dans le plus petit composant qui en a besoin ; filtres, tri et page dans l'adresse (nuqs).
-- [ ] Chaque `useEffect` synchronise avec l'extérieur de React ; aucune remise à zéro ni réaction à un événement par effet (`key`, gestionnaire d'événement).
-- [ ] Ni `useMemo`, ni `useCallback`, ni `React.memo` sans raison écrite et mesure.
-- [ ] Variantes par `cva`, contenu par `children` ou emplacements nommés ; props typées et minimales ; composants définis au niveau du module.
-- [ ] Éléments HTML porteurs du rôle (bouton, lien, libellé, liste, titres) ; ARIA seulement en complément.
-- [ ] Composants shadcn composés comme prévu : `Field` complet avec `data-invalid` et `aria-invalid` en erreur, titre de chaque fenêtre, statut par `Badge`, aucune classe `dark:` hors de `src/components/ui/`.
+- [ ] `"use client"` only on the smallest interactive component; pages, reading containers and sections without interaction stay server.
+- [ ] No computable value kept in a state; no prop copied into a state; state in the smallest component that needs it; filters, sort and page in the address (nuqs).
+- [ ] Each `useEffect` synchronizes with something outside React; no reset or reaction to an event by effect (`key`, event handler).
+- [ ] No `useMemo`, `useCallback` or `React.memo` without a written reason and a measurement.
+- [ ] Variants through `cva`, content through `children` or named slots; typed, minimal props; components defined at module level.
+- [ ] HTML elements that carry the role (button, link, label, list, headings); ARIA only as a complement.
+- [ ] shadcn components composed as intended: complete `Field` with `data-invalid` and `aria-invalid` in error, a title on each window, status through `Badge`, no `dark:` class outside `src/components/ui/`.

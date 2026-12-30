@@ -1,99 +1,93 @@
-# Expérience de l'interface
+# Interface experience
 
-**Ce que vit la personne quand ça charge, quand c'est vide, quand ça rate.** Ces règles fixent le comportement et les mots de l'interface, quelle que soit la technologie. L'apparence de chaque état (couleurs, squelette, focus visible, durées) relève de `/pulse:ui` (`ui/regles-ui.md`, `ui/motifs.md`) ; la structure des composants (présentation, orchestration, état), de `qualite/composants.md`. Le composant réel de chaque règle vient de « Pile retenue » de `docs/technical.md`, ou des consignes du pack de pile.
+Behavior and wording of the interface. The look of each state (colors, skeleton, visible focus, durations) belongs to `/pulse:ui` (`ui/regles-ui.md`, `ui/motifs.md`); component structure, to `qualite/composants.md`. The real component for each rule comes from « Pile retenue » of `docs/technical.md`, or from the stack pack's instructions.
 
-Chaque règle part d'un réflexe fréquent du code généré : **par défaut**, ce qu'il produit ; **ici**, ce qu'on fait ; **parce que**, la raison, pour juger les cas limites.
+## 1. The states of each view
 
-## 1. Les états de chaque vue
+Each view that loads data plans its five states, chosen by orchestration and displayed by a presentation component.
 
-Par défaut, l'écran traite le cas où les données arrivent et sont là. Ici, chaque vue qui charge des données prévoit ses cinq états, choisis par l'orchestration et affichés par un composant de présentation, parce que la personne passe aussi par les autres.
-
-| État | Ce qu'on montre | Exemple |
+| State | What to show | Example |
 |---|---|---|
-| Chargement | La forme du contenu attendu (§ 3) | Trois lignes grises à la place des factures |
-| Vide | Pourquoi c'est vide, et l'action qui le remplit quand l'application la propose | « Aucune facture pour l'instant. » + bouton « Créer une facture » |
-| Erreur | Le message du § 2, et « Réessayer » | « Impossible de charger vos factures. Vérifiez votre connexion, puis réessayez. » |
-| Partiel | Ce qui a marché, et un message à l'endroit de ce qui manque | La liste s'affiche ; le bloc « Totaux du mois » dit qu'il n'a pas pu se calculer |
-| Succès | Le résultat à l'endroit de l'action, annoncé aux lecteurs d'écran | La ligne apparaît en tête de liste : « Facture F-2026-014 créée. » |
+| Loading | The shape of the expected content (§ 3) | Three gray lines in place of the invoices |
+| Empty | Why it is empty, and the action that fills it when the application offers it | « Aucune facture pour l'instant. » + button « Créer une facture » |
+| Error | The message of § 2, and « Réessayer » | « Impossible de charger vos factures. Vérifiez votre connexion, puis réessayez. » |
+| Partial | What worked, and a message where something is missing | The list shows; the « Totaux du mois » block says it could not be computed |
+| Success | The result where the action happened, announced to screen readers | The row appears at the top of the list: « Facture F-2026-014 créée. » |
 
-- **Deux vides différents** : « rien encore » invite à créer ; « aucun résultat pour ce filtre » rappelle le filtre et propose de l'effacer.
-- ✗ `SI items.length = 0 ALORS afficher icône` · ✓ `SI filtreActif ALORS « Aucune facture en retard. » + « Voir toutes les factures » SINON « Aucune facture pour l'instant. » + « Créer une facture »`
+- **Two different empties**: "nothing yet" invites to create; "no result for this filter" recalls the filter and offers to clear it.
+- ✗ `IF items.length = 0 THEN show icon` · ✓ `IF filterActive THEN « Aucune facture en retard. » + « Voir toutes les factures » ELSE « Aucune facture pour l'instant. » + « Créer une facture »`
 
-## 2. Messages d'erreur
+## 2. Error messages
 
-Par défaut, l'erreur s'affiche en « Une erreur est survenue. » Ici, un message dit **ce qui s'est passé**, **pourquoi** quand on le sait, et **quoi faire maintenant**, avec les mots de la personne, parce qu'un message vague la laisse sans issue et la fait recommencer à l'aveugle. Cause inconnue (erreur 500) : dire au moins quoi faire (« Une erreur est survenue, réessayez plus tard. »).
+A message says **what happened**, **why** when known, and **what to do now**, in the user's words. Unknown cause (error 500): at least say what to do (« Une erreur est survenue, réessayez plus tard. »).
 
 - ✗ « Erreur 413. » · ✗ « Une erreur est survenue. » · ✓ « Cette image pèse 14 Mo, au-delà de la limite de 10 Mo. Choisissez une image plus légère. »
-- **Une erreur par cause** : le module d'accès aux données renvoie un code par situation attendue (droit refusé, élément disparu, saisie refusée, service indisponible), et chaque code a son message. Le détail technique reste dans le journal (`qualite/clean-code.md` § 8, S11).
-- **L'erreur reste là où elle est née** : sous le champ pour une saisie, dans le bloc pour un bloc, en notification qui reste affichée jusqu'à sa fermeture pour une action.
-- La saisie et le travail de la personne sont **conservés** : après l'erreur, elle corrige et renvoie, sans rien retaper.
+- **One error per cause**: the data access module returns a code per expected situation (right refused, item gone, input refused, service unavailable), and each code has its message. The technical detail stays in the log (`qualite/clean-code.md` § 8, S11).
+- **The error stays where it was born**: under the field for an input, in the block for a block, as a notification that stays until closed for an action.
+- The user's input and work are **preserved**.
 
-## 3. Latence perçue
+## 3. Perceived latency
 
-Par défaut, chaque attente affiche une roue qui tourne, même pour 80 ms. Ici, l'attente se montre seulement quand elle se voit, parce qu'un indicateur qui clignote donne une impression de lenteur.
+Waiting shows only when it is noticeable: a flickering indicator feels slow.
 
-- **Sous 300 ms environ** : rien de plus que le bouton en état « en cours ». **Au-delà** : l'indicateur, avec un texte (« Envoi en cours… »). **Au-delà de 10 secondes** : dire où on en est (« Import : 120 lignes sur 450 »).
-- **Contenu structuré** (liste, fiche, tableau) : un squelette à la forme du contenu, plutôt qu'une roue au centre : rien ne saute à l'arrivée des données.
-- **Mise à jour optimiste** pour une action réversible et presque toujours réussie (cocher, renommer, ranger) : l'écran change tout de suite ; en cas d'échec, il revient à l'état d'avant et le dit. ✗ attendre la réponse du serveur pour cocher une case · ✓ la case se coche, et se décoche avec « La tâche n'a pas pu être enregistrée. Réessayez. » si le serveur refuse. Un paiement, un envoi de message ou une suppression attendent la réponse.
-- Le déclencheur d'une action est inactif pendant son traitement, puis réactivé quoi qu'il arrive : l'action part une seule fois.
+- **Under about 300 ms**: nothing more than the button in its "in progress" state. **Beyond**: the indicator, with a text (« Envoi en cours… »). **Beyond 10 seconds**: say how far it has got (« Import : 120 lignes sur 450 »).
+- **Structured content** (list, record, table): a skeleton in the shape of the content, rather than a spinner in the center.
+- **Optimistic update** for an action that is reversible and almost always succeeds (tick, rename, file): the screen changes at once; on failure, it returns to the previous state and says so (« La tâche n'a pas pu être enregistrée. Réessayez. »). A payment, a message being sent or a deletion wait for the response.
+- An action's trigger is inactive while it is processed, then re-enabled whatever happens.
 
-## 4. Annuler plutôt que confirmer
+## 4. Undo rather than confirm
 
-Par défaut, chaque action demande « Êtes-vous sûr ? ». Ici, une action **réversible** se fait tout de suite et propose « Annuler » quelques secondes (notification, `ui/motifs.md` § 1) ; la confirmation est réservée à l'action **destructrice et irréversible**, parce qu'une confirmation à chaque geste s'accepte sans la lire, et ne protège plus le jour où elle compte.
+A **reversible** action happens at once and offers « Annuler » for a few seconds (notification, `ui/motifs.md` § 1); confirmation is reserved for the **destructive and irreversible** action, because a confirmation at every step gets accepted unread.
 
-- ✗ « Êtes-vous sûr ? » [OK] [Annuler] avant d'archiver · ✓ archivage immédiat, « Facture archivée. » [Annuler]
-- Une confirmation **nomme l'objet** et porte le verbe de l'action sur son bouton : « Supprimer définitivement la facture F-2026-014 ? » [Supprimer la facture] [Garder la facture].
-- Une suppression qui peut se défaire (corbeille, suppression différée) est une action réversible : « Annuler », sans confirmation.
+- ✗ « Êtes-vous sûr ? » [OK] [Annuler] before archiving · ✓ immediate archiving, « Facture archivée. » [Annuler]
+- A confirmation **names the object** and carries the action's verb on its button: « Supprimer définitivement la facture F-2026-014 ? » [Supprimer la facture] [Garder la facture].
+- A deletion that can be undone (trash, deferred deletion) is a reversible action: « Annuler », without confirmation.
 
-## 5. Formulaires
+## 5. Forms
 
-Par défaut, la validation tombe d'un bloc à l'envoi, ou crie dès la première lettre tapée. Ici, parce que la personne a besoin d'un retour au bon moment, sans être interrompue :
+- **When to validate**: first on leaving a modified field, never during the first input. Once an error is shown or the form has been submitted a first time: on every keystroke, so that the error disappears as soon as the field is right. Always validate on the server too, with the same rules (S5).
+- **On refused submission**: focus goes to the first field in error; a long form also shows, at the top, the list of errors, each linked to its field.
+- **Nothing is lost**: input kept after a server refusal, a network cut or a step back in the journey.
+- **Submit button active**: on click, the form shows what is missing. It becomes inactive only during processing, or with the reason written next to it (« Acceptez les conditions pour continuer »).
+- Error message under the field, linked to it for screen readers, stating the rule (« 12 caractères au moins ») rather than « Champ invalide ».
+- Submit through the **form submission** (the Enter key works); suitable field types (email, phone, date) and autofill.
+- After a success: short message, form emptied, focus in the first field.
 
-- **Quand valider** : d'abord à la sortie d'un champ modifié, jamais pendant la première saisie (le texte qui apparaît et disparaît fait bouger le bouton sous le pointeur). Une fois une erreur affichée ou le formulaire envoyé une première fois : à chaque frappe, pour que l'erreur disparaisse dès que le champ est juste. Toujours valider aussi côté serveur, avec les mêmes règles (S5).
-- **À l'envoi refusé** : le focus va au premier champ en erreur ; un long formulaire affiche en plus, en tête, la liste des erreurs, chacune reliée à son champ.
-- **Rien ne se perd** : saisie gardée après un refus du serveur, une coupure du réseau ou un retour en arrière dans le parcours.
-- **Bouton d'envoi actif** : au clic, le formulaire montre ce qui manque. Il devient inactif seulement pendant le traitement, ou avec la raison écrite à côté (« Acceptez les conditions pour continuer »), parce qu'un bouton grisé sans explication ressemble à une panne.
-- Message d'erreur sous le champ, relié à lui pour les lecteurs d'écran, qui dit la règle (« 12 caractères au moins ») plutôt que « Champ invalide ».
-- Envoi par l'**envoi du formulaire** (la touche Entrée fonctionne) ; types de champ adaptés (e-mail, téléphone, date) et remplissage automatique.
-- Après un succès : message bref, formulaire vidé, focus dans le premier champ.
+## 6. Keyboard and focus
 
-## 6. Clavier et focus
+Everything can be done with the keyboard, in screen order.
 
-Par défaut, la souris est le seul chemin testé. Ici, tout se fait au clavier, dans l'ordre de l'écran, parce qu'une partie des personnes navigue ainsi.
+- Tab to move forward, Enter and Space to act, **Escape** to close a window, menu or panel.
+- **Modal window**: on opening, focus goes into the window (its first field, or its title) and stays there; on closing, it returns to the element that opened it.
+- **After an addition**, focus returns to the field; **after a deletion**, it goes to the next item (or the list); **after a screen change**, to its title.
+- Successes and errors go through an always-present announcement area (polite for a success, immediate for an error), filled with text.
+- Focus always visible; its look: `ui/regles-ui.md` § 7.
 
-- Tabulation pour avancer, Entrée et Espace pour agir, **Échap** pour fermer une fenêtre, un menu ou un panneau.
-- **Fenêtre modale** : à l'ouverture, le focus va dans la fenêtre (son premier champ, ou son titre) et y reste ; à la fermeture, il revient sur l'élément qui l'a ouverte.
-- **Après un ajout**, le focus revient dans le champ ; **après une suppression**, il va sur l'élément suivant (ou sur la liste) ; **après un changement d'écran**, sur son titre.
-- Succès et erreurs passent par une zone d'annonce toujours présente (polie pour un succès, immédiate pour une erreur), remplie avec du texte.
-- Focus toujours visible ; son apparence : `ui/regles-ui.md` § 7.
+## 7. Real data
 
-## 7. Données réelles
+The screen holds up with real data.
 
-Par défaut, l'écran est pensé avec trois éléments au nom court. Ici, il tient avec les vraies données, parce que ce sont elles qui cassent la mise en page le premier jour.
+- **0, 1, many**: the empty view (§ 1), a single item (« 1 facture », in the singular), and 1,000 items (pagination or loading in chunks, total count displayed).
+- **Long texts**: an 80-character name, a word without spaces, a long email address wrap or are cut with « … », the full text staying readable (on hover, on focus, or on opening).
+- **Languages**: a translation can be 30% longer than French; buttons and columns widen rather than cutting the text.
+- **Dates, numbers, amounts**: formatted by the platform's locale formatting tool (`Intl` in JavaScript), which knows each language's separators, spaces and order. ✗ `montant / 100 + " €"` · ✓ `new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(montant / 100)` → « 1 234,50 € ». Relative dates when they help (« il y a 3 minutes »), full date on hover.
+- The dummy data of mockups and tests contains these cases.
 
-- **0, 1, beaucoup** : la vue vide (§ 1), un seul élément (« 1 facture », accordé au singulier), et 1 000 éléments (pagination ou chargement par morceaux, nombre total affiché).
-- **Textes longs** : un nom de 80 caractères, un mot sans espace, une adresse e-mail longue passent à la ligne ou se coupent avec « … », le texte entier restant lisible (au survol, au focus, ou à l'ouverture).
-- **Langues** : une traduction peut être 30 % plus longue que le français ; les boutons et les colonnes s'élargissent plutôt que de couper le texte.
-- **Dates, nombres, montants** : mis en forme par l'outil de mise en forme selon la langue de la plateforme (`Intl` en JavaScript), qui connaît les séparateurs, les espaces et l'ordre de chaque langue. ✗ `montant / 100 + " €"` · ✓ `new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(montant / 100)` → « 1 234,50 € ». Dates relatives quand elles aident (« il y a 3 minutes »), date complète au survol.
-- Les données fictives des maquettes et des tests contiennent ces cas.
+## 8. Interface wording
 
-## 8. Les mots de l'interface
+- **Button = verb + object**: « Enregistrer le projet », « Envoyer la facture », never « OK », « Valider » or « Soumettre » alone; in a confirmation, the button repeats the action (§ 4).
+- **One word per thing, everywhere**: that of the glossary (`aidd_docs/memory/glossary.md`) and of « Mots de l'interface » in `docs/voix.md`; a « facture » does not become a « note » elsewhere.
+- **Precise success**: « Facture envoyée à Marie Durand. » rather than « Opération réussie. »
+- **Tone**: that of `docs/voix.md`; without this file, « vous » form, short sentences, clear, direct and warm tone.
 
-Par défaut, les boutons disent « OK », « Valider », « Soumettre », et le même objet change de nom d'un écran à l'autre. Ici, parce que la personne lit les mots pour savoir ce qui va se passer :
+## 9. Checklist (implementation and final review)
 
-- **Bouton = verbe + objet** : « Enregistrer le projet », « Envoyer la facture » ; dans une confirmation, le bouton reprend l'action (§ 4).
-- **Un mot par chose, partout** : celui du glossaire (`aidd_docs/memory/glossary.md`) et de « Mots de l'interface » dans `docs/voix.md` ; une « facture » ne devient pas une « note » ailleurs.
-- **Succès précis** : « Facture envoyée à Marie Durand. » plutôt que « Opération réussie. »
-- **Ton** : celui de `docs/voix.md` ; sans ce fichier, vouvoiement, phrases courtes, ton clair, direct et chaleureux.
-
-## 9. Checklist (implémentation et relecture de fin)
-
-- [ ] Chaque vue qui charge des données a ses états chargement, vide, erreur, partiel (si plusieurs sources) et succès ; le vide explique et propose l'action qui existe ; le vide d'un filtre propose de l'effacer.
-- [ ] Chaque message d'erreur dit ce qui s'est passé et quoi faire, à l'endroit concerné ; un code par situation attendue ; aucun message générique seul.
-- [ ] La saisie et le travail de la personne restent en place après une erreur.
-- [ ] Indicateur d'attente au-delà de 300 ms environ, squelette pour un contenu structuré, mise à jour optimiste (avec retour en arrière) pour les actions réversibles fréquentes ; déclencheur inactif pendant le traitement.
-- [ ] Action réversible : « Annuler » plutôt qu'une confirmation ; confirmation seulement pour l'irréversible, qui nomme l'objet, avec le verbe sur le bouton.
-- [ ] Formulaires : validation à la sortie du champ, puis en direct après une erreur ou un premier envoi ; focus sur le premier champ en erreur ; bouton inactif seulement pendant le traitement ou avec sa raison écrite.
-- [ ] Tout se fait au clavier ; Échap ferme ; focus géré à l'ouverture et à la fermeture des fenêtres, après un ajout, une suppression, un changement d'écran ; messages annoncés.
-- [ ] Vues vérifiées avec 0, 1 et beaucoup d'éléments, un nom très long ; dates, nombres et montants mis en forme selon la langue.
-- [ ] Boutons en verbe + objet ; mots du glossaire et de `docs/voix.md`, identiques sur tous les écrans ; ton de `docs/voix.md`.
+- [ ] Each view that loads data has its loading, empty, error, partial (if several sources) and success states; the empty state explains and offers the action that exists; a filter's empty state offers to clear it.
+- [ ] Each error message says what happened and what to do, at the place concerned; one code per expected situation; no generic message alone.
+- [ ] The user's input and work stay in place after an error.
+- [ ] Waiting indicator beyond about 300 ms, skeleton for structured content, optimistic update (with rollback) for frequent reversible actions; trigger inactive during processing.
+- [ ] Reversible action: « Annuler » rather than a confirmation; confirmation only for the irreversible, naming the object, with the verb on the button.
+- [ ] Forms: validation on leaving the field, then live after an error or a first submission; focus on the first field in error; button inactive only during processing or with its reason written.
+- [ ] Everything can be done with the keyboard; Escape closes; focus managed when windows open and close, after an addition, a deletion, a screen change; messages announced.
+- [ ] Views checked with 0, 1 and many items, a very long name; dates, numbers and amounts formatted for the language.
+- [ ] Buttons as verb + object; words from the glossary and `docs/voix.md`, identical on all screens; tone of `docs/voix.md`.

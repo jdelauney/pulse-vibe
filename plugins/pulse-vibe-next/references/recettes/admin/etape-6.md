@@ -1,13 +1,13 @@
-### 6. Le renvoi rapide et le cache
+### 6. The quick redirect and the cache
 
-Dans `proxy.ts`, si la recette `langues` ou `csp-stricte` est appliquée : ajouter `"/admin"` à `PAGES_CONNECTEES`. Sinon, ajouter `/admin` au `matcher`, en gardant les lignes des autres recettes :
+In `proxy.ts`, if the `langues` or `csp-stricte` recipe is applied: add `"/admin"` to `PAGES_CONNECTEES`. Otherwise, add `/admin` to the `matcher`, keeping the other recipes' lines:
 
 <!-- remplacer-ligne: proxy.ts début: matcher: [ -->
 ```ts
   matcher: ["/compte/:path*", "/admin/:path*"],
 ```
 
-Les pages d'administration dépendent de la session : dans `next.config.ts`, les ajouter à `cheminsPrives` (aucun cache ne les garde) :
+Administration pages depend on the session: in `next.config.ts`, add them to `cheminsPrives` (no cache keeps them):
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts

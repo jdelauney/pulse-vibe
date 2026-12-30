@@ -1,6 +1,6 @@
-### 1. Le layout racine
+### 1. The root layout
 
-`metadataBase` complète les adresses relatives (adresse officielle, image de partage) ; le modèle de titre ajoute le nom du site aux pages enfants. Les deux sont déjà dans le squelette.
+`metadataBase` completes relative addresses (official address, sharing image); the title template adds the site name to child pages. Both are already in the skeleton.
 
 ```tsx
 // app/layout.tsx (extrait : imports et metadata)

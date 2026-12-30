@@ -1,6 +1,6 @@
-### 3. La table et la migration
+### 3. The table and the migration
 
-Une ligne par règle et par identifiant : adresse IP, compte ou empreinte d'adresse e-mail. `drizzle.config.ts` lit déjà `src/db/*/*.table.ts`.
+One row per rule and identifier: IP address, account or email address fingerprint. `drizzle.config.ts` already reads `src/db/*/*.table.ts`.
 
 <!-- fichier: src/db/limite/limite.table.ts base: neon,postgres -->
 ```ts
@@ -19,7 +19,7 @@ export const limites = pgTable(
 );
 ```
 
-Base MariaDB : clé en `varchar` (une clé primaire a une longueur), début en UTC à la milliseconde (`datetime`).
+MariaDB database: key in `varchar` (a primary key has a length), start in UTC to the millisecond (`datetime`).
 
 <!-- fichier: src/db/limite/limite.table.ts base: mariadb -->
 ```ts
@@ -44,7 +44,7 @@ export const limites = mysqlTable(
 );
 ```
 
-Générez la migration, relisez le fichier SQL créé dans `drizzle/`, puis appliquez-la (les adresses de la base de développement sont dans `.env`) :
+Generate the migration, review the SQL file created in `drizzle/`, then apply it:
 
 ```bash
 npm run db:generate

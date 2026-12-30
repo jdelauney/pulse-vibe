@@ -1,6 +1,6 @@
-### 3. Le client d'action « admin »
+### 3. The admin action client
 
-Dans `src/lib/safe-action.ts`, ajouter les imports :
+In `src/lib/safe-action.ts`, add the imports:
 
 <!-- ajout: src/lib/safe-action.ts après: import { enTetesDeSession, getAuth } from "@src/adapters/auth/auth.adapter"; -->
 ```ts
@@ -8,7 +8,7 @@ import { env } from "@src/config/env";
 import { estAdministrateur } from "@src/core/compte/administration.rules";
 ```
 
-Puis, à la fin du fichier :
+Then, at the end of the file:
 
 <!-- ajout: src/lib/safe-action.ts -->
 ```ts
@@ -38,10 +38,10 @@ export const actionAdmin = actionPublique.use(async ({ next }) => {
 });
 ```
 
-Comme `actionConnectee`, `actionAdmin` relit la session : une action envoyée hors de l'écran (outil, script) passe par la même vérification.
+Like `actionConnectee`, `actionAdmin` rereads the session: an action sent from outside the screen (tool, script) goes through the same check.
 
 
-Déclarer ce client d'action au test de sécurité du projet (déjà fait dans un projet créé avec pulse-next 0.74.0 ou plus récent) :
+Declare this action client in the project's security test (already done in a project created with pulse-next 0.74.0 or later):
 
 <!-- remplacer-ligne: tests/helpers/motifs-securite.mjs début: /^(actionPublique -->
 ```js

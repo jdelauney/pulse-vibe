@@ -1,4 +1,4 @@
-### 8. Mettre en ligne
+### 8. Go live
 
-Ajouter `ADMIN_EMAILS` aux réglages de l'hébergeur, avec les seules vraies adresses (jamais celle des tests), puis redéployer. Sans cette variable, personne n'administre le site en ligne.
+Add `ADMIN_EMAILS` to the host's settings, with only the real addresses (never the test one), then redeploy. Without this variable, nobody administers the live site.
 

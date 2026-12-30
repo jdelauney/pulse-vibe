@@ -1,6 +1,6 @@
-### 5. Le repository
+### 5. The repository
 
-Le repository porte toute la lecture et l'écriture des factures en base. Chaque requête commence par la **condition de propriété** (`utilisateurId`) : une personne ne lit et n'écrit que ses propres factures. La classe implémente le port du métier (`DrizzleFactureRepository implements FactureRepository`) et reçoit la base par le constructeur : `getDb()` dans l'application, `creerBaseDeTest()` dans les tests. `inserer`, appelée par le use-case, renvoie l'entité `Facture` ; `lister`, qui sert seulement l'affichage, renvoie des objets simples (`FactureVue`).
+The repository holds all database reads and writes of invoices. Every query starts with the **ownership condition** (`utilisateurId`): a user reads and writes only their own invoices. The class implements the core's port (`DrizzleFactureRepository implements FactureRepository`) and receives the database through the constructor: `getDb()` in the application, `creerBaseDeTest()` in the tests. `inserer`, called by the use case, returns the entity `Facture`; `lister`, used only for display, returns plain objects (`FactureVue`).
 
 <!-- fichier: src/db/factures/facture.repository.ts -->
 ```ts
@@ -95,7 +95,7 @@ export class DrizzleFactureRepository implements FactureRepository {
 }
 ```
 
-Base MariaDB : `like` à la place de `ilike` (la comparaison de MariaDB ignore déjà les majuscules et les accents). Une insertion n'y rend pas la ligne créée : `inserer` tire l'identifiant, puis relit la facture.
+MariaDB database: `like` instead of `ilike` (MariaDB comparison already ignores case and accents). An insert does not return the created row: `inserer` generates the identifier, then reads the invoice back.
 
 <!-- remplacer-ligne: src/db/factures/facture.repository.ts début: import { and, asc, desc, eq, ilike, type SQL } from "drizzle-orm"; base: mariadb -->
 ```ts
@@ -124,5 +124,5 @@ import { and, asc, desc, eq, like, type SQL } from "drizzle-orm";
   }
 ```
 
-`implements FactureRepository` : TypeScript vérifie que la classe fournit toutes les méthodes du port.
+`implements FactureRepository`: TypeScript checks that the class provides every method of the port.
 

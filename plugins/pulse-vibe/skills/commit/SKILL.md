@@ -3,119 +3,120 @@ description: Enregistrer une version dans Git - un sujet par commit, message cla
 argument-hint: "[push] [\"message\"] (facultatifs)"
 disable-model-invocation: true
 model: sonnet
-allowed-tools: Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte commit --partie *) Bash(pulse-aidd etape pr --sans-communes) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(git status *) Bash(git diff *) Bash(git add *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd menage) Bash(pulse-aidd menage ecarter *) Bash(pulse-aidd menage garder *) Bash(pulse-aidd secrets historique *) Bash(git commit -m *) Bash(git log *) Bash(git rev-parse *) Bash(git branch --show-current) Bash(git branch --list *) Bash(git branch -r *) Bash(git branch --merged*) Bash(git symbolic-ref *) Bash(git switch -c *) Bash(git switch feat/*) Bash(git switch main) Bash(git switch master) Bash(gh auth status*) Bash(gh pr view*) Bash(gh pr create --draft *) Bash(gh pr ready*) Bash(glab auth status*) Bash(glab mr view*) Bash(glab mr create --draft *) Bash(glab mr update --ready*) Bash(git worktree list*) Bash(git worktree add *) Bash(git merge --abort) EnterWorktree ExitWorktree Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(git remote -v) Bash(git remote get-url *) Bash(git fetch origin) Bash(pulse-aidd revue *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier-plan *) Edit(./README.md)
+allowed-tools: Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte commit --partie *) Bash(pulse-aidd etape pr --sans-communes) Bash(pulse-aidd avant-commit) Bash(pulse-aidd avant-commit --sans-textes) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(git status *) Bash(git diff *) Bash(git add *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd menage) Bash(pulse-aidd menage ecarter *) Bash(pulse-aidd menage garder *) Bash(pulse-aidd secrets historique *) Bash(git commit -m *) Bash(git log *) Bash(git rev-parse *) Bash(git branch --show-current) Bash(git branch --list *) Bash(git branch -r *) Bash(git branch --merged*) Bash(git symbolic-ref *) Bash(git switch -c *) Bash(git switch feat/*) Bash(git switch main) Bash(git switch master) Bash(gh auth status*) Bash(gh pr view*) Bash(gh pr create --draft *) Bash(gh pr ready*) Bash(glab auth status*) Bash(glab mr view*) Bash(glab mr create --draft *) Bash(glab mr update --ready*) Bash(git worktree list*) Bash(git worktree add *) Bash(git merge --abort) EnterWorktree ExitWorktree Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(git remote -v) Bash(git remote get-url *) Bash(git fetch origin) Bash(pulse-aidd revue *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier-plan *) Edit(./README.md)
 ---
 
-# /pulse:commit – Enregistrer une version
+# /pulse:commit – Save a version
 
-## Objectif
+## Goal
 
-Enregistrer l'état actuel du projet dans l'historique Git. Une phrase d'explication : « Un commit est une photo datée de votre projet, avec une légende. On peut toujours revenir à une photo précédente, avec `/pulse:annuler`. »
+Save the current state of the project in the Git history. Explain: « Un commit est une photo datée de votre projet, avec une légende. On peut toujours revenir à une photo précédente, avec `/pulse:annuler`. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte commit` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte commit` and read its whole output, saved file included) and the "Git conventions" (same place) throughout the command.
 
-Appliquer aussi les « Conventions Git » (chargées en fin de fichier, dans « Références de la commande ») pendant toute la commande.
+## Context
 
-## Contexte
+Arguments: `$ARGUMENTS` — if the **first word** is `push`, push the branch after the commit; the rest, if any, is the message proposed by the user. Anywhere else, the word `push` is part of the message: `/pulse:commit "ajoute le bouton push"` commits without pushing.
 
-Arguments : `$ARGUMENTS` — si le **premier mot** est `push`, envoyer la branche après le commit ; le reste, s'il y en a, est le message proposé par la personne. Placé ailleurs, le mot `push` fait partie du message : `/pulse:commit "ajoute le bouton push"` enregistre sans envoyer.
+ID of this session: `${CLAUDE_SESSION_ID}` (pass it to `pulse-aidd sessions` when leaving a worktree).
 
-Identifiant de cette session : `${CLAUDE_SESSION_ID}` (à passer à `pulse-aidd sessions` si l'on sort d'un worktree).
+### Prerequisites
 
-### Prérequis
+- A Git repository; otherwise suggest `/pulse:init`.
+- Changes to commit; otherwise say everything is already saved and, with `push`, offer to send unsent commits.
 
-- Le dossier doit être un dépôt Git (`git rev-parse --is-inside-work-tree`). Sinon, proposer `/pulse:init`.
-- Il doit y avoir des modifications (`git status --short`). Sinon, dire que tout est déjà enregistré ; avec `push`, si des commits restent à envoyer, proposer de les envoyer.
+## Process
 
-## Processus
+Group the calls of the steps below by message, in this order:
 
-### 1. Contrôles de sécurité
+1. `pulse-aidd avant-commit` (Git state, `[~]` tasks with their `revue`, `docs/technical.md`; when needed, `.gitignore` template, `readme-projet.md`, `docs/brief.md`; in a loop, `--sans-textes` except for the last task) and `pulse-aidd menage`. Don't rerun or reread what they show. Stop if `reprendre` says so.
+2. Per task, `pulse-aidd verifier-plan <US-XXX> --apres <Tn>`; Read the plan, every changed file and, for the last task, `README.md` if present.
+3. All edits (plan, `README.md`, `.gitignore`).
+4. Proof: `preuve etat`; if step 3 changed more than the plan, its rerun directly.
+5. Two messages per subject: `git add` + `verifier --index` (calls of one message run in order), then `git commit` + `git log`.
 
-- Vérifier que `.gitignore` existe et exclut le fichier local de secrets (celui de « Secrets et variables d'environnement » de `docs/technical.md`, à défaut `.env`). Sinon, et seulement dans ce cas, lancer `pulse-aidd modele gitignore.template`, en ajouter les lignes et expliquer pourquoi.
-- Vérifier que `git status` ne montre aucun fichier d'environnement local (seul `.env.example` peut y figurer).
+### 1. Security checks
 
-Le contrôle des clés et des règles du projet se fait à l'enregistrement (étape 6). S'il refuse, expliquer pourquoi c'est une protection, corriger, puis recommencer.
+- `.gitignore` exists and excludes the local secrets file (the one in « Secrets et variables d'environnement » of `docs/technical.md`, `.env` by default). Otherwise, and only then, run `pulse-aidd modele gitignore.template`, add its lines and explain why.
+- `git status` shows no local environment file (only `.env.example` may appear).
 
-### 2. Vérifier que la tâche a été relue et testée
+Keys and project rules are checked at commit time (step 6).
 
-Ce contrôle porte sur les tâches `[~]` des plans (`aidd_docs/tasks/*/PLAN-SPEC-US-*.md`) concernées par ce commit : celles dont les fichiers en font partie (sujets triés au § 3 ; appelé par `/pulse:spirc` : la tâche en cours). Pour chacune, lancer `pulse-aidd revue <Tn>` (plusieurs tâches : `pulse-aidd revue T3 T4`) et suivre sa ligne `reprendre` :
+### 2. Check that the task was reviewed and tested
 
-- `commit` : la tâche est relue, vérifiée et testée par la personne (ou son test est reporté au test groupé du mode autonome) : continuer. En rythme complet : `pulse-aidd preuve etat --exiger suite` (filet limité noté au journal du plan : sans `--exiger suite`, sauf pour la dernière tâche de l'US hors `/pulse:spirc` ; si « Construire » existe et que la tâche touche une page, une route ou la configuration : ajouter `--exiger construction`). Preuve à jour ✅ : continuer ; périmée, aucune ou portée insuffisante : la relance indiquée, une fois (outil Bash : `timeout` 600000, ou en arrière-plan si elle le dit) ; à jour ❌ : s'arrêter, dire les échecs et proposer de taper `/pulse:review <Tn>`.
-- `examen` (aucun rapport), appelé par `/pulse:spirc` en rythme rapide : continuer ; toute l'US sera relue à la fin, la remarque du journal vaut « rythme rapide · relecture de l'US à la fin ».
-- `examen` (aucun rapport), dans les autres cas : demander (AskUserQuestion) « Cette tâche attend encore sa relecture. » → « Lancer la relecture d'abord (Recommandé) » / « Enregistrer quand même ». Relecture d'abord : s'arrêter et proposer de taper `/pulse:review <Tn>`. Enregistrer quand même : la ligne de journal de la tâche porte la remarque « enregistrée sans relecture, à la demande de la personne ».
-- `test` : la relecture est faite, le test par la personne manque encore. Enregistrer seulement une tâche testée : s'arrêter, le dire en une phrase (« Votre test de T3 manque encore : c'est lui qui confirme que la tâche fonctionne. ») et proposer de taper `/pulse:review <Tn>`, qui reprend directement au test.
-- `correction` ou `aide` : le dernier rapport n'est pas validé (constats à corriger, ou test non concluant). S'arrêter, le dire en une phrase, et proposer de taper `/pulse:review <Tn>` (`/pulse:get-help` pour `aide`).
-- `aucune` (la tâche n'est dans aucun plan) : le dire et demander de quelle tâche il s'agit.
+This check covers the `[~]` tasks of the plans (`aidd_docs/tasks/*/PLAN-SPEC-US-*.md`) concerned by this commit: those whose files are part of it (subjects sorted in § 3; called by `/pulse:spirc`: the current task). For each one, run `pulse-aidd revue <Tn>` (several tasks: `pulse-aidd revue T3 T4`) and follow its `reprendre` line:
 
-Un commit sans tâche concernée (`docs:`, `chore:`, la mémoire, une correction sans rapport avec la tâche) s'enregistre toujours : une tâche `[~]` qui attend encore son test est seulement signalée en une ligne (« T3 attend encore votre test. »).
+- `commit`: the task is reviewed, verified and tested by the user (or its test is postponed to the grouped test of autonomous mode). At full pace: `pulse-aidd preuve etat --exiger us <US-XXX>` (limited net noted in the plan journal: without `--exiger us`, except for the last task of the US outside `/pulse:spirc`; if « Construire » exists and the task touches a page, a route or the configuration: add `--exiger construction`). Proof up to date ✅: continue; stale, missing or insufficient scope: the rerun it indicates, once (Bash tool: `timeout` 600000, or in the background if it says so); up to date ❌: stop, state the failures and suggest typing `/pulse:review <Tn>`.
+- `examen` (no report), called by `/pulse:spirc` at fast pace: continue; the whole US will be reviewed at the end, the journal remark is « rythme rapide · relecture de l'US à la fin ».
+- `examen` (no report), in all other cases: ask (AskUserQuestion) « Cette tâche attend encore sa relecture. » → « Lancer la relecture d'abord (Recommandé) » / « Enregistrer quand même ». Review first: stop and suggest typing `/pulse:review <Tn>`. Commit anyway: the task's journal line carries the remark « enregistrée sans relecture, à la demande de la personne ».
+- `test`: the user's test is still missing. Commit only a tested task: stop, say it in one sentence (« Votre test de T3 manque encore : c'est lui qui confirme que la tâche fonctionne. ») and suggest typing `/pulse:review <Tn>`, which resumes directly at the test.
+- `correction` or `aide`: the last report is not validated (findings to fix, or inconclusive test). Stop, say it in one sentence, and suggest typing `/pulse:review <Tn>` (`/pulse:get-help` for `aide`).
+- `aucune` (the task is in no plan): say so and ask which task it is.
 
-### 3. Trier les modifications par sujet
+A commit with no task concerned (`docs:`, `chore:`, the memory, a fix unrelated to the task) always goes through: a `[~]` task still waiting for its test is only reported in one line (« T3 attend encore votre test. »).
 
-Lire `git status --short` et `git diff --stat` (et `git diff --cached --stat` pour ce qui est déjà préparé), puis regrouper les fichiers par sujet (Conventions Git § 1) : la tâche en cours (fichiers listés par la tâche et ceux qu'elle a créés), la mémoire du projet, un autre changement sans rapport…
+### 3. Sort the changes by subject
 
-- **Un seul sujet** : continuer avec ces fichiers.
-- **Plusieurs sujets** : les montrer en quelques lignes (sujet → fichiers) et proposer un commit par sujet (AskUserQuestion : « Un commit par sujet (Recommandé) » / « Tout dans un seul commit » / « Seulement la tâche, le reste plus tard »). Traiter ensuite les sujets **un par un** : étapes 4 à 6 pour chacun.
-- La personne a déjà préparé des fichiers (`git add`) : garder sa sélection, et demander avant d'en ajouter d'autres.
-- Un fichier modifié que ni la tâche ni la personne n'expliquent : le signaler et le laisser de côté par défaut.
-- **Appelé par `/pulse:spirc`** (une tâche à la fois) : le sujet est la tâche. Enregistrer directement ses fichiers et ceux de la mémoire acceptés pour ce commit ; signaler en une ligne les autres fichiers, laissés de côté.
+From `avant-commit` (`modifications`, `deja-prepare`), group files by subject (Git conventions § 1): current task (files it lists or created), project memory, unrelated change…
 
-### 4. Préparer le message
+- **Several subjects**: show them in a few lines (subject → files) and propose one commit per subject (AskUserQuestion: « Un commit par sujet (Recommandé) » / « Tout dans un seul commit » / « Seulement la tâche, le reste plus tard »). Then handle the subjects **one by one**: steps 4 to 6 for each.
+- Files already staged by the user (`git add`): keep that selection and ask before adding others.
+- Changed file explained by neither the task nor the user: report it and leave it out by default.
+- **Called by `/pulse:spirc`** (one task at a time): the subject is the task, with the memory files accepted for this commit; report the other files, left out, in one line.
 
-Suivre « Le message » des Conventions Git : `<type>(<Tâche>): <description>`, impératif, minuscules, sans point final, 72 caractères au plus ; un corps qui dit **pourquoi** seulement si la raison est peu évidente ; `Réf. : <US>` quand la tâche se rattache à une US (lue dans son plan ou sa spec). Expliquer les types la première fois.
+### 4. Prepare the message
 
-Hors tâche en cours, omettre la parenthèse ou mettre une zone courte. Si la personne a proposé un message, partir du sien, l'ajuster à la convention et le lui dire.
+Follow "The message" of the Git conventions; `Réf. : <US>` when the task belongs to a US (read in its plan or spec). Explain types once. If the user proposed a message, start from it, fit it to the convention and say so.
 
-### 5. Mettre à jour le plan
+### 5. Update the plan
 
-Pour chaque tâche `[~]` concernée par ce commit, lancer d'abord `pulse-aidd verifier-plan <US-XXX> --apres <Tn>` : chaque écart justifié (fichier modifié non prévu, fichier prévu intact) s'écrit dans la ligne « Fichiers » de la tâche et dans la remarque du journal (« écart : … ») ; un écart sans raison se signale à la personne avant d'enregistrer. Puis passer la tâche à `[x]` dans son plan (`aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md`) et ajouter une ligne au tableau « Journal » de ce plan (date, tâche, message, remarque). La remarque suit « Garder la trace » des règles de réalisation : mode autonome (lu dans la ligne `Mode` du rapport), test reporté ou non concluant, constats laissés sans correction, relecture absente. Le plan fait partie des fichiers de ce commit.
+For each `[~]` task concerned by this commit, first read its deviations: each justified deviation (unplanned file changed, planned file untouched) is written in the task's « Fichiers » line and in the journal remark (« écart : … »); a deviation without a reason is reported to the user before committing. Then set the task to `[x]` in its plan and add a line to that plan's « Journal » table (date, task, message, remark per "Keep a record": autonomous mode is read in the report's `Mode` line). The plan is one of this commit's files.
 
-**Dernière tâche du plan** : compléter `README.md` (`pulse-aidd reference readme-projet.md`, § 5), dans ce commit.
+**Last task of the plan**: complete `README.md` (`pulse-aidd reference readme-projet.md`, § 5), in this commit and before step 4's proof: written after it, it makes it outdated.
 
-**Fichiers restés sans raison** : lancer ensuite `pulse-aidd menage`. Chaque `a-confirmer` (apparu pendant la réalisation, hors du plan) reste hors du commit. Poser une seule question pour tous (AskUserQuestion, chaque fichier nommé avec ce qu'il semble être) : « Les mettre de côté, récupérables 7 jours (Recommandé) » (`pulse-aidd menage ecarter <fichiers>`) / « Les garder » (`pulse-aidd menage garder <fichiers>`), « Les garder » recommandé si `cite-par` dépasse 0. En mode autonome, cette question attend le test groupé.
+**Files left without a reason**: read `menage`. Each `a-confirmer` (appeared during the implementation, outside the plan) stays out of the commit. Commit first, whatever the answer. Then ask a single question for all of them (AskUserQuestion, each file named with what it seems to be): « Les mettre de côté, récupérables 7 jours (Recommandé) » (`pulse-aidd menage ecarter <fichiers>`) / « Les garder » (`pulse-aidd menage garder <fichiers>`), « Les garder » recommended if `cite-par` exceeds 0. In autonomous mode, this question waits for the grouped test.
 
-### 6. Enregistrer
+### 6. Commit
 
-- Montrer les fichiers de ce commit et le message.
-- `git add <fichiers du sujet>` (nommer chaque fichier, plutôt que `git add -A`, tant que d'autres sujets restent), puis `pulse-aidd verifier --index` (clés et règles du projet dans les fichiers préparés ; un ❌ suit « Quand un contrôle refuse le commit »), puis `git commit` avec le message (corps et `Réf.` compris), sous la forme `git commit -m "<sujet>" -m "<corps>"`.
-- **Commit refusé par un contrôle** : appliquer « Quand un contrôle refuse le commit » des Conventions Git (correction mécanique dans les fichiers de ce commit, 3 essais au plus, sinon s'arrêter et expliquer ; jamais `--no-verify`).
-- Afficher `git log --oneline -3` et expliquer la première ligne (identifiant court + message).
+- Show this commit's files and message.
+- `git add <fichiers du sujet>`, then `pulse-aidd verifier --index` (keys and project rules in the staged files; a ❌ follows "When a check refuses the commit"), then `git commit` with the message (body and `Réf.` included), as `git commit -m "<sujet>" -m "<corps>"`.
+- **Commit refused by a check**: explain why it is a protection and apply "When a check refuses the commit" of the Git conventions.
+- Show `git log --oneline -3` and explain its first line.
 
-### 7. Envoyer
+### 7. Send
 
-- **Commit d'une tâche** : appliquer « 2. Envoyer après chaque tâche enregistrée » de la référence « L'envoi du travail », selon la ligne « Envoi » de son plan. Si un dépôt distant existe et que cette ligne vaut encore « à choisir » : appliquer d'abord le § 1 de cette référence (le choix est écrit dans le plan et enregistré au commit suivant ; en mode PR, sur la branche principale, les commits non envoyés se déplacent sur la branche de l'US comme le prévoit l'étape **pr**, section B.1).
-- **Autre commit** (documents, mémoire…) : envoyer seulement avec `push`.
-- Branche courante : `git branch --show-current`. Dépôt distant absent (`git remote -v` vide) : garder le commit en local ; avec `push`, proposer `/pulse:init` pour en relier un (ou `/pulse:deploy`).
-- Annoncer en une phrase : « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant. » Puis `git push` (première fois pour cette branche : `git push -u origin <branche>`). Envoi refusé : Conventions Git § 4.
-- Envoi sur la branche principale d'un site déjà en ligne (« Adresses » de `CLAUDE.md`) : dire aussi dans l'annonce que l'envoi met le site à jour si le déploiement automatique est en place (règle commune 17) ; hors d'une boucle de `/pulse:spirc` ou de `/pulse:implement`, proposer ensuite `/pulse:deploy`, qui vérifie la nouvelle version en ligne.
+- **Commit of a task**: apply "2. Send after each committed task" of "Sending the work". If a remote repository exists and the plan's « Envoi » line is still « à choisir »: first apply its § 1 (the choice is saved in the next commit; in PR mode, on the main branch, unsent commits move to the US branch as the **pr** step provides, section B.1).
+- **Other commit** (documents, memory…): send only with `push`.
+- Current branch: `git branch --show-current`. No remote repository (`git remote -v` empty): keep the commit local; with `push`, suggest `/pulse:init` to link one (or `/pulse:deploy`).
+- Announce in one sentence: « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant. » Then `git push`. Push refused: Git conventions § 4.
+- Push to the main branch of a site already live (« Adresses » of `CLAUDE.md`): also say in the announcement that the push updates the site if automatic deployment is in place (common rule 17); outside a `/pulse:spirc` or `/pulse:implement` loop, then suggest `/pulse:deploy`, which checks the new version online.
 
-### 8. Compte rendu
+### 8. Summary
 
-En deux lignes : identifiant court et message de chaque commit, nombre de fichiers, corrections faites après un refus, résultat de l'envoi (« envoyé sur `<branche>` » ou « resté en local »).
+In two lines: short ID and message of each commit, file count, fixes made after a refusal, push result (« envoyé sur `<branche>` » or « resté en local »).
 
-### Suite
+### Next
 
-- S'il reste des tâches dans le plan : prochaine étape recommandée `/pulse:spirc <US-XXX>` (la suite du plan s'enchaîne), ou, pour avancer pas à pas, `/pulse:implement <US-XXX> <tâche suivante>`.
-- Si ce commit termine le plan hors de `/pulse:spirc` (tâches menées une à une) : la sécurité se contrôle une fois, maintenant ; prochaine étape recommandée `/pulse:security`, puis la suite ci-dessous.
-- Si le plan est terminé et que son « Envoi » est **version parallèle** (ou **PR**, dans un plan plus ancien) : appliquer « 3. Fin du plan, en mode PR » de la référence « L'envoi du travail ». Plan terminé sur une **branche de travail** autre que la branche principale : prochaine étape `/pulse:pr`, pour proposer la fusion.
-- Si le plan est terminé et que des US attendent encore leur spec : prochaine étape `/pulse:spec <US-XXX suivante du parcours>`.
-- Si toutes les US Indispensables (le MVP) sont terminées, si la tâche suivante est « Mettre en ligne… », ou si le plan est terminé et envoyé sur la branche principale d'un site en ligne : prochaine étape `/pulse:deploy` (vérification en ligne).
-- Si le commit a été fait **dans un worktree** (`git rev-parse --git-dir` différent de `git rev-parse --git-common-dir`) et que le plan de l'US est terminé : appliquer « 3. Terminer : rassembler le travail » de la référence worktree (`pulse-aidd reference worktree-dossier.md`).
-- Si le site est déjà en ligne et que cette version reste en local : prochaine étape `/pulse:deploy` (il envoie, puis vérifie la version en ligne).
+- Tasks remain in the plan: recommended next step `/pulse:spirc <US-XXX>` (the rest of the plan runs on) or, to go step by step, `/pulse:implement <US-XXX> <tâche suivante>`.
+- This commit finishes the plan outside `/pulse:spirc` (tasks done one at a time): security is checked once, now; recommended next step `/pulse:security`, then what follows below.
+- The plan is finished, in PR mode: apply "3. End of the plan, in PR mode" of "Sending the work". Plan finished on a **work branch** other than the main branch: next step `/pulse:pr`, to propose the merge.
+- The plan is finished and US still wait for their spec: next step `/pulse:spec <US-XXX suivante du parcours>`.
+- All the « Indispensable » US are finished, the next task is « Mettre en ligne… », or the plan is finished and sent to the main branch of a live site: next step `/pulse:deploy` (online check).
+- Commit made **in a worktree** (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`) and US plan finished: apply "3. Finish: bring the work together" of `pulse-aidd reference worktree-dossier.md`.
+- The site is already live and this version stays local: next step `/pulse:deploy` (it sends, then checks the version online).
 
-Terminer avec le bloc de fin de commande.
+End with the end-of-command block.
 
-## Exemples
+## Examples
 
-- `/pulse:commit` : vos modifications triées par sujet et le message proposé ; la version enregistrée apparaît ensuite avec son identifiant court.
-- `/pulse:commit push` : la même chose, puis l'envoi sur le dépôt distant, après votre accord.
-- `/pulse:commit` pour une tâche que vous n'avez pas encore testée : la commande s'arrête et propose `/pulse:review T3`, qui reprend à votre test.
+- `/pulse:commit`: the user's changes sorted by subject and the proposed message; the saved version then appears with its short ID.
+- `/pulse:commit push`: the same, then the push to the remote repository, after the user's approval.
+- `/pulse:commit` for a task the user has not tested yet: the command stops and suggests `/pulse:review T3`, which resumes at their test.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte commit --partie 1`
 
 !`pulse-aidd contexte commit --partie 2`
-
-Ce contexte contient aussi « Conventions Git » et « L'envoi du travail » ; les autres modèles et références se lancent à l'étape qui les cite. Si ce contexte est absent, lancer `pulse-aidd contexte commit` et lire sa sortie en entier, fichier enregistré compris.

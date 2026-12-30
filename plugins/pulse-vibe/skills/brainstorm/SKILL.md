@@ -5,122 +5,111 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte brainstorm) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd memoire) Bash(pulse-aidd verifier-brief) Bash(pulse-aidd pile reference *) Bash(pulse-aidd travail-fini) Bash(pulse-aidd pile contexte *) Read Glob Grep Write(docs/brief.md) Edit(docs/brief.md) Write(aidd_docs/tasks/in-progress.md) Edit(aidd_docs/tasks/in-progress.md) Write(aidd_docs/memory/**) Edit(aidd_docs/memory/**) Edit(./CLAUDE.md) Write(docs/lexique.md) Edit(docs/lexique.md)
 ---
 
-# /pulse:brainstorm – Du besoin au brief
+# /pulse:brainstorm – From the need to the brief
 
-## Objectif
+## Goal
 
-Arriver à une **compréhension partagée** de l'idée, où tout est dit explicitement, puis l'écrire :
+Reach a **shared understanding** of the idea, then write it down:
 
-- `docs/brief.md` : l'idée racontée **en mots simples**, sous forme d'histoire (domain storytelling) ;
-- `aidd_docs/memory/glossary.md` : les mots du métier, tranchés et définis, **au fil de l'entretien** ;
-- les décisions prises, dans la mémoire (une ligne, ou un fichier de décision si elle remplit les 3 conditions).
+- `docs/brief.md`: the idea told **in simple words**, as a story (domain storytelling);
+- `aidd_docs/memory/glossary.md`: the business words, **as the interview goes**;
+- the decisions made, in the memory (one line, or a decision file if it meets the 3 conditions).
 
-Parler du **métier** : la technique (base de données, framework, écrans détaillés) viendra plus tard.
+Talk about the **business**: technical matters (database, framework, detailed screens) come later.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte brainstorm` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Appliquer de même les « Règles de la mémoire projet » (même endroit).
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte brainstorm` and read its whole output, saved file included) throughout the command. Likewise apply the "Project memory rules" (same place).
 
-### Les principes de l'entretien
+### Interview principles
 
-Appliquer « Penser avant d'écrire » (chargé en fin de fichier, dans « Références de la commande ») : les branches marquées **clé** ci-dessous se posent en question clé (réponse libre, exemples, reformuler et confronter) ; les autres en rondes à choix.
+Apply "Think before writing" (same place): ask the branches marked **key** below as key questions (free-form answer, examples, rephrase and challenge); the others in multiple-choice rounds.
 
-Rédiger toutes les réponses et les livrables en français. Vouvoyer la personne.
+#### 1. A decision tree, explored in rounds
 
-#### 1. Un arbre de décisions, parcouru par rondes
+Treat each decision as a branch. Some depend on others (discuss cancellations once you know who books). The **frontier** is every question whose prerequisites are settled.
 
-Treat each decision as a branch. Some depend on others (discuss cancellations once you know who books). The frontier includes every question whose prerequisites the answers have already settled.
-
-- Use the frontier for one round. Ask key questions first, one per message, with free-form answers. Then ask secondary questions in one AskUserQuestion call (up to 4). If more remain, prioritize the most consequential and defer the rest to the next round.
-- Les questions secondaires suivent la règle commune 5 ; la description de la réponse recommandée dit pourquoi. La personne peut toujours écrire sa propre réponse.
+- One round = the frontier: key questions first, one per message, then the secondary questions in one AskUserQuestion call. If more than 4 remain, ask the most consequential and defer the rest to the next round.
+- Secondary questions follow common rule 5; the recommended answer's description says why.
 - If a question depends on another question in this round, defer it to the next round.
-- Après chaque ronde : **reformuler en 1 ou 2 lignes** ce qui est décidé (« ✔ Décidé : … »), recalculer la frontière, puis poser la ronde suivante.
-- Afficher la progression en une ligne : « Ronde 3 · encore environ 2 sujets à éclaircir ».
+- After each round: **rephrase in 1 or 2 lines** what is decided (« ✔ Décidé : … »), show progress in one line (« Ronde 3 · encore environ 2 sujets à éclaircir »), recompute the frontier, then ask the next round.
 
 Adapt these typical starting branches to the answers.
 
-| Ronde typique | Branches |
+| Typical round | Branches |
 |---|---|
-| 1 | **clé** l'idée en une phrase (si l'argument est vide) · **clé** les acteurs · **clé** comment ça se passe aujourd'hui et ce qui coince · **clé** ce qui ferait dire « ça m'aide vraiment » dans un mois |
-| 2 | **la validation de l'histoire** (premier jet, voir § 3) · les contraintes connues (données personnelles, délai) |
-| 3 et + | les zones d'ombre révélées par l'histoire : **clé** la règle métier centrale, puis règles secondaires, cas limites, mots ambigus |
+| 1 | **key** the idea in one sentence (if the argument is empty) · **key** the actors · **key** how it works today and what gets stuck · **key** what would make them say « ça m'aide vraiment » in a month |
+| 2 | **validation of the story** (first draft, see § 3) · known constraints (personal data, deadline) |
+| 3 and + | the grey areas the story reveals: **key** the central business rule, then secondary rules, edge cases, ambiguous words |
 
-**Travail en cours** : après chaque ronde ou question clé, mettre à jour `aidd_docs/tasks/in-progress.md` (règle commune 16) avec les décisions prises, les mots tranchés et la prochaine question. L'effacer (`pulse-aidd travail-fini`) après l'écriture du brief.
+**Work in progress**: after each round or key question, update `aidd_docs/tasks/in-progress.md` (common rule 16) with the decisions made, the words decided and the next question. Delete it (`pulse-aidd travail-fini`) after writing the brief.
 
-#### 2. Chercher avant de demander
+#### 2. Search before asking
 
-- **Chercher d'abord dans les fichiers ; demander à la personne le reste.** Avant chaque ronde, consulter ce qui existe : `docs/`, `aidd_docs/memory/` (surtout `glossary.md` et `project.md`), et le code s'il y en a. Dans un projet qui contient déjà du code, confier la recherche au sous-agent **`pulse:explorer`** et continuer pendant sa recherche : seules les questions qui dépendent de sa réponse sont reportées.
-- **S'en tenir à la complexité qu'elle a mentionnée.** Si la personne n'a jamais parlé de comptes utilisateurs, l'histoire n'en contient pas ; poser la question est permis, la décision lui revient.
+- Before each round, consult what exists: `docs/`, `aidd_docs/memory/` (above all `glossary.md` and `project.md`), and the code if any; ask the user for the rest. In a project that already contains code, hand the search to the **`pulse:explorer`** subagent and continue meanwhile: defer only the questions that depend on its answer.
+- **Keep to the complexity the user mentioned.** If they never spoke of user accounts, the story contains none; you may ask.
 
-#### 3. L'histoire (domain storytelling)
+#### 3. The story (domain storytelling)
 
-Dès que l'idée, les acteurs et la situation actuelle sont connus, **rédiger un premier jet** (5 à 12 lignes) :
-`Il était une fois **{{Nom}}**, {{ce que c'est}}…` puis des puces `L'acteur → action → objet`, avec des sous-puces pour les précisions. Utiliser des exemples fictifs et plausibles (noms, objets et situations du métier de la personne).
+As soon as the idea, the actors and the current situation are known, **write a first draft** (5 to 12 lines):
+`Il était une fois **{{Nom}}**, {{ce que c'est}}…` then bullets `L'acteur → action → objet`, with sub-bullets for details. Use fictional, plausible examples (names, objects and situations from the user's trade).
 
-La validation de l'histoire est une question de la ronde suivante : « Est-ce bien ça ? » → « Oui, c'est ça (Recommandé) » / « Il manque quelque chose » / « Quelque chose est faux ». Relever ensuite dans l'histoire les **zones d'ombre** qui changent le comportement de l'outil : ce sont les branches des rondes suivantes.
+Validating the story is a question of the next round: « Est-ce bien ça ? » → « Oui, c'est ça (Recommandé) » / « Il manque quelque chose » / « Quelque chose est faux ». Then pick out of the story the **grey areas** that change the tool's behavior: the branches of the following rounds.
 
-#### 4. Les mots du métier (glossaire vivant)
+#### 4. The business words (living glossary)
 
-- **Confronter au glossaire** : si la personne emploie un mot dans un autre sens que celui de `glossary.md`, le signaler aussitôt. « Votre glossaire définit "<mot>" comme X, mais vous semblez parler de Y. Lequel est le bon ? »
-- **Préciser les mots flous** : quand un mot est vague ou sert à deux choses, proposer un terme précis. « Vous dites "<mot>" : <sens A>, ou <sens B> ? »
-- **Tester avec des scénarios concrets** : inventer des cas limites réalistes qui obligent à préciser les frontières. « <Un acteur> fait <une action>, puis l'annule juste avant <l'échéance> : que se passe-t-il ? »
-- **Écrire au fil de l'eau** : dès qu'un mot est tranché, l'ajouter ou le corriger dans `aidd_docs/memory/glossary.md` (format des règles de la mémoire). Le dire en une ligne : « 📖 Ajouté au glossaire : **<mot>**. »
+- **Check against the glossary**: if the user uses a word in another sense than `glossary.md`, point it out at once. « Votre glossaire définit "<mot>" comme X, mais vous semblez parler de Y. Lequel est le bon ? »
+- **Sharpen vague words**: when a word is vague or serves two things, propose a precise term. « Vous dites "<mot>" : <sens A>, ou <sens B> ? »
+- **Test with concrete scenarios**: invent realistic edge cases that force the boundaries to be defined. « <Un acteur> fait <une action>, puis l'annule juste avant <l'échéance> : que se passe-t-il ? »
+- **Write as you go**: as soon as a word is decided, add or correct it in `aidd_docs/memory/glossary.md` (format of the memory rules; file missing: create it from `pulse-aidd modele aidd-memory-glossary.md`, run when writing the first word). Say so in one line: « 📖 Ajouté au glossaire : **<mot>**. »
 
-#### 5. Les décisions
+#### 5. Decisions
 
-Quand une réponse tranche une question structurante, la noter dans la liste des décisions (§ « Fin de l'entretien ») ; proposer un **fichier de décision** (modèle « décision (ADR) ») seulement si les 3 conditions des règles de la mémoire sont réunies.
+When an answer settles a structuring question, note it in the decision list (§ "End of the interview"); propose a **decision file** only if the 3 conditions of the memory rules are met (template: `pulse-aidd modele aidd-memory-decision.md`, run when writing the file).
 
-#### 6. Garder la personne à l'aise
+#### 6. Keep the user at ease
 
-- Employer des mots simples. Une question technique qui surgit est notée pour `/pulse:spec`, qui la posera.
-- **Après la 4ᵉ ronde**, ajouter à la ronde une question : « On continue d'approfondir ? » → « Continuer (Recommandé) » s'il reste des branches structurantes, ou « Rédiger le brief maintenant » ; les sujets restants deviennent alors des **questions ouvertes** du brief.
+- Use simple words. Note any technical question that comes up for `/pulse:spec`, which will ask it.
+- **After the 4th round**, add a question to the round: « On continue d'approfondir ? » → « Continuer (Recommandé) » if structuring branches remain, or « Rédiger le brief maintenant »; the remaining topics then become « Questions ouvertes » of the brief.
 
-## Contexte
+## Context
 
-Idée reçue en argument (facultative) : `$ARGUMENTS`
+Idea received as argument (optional): `$ARGUMENTS`
 
-### Prérequis
+### Prerequisites
 
-- Si `CLAUDE.md` n'existe pas : proposer `/pulse:init` d'abord. Si la personne préfère continuer, l'accepter et créer `aidd_docs/memory/glossary.md` avec son modèle quand le premier mot est tranché.
-- Si `docs/brief.md` existe : demander s'il faut le **compléter** ou **repartir de zéro**. Pour compléter, partir des « Questions ouvertes » du brief existant.
-- **Documents de départ** (en argument, ou `docs/depart/`) : appliquer `pulse-aidd reference documents-depart.md` ; demander seulement ce que ces documents ne disent pas.
+- If `CLAUDE.md` does not exist: suggest `/pulse:init` first. If the user prefers to continue, accept.
+- If `docs/brief.md` exists: ask whether to **complete** it or **start from scratch**. To complete, start from the existing brief's « Questions ouvertes ».
+- **Starting documents** (as argument, or `docs/depart/`): apply `pulse-aidd reference documents-depart.md`; ask only for what these documents do not say.
 
-## Rôle
+## Process
 
-La conversation principale mène l'entretien et écrit le brief, le glossaire et la mémoire ; les décisions appartiennent à la personne.
+### End of the interview
 
-- `pulse:explorer` : dans un projet qui contient déjà du code, cherche dans les fichiers pendant que l'entretien continue (voir « 2. Chercher avant de demander »).
+The interview is over when **the frontier is empty** or when the user chooses to stop.
 
-## Processus
+1. Present a short **recap**: the summary sentence, the story, the decisions made (« ✔ … »), the words added to the glossary, the questions still open.
+2. **Summary sentence**: write it yourself from the validated story (for whom, what problem, what the tool changes), in the user's words, and show it in the recap; reuse as is a sentence already given by the argument. When showing the recap, run `pulse-aidd modele brief.md` in the same message. Then ask (AskUserQuestion): « Rédiger le brief (Recommandé) » / « Je veux corriger quelque chose ».
 
-### Fin de l'entretien
+### Write
 
-L'entretien est terminé quand **la frontière est vide** (toutes les branches visitées, tout dit explicitement) ou quand la personne choisit de s'arrêter.
+1. Write `docs/brief.md` from its template: the summary sentence, the problem, the actors, the validated story, the decisions (« Décidé par vous » / « Proposé par Pulse, accepté »), the « Hypothèses à vérifier », the questions still open (checkboxes), what success looks like. For vocabulary, the brief **refers to the glossary**.
+2. Check that `aidd_docs/memory/glossary.md` contains every decided word.
+3. Memory: complete the « Vision » section of `aidd_docs/memory/project.md` (summary, target audience, main problem) and add one line per structuring decision under « Décisions importantes », in the decision format of the memory rules (date, « Pourquoi : », source). Show these lines before writing them.
+4. Update the description of « Résumé du projet » in `CLAUDE.md` if it still contains `{{…}}`.
+5. Run `pulse-aidd memoire` so that the next session loads the glossary.
 
-1. Présenter un **récapitulatif** court : la phrase de synthèse, l'histoire, les décisions prises (« ✔ … »), les mots ajoutés au glossaire, les questions restées ouvertes.
-2. **Phrase de synthèse** : l'écrire soi-même à partir de l'histoire validée (pour qui, quel problème, ce que l'outil change), avec les mots de la personne, et la montrer dans le récapitulatif ; une phrase déjà donnée par l'argument se reprend telle quelle. Puis demander (AskUserQuestion) : « Rédiger le brief (Recommandé) » / « Je veux corriger quelque chose ».
+### Validate
 
-### Rédiger
+Run `pulse-aidd verifier-brief`: state each finding in one sentence, with its consequence. Show the summary sentence and the story. Ask for validation (AskUserQuestion: « Valider » / « Modifier quelque chose »). « Modifier quelque chose »: correct, then ask for validation again. Put the points left aside in « Questions ouvertes ».
 
-1. Remplir le modèle `docs/brief.md` et écrire `docs/brief.md` : la phrase de synthèse, le problème, les acteurs, l'histoire validée, les décisions (« Décidé par vous » / « Proposé par Pulse, accepté »), les hypothèses à vérifier, les questions encore ouvertes (cases à cocher), la réussite. Pour le vocabulaire, le brief **renvoie au glossaire**.
-2. Vérifier que `aidd_docs/memory/glossary.md` contient tous les mots tranchés.
-3. Mémoire : compléter la section « Vision » de `aidd_docs/memory/project.md` (résumé, public cible, problème principal) et ajouter une ligne par décision structurante dans « Décisions importantes », au format des décisions des règles de la mémoire (date, « Pourquoi : », source). Montrer ces lignes avant de les écrire.
-4. Mettre à jour la description de « Résumé du projet » dans `CLAUDE.md` si elle contient encore `{{…}}`.
-5. Lancer `pulse-aidd memoire` pour que la prochaine session charge le glossaire.
+Finish with the end-of-command block. Next step: `/pulse:prd`, to decide what goes into the first version.
 
-### Valider
+## Examples
 
-Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence. Montrer la phrase de synthèse et l'histoire. Demander une validation (AskUserQuestion : « Valider » / « Modifier quelque chose »). « Modifier quelque chose » : corriger, puis redemander la validation. Mettre les points laissés de côté dans « Questions ouvertes ».
+- `/pulse:brainstorm "réserver un créneau chez mon coiffeur"`: questions in small series, a first story of the idea to validate, then `docs/brief.md` written with the user's approval.
+- `/pulse:brainstorm` when `docs/brief.md` exists: the question « compléter ou repartir de zéro ? », then the interview resumes on the questions left open.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:prd`, pour décider de ce qui entre dans la première version.
-
-## Exemples
-
-- `/pulse:brainstorm "réserver un créneau chez mon coiffeur"` : des questions par petites séries, une première histoire de votre idée à valider, puis `docs/brief.md` écrit avec votre accord.
-- `/pulse:brainstorm` alors que `docs/brief.md` existe : la question « compléter ou repartir de zéro ? », puis l'entretien reprend sur les questions restées ouvertes.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte brainstorm`
-
-Ce contexte contient aussi « Penser avant d'écrire », « Règles de la mémoire projet », « Modèle : docs/brief.md », « Modèle : aidd_docs/memory/glossary.md » et « Modèle : décision (ADR) » ; la référence des documents de départ (`pulse-aidd reference documents-depart.md`) se lance à l'étape qui la cite. Si ce contexte est absent, lancer `pulse-aidd contexte brainstorm` et lire sa sortie en entier, fichier enregistré compris.

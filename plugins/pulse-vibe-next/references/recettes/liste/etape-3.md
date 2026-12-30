@@ -1,6 +1,6 @@
-### 3. Les aides techniques génériques
+### 3. Generic technical helpers
 
-Pagination, affichage des montants et des dates, erreurs de formulaire : des fonctions sans état ni règle métier, communes à toutes les listes du projet, dans `src/lib/helpers/<catégorie>/`.
+Pagination, display of amounts and dates, form errors: functions without state or business rule, common to all lists of the project, in `src/lib/helpers/<catégorie>/`.
 
 <!-- fichier: src/lib/helpers/pagination/pagination.ts -->
 ```ts

@@ -1,6 +1,6 @@
-### 6. Les constantes, le schéma Zod et les filtres
+### 6. The constants, the Zod schema and the filters
 
-Les libellés affichés et la taille de page appartiennent à l'écran : ils vont dans `constants/`.
+The displayed labels and the page size belong to the screen: they go in `constants/`.
 
 <!-- fichier: src/features/factures/constants/factures.ts -->
 ```ts
@@ -33,7 +33,7 @@ export const CHAMPS_FACTURE = ["client", "montant"] as const;
 export type ChampFacture = (typeof CHAMPS_FACTURE)[number];
 ```
 
-`erreur-messages.ts` donne un message à chaque code d'erreur du métier : un code sans message fait échouer `npm run typecheck`.
+`erreur-messages.ts` gives a message to each core error code: a code without a message fails `npm run typecheck`.
 
 <!-- fichier: src/features/factures/constants/erreur-messages.ts -->
 ```ts
@@ -45,7 +45,7 @@ export const MESSAGES_FACTURE: Record<ErreurFacture, string> = {
 };
 ```
 
-Le formulaire et l'action valident avec **le même** schéma, qui réutilise la classe de règles du métier (`ReglesMontantFacture`). Le montant reste une saisie en euros ; le use-case le convertit en centimes.
+The form and the action validate with **the same** schema, which reuses the core's rules class (`ReglesMontantFacture`). The amount stays an input in euros; the use case converts it to cents.
 
 <!-- fichier: src/features/factures/schemas/facture.schema.ts -->
 ```ts
@@ -78,7 +78,7 @@ export const creerFactureSchema = z.object({
 export type CreerFactureEntree = z.input<typeof creerFactureSchema>;
 ```
 
-Un seul fichier décrit les paramètres de l'adresse. Il importe depuis `nuqs/server`, utilisable **côté serveur et côté client**.
+A single file describes the URL parameters. It imports from `nuqs/server`, usable **on both the server and the client**; an import from `nuqs` breaks the server build.
 
 <!-- fichier: src/features/factures/schemas/filtres.schema.ts -->
 ```ts

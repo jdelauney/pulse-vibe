@@ -1,10 +1,10 @@
-### 1. Les adresses interdites
+### 1. The forbidden addresses
 
-Une adresse donnée par une personne (aperçu de lien, import d'une image, flux RSS) peut viser **le réseau du serveur lui-même** : `http://localhost:5432`, la console d'administration d'un routeur, ou `http://169.254.169.254/`, l'adresse où un hébergeur range les clés de la machine. Le serveur irait lire ces adresses pour cette personne : c'est une **SSRF** (falsification de requête côté serveur).
+An address given by a user (link preview, image import, RSS feed) can target **the server's own network**: `http://localhost:5432`, a router's administration console, or `http://169.254.169.254/`, where a host keeps the machine's keys. The server would read these addresses for that user: this is an **SSRF** (server-side request forgery).
 
-Le nom d'un site ne suffit pas à juger : `interne.exemple.fr` peut pointer vers `10.0.0.5`, et un nom peut changer d'adresse entre deux résolutions. La règle juge donc **l'adresse IP obtenue**, juste avant la connexion.
+A site's name is not enough to judge: `interne.exemple.fr` can point to `10.0.0.5`, and a name can change address between two resolutions. So the rule judges **the obtained IP address**, right before the connection.
 
-`net.BlockList` de Node reconnaît aussi une adresse IPv4 écrite en IPv6 (`::ffff:127.0.0.1`).
+Node's `net.BlockList` also recognizes an IPv4 address written in IPv6 (`::ffff:127.0.0.1`); short forms (`http://2130706433/`) are normalized to `127.0.0.1` before the check.
 
 <!-- fichier: src/lib/securite/adresses-interdites.ts -->
 ```ts

@@ -1,64 +1,64 @@
-# Recette : partage-par-lien
+# Recipe: partage-par-lien
 
-> Quand l'utiliser : la personne connectée montre un contenu privé à qui n'a pas de compte, par un lien secret qu'elle peut fermer.
+> When to use: the signed-in user shows private content to someone without an account, through a secret link they can close.
 
-## Prérequis
+## Prerequisites
 
-- La recette `connexion` est faite : `actionConnectee` (`src/lib/safe-action.ts`), `utilisateurConnecte()`, la table `user`, le groupe `app/(connecte)/`, `proxy.ts` et l'aide de test `e2e/aides/connexion.ts`.
-- La recette `liste` est faite : la table `factures`, `LIBELLES_STATUT`, `formaterDate`, `formaterMontant`, la page « Mes factures » et le composant `native-select`. Pour partager un autre contenu, remplacer `factures` par la table du projet : seules l'étape 3 (jointure) et l'étape 5 (affichage) changent.
-- Squelette du pack avec `src/config/site.ts` (`adresseDuSite()`) et, dans `next.config.ts`, les listes `cheminsPrives` et `cheminsNonIndexes` (pulse-next 0.60.0 ou plus : sinon, note de migration de cette version).
-- Aucun paquet de plus : le jeton et son empreinte passent par Web Crypto, présent dans Node.
-- Vérifiée par la CI du pack (chaîne `connexion,liste,partage-par-lien` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration (PGlite, et MariaDB pour sa variante), construction. Le parcours de bout en bout `e2e/partage.spec.ts` est essayé à la main (« Points à vérifier »).
+- The `connexion` recipe is done: `actionConnectee` (`src/lib/safe-action.ts`), `utilisateurConnecte()`, the `user` table, the `app/(connecte)/` group, `proxy.ts` and the test helper `e2e/aides/connexion.ts`.
+- The `liste` recipe is done: the `factures` table, `LIBELLES_STATUT`, `formaterDate`, `formaterMontant`, the « Mes factures » page and the `native-select` component. To share other content, replace `factures` with the project's table: only step 3 (join of `lireFacturePartagee` and `factureDe`, ownership condition kept) and step 5 (display) change.
+- Pack skeleton with `src/config/site.ts` (`adresseDuSite()`) and, in `next.config.ts`, the lists `cheminsPrives` and `cheminsNonIndexes` (pulse-next 0.60.0 or later: otherwise, migration note of that version).
+- No extra package: the token and its fingerprint use Web Crypto.
+- Try the end-to-end path `e2e/partage.spec.ts` by hand: the pack's CI does not.
 
-## Variables d'environnement
+## Environment variables
 
-Aucune nouvelle variable. Le lien est construit sur `SITE_URL` (recette `seo`, ou squelette) : sans elle en production, le lien prend le domaine fourni par Vercel.
+No new variable. The link is built on `SITE_URL` (`seo` recipe, or skeleton): without it in production, the link takes the domain provided by Vercel.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
 | `src/core/partages/jeton-de-partage.ts` | `nouveauJeton()` (128 bits), `formeDeJeton()`, `empreinteDuJeton()` (SHA-256) |
-| `src/core/partages/partage.entity.ts` | Durées, `expirationPour()`, types `PartageVue` et `FacturePartagee` |
-| `src/core/partages/partage-repository.port.ts` | Interface `PartageRepository` |
-| `src/core/partages/use-cases/creer-partage.use-case.ts` | Use-case `CreerPartage` |
-| `src/db/partages/partage.table.ts` | Table Drizzle `partages` (variante MariaDB) |
-| `drizzle/<numéro>_<nom>.sql` | Migration générée par `npm run db:generate` |
-| `src/db/partages/partage.repository.ts` | `DrizzlePartageRepository` : `factureDe`, `creer`, `listerOuverts`, `revoquer`, `lireFacturePartagee` |
-| `src/features/partages/constants/partages.ts` | Libellés des durées, messages, `CHEMIN_PARTAGE` |
-| `src/features/partages/schemas/partage.schema.ts` | Schémas Zod des actions, `identifiantSchema` |
-| `src/features/partages/queries/lire-facture-partagee.query.ts` | Lecture publique par jeton (`server-only`) |
-| `src/features/partages/queries/partages-de-facture.query.ts` | Facture de la personne et ses liens ouverts |
-| `src/features/partages/actions/creer-partage.action.ts` | Action « créer un lien » |
-| `src/features/partages/actions/revoquer-partage.action.ts` | Action « fermer un lien » |
-| `src/features/partages/components/sections/facture-partagee.tsx` | Affichage public et message « lien plus valable » |
-| `src/features/partages/components/sections/liens-ouverts.tsx` | Liste des liens ouverts |
-| `src/features/partages/components/containers/facture-partagee.container.tsx` | Lit le jeton et la facture partagée |
-| `src/features/partages/components/containers/creation-partage.container.tsx` | Durée, création, lien à copier (client) |
-| `src/features/partages/components/containers/revoquer-partage.container.tsx` | Bouton « Fermer ce lien » (client) |
-| `src/features/partages/components/containers/gestion-partage.container.tsx` | Page de gestion : session, facture, liens |
-| `app/partage/[jeton]/page.tsx` | Page publique du lien (`noindex`, `no-referrer`) |
-| `app/(connecte)/factures/[id]/partage/page.tsx` | Page de gestion des liens d'une facture |
-| `next.config.ts` (modifié) | `/partage/:path*` dans `cheminsNonIndexes` et `cheminsPrives` |
-| `src/features/factures/components/sections/tableau-factures.tsx` (modifié) | Lien « Partager » sous le nom du client |
-| `src/core/partages/__tests__/jeton-de-partage.test.ts` | Tests unitaires du jeton |
-| `src/core/partages/__tests__/creer-partage.use-case.test.ts` | Tests unitaires du use-case (doublure en mémoire) |
-| `src/db/partages/__tests__/partage.repository.test.ts` | Tests d'intégration (PGlite, ou MariaDB) |
-| `e2e/partage.spec.ts` | Parcours de bout en bout Playwright |
+| `src/core/partages/partage.entity.ts` | Durations, `expirationPour()`, types `PartageVue` and `FacturePartagee` |
+| `src/core/partages/partage-repository.port.ts` | `PartageRepository` interface |
+| `src/core/partages/use-cases/creer-partage.use-case.ts` | `CreerPartage` use-case |
+| `src/db/partages/partage.table.ts` | Drizzle table `partages` (MariaDB variant) |
+| `drizzle/<numéro>_<nom>.sql` | Migration generated by `npm run db:generate` |
+| `src/db/partages/partage.repository.ts` | `DrizzlePartageRepository`: `factureDe`, `creer`, `listerOuverts`, `revoquer`, `lireFacturePartagee` |
+| `src/features/partages/constants/partages.ts` | Duration labels, messages, `CHEMIN_PARTAGE` |
+| `src/features/partages/schemas/partage.schema.ts` | Zod schemas of the actions, `identifiantSchema` |
+| `src/features/partages/queries/lire-facture-partagee.query.ts` | Public read by token (`server-only`) |
+| `src/features/partages/queries/partages-de-facture.query.ts` | The user's invoice and its open links |
+| `src/features/partages/actions/creer-partage.action.ts` | "Create a link" action |
+| `src/features/partages/actions/revoquer-partage.action.ts` | "Close a link" action |
+| `src/features/partages/components/sections/facture-partagee.tsx` | Public display and "link no longer valid" message |
+| `src/features/partages/components/sections/liens-ouverts.tsx` | List of open links |
+| `src/features/partages/components/containers/facture-partagee.container.tsx` | Reads the token and the shared invoice |
+| `src/features/partages/components/containers/creation-partage.container.tsx` | Duration, creation, link to copy (client) |
+| `src/features/partages/components/containers/revoquer-partage.container.tsx` | « Fermer ce lien » button (client) |
+| `src/features/partages/components/containers/gestion-partage.container.tsx` | Management page: session, invoice, links |
+| `app/partage/[jeton]/page.tsx` | Link's public page (`noindex`, `no-referrer`) |
+| `app/(connecte)/factures/[id]/partage/page.tsx` | Page managing an invoice's links |
+| `next.config.ts` (modified) | `/partage/:path*` in `cheminsNonIndexes` and `cheminsPrives` |
+| `src/features/factures/components/sections/tableau-factures.tsx` (modified) | « Partager » link under the client name |
+| `src/core/partages/__tests__/jeton-de-partage.test.ts` | Unit tests of the token |
+| `src/core/partages/__tests__/creer-partage.use-case.test.ts` | Unit tests of the use-case (in-memory double) |
+| `src/db/partages/__tests__/partage.repository.test.ts` | Integration tests (PGlite, or MariaDB) |
+| `e2e/partage.spec.ts` | Playwright end-to-end path |
 
-## Étapes
+## Steps
 
-Exemple fil rouge : partager une **facture** de la recette `liste`. Le domaine `partages` a ses trois dossiers miroirs : `src/core/partages/`, `src/db/partages/`, `src/features/partages/`.
+Running example: share an **invoice** from the `liste` recipe. The `partages` domain has its three mirror folders: `src/core/partages/`, `src/db/partages/`, `src/features/partages/`.
 
-- Étape 1 – Le métier : jeton, durée, création d'un partage : `pulse-aidd pile recette partage-par-lien etape 1`
-- Étape 2 – La table et sa migration : `pulse-aidd pile recette partage-par-lien etape 2`
-- Étape 3 – Le repository : `pulse-aidd pile recette partage-par-lien etape 3`
-- Étape 4 – Les constantes, les schémas, les lectures et les actions : `pulse-aidd pile recette partage-par-lien etape 4`
-- Étape 5 – La page publique du lien : `pulse-aidd pile recette partage-par-lien etape 5`
-- Étape 6 – La gestion des liens par la propriétaire : `pulse-aidd pile recette partage-par-lien etape 6`
-- Étape 7 – Vérifier : `pulse-aidd pile recette partage-par-lien etape 7`
+- Step 1 – Business logic: token, duration, creating a share: `pulse-aidd pile recette partage-par-lien etape 1`
+- Step 2 – The table and its migration: `pulse-aidd pile recette partage-par-lien etape 2`
+- Step 3 – The repository: `pulse-aidd pile recette partage-par-lien etape 3`
+- Step 4 – Constants, schemas, reads and actions: `pulse-aidd pile recette partage-par-lien etape 4`
+- Step 5 – The link's public page: `pulse-aidd pile recette partage-par-lien etape 5`
+- Step 6 – Link management by the owner: `pulse-aidd pile recette partage-par-lien etape 6`
+- Step 7 – Verify: `pulse-aidd pile recette partage-par-lien etape 7`
 
-## Scénarios Gherkin à ajouter à la spec
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -95,7 +95,7 @@ Fonctionnalité: Partager une facture par un lien
       Alors il n'est plus valable après le 8 décembre
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 - [ ] **Tn – Le lien de partage : métier et stockage** · US-XXX
   - Objectif : un lien secret se crée pour une facture de la personne, se ferme, et expire à sa date
@@ -111,31 +111,27 @@ Fonctionnalité: Partager une facture par un lien
   - Tests : « Un lien ouvert montre la facture » et « Un lien fermé ne montre plus la facture » (bout en bout, `e2e/partage.spec.ts`)
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette partage-par-lien tests`
+Test code: `pulse-aidd pile recette partage-par-lien tests`
 
-## Points de sécurité
+## Security points
 
-- **Jeton** : 128 bits tirés par `crypto.getRandomValues`, jamais un identifiant de la base ni un `slug` lisible. Un tel jeton ne se devine pas : aucune limite d'essais n'est nécessaire.
-- **Empreinte** : la base garde le SHA-256 du jeton. Une fuite de la base, une sauvegarde ou un journal ne donnent aucun lien valable. Un hachage lent (bcrypt, argon2) reste réservé aux mots de passe.
-- **Fermeture immédiate** : chaque ouverture relit la base (aucun `"use cache"`), et `Cache-Control: private, no-store` empêche un cache partagé de garder une copie.
-- **Même réponse** pour un lien inconnu, fermé ou expiré : la page ne dit jamais si un jeton a existé.
-- **Hors des moteurs** : `noindex` dans la page et `X-Robots-Tag` sur tout le préfixe ; hors du sitemap ; pas de `Disallow` dans `robots.txt`.
-- **Fuite par l'adresse** : `referrer: "no-referrer"` sur la page du lien ; le jeton ne se journalise pas (ni dans l'action ni dans le journal des requêtes).
-- **Propriété** : `utilisateurId` vient de la session, jamais de la saisie ; la jointure de la lecture publique exige aussi que la facture appartienne à la personne qui a créé le lien.
+- **Token**: 128 random bits, never a database identifier nor a readable `slug`: no attempt limit is needed. The database keeps only its SHA-256 (step 1); slow hashing (bcrypt, argon2) stays reserved for passwords.
+- **Immediate closing**: no cache keeps the page (`private, no-store`); an unknown, closed or expired link gives the same response.
+- **Out of search engines**: `noindex` and `X-Robots-Tag`, out of the sitemap, no `Disallow` in `robots.txt` (step 5).
+- **Leak through the address**: `referrer: "no-referrer"` (step 5); the token is never logged, neither in the action nor in the request log.
+- **Ownership**: `utilisateurId` comes from the session, never from the input; the public read's join also requires that the invoice belong to the person who created the link.
 
-## Pièges connus
+## Known pitfalls
 
-- **Lien collé dans une messagerie** : certaines ouvrent l'adresse pour en faire un aperçu. Le lien reste valable ; l'aperçu ne montre que le titre « Facture partagée ».
-- **`notFound()` pour un lien fermé** : sous `<Suspense>`, la page répond 200 de toute façon (la réponse est déjà partie). D'où un message dans la page, le même pour tous les cas.
-- **Identifiant de facture non valable dans l'adresse** (`/factures/abc/partage`) : `partagesDeFacture` l'écarte avant toute requête ; sans ce contrôle, PostgreSQL répond par une erreur de type `uuid`.
-- **Autre contenu que des factures** : renommer `factures` dans la jointure de `lireFacturePartagee` et dans `factureDe`, et garder la condition de propriété dans la jointure.
+- **Link pasted in a messaging app**: some open the address to build a preview. The link stays valid; the preview shows only the title « Facture partagée ».
+- **`notFound()` for a closed link**: under `<Suspense>`, the page answers 200 anyway (the response has already started). Hence a message in the page, the same in all cases.
 
 ## Sources
 
-- Web Crypto : `crypto.getRandomValues`, `crypto.subtle.digest("SHA-256")`, globaux de Node (≥ 19) et des navigateurs.
-- Next.js 16.4, documentation embarquée : `01-app/03-api-reference/04-functions/generate-metadata.md` (`robots`, `referrer`) ; `05-config/01-next-config-js/headers.md` (`X-Robots-Tag`) ; `03-file-conventions/loading.md` (statut déjà envoyé sous `<Suspense>`).
-- Google Search Central, « Bloquer l'indexation avec noindex » : une page bloquée par `robots.txt` ne peut pas voir son `noindex`.
+- Web Crypto: `crypto.getRandomValues`, `crypto.subtle.digest("SHA-256")`, globals of Node (≥ 19) and browsers.
+- Next.js 16.4, embedded documentation: `01-app/03-api-reference/04-functions/generate-metadata.md` (`robots`, `referrer`); `05-config/01-next-config-js/headers.md` (`X-Robots-Tag`); `03-file-conventions/loading.md` (status already sent under `<Suspense>`).
+- Google Search Central, "Block Search indexing with noindex": a page blocked by `robots.txt` cannot have its `noindex` seen.
 
-## Points à vérifier
+## Points to check
 
-- Le parcours `e2e/partage.spec.ts` : essayé à la main le 2026-12-09 (projet de la chaîne, base PGlite, ordinateur et téléphone), pas encore lancé par la CI.
+- The `e2e/partage.spec.ts` path: by hand, on computer and phone.

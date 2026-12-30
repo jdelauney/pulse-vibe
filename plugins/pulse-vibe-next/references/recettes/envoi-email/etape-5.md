@@ -1,6 +1,6 @@
-### 5. Envoyer depuis une fonctionnalité
+### 5. Send from a feature
 
-Une fonctionnalité reçoit un `EnvoyeurEmail` et ne connaît ni Nodemailer ni `env`. Une action qui assemble ses objets passe `getEnvoyeurEmail()` à son use-case ; un use-case testé reçoit une doublure. Le contenu (sujet, texte, HTML) se compose dans `src/core/<domaine>/` (comme `EmailsCompte` de la recette `email`), et chaque valeur saisie par quelqu'un et insérée dans le HTML y est échappée. Un formulaire ouvert à tous qui envoie un e-mail passe par `actionFormulairePublic` de la recette `formulaire-public` (champ piège, jeton, limite par adresse IP), jamais par `actionPublique` seul : sans cette protection, un robot fait partir des milliers d'e-mails depuis le domaine du site. Si la réponse à l'écran ne doit pas attendre le serveur d'e-mail, envoyer l'e-mail après la réponse, avec `after()` de Next.js :
+A feature receives an `EnvoyeurEmail` and knows neither Nodemailer nor `env`. An action that assembles its objects passes `getEnvoyeurEmail()` to its use-case; a tested use-case receives a double. The content (subject, text, HTML) is composed in `src/core/<domaine>/` (like `EmailsCompte` of the recipe `email`), and each value entered by someone and inserted in the HTML is escaped there. A form open to everyone that sends an e-mail goes through `actionFormulairePublic` of the recipe `formulaire-public` (honeypot field, token, limit per IP address), never through `actionPublique` alone: without this protection, a robot sends thousands of e-mails from the site's domain. If the on-screen answer must not wait for the mail server, send the e-mail after the response, with `after()` of Next.js:
 
 <!-- sans-verification: exemple d'usage ; la fonctionnalité, son schéma et son contenu appartiennent au projet -->
 ```ts
@@ -31,5 +31,5 @@ export const envoyerMessageAction = actionFormulairePublic(FORMULAIRE_CONTACT)
   });
 ```
 
-Si l'envoi doit réussir avant la réponse (la personne attend la confirmation), écrire `await getEnvoyeurEmail().envoyer(…)` dans l'action : une panne du serveur devient une `ErreurService`, journalisée par `safe-action`, et l'écran affiche le message générique.
+If the sending must succeed before the response (the user waits for the confirmation), write `await getEnvoyeurEmail().envoyer(…)` in the action: a server failure becomes an `ErreurService`, logged by `safe-action`, and the screen shows the generic message.
 

@@ -1,5 +1,5 @@
 
-Un même jeu de tests vérifie chaque limiteur (`verifierContratLimiteur`, qui prend une fabrique de n'importe quelle classe implémentant `Limiteur`) : la mémoire en unitaire, la base sur PGlite avec les vraies migrations. La doublure en panne de la garde est un objet littéral typé par `Limiteur`.
+One set of tests checks each limiter (`verifierContratLimiteur`, which takes a factory of any class implementing `Limiteur`): memory as unit, the database on PGlite with the real migrations. The guard's failing double is an object literal typed by `Limiteur`.
 
 <!-- fichier: tests/helpers/contrat-limiteur.ts -->
 ```ts
@@ -171,7 +171,7 @@ describe("Limite de requêtes", () => {
 });
 ```
 
-La garde : verdict, choix du limiteur, panne d'un limiteur et contenu du journal.
+The guard: verdict, choice of limiter, limiter failure and log content.
 
 <!-- fichier: src/lib/__tests__/limite.test.ts -->
 ```ts
@@ -353,7 +353,7 @@ describe("Limite de requêtes", () => {
 });
 ```
 
-Les variables :
+The variables:
 
 <!-- fichier: src/config/__tests__/env-limite.test.ts -->
 ```ts
@@ -373,9 +373,9 @@ describe("Variables de la limite", () => {
 });
 ```
 
-`chargerEnvValide()` (aide du squelette, `tests/helpers/env-de-test.ts`) part des valeurs de `VARIABLES_VALIDES` : chaque recette qui ajoute une variable obligatoire y ajoute une valeur de test.
+`chargerEnvValide()` (skeleton helper, `tests/helpers/env-de-test.ts`) starts from the values of `VARIABLES_VALIDES`: each recipe that adds a mandatory variable adds a test value there.
 
-Option Redis : la panne d'Upstash (l'adresse `http://127.0.0.1:9` ne répond jamais) et un test de plus pour les variables.
+Redis option: the Upstash failure (the address `http://127.0.0.1:9` never answers) and one more test for the variables.
 
 <!-- fichier: src/adapters/limite/__tests__/upstash.adapter.test.ts -->
 ```ts
@@ -412,7 +412,7 @@ describe("Limite de requêtes, option Redis", () => {
 });
 ```
 
-À ajouter dans `src/config/__tests__/env-limite.test.ts`, en tête du `describe` :
+Add to `src/config/__tests__/env-limite.test.ts`, at the top of the `describe`:
 
 <!-- ajout: src/config/__tests__/env-limite.test.ts après: describe("Variables de la limite", () => { -->
 ```ts

@@ -1,5 +1,5 @@
 
-### Unitaires (Vitest)
+### Unit (Vitest)
 
 <!-- fichier: src/core/compte/__tests__/administration.rules.test.ts -->
 ```ts
@@ -112,9 +112,9 @@ describe("actionAdmin", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End-to-end (Playwright)
 
-Avant de lancer : mettre l'adresse de test `admin@pulse-e2e.test` dans `ADMIN_EMAILS` de `.env.local` (jamais en production) et lancer Mailpit (recette `envoi-email`).
+Before running: put the test address `admin@pulse-e2e.test` in `ADMIN_EMAILS` of `.env.local` (never in production) and start Mailpit (`envoi-email` recipe).
 
 <!-- fichier: e2e/aides/admin.ts -->
 ```ts

@@ -1,6 +1,6 @@
-### 7. Protéger les actions du compte
+### 7. Protect the account actions
 
-Placer la limite **dans l'action** : la limite intégrée de better-auth ne s'applique pas aux appels `auth.api` des actions. Dans chaque action concernée de `src/features/compte/actions/`, ajouter l'import, puis les lignes `await exigerLimite…(…)` en tête de l'action, avant toute lecture. Pour l'inscription (`inscrire.action.ts`) :
+Place the limit **in the action** (or the Route Handler), never in a container or a section: better-auth's built-in limit does not apply to the actions' `auth.api` calls. In each action concerned of `src/features/compte/actions/`, add the import, then the `await exigerLimite…(…)` lines at the top of the action, before any read and outside any `try … catch` (they stop the action with `returnServerError`). For sign-up (`inscrire.action.ts`):
 
 <!-- ajout: src/features/compte/actions/inscrire.action.ts après: import { MOT_DE_PASSE_COMPROMIS } from "@src/adapters/auth/mot-de-passe-compromis"; -->
 ```ts
@@ -13,7 +13,7 @@ import { exigerLimite, exigerLimiteParAdresse } from "@src/lib/limite";
     await exigerLimiteParAdresse("emailParAdresse", parsedInput.email);
 ```
 
-Pour la connexion (`connecter.action.ts`), deux lignes : par adresse IP, puis par compte essayé. La seconde freine les essais d'un même compte depuis plusieurs machines.
+For sign-in (`connecter.action.ts`), two lines: by IP address, then by account tried. The second slows attempts on one account from several machines.
 
 <!-- remplacer-ligne: src/features/compte/actions/connecter.action.ts début: import { logger } from "@src/lib/logger"; -->
 ```ts
@@ -27,7 +27,7 @@ import { logger } from "@src/lib/logger";
     await exigerLimiteParAdresse("connexionCompte", parsedInput.email);
 ```
 
-Pour le changement de mot de passe (`changer-mot-de-passe.action.ts`), la limite compte par personne : la session donne l'identifiant.
+For the password change (`changer-mot-de-passe.action.ts`), the limit counts per person: the session gives the identifier.
 
 <!-- ajout: src/features/compte/actions/changer-mot-de-passe.action.ts après: import { MOT_DE_PASSE_COMPROMIS } from "@src/adapters/auth/mot-de-passe-compromis"; -->
 ```ts
@@ -40,25 +40,25 @@ import { exigerLimite } from "@src/lib/limite";
     await exigerLimite("changementMotDePasse", ctx.utilisateur.id);
 ```
 
-Avec la recette `email`, en tête de chaque action (importer de `@src/lib/limite` les fonctions appelées, `exigerLimite` ou `exigerLimiteParAdresse`) :
+With the `email` recipe, at the top of each action (import from `@src/lib/limite` the functions called, `exigerLimite` or `exigerLimiteParAdresse`):
 
-| Action | Lignes |
+| Action | Lines |
 |---|---|
-| `demanderNouveauMotDePasse` | `await exigerLimite("motDePasseOublie");` puis `await exigerLimiteParAdresse("emailParAdresse", parsedInput.email);` |
+| `demanderNouveauMotDePasse` | `await exigerLimite("motDePasseOublie");` then `await exigerLimiteParAdresse("emailParAdresse", parsedInput.email);` |
 | `choisirNouveauMotDePasse` | `await exigerLimite("nouveauMotDePasse");` |
 | `changerAdresseEmail` | `await exigerLimite("changementAdresse", ctx.utilisateur.id);` |
 | `demanderSuppressionCompte` | `await exigerLimite("suppressionCompte", ctx.utilisateur.id);` |
 
-Avec la recette `double-authentification`, de même :
+With the `double-authentification` recipe, likewise:
 
-| Action | Lignes |
+| Action | Lines |
 |---|---|
-| `verifierCode` | `await exigerLimite("codeDeConnexion");` puis `await exigerLimite("codeParCompte", await compteEnAttenteDeCode());` (importer `compteEnAttenteDeCode` de `@src/adapters/auth/auth.adapter` ; sans connexion en attente, la limite compte par adresse IP) |
+| `verifierCode` | `await exigerLimite("codeDeConnexion");` then `await exigerLimite("codeParCompte", await compteEnAttenteDeCode());` (import `compteEnAttenteDeCode` from `@src/adapters/auth/auth.adapter`; without a pending sign-in, the limit counts by IP address) |
 | `renvoyerCode` | `await exigerLimite("renvoiDuCode");` |
 | `activerDoubleAuthentification`, `desactiverDoubleAuthentification` | `await exigerLimite("reglageDoubleAuthentification", ctx.utilisateur.id);` |
 
-Avec la recette `paiement` : `await exigerLimite("paiement", ctx.utilisateur.id);` en tête de `payerAction`.
+With the `paiement` recipe: `await exigerLimite("paiement", ctx.utilisateur.id);` at the top of `payerAction`.
 
-Une action dont la limite lit `ctx` le déclare dans ses paramètres : `.action(async ({ parsedInput, ctx }) => {`.
+An action whose limit reads `ctx` declares it in its parameters: `.action(async ({ parsedInput, ctx }) => {`.
 
-Le message de refus arrive dans `result.serverError` : les containers le transmettent déjà aux formulaires, qui l'affichent.
+The refusal message arrives in `result.serverError`: the containers already pass it to the forms, which display it.

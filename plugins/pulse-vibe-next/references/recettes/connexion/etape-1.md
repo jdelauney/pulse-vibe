@@ -1,6 +1,6 @@
-### 1. Les variables validées
+### 1. The validated variables
 
-Dans `src/config/env.ts`, ajouter dans `server: { … }` :
+In `src/config/env.ts`, add inside `server: { … }`:
 
 <!-- ajout: src/config/env.ts après: server: { -->
 ```ts
@@ -14,13 +14,11 @@ Dans `src/config/env.ts`, ajouter dans `server: { … }` :
     BETTER_AUTH_URL: z.url(),
 ```
 
-Pour les tests qui vérifient la validation, ajouter des valeurs de test dans `VARIABLES_VALIDES` de `tests/helpers/env-de-test.ts` (aide du squelette) :
+For the tests that check validation, add test values to `VARIABLES_VALIDES` in `tests/helpers/env-de-test.ts` (skeleton helper):
 
 <!-- ajout: tests/helpers/env-de-test.ts après: export const VARIABLES_VALIDES: Record<string, string> = { -->
 ```ts
   BETTER_AUTH_SECRET: "x".repeat(32),
   BETTER_AUTH_URL: "http://localhost:3000",
 ```
-
-`env` valide ces variables dès le chargement : le code les lit par `env.BETTER_AUTH_SECRET`, etc. (import `import { env } from "@src/config/env"`).
 

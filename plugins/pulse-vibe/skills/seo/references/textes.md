@@ -1,51 +1,51 @@
-# Référencement : les textes (`/pulse:seo textes`)
+# SEO: the texts (`/pulse:seo textes`)
 
-La personne **choisit** les titres et descriptions. Pulse propose et vérifie ; le code reprend les textes validés de `docs/seo.md`, leur source unique.
+The user **chooses** titles and descriptions; Pulse proposes and checks. Images: title « l'enseigne vue de la rue », description « la vitrine ».
 
-## 1. L'entretien, page par page
+## 1. The interview, page by page
 
-Une page à la fois (AskUserQuestion pour les choix, réponse libre pour les mots) :
+One page at a time (AskUserQuestion for choices, free answer for words):
 
-1. **Qui arrive sur cette page, et que cherche-t-il ?** Partir de « Être trouvé » de `docs/prd.md` et des US de la page.
-2. **Avec quels mots ?** Ceux que les clients emploient au téléphone ou par e-mail (« réparer une chaise », plutôt que « restauration de mobilier »). Noter 2 ou 3 expressions, validées par la personne.
-3. **Quelle promesse ?** Ce que la page apporte, en une phrase.
+1. **Who arrives on this page, and what are they looking for?** Start from « Être trouvé » of `docs/prd.md` and the page's US.
+2. **With which words?** Those customers use on the phone or by e-mail (« réparer une chaise », rather than « restauration de mobilier »). Record 2 or 3 expressions, validated by the user. Search volumes are read in a tool the user chooses, never estimated.
+3. **What promise?** What the page brings, in one sentence.
 
-Puis proposer **2 titres et 2 descriptions** (le premier de chaque « (Recommandé) ») ; la personne choisit, modifie ou écrit le sien.
+Then propose **2 titles and 2 descriptions** (the first of each « (Recommandé) »); the user chooses, edits or writes their own.
 
-## 2. Les règles d'un bon titre et d'une bonne description
+## 2. Rules for a good title and a good description
 
-- **Titre** : court et précis ; les mots des clients au début ; le nom du site une seule fois (le modèle de titre de la pile l'ajoute souvent tout seul) ; unique dans le site ; même langue que la page. Exception, l'accueil : « Nom – promesse », la promesse avec les mots des clients.
-- **Description** : une ou deux phrases propres à la page, avec une information utile pour décider (zone, délai, prix ou « sur devis », public) ; unique dans le site.
-- Pas de répétition de mots-clés, pas de liste de villes : une phrase qu'un client lirait volontiers.
-- Mettre l'essentiel au début, car l'écran peut couper la fin ; aucune longueur n'est imposée.
+- **Title**: short and precise; customers' words first; the site name only once (the stack's title template often adds it by itself); unique in the site; same language as the page. Exception, the home page: « Nom – promesse », the promise in customers' words.
+- **Description**: one or two sentences specific to the page, with information useful to decide (area, lead time, price or « sur devis », audience); unique in the site.
+- No keyword repetition, no list of cities: a sentence a customer would gladly read.
+- The essential first: the screen may cut the end; no length is imposed.
 
-Vérifier l'unicité dans le tableau des pages de `docs/seo.md` avant d'écrire.
+Check uniqueness in the pages table of `docs/seo.md` before writing.
 
-## 3. Le contenu qui mérite d'être choisi
+## 3. Content that deserves to be chosen
 
-Poser ces questions à la personne, sans les noter (Google, « Creating helpful content », 2026-10-05) :
-- **Qui** parle ? Un nom, un visage, une expérience réelle, des coordonnées visibles.
-- **Comment** le contenu est-il fait ? Si l'IA a aidé, le dire simplement est une bonne pratique.
-- **Pourquoi** existe-t-il ? D'abord pour aider un client, pas pour un moteur.
-- Le texte apporte-t-il quelque chose qu'on ne trouve pas ailleurs (photos réelles, exemples, prix, délais, avis vrais) ?
+Ask, without scoring (Google, "Creating helpful content"):
+- **Who** speaks? A name, a face, real experience, visible contact details.
+- **How** is the content made? If AI helped, say so.
+- **Why** does it exist? First to help a customer, not for an engine.
+- Does the text bring something not found elsewhere (real photos, examples, prices, lead times, true reviews)?
 
-Une page n'a pas de longueur cible : elle dit ce dont le lecteur a besoin pour décider.
+A page has no target length: it says what the reader needs to decide.
 
-## 4. Les faits clés
+## 4. The key facts
 
-Ce qu'un client (ou un assistant IA) doit trouver écrit en clair, sur l'accueil ou la page « À propos » : **qui** (nom), **quoi** (activité), **où** (zone servie), **pour qui**, **combien** (prix ou « sur devis »), **comment joindre**.
-- Les noter dans la section « Faits clés » de `docs/seo.md` et une ligne `fait: …` par fait dans le bloc `pulse-seo` : `pulse-aidd seo --ia` vérifie qu'ils apparaissent dans le texte des pages (contrôle IA11).
-- Conseil d'écriture, présenté comme bon pour les **lecteurs** : une réponse claire au début de chaque page, des phrases qui se comprennent seules, des faits vérifiables. Aucune promesse de citation par une IA.
+What a customer (or an AI assistant) must find written plainly, on the home page or the « À propos » page: **who** (name), **what** (activity), **where** (area served), **for whom**, **how much** (price or « sur devis »), **how to get in touch**.
+- Record them in the « Faits clés » section of `docs/seo.md` and one `fait: …` line per fact in the `pulse-seo` block: `pulse-aidd seo --ia` checks that they appear in the pages' text (check IA11).
+- Good for **readers**: a clear answer at the start of each page, sentences that stand alone, verifiable facts. No promise of citation by an AI.
 
-## 5. Les textes générés par l'IA
+## 5. AI-generated texts
 
-- Chaque texte proposé par Pulse est un **brouillon** : la personne le relit et vérifie chaque fait (prix, horaires, adresses, chiffres, noms) avant publication.
-- Avant de montrer un texte proposé, passer le contrôle des tics d'écriture IA (le texte entre les deux lignes `FIN`) : `pulse-aidd textes verifier - <<'FIN'` … `FIN` ; corriger les erreurs. Pour le texte complet d'une page : `/pulse:rediger`.
-- Relire aussi ce qui ne se voit pas : titres, descriptions, textes alternatifs des images, données structurées.
-- Publier peu de pages utiles plutôt que beaucoup de pages semblables (politique « scaled content abuse », 2026-08-28).
-- Publier seulement des avis et témoignages réels, avec l'accord de leur auteur ; ne jamais en inventer.
+- Each text Pulse proposes is a **draft**: the user rereads it and checks each fact (prices, hours, addresses, figures, names) before publication.
+- Before showing a proposed text, run the AI writing tics check (the text between the two `FIN` lines): `pulse-aidd textes verifier - <<'FIN'` … `FIN`; fix the errors. For a page's full text: `/pulse:rediger`.
+- Also reread what is not visible: titles, descriptions, image alternative texts, structured data.
+- Publish few useful pages rather than many similar ones ("scaled content abuse" policy).
+- Publish only real reviews and testimonials, with their author's agreement; never invent any.
 
-## 6. Écrire
+## 6. Write
 
-- Mettre à jour le tableau des pages de `docs/seo.md` : adresse, titre, description, indexée (oui ou non), image de partage, données structurées, US.
-- Reporter les textes dans le code de la page (consignes de la pile), puis prouver par `pulse-aidd seo <adresse locale> --chemins <la page>` : titre et description présents, uniques.
+- Update the pages table of `docs/seo.md`: address, title, description, indexed (« oui » or « non »), share image, structured data, US.
+- Carry the texts into the page's code (stack instructions), then prove with `pulse-aidd seo <adresse locale> --chemins <la page>`: title and description present, unique.

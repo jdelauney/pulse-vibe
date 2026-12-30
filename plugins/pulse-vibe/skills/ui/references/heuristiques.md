@@ -1,118 +1,114 @@
-# Heuristiques d'utilisabilité
+# Usability heuristics
 
-**Une grille pour juger un écran dans son ensemble, en plus des règles.** Elle sert à la critique (`ui-critic`) : d'abord une évaluation d'ensemble en 5 dimensions, puis les 10 heuristiques de Jakob Nielsen. Les valeurs chiffrées restent dans `regles-ui.md` et `motifs.md`.
+A grid to judge a screen as a whole: 5 dimensions, then Jakob Nielsen's 10 heuristics. Dimension and heuristic names stay in French: the reports cite them.
 
-## Évaluation d'ensemble
+## Overall evaluation
 
-Donner à chaque dimension une note sur 10, justifiée en une phrase qui cite ce qui se voit. Le total est sur 50. Pour une maquette, deux juges notent, d'après les seules captures (`ui/critique-maquette.md`).
+Score each dimension out of 10, justified by one sentence citing what is visible. The total is out of 50.
 
-| Note | Lecture |
+| Score | Reading |
 |---|---|
-| 0 à 2 | Absent : rien n'a été décidé |
-| 3 à 4 | Présent par endroits, par hasard |
-| 5 à 6 | Visible, avec des manques |
-| 7 à 8 | Tenu partout, dans les petites décisions |
-| 9 à 10 | Chaque détail sert l'intention |
+| 0 to 2 | Absent: nothing was decided |
+| 3 to 4 | Present in places, by chance |
+| 5 to 6 | Visible, with gaps |
+| 7 to 8 | Held everywhere, down to small decisions |
+| 9 to 10 | Every detail serves the intention |
 
-**Le barème vise le niveau premium** décrit dans `composition.md` § 1 : 9 ou 10 seulement pour un écran qui figurerait dans une sélection de sites remarquables ; 7 ou 8 pour un écran soigné dont un parti pris se voit ; un écran propre et banal, construit comme un gabarit, reste à 5 ou 6. Une note de 7 ou plus cite la décision précise qui la justifie.
+**The scale targets the premium level** of `composition.md` § 1: 9 or 10 only for a screen worthy of a selection of remarkable sites; 7 or 8 for a polished screen with a visible bold stance; a clean, ordinary, template-like screen stays at 5 or 6. A score of 7 or more cites the precise decision that justifies it.
 
-**Plafonds**, appliqués après la note :
-- un anti-pattern 🔴 visible : Finition 4 au plus ;
-- trois signes d'un écran fait par une IA ou plus (`anti-patterns.md`) : Personnalité 4 au plus ;
-- en vitrine, sections bâties sur le même modèle, ou titre d'ouverture sans écart de taille franc avec le texte : Hiérarchie 5 au plus ;
-- en vitrine, aucune rupture d'échelle (affiche, plein cadre, chiffre en majesté) : Personnalité 5 au plus.
+**Caps**, applied after scoring:
+- a visible 🔴 anti-pattern: Finition 4 at most;
+- three or more signs of an AI-made screen (`anti-patterns.md`): Personnalité 4 at most;
+- in `vitrine`, sections built on the same model, or an opening title without a clear size gap from the text: Hiérarchie 5 at most;
+- in `vitrine`, no break in scale (poster, full bleed, « Chiffre en majesté »): Personnalité 5 at most.
 
 ### Intention
 
-- Peut-on dire, en une phrase, ce que l'écran veut faire ressentir ou faire faire ?
-- Les choix (couleurs, polices, densité) suivent-ils `docs/design.md` et son registre ?
+- Can one say in one sentence what the screen wants people to feel or do?
+- Do the choices (colors, fonts, density) follow `docs/design.md` and its register?
 
 ### Hiérarchie
 
-- Quel élément le regard trouve-t-il en premier ? Est-ce le bon ?
-- L'action principale se voit-elle sans chercher ? Combien d'éléments ont le même poids ?
-- Les écarts de taille et de graisse sont-ils francs (`regles-ui.md` § 2) ? Les sections changent-elles de composition (`composition.md` § 3) ?
+- Is the element the eye finds first the right one?
+- Is the main action visible without searching? How many elements carry the same weight?
+- Are size and weight gaps clear (`regles-ui.md` § 2)? Do sections change composition (`composition.md` § 3)?
 
 ### Finition
 
-- Espacements, rayons et ombres viennent-ils de leurs échelles ?
-- Chaque élément interactif a-t-il tous ses états (`regles-ui.md` § 4) et sa micro-interaction (§ 6) ?
-- Alignements sur la grille, légendes, filets, cadrages : le détail est-il décidé ?
+- Do spacing, radii and shadows follow their scales?
+- Does each interactive element have all its states (`regles-ui.md` § 4) and its micro-interaction (§ 6)?
+- Grid alignments, captions, rules, framing: is the detail decided?
 
 ### Usage
 
-- Le parcours principal se fait-il sans obstacle, au clavier comme au toucher ?
-- Les heuristiques ci-dessous sont-elles respectées ?
+- Does the main path run without obstacle, by keyboard as by touch?
+- Are the heuristics below respected?
 
 ### Personnalité
 
-- Un détail le distingue-t-il d'un modèle générique (voir « Ce que chaque registre écarte » dans `registres.md`) ?
-- En vitrine : une composition audacieuse (asymétrie, plein cadre, superposition, rupture d'échelle) se voit-elle ?
-- En registre outil, la personnalité passe par la justesse (typographie, densité, textes) : un outil sobre et précis mérite une bonne note.
+- Does a detail set it apart from a generic template (see "What each register rules out" in `registres.md`)?
+- In `vitrine`: is a bold composition visible (asymmetry, full bleed, overlap, break in scale)?
+- In the `outil` register, personality comes from precision (typography, density, texts): a sober, precise tool can score high.
 
-## Les 10 heuristiques
+## The 10 heuristics
 
-Une heuristique non respectée devient un constat de la rubrique `Usage`, avec son numéro (« H3 »).
+An unmet heuristic becomes a finding in the `Usage` category, with its number (« H3 »).
 
-### 1. État du système visible
+### 1. « État du système visible »
 
-- Chaque attente montre un signe (motifs « Attente » de `motifs.md`).
-- Chaque action reçoit un retour (motif « Succès »).
-- Une tâche longue montre sa progression.
+- Every wait shows a sign ("Waiting" patterns of `motifs.md`).
+- Every action gets feedback ("Success" pattern).
+- A long task shows its progress.
 
-### 2. Les mots de la personne
+### 2. « Les mots de la personne »
 
-- Les libellés viennent du glossaire du projet, sans jargon technique.
-- Les icônes sont comprises sans légende, ou en ont une.
-- Les conventions connues sont respectées (le logo ramène à l'accueil).
+- Labels come from the project glossary, without technical jargon.
+- Icons are understood without a caption, or have one.
+- Known conventions are respected (the logo leads back home).
 
-### 3. Contrôle et liberté
+### 3. « Contrôle et liberté »
 
-- Une action qui se défait propose de l'annuler (motif « Notification »).
-- Chaque écran a une sortie (retour, fil d'Ariane, fermeture).
-- Une action irréversible demande confirmation (motif « Action destructive »).
+- An undoable action offers to undo it ("Notification" pattern).
+- Every screen has an exit (back, breadcrumb, close).
+- An irreversible action asks for confirmation ("Destructive action" pattern).
 
-### 4. Cohérence
+### 4. « Cohérence »
 
-- Un même mot désigne toujours la même action.
-- Une même forme se comporte toujours de la même façon.
-- Les habitudes du web sont respectées (un lien souligné mène ailleurs).
+- The same word always means the same action.
+- The same shape always behaves the same way.
+- Web habits are respected (an underlined link leads elsewhere).
 
-### 5. Prévention des erreurs
+### 5. « Prévention des erreurs »
 
-- La saisie est vérifiée dès qu'on quitte le champ.
-- Le format attendu est indiqué avant la saisie (« jj/mm/aaaa »).
-- Un bouton indisponible se voit comme tel et dit pourquoi.
+- Input is checked as soon as one leaves the field.
+- The expected format is shown before typing (« jj/mm/aaaa »).
+- An unavailable button looks unavailable and says why.
 
-### 6. Reconnaître plutôt que se souvenir
+### 6. « Reconnaître plutôt que se souvenir »
 
-- Les choix possibles restent visibles.
-- Un formulaire en plusieurs étapes rappelle ce qui a été saisi.
-- Les éléments récents sont proposés.
+- Possible choices stay visible.
+- A multi-step form recalls what was entered.
+- Recent items are suggested.
 
-### 7. Rapidité pour les habitués
+### 7. « Rapidité pour les habitués »
 
-- Les actions fréquentes sont à portée d'un clic, ou d'un raccourci clavier.
-- Les valeurs par défaut sont les plus probables.
-- Une étape facultative se saute.
+- Frequent actions are one click away, or have a keyboard shortcut.
+- Default values are the most likely ones.
+- An optional step can be skipped.
 
-### 8. Sobriété
+### 8. « Sobriété »
 
-- Chaque élément a une fonction, décorations comprises : en vitrine, persuader ; en outil, guider.
-- La densité suit le registre (`registres.md`).
-- L'information secondaire passe au second plan.
+- Every element has a function, decorations included: in `vitrine`, persuade; in `outil`, guide.
+- Density follows the register (`registres.md`).
+- Secondary information recedes to the background.
 
-### 9. Sortir d'une erreur
+### 9. « Sortir d'une erreur »
 
-- Il suit les règles des messages d'erreur (`regles-ui.md` § 8), en mots simples.
-- Il s'affiche près de sa cause (formulaires : `qualite/composants.md`).
+- The error follows the error message rules (`regles-ui.md` § 8), in simple words.
+- It appears near its cause (forms: `qualite/composants.md`).
 
-### 10. Aide
+### 10. « Aide »
 
-- Une aide courte accompagne ce qui n'est pas évident, à l'endroit où l'on bloque.
-- Un écran vide explique quoi faire (`regles-ui.md` § 4).
-- Une action peu claire a une infobulle (le petit texte qui apparaît au survol ou au focus).
-
-## Source
-
-Jakob Nielsen, « 10 Usability Heuristics for User Interface Design » : https://www.nngroup.com/articles/ten-usability-heuristics/
+- Short help accompanies what is not obvious, right where people get stuck.
+- An empty screen explains what to do (`regles-ui.md` § 4).
+- An unclear action has a tooltip (on hover and focus).

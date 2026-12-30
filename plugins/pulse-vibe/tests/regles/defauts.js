@@ -23,7 +23,7 @@ const exemples = {
     declenche: { fichier: page, contenu: '<button className="rounded-lg px-4 outline-none" onClick={() => ouvrir()}>Ouvrir</button>\n' },
     passe: { fichier: page, contenu: '<button className="rounded-lg px-4 outline-none focus-visible:ring-2" onClick={() => ouvrir()}>Ouvrir</button>\n' },
   },
-  "écrit en entier": {
+  "Each file written in full": {
     declenche: { fichier: "src/lib/total.ts", contenu: "export const total = 1;\n// ... rest of the code remains the same\n" },
     passe: { fichier: "src/lib/total.ts", contenu: "export const total = 1;\n// Le total se calcule en centimes.\n" },
   },
@@ -39,11 +39,11 @@ const exemples = {
     declenche: { fichier: page, contenu: "<p>Lorem ipsum dolor sit amet</p>\n" },
     passe: { fichier: page, contenu: "<p>Vos commandes de la semaine</p>\n" },
   },
-  "plutôt que des bandeaux": {
+  "rather than banners": {
     declenche: { fichier: "src/lib/total.ts", contenu: "// ==========================================\nexport const total = 1;\n" },
     passe: { fichier: "src/lib/total.ts", contenu: "// Total des commandes\nexport const total = 1;\n" },
   },
-  "l'historique des changements reste dans Git": {
+  "the change history stays in Git": {
     declenche: { fichier: "src/lib/total.ts", contenu: "// Corrigé à la demande de la personne\nexport const total = 1;\n" },
     passe: { fichier: "src/lib/total.ts", contenu: "// Arrondi au centime près\nexport const total = 1;\n" },
   },

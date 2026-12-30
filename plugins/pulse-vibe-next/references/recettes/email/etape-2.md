@@ -1,3 +1,3 @@
-### 2. L'envoi, de la recette `envoi-email`
+### 2. Sending, from the recipe `envoi-email`
 
-Rien à écrire : vérifier que `src/core/email/email.port.ts` et `src/adapters/email/email.adapter.ts` existent et que `npm test` passe. better-auth recevra un `EnvoyeurEmail` (le port) : `getEnvoyeurEmail()` (l'adapter) dans l'application, passé par `getAuth()` ; une doublure qui garde les messages dans les tests.
+Nothing to write: check that `src/core/email/email.port.ts` and `src/adapters/email/email.adapter.ts` exist and that `npm test` passes. better-auth gets an `EnvoyeurEmail` (the port): in the app, `getEnvoyeurEmail()` (the adapter), passed by `getAuth()`; in the tests, a double that keeps the messages.

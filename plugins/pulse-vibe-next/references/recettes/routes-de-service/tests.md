@@ -1,4 +1,4 @@
-### Unitaires (Vitest)
+### Unit (Vitest)
 
 <!-- fichier: src/lib/securite/__tests__/signature-webhook.test.ts -->
 ```ts
@@ -116,9 +116,9 @@ describe("Purger les événements", () => {
 });
 ```
 
-### Routes (Vitest, base et secrets remplacés)
+### Routes (Vitest, database and secrets replaced)
 
-Les routes reçoivent de vraies requêtes ; la base est remplacée par une doublure en mémoire et les secrets par des valeurs de test.
+The routes receive real requests; an in-memory double replaces the database, and test values the secrets.
 
 <!-- fichier: app/api/webhooks/entrant/__tests__/route.test.ts -->
 ```ts
@@ -242,7 +242,7 @@ describe("GET /api/taches/purge", () => {
 });
 ```
 
-### Intégration (PGlite, ou MariaDB)
+### Integration (PGlite, or MariaDB)
 
 <!-- fichier: src/db/evenements/__tests__/evenement.repository.test.ts -->
 ```ts
@@ -294,4 +294,4 @@ describe("DrizzleEvenementRepository", () => {
 });
 ```
 
-Commande : `npm test`.
+Command: `npm test`.

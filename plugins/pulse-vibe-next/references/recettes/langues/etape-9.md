@@ -1,6 +1,6 @@
-### 9. Les adresses inconnues
+### 9. Unknown addresses
 
-La page `[...reste]` reçoit toute adresse inconnue et appelle `notFound()` : `app/[locale]/not-found.tsx` s'affiche, dans le layout du site. Par sûreté, `noindex` garde `[...reste]` hors de Google.
+The page `[...reste]` receives every unknown address and calls `notFound()`: `app/[locale]/not-found.tsx` displays, in the site's layout. As a safety, `noindex` keeps `[...reste]` out of Google.
 
 <!-- fichier: app/[locale]/[...reste]/page.tsx -->
 ```tsx

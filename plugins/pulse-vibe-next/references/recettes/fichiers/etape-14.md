@@ -1,6 +1,6 @@
-### 14. Mettre en ligne
+### 14. Go live
 
-Stockage `s3` : saisir les variables `S3_…` chez l'hébergeur (Vercel : Production et Preview ; serveur : son `.env`), ajouter l'adresse du site en ligne à la règle CORS du bucket, puis mettre en ligne. Docker : l'image se construit sans le `.env` ; lui passer l'adresse du service et le nom du bucket (pas des secrets), pour la CSP :
+`s3` storage: enter the `S3_…` variables at the host (Vercel: Production and Preview; server: its `.env`), add the online site address to the bucket's CORS rule, then go live. Docker: the image builds without `.env`; pass it the service address and the bucket name (not secrets), for the CSP:
 
 <!-- ajout: Dockerfile après: ARG SITE_URL hebergement: docker stockage: s3 -->
 ```dockerfile
@@ -15,7 +15,7 @@ ARG S3_BUCKET
         S3_BUCKET: ${S3_BUCKET:-}
 ```
 
-Stockage `dossier` : écrire `FICHIERS_DOSSIER` et `FICHIERS_SECRET` dans le `.env` du serveur. Hébergement serveur : un dossier hors des versions du site (`FICHIERS_DOSSIER=<dossier du site>/fichiers`, chemin complet). Docker : `FICHIERS_DOSSIER=/app/fichiers`, un volume que l'image prépare pour l'utilisateur du site :
+`dossier` storage: write `FICHIERS_DOSSIER` and `FICHIERS_SECRET` in the server's `.env`. Server hosting: a folder outside the site versions (`FICHIERS_DOSSIER=<dossier du site>/fichiers`, full path: a relative path is read from `versions/<date>`, replaced at each go-live). Docker: `FICHIERS_DOSSIER=/app/fichiers`, a volume the image prepares for the site's user:
 
 <!-- ajout: Dockerfile après: RUN mkdir -p .next/cache && chown node:node .next/cache hebergement: docker stockage: dossier -->
 ```dockerfile
@@ -34,4 +34,4 @@ RUN mkdir -p fichiers && chown node:node fichiers
   fichiers:
 ```
 
-La copie de la base (`sauvegardes/`) ne contient pas les fichiers du dossier. Activer les sauvegardes du serveur chez l'hébergeur, ou copier le dossier de temps en temps (docker : `docker run --rm -v <projet>_fichiers:/f -v "$PWD":/s alpine tar czf /s/fichiers.tgz -C /f .`).
+The database copy (`sauvegardes/`) does not contain the folder's files. Turn on server backups at the host, or copy the folder from time to time (docker: `docker run --rm -v <projet>_fichiers:/f -v "$PWD":/s alpine tar czf /s/fichiers.tgz -C /f .`).

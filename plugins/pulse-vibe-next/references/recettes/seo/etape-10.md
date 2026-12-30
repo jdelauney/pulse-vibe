@@ -1,4 +1,4 @@
-### 10. Vérifier
+### 10. Verify
 
 ```
 npm run check && npm run typecheck && npm test
@@ -7,5 +7,5 @@ pulse-aidd seo http://localhost:3000 --ia --chemins "$(pulse-aidd pile seo-code 
 pulse-aidd pile seo-code
 ```
 
-Attendu : aucun Critique ni Haute. Lancer ensuite `npm run test:e2e` (robots.txt, sitemap, 404, balises de l'accueil). Avec l'étape 6, ouvrir aussi `/realisations/inconnu` : la réponse est 404 (même avec l'en-tête `User-Agent: Googlebot`).
+Expected: no Critique or Haute. Then run `npm run test:e2e` (robots.txt, sitemap, 404, home page tags). With step 6, also open `/realisations/inconnu`: the answer is 404 (even with the header `User-Agent: Googlebot`).
 

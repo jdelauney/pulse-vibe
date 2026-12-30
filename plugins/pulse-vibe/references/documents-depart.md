@@ -1,31 +1,33 @@
-# Partir des documents de la personne
+# Start from the user's documents
 
-Utilisé par `/pulse:nouveau` et `/pulse:brainstorm` quand la personne arrive avec des documents déjà prêts : un cahier des charges, des notes, des captures d'écran, des maquettes (pages HTML ou images faites avec un autre outil), une présentation.
+Used by `/pulse:nouveau` and `/pulse:brainstorm` when the user arrives with ready-made documents: requirements, notes, screenshots, mockups, a presentation.
 
-## 1. Où les trouver
+## 1. Where to find them
 
-- les fichiers ou dossiers cités dans l'argument de la commande ;
-- sinon, le dossier `docs/depart/` du projet, s'il existe.
+- the files or folders cited in the command's argument;
+- otherwise, the project's `docs/depart/` folder, if it exists.
 
-Seule la personne crée ce dossier ; Pulse le lit. Lire chaque fichier (textes, PDF, images, pages HTML). Si un fichier est illisible : le dire en une ligne et continuer avec les autres. Si un fichier semble contenir une clé ou un mot de passe : le signaler, sans recopier la valeur.
+Only the user creates this folder; Pulse reads it. Read each file (texts, PDFs, images, HTML pages). If a file is unreadable: say so in one line and continue with the others. If a file seems to contain a key or a password: report it, without copying the value.
 
-## 2. En tirer les réponses
+## 2. Draw the answers from them
 
-Pour chaque question de l'entretien, chercher la réponse dans les documents. Puis, au début de chaque bloc ou de chaque ronde, montrer ce qui a été compris, avec sa source :
+For each interview question, look for the answer in the documents. Then, at the start of each block or round, show what was understood, with its source:
 
 « ✔ D'après vos documents (`cahier-des-charges.pdf`) : l'outil sert aux bénévoles de l'association pour réserver une salle. C'est bien ça ? »
 
-- Confirmé : la question est réglée.
-- Corrigé ou complété : garder la réponse de la personne.
-- Absent des documents : poser la question.
+The first time, restate everything the documents settle, block by block: who it is for, today's way of working, every screen, the desired look, the constraints. One line each. In any outline of the interview, mark those blocks « d'après vos documents ». Later blocks only confirm them.
 
-Une information des documents vaut une **réponse de la personne** (« décidé par vous », `raisonnement.md` § 5) seulement après sa confirmation.
+- Confirmed: the question is settled.
+- Corrected or completed: keep the user's answer.
+- Absent from the documents: ask the question.
 
-## 3. Les maquettes fournies
+Information from the documents counts as **the user's answer** (« décidé par vous », `raisonnement.md` § 5) only once confirmed.
 
-Une maquette ou une capture d'écran fournie sert deux fois :
+## 3. Supplied mockups
 
-- **les écrans** : la liste des écrans et ce qu'on y voit se déduisent de la maquette, puis se confirment ;
-- **l'apparence** : noter dans « Décisions prises » du brief la ligne « Maquettes fournies : `<chemins>` ». L'étape « identite » de `/pulse:ui` part de ces maquettes : une des directions proposées les reprend fidèlement.
+A supplied mockup or screenshot serves twice:
 
-Les documents restent où la personne les a mis ; Pulse les cite par leur chemin, sans les recopier.
+- **the screens**: deduce the list of screens and their content from the mockup, then have them confirmed;
+- **the look**: note in « Décisions prises » of the brief the line « Maquettes fournies : `<chemins>` ». The `identite` step of `/pulse:ui` starts from these mockups: one of the proposed directions reproduces them faithfully.
+
+The documents stay where the user put them; Pulse cites them by path, without copying them.

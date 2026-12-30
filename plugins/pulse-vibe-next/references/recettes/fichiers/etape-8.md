@@ -1,6 +1,6 @@
-### 8. Les actions et les lectures
+### 8. Actions and reads
 
-L'identifiant de la propriétaire vient **de la session** (`ctx.utilisateur.id`), jamais de la saisie. Chaque action assemble les objets : le use-case reçoit le repository et l'adapter par son constructeur. L'action traduit un échec en message, puis appelle `refresh()`.
+The owner's identifier comes **from the session** (`ctx.utilisateur.id`), never from the input. Each action assembles the objects: the use-case receives the repository and the adapter through its constructor. The action turns a failure into a message, then calls `refresh()`.
 
 <!-- fichier: src/features/fichiers/actions/preparer-envoi.action.ts -->
 ```ts
@@ -102,7 +102,7 @@ export const supprimerFichierAction = actionConnectee
   });
 ```
 
-Les lectures passent directement par le repository, sans use-case (architecture.md §6) ; elles renvoient des données simples, jamais une instance.
+Reads go directly through the repository, without a use-case (architecture.md §6); they return plain data, never an instance.
 
 <!-- fichier: src/features/fichiers/queries/lister-fichiers.query.ts -->
 ```ts

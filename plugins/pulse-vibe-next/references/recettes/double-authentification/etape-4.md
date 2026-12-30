@@ -1,6 +1,6 @@
-### 4. La session et les schémas
+### 4. The session and the schemas
 
-`utilisateurConnecte()` (recette `connexion`) dit aussi si la double authentification est active : « Mon compte » affiche le bon bouton.
+`utilisateurConnecte()` (`connexion` recipe) also tells if two-factor authentication is on: « Mon compte » shows the right button.
 
 <!-- remplacer-ligne: src/features/compte/queries/utilisateur-connecte.query.ts début: export type UtilisateurConnecte = -->
 ```ts
@@ -17,7 +17,7 @@ export type UtilisateurConnecte = {
       doubleAuthentification: session.user.twoFactorEnabled === true,
 ```
 
-Les schémas, à la fin de `src/features/compte/schemas/compte.schema.ts` :
+The schemas, at the end of `src/features/compte/schemas/compte.schema.ts`:
 
 <!-- ajout: src/features/compte/schemas/compte.schema.ts -->
 ```ts

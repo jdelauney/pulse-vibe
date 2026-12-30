@@ -1,4 +1,4 @@
-### 13. Essayer
+### 13. Try it
 
-Envoyer une image PNG, puis un fichier `.exe`, puis un PDF de plus de 5 Mo : seule l'image est acceptée. Cliquer sur l'image dans la liste : elle se télécharge.
+Send a PNG image, then an `.exe` file, then a PDF over 5 MB: only the image is accepted. Click the image in the list: it downloads.
 

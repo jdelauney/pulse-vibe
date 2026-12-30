@@ -1,19 +1,19 @@
-# Pack Pulse Next.js – pour relire
+# Pulse Next.js pack – to review
 
-Contrôles propres à la pile, en plus des checklists de qualité Pulse :
+Stack-specific checks, on top of the Pulse quality checklists:
 
-- **Fichiers générés, hors des constats** : `drizzle/meta/**` et le SQL des migrations produit par `npm run db:generate` (relire seulement leur cohérence avec les tables, ci-dessous), `src/components/ui/` (composants shadcn/ui posés tels quels), `next-env.d.ts`, `package-lock.json`.
+- **Generated files, outside the findings**: `drizzle/meta/**` and the migration SQL produced by `npm run db:generate` (review only their consistency with the tables, below), `src/components/ui/` (shadcn/ui components installed as is), `next-env.d.ts`, `package-lock.json`.
 
-- **Chaque action** de `actions/` est construite sur `actionConnectee` (ou `actionPublique` pour une page publique, avec sa raison) avec `.metadata({ nom: "…" })` (le nom de l'action, avant `.action(…)`) et `.inputSchema(...)`, et sa requête d'écriture filtre par `ctx.utilisateur.id` (condition de propriété). Une action qui prend l'identifiant de l'utilisateur dans ses entrées : 🔴 Critique.
-- **Chaque lecture** de données personnelles filtre par la personne connectée (`utilisateurConnecte()`), sans `"use cache"` (ou selon le modèle documenté de mise en cache par personne).
-- `import "server-only"` présent dans les fichiers de `src/db/`, `src/adapters/`, `queries/`, et dans `src/config/env.ts`, `src/lib/logger.ts`.
-- Aucune variable secrète préfixée `NEXT_PUBLIC_` ; secrets lus par `env` (`@src/config/env`, serveur seulement), variables publiques par `envPublic` (`@src/config/env-public`) dans les composants client. `process.env` direct reste normal pour `NODE_ENV`, `VERCEL`, `LOG_LEVEL`, `SITE_URL` et dans `src/config/`.
-- `dangerouslySetInnerHTML` seulement après `isomorphic-dompurify`.
-- `proxy.ts` (racine) : `matcher` présent, aucune décision d'accès qui ne soit pas répétée côté serveur ; une seule lecture en base permise : l'existence d'un contenu publié pour un vrai 404 (requête légère, recette `seo`, étape 6).
-- Lectures dynamiques sous `Suspense` ; pas d'`export const dynamic`, `revalidate` ni `runtime` ; `error.tsx` avec `retry`.
-- Journaux sans mot de passe, jeton ni donnée personnelle.
-- Composants React : checklist de `react.md` (`pulse-aidd pile reference react.md`, § 7) pour chaque composant du diff.
-- Couleurs par rôle du thème, aucune couleur Tailwind brute dans les composants (hors `src/components/ui/`).
-- Migrations de `drizzle/` cohérentes avec les tables de `src/db/<domaine>/*.table.ts` (pas de `drizzle-kit push` sur la base partagée).
-- Sécurité : `pulse-aidd defauts` sur le diff ; outils de `src/lib/securite/` (`pulse-aidd pile contexte security`).
-- Architecture : chaque fichier à sa place (« Architecture du code ») ; `npm run check` (imports entre couches et niveaux de composants) et `npm test` (structure : 20 fichiers par dossier, tests dans `__tests__/`) passent.
+- **Every action** in `actions/` is built on `actionConnectee` (or `actionPublique` for a public page, with its reason) with `.metadata({ nom: "…" })` (the action's name, before `.action(…)`) and `.inputSchema(...)`, and its write query filters by `ctx.utilisateur.id` (ownership condition). An action that takes the user's identifier in its inputs: 🔴 Critique.
+- **Every read** of personal data filters by the signed-in person (`utilisateurConnecte()`), without `"use cache"` (or per the documented per-person caching model).
+- `import "server-only"` present in the files of `src/db/`, `src/adapters/`, `queries/`, and in `src/config/env.ts`, `src/lib/logger.ts`.
+- No secret variable prefixed `NEXT_PUBLIC_`; secrets read through `env` (`@src/config/env`, server only), public variables through `envPublic` (`@src/config/env-public`) in client components. Direct `process.env` stays normal for `NODE_ENV`, `VERCEL`, `LOG_LEVEL`, `SITE_URL` and in `src/config/`.
+- `dangerouslySetInnerHTML` only after `isomorphic-dompurify`.
+- `proxy.ts` (root): `matcher` present, no access decision that is not repeated server-side; a single database read allowed: the existence of published content for a real 404 (light query, `seo` recipe, step 6).
+- Dynamic reads under `Suspense`; no `export const dynamic`, `revalidate` or `runtime`; `error.tsx` with `retry`.
+- Logs without password, token or personal data.
+- React components: checklist of `react.md` (`pulse-aidd pile reference react.md`, § 7) for each component of the diff.
+- Colors by theme role, no raw Tailwind color in components (outside `src/components/ui/`).
+- `drizzle/` migrations consistent with the tables of `src/db/<domaine>/*.table.ts` (no `drizzle-kit push` on the shared database).
+- Security: `pulse-aidd defauts` on the diff; tools of `src/lib/securite/` (`pulse-aidd pile contexte security`).
+- Architecture: each file in its place ("Code architecture"); `npm run check` (imports between layers and component levels) and `npm test -- tests/structure.test.ts` (20 files per folder, tests in `__tests__/`) pass.

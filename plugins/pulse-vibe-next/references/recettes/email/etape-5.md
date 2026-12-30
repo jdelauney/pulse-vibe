@@ -1,6 +1,6 @@
-### 5. Les schémas
+### 5. The schemas
 
-Ajouter à la fin de `src/features/compte/schemas/compte.schema.ts` (la constante `motDePasse` y existe déjà) :
+Add at the end of `src/features/compte/schemas/compte.schema.ts` (the constant `motDePasse` is already there):
 
 <!-- ajout: src/features/compte/schemas/compte.schema.ts -->
 ```ts

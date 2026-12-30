@@ -1,4 +1,4 @@
-### 1. La variable `FORMULAIRE_SECRET`
+### 1. The variable `FORMULAIRE_SECRET`
 
-Faire les trois ajouts de la section « Variables d'environnement » : `src/config/env.ts`, `.env.example`, et `FORMULAIRE_SECRET: "x".repeat(32),` dans `VARIABLES_VALIDES` de `tests/helpers/env-de-test.ts`. Générer la valeur dans `.env` : `pulse-aidd secrets generer FORMULAIRE_SECRET`. Lancer `npm test`.
+Make the three additions of the section "Environment variables": `src/config/env.ts`, `.env.example`, and `FORMULAIRE_SECRET: "x".repeat(32),` in `VARIABLES_VALIDES` of `tests/helpers/env-de-test.ts`. Generate the value in `.env`: `pulse-aidd secrets generer FORMULAIRE_SECRET`. Run `npm test`.
 

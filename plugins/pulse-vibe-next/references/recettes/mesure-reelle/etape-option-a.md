@@ -1,13 +1,13 @@
-### Option A – Speed Insights de Vercel
+### Option A – Vercel Speed Insights
 
-Seulement sur Vercel. Si l'hébergement est docker ou serveur : prendre l'option B.
+Only on Vercel. If the hosting is docker or serveur: take option B.
 
-1. Dans Vercel : le projet → onglet **Speed Insights** → **Enable** (libellés à vérifier à l'écran).
+1. In Vercel: the project → tab **Speed Insights** → **Enable** (check the labels on screen).
 2. `npm install @vercel/speed-insights`.
 
 <!-- commande: npm install @vercel/speed-insights hebergement: vercel -->
 
-3. Dans `app/layout.tsx`, importer le composant et le placer dans `<body>`, après `<Toaster />` :
+3. In `app/layout.tsx`, import the component and place it in `<body>`, after `<Toaster />`:
 
 <!-- ajout: app/layout.tsx après: import { partageCommun } from "@src/lib/seo/seo"; hebergement: vercel -->
 ```tsx
@@ -20,7 +20,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
         <SpeedInsights />
 ```
 
-4. Dans `next.config.ts`, objet `sources` : en développement, le composant charge sa version de diagnostic depuis `https://va.vercel-scripts.com`. Remplacer le bloc `"script-src"` par :
+4. In `next.config.ts`, object `sources`: in development, the component loads its diagnostic version from `https://va.vercel-scripts.com`. Replace the `"script-src"` block with:
 
 <!-- remplacer: next.config.ts hebergement: vercel -->
 ```ts
@@ -34,6 +34,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
   ],
 ```
 
-5. Lancer `npm run build` (la page d'accueil reste statique : le composant gère seul son `<Suspense>`), `/pulse:commit`, puis `/pulse:deploy`. En ligne, le script se charge depuis le site lui-même (`/_vercel/speed-insights/script.js`) : la CSP de production reste inchangée. Rien n'est mesuré en développement.
-6. Les premières données apparaissent dans l'onglet Speed Insights après quelques visites réelles.
+5. Run `npm run build` (the home page stays static: the component handles its own `<Suspense>`), `/pulse:commit`, then `/pulse:deploy`. Online, the script loads from the site itself (`/_vercel/speed-insights/script.js`): the production CSP stays unchanged. Nothing is measured in development.
+6. The first data appears in the Speed Insights tab after a few real visits.
 

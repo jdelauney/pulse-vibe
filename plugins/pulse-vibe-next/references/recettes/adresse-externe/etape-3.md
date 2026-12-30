@@ -1,8 +1,8 @@
-### 3. Un exemple : l'aperçu d'un lien
+### 3. An example: link preview
 
-La personne connectée colle une adresse ; le site affiche le titre de la page. Exemple à adapter (import d'une image, lecture d'un flux) : seule la lecture du contenu change ; garder `recupererAdresse`.
+The signed-in user pastes an address; the site shows the page title. To adapt this example (image import, feed reading), change only how the content is read; keep `recupererAdresse`.
 
-Le titre, extrait du texte reçu et coupé à 200 caractères, s'affiche comme du texte : React l'échappe. Jamais de `dangerouslySetInnerHTML` avec un contenu venu d'un autre site.
+The title, extracted from the received text and cut to 200 characters, displays as text: React escapes it. Never use `dangerouslySetInnerHTML` with content from another site.
 
 <!-- fichier: src/features/apercus/titre-de-page.ts -->
 ```ts
@@ -29,7 +29,7 @@ export function titreDePage(html: string): string | null {
 }
 ```
 
-L'action passe par `actionConnectee` : un visiteur sans compte ne fait pas travailler le serveur. Chaque appel va chercher une page sur un autre site : avec la recette `limite`, ajouter une règle par compte (par exemple 20 aperçus par minute). Un refus et une panne donnent le même message, sans détail : la réponse ne dit pas si une adresse interne existe.
+The action goes through `actionConnectee`: a visitor without an account does not make the server work. Each call fetches a page from another site: with the `limite` recipe, add a per-account rule (for example 20 previews per minute). A refusal and a failure give the same message, without detail.
 
 <!-- fichier: src/features/apercus/actions/apercu-lien.action.ts -->
 ```ts
@@ -66,4 +66,4 @@ export const apercuLienAction = actionConnectee
   });
 ```
 
-Une recette qui ajoute un appel à une adresse saisie (image distante, flux, API d'un autre site) passe par `recupererAdresse` à la place de `fetch()`. Le contrôle de fin de tour du pack signale un `fetch(variable)` côté serveur (constat `adresse-variable`).
+A recipe that calls an entered address (remote image, feed, another site's API) uses `recupererAdresse` instead of `fetch()`. The pack's end-of-turn check reports a server-side `fetch(variable)` (finding `adresse-variable`).

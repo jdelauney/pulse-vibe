@@ -1,3 +1,3 @@
-# Pack Pulse Next.js – avant d'écrire du code
+# Pulse Next.js pack – before writing code
 
-Avant d'écrire ou de modifier du code du projet dans la conversation de cette commande : charger la fiche de la pile (`pulse-aidd pile reference fiche.md`) et, pour un fichier ou un dossier nouveau, l'architecture (`pulse-aidd pile reference architecture.md`).
+Before writing or changing project code in this command's conversation: load the stack sheet (`pulse-aidd pile reference fiche.md`) and, for a new file or folder, the architecture (`pulse-aidd pile reference architecture.md`).

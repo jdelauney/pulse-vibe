@@ -1,6 +1,6 @@
-### 8. Le layout racine
+### 8. The root layout
 
-Version du squelette, complétée (lien d'évitement traduit et zone `#contenu` conservés) : langue validée, `generateStaticParams`, `lang` de la page, fournisseur des messages pour les composants clients, sélecteur de langue.
+The skeleton's version, completed (translated skip link and `#contenu` zone kept): validated language, `generateStaticParams`, the page's `lang`, client message provider, language selector.
 
 <!-- fichier: app/[locale]/layout.tsx -->
 ```tsx
@@ -76,7 +76,7 @@ export default async function RootLayout({
 }
 ```
 
-Le sélecteur se découpe en deux (architecture §4). L'élément d'affichage (`src/components/shared/elements/`) reçoit tout par props : le nom de chaque langue, la langue courante, l'adresse de la page. Le container (feature `langues`) lit la langue (`useLocale`), l'adresse (`usePathname`) et les textes (`useTranslations`) ; il est client, car le layout, composant serveur prérendu, ne connaît pas l'adresse courante.
+The selector splits in two (architecture §4). The display element (`src/components/shared/elements/`) gets everything as props: each language's name, the current language, the page address. The container (feature `langues`) reads the language (`useLocale`), the address (`usePathname`) and the texts (`useTranslations`); it is a client component, because the layout, a prerendered server component, does not know the current address.
 
 <!-- fichier: src/components/shared/elements/choix-langue.tsx -->
 ```tsx

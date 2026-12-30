@@ -1,4 +1,4 @@
-### 9. Essayer
+### 9. Try
 
-Lancer `npm run dev`, ouvrir `/contact`, écrire un message, attendre quelques secondes, envoyer : « Message envoyé. Merci ! » s'affiche. Puis, dans les outils du navigateur, écrire quelque chose dans le champ `champ_verification` et envoyer : « Rechargez la page et réessayez. » s'affiche.
+Start `npm run dev`, open `/contact`, write a message, wait a few seconds, submit: « Message envoyé. Merci ! » appears. Then, in the browser tools, write something in the field `champ_verification` and submit: « Rechargez la page et réessayez. » appears.
 

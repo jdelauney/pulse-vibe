@@ -19,34 +19,34 @@ const tech = lire(RACINE, "skills", "tech", "SKILL.md");
 const preparer = lire(RACINE, "references", "preparer-projet.md");
 
 test("préparation : l'idée, puis le niveau ; les autres réglages attendent le moment où ils servent", () => {
-  assert.ok(preparer.indexOf("**L'idée.**") < preparer.indexOf("**Le niveau.**"), "l'idée avant le niveau");
+  assert.ok(preparer.indexOf("**The idea.**") < preparer.indexOf("**The level.**"), "l'idée avant le niveau");
   assert.doesNotMatch(preparer, /autorisations\.md|depot-distant\.md/, "ni autorisations, ni dépôt distant");
   assert.doesNotMatch(preparer, /« Normales \(Recommandé\) »/, "les explications ont une valeur par défaut, sans question");
   for (const [nom, texte] of [["init", init], ["nouveau", nouveau]]) assert.match(texte, /`pulse-aidd reference preparer-projet\.md`/, nom);
   assert.match(init, /Bienvenue ! On commence par votre idée\./);
-  assert.match(lire(RACINE, "references", "depot-distant.md"), /\*\*Quand\*\* : `\/pulse:init`, une fois la pile choisie/);
+  assert.match(lire(RACINE, "references", "depot-distant.md"), /\*\*When\*\*: `\/pulse:init`, once the stack is chosen/);
 });
 
 test("nouveau prépare un dossier vide au lieu de renvoyer à init ; du code présent reste confié à init", () => {
-  const prerequis = nouveau.split("### Prérequis")[1].split("## Processus")[0];
-  assert.match(prerequis, /dans un dossier vide ou presque[^\n]*`pulse-aidd reference preparer-projet\.md`/);
-  assert.match(prerequis, /Du code présent, ou `CLAUDE\.md` sans Pulse : proposer `\/pulse:init` et s'arrêter/);
-  assert.doesNotMatch(prerequis, /`CLAUDE\.md` Pulse présent : sinon/);
+  const prerequis = nouveau.split("### Prerequisites")[1].split("## Process")[0];
+  assert.match(prerequis, /in an empty or nearly empty folder[^\n]*`pulse-aidd reference preparer-projet\.md`/);
+  assert.match(prerequis, /Code present, or `CLAUDE\.md` without Pulse: suggest `\/pulse:init` and stop/);
+  assert.doesNotMatch(prerequis, /`CLAUDE\.md` Pulse présent : sinon|(Pulse `CLAUDE\.md`|`CLAUDE\.md` (from |of )?Pulse) (is )?(present|required)[:;,] otherwise/);
 });
 
 test("nouveau : l'apparence avant les outils, dans le déroulé comme dans la liste annoncée", () => {
-  const identite = nouveau.indexOf("### 6. L'identité visuelle");
-  assert.ok(identite > 0 && identite < nouveau.indexOf("### 7. Les outils"), "identité à l'étape 6, outils à la 7");
+  const identite = nouveau.indexOf("### 6. The visual identity");
+  assert.ok(identite > 0 && identite < nouveau.indexOf("### 7. The tools"), "identité à l'étape 6, outils à la 7");
   assert.ok(nouveau.indexOf("⬜ Identité") < nouveau.indexOf("⬜ Outils"), "la liste annoncée suit le même ordre");
   // Ce qui rend l'ordre possible : l'identité demande le PRD, et les outils appliquent l'identité déjà choisie.
-  assert.match(lire(RACINE, "skills", "ui", "SKILL.md"), /#### Prérequis\n\n- `docs\/prd\.md` est nécessaire/);
-  assert.match(tech, /si `docs\/design\.md` existe, traduire son identité/);
-  assert.match(init, /à « 7\. Les outils »/, "init enchaîne jusqu'à la dernière étape");
+  assert.match(lire(RACINE, "skills", "ui", "SKILL.md"), /#### Prerequisites\n\n- `docs\/prd\.md` is required/);
+  assert.match(tech, /if `docs\/design\.md` exists, turn its identity into theme values/);
+  assert.match(init, /to "7\. The tools"/, "init enchaîne jusqu'à la dernière étape");
 });
 
 test("nouveau : l'écran de validation nomme contraintes et points à confirmer ; phrase de synthèse écrite par Pulse, budget jamais demandé", () => {
   assert.doesNotMatch(nouveau, /Présentez votre outil en une phrase|budget/i);
-  assert.match(nouveau, /La phrase de synthèse, Pulse l'écrit lui-même à partir des quatre blocs/);
+  assert.match(nouveau, /Write the summary sentence yourself from the four blocks/);
   for (const ligne of ["En une phrase :", "Vos contraintes :", "Proposé par Pulse :", "À confirmer   :"]) assert.ok(nouveau.includes(ligne), ligne);
   assert.doesNotMatch(nouveau, /dossier <epic>\)/, "l'écran reste sans nom de dossier");
 });
@@ -55,32 +55,32 @@ test("verifier-brief : lancé par brainstorm, prd et nouveau, autorisé d'avance
   for (const commande of ["brainstorm", "prd", "nouveau"]) {
     const texte = lire(RACINE, "skills", commande, "SKILL.md");
     assert.match(texte, /^allowed-tools:.*Bash\(pulse-aidd verifier-brief\)/m, commande);
-    assert.match(texte, /Lancer `pulse-aidd verifier-brief` : chaque constat se dit en une phrase, avec sa conséquence/, commande);
+    assert.match(texte, /Run `pulse-aidd verifier-brief`: state each finding in one sentence, with its consequence/, commande);
   }
   assert.match(nouveau, /« Compléter maintenant \(Recommandé\) » \/ « Continuer, on verra plus tard »/);
 });
 
 test("tech : voie directe d'un pack, la personne garde la décision et peut demander d'autres options", () => {
-  assert.match(tech, /\*\*Voie directe\*\* : un pack installé couvre les besoins, sans technologie imposée ou refusée que sa pile contredit : construire seulement cette option, et dire son coût avant le choix/);
+  assert.match(tech, /\*\*Direct route\*\*: an installed pack covers the needs, and its stack contradicts no imposed or refused technology: build only that option, and state its cost before the choice/);
   assert.match(tech, /« Cette pile \(Recommandé\) » \/ « Voir d'autres options » \/ « Revoir un besoin »/);
-  assert.match(tech, /« Voir d'autres options » reprend l'étape 3 avec 2 ou 3 options, vérifiées à l'étape 4/);
-  assert.match(tech, /La décision appartient à la personne\.\n/);
+  assert.match(tech, /« Voir d'autres options » resumes step 3 with 2 or 3 options, verified at step 4/);
+  assert.match(tech, /The decision belongs to the user\.\n/);
   const piles = lire(DEPOT, "plugins", "pulse-vibe-next", "references", "contexte", "piles.md");
-  assert.match(piles, /\*\*voie directe\*\*/);
+  assert.match(piles, /\*\*direct route\*\*/);
   // Le pack Next couvre aussi la page vitrine : recommandé seul, les options plus légères à la demande.
-  assert.match(piles, /de la simple page vitrine avec son formulaire de contact/);
-  assert.doesNotMatch(piles, /surdimensionnée/);
-  assert.match(piles, /offre Pro : le dire à la personne avant qu'elle choisisse/, "la vérification du coût reste faite avant le choix");
+  assert.match(piles, /from the simple showcase page with its contact form/);
+  assert.doesNotMatch(piles, /oversized|overkill/);
+  assert.match(piles, /Pro plan: tell the user before they choose/, "la vérification du coût reste faite avant le choix");
 });
 
 test("tech : carte d'option en mots simples ; niveau et hypothèses ; autorisations avant la saisie des clés", () => {
   const demarche = lire(RACINE, "skills", "tech", "references", "choix-techniques.md");
-  const carte = demarche.split("## Présenter une option")[1].split("\n## ")[0];
+  const carte = demarche.split("## Present an option")[1].split("\n## ")[0];
   for (const champ of ["Ce que vous obtenez", "Coût à 6 mois", "Convient si", "Moins adapté si", "Risque principal", "Changer plus tard"]) assert.ok(carte.includes(champ), champ);
   assert.strictEqual(jargon(carte), null, "carte d'option sans jargon");
   assert.match(demarche, /\| Changer plus tard \|/, "le tableau comparatif, montré sur demande, vit dans la démarche");
-  assert.match(tech, /\*\*Niveau « Jamais programmé »\*\*[^\n]*« J'ai supposé … Dites-le si c'est différent\. »/);
-  assert.ok(tech.indexOf("`pulse-aidd reference autorisations.md`") < tech.indexOf("Projet neuf : présenter la « Mise en place »"), "autorisations avant la mise en place");
+  assert.match(tech, /\*\*Level « Jamais programmé »\*\*[^\n]*« J'ai supposé … Dites-le si c'est différent\. »/);
+  assert.ok(tech.indexOf("`pulse-aidd reference autorisations.md`") < tech.indexOf("New project: present « Mise en place »"), "autorisations avant la mise en place");
 });
 
 test("wiki : les commandes de pulse-skills gardent leur préfixe, hors du parcours en 7 étapes", () => {

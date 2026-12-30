@@ -333,8 +333,8 @@ test("devant vous : etape <Tn> realisation affiche la fiche du pack déclaré, s
   aidd(d, true, "realisation", "debut", "US-001", "--commande", "implement", "--rythme", "complet", "--devant");
   const r = aidd(d, true, "realisation", "etape", "T1", "realisation");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("===== Pack de pile : Pulse Next.js ====="), r.stdout.slice(0, 300));
-  assert.match(r.stdout, /Fiche de la pile : règles pour un code juste du premier coup/);
+  assert.ok(r.stdout.includes("===== Stack pack: Pulse Next.js ====="), r.stdout.slice(0, 300));
+  assert.match(r.stdout, /Stack sheet: rules for code that is right the first time/);
   assert.ok(r.stdout.length < 30000, `${r.stdout.length} caractères`);
   assert.strictEqual(marqueur(d).tache, "T1", "le marqueur est mis à jour d'abord");
   assert.strictEqual(marqueur(d).etape, "realisation");
@@ -348,17 +348,19 @@ test("devant vous : etape <Tn> test n'affiche rien, le contexte des tests vient 
   assert.strictEqual(r.stdout, "");
   assert.strictEqual(marqueur(d).etape, "test");
   // Celui qui écrit les tests (le test-writer, ou la conversation qui suit ses consignes sans agent disponible) les charge.
-  assert.match(fs.readFileSync(path.join(__dirname, "..", "agents", "test-writer.md"), "utf8"), /lancer `pulse-aidd pile contexte test` avant de commencer/);
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "agents", "test-writer.md"), "utf8"), /run `pulse-aidd pile contexte test` before starting/);
 });
 
 test("etape : rien de plus sans --devant, sans pack déclaré, ou pour une autre étape", sansNext, () => {
   const sansDevant = projetNext("next");
   aidd(sansDevant, true, "realisation", "debut", "US-001", "--commande", "implement", "--rythme", "complet");
+  aidd(sansDevant, true, "realisation", "etape", "T1", "test"); // tests d'abord : sans cette étape, le rappel s'affiche
   const r = aidd(sansDevant, true, "realisation", "etape", "T1", "realisation");
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(r.stdout, "");
   const sansPack = projetNext();
   aidd(sansPack, true, "realisation", "debut", "US-001", "--commande", "implement", "--rythme", "complet", "--devant");
+  aidd(sansPack, true, "realisation", "etape", "T1", "test");
   assert.strictEqual(aidd(sansPack, true, "realisation", "etape", "T1", "realisation").stdout, "");
   const examen = projetNext("next");
   aidd(examen, true, "realisation", "debut", "US-001", "--commande", "spirc", "--rythme", "complet", "--devant");
@@ -370,7 +372,7 @@ test("devant vous, pack déclaré mais absent : le bloc « non installé » et l
   aidd(d, false, "realisation", "debut", "US-001", "--commande", "implement", "--rythme", "complet", "--devant");
   const r = aidd(d, false, "realisation", "etape", "T1", "realisation");
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Pack de pile : next \(non installé\)[\s\S]*\/plugin install pulse-next@pulseia/);
+  assert.match(r.stdout, /Stack pack: next \(not installed\)[\s\S]*\/plugin install pulse-next@pulseia/);
 });
 
 test("etape sans marqueur : toujours rien et le code 0, même avec un pack", sansNext, () => {
@@ -378,4 +380,17 @@ test("etape sans marqueur : toujours rien et le code 0, même avec un pack", san
   const r = aidd(d, true, "realisation", "etape", "T1", "realisation");
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(r.stdout, "");
+});
+
+test("étape realisation sans étape test : rappel des tests d'abord en rythme complet, une fois, jamais après un examen ni en rythme rapide", () => {
+  const d = projet();
+  lancer(d, "debut", "US-001", "--commande", "implement", "--rythme", "complet", "--devant");
+  assert.match(lancer(d, "etape", "T1", "realisation").stdout, /^Tests first: step "test" not recorded for T1\..*tests-dabord\.md/);
+  lancer(d, "etape", "T2", "test");
+  assert.strictEqual(lancer(d, "etape", "T2", "realisation").stdout, "", "tests écrits d'abord");
+  lancer(d, "etape", "T2", "examen");
+  assert.strictEqual(lancer(d, "etape", "T2", "realisation").stdout, "", "cycle de correction");
+  assert.match(lancer(d, "etape", "T3", "realisation").stdout, /not recorded for T3/, "tâche suivante");
+  lancer(d, "debut", "US-001", "--commande", "spirc", "--rythme", "rapide");
+  assert.strictEqual(lancer(d, "etape", "T1", "realisation").stdout, "", "rythme rapide : tests écrits avec le code");
 });

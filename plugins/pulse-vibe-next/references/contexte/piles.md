@@ -1,13 +1,13 @@
-# Pack Pulse Next.js – avant de choisir la pile
+# Pulse Next.js pack – before choosing the stack
 
-Ce pack couvre tout projet web, hébergé en Europe : de la simple page vitrine avec son formulaire de contact à l'application avec comptes et données partagées. Il ouvre la **voie directe** pour chacun d'eux : recommander sa pile seule ; présenter d'autres options, plus légères pour une vitrine, à la demande de la personne.
+This pack covers any web project, hosted in Europe: from the simple showcase page with its contact form to the application with accounts and shared data. It opens the **direct route** for each of them: recommend its stack alone; present other options, lighter for a showcase site, on the user's request.
 
-Sa base de production est Neon ; pour le développement, `/pulse:tech` propose ensuite « Neon pour tout » ou « PostgreSQL dans Docker en local, Neon en ligne ». Une base MariaDB ou MySQL imposée reste possible (« MariaDB partout », Docker Desktop sur l'ordinateur) : le pack garde alors toutes ses règles. Son hébergement est Vercel ; `/pulse:tech` propose aussi un serveur loué, avec ou sans Docker (la base peut alors rester sur ce serveur).
+Its production database is Neon; for development, `/pulse:tech` then offers « Neon pour tout » or « PostgreSQL dans Docker en local, Neon en ligne ». An imposed MariaDB or MySQL database remains possible (« MariaDB partout », Docker Desktop on the computer): the pack then keeps all its rules. Its hosting is Vercel; `/pulse:tech` also offers a rented server, with or without Docker (the database can then stay on that server).
 
-À la vérification (étape 4), contrôler en particulier :
+At verification (step 4), check in particular:
 
-- l'offre gratuite de Neon (stockage, transfert, mise en veille) ;
-- l'offre gratuite de Vercel (Hobby), réservée à un usage **non commercial** et limitée pour l'optimisation des images ; un site qui vend ou fait la promotion d'une activité relève de l'offre Pro : le dire à la personne avant qu'elle choisisse ;
-- pour un serveur loué : son prix et le pays de son centre de données ;
-- la région Francfort pour les données personnelles ;
-- les dernières versions publiées (`npm view next version`).
+- Neon's free plan (storage, transfer, sleep);
+- Vercel's free plan (Hobby), reserved for **non-commercial** use and limited for image optimization; a site that sells or promotes a business needs the Pro plan: tell the user before they choose;
+- for a rented server: its price and its data center's country;
+- the Frankfurt region for personal data;
+- the latest published versions (`npm view next version`).

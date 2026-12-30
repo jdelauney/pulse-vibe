@@ -1,38 +1,38 @@
-# La vitesse du code
+# Code speed
 
-Utilisé par `/pulse:perf code` et l'agent `pulse:perf-auditor`. La vitesse vécue au chargement d'une page reste à `/pulse:perf mesurer` ; ici, une partie précise du code : une fonction, une requête, une action, un calcul, la mémoire.
+For `/pulse:perf code` and the `pulse:perf-auditor` agent: a precise part of the code (a function, a query, an action, a computation, memory). The loading speed of a page stays with `/pulse:perf mesurer`.
 
-Règle : **aucune optimisation sans mesure de départ** (ni cache, ni mémoïsation, ni algorithme plus malin). Une optimisation non mesurée complique le code sans preuve de gain, et vise souvent le mauvais endroit.
+Rule: **no optimization without a baseline measurement** (no cache, no memoization, no smarter algorithm).
 
-## 1. La procédure
+## 1. The procedure
 
-1. **La métrique** : ce qui est lent, en une phrase de la personne (« la liste des factures met 3 secondes à s'afficher »), traduit en une mesure : temps d'une fonction ou d'une action, durée d'une requête, nombre de requêtes par écran, mémoire, poids du code envoyé au navigateur, temps de réaction à un clic. L'objectif vient de la spec quand elle en donne un (« en moins de 500 ms »), sinon de la personne.
-2. **La mesure de départ** : sur des données réalistes (le volume attendu dans un an, pas trois lignes), 5 mesures au moins après une mesure de chauffe ; garder la **médiane** et l'écart. Écrire le protocole (commande, données, machine) pour le rejouer à l'identique.
-3. **Le goulot** : l'endroit qui prend le temps, trouvé par la mesure (profilage, chronométrage par étape, plan d'exécution d'une requête).
-4. **Une seule optimisation à la fois**, la plus simple qui vise le goulot, avec le gain attendu.
-5. **La mesure d'après**, même protocole, et les tests du projet toujours verts.
-6. **Le rapport** : avant, après, gain, en chiffres (médianes et écarts).
+1. **The metric**: what is slow, in one sentence from the user (« la liste des factures met 3 secondes à s'afficher »), translated into a measurement: time of a function or action, query duration, number of queries per screen, memory, weight of the code sent to the browser, reaction time to a click. The goal comes from the spec when it gives one (« en moins de 500 ms »), otherwise from the user.
+2. **The baseline**: on realistic data (the volume expected in a year, not three rows), at least 5 measurements after a warm-up one; keep the **median** and the spread. Write the protocol (command, data, machine) so it can be replayed identically.
+3. **The bottleneck**: the place that takes the time, found by measuring (profiling, timing per step, query execution plan).
+4. **One optimization at a time**, the simplest that targets the bottleneck, with the expected gain.
+5. **The measurement after**, same protocol, and the project's tests still green.
+6. **The report**: before, after, gain, in figures (medians and spreads).
 
-## 2. Le seuil
+## 2. The threshold
 
-Une optimisation qui rend le code plus difficile à lire ou à changer (cache à invalider, code dupliqué, algorithme plus compliqué) se garde seulement si le gain atteint **20 % de la métrique, ou 50 ms sur une action de la personne**. En dessous, la retirer et le dire dans le rapport, avec les chiffres. Une optimisation qui simplifie le code, ou le laisse aussi simple, se garde dès qu'elle ne ralentit rien.
+An optimization that makes the code harder to read or change (cache to invalidate, duplicated code, more complicated algorithm) is kept only if the gain reaches **20% of the metric, or 50 ms on a user action**. Below that, remove it and say so in the report. An optimization that simplifies the code, or leaves it as simple, is kept as long as it slows nothing down.
 
-Un gain inférieur à l'écart entre les mesures est « dans le bruit » : il ne compte pas ; refaire la mesure avec plus de passages.
+A gain smaller than the spread between measurements is « dans le bruit »: it does not count; measure again with more runs.
 
-## 3. Les goulots fréquents
+## 3. Frequent bottlenecks
 
-| Signe mesuré | Cause fréquente | Version simple |
+| Measured sign | Frequent cause | Simple version |
 |---|---|---|
-| Une requête par élément d'une liste | requêtes en boucle (N+1) | une seule requête avec une jointure, ou une lecture groupée |
-| Requête lente sur une grande table | colonne filtrée ou triée sans index | un index sur cette colonne, vérifié par le plan d'exécution |
-| Temps qui quadruple quand les données doublent | double boucle (recherche dans un tableau à chaque tour) | une table de correspondance (`Map`, `Set`) construite une fois |
-| Le même calcul refait pour chaque affichage ou chaque appel | résultat recalculé sans changement des entrées | calcul déplacé hors de la boucle ; un cache seulement si la mesure le demande |
-| Appels réseau qui s'attendent l'un l'autre sans raison | `await` en série d'appels indépendants | appels lancés ensemble, puis attendus ensemble |
-| Mémoire qui grandit à chaque action | écouteur ou minuterie jamais retirés, liste qui s'accumule | retrait à la fin, taille bornée |
+| One query per list item | queries in a loop (N+1) | a single query with a join, or a batched read |
+| Slow query on a large table | filtered or sorted column without an index | an index on that column, checked with the execution plan |
+| Time quadruples when data doubles | nested loop (array search on each turn) | a lookup table (`Map`, `Set`) built once |
+| Same computation redone for each display or call | result recomputed with unchanged inputs | computation moved out of the loop; a cache only if the measurement calls for it |
+| Network calls waiting for each other without reason | serial `await` of independent calls | calls started together, then awaited together |
+| Memory grows with each action | listener or timer never removed, list that accumulates | removal at the end, bounded size |
 
-## 4. Le rapport
+## 4. The report
 
-`docs/performance/code-<AAAA-MM-JJ>.md` (suffixe `-2` si le fichier existe) :
+`docs/performance/code-<AAAA-MM-JJ>.md` (suffix `-2` if the file exists):
 
 ```
 # Vitesse du code – <ce qui est mesuré> – <date>
@@ -47,12 +47,3 @@ Un gain inférieur à l'écart entre les mesures est « dans le bruit » : il ne
 
 **Goulot** : <où, et la mesure qui le montre> · **Optimisation** : <une seule, et ce qu'elle change dans le code> · **Gain** : <x % / x ms> · **Seuil** : 20 % ou 50 ms
 ```
-
-## 5. Liste de contrôle
-
-- [ ] La métrique est une mesure précise, sur des données réalistes ; l'objectif est écrit.
-- [ ] La mesure de départ existe : médiane et écart de 5 mesures au moins, après une chauffe ; protocole écrit.
-- [ ] Le goulot est montré par une mesure.
-- [ ] Une seule optimisation a changé ; les tests du projet restent verts.
-- [ ] Avant et après sont mesurés par le même protocole ; un gain dans le bruit ne compte pas.
-- [ ] Une optimisation qui complique le code sous le seuil (20 % ou 50 ms) est retirée, et le rapport le dit.

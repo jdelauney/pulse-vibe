@@ -5,89 +5,81 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte review) Bash(pulse-aidd contexte review --partie *) Bash(pulse-aidd agent reviewer) Bash(pulse-aidd agent verifier) Bash(pulse-aidd agent security-auditor) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd seo *) Bash(pulse-aidd verifier) Bash(pulse-aidd defauts*) Bash(pulse-aidd preuve *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd pile contexte *) Bash(git status *) Bash(git diff *) Bash(git log *) Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Bash(pulse-aidd revue *) Bash(pulse-aidd copies)
 ---
 
-# /pulse:review – Relire, tester, corriger
+# /pulse:review – Review, test, fix
 
-## Objectif
+## Goal
 
-Faire examiner la tâche par deux assistants qui ne l'ont pas écrite (l'un relit le code, l'autre essaie l'application en marche), faire tester la personne elle-même, puis corriger. La première fois, expliquer cet examen avec la phrase d'« Examiner une tâche ».
+Have the task examined by two assistants that did not write it (`pulse:reviewer` reviews the code, `pulse:verifier` tries the running application), have the user test it, then fix.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte review` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte review` and read its whole output, saved file included) throughout the command.
 
-## Contexte
+## Context
 
-Tâche demandée (facultative) : `$ARGUMENTS`
+Requested task (optional): `$ARGUMENTS`
 
-### Prérequis
+### Prerequisites
 
-- Au moins un plan dans `aidd_docs/tasks/` et `docs/user-stories.md` sont nécessaires.
-- Avec `tout` : partir des US terminées (toutes leurs tâches `[x]`) ; s'il n'y en a aucune, le dire et proposer de taper `/pulse:spirc <US-XXX>`. Une relecture globale se fait aussi sur un dépôt propre.
-- Pour une tâche ou une US : vérifier qu'il y a quelque chose à relire, des modifications (`git status`, `git diff`) ou une tâche `[~]`. Sinon, l'indiquer et proposer de taper `/pulse:spirc <US-XXX>`.
+- At least one plan in `aidd_docs/tasks/` and `docs/user-stories.md`.
+- With `tout`: the finished US (all their tasks `[x]`), even on a clean repository; if there are none, say so and suggest typing `/pulse:spirc <US-XXX>`.
+- For a task or a US: something to review, changes (`git status`, `git diff`) or a `[~]` task. Otherwise, say so and suggest typing `/pulse:spirc <US-XXX>`.
 
-## Rôle
+## Process
 
-La conversation principale orchestre : elle choisit la tâche, enregistre le rapport, le présente, fait tester la personne et corrige. Deux agents, qui n'ont pas écrit la tâche, apportent le regard extérieur :
-- `pulse:reviewer` relit le code (avec `tout` : l'ensemble du projet par rapport à toutes les US terminées) ;
-- `pulse:verifier` essaie l'application en marche, tâche par tâche.
+### 1. Identify the task
 
-## Processus
+- `T3`: this task, searched in all the plans of `aidd_docs/tasks/` (numbers are unique).
+- **a US** (`US-003`, its plan): all its `[~]` tasks, each with its examination and its report; the up-to-date proof is shared, the examinations start in parallel, then one manual test per task.
+- `tout`: the whole project against all finished US.
+- empty: the `[~]` task; if there are zero or several, ask.
 
-### 1. Identifier la tâche
+For a task that already has a report, run `pulse-aidd revue <Tn>`: `test` → go straight to § 5; `commit` → the task is ready: say so and suggest typing `/pulse:commit`; `correction` → resume at § 6 with the report's findings; `aide` → the report's « Blocage » line: suggest typing `/pulse:get-help`; `decision` (task paused on a question) → suggest typing `/pulse:spirc <US-XXX>`, which asks the question then resumes the task; `examen` → the whole process; `aucune` (the task is in no plan) → say so and ask which task it is.
 
-- `T3` : cette tâche, cherchée dans tous les plans de `aidd_docs/tasks/` (les numéros sont uniques).
-- **une US** (`US-003`, son plan) : toutes ses tâches `[~]`, chacune avec son examen et son rapport ; la preuve de la suite à jour est partagée, les examens partent en parallèle, puis un test manuel par tâche.
-- `tout` : la relecture porte sur l'ensemble du projet par rapport à toutes les US terminées.
-- vide : la tâche `[~]` ; s'il y en a zéro ou plusieurs, demander.
+### 2. Run the examination
 
-Les documents de référence sont ceux du § 1 de la référence « Examiner une tâche ».
+Apply § 2 of `examen.md`, for each task. A US, before parallel examinations: read `pulse-aidd preuve etat --exiger us <US-XXX>` and, if the proof is not up to date, run a single proof, that of the US tests (the rerun it indicates; `--construire` if one of the tasks touches a page, a route or the configuration; Bash tool: `timeout` 600000); the verifiers reread it. With `tout`: only `pulse:reviewer` (message: examination without verifier); the running application is checked task by task.
 
-Pour une tâche qui a déjà un rapport, lancer `pulse-aidd revue <Tn>` : `test` → passer directement au § 5 (l'examen est fait, il manque le test par la personne) ; `commit` → la tâche est prête : le dire et proposer de taper `/pulse:commit` ; `correction` → reprendre au § 6 avec les constats du rapport ; `aide` → la ligne « Blocage » du rapport : proposer de taper `/pulse:get-help` ; `decision` (tâche en pause sur une question) → proposer de taper `/pulse:spirc <US-XXX>`, qui pose la question puis reprend la tâche ; `examen` → tout le processus ; `aucune` (la tâche n'est dans aucun plan) → le dire et demander de quelle tâche il s'agit.
+### 3. Save the report
 
-### 2. Lancer l'examen
+Apply § 3 of the same reference (`pulse-aidd modele revue.md` when writing the report). With `tout`: `docs/revue-projet-<AAAA-MM-JJ>.md`.
 
-Appliquer le § 2 de la référence « Examiner une tâche » : `pulse:reviewer` et `pulse:verifier` en parallèle, pour chaque tâche. Une US, avant des examens en parallèle : lire `pulse-aidd preuve etat --exiger suite` et, si la preuve n'est pas à jour, lancer une seule preuve, de toute la suite (la relance indiquée ; `--construire` si une des tâches touche une page, une route ou la configuration ; outil Bash : `timeout` 600000) ; les verifiers la relisent. Avec `tout` : seulement `pulse:reviewer` (message : examen sans verifier) ; la vérification en marche se fait tâche par tâche.
+### 4. Present
 
-### 3. Enregistrer le rapport
+Present in a few lines: the **implementation report** (common rules § 4, built from the verifier's table), the verdict, the number of findings by severity, and the 3 most important ones **in plain language** (what it changes for the people using the application).
 
-Appliquer le § 3 de la référence « Examiner une tâche » ; au moment d'écrire le rapport, lancer `pulse-aidd modele revue.md` (le modèle de rapport). Avec `tout` : `docs/revue-projet-<AAAA-MM-JJ>.md`.
+With `tout`: the same without the implementation report, from the global report; say that the running application is tried task by task (`/pulse:review <Tn>`). No manual test (§ 5): go to § 6.
 
-### 4. Présenter
+### 5. The user's manual test
 
-Présenter en quelques lignes : le **rapport de réalisation** (règles communes § 4, construit à partir du tableau du verifier), le verdict, le nombre de constats par gravité (Critique, Haute, Moyenne, Basse), et les 3 plus importants **traduits en langage simple** (ce que ça change pour l'utilisateur).
+Apply "3 bis. Write the user's test sheet" of the same reference (`SMOKE-TEST-…`), then ask (AskUserQuestion): « Le test est-il concluant ? » → « Oui, tout fonctionne » / « Non, il y a un problème ». If not, ask which one.
 
-Avec `tout` : le verdict, les constats par gravité et les 3 plus importants en langage simple, à partir du rapport global ; dire que l'essai de l'application en marche se fait tâche par tâche (`/pulse:review <Tn>`). Pas de test manuel (§ 5) : passer au § 6.
+Note the date, result and remark in the report's « Test par la personne » section, rewritten after each new test; the result uses the template's choices: « ✅ concluant » or « ❌ non concluant : <ce qui ne va pas> ».
 
-### 5. Le test manuel par la personne
+### 6. Fix
 
-Appliquer « 3 bis. Écrire la fiche de test de la personne » de la référence « Examiner une tâche » : fiche `SMOKE-TEST-…` écrite (ou réécrite après une correction), application lancée, lien vers la fiche donné avec sa première étape ; puis demander (AskUserQuestion) : « Le test est-il concluant ? » → « Oui, tout fonctionne » / « Non, il y a un problème ». Si non, demander lequel.
+Handle the findings according to the "Review rules".
 
-Noter dans la section « Test par la personne » du rapport la date, le résultat et la remarque ; le résultat reprend les choix du modèle : « ✅ concluant » ou « ❌ non concluant : <ce qui ne va pas> ».
+With a stack pack, before the first fix made by this conversation itself (an agent that fixes loads the pack itself), run `pulse-aidd pile contexte implement`, read in full, and follow these instructions for each fix.
 
-### 6. Corriger
+For each fix: make it, then explain it in one line. Then run the control review (§ 4 of `examen.md`). **Two cycles** of fixes at most: if a blocking point persists, explain it simply, note it in the report's « Blocage » line (« persiste après 2 cycles : /pulse:get-help ») and suggest typing `/pulse:get-help`.
 
-Traiter les constats selon « Les constats de relecture » des règles de relecture : Critique, Haute et Moyenne à corriger, Basse à confronter au code, décision notée dans « Suite donnée aux constats ». Un test manuel en échec compte comme un constat Critique.
+### 7. Conclude
 
-Avec un pack de pile, avant la première correction faite par cette conversation elle-même (un agent qui corrige charge le pack lui-même), lancer `pulse-aidd pile contexte implement`, lu en entier, et suivre ces consignes pour chaque correction.
+When the user accepts a ⚠️, note it in « Suite donnée aux constats » and write the **Verdict** line at the top of the report « ⚠️ … accepté par la personne » (or ✅). The task is ready to commit when the verdict is ✅ (or ⚠️ accepted by the user) **and** the manual test is conclusive.
 
-Pour chaque correction : la faire, puis l'expliquer en une ligne. Ensuite lancer la relecture de contrôle (§ 4 de la référence « Examiner une tâche ») ; après un test de la personne ❌, remettre aussi la ligne « Résultat » de « Test par la personne » à la valeur du modèle, comme le décrit ce § 4. **Deux cycles** de correction au plus : si un point bloquant persiste, l'expliquer simplement, le noter dans la ligne « Blocage » du rapport (« persiste après 2 cycles : /pulse:get-help ») et proposer de taper `/pulse:get-help`.
+End with the end-of-command block. Next step: `/pulse:commit`. With `tout`: next step `/pulse:commit` if there were fixes, otherwise what comes next in the US index (`/pulse:status`).
 
-### 7. Conclure
+## Examples
 
-Après un nouveau test manuel (suite à une correction), réécrire « Test par la personne » avec son dernier résultat. Quand la personne accepte un ⚠️, le noter dans « Suite donnée aux constats » et écrire la ligne **Verdict** en tête du rapport « ⚠️ … accepté par la personne » (ou ✅). Quand le verdict est ✅ (ou ⚠️ accepté par la personne, noté dans « Suite donnée aux constats ») **et** que le test manuel est concluant, considérer la tâche comme prête à être enregistrée.
+- `/pulse:review T3`: two assistants review and try task 3; the user gets the verdict, the important points in plain language, then the steps of their test.
+- `/pulse:review US-003`: each task in progress of the US is examined, then the user tests them one by one.
+- `/pulse:review` without argument: the task in progress is resumed; if there are several, the question « laquelle relire ? ».
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:commit`. Avec `tout` : prochaine étape `/pulse:commit` s'il y a eu des corrections, sinon la suite du référentiel (`/pulse:status`).
-
-## Exemples
-
-- `/pulse:review T3` : deux assistants relisent et essaient la tâche 3 ; vous recevez le verdict, les points importants en langage simple, puis les étapes de votre test.
-- `/pulse:review US-003` : chaque tâche en cours de l'US est examinée, puis vous la testez une par une.
-- `/pulse:review` sans argument : la tâche en cours est reprise ; s'il y en a plusieurs, la question « laquelle relire ? ».
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte review --partie 1`
 
 !`pulse-aidd contexte review --partie 2`
 
-Ce contexte contient « Examiner une tâche » ; le modèle de rapport s'affiche au § 3. Les consignes de relecture d'un pack de pile servent au reviewer : le reviewer les charge lui-même (`pulse-aidd pile contexte review`) ; pour confronter un constat Basse à une règle du pack, la lire avec `pulse-aidd pile reference fiche.md`. Si ce contexte est absent, lancer `pulse-aidd contexte review` et lire sa sortie en entier, fichier enregistré compris.
+To compare a Basse finding with a pack rule: `pulse-aidd pile reference fiche.md`.

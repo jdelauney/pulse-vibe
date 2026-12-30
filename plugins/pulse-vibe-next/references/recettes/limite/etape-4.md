@@ -1,6 +1,6 @@
-### 4. Le limiteur en base
+### 4. The database limiter
 
-C'est le repository `DrizzleLimiteurRepository` : une classe qui implémente `Limiteur` et reçoit la base par son constructeur. Une seule requête compte la tentative : elle crée la ligne, ou l'incrémente, ou la remet à 1 si la fenêtre est écoulée (`onConflictDoUpdate`, c'est-à-dire `INSERT … ON CONFLICT DO UPDATE` de Postgres). Postgres verrouille la ligne pendant la mise à jour : deux envois simultanés sont comptés l'un après l'autre, sans dépasser la limite. Environ une vérification sur cinquante efface au passage des compteurs de plus d'un jour, sans tâche planifiée.
+The `DrizzleLimiteurRepository` repository implements `Limiteur` and receives the database through its constructor. A single query counts the attempt: it creates the row, increments it, or resets it to 1 if the window has elapsed (`onConflictDoUpdate`, i.e. Postgres `INSERT … ON CONFLICT DO UPDATE`). Postgres locks the row during the update: two simultaneous submissions are counted one after the other, without exceeding the limit. About one check in fifty also deletes counters older than a day, without a scheduled task.
 
 <!-- fichier: src/db/limite/limite.repository.ts base: neon,postgres -->
 ```ts
@@ -73,7 +73,7 @@ export class DrizzleLimiteurRepository implements Limiteur {
 }
 ```
 
-Base MariaDB : la même requête s'écrit `INSERT … ON DUPLICATE KEY UPDATE` (`onDuplicateKeyUpdate`), qui ne rend pas la ligne : une transaction la relit avant que l'envoi suivant puisse la toucher. MariaDB applique les affectations dans l'ordre : `compte` lit encore l'ancien `debut`, changé juste après. Le ménage supprime directement 500 lignes au plus.
+MariaDB database: the same query is written `INSERT … ON DUPLICATE KEY UPDATE` (`onDuplicateKeyUpdate`), which does not return the row: a transaction reads it back before the next submission can touch it. MariaDB applies assignments in order: `compte` still reads the old `debut`, changed right after. The cleanup directly deletes 500 rows at most.
 
 <!-- fichier: src/db/limite/limite.repository.ts base: mariadb -->
 ```ts

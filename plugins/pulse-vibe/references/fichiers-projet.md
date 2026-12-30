@@ -1,43 +1,41 @@
-# Les fichiers du projet Pulse
+# Pulse project files
 
-Dans le projet de la personne, ce que produit chaque commande :
-
-| Fichier | Produit par | Contenu |
+| File | Produced by | Content |
 |---|---|---|
-| `CLAUDE.md` | `/pulse:init` | Règles du projet, lues à chaque session |
-| `README.md` | `/pulse:init`, puis `/pulse:tech`, `/pulse:cicd`, `/pulse:commit`, `/pulse:spirc`, `/pulse:deploy` | La présentation de l'application pour qui découvre le dépôt : description, fonctionnalités terminées, installation, utilisation, badges, images (`docs/images/`). Rien sur la méthode |
-| `docs/brief.md` | `/pulse:brainstorm` | L'idée racontée simplement, comme une histoire |
-| `docs/prd.md` | `/pulse:prd` | Le besoin produit, le périmètre de la première version (Indispensable, Essentiel, Optionnel, En attente) |
-| `docs/technical.md` | `/pulse:tech` | La pile retenue et ses raisons, l'organisation des fichiers, les commandes du projet, les données et le contrôle d'accès, les secrets, l'hébergement. Source unique pour tout ce qui dépend de la technologie |
-| `docs/design.md` | `/pulse:ui identite` | L'identité visuelle : registre, scène d'usage, personnalité, couleurs, typographie, composants et leurs états. Facultatif ; s'il existe, les specs, le plan et le code s'y conforment |
-| `docs/design/` | `/pulse:ui` | Les planches d'identité et les maquettes d'écrans (`maquettes/US-XXX-<nom>/retenue/` = la maquette choisie pour une US ; `coquille.html` = l'en-tête, la navigation et le pied de page communs à tous les écrans ; `captures/` = les captures d'écran, propres à cette machine ; `references/` = captures et relevés des sites que la personne aime). Référence visuelle, à traduire dans la pile retenue |
-| `docs/user-stories.md` | `/pulse:us` | Le référentiel des user stories : les groupes, la vue d'ensemble (priorité, taille, dépendances) et le parcours utilisateur |
-| `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` | `/pulse:us` | Une user story : règles métier, exemple, critères d'acceptation |
-| `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md` | `/pulse:spec` | La spécification d'une user story (une US = une spec) : l'intention seule (écrans, informations, règles, scénarios, « terminé quand »), verrouillée une fois validée |
-| `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` | `/pulse:plan` | Le plan d'une spec (une spec = un plan) : les tâches ordonnées, avec leur statut (à faire, en cours, terminé) |
-| `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre>.md` | `/pulse:review`, `/pulse:implement`, `/pulse:spirc` | La fiche de test d'une tâche (ou `SMOKE-TEST-US-XXX-<nom>.md` : toute l'US, à la fin, en test groupé), suivie par la personne : chaque geste dans l'application et ce qu'elle doit voir, sans commande à taper |
-| `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/` | `/pulse:review`, `/pulse:spirc` | Les rapports de relecture des tâches de ce plan, un par tâche : `<Tâche>-<AAAA-MM-JJ>.md` |
-| `aidd_docs/securite/<AAAA-MM-JJ>-<US-XXX>.md` | `/pulse:spirc` | Le rapport de l'audit de sécurité de fin de réalisation (un plan, ou toute une série), avec le contrôle après correction |
-| `docs/revue-projet-<AAAA-MM-JJ>.md` | `/pulse:review tout` | La relecture de l'ensemble du projet |
-| `docs/design/audits/` | `/pulse:ui audit` | Les audits d'interface : `ui-<AAAA-MM-JJ>.md` |
-| `docs/securite.md` | `/pulse:security` | Le dernier audit de sécurité |
-| `docs/secrets.md` | `/pulse:secrets` | L'inventaire des secrets (noms, fournisseur, où les renouveler) et le journal des rotations. Jamais de valeur |
-| `docs/incidents/<AAAA-MM-JJ>-<sujet>.md` | `/pulse:secrets fuite`, `/pulse:fix en-ligne` | Le journal d'un incident : fuite de clé (chronologie, traces cherchées, décision sur les données personnelles), ou problème du site en ligne (ce qu'ont vécu les visiteurs, cause, retour arrière, correction, test ajouté, leçon). Jamais de valeur ni de donnée d'un visiteur |
-| `docs/seo.md` | `/pulse:seo` | La fiche de référencement : adresse officielle, titres et descriptions validés des pages publiques, pages privées, faits clés, politique des robots IA, suivi (Search Console, Bing). Source unique des textes pour le code |
-| `docs/voix.md` | `/pulse:rediger` | La voix du site : vous ou tu, ton, promesse, mots à employer et à éviter, exemples. Lue avant chaque texte |
-| `docs/textes/<page>.md` | `/pulse:rediger` | Le texte d'une page, validé : fiche (objectif, public, action attendue, faits), texte entre `<!-- texte -->` et `<!-- /texte -->`, résultat du contrôle des tics d'écriture IA |
-| `docs/audits/site/<hôte>-<AAAA-MM-JJ>.md` et `.json` | `/pulse:audit-website` | Le bilan d'un site en ligne : verdict, 3 priorités au plus, constats avec leur preuve, ce qui n'a pas été vérifié ; le `.json` sert à la comparaison suivante |
-| `docs/seo/audits/` | `/pulse:seo audit` | Les audits de référencement : `seo-<AAAA-MM-JJ>.md` |
-| `docs/audits-skills/<nom>-<AAAA-MM-JJ>.md` | `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` | L'audit des skills (une skill, un dossier ou un plugin) selon les règles K1 à K14 ; pour une optimisation, son plan et son bilan avant / après |
-| `docs/audits-skills/sauvegardes/<nom>-<AAAA-MM-JJ>/` | `/pulse-skills:optimize-skill` | La skill d'avant l'optimisation, fichiers sous leur nom d'origine, sans les fichiers binaires (images, polices). À supprimer quand le résultat convient, avant `/pulse:commit` ; une skill personnelle se sauvegarde dans `~/.claude/skills-sauvegardes/` |
-| `.claude/skills/<nom>/` | `/pulse-skills:skill-creator`, `/pulse-skills:optimize-skill` | Une skill du projet : son `SKILL.md`, et, si elle en a, `references/`, `assets/`, `scripts/` |
-| `docs/referencement/search-console-<AAAA-MM-JJ>.md` | `/pulse:search-console` | Ce que Google voit du site sur une période : chiffres, requêtes à potentiel, pages sans impression, 3 actions ; `docs/referencement/donnees/<AAAA-MM-JJ>.json` garde l'instantané qui sert à la comparaison suivante |
-| `docs/performance.md`, `docs/performance/mesures/` | `/pulse:perf` | La vitesse du site : pages suivies, dernière mesure (simulation) et vrais visiteurs, priorités, budget, historique ; chaque mesure détaillée dans un fichier JSON daté |
-| `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md` | `/pulse:get-help` | Une demande d'aide prête à transmettre, sans secret |
-| `docs/apprentissage.md` | `/pulse:learn` | Le carnet d'apprentissage de la personne : niveau, notions vues, points fragiles, prochains rappels. Facultatif |
-| `docs/lexique.md` | toutes les commandes | Les termes techniques déjà expliqués, avec leur image du quotidien et leur statut (vu, maîtrisé) |
-| `docs/guide/` | `/pulse:guide` (automatique) | Le guide de réalisation : les commandes à copier, tâche par tâche, un sous-dossier par groupe et un fichier par plan. À laisser tel quel |
-| `aidd_docs/tasks/in-progress.md` | `/pulse:nouveau`, `/pulse:brainstorm`, `/pulse:prd`, `/pulse:us`, `/pulse:spirc`, `/pulse:implement`, `/pulse:tech`, `/pulse:ui`, `/pulse:spec`, `/pulse:plan`, `/pulse:search-console` | La décision qui attend la personne, pour la retrouver après une fermeture ou un `/clear`. Supprimé dès la décision prise ; non enregistré dans Git |
-| `aidd_docs/memory/project.md`, `technical.md` | `/pulse:init`, `/pulse:memory` | La mémoire durable : vision, choix, conventions, pièges |
-| `aidd_docs/memory/glossary.md` | `/pulse:brainstorm`, `/pulse:memory` | Les mots du métier et leur définition commune |
-| `aidd_docs/memory/internal/decisions/` | `/pulse:brainstorm`, `/pulse:tech`, `/pulse:memory` | Les décisions difficiles à défaire (lues à la demande) |
+| `CLAUDE.md` | `/pulse:init` | Project rules, read at every session |
+| `README.md` | `/pulse:init`, then `/pulse:tech`, `/pulse:cicd`, `/pulse:commit`, `/pulse:spirc`, `/pulse:deploy` | The application's presentation for someone discovering the repository: description, finished features, installation, usage, badges, images (`docs/images/`). Nothing about the method |
+| `docs/brief.md` | `/pulse:brainstorm` | The idea told simply, like a story |
+| `docs/prd.md` | `/pulse:prd` | The product need, the scope of the first version (Indispensable, Essentiel, Optionnel, « En attente ») |
+| `docs/technical.md` | `/pulse:tech` | The chosen stack and its reasons, the file organization, the project commands, data and access control, secrets, hosting. Single source for everything that depends on the technology |
+| `docs/design.md` | `/pulse:ui identite` | The visual identity: register, usage scene, personality, colors, typography, components and their states. Optional; if it exists, the specs, the plan and the code comply with it |
+| `docs/design/` | `/pulse:ui` | Identity boards and screen mockups (`maquettes/US-XXX-<nom>/retenue/` = the mockup chosen for a US; `coquille.html` = the header, navigation and footer common to all screens; `captures/` = screenshots, specific to this machine; `references/` = captures and measurements of sites the user likes). Visual reference, to translate into the chosen stack |
+| `docs/user-stories.md` | `/pulse:us` | The US index: the groups, the overview (priority, size, dependencies) and the user journey |
+| `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` | `/pulse:us` | A user story: business rules, example, acceptance criteria |
+| `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md` | `/pulse:spec` | The specification of a user story (one US = one spec): intent only (screens, information, rules, scenarios, « terminé quand »), locked once validated |
+| `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` | `/pulse:plan` | The plan of a spec (one spec = one plan): the ordered tasks, with their status (to do, in progress, done) |
+| `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre>.md` | `/pulse:review`, `/pulse:implement`, `/pulse:spirc` | A task's test sheet (or `SMOKE-TEST-US-XXX-<nom>.md`: the whole US, at the end, for a grouped test), followed by the user: each gesture in the application and what they should see, with no command to type |
+| `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/` | `/pulse:review`, `/pulse:spirc` | The review reports of this plan's tasks, one per task: `<Tâche>-<AAAA-MM-JJ>.md` |
+| `aidd_docs/securite/<AAAA-MM-JJ>-<US-XXX>.md` | `/pulse:spirc` | The report of the final security audit of an implementation (one plan, or a whole series), with the check after fixes |
+| `docs/revue-projet-<AAAA-MM-JJ>.md` | `/pulse:review tout` | The review of the whole project |
+| `docs/design/audits/` | `/pulse:ui audit` | Interface audits: `ui-<AAAA-MM-JJ>.md` |
+| `docs/securite.md` | `/pulse:security` | The latest security audit |
+| `docs/secrets.md` | `/pulse:secrets` | The inventory of secrets (names, provider, where to renew them) and the rotation log. Never a value |
+| `docs/incidents/<AAAA-MM-JJ>-<sujet>.md` | `/pulse:secrets fuite`, `/pulse:fix en-ligne` | An incident log: key leak (timeline, traces searched, decision on personal data), or live site problem (what visitors experienced, cause, rollback, fix, test added, lesson). Never a value or a visitor's data |
+| `docs/seo.md` | `/pulse:seo` | The SEO sheet: official address, validated titles and descriptions of public pages, private pages, key facts, AI robots policy, tracking (Search Console, Bing). Single source of these texts for the code |
+| `docs/voix.md` | `/pulse:rediger` | The site's voice: « vous » or « tu », tone, promise, words to use and to avoid, examples. Read before each text |
+| `docs/textes/<page>.md` | `/pulse:rediger` | A page's validated copy: sheet (goal, audience, expected action, facts), text between `<!-- texte -->` and `<!-- /texte -->`, result of the AI writing tics check |
+| `docs/audits/site/<hôte>-<AAAA-MM-JJ>.md` and `.json` | `/pulse:audit-website` | The report on a live site: verdict, 3 priorities at most, findings with their proof, what was not checked; the `.json` serves the next comparison |
+| `docs/seo/audits/` | `/pulse:seo audit` | SEO audits: `seo-<AAAA-MM-JJ>.md` |
+| `docs/audits-skills/<nom>-<AAAA-MM-JJ>.md` | `/pulse-skills:audit-skill`, `/pulse-skills:optimize-skill` | The audit of skills (one skill, a folder or a plugin) against rules K1 to K14; for an optimization, its plan and its before / after results |
+| `docs/audits-skills/sauvegardes/<nom>-<AAAA-MM-JJ>/` | `/pulse-skills:optimize-skill` | The skill before optimization, files under their original names, without binary files (images, fonts). Delete once the result is satisfactory, before `/pulse:commit`; a personal skill is backed up in `~/.claude/skills-sauvegardes/` |
+| `.claude/skills/<nom>/` | `/pulse-skills:skill-creator`, `/pulse-skills:optimize-skill` | A project skill: its `SKILL.md`, and, if it has any, `references/`, `assets/`, `scripts/` |
+| `docs/referencement/search-console-<AAAA-MM-JJ>.md` | `/pulse:search-console` | What Google sees of the site over a period: figures, queries with potential, pages without impressions, 3 actions; `docs/referencement/donnees/<AAAA-MM-JJ>.json` keeps the snapshot used for the next comparison |
+| `docs/performance.md`, `docs/performance/mesures/` | `/pulse:perf` | The site's speed: tracked pages, latest measurement (simulation) and real visitors, priorities, budget, history; each detailed measurement in a dated JSON file |
+| `docs/aide/demande-<AAAA-MM-JJ>-<sujet>.md` | `/pulse:get-help` | A help request ready to pass on, without secrets |
+| `docs/apprentissage.md` | `/pulse:learn` | The user's learning notebook: level, concepts seen, weak points, next reminders. Optional |
+| `docs/lexique.md` | all commands | Technical terms already explained, with their everyday image and their status (« vu », « maîtrisé ») |
+| `docs/guide/` | `/pulse:guide` (automatic) | The implementation guide: the commands to copy, task by task, one subfolder per group and one file per plan. Leave as is |
+| `aidd_docs/tasks/in-progress.md` | `/pulse:nouveau`, `/pulse:brainstorm`, `/pulse:prd`, `/pulse:us`, `/pulse:spirc`, `/pulse:implement`, `/pulse:tech`, `/pulse:ui`, `/pulse:spec`, `/pulse:plan`, `/pulse:search-console` | The decision awaiting the user, to find it again after closing or a `/clear`. Deleted as soon as the decision is made; not committed to Git |
+| `aidd_docs/memory/project.md`, `technical.md` | `/pulse:init`, `/pulse:memory` | The lasting memory: vision, choices, conventions, pitfalls |
+| `aidd_docs/memory/glossary.md` | `/pulse:brainstorm`, `/pulse:memory` | Business terms and their shared definition |
+| `aidd_docs/memory/internal/decisions/` | `/pulse:brainstorm`, `/pulse:tech`, `/pulse:memory` | Decisions hard to undo (read on demand) |

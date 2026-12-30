@@ -1,4 +1,4 @@
-### 5. Les pages d'administration
+### 5. The administration pages
 
 <!-- fichier: app/(admin)/layout.tsx -->
 ```tsx
@@ -51,5 +51,5 @@ export default function PageAdministration() {
 }
 ```
 
-Les pages des données gérées par l'administration se placent sous `app/(admin)/admin/<adresse>/`, pour que leur adresse commence par `/admin/` (exigé par le générateur d'entité avec `"acces": "admin"`).
+Pages for data managed by the administration go under `app/(admin)/admin/<adresse>/`, so that their address starts with `/admin/` (required by the entity generator with `"acces": "admin"`).
 

@@ -5,88 +5,86 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd contexte *) Bash(pulse-aidd etape *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd verifier) Bash(pulse-aidd installer-ci) Bash(pulse-aidd sonder *) Bash(pulse-aidd seo *) Bash(pulse-aidd perf *) Bash(pulse-aidd secrets inventaire*) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd installer-hook) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(git status *) Bash(git ls-files *) Bash(git grep -n *) Bash(git remote -v) Bash(git remote get-url *) Bash(gh auth status*) Bash(glab auth status*) Bash(git log *) Bash(git branch --show-current) Bash(git branch -m main) Bash(git rev-parse *) Bash(node scripts/verifier.js) Edit(docs/technical.md) Edit(./CLAUDE.md) Edit(./README.md) Edit(aidd_docs/tasks/**) Write(docs/performance.md) Edit(docs/performance.md) Bash(pulse-aidd sessions *) Bash(pulse-aidd revue *) Bash(pulse-aidd agent fixer) Bash(pulse-aidd guide) Bash(pulse-aidd pile contexte *) Bash(git diff *) Bash(git add *) Bash(git commit -m *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pret-production) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd tests-figes *) Bash(pulse-aidd tests *) Bash(pulse-aidd agent test-writer) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd ecran mesurer *)
 ---
 
-# /pulse:deploy – Mettre en ligne
+# /pulse:deploy – Go live
 
-## Objectif
+## Goal
 
-Mettre l'appli en ligne, et faire comprendre la chaîne :
-**commit → envoi (push) vers le dépôt distant → l'hébergeur détecte la nouvelle version → il la met en ligne tout seul.**
+Put the app online, and make the chain understood:
+**commit → push to the remote repository → the host detects the new version → it puts it online by itself.**
 
-Analogie à donner : « C'est comme un document partagé qui se met à jour tout seul : chaque fois que vous envoyez une nouvelle version sur le dépôt distant, le site se met à jour en quelques minutes. C'est le déploiement continu (CD). »
+Analogy to give: « C'est comme un document partagé qui se met à jour tout seul : chaque fois que vous envoyez une nouvelle version sur le dépôt distant, le site se met à jour en quelques minutes. C'est le déploiement continu (CD). »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte deploy` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte deploy` and read its whole output, saved file included) throughout the command.
 
-## Contexte
+## Context
 
-Mode demandé (facultatif) : `$ARGUMENTS`
+Requested mode: `$ARGUMENTS`
 
-### 0. Prérequis : la mise en ligne est choisie
+### 0. Prerequisite: the go-live is chosen
 
-Lire la section « Hébergement et mise en ligne » de `docs/technical.md` : hébergeur, dépôt distant, CI éventuelle. Lire aussi « Commandes du projet » (en particulier « construire » et « déployer ») et « Secrets et variables d'environnement ».
+Read the « Hébergement et mise en ligne » section of `docs/technical.md`: host, remote repository, CI if any. Also read « Commandes du projet » (especially « construire » and « déployer ») and « Secrets et variables d'environnement ».
 
-- `docs/technical.md` absent, ou hébergeur / dépôt distant encore à choisir (vides ou « aucune ») : expliquer qu'il faut d'abord choisir où mettre l'appli en ligne, proposer `/pulse:tech` et s'arrêter, avant toute installation ou configuration.
-- Pour chaque étape propre à l'hébergeur, au dépôt distant ou à la CI retenus : suivre **leur documentation officielle** (outil de documentation comme context7 s'il est disponible, sinon WebFetch). Tirer de cette documentation chaque libellé, menu ou nom de fichier de configuration ; si la documentation est inaccessible, le dire et guider à partir de ce que la personne voit à l'écran.
+- `docs/technical.md` missing, or host / remote repository still to choose (empty or « aucune »): explain that this choice comes first, suggest `/pulse:tech` and stop, before any installation or configuration.
+- For the chosen host, remote repository or CI: take every label, menu or configuration file name from **their official documentation** (common rule 15); unreachable: say so and guide from what the user sees on screen.
 
-## Processus
+## Process
 
-### 1. Contrôles avant envoi (toujours)
+### 1. Checks before sending (always)
 
-1. Dépôt Git présent, sinon proposer `/pulse:init`.
-2. Branche : `git branch --show-current`. Si c'est `master`, proposer `git branch -m main` et expliquer que `main` est la branche publiée.
-3. Tout est enregistré : si `git status --short` liste des fichiers, proposer de taper `/pulse:commit` d'abord.
-4. Secrets : lancer `pulse-aidd verifier` depuis la racine du projet (fichiers d'environnement hors de Git, aucune clé secrète dans le projet). S'il échoue, expliquer chaque problème simplement et le corriger avant d'aller plus loin.
-5. Contrôles du projet (contrôles automatiques, la commande « Tester » et la commande « Construire » de « Commandes du projet ») : `pulse-aidd preuve etat --exiger suite --exiger construction` ; si son code n'est pas 0 (preuve rouge, périmée, absente ou sans construction), `pulse-aidd preuve lancer --portee suite --construire`. Une erreur ou un test en échec bloque l'envoi : appliquer `pulse-aidd etape fix --sans-noyau` (un test ou une erreur précise) ou `pulse-aidd etape auto-fix --sans-noyau` (beaucoup d'erreurs de lint ou de types). Si aucune commande de contrôle ni de test n'existe, le signaler et proposer d'en ajouter avec `/pulse:tech`.
-6. Sécurité, avant la **première** mise en ligne (aucun dépôt distant, mode `premiere`, ou ligne « Site en ligne » de `docs/technical.md` encore vide) : appliquer à l'identique le contrôle rapide de `/pulse:security rapide` (`pulse-aidd reference security/rapide.md`, en lecture seule). Un ⛔ bloque la mise en ligne : le corriger d'abord (une clé exposée : appliquer tout de suite `pulse-aidd reference secrets/fuite.md`). Afficher les ⚠️ avec leur correction proposée, puis continuer la mise en ligne.
+1. Git repository present, otherwise suggest `/pulse:init`.
+2. Branch: `git branch --show-current`. If it is `master`, propose `git branch -m main` and explain that `main` is the published branch.
+3. Everything is committed: if `git status --short` lists files, suggest typing `/pulse:commit` first.
+4. Secrets: `pulse-aidd verifier` from the project root. If it fails, explain each problem simply and fix it before going further.
+5. Project checks (automatic checks, the « Tester » command and the « Construire » command of « Commandes du projet »): `pulse-aidd preuve etat --exiger suite --exiger construction`; if its code is not 0 (proof red, stale, missing or without a build), `pulse-aidd preuve lancer --portee suite --construire`. An error or a failing test blocks the push: apply `pulse-aidd etape fix --sans-noyau` (a specific test or error) or `pulse-aidd etape auto-fix --sans-noyau` (many lint or type errors). No check or test command: report it and offer to add some with `/pulse:tech`.
+6. Security, before the **first** go-live (no remote repository, `premiere` mode, or « Site en ligne » line of `docs/technical.md` still empty): apply `pulse-aidd reference security/rapide.md` exactly (read-only). A ⛔ blocks the go-live: fix it first (an exposed key: immediately apply `pulse-aidd reference secrets/fuite.md`). Show the ⚠️ with their proposed fix, then continue.
 
-### 2. Choisir le mode
+### 2. Choose the mode
 
-Chaque envoi déclenche une demande d'accord de Claude Code : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. Le dire en une phrase avant chaque envoi de cette commande.
+Before **each** push of this command, first go-live and production included, announce the approval with the sentence of section 4, point 1.
 
-- `premiere`, ou **aucun dépôt distant** (`git remote -v` vide) → **Première mise en ligne** (section 3).
-- `production`, ou projet qui stocke des données ou utilise des secrets (« Données et contrôle d'accès », « Secrets et variables d'environnement ») sans `scripts/verifier.js` → **Mode production** (section 5), après la section 4 si des commits restent à envoyer.
-- Sinon → **Mise à jour** (section 4).
+- `premiere`, or **no remote repository** (`git remote -v` empty) → **First go-live** (section 3).
+- `production`, or a project that stores data or uses secrets (« Données et contrôle d'accès », « Secrets et variables d'environnement ») without `scripts/verifier.js` → **Production mode** (section 5), after section 4 if commits remain to be sent.
+- Otherwise → **Update** (section 4).
 
-Au moment de commencer un mode, lancer ce qu'il applique (chaque sortie lue en entier) :
-- **Première mise en ligne** : `pulse-aidd reference deploy/premiere.md` et, avec un pack de pile, `pulse-aidd pile contexte deploy-premiere`. Sans dépôt distant relié, et seulement dans ce cas, lancer aussi `pulse-aidd reference depot-distant.md` au moment de 3a.
-- **Mode production** : `pulse-aidd reference deploy/production.md` et, avec un pack de pile, `pulse-aidd pile contexte deploy-production`. Si la CI reste à installer, l'étape **cicd** (`pulse-aidd etape cicd --sans-communes`) s'applique au point 1 de `deploy/production.md`.
-- **Variables d'environnement** (production, ou première mise en ligne qui en a besoin) : `pulse-aidd reference deploy/variables.md`. Au moment d'envoyer une valeur, lancer la référence qu'elle cite, qui garde les valeurs hors de la conversation.
-- **Mise à jour** : la section 4 ci-dessous suffit.
+When starting a mode, run what it applies, in one message:
+- **First go-live**: `pulse-aidd reference deploy/premiere.md` and, with a stack pack, `pulse-aidd pile contexte deploy-premiere`. Only without a linked remote repository, also `pulse-aidd reference depot-distant.md`.
+- **Production mode**: `pulse-aidd reference deploy/production.md` and, with a stack pack, `pulse-aidd pile contexte deploy-production`. CI still to be installed: its point 1 applies the **cicd** step (`pulse-aidd etape cicd --sans-communes`).
+- **Environment variables** (production, or a first go-live that needs them): `pulse-aidd reference deploy/variables.md`, when reaching the point that cites it.
+- **Update**: section 4 is enough.
 
-### 3. Première mise en ligne
+### 3. First go-live
 
-Appliquer `deploy/premiere.md` dans l'ordre (3a, 3b, 3c), puis passer à la section 6.
+Apply `deploy/premiere.md` in order (3a, 3b, 3c), then go to section 6.
 
-### 4. Mise à jour
+### 4. Update
 
-1. **Commits à envoyer** (dans `git status --porcelain=v2 --branch` : ligne `# branch.ab +N -M` avec N plus grand que 0, ou aucune ligne `# branch.upstream` : branche sans suivi) : annoncer : « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. » Puis `git push` (après les contrôles de la section 1). Tout est déjà envoyé : le dire, et passer au point 3.
-2. Expliquer que l'hébergeur publie la nouvelle version automatiquement, et où suivre l'avancement (liste des déploiements de l'hébergeur).
-3. Une fois la publication terminée chez l'hébergeur, lancer `pulse-aidd sonder <adresse du site>` (section « Adresses » de `CLAUDE.md`), avec `--texte` suivi d'un texte que la nouvelle version affiche, puis `pulse-aidd seo <adresse du site> --essentiel` (❌ = mise en ligne à corriger, comme en première mise en ligne). Donner l'adresse à la personne pour qu'elle regarde la nouveauté.
-4. Si cette version change une page de « Pages suivies » dans `docs/performance.md`, proposer `/pulse:perf mesurer` en une ligne (la mesure reste au choix de la personne : elle prend quelques minutes).
+1. **Commits to send** (in `git status --porcelain=v2 --branch`: line `# branch.ab +N -M` with N greater than 0, or no `# branch.upstream` line: untracked branch): announce: « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. » Then `git push` (after the checks of section 1). Everything already sent: say so, and go to point 3.
+2. Say that the host publishes the new version by itself, and where to follow progress (its list of deployments).
+3. Once the host has finished publishing, run `pulse-aidd sonder <adresse du site>` (« Adresses » section of `CLAUDE.md`), with `--texte` followed by a text the new version displays, then `pulse-aidd seo <adresse du site> --essentiel` (❌ = go-live to fix, as in the first go-live). Give the user the address so they can look at what is new.
+4. If this version changes a page of « Pages suivies » in `docs/performance.md`, suggest `/pulse:perf mesurer` in one line (a few minutes).
 
-### 5. Mode production (« pour de vrai »)
+### 5. Production mode (« pour de vrai »)
 
-Appliquer `deploy/production.md` dans l'ordre (points 0 à 8), puis passer à la section 6.
+Apply `deploy/production.md` in order (points 0 to 8), then go to section 6.
 
-### 6. Clore
+### 6. Close
 
-Si une tâche « Mettre en ligne… » est `[ ]` ou `[~]` dans un plan de `aidd_docs/tasks/` : la faire passer à `[x]`, ajouter une ligne au journal de ce plan, enregistrer ce changement avec un commit `docs: plan à jour`, annoncer « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. », puis `git push`.
+If a « Mettre en ligne… » task is `[ ]` or `[~]` in a plan of `aidd_docs/tasks/`: set it to `[x]`, add a line to that plan's journal, commit `docs: plan à jour`, announce « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. », then `git push`.
 
-Site sur son adresse définitive, « Être trouvé » de `docs/prd.md` à oui (ou absent), et section « Référencement » de `docs/technical.md` absente : proposer `/pulse:seo lancer` (il vérifie l'essentiel et relie Search Console). Si le pack de pile prévoit un envoi IndexNow : le faire ici, une fois obtenues les preuves de la mise en ligne (dernier paragraphe).
+Site on its final address, « Être trouvé » of `docs/prd.md` set to yes (or missing), and « Référencement » section of `docs/technical.md` missing: suggest `/pulse:seo lancer` (it checks the essentials and links Search Console). If the stack pack provides an IndexNow submission: do it here, once the go-live proofs are obtained (last paragraph).
 
-Après la première mise en ligne, ou si `docs/securite.md` est absent : proposer `/pulse:security audit` (audit complet et test du cambrioleur), car le site est désormais ouvert à tous.
+After the first go-live, or if `docs/securite.md` is missing: suggest `/pulse:security audit` (full audit and burglar test): the site is now open to everyone.
 
-Terminer avec le bloc de fin de commande, en indiquant l'adresse du site, le résultat de `pulse-aidd sonder` et celui de `pulse-aidd seo --essentiel` (les lignes ✅ ou ❌ qu'ils affichent) comme preuves de la mise en ligne.
+End with the end-of-command block, giving the site address, the result of `pulse-aidd sonder` and that of `pulse-aidd seo --essentiel` (the ✅ or ❌ lines they display) as go-live proofs.
 
-## Exemples
+## Examples
 
-- `/pulse:deploy` la première fois : les vérifications, puis un guidage pas à pas chez l'hébergeur ; à la fin, l'adresse de votre site et la preuve qu'il répond.
-- `/pulse:deploy` ensuite : votre dernière version est envoyée, l'hébergeur la publie toute seule, et la nouveauté est vérifiée en ligne.
-- `/pulse:deploy production` : un contrôle automatique avant chaque mise en ligne, les clés secrètes et les réglages enregistrés chez l'hébergeur, et une surveillance du site.
+- `/pulse:deploy` the first time: the checks, then step-by-step guidance at the host; at the end, the site address and the proof that it responds.
+- `/pulse:deploy` afterwards: the latest version is sent, the host publishes it by itself, and what is new is checked online.
+- `/pulse:deploy production`: an automatic check before each go-live, secret keys and settings saved at the host, and monitoring of the site.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte deploy`
-
-Si ce contexte est absent, lancer `pulse-aidd contexte deploy` et lire sa sortie en entier, fichier enregistré compris.

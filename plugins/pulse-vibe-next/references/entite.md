@@ -1,12 +1,12 @@
-# Générer une entité (`pulse-aidd pile entite`)
+# Generate an entity (`pulse-aidd pile entite`)
 
-**Tout le code d'un type d'information de la spec, écrit d'un coup** : liste filtrée, triée et paginée, création, modification, suppression, avec leurs tests. Le code est celui de la recette `liste`, généralisé à 7 types de champs. Écrire ensuite seulement l'écart avec la spec (règle métier, libellé, écran particulier).
+**All the code of one type of information of the spec, written at once**: filtered, sorted and paginated list, creation, modification, deletion, with their tests. The code is that of the recipe `liste`, generalized to 7 field types. Then write only the difference with the spec (business rule, label, special screen).
 
-Prérequis : le squelette et la recette `connexion` (chaque ligne appartient à la personne connectée) ; pour `"acces": "admin"`, la recette `admin` en plus (l'administration du site gère toutes les lignes).
+Prerequisites: the skeleton and the recipe `connexion` (each row belongs to the signed-in user); for `"acces": "admin"`, also the recipe `admin` (the site administration manages all rows).
 
-## 1. La description
+## 1. The description
 
-Écrire un fichier JSON d'après les « Informations manipulées » de la spec, hors des dossiers du code (par exemple `aidd_docs/tasks/<epic>/facture.entite.json`) :
+Write a JSON file from « Informations manipulées » of the spec, outside the code folders (for example `aidd_docs/tasks/<epic>/facture.entite.json`):
 
 ```json
 {
@@ -25,72 +25,72 @@ Prérequis : le squelette et la recette `connexion` (chaque ligne appartient à 
 }
 ```
 
-| Clé | Contenu |
+| Key | Content |
 |---|---|
-| `domaine` | Le domaine du glossaire, en minuscules sans accent, mots séparés par des tirets : les dossiers `src/core/<domaine>/`, `src/db/<domaine>/`, `src/features/<domaine>/` |
-| `sujet`, `pluriel` | Un élément et son pluriel, même écriture (`facture`, `factures`) : noms des fichiers, des classes et de la table |
-| `libelle`, `libellePluriel` | Les mots affichés, en minuscules comme au milieu d'une phrase (`facture`, `factures`) |
-| `feminin` | `true` pour « une facture », `false` pour « un client » : accords des messages (« Facture créée. ») |
-| `elision` | Facultatif : `true` ou `false` pour forcer « l'… » ; par défaut, élision devant une voyelle ou un h (« l'article ») |
-| `route` | L'adresse de la liste (`/factures`) ; la modification est à `<route>/<id>` ; les deux pages sont dans `app/(connecte)/` |
-| `titre` | Le champ `texte` obligatoire qui nomme un élément (20 caractères au moins) : recherche, messages, confirmation de suppression |
-| `acces` | Facultatif. `proprietaire` (par défaut) : chaque personne connectée gère ses lignes, pages dans `app/(connecte)/`. `admin` : l'administration du site gère toutes les lignes (recette `admin`), `route` commence par `/admin/`, pages dans `app/(admin)/` |
-| `public` | Facultatif, avec `"acces": "admin"` seulement : `{ "route": "/faq", "filtre": "publiee" }`, une liste ouverte à tous, en lecture seule, dans `app/(public)/` ; `filtre` (facultatif) nomme un champ `oui-non` : seules les lignes où il vaut oui y figurent |
-| `champs` | Les informations d'un élément, dans l'ordre du formulaire |
+| `domaine` | The glossary domain, lowercase without accents, words separated by hyphens: folders `src/core/<domaine>/`, `src/db/<domaine>/`, `src/features/<domaine>/` |
+| `sujet`, `pluriel` | An item and its plural, same spelling rules (`facture`, `factures`): names of the files, classes and table |
+| `libelle`, `libellePluriel` | The displayed words, lowercase as in mid-sentence (`facture`, `factures`) |
+| `feminin` | `true` for « une facture », `false` for « un client »: agreement in messages (« Facture créée. ») |
+| `elision` | Optional: `true` or `false` to force « l'… »; by default, elision before a vowel or an h (« l'article ») |
+| `route` | The list's address (`/factures`); modification is at `<route>/<id>`; both pages are in `app/(connecte)/` |
+| `titre` | The mandatory `texte` field that names an item (at least 20 characters): search, messages, deletion confirmation |
+| `acces` | Optional. `proprietaire` (default): each signed-in user manages their rows, pages in `app/(connecte)/`. `admin`: the site administration manages all rows (recipe `admin`), `route` starts with `/admin/`, pages in `app/(admin)/` |
+| `public` | Optional, with `"acces": "admin"` only: `{ "route": "/faq", "filtre": "publiee" }`, a read-only list open to everyone, in `app/(public)/`; `filtre` (optional) names an `oui-non` field: only rows where it is yes appear |
+| `champs` | The item's information, in form order |
 
-Chaque champ : `nom` (camelCase sans accent : `dateEcheance`), `libelle` (le texte affiché au-dessus du champ), `type`, et selon le type :
+Each field: `nom` (camelCase without accents: `dateEcheance`), `libelle` (the text shown above the field), `type`, and per type:
 
-| Type | Options | Enregistré | Saisi |
+| Type | Options | Stored | Entered |
 |---|---|---|---|
-| `texte` | `obligatoire`, `max` (200 par défaut) | `text` | champ d'une ligne |
-| `texte-long` | `obligatoire`, `max` (5 000 par défaut) | `text` | zone de texte ; absent du tableau |
-| `nombre` | `obligatoire`, `min`, `max` (entiers) | `integer` | nombre entier |
-| `montant` | `obligatoire`, `min`, `max` (en euros, 2 décimales) | centimes entiers, colonne `<nom>_centimes` | euros (`120,50`), affiché avec `Intl` |
-| `date` | `obligatoire` | `timestamp with time zone`, à midi UTC | champ date, affiché à l'heure de Paris |
-| `choix` | `valeurs` (2 au moins : `{ "cle": "Libellé" }`), `defaut` (la première valeur sinon) | énumération de la base | liste déroulante ; filtre de la liste ; badge |
-| `oui-non` | `defaut` (`false` sinon) | `boolean` | case à cocher |
+| `texte` | `obligatoire`, `max` (default 200) | `text` | single-line field |
+| `texte-long` | `obligatoire`, `max` (default 5,000) | `text` | text area; absent from the table |
+| `nombre` | `obligatoire`, `min`, `max` (integers) | `integer` | integer |
+| `montant` | `obligatoire`, `min`, `max` (in euros, 2 decimals) | integer cents, column `<nom>_centimes` | euros (`120,50`), displayed with `Intl` |
+| `date` | `obligatoire` | `timestamp with time zone`, at noon UTC | date field, displayed in Paris time |
+| `choix` | `valeurs` (at least 2: `{ "cle": "Libellé" }`), `defaut` (otherwise the first value) | database enum | dropdown; list filter; badge |
+| `oui-non` | `defaut` (otherwise `false`) | `boolean` | checkbox |
 
-Un champ sans `"obligatoire": true` est facultatif : vide, il s'enregistre vide (`null`). Les colonnes `id`, `utilisateur_id` et `cree_le` s'ajoutent d'office : donner aux champs un autre nom que `id`, `utilisateurId`, `creeLe`, `recherche`, `tri` et `page` (déjà pris par ces colonnes et par l'adresse de la liste). La description est contrôlée avant toute écriture : chaque problème est nommé, en français.
+A field without `"obligatoire": true` is optional: left empty, it is stored as `null`. The columns `id`, `utilisateur_id` and `cree_le` are always added: give fields a name other than `id`, `utilisateurId`, `creeLe`, `recherche`, `tri` and `page` (taken by these columns and by the list's address). The description is checked before anything is written: each problem is named.
 
-## 2. Lancer
+## 2. Run
 
 ```bash
 pulse-aidd pile entite aidd_docs/tasks/<epic>/facture.entite.json --essai   # la liste des fichiers, sans rien écrire
 pulse-aidd pile entite aidd_docs/tasks/<epic>/facture.entite.json --us US-003
 ```
 
-`--us` place l'étiquette d'US en tête du titre de chaque test de l'entité (« US-003 – … ») ; renommer ensuite les titres d'après les scénarios de la spec (`US-003-2 – …`). Le générateur écrit seulement des fichiers nouveaux : un fichier déjà présent arrête tout (la liste des conflits s'affiche, rien n'est écrit). Les aides communes (`src/lib/helpers/`) déjà présentes sont gardées telles quelles quand elles exportent ce dont l'entité a besoin. Les fichiers écrits passent ensuite par le Biome du projet (`biome check --write`).
+`--us` puts the US label at the start of each test title of the entity (« US-003 – … »); then rename the titles after the spec's scenarios (`US-003-2 – …`). The generator writes only new files: a file already present stops everything (the conflicts are listed, nothing is written). Shared helpers already present (`src/lib/helpers/`) are kept as they are when they export what the entity needs. The written files then go through the project's Biome (`biome check --write`).
 
-Faire ensuite les gestes affichés, dans l'ordre : composants shadcn qui manquent (`npx shadcn@latest add …`, en répondant non au remplacement de `button.tsx`), migration (`npm run db:generate`, relecture du SQL, `npm run db:migrate`), adresse ajoutée au `matcher` de `proxy.ts`, puis `npm run check`, `npm run typecheck`, `npm test`.
+Then do the displayed steps, in order: missing shadcn components (`npx shadcn@latest add …`, answering no to replacing `button.tsx`), migration (`npm run db:generate`, SQL review, `npm run db:migrate`), address added to the `matcher` of `proxy.ts`, then `npm run check`, `npm run typecheck`, `npm test`.
 
-## 3. Ce qui est écrit
+## 3. What is written
 
-| Couche | Fichiers |
+| Layer | Files |
 |---|---|
-| Métier | `src/core/<d>/<sujet>.entity.ts` (classe avec `versVue()`, type `<Sujet>Vue`, valeurs des choix, tris), `.errors.ts` (`<sujet>-introuvable`), `<sujet>-repository.port.ts` |
-| Stockage | `src/db/<d>/<sujet>.table.ts`, `<sujet>.repository.ts` (lister, trouver, insérer, modifier, supprimer : chaque requête porte la condition `utilisateurId`) |
-| Écran et actions | `src/features/<d>/` : `constants/<pluriel>.ts`, `constants/erreur-messages.ts`, `schemas/<sujet>.schema.ts` (Zod partagé formulaire ↔ action), `schemas/filtres-<pluriel>.schema.ts` (nuqs), `queries/lister-<pluriel>.query.ts`, `queries/trouver-<sujet>.query.ts` (`notFound()`), `actions/creer-`, `modifier-`, `supprimer-<sujet>.action.ts` (`actionConnectee`), sections `formulaire-<sujet>.tsx` et `tableau-<pluriel>.tsx`, containers de création, modification, suppression (confirmation qui nomme l'élément), filtres, pagination, liste |
-| Pages | `app/(connecte)/<route>/page.tsx` et `[id]/page.tsx`, chacune avec son `error.tsx` |
-| Tests | schéma (unitaires), repository sur la base de test (dont `@securite` : une autre personne ne lit, ne modifie ni ne supprime une ligne), parcours `e2e/<pluriel>.spec.ts` (créer, modifier, supprimer) |
-| Accès admin | Mêmes fichiers, sans colonne `utilisateur_id` : actions par `actionAdmin`, containers par `adminConnecte()`, pages sous `app/(admin)/admin/…` ; parcours connecté par `connecterAdmin` (Mailpit, `admin@pulse-e2e.test` dans `ADMIN_EMAILS` de `.env.local`) |
-| Liste publique | `queries/lister-<pluriel>-publics.query.ts`, `sections/liste-publique-<pluriel>.tsx`, `containers/liste-publique-<pluriel>.container.tsx`, `app/(public)/<route>/page.tsx` et son `error.tsx` ; test du filtre dans celui du repository |
-| Aides communes | `src/lib/helpers/` : `pagination/`, `format/` (`format.ts`, `nombre.ts`), `formulaire/erreurs-de-champs.ts`, `saisie/saisie.ts` (euros ↔ centimes, jour saisi ↔ date) |
+| Business | `src/core/<d>/<sujet>.entity.ts` (class with `versVue()`, type `<Sujet>Vue`, choice values, sorts), `.errors.ts` (`<sujet>-introuvable`), `<sujet>-repository.port.ts` |
+| Storage | `src/db/<d>/<sujet>.table.ts`, `<sujet>.repository.ts` (list, find, insert, modify, delete: each query carries the `utilisateurId` condition) |
+| Screen and actions | `src/features/<d>/`: `constants/<pluriel>.ts`, `constants/erreur-messages.ts`, `schemas/<sujet>.schema.ts` (Zod shared form ↔ action), `schemas/filtres-<pluriel>.schema.ts` (nuqs), `queries/lister-<pluriel>.query.ts`, `queries/trouver-<sujet>.query.ts` (`notFound()`), `actions/creer-`, `modifier-`, `supprimer-<sujet>.action.ts` (`actionConnectee`), sections `formulaire-<sujet>.tsx` and `tableau-<pluriel>.tsx`, containers for creation, modification, deletion (confirmation that names the item), filters, pagination, list |
+| Pages | `app/(connecte)/<route>/page.tsx` and `[id]/page.tsx`, each with its `error.tsx` |
+| Tests | schema (unit), repository on the test database (including `@securite`: another user cannot read, modify or delete a row), journey `e2e/<pluriel>.spec.ts` (create, modify, delete) |
+| Admin access | Same files, without the `utilisateur_id` column: actions through `actionAdmin`, containers through `adminConnecte()`, pages under `app/(admin)/admin/…`; journey signed in through `connecterAdmin` (Mailpit, `admin@pulse-e2e.test` in `ADMIN_EMAILS` of `.env.local`) |
+| Public list | `queries/lister-<pluriel>-publics.query.ts`, `sections/liste-publique-<pluriel>.tsx`, `containers/liste-publique-<pluriel>.container.tsx`, `app/(public)/<route>/page.tsx` and its `error.tsx`; filter test inside the repository's test |
+| Shared helpers | `src/lib/helpers/`: `pagination/`, `format/` (`format.ts`, `nombre.ts`), `formulaire/erreurs-de-champs.ts`, `saisie/saisie.ts` (euros ↔ cents, entered day ↔ date) |
 
-Sans règle métier, les actions appellent directement le repository (architecture.md § 5). Une règle de la spec (un montant positif, une transition de statut) s'ajoute ensuite : méthode de l'entité, use-case qui reçoit le port, action qui appelle ce use-case, et leurs tests.
+Without a business rule, the actions call the repository directly (architecture.md § 5). A rule of the spec (a positive amount, a status transition) is added afterwards: entity method, use case that receives the port, action that calls this use case, and their tests.
 
-## 4. Limites
+## 4. Limits
 
-- Une entité par domaine : `constants/erreur-messages.ts` est propre au domaine ; pour un second sujet du même domaine, le générateur signale ce fichier en conflit. Choisir alors un autre domaine, ou écrire le second sujet d'après le premier.
-- Pas de relation entre deux entités (une ligne de facture rattachée à sa facture) : ajouter la colonne et son choix à la main.
-- Les montants sont positifs ou nuls ; un nombre est entier.
-- La liste publique montre les lignes les plus récentes d'abord, sans filtre ni tri à choisir ; elle n'existe pas pour les lignes d'une personne connectée, qui restent privées.
+- One entity per domain: `constants/erreur-messages.ts` belongs to the domain; for a second subject of the same domain, the generator reports this file as a conflict. Then choose another domain, or write the second subject after the first.
+- No relation between two entities (an invoice line attached to its invoice): add the column and its choice by hand.
+- Amounts are positive or zero; a number is an integer.
+- The public list shows the most recent rows first, without filter or sort to choose; it does not exist for a signed-in user's rows, which stay private.
 
-## 5. Dans le plan
+## 5. In the plan
 
-Une seule tâche par type d'information, après la recette `connexion`, au titre « Entité : <sujet> » (ou avec la ligne « Entité : <sujet> ») : elle garde le découpage du générateur, comme une tâche de recette (`pulse-aidd verifier-plan` ne la signale pas pour son nombre de fichiers).
+A single task per type of information, after the recipe `connexion`, titled « Entité : <sujet> » (or with the line « Entité : <sujet> »): it keeps the generator's split, like a recipe task (`pulse-aidd verifier-plan` does not report it for its number of files).
 
-- Fichiers : à créer : la description `aidd_docs/tasks/<epic>/<sujet>.entite.json`, puis `src/core/<domaine>/`, `src/db/<domaine>/`, `src/features/<domaine>/`, `app/(connecte)/<route>/` (accès admin : `app/(admin)/<route>/`, et `app/(public)/<route publique>/`), `e2e/<pluriel>.spec.ts` · à modifier : `proxy.ts` (accès propriétaire seulement)
-- Action manuelle : `npm run db:migrate` (la personne, sur sa base de développement)
-- Tests : les scénarios de la liste, de la création, de la modification et de la suppression ; ceux qui portent sur la propriété des lignes (`@securite`) sont couverts par le test du repository ; en accès admin, ceux qui portent sur l'accès réservé, par les tests de la recette `admin`.
+- « Fichiers »: « à créer »: the description `aidd_docs/tasks/<epic>/<sujet>.entite.json`, then `src/core/<domaine>/`, `src/db/<domaine>/`, `src/features/<domaine>/`, `app/(connecte)/<route>/` (admin access: `app/(admin)/<route>/`, and `app/(public)/<route publique>/`), `e2e/<pluriel>.spec.ts` · « à modifier »: `proxy.ts` (owner access only)
+- « Action manuelle »: `npm run db:migrate` (the user, on their development database)
+- « Tests »: the scenarios of the list, creation, modification and deletion; those about row ownership (`@securite`) are covered by the repository test; with admin access, those about restricted access, by the tests of the recipe `admin`.
 
-Chaque règle métier de la spec (un montant positif, le passage d'un statut à l'autre) fait ensuite sa propre tâche, ordinaire.
+Each business rule of the spec (a positive amount, moving from one status to another) then gets its own ordinary task.

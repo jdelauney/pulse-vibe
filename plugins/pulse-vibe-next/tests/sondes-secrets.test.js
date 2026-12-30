@@ -130,7 +130,7 @@ test("fiche <NOM> : affiche la section ; nom inconnu : liste des variables et co
   const d = projet();
   const r = await lancer(d, ["fiche", "DATABASE_URL_DIRECT"]);
   assert.strictEqual(r.code, 0);
-  assert.match(r.sortie, /^### `DATABASE_URL` et `DATABASE_URL_DIRECT`/);
+  assert.match(r.sortie, /^### `DATABASE_URL` and `DATABASE_URL_DIRECT`/);
   assert.match(r.sortie, /Restart compute/);
   assert.ok(!r.sortie.includes("### `BETTER_AUTH_SECRET`"), "une seule section");
   const inconnu = await lancer(d, ["fiche", "AUTRE"]);

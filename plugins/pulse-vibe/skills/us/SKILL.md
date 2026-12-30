@@ -4,72 +4,68 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte us) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd travail-fini) Read Glob Grep Write(docs/user-stories.md) Edit(docs/user-stories.md) Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Write(docs/lexique.md) Edit(docs/lexique.md)
 ---
 
-# /pulse:us – Les user stories
+# /pulse:us – The user stories
 
-## Objectif
+## Goal
 
-Produire le **référentiel** `docs/user-stories.md` (les groupes, la vue d'ensemble, le parcours utilisateur) et **un fichier par user story** dans le dossier de son groupe : `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` (règles des tâches chargées en fin de fichier, dans « Références de la commande »). Expliquer en deux phrases :
+Produce the **US index** `docs/user-stories.md` (groups, overview, user journey) and **one file per user story** in its group's folder: `aidd_docs/tasks/<epic>/US-XXX-<nom>.md` ("Task rules"). Explain in two sentences:
 « Une user story décrit un besoin du point de vue de l'utilisateur. Ses critères d'acceptation, écrits sous la forme Étant donné… Lorsque… Alors…, sont ce qui permettra de vérifier que l'IA a codé exactement ce que vous vouliez. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte us` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Appliquer aussi « Les règles des user stories » (chargées en fin de fichier, dans « Références de la commande ») pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte us` and read its whole output, saved file included) throughout the command. Likewise apply the "User story rules" (same place).
 
-## Contexte
+## Context
 
-### Prérequis
+### Prerequisites
 
-- `docs/prd.md` est nécessaire (à défaut `docs/brief.md`, en le signalant). Sinon, proposer `/pulse:prd`.
-- Si `docs/user-stories.md` existe : demander s'il faut le compléter ou le refaire. Le compléter garde les numéros des US existantes. Le refaire conserve les fichiers de `aidd_docs/tasks/` qui ont déjà une spec ou un plan : les nommer, et demander l'accord de la personne avant de refaire.
+- `docs/prd.md` is required (failing that `docs/brief.md`, and say so). Otherwise suggest `/pulse:prd`.
+- If `docs/user-stories.md` exists: ask whether to complete or redo it. Completing keeps the numbers of the existing US. Redoing keeps the files of `aidd_docs/tasks/` that already have a spec or a plan: name them, and ask for the user's approval before redoing.
 
-## Processus
+## Process
 
-Appliquer « Penser avant d'écrire » (en fin de fichier). Reprendre sans les redemander les règles déjà tranchées (brief, glossaire, PRD). La rédaction (format, découpage, contrôle qualité) reste à Pulse.
+Apply "Think before writing" (end of file). Reuse the rules already decided (brief, glossary, PRD) without asking again.
 
-**Clarifier le périmètre** : les questions secondaires (ce que l'utilisateur fait, ce qu'il voit) suivent la règle commune 5 ; les cas limites importants sont les questions clés de cette commande (étape 4). Les choix techniques se tranchent plus tard, avec `/pulse:tech` et le plan.
+**Clarify the scope**: secondary questions (what the end user does, what they see) follow common rule 5; the important edge cases are key questions (step 4). Leave technical choices to `/pulse:tech` and the plan.
 
-### 1. Découper en groupes
+### 1. Split into groups
 
-Regrouper les fonctionnalités **Indispensables**, **Essentielles** et **Optionnelles** du PRD en **groupes** : un groupe = un grand besoin de l'utilisateur (« Gérer les demandes », « Suivre les paiements »), qui contient plusieurs US. Viser 2 à 6 groupes pour une première version ; un groupe d'une seule US est possible. Les **En attente** restent hors des groupes.
+Gather the PRD's « Indispensable », « Essentiel » and « Optionnel » features into **groups**: one group = one broad need of the end user (« Gérer les demandes », « Suivre les paiements »), holding several US. Aim for 2 to 6 groups for a first version; a group with a single US is possible. « En attente » items stay outside the groups.
 
-Pour chaque groupe : un titre, un objectif en une phrase et un nom de dossier `<epic>` (« Fichier » dans le « Format » des règles des user stories). Montrer la liste des groupes avec leurs dossiers et la faire valider (« Valider » / « Modifier les groupes ») avant d'écrire les US.
+For each group: a title, a one-sentence goal and a folder name `<epic>` ("File" under "Format" in the "User story rules"). Show the list of groups with their folders and get it validated (« Valider » / « Modifier les groupes ») before writing the US.
 
-### 2. Écrire les user stories
+### 2. Write the user stories
 
-Pour chaque fonctionnalité **Indispensable** et **Essentielle** du PRD, écrire une ou plusieurs US détaillées, chacune dans **son fichier**. Les **Optionnelles** apparaissent seulement dans le tableau de leur groupe, sans fichier (colonne « Fichier » : « — (détaillée lors de sa spec) ») ; leur fichier sera écrit par `/pulse:spec` quand elles seront traitées.
+For each « Indispensable » and « Essentiel » feature of the PRD, write one or more detailed US per the "Format" of the "User story rules", each in **its own file**. « Optionnel » ones appear only in their group's table, without a file (« Fichier » column: « — (détaillée lors de sa spec) »); `/pulse:spec` will write their file when they are handled.
 
-Chaque US suit le modèle de fichier d'US et le « Format » des règles des user stories.
+### 3. Validate each US: INVEST and filing
 
-### 3. Valider chaque US : INVEST et rangement
+Check each US against "INVEST" and "Well filed, and access US" of the "User story rules".
 
-Vérifier chaque US selon « INVEST » et « Bien rangée et US d'accès » des règles des user stories.
+### 4. Decide the questions and sort
 
-### 4. Trancher les questions et trier
-
-1. **Questions clés** (1 à 2 par groupe, « Penser avant d'écrire » § 1 à 4) : les **cas limites** dont le comportement change ce que vit l'utilisateur et qu'aucun document ne tranche (une annulation tardive, un doublon, un accès refusé). Chacune se pose seule, dans la conversation, en réponse libre, sous forme de scénario concret (« Un client annule une heure avant le rendez-vous : que se passe-t-il ? »), suivie de 2 ou 3 exemples tirés d'autres métiers ; reformuler et confronter la réponse, qui donne le « alors… » du critère de cas d'erreur ou limite. Les autres cas bloquants (un détail, une valeur par défaut, sans lesquels un critère reste à écrire) se posent en questions secondaires (règle commune 5) ; un cas non bloquant reste dans les « Questions ouvertes » de l'US.
-2. **Ordre de réalisation** : trier les US par priorité d'implémentation : d'abord celles dont d'autres dépendent, puis par priorité (Indispensable, Essentiel, Optionnel), puis dans l'ordre du parcours. Vérifier que les dépendances s'enchaînent dans un seul sens, sans boucle.
+1. **Key questions** (1 to 2 per group, "Think before writing" § 1 to 4): the **edge cases** whose behavior changes what the end user experiences and that no document decides (a late cancellation, a duplicate, a refused access). Ask each one alone, in the conversation, as a free-form answer, as a concrete scenario (« Un client annule une heure avant le rendez-vous : que se passe-t-il ? »), followed by 2 or 3 examples from other trades; rephrase and challenge the answer, which gives the « alors… » of the error or edge-case criterion. Ask the other blocking cases (a detail, a default value, without which a criterion cannot be written) as secondary questions (common rule 5); a non-blocking case stays in the US's « Questions ouvertes ».
+2. **Build order** (« Ordre de réalisation »): sort the US: first those others depend on, then by priority (« Indispensable », « Essentiel », « Optionnel »), then in user-journey order. Check that dependencies run in one direction only, without a loop.
 
 ### 5. Definition of Ready
 
-Une US se sauvegarde seulement prête (« Definition of Ready » des règles des user stories) ; une question bloquante restante se tranche d'abord (étape 4).
+Save a US only when ready ("Definition of Ready" of the "User story rules"); decide any remaining blocking question first (step 4).
 
-### 6. Valider, puis sauvegarder
+### 6. Validate, then save
 
-**Travail en cours** : avant de présenter la validation, écrire `aidd_docs/tasks/in-progress.md` (règle commune 16) avec les groupes, les décisions prises et la question en attente ; l'effacer (`pulse-aidd travail-fini`) une fois les US sauvegardées.
+Before presenting the validation, write `aidd_docs/tasks/in-progress.md` (common rule 16) with the groups, the decisions made and the pending question; delete it (`pulse-aidd travail-fini`) once the US are saved. In the same message, before asking, run `pulse-aidd modele us.md` and `pulse-aidd modele user-stories.md` (the templates of the files to save).
 
-1. **Présenter**, dans la conversation : le tableau des groupes, le parcours, l'**ordre de réalisation**, chaque US en résumé (phrase, taille, dépendances, critères), puis **le tableau des règles métier** de toutes les US : `| Règle | US | Origine |`, l'origine valant « Décidé par vous » (brief, PRD, réponse à une question clé) ou « Proposé par Pulse ».
-2. **Attendre la validation explicite** (AskUserQuestion) : « Valider et sauvegarder » / « Contester une règle proposée par Pulse » / « Modifier une US ». Une règle contestée se tranche par une question clé, puis l'US est corrigée et présentée à nouveau. Seule la réponse « Valider et sauvegarder » déclenche l'écriture.
-3. **Sauvegarder** selon « Ticketing » des règles des user stories.
+1. **Present**, in the conversation: the group table, the user journey, the **build order**, each US summarized (sentence, size, dependencies, criteria), then **the business rules table** for all US: `| Règle | US | Origine |`, the origin being « Décidé par vous » (brief, PRD, key question) or « Proposé par Pulse ».
+2. **Wait for explicit validation** (AskUserQuestion): « Valider et sauvegarder » / « Contester une règle proposée par Pulse » / « Modifier une US ». Decide a contested rule through a key question, then correct the US and present it again. Only the answer « Valider et sauvegarder » triggers the writing.
+3. **Save** per "Ticketing" of the "User story rules".
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:spec <US-XXX>` (la première US de l'ordre de réalisation).
+Finish with the end-of-command block. Next step: `/pulse:spec <US-XXX>` (the first US of the build order).
 
-## Exemples
+## Examples
 
-- `/pulse:us` : les groupes proposés à valider, puis chaque user story résumée avec ses critères ; après « Valider et sauvegarder », un fichier par user story et le référentiel `docs/user-stories.md`.
-- `/pulse:us` quand `docs/user-stories.md` existe déjà : la question « le compléter ou le refaire ? » ; le compléter garde les numéros existants.
+- `/pulse:us`: the proposed groups to validate, then each user story summarized with its criteria; after « Valider et sauvegarder », one file per user story and the US index `docs/user-stories.md`.
+- `/pulse:us` when `docs/user-stories.md` already exists: the question « le compléter ou le refaire ? »; completing keeps the existing numbers.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte us`
-
-Ce contexte contient aussi « Penser avant d'écrire », « Les règles des user stories », « Modèle : docs/user-stories.md (référentiel) » et « Modèle : aidd_docs/tasks/<epic>/US-XXX-<nom>.md ». Si ce contexte est absent, lancer `pulse-aidd contexte us` et lire sa sortie en entier, fichier enregistré compris.

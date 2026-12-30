@@ -1,6 +1,6 @@
-### 7. Les contrôles avant l'action
+### 7. The checks before the action
 
-`actionFormulairePublic(formulaire)` remplace `actionPublique` pour un formulaire public. Ses contrôles lisent les données brutes (`clientInput`), avant le schéma Zod : le champ piège, puis le jeton, puis la limite. Le schéma de l'action retire ensuite les champs de protection.
+`actionFormulairePublic(formulaire)` replaces `actionPublique` for a public form. Its checks read the raw data (`clientInput`), before the Zod schema: the honeypot field, then the token, then the limit. The action's schema then removes the protection fields.
 
 <!-- fichier: src/lib/formulaire-public.ts -->
 ```ts

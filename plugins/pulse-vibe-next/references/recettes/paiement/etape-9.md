@@ -1,6 +1,6 @@
-### 9. Les écrans
+### 9. The screens
 
-La lecture de la commande passe par une query : elle crée le repository sur la base et renvoie des données simples à l'écran. Le statut vient de la base, jamais de l'arrivée sur la page.
+The order is read through a query: it creates the repository on the database and returns plain data to the screen. The status comes from the database, never from the arrival on the page.
 
 <!-- fichier: src/features/paiement/queries/commande-par-session.query.ts -->
 ```ts
@@ -22,7 +22,7 @@ export async function commandeParSession(
 }
 ```
 
-Les sections affichent ce qu'elles reçoivent en props. Le container (client) appelle `useAction` pour l'action `payerAction`. En cas de succès, l'action redirige vers la page de paiement de Stripe : `hasNavigated` garde le bouton bloqué pendant le départ.
+Sections show what they receive as props. The (client) container calls `useAction` for the action `payerAction`. On success, the action redirects to the Stripe payment page: `hasNavigated` keeps the button blocked while leaving.
 
 <!-- fichier: src/features/paiement/components/sections/bouton-payer.tsx -->
 ```tsx
@@ -105,7 +105,7 @@ export function StatutPaiement({ commande, adresseActualiser }: Props) {
 }
 ```
 
-Le container de la page « Merci » lit la session et la commande de la personne connectée.
+The container of the page « Merci » reads the session and the signed-in user's order.
 
 <!-- fichier: src/features/paiement/components/containers/statut-paiement.container.tsx -->
 ```tsx
@@ -134,7 +134,7 @@ export async function StatutPaiementContainer({
 }
 ```
 
-Chaque page rend seulement un container, sous `<Suspense>` car il lit des données. `formaterMontant` vient de `src/lib/helpers/format/format.ts` (recette `liste`) ; sans cette recette, créer ce fichier :
+Each page renders only a container, under `<Suspense>` because it reads data. `formaterMontant` comes from `src/lib/helpers/format/format.ts` (recipe `liste`); without that recipe, create this file:
 
 <!-- fichier: src/lib/helpers/format/format.ts -->
 ```ts
@@ -149,7 +149,7 @@ export function formaterMontant(centimes: number): string {
 }
 ```
 
-Le container serveur de la page de paiement lit la session (chaque page de `app/(connecte)/` le fait, recette `connexion`), puis rend le bouton.
+The server container of the payment page reads the session (every page of `app/(connecte)/` does, recipe `connexion`), then renders the button.
 
 <!-- fichier: src/features/paiement/components/containers/offre-paiement.container.tsx -->
 ```tsx

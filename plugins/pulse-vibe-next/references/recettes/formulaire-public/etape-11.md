@@ -1,13 +1,13 @@
-### 11. Le widget Cloudflare et les variables
+### 11. The Cloudflare widget and the variables
 
-Dans le tableau de bord Cloudflare : ouvrir **Turnstile** et ajouter un widget, avec le domaine du site et `localhost`. Copier la clé de site et la clé secrète dans `.env` :
+In the Cloudflare dashboard: open **Turnstile** and add a widget, with the site's domain and `localhost`. Copy the site key and the secret key to `.env`:
 
 ```
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=VOTRE_CLE_ICI
 ```
 
-Ajouter les deux noms à `.env.example` :
+Add the two names to `.env.example`:
 
 <!-- ajout: .env.example -->
 ```
@@ -15,7 +15,7 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
 ```
 
-La clé de site est publique : elle va dans `src/config/env-public.ts`, qui devient :
+The site key is public: it goes in `src/config/env-public.ts`, which becomes:
 
 <!-- fichier: src/config/env-public.ts -->
 ```ts
@@ -40,7 +40,7 @@ export const envPublic = createEnv({
 });
 ```
 
-Si le projet a déjà d'autres variables publiques, garder le fichier et ajouter seulement les deux lignes `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, et `import { z } from "zod";` s'il manque. La clé secrète va dans `src/config/env.ts`, dans `server: { … }` :
+If the project already has other public variables, keep the file and add only the two `NEXT_PUBLIC_TURNSTILE_SITE_KEY` lines, and `import { z } from "zod";` if missing. The secret key goes in `src/config/env.ts`, in `server: { … }`:
 
 <!-- ajout: src/config/env.ts après: server: { -->
 ```ts
@@ -48,7 +48,7 @@ Si le projet a déjà d'autres variables publiques, garder le fichier et ajouter
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 ```
 
-Toujours dans `env.ts`, ajouter une vérification qui exige les deux clés ensemble : une seule des deux bloquerait chaque envoi, ou laisserait le serveur sans contrôle. Elle s'ajoute à la liste `verificationsCroisees` du squelette, juste après sa déclaration :
+Also in `env.ts`, add a check that requires the two keys together: only one would block each submission, or leave the server without a check. It joins the skeleton's `verificationsCroisees` list, just after its declaration:
 
 <!-- ajout: src/config/env.ts après: const verificationsCroisees: VerificationCroisee[] = []; -->
 ```ts

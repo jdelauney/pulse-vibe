@@ -1,6 +1,6 @@
-### 2. Les contrats
+### 2. The contracts
 
-Les ports (des `interface`) décrivent ce que le métier attend d'un envoi et ce qu'un fournisseur doit fournir. Ils ne dépendent ni de Next ni de Nodemailer.
+The ports (`interface`) describe what the business code expects from a sending and what a provider must supply. They depend on neither Next nor Nodemailer.
 
 <!-- fichier: src/core/email/email.port.ts -->
 ```ts

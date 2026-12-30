@@ -1,5 +1,5 @@
 
-### Unitaires (Vitest)
+### Unit (Vitest)
 
 <!-- fichier: src/core/factures/__tests__/facture.rules.test.ts -->
 ```ts
@@ -39,7 +39,7 @@ describe("Règles du montant", () => {
 });
 ```
 
-Le use-case se teste sans base, avec une classe en mémoire qui implémente le port.
+The use case is tested without a database, with an in-memory class that implements the port.
 
 <!-- fichier: src/core/factures/__tests__/creer-facture.use-case.test.ts -->
 ```ts
@@ -213,9 +213,9 @@ describe("Schéma de création de facture", () => {
 });
 ```
 
-### Intégration du repository (Vitest et la base de test)
+### Repository integration (Vitest and the test database)
 
-Chaque test reçoit une base vide avec les vraies migrations, par `creerBaseDeTest()` du squelette (PGlite, Postgres en mémoire ; MariaDB : la base Docker des tests), et la passe au repository : la base réelle n'est jamais ouverte.
+Each test receives an empty database with the real migrations, through the skeleton's `creerBaseDeTest()` (PGlite, in-memory Postgres; MariaDB: the Docker test database), and passes it to the repository: the real database is never opened.
 
 <!-- fichier: src/db/factures/__tests__/facture.repository.test.ts -->
 ```ts
@@ -390,9 +390,9 @@ describe("DrizzleFactureRepository.inserer", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End to end (Playwright)
 
-`champ(page, libellé)` (recette `connexion`) vise le champ visible par son libellé exact.
+`champ(page, libellé)` (recipe `connexion`) targets the visible field by its exact label.
 
 <!-- fichier: e2e/factures.spec.ts -->
 ```ts
@@ -460,5 +460,5 @@ test.describe("Mes factures", () => {
 });
 ```
 
-Commandes : `npm test` (unitaires et intégration), `npm run test:e2e` (bout en bout).
+Commands: `npm test` (unit, integration), `npm run test:e2e`.
 

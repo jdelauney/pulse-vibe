@@ -40,5 +40,5 @@ module.exports = { LIMITE, decouper };
 if (require.main === module) {
   const n = Number(process.argv[2]);
   const parties = decouper(require("fs").readFileSync(0, "utf8"));
-  if (parties[n - 1]) process.stdout.write(`(Contexte de la commande, partie ${n} sur ${parties.length}.)\n${parties[n - 1]}`);
+  if (parties[n - 1]) process.stdout.write(`(Command context, part ${n} of ${parties.length}.)\n${parties[n - 1]}`);
 }

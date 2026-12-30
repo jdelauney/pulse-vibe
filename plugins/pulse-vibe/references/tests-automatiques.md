@@ -1,48 +1,25 @@
-# Tests automatiques
+# Automated tests
 
-Utilisé par `/pulse:implement`, `/pulse:spirc` et `/pulse:test`. La méthode d'écriture des tests est dans `references/tests/` (`pulse-aidd tests <morceaux>`). La procédure des tests d'abord (option `-t`, rôles, rouge, vert, échecs) : `pulse-aidd reference tests-dabord.md`.
+How to write tests: `pulse-aidd tests <morceaux>`. Tests first (option `-t`): `pulse-aidd reference tests-dabord.md`. What each task must prove at full pace: `pulse-aidd reference filet.md`.
 
-## 2. Choisir au démarrage
+## 2. Choose at the start
 
-- **Option `-t`** : tests d'abord (`pulse-aidd reference tests-dabord.md`), sans question.
-- **Rythme rapide** (profil de `CLAUDE.md`, ou option `-f` de `/pulse:spirc` ; sans `-t`) : tests essentiels (§ 2 bis), sans question.
-- **Sinon** : quand la commande pose ses questions de démarrage, ajouter celle-ci au même appel AskUserQuestion. Les réponses dépendent de « Tester » de « Commandes du projet » (`docs/technical.md`) ; « Sans tests automatiques » y a toujours pour description « le test manuel et la relecture seulement » :
-  - commande présente : « Tests d'abord (Recommandé) » (un assistant écrit les tests avant le code, qui doit les faire passer) / « Sans tests automatiques » ;
-  - « aucune », et la documentation officielle de la pile retenue recommande un outil de test : « Installer un outil de test (Recommandé) » (§ 3, puis tests d'abord) / « Sans tests automatiques » ;
-  - « aucune », sans outil recommandé par la documentation de la pile, mais le langage du projet a un lanceur de tests intégré (`unittest` pour Python ; `node --test` pour JavaScript avec Node.js, et pour TypeScript avec Node.js 22.19 ou plus quand le code s'en tient à la syntaxe effaçable, importe ses fichiers avec l'extension `.ts` et n'utilise pas d'alias de chemins, sinon l'outil de test recommandé pour la pile) : « Utiliser le lanceur de tests intégré (Recommandé) » (l'outil de test fourni avec le langage, rien à installer ; § 3, puis tests d'abord) / « Sans tests automatiques » ;
-  - « aucune », du code à tester, mais ni outil recommandé par la documentation de la pile ni lanceur intégré au langage : « Installer un outil de test (Recommandé) » (§ 3, puis tests d'abord) / « Sans tests automatiques » ;
-  - « aucune », aucun code à tester automatiquement (pages HTML et CSS seules, outil sans code) : « Sans tests automatiques (Recommandé) » / « Installer un outil de test, puis tests d'abord » (§ 3).
-- Annoncer le choix dans la ligne de démarrage (« … · tests d'abord »).
+- **Option `-t`**: tests first, without asking.
+- **Fast pace** (profile in `CLAUDE.md`, or option `-f` of `/pulse:spirc`; without `-t`): essential tests (§ 2 bis), without asking.
+- **Otherwise**: when the command asks its starting questions, add this one to the same AskUserQuestion call. The answers depend on « Tester » of « Commandes du projet » (`docs/technical.md`); « Sans tests automatiques » always has the description « le test manuel et la relecture seulement »; every « Installer… » or « Utiliser le lanceur… » answer means `pulse-aidd reference tests-outil.md`, then tests first:
+  - command present: « Tests d'abord (Recommandé) » (« un assistant écrit les tests avant le code, qui doit les faire passer ») / « Sans tests automatiques »;
+  - « aucune », and the chosen stack's official documentation recommends a test tool: « Installer un outil de test (Recommandé) » / « Sans tests automatiques »;
+  - « aucune », no tool recommended by the stack's documentation, but the project's language has a built-in test runner (`unittest` for Python; `node --test` for JavaScript with Node.js, and for TypeScript with Node.js 22.19 or later when the code sticks to erasable syntax, imports its files with the `.ts` extension and uses no path aliases, otherwise the test tool recommended for the stack): « Utiliser le lanceur de tests intégré (Recommandé) » (« l'outil de test fourni avec le langage, rien à installer ») / « Sans tests automatiques »;
+  - « aucune », code to test, but neither a tool recommended by the stack's documentation nor a runner built into the language: « Installer un outil de test (Recommandé) » / « Sans tests automatiques »;
+  - « aucune », no code to test automatically (HTML and CSS pages only, no-code tool): « Sans tests automatiques (Recommandé) » / « Installer un outil de test, puis tests d'abord ».
+- Announce the choice in the starting line (« … · tests d'abord »).
 
-## 2 bis. Tests essentiels (rythme rapide)
+## 2 bis. Essential tests (fast pace)
 
-Le rythme rapide : tests essentiels (ci-dessous), tâches enchaînées en autonome par `/pulse:spirc` (`-a`), puis une fiche de test complète de l'US, suivie par la personne à la fin ; le parcours principal de la spec est `@manuel`. L'annoncer en une phrase ; les questions de besoin et les validations restent les mêmes.
+Essential tests, tasks chained autonomously by `/pulse:spirc` (`-a`), then one complete US test sheet, followed by the user at the end; the spec's main journey is `@manuel`. Announce it in one sentence; need questions and validations stay the same.
 
-- **Pas de tests d'abord** : l'implementer (ou la conversation, devant vous avec `-d`) écrit les tests avec le code, dans le même passage, les lance et donne leur résultat réel. Ni test-writer ni test-runner.
-- **Seulement les tests d'intégration et de sécurité nécessaires** : une lecture ou une écriture d'informations qui porte une règle métier, et chaque règle d'accès `@securite`. Une tâche sans ce genre de règle n'a pas de test. Ni test unitaire, ni test de mise en page.
-- **Aucun test de l'interface pendant les tâches** : ni test de bout en bout, ni application lancée ou interrogée, ni verifier (référence « Examiner une tâche », § 2). Avec `/pulse:spirc`, l'interface s'essaie une fois, sur toute l'US, par le verifier (`/pulse:spirc`, « Examiner toute l'US »), puis par la personne avec la fiche de test complète de l'US.
-- **Seulement les contrôles rapides** : règles du code et types. La construction (commande « construire », ex. `next build`), les audits, les mesures de vitesse et tout contrôle long restent à la mise en ligne (`/pulse:deploy`, vérification automatique en ligne, hébergeur), même quand une consigne du pack ou une étape de recette les demande en cours de route.
-- Chaque scénario `@integration` de la spec a son test (titre qui commence par son étiquette).
-- **Lancés une seule fois par tâche, et seulement les siens** : à la fin de la tâche, la commande « Tester » limitée aux fichiers de test de la tâche (une tâche sans test : rien à lancer). Les contrôles rapides (règles du code, types) restent lancés. **Toute la suite tourne une seule fois**, quand toutes les tâches de l'US sont faites, avant le test groupé.
-
-## 2 ter. Filet anti-régression (rythme complet)
-
-Le filet attrape ce qu'une tâche casse ailleurs. Il vaut pour le rythme complet (profil `complet`), avec ou sans `-a`.
-
-- **Avant le commit de chaque tâche** : toute la suite, pas seulement les tests de la tâche, doit être prouvée verte sur le code à enregistrer (« La preuve » ci-dessous). La preuve vient d'ordinaire du test-runner ou du verifier, pendant l'examen. Un échec se corrige d'abord (« Trier les échecs » de `pulse-aidd reference tests-dabord.md`).
-- **Tests de bout en bout** (ceux qui ouvrent un navigateur, ligne « Tester de bout en bout (navigateur) » de « Commandes du projet ») : lancés une fois, à la fin de l'US. `/pulse:spirc` : au « Test groupé » (autonome) ou à la « Fin ».
-- **La preuve** : `pulse-aidd preuve etat --exiger suite` (`--exiger construction` quand « Construire » existe et que la tâche touche une page, une route ou la configuration). Le script la lie au contenu des fichiers : un fichier modifié depuis la rend périmée. « à jour » ✅ (code 0) : en tirer la ligne `Filet anti-régression : N tests, tous verts` (« — (aucun test automatique) » quand « Tester » vaut « aucune », choix du projet ; « — (aucun test écrit pour l'instant) » quand la preuve le dit). « à jour » ❌ : des échecs à corriger (implementer ou fixer), sans relance, sauf une cause hors des fichiers (service à démarrer, variable, outil, délai dépassé) réparée avec la personne : faire alors la relance donnée par la preuve, une fois. Périmée, aucune ou portée insuffisante : faire la relance indiquée par sa ligne, une fois (filet limité : avec les fichiers de test de cette tâche), avant de dire « terminé ». Chaque `pulse-aidd preuve lancer` ou `construire` : outil Bash avec `timeout` 600000 (une preuve groupée dépasse vite les 2 minutes par défaut). La preuve laisse 600 s à chaque commande ; pour une suite plus longue, régler `--delai <secondes>` (14400 au plus) ou, pour tout le projet, la variable `PULSE_PREUVE_DELAI_S` (bloc `env` de `.claude/settings.json`). Au-delà de 600 s, l'outil Bash couperait la commande : la lancer en arrière-plan (`run_in_background`) et attendre sa fin avant de lire la preuve.
-- **Garde-fou** : en rythme complet, un `git commit` au message `<type>(Tn): …` sans preuve à jour et verte demande l'accord de la personne. Relancer la preuve avant d'enregistrer évite cette question.
-- **Suite trop longue** : au-delà de 2 minutes, le dire une fois à la personne et noter au journal du plan « filet limité aux tests de chaque tâche (suite > 2 min) ». Pour le reste de l'US, chaque tâche se prouve en portée tâche (`pulse-aidd preuve lancer --portee tache <fichiers de test>`, lue par `pulse-aidd preuve etat` sans `--exiger suite`, à l'examen comme au commit ; tâche sans test : `pulse-aidd preuve lancer --portee tache` sans fichier, contrôles et construction due seulement, noté au rapport) ; toute la suite tourne une fois à la fin de l'US (`pulse-aidd preuve lancer --portee suite`), avec les tests de bout en bout ; avec `/pulse:implement`, au commit de la dernière tâche de l'US (`/pulse:commit` l'exige).
-
-La ligne `Filet anti-régression` figure dans le rapport de revue (section « Vérification »), et dans le rapport de fin d'US en rythme rapide.
-
-## 3. Si l'outil de test manque
-
-« Tester » vaut « aucune » et la personne veut des tests :
-
-1. Choisir l'outil recommandé par la documentation officielle de la pile retenue, version fixée, ou le lanceur intégré au langage (§ 2) ; à défaut, l'outil de test le plus répandu pour ce langage, version fixée. C'est un choix technique (règle commune « La personne décide ») : prendre l'option la plus simple compatible avec « Pile retenue ». L'outil de bout en bout attend que `docs/prd.md` ou `docs/technical.md` en montrent le besoin.
-2. Expliquer en une phrase ce qu'il apporte. Une bibliothèque à installer demande l'accord (règle commune « Des dépendances réelles et vérifiées ») ; un lanceur intégré au langage s'utilise tel quel : passer à l'étape 3.
-3. Installer et configurer selon la documentation officielle, puis vérifier que la commande « tester » tourne (zéro test : réussite ou message « aucun test trouvé » ; tant que le projet n'a aucun fichier de test, la preuve dit « aucun test écrit pour l'instant », sans bloquer).
-4. Mettre à jour `docs/technical.md` : ligne « Tests automatiques » de « Pile retenue », « Tester » de « Commandes du projet », emplacement des tests dans « Organisation des fichiers » (`qualite/organisation.md` §7) ; puis la ligne correspondante du bloc `pulse_pile` de `CLAUDE.md`.
-5. Enregistrer ce changement à part : `chore: outil de test <nom>`.
+- **No tests first**: the implementer (or the conversation, in front of the user with `-d`) writes the tests with the code, in the same pass, runs them and gives their real result. Neither test-writer nor test-runner.
+- **Only the necessary integration and security tests**: a read or write of information that carries a business rule, and each `@securite` access rule. A task without such a rule has no test. No unit test, no layout test. Each `@integration` scenario of the spec has its test (title starting with its tag).
+- **No interface test during the tasks**: no end-to-end test, no application started or queried, no verifier (`examen.md`, § 2). With `/pulse:spirc`, the interface is tried once, on the whole US, by the verifier, then by the user with the US's test sheet.
+- **Only the quick checks**: code rules and types, for every task. The build (« construire » command, e.g. `next build`), audits, speed measurements and any long check wait for the go-live (`/pulse:deploy`, automatic online verification, host), even when a pack instruction or recipe step asks for them along the way.
+- **Run once per task, and only its own**: at the end of the task, the « Tester » command limited to the task's test files (a task without a test: nothing to run). **The US's tests run once**, when all its tasks are done, before the grouped test.

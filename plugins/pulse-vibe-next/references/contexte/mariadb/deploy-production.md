@@ -1,5 +1,5 @@
-# Pack Pulse Next.js – base MariaDB, mode production
+# Pulse Next.js pack – MariaDB database, production mode
 
-- **Retour arrière des données** : celui de l'hébergement dans `pulse-aidd pile reference base-mariadb.md`, recopié dans `docs/technical.md` (« Retour arrière ») à la place de celui de Neon. Essai, sans restaurer : la personne affiche la liste des copies (`ls sauvegardes/`, ou les sauvegardes du service en ligne) et relit la commande de restauration.
-- **Sonde de disponibilité** sur `<adresse>/api/sante` : toutes les 5 à 15 minutes (MariaDB ne se met pas en veille).
-- **Docker** : chaque mise en ligne reprend la dernière image MariaDB de la même version (`compose.production.yml`). Avant de passer à une nouvelle version de MariaDB : copier la base.
+- **Data rollback**: the one for the hosting in `pulse-aidd pile reference base-mariadb.md`, copied into `docs/technical.md` (« Retour arrière ») in place of Neon's. Trial, without restoring: the user displays the list of copies (`ls sauvegardes/`, or the online service's backups) and rereads the restore command.
+- **Uptime probe** on `<adresse>/api/sante`: every 5 to 15 minutes (MariaDB does not go to sleep).
+- **Docker**: each go-live takes the latest MariaDB image of the same version (`compose.production.yml`). Before moving to a new MariaDB version: copy the database.

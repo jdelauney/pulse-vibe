@@ -1,58 +1,56 @@
-# Scénarios Gherkin
+# Gherkin scenarios
 
-Un scénario Gherkin décrit un comportement attendu **en langage métier**, avec un exemple concret : une situation de départ, une action, un résultat observable. Il se lit sans savoir programmer, et il se traduit directement en test (`tests/ecrire-un-test.md` §2 et §3).
+Scenarios are written in the spec (section « Scénarios »), in French, **in business language**, readable without programming knowledge: the user validates the behavior before the code, the test-writer derives one test per example in the chosen test tool (no Gherkin runner is imposed), and the manual test reuses them.
 
-Dans Pulse, les scénarios s'écrivent dans la spec (section « Scénarios »). Ils servent à trois choses : la personne valide le comportement avant le code, le test-writer en tire un test par exemple, et le test manuel les reprend. C'est un **format de spécification** : le test-writer les traduit dans l'outil de test retenu, sans outil d'exécution Gherkin imposé.
+## 1. The French keywords
 
-## 1. Les mots-clés en français
-
-| Mot-clé | Rôle |
+| Keyword | Role |
 |---|---|
-| `Fonctionnalité:` | Le sujet, une par spec (le titre de l'US) |
-| `Règle:` | Une règle métier de l'US, formulée comme une phrase vraie |
-| `Exemple:` | Un cas concret qui illustre la règle (synonyme : `Scénario:`) |
-| `Contexte:` | Les étapes « Étant donné » communes à tous les exemples d'une règle |
-| `Étant donné` | La situation de départ |
-| `Quand` | L'action, une seule |
-| `Alors` | Le résultat observable |
-| `Et`, `Mais` | Prolongent l'étape précédente, du même type qu'elle |
-| `Plan du scénario:` + `Exemples:` | Le même scénario avec plusieurs jeux de valeurs (tableau) |
+| `Fonctionnalité:` | The subject, one per spec (the US title) |
+| `Règle:` | A business rule of the US, phrased as a true sentence |
+| `Exemple:` | A concrete case illustrating the rule (synonym: `Scénario:`) |
+| `Contexte:` | The « Étant donné » steps common to all examples of a rule |
+| `Étant donné` | The starting situation |
+| `Quand` | The action, a single one |
+| `Alors` | The observable result |
+| `Et`, `Mais` | Extend the previous step, with the same type |
+| `Plan du scénario:` + `Exemples:` | The same scenario with several sets of values (table) |
 
-## 2. Écrire un bon scénario
+## 2. Write a good scenario
 
-- **Déclaratif, pas impératif** : dire *ce qui se passe* pour l'utilisateur, plutôt que *comment il clique*. « Quand Camille enregistre une facture sans montant » plutôt que « Quand je clique sur le champ montant, que je le vide et que je clique sur #save ». Le scénario reste vrai si l'écran change.
-- **Des données concrètes et fictives**, tirées du domaine du projet : « une facture de 120 € échue le 9 mars », plutôt que « une facture en retard ».
-- **Les mots du glossaire** (`aidd_docs/memory/glossary.md`), dans le même sens partout.
-- **Un comportement par exemple** : une seule étape `Quand` ; `Alors` décrit un seul résultat, éventuellement prolongé par `Et` s'il s'agit du même résultat (le message et la liste mise à jour).
-- **Court** : 3 à 6 étapes. Un scénario plus long cache souvent deux comportements.
-- **Titre de l'exemple = situation et résultat** : « Facture échue hier et non payée : elle est en retard ».
-- **Observable** : `Alors` décrit ce que l'utilisateur voit ou obtient (un message, une liste, un refus, un e-mail reçu), plutôt que l'état interne du code.
+- **Declarative**: say *what happens* for the user rather than *how they click*. « Quand Camille enregistre une facture sans montant » rather than « Quand je clique sur le champ montant, que je le vide et que je clique sur #save ».
+- **Concrete, fictitious data** from the project's domain: « une facture de 120 € échue le 9 mars » rather than « une facture en retard ».
+- **The glossary's words** (`aidd_docs/memory/glossary.md`), with the same meaning everywhere.
+- **One behavior per example**: a single `Quand` step; `Et` extends `Alors` only for the same result (the message and the updated list).
+- **Short**: 3 to 6 steps.
+- **Example title = situation and result**: « Facture échue hier et non payée : elle est en retard ».
+- **Observable**: `Alors` describes what the user sees or gets (a message, a list, a refusal, an email received) rather than the code's internal state.
 
-## 3. Choisir les exemples
+## 3. Choose the examples
 
-Pour chaque règle, parcourir la liste Z.O.M.B.I.E.S (`tests/ecrire-un-test.md` §5) et garder les exemples qui apprennent quelque chose :
+For each rule, keep the useful cases of the Z.O.M.B.I.E.S list (`tests/ecrire-un-test.md` §5):
 
-- le **cas nominal** (toujours) ;
-- les **limites** : seuil exact, juste avant, juste après ;
-- les **cas refusés** : saisie invalide, droit refusé, ressource absente ;
-- le cas **vide** quand il a un sens pour l'utilisateur (liste vide, premier usage).
+- the **nominal case** (always);
+- the **limits**: exact threshold, just before, just after;
+- the **refused cases**: invalid input, permission denied, missing resource;
+- the **empty** case when it makes sense for the user (empty list, first use).
 
-Viser **2 à 5 exemples par règle**. Plusieurs valeurs pour un même comportement : un `Plan du scénario` avec un tableau, plutôt que des exemples recopiés.
+Aim for **2 to 5 examples per rule**. Several values for one behavior: a `Plan du scénario` with a table.
 
-## 4. Étiquettes
+## 4. Tags
 
-Chaque exemple porte, sur la ligne du dessus, des étiquettes qui le relient au reste de la méthode :
+Each example carries its tags on the line above:
 
-| Étiquette | Sens |
+| Tag | Meaning |
 |---|---|
-| `@US-003-1` | Illustre le critère d'acceptation n° 1 de l'US-003 (au moins une par exemple) |
-| `@unitaire`, `@integration`, `@bout-en-bout` | Niveau de test automatique prévu, selon `tests/strategie.md` §2 ; en rythme rapide (profil de `CLAUDE.md`), seulement `@integration` (dont `@securite`) là où une règle se vérifie côté serveur ; le reste, parcours principal compris, est `@manuel` |
-| `@manuel` | Vérifié par le test manuel seulement (rendu visuel, confort, parcours non automatisé) |
-| `@securite` | Règle d'accès ou de protection (checklist S1 à S13) |
+| `@US-003-1` | Illustrates acceptance criterion no. 1 of US-003 (at least one per example) |
+| `@unitaire`, `@integration`, `@bout-en-bout` | Planned automated test level, per `tests/strategie.md` §2; at fast pace (profile in `CLAUDE.md`), only `@integration` (including `@securite`) where a rule is checked on the server side; the rest, main journey included, is `@manuel` |
+| `@manuel` | Checked by the manual test only (visual rendering, comfort, non-automated journey) |
+| `@securite` | Access or protection rule (checklist S1 to S13) |
 
-Chaque critère d'acceptation de l'US est couvert par au moins un exemple.
+At least one example covers each acceptance criterion of the US.
 
-## 5. Exemple complet
+## 5. Full example
 
 ```gherkin
 # language: fr
@@ -89,20 +87,20 @@ Fonctionnalité: Relance des factures en retard
       Alors la facture de Camille n'y figure pas
 ```
 
-## 6. Du scénario au test
+## 6. From scenario to test
 
 | Gherkin | Test (`tests/ecrire-un-test.md`) |
 |---|---|
-| `Fonctionnalité` / `Règle` / `Exemple` | Groupes de tests imbriqués (premier niveau, puis règle) et test, avec les mêmes titres |
-| `Contexte` | Préparation avant chaque test |
-| `Étant donné …` | `sut.given…(…)`, avec les valeurs du scénario |
+| `Fonctionnalité` / `Règle` / `Exemple` | Nested test groups (first level, then rule) and test, with the same titles |
+| `Contexte` | Setup before each test |
+| `Étant donné …` | `sut.given…(…)`, with the scenario's values |
 | `Quand …` | `sut.when…()` |
 | `Alors …` | `sut.then…(…)` |
-| Ligne de `Exemples:` | Un test par ligne |
-| `@unitaire` / `@integration` / `@bout-en-bout` | Fichier de test du niveau correspondant (`qualite/organisation.md` §7) |
-| `@manuel` | Une étape de la fiche de test manuel (`tests/test-manuel.md`) |
-| `@US-003-1` | Début du titre du test : `US-003-1 – <titre de l'exemple>` |
+| Row of `Exemples:` | One test per row |
+| `@unitaire` / `@integration` / `@bout-en-bout` | Test file of the matching level (`qualite/organisation.md` §7) |
+| `@manuel` | A step of the manual test sheet (`tests/test-manuel.md`) |
+| `@US-003-1` | Start of the test title: `US-003-1 – <titre de l'exemple>` |
 
-**Traçabilité** : quand toutes les tâches d'un plan sont terminées, chaque exemple automatisé (`@unitaire`, `@integration`, `@bout-en-bout`) de sa spec doit être cité par le titre d'au moins un test, sinon le contrôle avant mise en ligne (`pulse-aidd verifier`, et la CI) échoue. `pulse-aidd scenarios` montre à tout moment quels exemples sont testés, sans test ou manuels.
+**Traceability**: once all tasks of a plan are finished, the title of at least one test must cite each automated example (`@unitaire`, `@integration`, `@bout-en-bout`) of its spec; otherwise the check before go-live (`pulse-aidd verifier`, and CI) fails. `pulse-aidd scenarios` shows which examples are tested, without a test or manual.
 
-Si un scénario ne peut pas devenir un test tel quel (valeur imprécise, résultat non observable), c'est le scénario qui se précise, dans la spec, avec la personne si cela touche au besoin.
+If a scenario cannot become a test as is (imprecise value, non-observable result), make it more precise in the spec, with the user if it affects the need.

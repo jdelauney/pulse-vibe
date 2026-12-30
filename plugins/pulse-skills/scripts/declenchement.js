@@ -35,7 +35,7 @@ function lireSkill(dossier) {
     if (c) champs[c[1]] = c[2].trim().replace(/^"(.*)"$/, "$1");
   }
   const corps = m ? m[2] : texte;
-  const exemples = (/^##\s+Exemples\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(corps) || [])[1] || "";
+  const exemples = (/^##\s+(?:Examples|Exemples)\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(corps) || [])[1] || "";
   return {
     nom: champs.name || path.basename(path.resolve(dossier)),
     description: champs.description || "",

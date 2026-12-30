@@ -1,5 +1,5 @@
 # Instructions du projet
 
-Les instructions de ce projet sont dans [CLAUDE.md](CLAUDE.md) : lisez-le en entier au début de chaque conversation, puis chaque fichier cité par une ligne `@chemin` de son bloc mémoire.
+This project's instructions are in [CLAUDE.md](CLAUDE.md): read it in full at the start of each conversation, then each file cited by an `@path` line of its memory block.
 
-Ce projet suit la méthode Pulse. Ses commandes s'appellent `/pulse-<commande>` (Codex : `$pulse-<commande>`) : là où `CLAUDE.md` écrit `/pulse:spec`, lancez `/pulse-spec`.
+This project follows the Pulse method (« méthode Pulse »). Its commands are named `/pulse-<commande>` (Codex: `$pulse-<commande>`): where `CLAUDE.md` says `/pulse:spec`, use `/pulse-spec`.

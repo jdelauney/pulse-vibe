@@ -1,7 +1,7 @@
-### 14. Essayer en local
+### 14. Try locally
 
-1. Lancer `npm run dev`, s'inscrire, ouvrir http://localhost:8025 et cliquer sur le lien : « Adresse vérifiée, vous pouvez vous connecter » s'affiche.
-2. Se connecter : « Mon compte » s'affiche.
-3. Se déconnecter, essayer « Mot de passe oublié ? », puis se reconnecter avec le nouveau mot de passe.
-4. Depuis « Mon compte », changer d'adresse : le lien arrive à la nouvelle adresse, l'alerte à l'ancienne.
-5. Supprimer le compte, avec une adresse d'essai.
+1. Start `npm run dev`, sign up, open http://localhost:8025 and click the link: « Adresse vérifiée, vous pouvez vous connecter » appears.
+2. Log in: « Mon compte » appears.
+3. Log out, try « Mot de passe oublié ? », then log in again with the new password.
+4. From « Mon compte », change the address: the link arrives at the new address, the alert at the old one.
+5. Delete the account, with a trial address.

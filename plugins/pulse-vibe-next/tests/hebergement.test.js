@@ -85,7 +85,7 @@ test("contexte : variables chez Vercel ou sur le serveur, pour secrets et deploy
     assert.ok(sortie.includes(serveur) && !sortie.includes(vercel), `${libelle} : le .env du serveur, sans Vercel`);
   }
   const cicd = lire(REF, "contexte", "cicd.md");
-  assert.strictEqual(lancer(projet(null), ["contexte", "cicd"]).stdout.includes("Contrôle propre"), false);
+  assert.strictEqual(lancer(projet(null), ["contexte", "cicd"]).stdout.includes("Check specific to"), false);
   for (const h of ["docker", "serveur"]) {
     const sortie = lancer(projet(h), ["contexte", "cicd"]).stdout;
     assert.ok(sortie.includes(cicd) && sortie.includes(lire(REF, "contexte", h, "cicd.md")), `cicd ${h}`);
@@ -95,16 +95,16 @@ test("contexte : variables chez Vercel ou sur le serveur, pour secrets et deploy
 test("fiches de mise en ligne : chargées à la demande, avec les valeurs de docs/technical.md et le retour arrière", () => {
   for (const h of ["docker", "serveur"]) {
     const fiche = lire(REF, `hebergement-${h}.md`);
-    for (const section of ["## Valeurs de docs/technical.md", "## Ce qu'il faut", "## Préparer le serveur (une fois)", "## Variables : le fichier .env du serveur", "## Première mise en ligne", "## Retour arrière"]) assert.ok(fiche.includes(section), `${h} : ${section}`);
+    for (const section of ["## Values of docs/technical.md", "## Requirements", "## Prepare the server (once)", "## Variables: the server's .env file", "## First go-live", "## Retour arrière"]) assert.ok(fiche.includes(section), `${h} : ${section}`);
     assert.ok(fiche.includes(`**Hébergement** : ${h}`), `${h} : ligne de docs/technical.md`);
     assert.ok(fiche.includes("./scripts/deployer.sh retour"), `${h} : retour arrière`);
     assert.ok(fiche.includes("pg_restore --clean --if-exists"), `${h} : restauration de la copie`);
-    for (const libelle of ["tech", "deploy", "deploy-premiere", "secrets"]) assert.ok(!lancer(projet(h), ["contexte", libelle]).stdout.includes("## Préparer le serveur"), `${h} : la fiche n'est pas chargée par ${libelle}`);
+    for (const libelle of ["tech", "deploy", "deploy-premiere", "secrets"]) assert.ok(!lancer(projet(h), ["contexte", libelle]).stdout.includes("## Prepare the server"), `${h} : la fiche n'est pas chargée par ${libelle}`);
   }
   const serveur = lire(REF, "hebergement-serveur.md");
-  assert.match(serveur, /Le fournisseur a son proxy\*\* : Caddy est inutile/, "proxy du fournisseur : Caddy sauté");
+  assert.match(serveur, /The provider has its own proxy\*\*: Caddy is unnecessary/, "proxy du fournisseur : Caddy sauté");
   assert.doesNotMatch(serveur, /Infomaniak|HAProxy/i, "aucun fournisseur nommé");
-  assert.match(serveur, /## Pourquoi construire sur le serveur/);
+  assert.match(serveur, /## Why build on the server/);
   assert.match(lire(REF, "technical.md"), /^\*\*Hébergement\*\* : vercel$/m);
 });
 
@@ -173,8 +173,8 @@ test("contexte : consignes de la base MariaDB à la suite, seulement dans un pro
   const mariadb = projet("docker");
   fs.appendFileSync(path.join(mariadb, "docs", "technical.md"), "**Base** : mariadb\n");
   for (const libelle of ["implement", "fix", "review", "test", "cicd", "deploy-premiere", "deploy-production", "fix-en-ligne", "secrets", "deploy-variables"]) {
-    assert.match(lancer(mariadb, ["contexte", libelle]).stdout, /----- Base MariaDB -----/, libelle);
-    assert.doesNotMatch(lancer(projet("docker"), ["contexte", libelle]).stdout, /Base MariaDB/, `${libelle} sans MariaDB`);
+    assert.match(lancer(mariadb, ["contexte", libelle]).stdout, /----- MariaDB database -----/, libelle);
+    assert.doesNotMatch(lancer(projet("docker"), ["contexte", libelle]).stdout, /MariaDB database/, `${libelle} sans MariaDB`);
   }
-  assert.doesNotMatch(lancer(mariadb, ["contexte", "spec"]).stdout, /----- Base MariaDB -----/);
+  assert.doesNotMatch(lancer(mariadb, ["contexte", "spec"]).stdout, /----- MariaDB database -----/);
 });

@@ -1,4 +1,4 @@
-### 4. Les pages connectées hors de Google
+### 4. Signed-in pages out of Google
 
 <!-- fichier: app/(connecte)/layout.tsx -->
 ```tsx
@@ -15,5 +15,5 @@ export default function LayoutConnecte({ children }: LayoutProps<"/">) {
 }
 ```
 
-La protection reste la connexion (`utilisateurConnecte()`, recette `connexion`) ; robots.txt est public et reste ouvert.
+Protection remains the sign-in (`utilisateurConnecte()`, recipe `connexion`); robots.txt is public and stays open.
 

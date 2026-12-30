@@ -1,54 +1,54 @@
-# Pack Pulse Next.js – mise en ligne sur un serveur avec Docker
+# Pulse Next.js pack – go-live on a server with Docker
 
-Hébergement `docker` : le site tourne dans un conteneur sur un serveur loué (VPS), à côté de sa base PostgreSQL (ou avec Neon). Guider une étape à la fois : la personne fait l'action, puis vérifier avant l'étape suivante. Elle tape les commandes du serveur dans une session SSH (`ssh <compte>@<adresse du serveur>`, depuis le terminal de l'ordinateur ; sous Windows aussi).
+`docker` hosting: the site runs in a container on a rented server (VPS), next to its PostgreSQL database (or with Neon). Guide one step at a time: the user acts, then verify before the next step. They type the server commands in an SSH session (`ssh <compte>@<adresse du serveur>`, from the computer's terminal; on Windows too).
 
-## Valeurs de docs/technical.md
+## Values of docs/technical.md
 
-À la place des lignes et sections Vercel des valeurs du pack (`pulse-aidd pile reference technical.md`) :
+In place of the Vercel lines and sections of the pack's values (`pulse-aidd pile reference technical.md`):
 
-- Ligne `**Hébergement** : docker`, sous `**Pack de pile Pulse** : next`.
-- Tableau « Pile retenue », ligne Hébergement : `Serveur {{fournisseur}} avec Docker : image du site (sortie standalone de Next.js), compose.production.yml ; HTTPS par {{Caddy | le proxy du fournisseur}}`. Ligne Données : `{{PostgreSQL sur le serveur (conteneur db) | Neon (Postgres), région Francfort}}`.
-- Commande « Déployer » : `sur le serveur, dans le dossier du site : ./scripts/deployer.sh` (construction et tests dans l'image, copie de la base si elle est sur le serveur, migrations, puis le site) ; retour arrière : `./scripts/deployer.sh retour`.
-- Données et contrôle d'accès, « Où sont les données » : le serveur (volume Docker `donnees`) et le pays de son centre de données, ou Neon. « Sauvegarde et restauration » : base sur le serveur, une copie (`pg_dump`) avant chaque mise en ligne dans `sauvegardes/` du serveur (les 7 dernières), plus les sauvegardes du serveur proposées par le fournisseur (à activer) ; Neon : comme les valeurs du pack.
-- Secrets : le fichier `.env` du serveur, saisi par la personne (section « Variables » ci-dessous) ; `.env.example` reste le modèle.
-- Section « Hébergement et mise en ligne » : le fournisseur et l'offre, le nom de domaine, qui met à jour le système du serveur (mises à jour de sécurité automatiques), Caddy ou le proxy du fournisseur.
-- Section « Retour arrière » : celle de cette fiche.
+- Line `**Hébergement** : docker`, under `**Pack de pile Pulse** : next`.
+- « Pile retenue » table, « Hébergement » row: `Serveur {{fournisseur}} avec Docker : image du site (sortie standalone de Next.js), compose.production.yml ; HTTPS par {{Caddy | le proxy du fournisseur}}`. « Données » row: `{{PostgreSQL sur le serveur (conteneur db) | Neon (Postgres), région Francfort}}`.
+- Command « Déployer »: `sur le serveur, dans le dossier du site : ./scripts/deployer.sh` (build and tests in the image, copy of the database if it is on the server, migrations, then the site); rollback: `./scripts/deployer.sh retour`.
+- « Données et contrôle d'accès », « Où sont les données »: the server (Docker volume `donnees`) and the country of its data center, or Neon. « Sauvegarde et restauration »: database on the server, a copy (`pg_dump`) before each go-live in the server's `sauvegardes/` (the last 7), plus the server backups offered by the provider (to activate); Neon: as in the pack's values.
+- Secrets: the server's `.env` file, entered by the user ("Variables" section below); `.env.example` stays the model.
+- « Hébergement et mise en ligne » section: the provider and the plan, the domain name, who updates the server's system (automatic security updates), Caddy or the provider's proxy.
+- « Retour arrière » section: the one of this sheet, copied as is, in French.
 
-## Ce qu'il faut
+## Requirements
 
-- Un **serveur** loué (VPS) sous Ubuntu 26.04 LTS ou 24.04 LTS : 2 Go de mémoire au moins (la construction de l'image en a besoin), 20 Go de disque. Quelques euros par mois chez un fournisseur européen ; prix et pays du centre de données à vérifier chez lui. La personne est responsable du serveur : mises à jour, sécurité, sauvegardes.
-- Un **nom de domaine**, dont l'adresse pointe vers le serveur (enregistrement DNS `A`, et `AAAA` si le serveur a une adresse IPv6).
-- Le dépôt GitHub du projet, lisible par le serveur.
+- A rented **server** (VPS) on Ubuntu 26.04 LTS or 24.04 LTS: at least 2 GB of memory (needed to build the image), 20 GB of disk. A few euros per month at a European provider; check price and data center country there. The user is responsible for the server: updates, security, backups.
+- A **domain name** whose address points to the server (DNS record `A`, and `AAAA` if the server has an IPv6 address).
+- The project's GitHub repository, readable by the server.
 
-## Préparer le serveur (une fois)
+## Prepare the server (once)
 
-1. Chez le fournisseur : créer le serveur avec Ubuntu, en ajoutant la **clé SSH** de l'ordinateur (sans clé : `ssh-keygen -t ed25519`, puis la clé publique `~/.ssh/id_ed25519.pub`). Vérifier : `ssh <compte>@<adresse>` ouvre une session sans mot de passe.
-2. Mises à jour de sécurité automatiques et pare-feu : `sudo apt update && sudo apt upgrade -y`, `sudo apt install -y unattended-upgrades`, puis `sudo ufw allow OpenSSH`, `sudo ufw allow 80,443/tcp`, `sudo ufw allow 443/udp`, `sudo ufw enable`. Vérifier : `sudo ufw status` liste ces ports.
-3. Docker (dépôt officiel, https://docs.docker.com/engine/install/ubuntu/) : suivre « Install using the apt repository », puis `sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`. Ajouter le compte au groupe docker : `sudo usermod -aG docker $USER`, puis fermer et rouvrir la session SSH (ce groupe donne les droits d'administration du serveur : y mettre seulement le compte du site). Vérifier : `docker version` affiche une partie « Server » et `docker compose version` répond.
-4. Le code : `git clone <adresse du dépôt> site` dans le dossier personnel, puis `cd site`. Dépôt privé : une clé de déploiement en lecture seule (GitHub → le dépôt → Settings → Deploy keys → Add deploy key, la clé publique créée sur le serveur par `ssh-keygen -t ed25519`). Vérifier : `git pull` répond « Already up to date ».
+1. At the provider: create the server with Ubuntu, adding the computer's **SSH key** (without a key: `ssh-keygen -t ed25519`, then the public key `~/.ssh/id_ed25519.pub`). Verify: `ssh <compte>@<adresse>` opens a session without a password.
+2. Automatic security updates and firewall: `sudo apt update && sudo apt upgrade -y`, `sudo apt install -y unattended-upgrades`, then `sudo ufw allow OpenSSH`, `sudo ufw allow 80,443/tcp`, `sudo ufw allow 443/udp`, `sudo ufw enable`. Verify: `sudo ufw status` lists these ports.
+3. Docker (official repository, https://docs.docker.com/engine/install/ubuntu/): follow "Install using the apt repository", then `sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`. Add the account to the docker group: `sudo usermod -aG docker $USER`, then close and reopen the SSH session (this group gives administration rights on the server: put only the site account in it). Verify: `docker version` displays a "Server" part and `docker compose version` responds.
+4. The code: `git clone <adresse du dépôt> site` in the home folder, then `cd site`. Private repository: a read-only deploy key (GitHub → the repository → Settings → Deploy keys → Add deploy key, the public key created on the server with `ssh-keygen -t ed25519`). Verify: `git pull` answers "Already up to date".
 
-## Variables : le fichier .env du serveur
+## Variables: the server's .env file
 
-La personne crée `~/site/.env` sur le serveur (`nano .env`), d'après `.env.example` ; les valeurs ne passent jamais par la conversation. Lignes propres au serveur :
+The user creates `~/site/.env` on the server (`nano .env`), from `.env.example`; the values never go through the conversation. Server-specific lines:
 
-- Toujours : `PULSE_ENV=production`, `SITE_URL=https://<domaine>` (utilisée aussi à la construction de l'image), puis les variables des recettes.
-- Base sur le serveur : `COMPOSE_PROFILES=base` et `POSTGRES_PASSWORD=<valeur>` (tirée au hasard sur le serveur : `openssl rand -hex 32`) ; `DATABASE_URL` et `DATABASE_URL_DIRECT` restent absentes : `compose.production.yml` les déduit (base `db`, compte `app`).
-- Base Neon : `DATABASE_URL` (adresse « pooled » de la branche principale), `DATABASE_URL_DIRECT` (adresse directe), `NEON_API_KEY` et `NEON_PROJECT_ID` (copie par une branche Neon avant chaque migration, comme sur Vercel) ; sans `COMPOSE_PROFILES=base`.
-- Base MariaDB (`**Base** : mariadb`) : les lignes de `pulse-aidd pile reference base-mariadb.md` (« Hébergement docker ») à la place des lignes PostgreSQL et Neon.
-- HTTPS par Caddy (rien d'autre devant le site) : ajouter `caddy` au profil (`COMPOSE_PROFILES=base,caddy`, ou `caddy` seul avec Neon) et `DOMAINE=<domaine sans https://>`.
-- Proxy du fournisseur devant le site : `APP_ECOUTE=0.0.0.0` et `APP_PORT=<port réglé chez lui>`. Docker ouvre ce port même si le pare-feu `ufw` le ferme (https://docs.docker.com/engine/network/packet-filtering-firewalls/) : sans règle, n'importe qui joint le site sans passer par le proxy, falsifie `X-Forwarded-For` et contourne la limite par adresse IP. Limiter le port au proxy : `sudo iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport <APP_PORT> ! -s <adresse du proxy> -j DROP`, puis garder cette règle au redémarrage (`sudo apt install -y iptables-persistent`, puis `sudo netfilter-persistent save`). Vérifier depuis un autre ordinateur : `curl -m 5 http://<adresse du serveur>:<APP_PORT>` n'aboutit pas. Puis ajouter `PARE_FEU_DOCKER=oui` dans `.env` : sans cette ligne, `./scripts/deployer.sh` refuse `APP_ECOUTE=0.0.0.0`.
-- Une valeur qui contient `$` s'écrit entre apostrophes (`'…'`) : Docker Compose lit `$` comme une variable.
-- Puis `chmod 600 .env`. Vérifier : `docker compose -f compose.production.yml config --quiet` ne dit rien (fichier lisible, variables complètes).
+- Always: `PULSE_ENV=production`, `SITE_URL=https://<domaine>` (also used to build the image), then the recipes' variables.
+- Database on the server: `COMPOSE_PROFILES=base` and `POSTGRES_PASSWORD=<valeur>` (random, generated on the server: `openssl rand -hex 32`); `DATABASE_URL` and `DATABASE_URL_DIRECT` stay absent: `compose.production.yml` derives them (database `db`, account `app`).
+- Neon database: `DATABASE_URL` ("pooled" address of the main branch), `DATABASE_URL_DIRECT` (direct address), `NEON_API_KEY` and `NEON_PROJECT_ID` (copy through a Neon branch before each migration, as on Vercel); without `COMPOSE_PROFILES=base`.
+- MariaDB database (`**Base** : mariadb`): the lines of `pulse-aidd pile reference base-mariadb.md` ("docker hosting") in place of the PostgreSQL and Neon lines.
+- HTTPS by Caddy (nothing else in front of the site): add `caddy` to the profile (`COMPOSE_PROFILES=base,caddy`, or `caddy` alone with Neon) and `DOMAINE=<domaine sans https://>`.
+- Provider's proxy in front of the site: `APP_ECOUTE=0.0.0.0` and `APP_PORT=<port réglé chez lui>`. Docker opens this port even if the `ufw` firewall closes it (https://docs.docker.com/engine/network/packet-filtering-firewalls/): without a rule, anyone reaches the site without going through the proxy, forges `X-Forwarded-For` and bypasses the per-IP limit. Restrict the port to the proxy: `sudo iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport <APP_PORT> ! -s <adresse du proxy> -j DROP`, then keep this rule across restarts (`sudo apt install -y iptables-persistent`, then `sudo netfilter-persistent save`). Verify from another computer: `curl -m 5 http://<adresse du serveur>:<APP_PORT>` does not get through. Then add `PARE_FEU_DOCKER=oui` to `.env`: without this line, `./scripts/deployer.sh` refuses `APP_ECOUTE=0.0.0.0`.
+- Write a value that contains `$` between single quotes (`'…'`): Docker Compose reads `$` as a variable.
+- Then `chmod 600 .env`. Verify: `docker compose -f compose.production.yml config --quiet` says nothing (file readable, variables complete).
 
-## Première mise en ligne
+## First go-live
 
-1. `./scripts/deployer.sh` : la première construction prend plusieurs minutes (tests compris). Elle finit par « ✅ Site en ligne ». Vérifier depuis l'ordinateur : `pulse-aidd sonder https://<domaine> --texte "<nom du projet>"`, puis `pulse-aidd sonder https://<domaine>/api/sante`.
-2. Proxy du fournisseur au lieu de Caddy : régler chez le fournisseur la redirection du domaine vers le port `APP_PORT` du serveur, et le certificat HTTPS ; puis refaire la vérification de l'étape 1.
-3. En cas d'échec : `./scripts/deployer.sh journal` (le site), ou `docker compose -f compose.production.yml logs migrations` (les migrations) ; le message dit la cause. Le site d'avant reste en ligne.
+1. `./scripts/deployer.sh`: the first build takes several minutes (tests included). It ends with « ✅ Site en ligne ». Verify from the computer: `pulse-aidd sonder https://<domaine> --texte "<nom du projet>"`, then `pulse-aidd sonder https://<domaine>/api/sante`.
+2. Provider's proxy instead of Caddy: at the provider, set the redirection of the domain to the server's `APP_PORT` port, and the HTTPS certificate; then redo the check of step 1.
+3. On failure: `./scripts/deployer.sh journal` (the site), or `docker compose -f compose.production.yml logs migrations` (the migrations); the message gives the cause. The previous site stays live.
 
-## Mises en ligne suivantes
+## Next go-lives
 
-Envoyer le code sur `main` (`/pulse:deploy`), ce qui ne met rien en ligne, puis lancer sur le serveur : `cd ~/site && ./scripts/deployer.sh`. Une variable du `.env` modifiée sert après `./scripts/deployer.sh` (le site redémarre avec elle).
+Send the code to `main` (`/pulse:deploy`), which puts nothing live, then run on the server: `cd ~/site && ./scripts/deployer.sh`. A changed `.env` variable applies after `./scripts/deployer.sh` (the site restarts with it).
 
 ## Retour arrière
 
@@ -58,4 +58,4 @@ Envoyer le code sur `main` (`/pulse:deploy`), ce qui ne met rien en ligne, puis 
 - **Copies hors du serveur** : les copies de `sauvegardes/` disparaissent avec le serveur ; activer les sauvegardes du serveur chez le fournisseur, ou rapatrier une copie de temps en temps (`scp <compte>@<adresse>:site/sauvegardes/<fichier>.dump .`).
 - **Répété le** : jamais (date du dernier essai guidé par `/pulse:deploy production`, AAAA-MM-JJ)
 
-Sources : https://nextjs.org/docs/app/api-reference/config/next-config-js/output (2026-11-18) ; https://github.com/vercel/next.js/tree/canary/examples/with-docker ; https://docs.docker.com/compose/how-tos/profiles/ ; https://docs.docker.com/reference/compose-file/services/#depends_on ; https://docs.docker.com/engine/install/ubuntu/ ; https://caddyserver.com/docs/quick-starts/reverse-proxy ; images officielles relevées sur Docker Hub le 2026-11-23 (`node:26-slim`, Node.js 26 LTS ; `postgres:19-alpine` ; `caddy:2.11`).
+Sources: https://nextjs.org/docs/app/api-reference/config/next-config-js/output (2026-11-18) ; https://github.com/vercel/next.js/tree/canary/examples/with-docker ; https://docs.docker.com/compose/how-tos/profiles/ ; https://docs.docker.com/reference/compose-file/services/#depends_on ; https://docs.docker.com/engine/install/ubuntu/ ; https://caddyserver.com/docs/quick-starts/reverse-proxy ; official images checked on Docker Hub on 2026-11-23 (`node:26-slim`, Node.js 26 LTS ; `postgres:19-alpine` ; `caddy:2.11`).

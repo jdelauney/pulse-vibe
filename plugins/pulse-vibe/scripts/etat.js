@@ -665,4 +665,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { lireFaits, lireUs, decider, formater, sortieIllisible, lireOptions, derniereRevue, revueDeTache, formaterRevue };
+module.exports = { EN_ATTENTE, lireFaits, lireUs, decider, formater, sortieIllisible, lireOptions, derniereRevue, revueDeTache, formaterRevue };

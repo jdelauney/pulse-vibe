@@ -2,10 +2,10 @@
 //   - titres (## à ####), éléments numérotés (« 3. … ») et cases de checklist (« - [ ] … »), chacun par son début (50 caractères) ;
 //   - code-concepts.md (XML) : ses attributs id et name ;
 //   - points S<n> cités, rattachés au titre de la section où ils apparaissent ;
-//   - marqueurs des sommaires (« Règle de choix »).
+//   - marqueurs des sommaires (« Selection rule »).
 // Une famille raccourcie garde tous ses identifiants (en ajouter est permis). Un début d'élément reformulé a un coût voulu :
 // on met l'instantané à jour en le disant (node tests/regles-identifiants.test.js --instantane).
-// Relevé le 2026-10-24 (pulse 0.50, tâche 2.3 du refactoring d'optimisation) ; clean-code mis à jour le 2026-11-13 (conception en classes, SOLID et patrons de conception, § 5 bis : « Fonctions » devient « Fonctions et méthodes », règles métier en méthodes) ; composants et experience le 2026-11-16 (pulse 0.60 : les états d'une vue, le comportement des formulaires, le clavier et le focus passent de composants.md § 6 à 8 à la nouvelle famille experience.md, composants.md y renvoie) ; clean-code le 2026-11-16 (pulse 0.61 : § 5 et § 5 bis assouplis, abstraction et patron quand leur problème est présent ; checklist de relecture « SOLID tenu sans sur-construction ») ; tests/cas-limites.md le 2026-11-16 (pulse 0.62 : les familles de cas limites du plan).
+// Relevé le 2026-10-24 (pulse 0.50, tâche 2.3 du refactoring d'optimisation) ; clean-code mis à jour le 2026-11-13 (conception en classes, SOLID et patrons de conception, § 5 bis : « Fonctions » devient « Fonctions et méthodes », règles métier en méthodes) ; composants et experience le 2026-11-16 (pulse 0.60 : les états d'une vue, le comportement des formulaires, le clavier et le focus passent de composants.md § 6 à 8 à la nouvelle famille experience.md, composants.md y renvoie) ; clean-code le 2026-11-16 (pulse 0.61 : § 5 et § 5 bis assouplis, abstraction et patron quand leur problème est présent ; checklist de relecture « SOLID tenu sans sur-construction ») ; tests/cas-limites.md le 2026-11-16 (pulse 0.62 : les familles de cas limites du plan) ; tout l'instantané le 2026-12-29 (consignes traduites en anglais : chaque identifiant figé a son équivalent anglais, même nombre et même ordre par fichier et par sorte ; seul ajout : la case « With a component framework » de composants.md, déjà dans le texte français mais pas encore figée).
 // Lancer : node --test plugins/pulse-vibe/tests/regles-identifiants.test.js
 "use strict";
 require("../../../outils/dossier-jetable");
@@ -16,7 +16,7 @@ const fs = require("fs");
 const path = require("path");
 
 const REF = path.join(__dirname, "..", "references");
-const MARQUEURS = { "qualite/README.md": ["**Règle de choix**"] };
+const MARQUEURS = { "qualite/README.md": ["**Selection rule**"] };
 const debut = (l) => l.trim().slice(0, 50);
 
 /** Ce qui identifie les règles d'un fichier de references/ (blocs de code exclus). */
@@ -51,9 +51,9 @@ const INSTANTANE = {
  "qualite/README.md": {
   "titres": [],
   "numerotes": [
-   "1. **Vérifier dans le projet avant d'utiliser** : ",
-   "2. **Technologie, organisation et commandes** : « ",
-   "3. **Priorité** en cas de conflit : code et conven"
+   "1. **Check in the project before using**: a file, ",
+   "2. **Technology, organization and commands**: « Pi",
+   "3. **Priority** in case of conflict: existing code"
   ],
   "cases": [],
   "balises": [],
@@ -64,77 +64,66 @@ const INSTANTANE = {
    ]
   },
   "marqueurs": [
-   "**Règle de choix**"
+   "**Selection rule**"
   ]
  },
+ // Critères de relecture (« During review ») : déplacés dans agents/reviewer.md, contrôlés par coherence.test.js.
  "qualite/clean-code.md": {
   "titres": [
-   "## 1. Principes",
-   "### Limites chiffrées",
-   "## 2. Nommage",
-   "## 3. Constantes : aucune valeur magique",
-   "## 4. Fonctions et méthodes",
-   "## 5. Testabilité, couplage et règles métier",
-   "### Règles métier : un seul endroit, sans dépendance extérieure",
+   "## 1. Principles",
+   "### Numeric limits",
+   "## 2. Naming",
+   "## 3. Constants: no magic value",
+   "## 4. Functions and methods",
+   "## 5. Testability, coupling and business rules",
+   "### Business rules: a single place, no outside dependency",
    "### Testable",
-   "### Faible couplage",
-   "## 5 bis. Classes, SOLID et patrons de conception",
-   "## 6. Commentaires : expliquer le pourquoi",
-   "## 7. Typage et contrats de données",
-   "## 8. Gestion des erreurs",
-   "## 9. Asynchrone",
-   "## 10. Organisation du code",
-   "## 11. Séparer serveur et client",
-   "## 12. Dépendances",
+   "### Loose coupling",
+   "## 5 bis. Classes, SOLID and design patterns",
+   "## 6. Comments: explain the why",
+   "## 7. Typing and data contracts",
+   "## 8. Error handling",
+   "## 9. Asynchronous code",
+   "## 10. Code organization",
+   "## 11. Separate server and client",
+   "## 12. Dependencies",
    "## 13. Configuration",
-   "## 14. Outils de contrôle du projet",
+   "## 14. Project check tools",
    "## 15. Anti-patterns",
-   "## 16. Checklist",
-   "### À l'implémentation",
-   "### À la relecture"
+   "## 16. Checklist"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque import pointe vers un module qui exis",
-   "- [ ] Méthodes et fonctions ≤ 30 lignes, ≤ 3 nivea",
-   "- [ ] Fichiers placés selon le code existant, `doc",
-   "- [ ] Noms explicites, booléens `is/has/should`, c",
-   "- [ ] Chaque règle métier est une méthode nommée, ",
-   "- [ ] Les décisions sont des calculs purs ; heure,",
-   "- [ ] La logique est en classes (§5 bis), état enc",
-   "- [ ] Les règles métier ont leurs tests (nominal, ",
-   "- [ ] Les dépendances vont vers le métier ; les fo",
-   "- [ ] Commentaire en tête de fichier ; commentaire",
-   "- [ ] Types stricts si le langage le permet, sinon",
-   "- [ ] Chaque erreur est traitée ou remonte au gest",
-   "- [ ] Opérations asynchrones toutes attendues ou g",
-   "- [ ] Code serveur et code client séparés ; secret",
-   "- [ ] Chaque dépendance ou option de configuration",
-   "- [ ] Contrôles automatiques de « Commandes du pro",
-   "- [ ] Le code fait ce que la spec demande, ni plus",
-   "- [ ] Chaque information à un seul endroit ; code ",
-   "- [ ] Journaux limités au détail technique : aucun",
-   "- [ ] Chaque règle métier dans le domaine, écrite ",
-   "- [ ] Changer d'affichage, de stockage ou de servi",
-   "- [ ] SOLID tenu sans sur-construction : une raiso",
-   "- [ ] Une personne qui débute peut lire chaque mét"
+   "- [ ] Each import points to a module that exists o",
+   "- [ ] Methods and functions ≤ 30 lines, ≤ 3 nestin",
+   "- [ ] Files placed according to the existing code,",
+   "- [ ] Explicit names, booleans `is/has/should`, ea",
+   "- [ ] Each business rule is a named method, writte",
+   "- [ ] Decisions are pure calculations; time, rando",
+   "- [ ] Logic is in classes (§5 bis), state encapsul",
+   "- [ ] Business rules have their tests (nominal, li",
+   "- [ ] Dependencies point toward the business; exte",
+   "- [ ] Comment at the top of the file; comments in ",
+   "- [ ] Strict types if the language allows it, othe",
+   "- [ ] Each error is handled or propagates to the p",
+   "- [ ] Asynchronous operations all awaited or handl",
+   "- [ ] Server code and client code separated; secre",
+   "- [ ] Each added dependency or configuration optio",
+   "- [ ] Automatic checks of « Commandes du projet » "
   ],
   "balises": [],
   "securitePar": {
-   "### Règles métier : un seul endroit, sans dépendance extérieure": [
+   "### Business rules: a single place, no outside dependency": [
     "S5"
    ],
-   "## 8. Gestion des erreurs": [
+   "## 8. Error handling": [
     "S11"
    ],
-   "## 11. Séparer serveur et client": [
+   "## 11. Separate server and client": [
     "S5"
    ],
-   "## 12. Dépendances": [
+   "## 12. Dependencies": [
     "S8"
-   ],
-   "### À la relecture": [
-    "S11"
    ]
   },
   "marqueurs": []
@@ -233,45 +222,46 @@ const INSTANTANE = {
  },
  "qualite/composants.md": {
   "titres": [
-   "## 1. Présentation et orchestration",
-   "## 2. Niveaux de composants",
-   "## 3. État",
-   "## 4. Accès aux données centralisé",
-   "## 5. Flux de données",
-   "## 6. Les états d'une vue",
-   "## 7. Formulaires",
-   "## 8. Accessibilité",
-   "## 9. Nommage",
-   "## 10. Découpage et regroupement",
-   "## 11. Entrées d'un composant et composition",
+   "## 1. Presentation and orchestration",
+   "## 2. Component levels",
+   "## 3. State",
+   "## 4. Centralized data access",
+   "## 5. Data flow",
+   "## 6. The states of a view",
+   "## 7. Forms",
+   "## 8. Accessibility",
+   "## 9. Naming",
+   "## 10. Splitting and grouping",
+   "## 11. Component inputs and composition",
    "## 12. Tests",
-   "## 13. Sécurité de l'affichage",
-   "## 14. Checklist (implémentation et relecture)"
+   "## 13. Display security",
+   "## 14. Checklist (implementation and review)"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque module importé existe ou a été créé d",
-   "- [ ] Composants de présentation qui reçoivent des",
-   "- [ ] Seule l'orchestration lit l'état, appelle l'",
-   "- [ ] Source unique de vérité ; état dérivé calcul",
-   "- [ ] Accès aux données centralisé par fonctionnal",
-   "- [ ] Données descendantes, événements montants pa",
-   "- [ ] Chaque vue qui charge des données branche se",
-   "- [ ] Formulaires : validation du navigateur et du",
-   "- [ ] Accessibilité : structure sémantique, libell",
-   "- [ ] Saisies affichées comme du texte, jamais ins",
-   "- [ ] Découpage proportionné, regroupé par fonctio",
-   "- [ ] Contrôles automatiques de « Commandes du pro"
+   "- [ ] Each imported module exists or was created i",
+   "- [ ] With a component framework: each component i",
+   "- [ ] Presentation components receive ready data a",
+   "- [ ] Only orchestration reads state, calls the da",
+   "- [ ] Single source of truth; derived state comput",
+   "- [ ] Data access centralized per feature; service",
+   "- [ ] Data flows down, events flow up through call",
+   "- [ ] Each view that loads data plugs in its state",
+   "- [ ] Forms: browser and server validation with th",
+   "- [ ] Accessibility: semantic structure, labels, p",
+   "- [ ] Inputs displayed as text, never inserted as ",
+   "- [ ] Proportionate splitting, grouped by feature;",
+   "- [ ] Automatic checks of « Commandes du projet » "
   ],
   "balises": [],
   "securitePar": {
-   "## 7. Formulaires": [
+   "## 7. Forms": [
     "S5"
    ],
-   "## 13. Sécurité de l'affichage": [
+   "## 13. Display security": [
     "S6"
    ],
-   "## 14. Checklist (implémentation et relecture)": [
+   "## 14. Checklist (implementation and review)": [
     "S6"
    ]
   },
@@ -279,34 +269,34 @@ const INSTANTANE = {
  },
  "qualite/experience.md": {
   "titres": [
-   "## 1. Les états de chaque vue",
-   "## 2. Messages d'erreur",
-   "## 3. Latence perçue",
-   "## 4. Annuler plutôt que confirmer",
-   "## 5. Formulaires",
-   "## 6. Clavier et focus",
-   "## 7. Données réelles",
-   "## 8. Les mots de l'interface",
-   "## 9. Checklist (implémentation et relecture de fin)"
+   "## 1. The states of each view",
+   "## 2. Error messages",
+   "## 3. Perceived latency",
+   "## 4. Undo rather than confirm",
+   "## 5. Forms",
+   "## 6. Keyboard and focus",
+   "## 7. Real data",
+   "## 8. Interface wording",
+   "## 9. Checklist (implementation and final review)"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque vue qui charge des données a ses état",
-   "- [ ] Chaque message d'erreur dit ce qui s'est pas",
-   "- [ ] La saisie et le travail de la personne reste",
-   "- [ ] Indicateur d'attente au-delà de 300 ms envir",
-   "- [ ] Action réversible : « Annuler » plutôt qu'un",
-   "- [ ] Formulaires : validation à la sortie du cham",
-   "- [ ] Tout se fait au clavier ; Échap ferme ; focu",
-   "- [ ] Vues vérifiées avec 0, 1 et beaucoup d'éléme",
-   "- [ ] Boutons en verbe + objet ; mots du glossaire"
+   "- [ ] Each view that loads data has its loading, e",
+   "- [ ] Each error message says what happened and wh",
+   "- [ ] The user's input and work stay in place afte",
+   "- [ ] Waiting indicator beyond about 300 ms, skele",
+   "- [ ] Reversible action: « Annuler » rather than a",
+   "- [ ] Forms: validation on leaving the field, then",
+   "- [ ] Everything can be done with the keyboard; Es",
+   "- [ ] Views checked with 0, 1 and many items, a ve",
+   "- [ ] Buttons as verb + object; words from the glo"
   ],
   "balises": [],
   "securitePar": {
-   "## 2. Messages d'erreur": [
+   "## 2. Error messages": [
     "S11"
    ],
-   "## 5. Formulaires": [
+   "## 5. Forms": [
     "S5"
    ]
   },
@@ -314,35 +304,35 @@ const INSTANTANE = {
  },
  "qualite/organisation.md": {
   "titres": [
-   "## 1. Quand appliquer ce guide",
-   "## 2. Nommage des fichiers et des dossiers",
-   "### Exceptions : quand le langage ou l'outil impose autre chose",
-   "## 3. Catalogue des suffixes",
-   "## 4. La racine du dépôt",
-   "## 5. Le code : des paliers progressifs, découpés par fonctionnalité",
-   "### Palier 1 — simple",
-   "### Palier 2 — métier",
-   "### Palier 3 — hexagonal",
-   "### Choisir et changer de palier",
-   "## 6. Règles de dépendance",
-   "### L'index public d'une feature",
+   "## 1. When to apply this guide",
+   "## 2. Naming files and folders",
+   "### Exceptions: when the language or tool imposes something else",
+   "## 3. Suffix catalog",
+   "## 4. The repository root",
+   "## 5. The code: progressive tiers, split by feature",
+   "### Tier 1 — simple",
+   "### Tier 2 — business",
+   "### Tier 3 — hexagonal",
+   "### Choose and change tier",
+   "## 6. Dependency rules",
+   "### A feature's public index",
    "## 7. Tests",
    "## 8. Anti-patterns",
    "## 9. Checklist"
   ],
   "numerotes": [
-   "1. **Le code existant** : dans un projet qui a déj",
-   "2. **Les conventions imposées par le framework** r",
-   "3. **« Organisation des fichiers » de `docs/techni",
-   "4. **Ce guide** : il sert à **décider** « Organisa"
+   "1. **The existing code**: in a project that alread",
+   "2. **The conventions imposed by the chosen framewo",
+   "3. **« Organisation des fichiers » of `docs/techni",
+   "4. **This guide**: it serves to **decide** « Organ"
   ],
   "cases": [
-   "- [ ] Chaque nouveau fichier est à l'emplacement p",
-   "- [ ] Nom en kebab-case, avec un suffixe du catalo",
-   "- [ ] Code rangé par feature, puis par couche (§5)",
-   "- [ ] Imports dans le sens permis (§6) : le domain",
-   "- [ ] Tests au même nom avec `.test`, à l'emplacem",
-   "- [ ] Organisation existante suivie, sans fichier "
+   "- [ ] Each new file is at the location set by « Or",
+   "- [ ] Name in kebab-case, with a suffix from the c",
+   "- [ ] Code arranged by feature, then by layer (§5)",
+   "- [ ] Imports in the allowed direction (§6): the d",
+   "- [ ] Tests with the same name plus `.test`, at th",
+   "- [ ] Existing organization followed, no file move"
   ],
   "balises": [],
   "securitePar": {},
@@ -350,43 +340,43 @@ const INSTANTANE = {
  },
  "qualite/securite-code.md": {
   "titres": [
-   "## Principe directeur",
-   "## Quand appliquer quoi",
-   "## 1. Validation serveur par liste blanche (S5)",
-   "## 2. Contrôle d'accès à chaque lecture et écriture (S3, S4)",
-   "## 3. Règles d'accès au niveau des données",
-   "## 4. Champ piège et délai minimal (S10)",
-   "## 5. Limitation de fréquence (S10)",
-   "## 6. Origine des requêtes et CSRF (S4, S10)",
-   "## 7. Mots de passe et authentification (S1, S5, S11)",
-   "## 8. Anti-robot (S10)",
+   "## Guiding principle",
+   "## When to apply what",
+   "## 1. Server validation by allowlist (S5)",
+   "## 2. Access control on each read and write (S3, S4)",
+   "## 3. Access rules at data level",
+   "## 4. Honeypot field and minimum delay (S10)",
+   "## 5. Rate limiting (S10)",
+   "## 6. Request origin and CSRF (S4, S10)",
+   "## 7. Passwords and authentication (S1, S5, S11)",
+   "## 8. Anti-bot (S10)",
    "## 9. Secrets (S1, S2)",
-   "## 10. Réponses, codes HTTP et journal (S11, S9)",
-   "## 11. Affichage sans injection (S6)",
-   "## 12. Envoi de fichiers (S7)",
-   "## 13. Squelette d'un point d'entrée sécurisé",
-   "## 14. Checklist avant de livrer"
+   "## 10. Responses, HTTP codes and log (S11, S9)",
+   "## 11. Display without injection (S6)",
+   "## 12. File upload (S7)",
+   "## 13. Skeleton of a secured entry point",
+   "## 14. Checklist before delivering"
   ],
   "numerotes": [
-   "1. Champ piège + délai minimal + limite de fréquen",
-   "2. Si le spam persiste, après accord de la personn",
-   "3. Si le fournisseur d'authentification propose un"
+   "1. Honeypot field + minimum delay + rate limit: en",
+   "2. If spam persists, after the user's agreement: a",
+   "3. If the authentication provider offers built-in "
   ],
   "cases": [
-   "- [ ] Secrets uniquement côté serveur, en variable",
-   "- [ ] Aucune clé secrète dans le code envoyé au cl",
-   "- [ ] Règles d'accès actives sur chaque table si l",
-   "- [ ] Chaque action réservée vérifie l'identité (t",
-   "- [ ] Chaque contrôle côté client a son équivalent",
-   "- [ ] Saisies affichées comme du texte, jamais ins",
-   "- [ ] Fichiers : type et taille vérifiés côté serv",
-   "- [ ] Bibliothèques de sécurité reconnues, existan",
-   "- [ ] Données minimales ; IP stockées purgées ; se",
-   "- [ ] Formulaire public : champ piège + délai mini",
-   "- [ ] Codes HTTP corrects, messages génériques, au",
-   "- [ ] En-têtes de sécurité en place : voir `/pulse",
-   "- [ ] Actions qui modifient : origine vérifiée (CS",
-   "- [ ] Testé « en cambrioleur » : formulaire vide, "
+   "- [ ] Secrets on the server only, in environment v",
+   "- [ ] No secret key in the code sent to the client",
+   "- [ ] Access rules active on each table if the dat",
+   "- [ ] Each restricted action checks identity (take",
+   "- [ ] Each client-side check has its server-side e",
+   "- [ ] Inputs displayed as text, never inserted as ",
+   "- [ ] Files: type and size checked on the server, ",
+   "- [ ] Security libraries recognized, existing, ver",
+   "- [ ] Minimal data; stored IPs purged; third-party",
+   "- [ ] Public form: honeypot field + minimum delay ",
+   "- [ ] Correct HTTP codes, generic messages, no int",
+   "- [ ] Security headers in place: see `/pulse:secur",
+   "- [ ] Modifying actions: origin checked (CSRF), co",
+   "- [ ] Tested \"as a burglar\": empty form, huge text"
   ],
   "balises": [],
   "securitePar": {
@@ -394,7 +384,7 @@ const INSTANTANE = {
     "S1",
     "S13"
    ],
-   "## Quand appliquer quoi": [
+   "## When to apply what": [
     "S1",
     "S2",
     "S3",
@@ -407,30 +397,30 @@ const INSTANTANE = {
     "S12",
     "S13"
    ],
-   "## 1. Validation serveur par liste blanche (S5)": [
+   "## 1. Server validation by allowlist (S5)": [
     "S5"
    ],
-   "## 2. Contrôle d'accès à chaque lecture et écriture (S3, S4)": [
+   "## 2. Access control on each read and write (S3, S4)": [
     "S3",
     "S4"
    ],
-   "## 4. Champ piège et délai minimal (S10)": [
+   "## 4. Honeypot field and minimum delay (S10)": [
     "S10"
    ],
-   "## 5. Limitation de fréquence (S10)": [
+   "## 5. Rate limiting (S10)": [
     "S9",
     "S10"
    ],
-   "## 6. Origine des requêtes et CSRF (S4, S10)": [
+   "## 6. Request origin and CSRF (S4, S10)": [
     "S4",
     "S10"
    ],
-   "## 7. Mots de passe et authentification (S1, S5, S11)": [
+   "## 7. Passwords and authentication (S1, S5, S11)": [
     "S1",
     "S5",
     "S11"
    ],
-   "## 8. Anti-robot (S10)": [
+   "## 8. Anti-bot (S10)": [
     "S9",
     "S10"
    ],
@@ -438,17 +428,17 @@ const INSTANTANE = {
     "S1",
     "S2"
    ],
-   "## 10. Réponses, codes HTTP et journal (S11, S9)": [
+   "## 10. Responses, HTTP codes and log (S11, S9)": [
     "S9",
     "S11"
    ],
-   "## 11. Affichage sans injection (S6)": [
+   "## 11. Display without injection (S6)": [
     "S6"
    ],
-   "## 12. Envoi de fichiers (S7)": [
+   "## 12. File upload (S7)": [
     "S7"
    ],
-   "## 14. Checklist avant de livrer": [
+   "## 14. Checklist before delivering": [
     "S1",
     "S2",
     "S3",
@@ -469,11 +459,11 @@ const INSTANTANE = {
  "tests/README.md": {
   "titres": [],
   "numerotes": [
-   "1. **Outil et commandes** : l'outil de test, la co",
-   "2. **Emplacement et nommage des fichiers de test**",
-   "3. **Code testable** (décider / agir séparés, dépe",
-   "4. **Dans Pulse** : les scénarios Gherkin de la sp",
-   "5. **Priorité** en cas de conflit : code et conven"
+   "1. **Tool and commands**: the test tool, the comma",
+   "2. **Location and naming of test files**: `qualite",
+   "3. **Testable code** (deciding / acting separated,",
+   "4. **In Pulse**: the spec's Gherkin scenarios desc",
+   "5. **Priority** in a conflict: existing code and t"
   ],
   "cases": [],
   "balises": [],
@@ -482,21 +472,21 @@ const INSTANTANE = {
  },
  "tests/bout-en-bout.md": {
   "titres": [
-   "## 1. Caractéristiques",
-   "## 2. Quels parcours",
-   "## 3. Écrire un test de bout en bout",
-   "## 4. Stabilité",
-   "## 5. Après un déploiement",
-   "## 6. Liste de contrôle"
+   "## 1. Characteristics",
+   "## 2. Which journeys",
+   "## 3. Write an end-to-end test",
+   "## 4. Stability",
+   "## 5. After a deployment",
+   "## 6. Checklist"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque test correspond à un parcours critiqu",
-   "- [ ] Éléments repérés par rôle, nom accessible ou",
-   "- [ ] Aucune pause de durée fixe ; attente d'un ét",
-   "- [ ] Données créées et nettoyées par le test, ou ",
-   "- [ ] Aucun appel réel vers un service tiers (paie",
-   "- [ ] Capture et trace conservées en cas d'échec."
+   "- [ ] Each test matches a critical journey or a de",
+   "- [ ] Elements located by role, accessible name or",
+   "- [ ] No fixed pause; wait for an observable state",
+   "- [ ] Data created and cleaned up by the test, or ",
+   "- [ ] No real call to a third-party service (payme",
+   "- [ ] Screenshot and trace kept on failure."
   ],
   "balises": [],
   "securitePar": {},
@@ -504,20 +494,20 @@ const INSTANTANE = {
  },
  "tests/cas-limites.md": {
   "titres": [
-   "## 1. Les familles",
-   "## 2. Retenir et prouver",
-   "## 3. Liste de contrôle"
+   "## 1. The families",
+   "## 2. Select and prove",
+   "## 3. Checklist"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque famille du § 1 a été passée pour l'US",
-   "- [ ] Chaque cas dit ce que vit la personne ; une ",
-   "- [ ] Chaque cas a sa tâche et sa preuve (test du ",
-   "- [ ] Chaque test d'un cas vérifie un comportement"
+   "- [ ] Each family of § 1 was gone through for the ",
+   "- [ ] Each case says what the user experiences; an",
+   "- [ ] Each case has its task and its proof (test a",
+   "- [ ] Each test of a case checks an observable beh"
   ],
   "balises": [],
   "securitePar": {
-   "## 1. Les familles": [
+   "## 1. The families": [
     "S3",
     "S4"
    ]
@@ -526,37 +516,37 @@ const INSTANTANE = {
  },
  "tests/ecrire-un-test.md": {
   "titres": [
-   "## 1. F.I.R.S.T : les cinq qualités d'un test",
-   "## 2. Structure : Fonctionnalité / Règle / Exemple",
-   "## 3. Le corps du test : Étant donné / Quand / Alors",
-   "## 4. L'objet SUT : un test qui se lit comme une phrase",
-   "## 5. Z.O.M.B.I.E.S : la liste des cas à couvrir",
-   "## 6. Données de test",
+   "## 1. F.I.R.S.T: the five qualities of a test",
+   "## 2. Structure: « Fonctionnalité / Règle / Exemple »",
+   "## 3. The test body: « Étant donné / Quand / Alors »",
+   "## 4. The SUT object: a test that reads like a sentence",
+   "## 5. Z.O.M.B.I.E.S: the list of cases to cover",
+   "## 6. Test data",
    "## 7. Assertions",
-   "## 8. Doublures",
-   "### Où doubler",
-   "### Les cinq sortes",
-   "## 9. Préparation et nettoyage",
-   "## 10. Erreurs attendues",
-   "## 11. Signaux d'alerte",
-   "## 12. Liste de contrôle",
-   "## 13. Vocabulaire"
+   "## 8. Test doubles",
+   "### Where to double",
+   "### The five kinds",
+   "## 9. Setup and cleanup",
+   "## 10. Expected errors",
+   "## 11. Warning signs",
+   "## 12. Checklist",
+   "## 13. Vocabulary"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Le comportement à prouver est formulé en une",
-   "- [ ] Le niveau de test est choisi : le plus bas q",
-   "- [ ] Les cas Z.O.M.B.I.E.S pertinents sont listés",
-   "- [ ] Les données et doublures nécessaires sont id",
-   "- [ ] Fonctionnalité / Règle / Exemple, titres en ",
-   "- [ ] Étant donné / Quand / Alors, une seule actio",
-   "- [ ] SUT neuf par test dès qu'il y a de la prépar",
-   "- [ ] Doublures aux frontières seulement.",
-   "- [ ] Cas nominal **et** cas refusés.",
-   "- [ ] Chaque test a été vu échouer pour la bonne r",
-   "- [ ] La suite passe, dans n'importe quel ordre, e",
-   "- [ ] Les règles métier et parcours critiques sont",
-   "- [ ] Un scénario de test inhabituel porte un comm"
+   "- [ ] The behavior to prove is phrased in one busi",
+   "- [ ] The test level is chosen: the lowest one suf",
+   "- [ ] The relevant Z.O.M.B.I.E.S cases are listed.",
+   "- [ ] The necessary data and doubles are identifie",
+   "- [ ] « Fonctionnalité / Règle / Exemple », titles",
+   "- [ ] « Étant donné / Quand / Alors », a single ac",
+   "- [ ] New SUT per test as soon as there is setup; ",
+   "- [ ] Doubles at the boundaries only.",
+   "- [ ] Nominal case **and** refused cases.",
+   "- [ ] Each test was seen failing for the right rea",
+   "- [ ] The suite passes, in any order, and stays fa",
+   "- [ ] Business rules and critical journeys are cov",
+   "- [ ] An unusual test scenario carries a comment e"
   ],
   "balises": [],
   "securitePar": {},
@@ -564,18 +554,18 @@ const INSTANTANE = {
  },
  "tests/gherkin.md": {
   "titres": [
-   "## 1. Les mots-clés en français",
-   "## 2. Écrire un bon scénario",
-   "## 3. Choisir les exemples",
-   "## 4. Étiquettes",
-   "## 5. Exemple complet",
-   "## 6. Du scénario au test"
+   "## 1. The French keywords",
+   "## 2. Write a good scenario",
+   "## 3. Choose the examples",
+   "## 4. Tags",
+   "## 5. Full example",
+   "## 6. From scenario to test"
   ],
   "numerotes": [],
   "cases": [],
   "balises": [],
   "securitePar": {
-   "## 4. Étiquettes": [
+   "## 4. Tags": [
     "S1",
     "S13"
    ]
@@ -584,23 +574,23 @@ const INSTANTANE = {
  },
  "tests/integration.md": {
   "titres": [
-   "## 1. Caractéristiques",
-   "## 2. Ce qu'on teste en intégration",
-   "## 3. Préparation, nettoyage et données",
-   "## 4. Pannes et erreurs",
-   "## 5. Liste de contrôle"
+   "## 1. Characteristics",
+   "## 2. What to test in integration",
+   "## 3. Setup, cleanup and data",
+   "## 4. Outages and errors",
+   "## 5. Checklist"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque test d'intégration prouve un assembla",
-   "- [ ] Base de test dédiée, remise à zéro entre deu",
-   "- [ ] Services tiers doublés ; aucun appel réel ve",
-   "- [ ] Points d'entrée : cas autorisé, non connecté",
-   "- [ ] Ressources fermées après chaque test (connex"
+   "- [ ] Each integration test proves an assembly tha",
+   "- [ ] Dedicated test database, reset between two t",
+   "- [ ] Third-party services doubled; no real outsid",
+   "- [ ] Entry points: authorized, not logged in and ",
+   "- [ ] Resources closed after each test (connection"
   ],
   "balises": [],
   "securitePar": {
-   "## 2. Ce qu'on teste en intégration": [
+   "## 2. What to test in integration": [
     "S1",
     "S13"
    ]
@@ -609,10 +599,10 @@ const INSTANTANE = {
  },
  "tests/strategie.md": {
   "titres": [
-   "## 1. La pyramide",
-   "## 2. Choisir le niveau",
-   "## 3. Couverture",
-   "## 4. Quand lancer quoi"
+   "## 1. The pyramid",
+   "## 2. Choose the level",
+   "## 3. Coverage",
+   "## 4. When to run what"
   ],
   "numerotes": [],
   "cases": [],
@@ -622,24 +612,24 @@ const INSTANTANE = {
  },
  "tests/tdd.md": {
   "titres": [
-   "## 1. Le cycle : rouge, vert, remaniement",
-   "## 2. Les 5 étapes pour écrire un exemple",
-   "### Étape 1 : raconter l'histoire avec un exemple concret",
-   "### Étape 2 : écrire l'histoire en code DAMP",
-   "### Étape 3 : écrire le « Alors » avec la valeur attendue en dur",
-   "### Étape 4 : relier le « Quand » au « Alors »",
-   "### Étape 5 : relier le « Étant donné » au « Quand »",
-   "## 3. Faire grandir le code par les exemples",
-   "## 4. Ordre des exemples : Z.O.M.B.I.E.S",
-   "## 5. Règles clés"
+   "## 1. The cycle: red, green, refactor",
+   "## 2. The 5 steps to write an example",
+   "### Step 1: tell the story with a concrete example",
+   "### Step 2: write the story in DAMP code",
+   "### Step 3: write the « Alors » with the expected value hard-coded",
+   "### Step 4: connect the « Quand » to the « Alors »",
+   "### Step 5: connect the « Étant donné » to the « Quand »",
+   "## 3. Grow the code through examples",
+   "## 4. Order of examples: Z.O.M.B.I.E.S",
+   "## 5. Key rules"
   ],
   "numerotes": [
-   "1. **Zéro** : aucune facture à examiner, liste de ",
-   "2. **Un** : une facture en retard, une relance.",
-   "3. **Plusieurs** : plusieurs factures, certaines e",
-   "4. **Limites** : échéance aujourd'hui, échéance hi",
-   "5. **Interface** : forme exacte de la relance renv",
-   "6. **Exceptions** : facture sans date d'échéance, "
+   "1. **Zero**: no invoice to examine, empty reminder",
+   "2. **One**: one overdue invoice, one reminder.",
+   "3. **Many**: several invoices, some overdue: remin",
+   "4. **Boundary**: due today, due yesterday.",
+   "5. **Interface**: exact shape of the reminder retu",
+   "6. **Exceptions**: invoice without a due date, cle"
   ],
   "cases": [],
   "balises": [],
@@ -648,8 +638,8 @@ const INSTANTANE = {
  },
  "tests/test-manuel.md": {
   "titres": [
-   "## 1. Préparer la fiche",
-   "## 2. Exemple de fiche : créer, consulter, modifier, supprimer",
+   "## 1. Prepare the sheet",
+   "## 2. Example sheet: create, view, edit, delete",
    "### Créer",
    "### Consulter",
    "### Modifier",
@@ -657,15 +647,15 @@ const INSTANTANE = {
    "### Erreurs",
    "### Affichage",
    "### Rapidité et propreté",
-   "## 3. Vérification dans le navigateur par l'assistant",
-   "## 4. Résultat attendu avant de valider"
+   "## 3. Browser check by the assistant",
+   "## 4. Expected result before validating"
   ],
   "numerotes": [
-   "1. Ouvrir la fonctionnalité.",
-   "2. Suivre les parcours de la fiche.",
-   "3. Essayer les cas limites et les cas refusés.",
-   "4. Vérifier l'affichage sur plusieurs tailles d'éc",
-   "5. Vérifier l'accessibilité de base : navigation a"
+   "1. Open the feature.",
+   "2. Follow the journeys of the sheet.",
+   "3. Try the edge cases and refused cases.",
+   "4. Check the display at several screen sizes.",
+   "5. Check basic accessibility: keyboard navigation,"
   ],
   "cases": [
    "- [ ] Le formulaire s'ouvre.",
@@ -709,21 +699,21 @@ const INSTANTANE = {
  },
  "tests/unitaires.md": {
   "titres": [
-   "## 1. Caractéristiques",
-   "## 2. Ce qu'on teste en unitaire",
-   "## 3. Exemples",
-   "### Règle métier pure : appel direct",
-   "### Cas d'usage : SUT et doublures aux frontières",
+   "## 1. Characteristics",
+   "## 2. What to test in unit tests",
+   "## 3. Examples",
+   "### Pure business rule: direct call",
+   "### Use case: SUT and doubles at the boundaries",
    "## 4. Interface",
-   "## 5. Code exécuté côté serveur",
-   "## 6. Liste de contrôle"
+   "## 5. Server-side code",
+   "## 6. Checklist"
   ],
   "numerotes": [],
   "cases": [
-   "- [ ] Chaque règle métier a ses exemples : nominal",
-   "- [ ] Aucun test ne touche une base, le réseau, de",
-   "- [ ] Les doublures se limitent aux frontières ; l",
-   "- [ ] La suite unitaire complète tourne en quelque"
+   "- [ ] Each business rule has its examples: nominal",
+   "- [ ] No test touches a database, the network, fil",
+   "- [ ] Doubles are limited to the boundaries; the p",
+   "- [ ] The complete unit suite runs in a few second"
   ],
   "balises": [],
   "securitePar": {},
@@ -731,20 +721,20 @@ const INSTANTANE = {
  },
  "checklist-securite.md": {
   "titres": [
-   "## S1 – Secrets hors du code",
-   "## S2 – Clés côté client (si l'application appelle un service avec une clé)",
-   "## S3 – Contrôle d'accès aux données (si l'application a une base partagée ou des comptes)",
-   "## S4 – Pages et actions réservées (si l'application a des comptes ou des rôles)",
-   "## S5 – Validation des entrées",
-   "## S6 – Affichage sans injection (XSS)",
-   "## S7 – Fichiers (si l'application stocke des fichiers envoyés)",
-   "## S8 – Dépendances",
-   "## S9 – Données personnelles",
-   "## S10 – Abus et coûts",
-   "## S11 – Messages d'erreur",
-   "## S12 – En-têtes de sécurité (si l'application est servie par le web)",
-   "## S13 – CSRF, sessions et cookies (si l'application a des comptes ou des actions qui modifient des données)",
-   "## Fiche du cambrioleur (tests manuels, sans compétence technique)"
+   "## S1 – Secrets out of the code",
+   "## S2 – Client-side keys (if the application calls a service with a key)",
+   "## S3 – Data access control (if the application has a shared database or accounts)",
+   "## S4 – Restricted pages and actions (if the application has accounts or roles)",
+   "## S5 – Input validation",
+   "## S6 – Injection-free display (XSS)",
+   "## S7 – Files (if the application stores uploaded files)",
+   "## S8 – Dependencies",
+   "## S9 – Personal data",
+   "## S10 – Abuse and costs",
+   "## S11 – Error messages",
+   "## S12 – Security headers (if the application is served over the web)",
+   "## S13 – CSRF, sessions and cookies (if the application has accounts or actions that modify data)",
+   "## Burglar sheet (manual tests, no technical skill needed)"
   ],
   "numerotes": [
    "1. **Sans être connecté** : en navigation privée, ",
@@ -758,43 +748,43 @@ const INSTANTANE = {
   "cases": [],
   "balises": [],
   "securitePar": {
-   "## S1 – Secrets hors du code": [
+   "## S1 – Secrets out of the code": [
     "S1"
    ],
-   "## S2 – Clés côté client (si l'application appelle un service avec une clé)": [
+   "## S2 – Client-side keys (if the application calls a service with a key)": [
     "S2"
    ],
-   "## S3 – Contrôle d'accès aux données (si l'application a une base partagée ou des comptes)": [
+   "## S3 – Data access control (if the application has a shared database or accounts)": [
     "S3"
    ],
-   "## S4 – Pages et actions réservées (si l'application a des comptes ou des rôles)": [
+   "## S4 – Restricted pages and actions (if the application has accounts or roles)": [
     "S4"
    ],
-   "## S5 – Validation des entrées": [
+   "## S5 – Input validation": [
     "S5"
    ],
-   "## S6 – Affichage sans injection (XSS)": [
+   "## S6 – Injection-free display (XSS)": [
     "S6"
    ],
-   "## S7 – Fichiers (si l'application stocke des fichiers envoyés)": [
+   "## S7 – Files (if the application stores uploaded files)": [
     "S7"
    ],
-   "## S8 – Dépendances": [
+   "## S8 – Dependencies": [
     "S8"
    ],
-   "## S9 – Données personnelles": [
+   "## S9 – Personal data": [
     "S9"
    ],
-   "## S10 – Abus et coûts": [
+   "## S10 – Abuse and costs": [
     "S10"
    ],
-   "## S11 – Messages d'erreur": [
+   "## S11 – Error messages": [
     "S11"
    ],
-   "## S12 – En-têtes de sécurité (si l'application est servie par le web)": [
+   "## S12 – Security headers (if the application is served over the web)": [
     "S12"
    ],
-   "## S13 – CSRF, sessions et cookies (si l'application a des comptes ou des actions qui modifient des données)": [
+   "## S13 – CSRF, sessions and cookies (if the application has accounts or actions that modify data)": [
     "S13"
    ]
   },
@@ -821,5 +811,5 @@ test("l'instantané couvre chaque fichier de references/qualite et references/te
 test("la checklist sécurité garde ses treize points S1 à S13 et la fiche du cambrioleur", () => {
   const titres = relever("checklist-securite.md").titres;
   for (let n = 1; n <= 13; n++) assert.ok(titres.some((t) => t.startsWith(`## S${n} – `)), `## S${n} – …`);
-  assert.ok(titres.some((t) => t.startsWith("## Fiche du cambrioleur")));
+  assert.ok(titres.some((t) => t.startsWith("## Burglar sheet")));
 });

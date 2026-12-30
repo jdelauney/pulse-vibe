@@ -653,8 +653,8 @@ test("raisonDe : seules les lignes d'aide de Git sont écartées (hint:, « (use
 
 test("annuler, SKILL : une autre session se met en pause avant defaire (consigne positive, avec le geste)", () => {
   const skill = fs.readFileSync(path.join(__dirname, "..", "skills", "annuler", "SKILL.md"), "utf8");
-  assert.doesNotMatch(skill, /aucune autre session ne doit/i);
-  const consigne = skill.indexOf("avec `autres-sessions` > 0 : demander à la personne de mettre l'autre session en pause");
+  assert.doesNotMatch(skill, /aucune autre session ne doit|no other session (?:must|should|may|can)/i);
+  const consigne = skill.indexOf("with `autres-sessions` > 0: ask the user to pause the other session");
   assert.ok(consigne > 0, "consigne de pause absente");
   assert.ok(consigne < skill.indexOf("`pulse-aidd annuler defaire <"), "la pause se demande avant defaire");
 });

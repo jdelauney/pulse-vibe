@@ -23,28 +23,28 @@ const REF = path.join(__dirname, "..", "references");
 
 const TYPES = {
   qualite: {
-    sommaire: { titre: "Règles de qualité du code", fichier: "qualite/README.md" },
-    relance: "Relancez avec les familles utiles, une commande par famille : `pulse-aidd qualite <famille>` (`--tout` les charge toutes).",
+    sommaire: { titre: "Code quality rules", fichier: "qualite/README.md" },
+    relance: "Run again with the useful families, one command per family: `pulse-aidd qualite <famille>` (`--tout` loads them all).",
     familles: [
       { nom: "clean-code", titre: "Clean code", fichier: "qualite/clean-code.md", structure: /^## 5 bis\. / },
-      { nom: "organisation", titre: "Organisation des fichiers et nommage", fichier: "qualite/organisation.md", structure: /^## [35]\. / },
-      { nom: "composants", titre: "Composants d'interface", fichier: "qualite/composants.md", structure: /^## [12]\. / },
-      { nom: "experience", titre: "Expérience de l'interface", fichier: "qualite/experience.md" },
-      { nom: "securite", titre: "Sécurité du code", fichier: "qualite/securite-code.md" },
+      { nom: "organisation", titre: "File organization and naming", fichier: "qualite/organisation.md", structure: /^## [35]\. / },
+      { nom: "composants", titre: "Interface components", fichier: "qualite/composants.md", structure: /^## [12]\. / },
+      { nom: "experience", titre: "Interface experience", fichier: "qualite/experience.md" },
+      { nom: "securite", titre: "Code security", fichier: "qualite/securite-code.md" },
     ],
   },
   // Les niveaux portent le nom des étiquettes des scénarios (@unitaire, @integration, @bout-en-bout), sans @.
   tests: {
-    sommaire: { titre: "Stratégie de tests : sommaire", fichier: "tests/README.md" },
-    relance: "Relancez avec les morceaux utiles : `pulse-aidd tests <morceaux>` (`--tout` les charge tous ; `--checklists` : leurs listes de contrôle seules).",
+    sommaire: { titre: "Test strategy: summary", fichier: "tests/README.md" },
+    relance: "Run again with the useful parts: `pulse-aidd tests <morceaux>` (`--tout` loads them all; `--checklists`: their checklists only).",
     familles: [
-      { nom: "strategie", titre: "Stratégie de tests", fichier: "tests/strategie.md" },
-      { nom: "ecrire", titre: "Écrire un test", fichier: "tests/ecrire-un-test.md" },
-      { nom: "unitaire", titre: "Tests unitaires", fichier: "tests/unitaires.md" },
-      { nom: "integration", titre: "Tests d'intégration", fichier: "tests/integration.md" },
-      { nom: "bout-en-bout", titre: "Tests de bout en bout", fichier: "tests/bout-en-bout.md" },
-      { nom: "tdd", titre: "Développement piloté par les tests (TDD)", fichier: "tests/tdd.md" },
-      { nom: "gherkin", titre: "Scénarios Gherkin", fichier: "tests/gherkin.md" },
+      { nom: "strategie", titre: "Test strategy", fichier: "tests/strategie.md" },
+      { nom: "ecrire", titre: "Write a test", fichier: "tests/ecrire-un-test.md" },
+      { nom: "unitaire", titre: "Unit tests", fichier: "tests/unitaires.md" },
+      { nom: "integration", titre: "Integration tests", fichier: "tests/integration.md" },
+      { nom: "bout-en-bout", titre: "End-to-end tests", fichier: "tests/bout-en-bout.md" },
+      { nom: "tdd", titre: "Test-driven development (TDD)", fichier: "tests/tdd.md" },
+      { nom: "gherkin", titre: "Gherkin scenarios", fichier: "tests/gherkin.md" },
     ],
   },
 };
@@ -57,7 +57,7 @@ function familles(type) {
   return TYPES[type].familles.map((f) => ({ ...f, fichier: path.join(REF, f.fichier) }));
 }
 
-const TITRE_CONTROLE = /^## .*(Checklist|Liste de contrôle|Signaux d'alerte)/;
+const TITRE_CONTROLE = /^## .*(Checklist|Warning signs|Liste de contrôle|Signaux d'alerte)/;
 
 /** Les sections d'une référence dont le titre `## …` est reconnu (jusqu'au titre `## ` suivant), ou null : par défaut celles de contrôle. */
 function checklist(texte, titre = TITRE_CONTROLE) {
@@ -93,11 +93,11 @@ function composer(type, args, pack = { couvre: [], nom: "" }) {
     if (!retenues.length) return { erreur: "--structure : clean-code, organisation, composants." };
     return {
       sortie: retenues
-        .map((f) => (REMPLACABLES.includes(f.nom) && pack.couvre.includes(f.nom) ? bloc(f.titre, `Couverte par le pack ${pack.nom} : son architecture fait foi.`) : bloc(`${f.titre} : structure`, checklist(lire(f.fichier), f.structure))))
+        .map((f) => (REMPLACABLES.includes(f.nom) && pack.couvre.includes(f.nom) ? bloc(f.titre, `Covered by the ${pack.nom} pack: its architecture prevails.`) : bloc(`${f.titre}: structure`, checklist(lire(f.fichier), f.structure))))
         .join(""),
     };
   }
-  let sortie = bloc("Travailler sobrement", lire("travail-sobre.md"));
+  let sortie = bloc("Work soberly", lire("travail-sobre.md"));
   // Des familles nommées : la règle sobre suffit ; le sommaire (et sa règle de choix) vient avec l'appel sans nom ou avec --tout.
   const nomme = noms.length > 0 && !tout;
   if (!nomme) sortie += bloc(def.sommaire.titre, lire(def.sommaire.fichier));
@@ -105,11 +105,11 @@ function composer(type, args, pack = { couvre: [], nom: "" }) {
   const retenues = nomme ? def.familles.filter((f) => noms.includes(f.nom)) : def.familles;
   for (const f of retenues) {
     if (REMPLACABLES.includes(f.nom) && pack.couvre.includes(f.nom)) {
-      sortie += bloc(f.titre, `Couverte par le pack ${pack.nom} : appliquer ses consignes et ses références (\`pulse-aidd pile reference <fichier>\`).`);
+      sortie += bloc(f.titre, `Covered by the ${pack.nom} pack: apply its instructions and references (\`pulse-aidd pile reference <fichier>\`).`);
       continue;
     }
     const texte = lire(f.fichier);
-    sortie += checklists ? bloc(`${f.titre} : checklist`, checklist(texte) || "(aucune liste de contrôle)") : bloc(f.titre, texte);
+    sortie += checklists ? bloc(`${f.titre}: checklist`, checklist(texte) || "(no checklist)") : bloc(f.titre, texte);
   }
   return { sortie };
 }
@@ -134,7 +134,7 @@ function checklistsDeLEntree() {
   const texte = fs.readFileSync(0, "utf8");
   const sections = checklist(texte);
   if (!sections) {
-    process.stdout.write("Aucune section de contrôle (titre « ## … Checklist ») dans cette référence : la lire en entier.\n");
+    process.stdout.write("No checklist section (title « ## … Checklist ») in this reference: read it in full.\n");
     return 1;
   }
   process.stdout.write(sections);

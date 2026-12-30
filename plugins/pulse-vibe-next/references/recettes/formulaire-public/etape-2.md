@@ -1,6 +1,6 @@
-### 2. Les noms des champs
+### 2. The field names
 
-Le navigateur et le serveur partagent ces noms.
+The browser and the server share these names.
 
 <!-- fichier: src/lib/helpers/formulaire-public/champs.ts -->
 ```ts

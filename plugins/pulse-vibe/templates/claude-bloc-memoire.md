@@ -1,8 +1,8 @@
 ## Mémoire du projet
 
-Les fichiers ci-dessous sont chargés à chaque session. Ce bloc est rempli automatiquement à partir de `aidd_docs/memory/` : pour le changer, passez par la mémoire (`/pulse:memory`).
+The files below load at every session. This block is filled automatically from `aidd_docs/memory/`: change it through the memory (`/pulse:memory`).
 
 <!-- pulse_memoire:debut -->
 <!-- pulse_memoire:fin -->
 
-Quand une décision importante est prise ou qu'un piège est découvert, proposer de l'ajouter à la mémoire (`/pulse:memory retenir`).
+When an important decision is made or a pitfall discovered, suggest adding it to the memory (`/pulse:memory retenir`).

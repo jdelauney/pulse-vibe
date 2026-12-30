@@ -1,8 +1,8 @@
-### 7. Vérifier
+### 7. Verify
 
-1. Lancer `npm run check && npm run typecheck && npm test` : tout passe.
-2. Se connecter, ouvrir « Mes factures », cliquer « Partager » sur une facture, créer un lien et le copier.
-3. Dans une fenêtre de navigation privée, ouvrir le lien : la facture s'affiche, sans compte.
-4. Dans les outils du navigateur (onglet Réseau), vérifier que la réponse de la page porte `X-Robots-Tag: noindex` et `Cache-Control: private, no-store`.
-5. Fermer le lien, puis recharger la fenêtre privée : « Ce lien n'est plus valable. » s'affiche.
-6. Lancer `npm run test:e2e` : le parcours `e2e/partage.spec.ts` refait ces essais.
+1. Run `npm run check && npm run typecheck && npm test`: everything passes.
+2. Sign in, open « Mes factures », click « Partager » on an invoice, create a link and copy it.
+3. In a private browsing window, open the link: the invoice shows, without an account.
+4. In the browser tools (Network tab), check that the page response carries `X-Robots-Tag: noindex` and `Cache-Control: private, no-store`.
+5. Close the link, then reload the private window: « Ce lien n'est plus valable. » shows.
+6. Run `npm run test:e2e`: the `e2e/partage.spec.ts` path repeats these checks.

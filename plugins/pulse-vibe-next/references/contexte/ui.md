@@ -1,22 +1,22 @@
-# Pack Pulse Next.js – pour /pulse:ui
+# Pulse Next.js pack – for /pulse:ui
 
-- **identite** : une fois `docs/design.md` écrit et le squelette en place, appliquer « Le thème » (`pulse-aidd pile reference theme.md` ; fichier `app/globals.css`, polices dans `app/polices.css`), puis remplir « Dans le code » de `docs/design.md` avec le fichier et la correspondance rôle → variable. Le fichier des variables (contrôle `couleurs-variables`) est `app/globals.css`.
-- **maquettes** : indiquer à chaque agent `pulse:designer` d'employer les composants courants de shadcn (bouton, champ, carte, liste, message) dans leur apparence par défaut, habillés par les variables CSS de shadcn. Les maquettes HTML déclarent les **mêmes variables** : sous le bloc de `pulse-aidd brandkit css`, les rôles (`--background`, `--foreground`, `--primary`, `--primary-foreground`, `--muted`, `--muted-foreground`, `--border`, `--ring`, `--input`, `--destructive`, `--radius`) citent ceux du brandkit (« Le thème »), employés dans leur CSS. L'accent de `docs/design.md` (la couleur d'action) correspond à `--primary` ; `--accent` est, chez shadcn, la surface de survol. La maquette retenue se traduit ainsi directement en composants, sans réinventer les couleurs. Icônes : Lucide (celles de shadcn), en SVG.
-- **Mouvement** (polish, et réalisation d'une maquette qui bouge) : `pulse-aidd pile reference mouvement.md`.
-- **polish** : ajouter un composant manquant avec `npx shadcn@latest add <composant>`, puis relire « Le thème » (`pulse-aidd pile reference theme.md`), règles 5 et 8 : l'ajout ramène les couleurs et les tailles d'origine de shadcn ; rétablir les cibles de 44 px et remplacer une couleur en dur par son rôle (`bg-primary`, `text-muted-foreground`…).
-- **audit** : signaler toute couleur Tailwind brute (`bg-blue-500`, `text-gray-600`) ou valeur hexadécimale dans un composant, hors `src/components/ui/`, et chaque écart à la composition shadcn (`pulse-aidd pile reference react.md`, § 6). En mode code, relire « Le thème » (`pulse-aidd pile reference theme.md`), règle 2, pour le halo de focus.
-- **Motifs d'écrans → composants** (shadcn sur Base UI, vérifiés le 2026-10-08 ; installation : `npx shadcn@latest add <composant>`) :
+- **identite**: once `docs/design.md` is written and the skeleton in place, apply "The theme" (`pulse-aidd pile reference theme.md`; file `app/globals.css`, fonts in `app/polices.css`), then fill in « Dans le code » of `docs/design.md` with the file and the role → variable mapping. The variables file (`couleurs-variables` check) is `app/globals.css`.
+- **maquettes**: tell each `pulse:designer` agent to use shadcn's common components (button, field, card, list, message) in their default look, styled by shadcn's CSS variables. The HTML mockups declare the **same variables**: under the block of `pulse-aidd brandkit css`, the roles (`--background`, `--foreground`, `--primary`, `--primary-foreground`, `--muted`, `--muted-foreground`, `--border`, `--ring`, `--input`, `--destructive`, `--radius`) cite those of the brandkit ("The theme") and are used in their CSS. The accent of `docs/design.md` (the action color) corresponds to `--primary`; shadcn's `--accent` is the hover surface. The retained mockup thus translates directly into components. Icons: Lucide (shadcn's), as SVG.
+- **Motion** (polish, and implementation of a mockup that moves): `pulse-aidd pile reference mouvement.md`.
+- **polish**: add a missing component with `npx shadcn@latest add <composant>`, then reread "The theme" (`pulse-aidd pile reference theme.md`), rules 5 and 8: the addition brings back shadcn's original colors and sizes; restore the 44 px targets and replace a hard-coded color with its role (`bg-primary`, `text-muted-foreground`…).
+- **audit**: report every raw Tailwind color (`bg-blue-500`, `text-gray-600`) or hexadecimal value in a component, outside `src/components/ui/`, and every departure from shadcn composition (`pulse-aidd pile reference react.md`, § 6). In code mode, reread "The theme" (`pulse-aidd pile reference theme.md`), rule 2, for the focus halo.
+- **Screen patterns → components** (shadcn on Base UI, checked on 2026-10-08; installation: `npx shadcn@latest add <composant>`):
 
-| Motif (`motifs.md`) | Composant |
+| Pattern (`motifs.md`) | Component |
 |---|---|
-| Notification | `sonner` (déjà dans le squelette) : `toast.success(message)` ; annulation : `toast(message, { action: { label: "Annuler", onClick: annuler } })` ; erreur : `toast.error(message, { duration: Infinity, closeButton: true })` |
-| Boutons d'option | `radio-group` dans un formulaire ; `toggle-group` pour un filtre ; `checkbox` pour plusieurs choix |
-| Liste déroulante | `select`, ou `native-select` |
-| Sélection avec recherche | `combobox` |
-| Panneau latéral | `sheet`, `side={estTelephone ? "bottom" : "right"}` avec `const estTelephone = useIsMobile()` (`@src/hooks/use-mobile`, installé avec `sidebar`) |
-| Fenêtre modale | `dialog` ; action destructive : `alert-dialog`, bouton de l'action en `variant="destructive"` |
-| Tableau de données | `table`, avec la recette `liste` (`pulse-aidd pile recette liste`) ; en-tête visible au défilement : dans `table.tsx`, le conteneur (`data-slot="table-container"`) reçoit une hauteur maximale et `overflow-y-auto`, et `TableHeader` reçoit `sticky top-0 bg-background` |
-| Squelette de chargement | `skeleton` |
-| État vide | `empty` |
-| Graphique | `chart`, couleurs `--chart-1` à `--chart-5` du thème ; `accessibilityLayer` sur le graphique (navigation au clavier) |
-| Navigation | `sidebar` (barre latérale), `tabs`, `breadcrumb`, `dropdown-menu` |
+| Notification | `sonner` (already in the skeleton): `toast.success(message)`; undo: `toast(message, { action: { label: "Annuler", onClick: annuler } })`; error: `toast.error(message, { duration: Infinity, closeButton: true })` |
+| Option buttons | `radio-group` in a form; `toggle-group` for a filter; `checkbox` for several choices |
+| Drop-down list | `select`, or `native-select` |
+| Selection with search | `combobox` |
+| Side panel | `sheet`, `side={estTelephone ? "bottom" : "right"}` with `const estTelephone = useIsMobile()` (`@src/hooks/use-mobile`, installed with `sidebar`) |
+| Modal window | `dialog`; destructive action: `alert-dialog`, action button in `variant="destructive"` |
+| Data table | `table`, with the `liste` recipe (`pulse-aidd pile recette liste`); header visible while scrolling: in `table.tsx`, give the container (`data-slot="table-container"`) a maximum height and `overflow-y-auto`, and `TableHeader` `sticky top-0 bg-background` |
+| Loading skeleton | `skeleton` |
+| Empty state | `empty` |
+| Chart | `chart`, theme colors `--chart-1` to `--chart-5`; `accessibilityLayer` on the chart (keyboard navigation) |
+| Navigation | `sidebar` (side bar), `tabs`, `breadcrumb`, `dropdown-menu` |

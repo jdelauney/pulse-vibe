@@ -1,58 +1,60 @@
-# Composer un écran
+# Compose a screen
 
-**Une page premium se compose section par section, comme une affiche ou un magazine : chaque section a sa mise en page, choisie pour ce qu'elle doit montrer.** Utilisé par le designer (maquettes) et la critique. Les valeurs de typographie et de mouvement sont dans `regles-ui.md` (§ 2 et § 6) ; l'ordre des sections d'une vitrine dans `motifs.md` § 7.
+**Compose a premium page section by section, like a poster or a magazine: each section has its own layout, chosen for what it must show.** Typography, spacing and motion values: `regles-ui.md`; section order of a `vitrine`: `motifs.md` § 7.
 
-## 1. Le niveau visé
+Registers: `outil` (to use), `vitrine` (to persuade).
 
-Une page se publierait dans une sélection de sites remarquables (Awwwards, Siteinspire, Godly) quand :
-- **un parti pris se voit dès le premier écran** : un titre d'affiche, une image forte, ou les deux, à une échelle qui surprend ;
-- **les sections changent de forme** au fil du défilement : chaque section garde la même grille et la même palette, et prend une autre composition ;
-- **l'échelle crée la hiérarchie** : grands écarts de taille entre l'affiche, les titres et le texte ;
-- **le mouvement accompagne la lecture** : une entrée chorégraphiée, des révélations au défilement, une réponse soignée à chaque survol, focus et pression ;
-- **chaque détail vient d'une décision** : un alignement, un filet, une légende, un chiffre en grand.
+## 1. The target level
 
-En registre outil, le niveau premium passe par la justesse : composition maître-détail nette, typographie précise, densité tenue, micro-interactions rapides ; les compositions spectaculaires restent à la vitrine.
+A page worthy of a selection of remarkable sites (Awwwards, Siteinspire, Godly):
+- **a bold stance from the first screen**: a display title, a strong image, or both, at a surprising scale;
+- **sections change shape** as one scrolls, on the same grid and palette;
+- **large size gaps** between display, titles and text;
+- **motion accompanies reading**: choreographed entrance, scroll reveals, a careful response to every hover, focus and press;
+- **every detail comes from a decision**: an alignment, a rule, a caption, a large number.
 
-## 2. Les compositions
+In `outil`, premium comes from precision: clear master-detail composition, precise typography, controlled density, fast micro-interactions; spectacular compositions stay in `vitrine`.
 
-Choisir, pour chaque section, une composition de ce catalogue d'après ce qu'elle montre, et la nommer dans `note.md`.
+## 2. The compositions
 
-| Composition | Quand | Structure |
+Choose each section's composition here, according to what it shows, and name it in `note.md`.
+
+| Composition | When | Structure |
 |---|---|---|
-| **Affiche typographique** | Ouverture, manifeste, appel final | Le titre d'affiche occupe la largeur (6 à 12 colonnes), le texte d'appui court en bas à droite ou sous une ligne de base décalée |
-| **Éditoriale asymétrique** | Récit, présentation, preuve | Deux colonnes inégales (7/5, 8/4, 5/7) ; le titre dans l'étroite, le texte ou l'image dans la large ; des blancs francs |
-| **Plein cadre** | Image forte, ambiance, preuve par l'image | Image ou vidéo de bord à bord, sur toute la largeur de l'écran ; texte posé dans une zone calme de l'image, contraste mesuré, ou sous l'image en légende |
-| **Bento à tailles variées** | Plusieurs fonctionnalités d'importance inégale | Grille de blocs de 2 à 4 tailles : un grand (2 × 2), des moyens, des petits ; le contenu de chaque bloc diffère (image, chiffre, phrase, capture) |
-| **Index à filets** | Liste de services, d'étapes, de questions | Lignes pleine largeur séparées par des filets, titre en grand à gauche, détail à droite ; le survol décale ou révèle |
-| **Défilement narratif** | Une méthode, un avant / après, une démonstration | Une colonne reste fixe à l'écran (`position: sticky`) pendant que l'autre défile ; l'image fixe change à chaque étape |
-| **Galerie décalée** | Réalisations, lieux, produits | Images de formats différents, en quinconce, certaines débordant de la grille ; légendes courtes |
-| **Chiffre en majesté** | Une preuve chiffrée unique | Un nombre au niveau d'affiche, une phrase qui dit ce qu'il prouve, sa source |
-| **Bandeau de rupture** | Changer de rythme entre deux sections denses | Une phrase seule, très grande, sur un fond de l'autre ambiance (sombre après clair) |
-| **Maître-détail** (outil) | Liste et fiche d'un même objet | Liste à gauche, fiche à droite sur ordinateur ; fiche en page sur téléphone |
-| **Tableau de bord hiérarchisé** (outil) | Suivi d'une activité | Un bloc principal large (ce qu'il faut faire maintenant), des blocs secondaires plus petits, la suite en liste |
+| **Affiche typographique** | Opening, manifesto, final call | The display title fills the width (6 to 12 columns), short supporting text at bottom right or under an offset baseline |
+| **Éditoriale asymétrique** | Story, introduction, proof | Two unequal columns (7/5, 8/4, 5/7); title in the narrow one, text or image in the wide one; generous white space |
+| **Plein cadre** | Strong image, mood, proof by image | Edge-to-edge image or video; text in a calm area of the image, contrast measured, or below it as a caption |
+| **Bento à tailles variées** | Several features of unequal importance | Grid of blocks in 2 to 4 sizes, one large (2 × 2); each block's content differs (image, number, sentence, screenshot) |
+| **Index à filets** | List of services, steps, questions | Full-width rows separated by rules, large title on the left, detail on the right; hover shifts or reveals |
+| **Défilement narratif** | A method, a before / after, a demonstration | One column stays fixed (`position: sticky`) while the other scrolls; the fixed image changes at each step |
+| **Galerie décalée** | Work, places, products | Images of different formats, staggered, some overflowing the grid; short captions |
+| **Chiffre en majesté** | A single numeric proof | A number at display level, a sentence saying what it proves, its source |
+| **Bandeau de rupture** | Change rhythm between two dense sections | A single sentence, very large, on a background of the other mood (dark after light) |
+| **Maître-détail** (`outil`) | List and record of the same object | List on the left, record on the right on desktop; record as a page on phone |
+| **Tableau de bord hiérarchisé** (`outil`) | Tracking an activity | One wide main block (what to do now), smaller secondary blocks, the rest as a list |
 
-## 3. Le rythme de la page
+## 3. Page rhythm
 
-- **Une composition par section, jamais la même deux fois de suite** ; sur une vitrine de 5 sections ou plus, au moins 4 compositions différentes.
-- **Au moins une rupture d'échelle par vitrine** : un plein cadre, une affiche typographique ou un chiffre en majesté.
-- **Au moins une composition asymétrique** sur ordinateur ; le centrage se réserve à l'affiche et à l'appel final.
-- **Alternance d'ambiances** : clair et sombre, dense et aéré, texte et image, d'une section à l'autre.
-- **Une grille de 12 colonnes** tient l'ensemble : l'asymétrie et les débordements partent de ses lignes, qui restent les mêmes d'une section à l'autre.
-- **Espacements entre sections variés** (`regles-ui.md` § 3) : plus d'air avant une rupture, moins entre deux sections liées.
+- **Never the same composition twice in a row**; on a `vitrine` of 5 sections or more, at least 4 different ones.
+- **At least one break in scale per `vitrine`**: « Plein cadre », « Affiche typographique » or « Chiffre en majesté ».
+- **At least one asymmetric composition** on desktop; keep centering for the poster and the final call.
+- **Alternate moods** from one section to the next: light and dark, dense and airy, text and image.
+- **One 12-column grid** for all sections: asymmetry and overflows start from its lines.
+- **Vary spacing between sections**: more air before a break, less between two related sections.
 
-## 4. Superpositions et cadrages
+## 4. Overlaps and framing
 
-- **Superposer avec intention** : un titre qui mord sur une image, une image qui chevauche deux sections, une légende posée sur le bord. Le texte posé sur une image garde 4,5:1, mesuré sur la zone la plus claire (voile uni ou zone calme).
-- **Cadrer les images** : recadrage serré sur un détail, format choisi (portrait, panoramique), fond perdu d'un côté ; une image par idée.
-- **Sur téléphone**, chaque composition se recompose pour l'écran étroit : l'asymétrie devient un décalage de marge ou un ordre différent, le plein cadre garde sa force en hauteur, le bento passe en une colonne aux hauteurs variées.
+- **Overlap with intent**: a title biting into an image, an image straddling two sections, a caption on the edge. Text on an image keeps 4.5:1, measured on the lightest area (solid overlay or calm area).
+- **Frame the images**: tight crop on a detail, chosen format (portrait, panoramic), full bleed on one side; one image per idea.
+- **On phone**, recompose: asymmetry becomes a margin offset or a different order, full bleed keeps its height, bento becomes one column of varied heights.
 
-## 5. Déclarer et justifier
+## 5. Declare and justify
 
-- La page déclare son registre sur sa balise racine, pour les contrôles du rendu : `<html lang="fr" data-registre="vitrine">` (ou `outil`).
-- Le `note.md` de chaque maquette contient un **plan de composition** : pour chaque section, son nom, la composition choisie et la raison en une ligne.
+- The page declares its register on its root tag, for the rendering checks: `<html lang="fr" data-registre="vitrine">` (or `outil`).
+- Each mockup's `note.md` contains a **« Plan de composition »**: per section, its name, the chosen composition and the reason in one line.
 
-## 6. Les images
+## 6. Images
 
-- Celles de la personne : `docs/design/images/`, en chemin relatif, avec dimensions et texte alternatif.
-- Image absente : son **emplacement** garde sa place et son format. `<figure data-provisoire role="img" aria-label="Image à fournir : <sujet, cadrage>">`, un aplat de la palette et ce même texte, lisible ; listé dans `note.md`, « À remplacer ».
-- Rien ne se charge d'un autre site. Clients, témoignages et captures du produit : réels, ou absents.
+- The user's images: `docs/design/images/`, by relative path, with dimensions and alternative text.
+- Missing image: its **placeholder** keeps its place and format. `<figure data-provisoire role="img" aria-label="Image à fournir : <sujet, cadrage>">`, a solid palette color and that same text, readable; listed in `note.md`, « À remplacer ».
+- Load nothing from another site. Customers, testimonials and product screenshots: real, or absent.

@@ -1,63 +1,63 @@
-# Pack Pulse Next.js – mise en ligne sur un serveur, sans Docker
+# Pulse Next.js pack – go-live on a server, without Docker
 
-Hébergement `serveur` : Node.js tourne directement sur un serveur loué (VPS, ou serveur géré par le fournisseur), lancé par un service systemd. Guider une étape à la fois : la personne fait l'action, puis vérifier avant l'étape suivante. Elle tape les commandes du serveur dans une session SSH (`ssh <compte>@<adresse du serveur>`, depuis le terminal de l'ordinateur ; sous Windows aussi).
+`serveur` hosting: Node.js runs directly on a rented server (VPS, or server managed by the provider), started by a systemd service. Guide one step at a time: the user acts, then verify before the next step. They type the server commands in an SSH session (`ssh <compte>@<adresse du serveur>`, from the computer's terminal; on Windows too).
 
-## Valeurs de docs/technical.md
+## Values of docs/technical.md
 
-À la place des lignes et sections Vercel des valeurs du pack (`pulse-aidd pile reference technical.md`) :
+In place of the Vercel lines and sections of the pack's values (`pulse-aidd pile reference technical.md`):
 
-- Ligne `**Hébergement** : serveur`, sous `**Pack de pile Pulse** : next`.
-- Tableau « Pile retenue », ligne Hébergement : `Serveur {{fournisseur}} : Node.js (nvm, version de .nvmrc), service systemd du compte du site ; HTTPS par {{Caddy | le proxy du fournisseur}}`. Ligne Données : `{{PostgreSQL installé sur le serveur | Neon (Postgres), région Francfort}}`.
-- Commande « Déployer » : `sur le serveur, dans le dossier du site : ./scripts/deployer.sh` (installation, tests, copie de la base si elle est sur le serveur, migrations, construction, redémarrage) ; retour arrière : `./scripts/deployer.sh retour`.
-- Données et contrôle d'accès, « Où sont les données » : le serveur et le pays de son centre de données, ou Neon. « Sauvegarde et restauration » : base sur le serveur, une copie (`pg_dump`) avant chaque mise en ligne dans `sauvegardes/` du serveur (les 7 dernières), plus les sauvegardes du serveur proposées par le fournisseur (à activer) ; Neon : comme les valeurs du pack.
-- Secrets : le fichier `.env` du serveur, saisi par la personne (section « Variables » ci-dessous) ; `.env.example` reste le modèle.
-- Section « Hébergement et mise en ligne » : le fournisseur et l'offre, le nom de domaine, qui met à jour le système du serveur, Caddy ou le proxy du fournisseur.
-- Section « Retour arrière » : celle de cette fiche.
+- Line `**Hébergement** : serveur`, under `**Pack de pile Pulse** : next`.
+- « Pile retenue » table, « Hébergement » row: `Serveur {{fournisseur}} : Node.js (nvm, version de .nvmrc), service systemd du compte du site ; HTTPS par {{Caddy | le proxy du fournisseur}}`. « Données » row: `{{PostgreSQL installé sur le serveur | Neon (Postgres), région Francfort}}`.
+- Command « Déployer »: `sur le serveur, dans le dossier du site : ./scripts/deployer.sh` (installation, tests, copy of the database if it is on the server, migrations, build, restart); rollback: `./scripts/deployer.sh retour`.
+- « Données et contrôle d'accès », « Où sont les données »: the server and the country of its data center, or Neon. « Sauvegarde et restauration »: database on the server, a copy (`pg_dump`) before each go-live in the server's `sauvegardes/` (the last 7), plus the server backups offered by the provider (to activate); Neon: as in the pack's values.
+- Secrets: the server's `.env` file, entered by the user ("Variables" section below); `.env.example` stays the model.
+- « Hébergement et mise en ligne » section: the provider and the plan, the domain name, who updates the server's system, Caddy or the provider's proxy.
+- « Retour arrière » section: the one of this sheet, copied as is, in French.
 
-## Pourquoi construire sur le serveur
+## Why build on the server
 
-`./scripts/deployer.sh` construit le site à chaque mise en ligne, sur le système qui le fait tourner : certains modules, comme celui qui optimise les images, sont compilés pour un système précis. La construction demande 2 Go de mémoire au moins ; la version en ligne continue de répondre pendant la construction, puis le site redémarre sur la nouvelle version en quelques secondes.
+`./scripts/deployer.sh` builds the site at each go-live, on the system that runs it: some modules, like the image optimizer, are compiled for a specific system. The live version keeps responding during the build, then the site restarts on the new version in a few seconds.
 
-## Ce qu'il faut
+## Requirements
 
-- Un **serveur** sous Linux avec SSH et systemd : un VPS sous Ubuntu 26.04 LTS ou 24.04 LTS (quelques euros par mois chez un fournisseur européen ; prix et pays du centre de données à vérifier chez lui), ou un serveur géré par le fournisseur. 2 Go de mémoire au moins, 20 Go de disque. Sur un VPS, la personne est responsable du serveur : mises à jour, sécurité, sauvegardes.
-- Un **nom de domaine**, dont l'adresse pointe vers le serveur (enregistrement DNS `A`, et `AAAA` si le serveur a une adresse IPv6).
-- Le dépôt GitHub du projet, lisible par le serveur.
+- A Linux **server** with SSH and systemd: a VPS on Ubuntu 26.04 LTS or 24.04 LTS (a few euros per month at a European provider; check price and data center country there), or a server managed by the provider. At least 2 GB of memory (needed by the build), 20 GB of disk. On a VPS, the user is responsible for the server: updates, security, backups.
+- A **domain name** whose address points to the server (DNS record `A`, and `AAAA` if the server has an IPv6 address).
+- The project's GitHub repository, readable by the server.
 
-## Préparer le serveur (une fois)
+## Prepare the server (once)
 
-Le site tourne sous un compte sans droits d'administration : le compte SSH chez un serveur géré, un compte dédié sur un VPS.
+The site runs under an account without administration rights: the SSH account on a managed server, a dedicated account on a VPS.
 
-1. **VPS** : chez le fournisseur, créer le serveur avec Ubuntu, en ajoutant la **clé SSH** de l'ordinateur (sans clé : `ssh-keygen -t ed25519`, puis la clé publique `~/.ssh/id_ed25519.pub`). Puis, avec le compte administrateur : `sudo apt update && sudo apt upgrade -y`, `sudo apt install -y unattended-upgrades git curl`, le pare-feu (`sudo ufw allow OpenSSH`, `sudo ufw allow 80,443/tcp`, `sudo ufw enable`), et le compte du site : `sudo adduser --disabled-password site`, sa clé SSH (`sudo mkdir -p /home/site/.ssh && sudo cp ~/.ssh/authorized_keys /home/site/.ssh/ && sudo chown -R site:site /home/site/.ssh`), et `sudo loginctl enable-linger site` (le site redémarre avec le serveur, sans session ouverte). Vérifier : `ssh site@<adresse>` ouvre une session sans mot de passe.
-   **Serveur géré** (le fournisseur tient le système à jour) : le compte SSH fourni sert de compte du site. Vérifier : `ssh <compte>@<adresse>` ouvre une session, et `systemctl --user status` répond.
-2. **Node.js**, sous le compte du site, par nvm (https://github.com/nvm-sh/nvm) : `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash`, puis fermer et rouvrir la session. Vérifier : `nvm --version` répond.
-3. **Le code** : `git clone <adresse du dépôt> site`, puis `cd site`. Dépôt privé : une clé de déploiement en lecture seule (GitHub → le dépôt → Settings → Deploy keys → Add deploy key, la clé publique créée sur le serveur par `ssh-keygen -t ed25519`). Vérifier : `git pull` répond « Already up to date ».
-4. **La base**, si elle est sur le serveur (sinon Neon : rien à installer) : avec le compte administrateur, `sudo apt install -y postgresql`, puis `sudo -u postgres createuser --pwprompt app` (mot de passe tiré au hasard : `openssl rand -hex 32`, saisi deux fois, gardé pour le `.env`) et `sudo -u postgres createdb --owner app app`. PostgreSQL écoute alors sur le serveur seul. Serveur géré : la base se crée dans l'interface du fournisseur ; noter son adresse. Vérifier : `psql "postgresql://app:<mot de passe>@localhost:5432/app" -c "select 1"`, tapé par la personne.
-5. **Le service** : `./scripts/deployer.sh installer` installe la version de Node.js de `.nvmrc` et le service du site (`~/.config/systemd/user/<nom>.service`, d'après `deploiement/site.service`). Vérifier : il finit par « ✅ Node.js … et le service … sont prêts ».
+1. **VPS**: at the provider, create the server with Ubuntu, adding the computer's **SSH key** (without a key: `ssh-keygen -t ed25519`, then the public key `~/.ssh/id_ed25519.pub`). Then, with the administrator account: `sudo apt update && sudo apt upgrade -y`, `sudo apt install -y unattended-upgrades git curl`, the firewall (`sudo ufw allow OpenSSH`, `sudo ufw allow 80,443/tcp`, `sudo ufw enable`), and the site account: `sudo adduser --disabled-password site`, its SSH key (`sudo mkdir -p /home/site/.ssh && sudo cp ~/.ssh/authorized_keys /home/site/.ssh/ && sudo chown -R site:site /home/site/.ssh`), and `sudo loginctl enable-linger site` (the site restarts with the server, without an open session). Verify: `ssh site@<adresse>` opens a session without a password.
+   **Managed server** (the provider keeps the system up to date): the SSH account provided is the site account. Verify: `ssh <compte>@<adresse>` opens a session, and `systemctl --user status` responds.
+2. **Node.js**, under the site account, with nvm (https://github.com/nvm-sh/nvm): `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash`, then close and reopen the session. Verify: `nvm --version` responds.
+3. **The code**: `git clone <adresse du dépôt> site`, then `cd site`. Private repository: a read-only deploy key (GitHub → the repository → Settings → Deploy keys → Add deploy key, the public key created on the server with `ssh-keygen -t ed25519`). Verify: `git pull` answers "Already up to date".
+4. **The database**, if it is on the server (otherwise Neon: nothing to install): with the administrator account, `sudo apt install -y postgresql`, then `sudo -u postgres createuser --pwprompt app` (random password: `openssl rand -hex 32`, entered twice, kept for `.env`) and `sudo -u postgres createdb --owner app app`. PostgreSQL then listens on the server only. Managed server: create the database in the provider's interface; note its address. Verify: `psql "postgresql://app:<mot de passe>@localhost:5432/app" -c "select 1"`, typed by the user.
+5. **The service**: `./scripts/deployer.sh installer` installs the Node.js version of `.nvmrc` and the site's service (`~/.config/systemd/user/<nom>.service`, from `deploiement/site.service`). Verify: it ends with « ✅ Node.js … et le service … sont prêts ».
 
-## Variables : le fichier .env du serveur
+## Variables: the server's .env file
 
-La personne crée `~/site/.env` sur le serveur (`nano .env`), d'après `.env.example` ; les valeurs ne passent jamais par la conversation. Lignes propres au serveur :
+The user creates `~/site/.env` on the server (`nano .env`), from `.env.example`; the values never go through the conversation. Server-specific lines:
 
-- Toujours : `PULSE_ENV=production`, `SITE_URL=https://<domaine>`, puis les variables des recettes.
-- Base sur le serveur : `DATABASE_URL` et `DATABASE_URL_DIRECT`, la même adresse `postgresql://app:<mot de passe>@localhost:5432/app`. Base Neon : les deux adresses de la branche principale, `NEON_API_KEY` et `NEON_PROJECT_ID` (copie par une branche Neon avant chaque migration, comme sur Vercel).
-- Base MariaDB (`**Base** : mariadb`) : préparation de la base, ligne `DATABASE_URL` et retour arrière des données de `pulse-aidd pile reference base-mariadb.md` (« Hébergement serveur »), à la place des lignes PostgreSQL et Neon.
-- Proxy du fournisseur devant le site : `PORT=<le port qu'il attend>` et `HOSTNAME=0.0.0.0` (sans proxy, le site écoute sur le port 3000 du serveur seul, derrière Caddy).
-- Puis `chmod 600 .env`.
+- Always: `PULSE_ENV=production`, `SITE_URL=https://<domaine>`, then the recipes' variables.
+- Database on the server: `DATABASE_URL` and `DATABASE_URL_DIRECT`, the same address `postgresql://app:<mot de passe>@localhost:5432/app`. Neon database: the two addresses of the main branch, `NEON_API_KEY` and `NEON_PROJECT_ID` (copy through a Neon branch before each migration, as on Vercel).
+- MariaDB database (`**Base** : mariadb`): database preparation, `DATABASE_URL` line and data rollback of `pulse-aidd pile reference base-mariadb.md` ("serveur hosting"), in place of the PostgreSQL and Neon lines.
+- Provider's proxy in front of the site: `PORT=<le port qu'il attend>` and `HOSTNAME=0.0.0.0` (without a proxy, the site listens on port 3000 of the server only, behind Caddy).
+- Then `chmod 600 .env`.
 
 ## HTTPS
 
-- **Rien devant le site (VPS)** : Caddy, qui obtient et renouvelle le certificat tout seul. Avec le compte administrateur, installer Caddy (dépôt officiel, https://caddyserver.com/docs/install, « Debian, Ubuntu, Raspbian »), puis copier `deploiement/Caddyfile` en `/etc/caddy/Caddyfile`, y remplacer `www.mon-site.fr` par le domaine, et `sudo systemctl reload caddy`. Vérifier : `curl -I https://<domaine>` répond, une fois le site lancé.
-- **Le fournisseur a son proxy** : Caddy est inutile. Dans l'interface du fournisseur, diriger le domaine vers le port du site (le port qu'il indique : `PORT` et `HOSTNAME=0.0.0.0` dans `.env`) ; le certificat HTTPS se règle au même endroit. L'adresse réelle du visiteur arrive par l'en-tête `X-Forwarded-For`.
+- **Nothing in front of the site (VPS)**: Caddy, which obtains and renews the certificate by itself. With the administrator account, install Caddy (official repository, https://caddyserver.com/docs/install, "Debian, Ubuntu, Raspbian"), then copy `deploiement/Caddyfile` to `/etc/caddy/Caddyfile`, replace `www.mon-site.fr` in it with the domain, and `sudo systemctl reload caddy`. Verify: `curl -I https://<domaine>` responds, once the site is started.
+- **The provider has its own proxy**: Caddy is unnecessary. In the provider's interface, direct the domain to the site's port (the port it gives: `PORT` and `HOSTNAME=0.0.0.0` in `.env`); set the HTTPS certificate in the same place. The visitor's real address arrives in the `X-Forwarded-For` header.
 
-## Première mise en ligne
+## First go-live
 
-1. `./scripts/deployer.sh` : il finit par « ✅ Site en ligne ». Vérifier depuis l'ordinateur : `pulse-aidd sonder https://<domaine> --texte "<nom du projet>"`, puis `pulse-aidd sonder https://<domaine>/api/sante`.
-2. En cas d'échec : le message dit l'étape ; `./scripts/deployer.sh journal` montre le journal du site. Le site d'avant reste en ligne.
+1. `./scripts/deployer.sh`: it ends with « ✅ Site en ligne ». Verify from the computer: `pulse-aidd sonder https://<domaine> --texte "<nom du projet>"`, then `pulse-aidd sonder https://<domaine>/api/sante`.
+2. On failure: the message names the step; `./scripts/deployer.sh journal` shows the site's log. The previous site stays live.
 
-## Mises en ligne suivantes
+## Next go-lives
 
-Envoyer le code sur `main` (`/pulse:deploy`), ce qui ne met rien en ligne, puis lancer sur le serveur : `cd ~/site && ./scripts/deployer.sh`. Une variable du `.env` modifiée sert après le redémarrage : `systemctl --user restart <nom>` (le nom du paquet, dans `package.json`), ou la mise en ligne suivante.
+Send the code to `main` (`/pulse:deploy`), which puts nothing live, then run on the server: `cd ~/site && ./scripts/deployer.sh`. A changed `.env` variable applies after the restart: `systemctl --user restart <nom>` (the package name, in `package.json`), or the next go-live.
 
 ## Retour arrière
 
@@ -67,4 +67,4 @@ Envoyer le code sur `main` (`/pulse:deploy`), ce qui ne met rien en ligne, puis 
 - **Copies hors du serveur** : les copies de `sauvegardes/` disparaissent avec le serveur ; activer les sauvegardes du serveur chez le fournisseur, ou rapatrier une copie de temps en temps (`scp <compte>@<adresse>:site/sauvegardes/<fichier>.dump .`).
 - **Répété le** : jamais (date du dernier essai guidé par `/pulse:deploy production`, AAAA-MM-JJ)
 
-Sources : https://nextjs.org/docs/app/api-reference/config/next-config-js/output (2026-11-18 : sortie standalone, copie de `.env` dans la sortie) ; https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html ; https://caddyserver.com/docs/install ; https://github.com/nvm-sh/nvm (v0.41.0, relevée le 2026-11-23).
+Sources: https://nextjs.org/docs/app/api-reference/config/next-config-js/output (2026-11-18: standalone output, copy of `.env` in the output) ; https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html ; https://caddyserver.com/docs/install ; https://github.com/nvm-sh/nvm (v0.41.0, checked on 2026-11-23).

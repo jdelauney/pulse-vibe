@@ -1,4 +1,4 @@
-### 6. La personne connectée, côté pages
+### 6. The signed-in user, on the page side
 
 <!-- fichier: src/features/compte/queries/utilisateur-connecte.query.ts -->
 ```ts
@@ -27,5 +27,5 @@ export const utilisateurConnecte = cache(
 );
 ```
 
-Appelez-la dans un container placé sous `<Suspense>`, jamais au premier niveau d'une page ou d'un layout.
+Call it in a container placed under `<Suspense>`, never at the top level of a page or layout.
 

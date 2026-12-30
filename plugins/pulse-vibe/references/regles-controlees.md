@@ -1,21 +1,19 @@
-# Les règles contrôlées du projet
+# The project's checked rules
 
-Utilisé quand une convention du projet s'ajoute à la mémoire (`/pulse:memory`, l'étape « Mémoire » de `/pulse:spirc`). Sans contrôle, une règle est une consigne ; avec un contrôle, elle est vérifiée à chaque enregistrement.
-
-Une convention qu'une simple recherche dans le code peut vérifier porte son **contrôle**, à la fin de sa ligne dans « Conventions propres au projet » de `technical.md` :
+A project convention that a simple code search can verify carries its **check**, verified at every commit, at the end of its line in « Conventions propres au projet » of `technical.md`:
 
 ```
 - Les montants s'écrivent en centimes. — Contrôle : interdit `parseFloat(` dans `src/prix/`
 - Chaque page déclare son titre. — Contrôle : obligatoire `/export const metadata\b/` dans `app/**/page.tsx`
 ```
 
-- **interdit** : aucun fichier de la portée ne contient le motif ; **obligatoire** : chaque fichier de la portée le contient.
-- Le motif est un texte cherché tel quel, ou une expression entre `/…/`. La portée est un dossier (`src/prix/`), un fichier, ou un modèle de chemin (`*.ts`, `app/**/page.tsx`) ; plusieurs portées se séparent par des virgules.
-- **sauf** : une portée qui échappe à la règle se déclare après la portée contrôlée, avec les mêmes formes et les mêmes virgules. Une règle porte une seule clause `sauf` ; ses portées s'écrivent entre accents graves (`` ` ``), comme celles de `dans` :
+- **`interdit`**: no file in the scope contains the pattern; **`obligatoire`**: every file in the scope contains it.
+- The pattern is text searched as is, or an expression between `/…/`. The scope is a folder (`src/prix/`), a file, or a path pattern (`*.ts`, `app/**/page.tsx`); separate several scopes with commas.
+- **`sauf`**: a scope exempt from the rule, after the checked scope, with the same forms, commas and backticks; a single `sauf` clause per rule:
 
 ```
 - Couleurs en variables. — Contrôle : interdit `/#[0-9a-fA-F]{3,8}\b/` dans `*.css` sauf `app/globals.css`
 ```
 
-- `pulse-aidd verifier`, le contrôle avant chaque commit et la vérification automatique en ligne refusent alors un fichier qui enfreint la règle, en la citant. En fin de tour, Pulse vérifie aussi les fichiers écrits pendant le tour.
-- Proposer un contrôle, avec sa ligne exacte, seulement si le motif ne peut pas viser du code légitime ; sinon, la règle reste une consigne (catalogue : `controles-proposes.md`).
+- `pulse-aidd verifier`, the check before each commit and the automatic online verification then refuse a file that breaks the rule, citing it; the end-of-turn check covers the files written during the turn.
+- Offer a check, with its exact line, only if the pattern cannot hit legitimate code; otherwise, the rule stays an instruction (catalog: `controles-proposes.md`).

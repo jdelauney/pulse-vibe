@@ -1,86 +1,82 @@
-# Référencement : les assistants IA (`/pulse:seo ia`)
+# SEO: AI assistants (`/pulse:seo ia`)
 
-Faits vérifiés le 2026-10-07 sur les pages des éditeurs. Chaque conseil donné à la personne porte son niveau de preuve, en clair : « Google l'écrit », « une étude l'a mesuré », « c'est du bon sens, non prouvé ».
+Facts checked on 2026-10-07 on the publishers' pages. State the level of proof of each piece of advice: « Google l'écrit », « une étude l'a mesuré », « c'est du bon sens, non prouvé ».
 
-## 1. Ce qui est sûr
+## 1. What is certain
 
-- **Pour Google, être visible dans les réponses IA, c'est le référencement classique.** « There are no additional requirements to appear in AI Overviews or AI Mode » ; aucun fichier ni balisage spécial n'est nécessaire (appearance/ai-features, 2025-12-10 ; guide « Optimizing for generative AI search », 2026-07-10). Une page doit être indexée et éligible à un extrait.
-- **Google-Extended ne règle pas AI Overviews.** C'est un jeton robots.txt qui règle l'entraînement de Gemini et l'ancrage dans l'application Gemini et Vertex AI, sans effet sur la recherche Google (google-common-crawlers, 2026-07-14). AI Overviews et AI Mode passent par Googlebot ; s'en exclure passe par Search Console (réglage des fonctions d'IA générative) ou par `nosnippet`, qui retire aussi l'extrait classique.
-- **ChatGPT search** dépend d'`OAI-SearchBot` ; `GPTBot` sert à l'entraînement ; `ChatGPT-User` vient à la demande d'une personne et robots.txt peut ne pas s'appliquer (developers.openai.com/api/docs/bots).
-- **La plupart des robots IA lisent le HTML sans exécuter JavaScript** (constat répandu, non déclaré par les éditeurs) : une page construite dans le navigateur leur reste vide. Le contrôle IA5 le vérifie.
-- **Personne ne sait garantir une citation par une IA.** Ce qui est sûr : être trouvable par Google et Bing, lisible sans JavaScript, avec les informations essentielles écrites clairement.
+- **For Google, being visible in AI answers is classic SEO.** "There are no additional requirements to appear in AI Overviews or AI Mode"; no special file or markup is needed (appearance/ai-features, 2025-12-10; guide "Optimizing for generative AI search", 2026-07-10). A page must be indexed and eligible for a snippet.
+- **Google-Extended does not control AI Overviews.** It is a robots.txt token that controls Gemini training and grounding in the Gemini app and Vertex AI, with no effect on Google Search (google-common-crawlers, 2026-07-14). AI Overviews and AI Mode go through Googlebot; opting out goes through Search Console (generative AI features setting) or `nosnippet`, which also removes the classic snippet.
+- **ChatGPT search** depends on `OAI-SearchBot`; `GPTBot` is for training; `ChatGPT-User` comes at a person's request and robots.txt may not apply (developers.openai.com/api/docs/bots).
+- **Most AI robots read HTML without running JavaScript** (widespread observation, not declared by the publishers): a page built in the browser stays empty for them. Check IA5 verifies it.
+- **Nobody can guarantee a citation by an AI.** What is certain: be findable by Google and Bing, readable without JavaScript, with the essential information written clearly.
 
-## 2. Trois familles de robots
+## 2. Three robot families
 
-Nommer toujours un robot avec sa famille :
-- **ceux qui apprennent** (entraînement) : GPTBot, ClaudeBot, Meta-ExternalAgent, CCBot ; jetons Google-Extended et Applebot-Extended ;
-- **ceux qui cherchent** (index des réponses) : OAI-SearchBot, Claude-SearchBot, PerplexityBot, Meta-WebIndexer, Amzn-SearchBot ; et les moteurs classiques Googlebot, Bingbot, Applebot ;
-- **ceux qui viennent pour quelqu'un** (à la demande) : ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher, Amzn-User. Image : un coursier envoyé par un client.
+Always name a robot with its family:
+- **those that learn** (training): GPTBot, ClaudeBot, Meta-ExternalAgent, CCBot; Google-Extended and Applebot-Extended tokens;
+- **those that search** (answer index): OAI-SearchBot, Claude-SearchBot, PerplexityBot, Meta-WebIndexer, Amzn-SearchBot; and the classic engines Googlebot, Bingbot, Applebot;
+- **those that come for someone** (on request): ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher, Amzn-User. Image: « un coursier envoyé par un client ».
 
-La liste complète, avec l'éditeur, le rôle, ce que l'éditeur déclare sur robots.txt et la source : `pulse-aidd reference seo/robots-ia.json` (source unique, lue aussi par le script).
+The full list, with publisher, role, what the publisher declares about robots.txt and the source: `pulse-aidd reference seo/robots-ia.json` (single source, also read by the script).
 
-Règle de robots.txt à connaître : un robot suit **seulement** le groupe le plus précis qui le nomme (RFC 9309). Un groupe `User-agent: GPTBot` avec `Allow: /` lui fait oublier les `Disallow` du groupe `*` (contrôle IA2). Les robots bloqués reçoivent donc un groupe `Disallow: /`.
+robots.txt rule to know: a robot follows **only** the most specific group that names it (RFC 9309). A `User-agent: GPTBot` group with `Allow: /` makes it forget the `Disallow` lines of group `*` (check IA2). Blocked robots therefore get a `Disallow: /` group.
 
-## 3. La décision : la politique des robots
+## 3. The decision: the robot policy
 
-Si une politique existe déjà dans `docs/seo.md`, l'afficher d'abord avec sa date. Présenter les quatre choix **sans en recommander un** (AskUserQuestion, une question, quatre réponses), avec leurs conséquences. Ajouter à B la mention « (le plus courant pour un site vitrine) ». La personne décide.
+Present the four choices **without recommending one** (AskUserQuestion, one question, four answers), with their consequences. Add to B the mention « (le plus courant pour un site vitrine) ». The user decides.
 
-| Choix | Effet | Ce que la personne gagne | Ce qu'elle doit savoir |
+| Choice | Effect | What the user gains | What they must know |
 |---|---|---|---|
-| **A. Visible partout, entraînement accepté** | robots.txt ouvert | simplicité ; aucune porte fermée | les pages peuvent servir à entraîner des modèles |
-| **B. Visible dans les réponses IA, sans entraînement** (le plus courant pour un site vitrine) | bloque ceux qui apprennent ; laisse ceux qui cherchent et les moteurs ; Amazonbot reste ouvert (il sert aussi Alexa), sauf demande de la personne | présence dans ChatGPT search, Claude, Perplexity, Copilot, AI Overviews | bloquer Google-Extended retire aussi l'ancrage dans l'application Gemini ; vaut pour l'avenir, pas pour ce qui a déjà été collecté ; seuls les robots honnêtes obéissent |
-| **C. Hors des réponses IA** | B, plus les robots de recherche IA et ceux qui viennent à la demande ; pour Google : réglage Search Console « Exclure », fait par la personne | contenu non repris dans les réponses | perte des visites venues des IA ; un robot à la demande peut encore lire une page collée par un utilisateur ; une IA peut encore parler de vous d'après d'autres sites |
-| **D. Site privé ou outil interne** | `noindex` partout, robots.txt fermé, pages derrière la connexion | rien n'est indexé | la vraie protection est la connexion (`/pulse:security`), pas robots.txt |
+| **A. « Visible partout, entraînement accepté »** | open robots.txt | simplicity; no door closed | the pages may be used to train models |
+| **B. « Visible dans les réponses IA, sans entraînement »** (« le plus courant pour un site vitrine ») | blocks those that learn; allows those that search and the engines; Amazonbot stays open (it also serves Alexa), unless the user asks otherwise | presence in ChatGPT search, Claude, Perplexity, Copilot, AI Overviews | blocking Google-Extended also removes grounding in the Gemini app; applies to the future, not to what was already collected; only honest robots obey |
+| **C. « Hors des réponses IA »** | B, plus AI search robots and those that come on request; for Google: Search Console setting « Exclure », done by the user | content not reused in answers | loss of visits coming from AIs; an on-request robot may still read a page pasted by a user; an AI may still talk about them from other sites |
+| **D. « Site privé ou outil interne »** | `noindex` everywhere, closed robots.txt, pages behind sign-in | nothing is indexed | the real protection is sign-in (`/pulse:security`), not robots.txt |
 
-Options, à proposer seulement si la personne s'y intéresse :
-- **Content-Signal** (`Content-Signal: search=yes, ai-input=yes, ai-train=no`) : une préférence déclarée dans robots.txt (proposée par Cloudflare, 2025-09-24), pas une protection.
-- **Amazonbot bloqué** en B : ligne `amazonbot: bloqué` du bloc `pulse-seo`.
-- **`nosnippet`** : retire la page des extraits **et** des réponses IA de Google. Noter cette décision (`nosnippet: oui`), sinon le contrôle IA7 la signale.
-- **llms.txt** : utile seulement pour un site de documentation lu par des assistants de code ; Google ne l'utilise pas, et une étude (Ahrefs, juin 2026) l'a trouvé rarement lu. Ne jamais le présenter comme un levier de visibilité.
+Options, to offer only if the user is interested:
+- **Content-Signal** (`Content-Signal: search=yes, ai-input=yes, ai-train=no`): a preference declared in robots.txt (proposed by Cloudflare, 2025-09-24), not a protection.
+- **Amazonbot blocked** in B: `amazonbot: bloqué` line of the `pulse-seo` block.
+- **`nosnippet`**: removes the page from Google's snippets **and** AI answers. Record this decision (`nosnippet: oui`), otherwise check IA7 reports it.
+- **llms.txt**: useful only for a documentation site read by coding assistants; Google does not use it, and a study (Ahrefs, June 2026) found it rarely read. Never present it as a visibility lever.
 
-## 4. Appliquer
+## 4. Apply
 
-1. Écrire la décision dans `docs/seo.md` : section « Assistants IA » (choix, date, raison donnée par la personne) et ligne `politique-ia: <A|B|C|D>` du bloc `pulse-seo` (lue par le script).
-2. Écrire robots.txt :
-   - avec un pack : ses consignes (« Pack de pile ») ;
-   - sans pack : `pulse-aidd seo robots <A|B|C|D> --sitemap <adresse complète du sitemap> [--fermes /api/] [--signal "search=yes, ai-input=yes, ai-train=no"] [--bloquer-amazonbot]` affiche le texte de robots.txt pour cette politique ; le placer là où la pile sert robots.txt (documentation officielle).
-   Montrer robots.txt à la personne avant de l'écrire.
-3. Choix C : guider le réglage Search Console d'après `pulse-aidd reference search-console/search-console.md`, § 6. Choix D : mettre `noindex` sur toutes les pages, en plus de la connexion.
-4. **Preuve** : construire, servir, puis `pulse-aidd seo <adresse> --ia` : IA1 vert (robots.txt conforme), IA4 vert (le serveur répond aux robots autorisés).
+1. Write the decision in `docs/seo.md`: section « Assistants IA » (choice, date, reason given by the user) and line `politique-ia: <A|B|C|D>` of the `pulse-seo` block (read by the script).
+2. Write robots.txt:
+   - with a pack: its instructions ("Stack pack");
+   - without a pack: `pulse-aidd seo robots <A|B|C|D> --sitemap <adresse complète du sitemap> [--fermes /api/] [--signal "search=yes, ai-input=yes, ai-train=no"] [--bloquer-amazonbot]` prints the robots.txt text for this policy; place it where the stack serves robots.txt (official documentation).
+   Show it before writing it.
+3. Choice C: guide the Search Console setting per `pulse-aidd reference search-console/search-console.md`, § 6. Choice D: put `noindex` on all pages, in addition to sign-in.
+4. **Proof**: build, serve, then `pulse-aidd seo <adresse> --ia`: IA1 green (robots.txt compliant), IA4 green (the server responds to allowed robots; a firewall may treat a real robot differently: say so).
 
-## 5. Les contrôles IA du script
+## 5. Measure
 
-IA1 à IA12, avec la mise en garde sur IA4 : « Les contrôles du script » de `pulse-aidd reference seo/regles.md` (§ 4).
+- Bing Webmaster Tools → AI Performance (citations in Copilot, since February 2026); Search Console → impressions in generative AI features.
+- Site statistics: `utm_source=chatgpt.com` (ChatGPT); referrers `perplexity.ai`, `gemini.google.com`, `copilot.microsoft.com`, `claude.ai`.
+- Manual test at 1 and 3 months (launch reference `seo/lancer.md`, § 5). The user asks their questions themselves, never a script. Paid tracking tools ask questions in bulk: their figures vary a lot.
 
-## 6. Mesurer
+## 6. The law (general information, not advice)
 
-- Bing Webmaster Tools → AI Performance (citations dans Copilot, depuis février 2026) ; Search Console → impressions dans les fonctions d'IA générative.
-- Statistiques du site : `utm_source=chatgpt.com` (ChatGPT) ; référents `perplexity.ai`, `gemini.google.com`, `copilot.microsoft.com`, `claude.ai`.
-- Test manuel à 1 et 3 mois (référence « lancement », § 5). La personne pose ses questions elle-même, jamais un script. Les outils payants de suivi posent des questions en série : leurs chiffres varient beaucoup.
+- **European Union**: text and data mining is allowed unless reserved "by machine-readable means" (directive 2019/790, art. 4(3)). The Hamburg Higher Regional Court (10 December 2025, 5 U 104/24) ruled that a sentence in terms of use is not enough; robots.txt is machine-readable. The code of practice for general-purpose AI models (11 July 2025) commits its signatories to respect robots.txt.
+- **Switzerland**: no equivalent to date; a bill is in preparation. A reservation in robots.txt holds for providers subject to European law.
+- To remember: the refusal of training is written in robots.txt, not in the legal notice, and applies to the future.
 
-## 7. Le droit (information générale, pas un avis)
+## 7. Beliefs to correct
 
-- **Union européenne** : la fouille de textes et de données est permise sauf réserve « par des procédés lisibles par machine » (directive 2019/790, art. 4(3)). Le tribunal régional supérieur de Hambourg (10 décembre 2025, 5 U 104/24) a jugé qu'une phrase dans des conditions d'utilisation ne suffit pas : robots.txt, lui, est lisible par machine. Le code de bonnes pratiques des modèles d'IA à usage général (11 juillet 2025) engage ses signataires à respecter robots.txt.
-- **Suisse** : pas d'équivalent à ce jour ; un projet est en préparation. Une réserve dans robots.txt vaut pour les fournisseurs soumis au droit européen.
-- À retenir : le refus de l'entraînement s'écrit dans robots.txt, pas dans les mentions légales, et vaut pour l'avenir.
-
-## 8. Les croyances à corriger
-
-| Croyance | Ce qu'il faut faire |
+| Belief | What to do |
 |---|---|
-| « Il faut un llms.txt pour être cité » | Soigner les bases du référencement ; réserver llms.txt aux sites de documentation |
-| « llms.txt dit aux IA ce qu'elles ont le droit de faire » | Exprimer les permissions dans robots.txt |
-| « Bloquer Google-Extended retire d'AI Overviews » | Pour AI Overviews et AI Mode : réglage Search Console ou `nosnippet` |
-| « Bloquer GPTBot fait disparaître de ChatGPT » | GPTBot = entraînement ; la présence dans ChatGPT search dépend d'OAI-SearchBot |
-| « Autoriser ChatGPT-User fait apparaître dans ChatGPT » | Laisser OAI-SearchBot ouvert ; ChatGPT-User vient à la demande |
-| « FAQPage ou JSON-LD font citer par les IA » | Poser les données structurées pour les résultats enrichis encore actifs, conformes au contenu visible (Ahrefs, mai 2026 : pas de hausse mesurée des citations) |
-| « Écrire 30 % de titres en questions » | Écrire des titres clairs ; une question quand c'est celle du client |
-| « Des chiffres et des citations = +40 % » | Donner des faits exacts et sourcés parce qu'ils aident le lecteur (effet mesuré sur un banc simulé en 2024, contredit en 2025) |
-| « Un outil GEO mesure ma visibilité IA » | Lire Bing AI Performance et Search Console |
-| « Une phrase dans les mentions légales refuse l'entraînement » | L'écrire dans robots.txt (lisible par machine) |
-| « robots.txt protège mes contenus » | Protéger un contenu privé par la connexion ; robots.txt est une demande publique |
-| « IndexNow fait apparaître dans ChatGPT » | IndexNow accélère Bing et ses partenaires ; aucun lien documenté avec ChatGPT |
+| « Il faut un llms.txt pour être cité » | Take care of the SEO basics; reserve llms.txt for documentation sites |
+| « llms.txt dit aux IA ce qu'elles ont le droit de faire » | Express permissions in robots.txt |
+| « Bloquer Google-Extended retire d'AI Overviews » | For AI Overviews and AI Mode: Search Console setting or `nosnippet` |
+| « Bloquer GPTBot fait disparaître de ChatGPT » | GPTBot = training; presence in ChatGPT search depends on OAI-SearchBot |
+| « Autoriser ChatGPT-User fait apparaître dans ChatGPT » | Leave OAI-SearchBot open; ChatGPT-User comes on request |
+| « FAQPage ou JSON-LD font citer par les IA » | Add structured data for rich results still active, matching the visible content (Ahrefs, May 2026: no measured rise in citations) |
+| « Écrire 30 % de titres en questions » | Write clear headings; a question when it is the customer's |
+| « Des chiffres et des citations = +40 % » | Give accurate, sourced facts because they help the reader (effect measured on a simulated bench in 2024, contradicted in 2025) |
+| « Un outil GEO mesure ma visibilité IA » | Read Bing AI Performance and Search Console |
+| « Une phrase dans les mentions légales refuse l'entraînement » | Write it in robots.txt (machine-readable) |
+| « robots.txt protège mes contenus » | Protect private content with sign-in; robots.txt is a public request |
+| « IndexNow fait apparaître dans ChatGPT » | IndexNow speeds up Bing and its partners; no documented link with ChatGPT |
 
-## 9. Délais
+## 8. Delays
 
-robots.txt est relu en environ 24 heures (OpenAI, Meta) et jusqu'à 30 jours (Amazon) ; le réglage de Google se traite en quelques jours. Un agent qui s'annonce GPTBot ne vient pas forcément d'OpenAI : le vérifier avec la liste d'adresses IP que publie l'éditeur.
+robots.txt is reread within about 24 hours (OpenAI, Meta) and up to 30 days (Amazon); Google's setting is processed in a few days. An agent announcing itself as GPTBot does not necessarily come from OpenAI: check it against the IP address list the publisher provides.

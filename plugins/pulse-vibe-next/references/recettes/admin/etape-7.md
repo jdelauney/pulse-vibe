@@ -1,8 +1,8 @@
-### 7. Essayer
+### 7. Try it
 
-1. Mettre l'adresse de la personne dans `ADMIN_EMAILS` de `.env.local`, puis relancer `npm run dev`.
-2. Se connecter avec ce compte (adresse vérifiée) et ouvrir `/admin` : « Administration » s'affiche.
-3. Se connecter avec un autre compte et ouvrir `/admin` : la page « introuvable » s'affiche.
-4. Lancer `npm test`.
-5. Lancer Mailpit, ajouter `admin@pulse-e2e.test` à `ADMIN_EMAILS` de `.env.local`, puis lancer `npx playwright test e2e/admin.spec.ts`.
+1. Put the user's address in `ADMIN_EMAILS` of `.env.local`, then restart `npm run dev`.
+2. Sign in with this account (verified address) and open `/admin`: « Administration » appears.
+3. Sign in with another account and open `/admin`: the « introuvable » page appears.
+4. Run `npm test`.
+5. Start Mailpit, add `admin@pulse-e2e.test` to `ADMIN_EMAILS` of `.env.local`, then run `npx playwright test e2e/admin.spec.ts`.
 

@@ -1,11 +1,11 @@
-# Le mouvement : du brandkit au code
+# Motion: from the brandkit to the code
 
-**Traduire une fois le système de mouvement de l'identité, puis l'employer dans chaque composant.** Les règles (durées, courbes, micro-interactions, chorégraphie, « réduire les animations ») sont dans `regles-ui.md` § 6 du cœur ; les valeurs dans la ligne « Mouvement » de `docs/design.md` § 8 ; la chorégraphie de chaque écran dans `docs/design.md` § 10 et le `note.md` de la maquette retenue. Le CSS suffit aux micro-interactions ; la bibliothèque `motion` sert aux entrées, aux révélations et aux sorties.
+**Translate the identity's motion system once, then use it in each component.** The rules (durations, curves, micro-interactions, choreography, reduced motion) are in the core's `regles-ui.md` § 6; the values in the « Mouvement » line of `docs/design.md` § 8; each screen's choreography in `docs/design.md` § 10 and the `note.md` of the chosen mockup. CSS is enough for micro-interactions; the `motion` library is for entrances, reveals and exits.
 
-## 1. Les valeurs
+## 1. The values
 
-- **CSS** : la ligne « Mouvement » de `pulse-aidd brandkit css` (`--duree-rapide`, `--duree-moyenne`, `--duree-lente`, `--courbe-entree`, `--courbe-sortie`, `--decalage`) va dans `:root` de `app/globals.css`, avec les nuances. Dans `@theme inline` : `--ease-entree: var(--courbe-entree); --ease-sortie: var(--courbe-sortie);`, qui donnent les classes `ease-entree` et `ease-sortie`. Les durées s'écrivent `duration-(--duree-rapide)`.
-- **JavaScript** : `src/config/mouvement.ts` reprend les mêmes valeurs pour `motion`, en secondes :
+- **CSS**: the « Mouvement » line of `pulse-aidd brandkit css` (`--duree-rapide`, `--duree-moyenne`, `--duree-lente`, `--courbe-entree`, `--courbe-sortie`, `--decalage`) goes in `:root` of `app/globals.css`, with the shades. In `@theme inline`: `--ease-entree: var(--courbe-entree); --ease-sortie: var(--courbe-sortie);`, which give the classes `ease-entree` and `ease-sortie`. Write durations as `duration-(--duree-rapide)`.
+- **JavaScript**: `src/config/mouvement.ts` repeats the same values for `motion`, in seconds:
 
 ```ts
 // Valeurs de docs/design.md § 8 (ligne « Mouvement ») : un changement d'identité se reporte ici et dans globals.css.
@@ -16,13 +16,13 @@ export const MOUVEMENT: { rapide: number; moyenne: number; lente: number; decala
 };
 ```
 
-## 2. Micro-interactions en CSS
+## 2. Micro-interactions in CSS
 
-Chaque élément interactif répond au survol, au focus et à la pression (`regles-ui.md` § 6), avec les classes Tailwind ; les déplacements passent sous `motion-safe:`, les changements de couleur restent pour tous.
+Each interactive element responds to hover, focus and press (`regles-ui.md` § 6), with Tailwind classes; movements go under `motion-safe:`, color changes stay for everyone.
 
-- **Bouton** : dans la classe de base du `cva` de `src/components/ui/button.tsx`, `transition-[color,background-color,box-shadow,transform] duration-(--duree-rapide) ease-entree motion-safe:active:scale-[0.98]`.
-- **Bloc ou ligne cliquable** : `transition-transform duration-(--duree-moyenne) ease-entree motion-safe:hover:translate-x-1`, ou un filet révélé (`scale-x-0` vers `group-hover:scale-x-100`, `origin-left`).
-- **Lien qui se souligne** : une classe commune dans `app/globals.css`, employée partout :
+- **Button**: in the base class of the `cva` of `src/components/ui/button.tsx`, `transition-[color,background-color,box-shadow,transform] duration-(--duree-rapide) ease-entree motion-safe:active:scale-[0.98]`.
+- **Clickable block or row**: `transition-transform duration-(--duree-moyenne) ease-entree motion-safe:hover:translate-x-1`, or a revealed line (`scale-x-0` to `group-hover:scale-x-100`, `origin-left`).
+- **Link that underlines itself**: a shared class in `app/globals.css`, used everywhere:
 
 ```css
 @utility lien-trace {
@@ -32,14 +32,14 @@ Chaque élément interactif répond au survol, au focus et à la pression (`regl
 }
 ```
 
-- Chaque transition nomme ses propriétés (`transition-[…]`, `transition-transform`, `transition-opacity`) : `transition-all` anime aussi la mise en page.
+- Each transition names its properties (`transition-[…]`, `transition-transform`, `transition-opacity`): `transition-all` also animates the layout.
 
-## 3. Entrées, révélations et sorties avec `motion`
+## 3. Entrances, reveals and exits with `motion`
 
-Bibliothèque retenue : **`motion`** (anciennement Framer Motion), licence MIT, React 18 et 19 ; version 14.14.0 vérifiée le 2026-11-23 sur le registre npm et sur https://motion.dev/docs/react. L'installer quand la maquette retenue prévoit une séquence d'ouverture, des révélations au défilement ou des sorties animées : `npm install motion` (dernière version publiée).
+Chosen library: **`motion`** (formerly Framer Motion), MIT license, React 18 and 19; version 14.14.0 verified on 2026-11-23 on the npm registry and on https://motion.dev/docs/react. Install it when the chosen mockup plans an opening sequence, scroll reveals or animated exits: `npm install motion` (latest published version).
 
-- **Préférence « réduire les animations »** : mettre un seul `MotionConfig reducedMotion="user"` autour du contenu, dans `app/layout.tsx` ; `motion` coupe alors les déplacements et garde les fondus (`regles-ui.md` § 6). Ce fournisseur est un composant client, `src/components/shared/elements/mouvement-config.tsx` (`"use client"`, il reçoit `children`).
-- **Composants clients au plus bas** (`react.md` § 1) : la page et les sections restent serveur et passent en `children` aux composants de mouvement, qui seuls portent `"use client"` :
+- **Reduced-motion preference**: put a single `MotionConfig reducedMotion="user"` around the content, in `app/layout.tsx`; `motion` then cuts movements and keeps fades (`regles-ui.md` § 6). This provider is a client component, `src/components/shared/elements/mouvement-config.tsx` (`"use client"`, it receives `children`).
+- **Client components as low as possible** (`react.md` § 1): the page and sections stay server and are passed as `children` to the motion components, the only ones with `"use client"`:
 
 ```tsx
 // src/components/shared/elements/revelation.tsx
@@ -67,16 +67,16 @@ export function ElementRevele({ children }: { children: React.ReactNode }) {
 }
 ```
 
-- **Ouverture** (titre d'affiche, image principale) : `initial={{ y: 24 }}` et `animate={{ y: 0 }}`, sans `opacity: 0`, pour que l'élément dont dépend la mesure de la vitesse d'affichage (LCP) se voie dès le premier rendu ; le texte d'appui et l'action suivent en `Revelation`.
-- **Effet lié au défilement** (un ou deux par page) : `useScroll` et `useTransform` de `motion/react`, sur `transform` seulement, 10 % de la hauteur de l'image au plus ; une colonne fixe de défilement narratif se fait en CSS (`sticky top-…`).
-- **Sorties** (menu, panneau, notification) : `AnimatePresence` de `motion/react` autour de l'élément qui disparaît, `exit` avec `MOUVEMENT.sortie` et `MOUVEMENT.moyenne`. Les composants shadcn animent déjà leurs fenêtres et menus : les garder tels quels.
-- Animer `transform` et `opacity` ; une mise en page qui change (largeur, hauteur, position) s'anime avec la propriété `layout` de `motion`, qui passe par `transform`.
+- **Opening** (display title, main image): `initial={{ y: 24 }}` and `animate={{ y: 0 }}`, without `opacity: 0`, so that the element that sets the display speed measure (LCP) is visible from the first render; the supporting text and the action follow in `Revelation`.
+- **Scroll-linked effect** (one or two per page): `useScroll` and `useTransform` from `motion/react`, on `transform` only, 10% of the image height at most; make a fixed column of scroll storytelling in CSS (`sticky top-…`).
+- **Exits** (menu, panel, notification): `AnimatePresence` from `motion/react` around the disappearing element, `exit` with `MOUVEMENT.sortie` and `MOUVEMENT.moyenne`. shadcn components already animate their windows and menus: keep them as they are.
+- Animate `transform` and `opacity`; animate a changing layout (width, height, position) with `motion`'s `layout` property, which goes through `transform`.
 
 ## 4. Checklist
 
-- [ ] Valeurs du mouvement dans `:root` de `app/globals.css` et `src/config/mouvement.ts`, identiques à `docs/design.md` § 8 ; aucune durée ni courbe écrite en dur dans un composant.
-- [ ] Survol, focus visible et pression sur chaque élément interactif ; déplacements sous `motion-safe:` ; propriétés animées nommées.
-- [ ] `MotionConfig reducedMotion="user"` dans `app/layout.tsx` dès que `motion` est installé.
-- [ ] `"use client"` seulement sur les composants de mouvement ; pages et sections serveur passées en `children`.
-- [ ] Titre d'ouverture et image principale visibles dès le premier rendu (aucune opacité de départ à 0).
-- [ ] Chorégraphie conforme à `docs/design.md` § 10 : ordre de lecture, décalage, révélation une seule fois.
+- [ ] Motion values in `:root` of `app/globals.css` and `src/config/mouvement.ts`, identical to `docs/design.md` § 8; no duration or curve hard-coded in a component.
+- [ ] Hover, visible focus and press on each interactive element; movements under `motion-safe:`; animated properties named.
+- [ ] `MotionConfig reducedMotion="user"` in `app/layout.tsx` as soon as `motion` is installed.
+- [ ] `"use client"` only on motion components; server pages and sections passed as `children`.
+- [ ] Opening title and main image visible from the first render (no starting opacity at 0).
+- [ ] Choreography matching `docs/design.md` § 10: reading order, stagger, single reveal.

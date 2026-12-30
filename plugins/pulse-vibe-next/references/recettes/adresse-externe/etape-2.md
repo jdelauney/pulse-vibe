@@ -1,14 +1,14 @@
-### 2. Récupérer une adresse sans ouvrir le réseau interne
+### 2. Fetch an address without opening the internal network
 
-`recupererAdresse()` remplace `fetch()` pour toute adresse venue de l'extérieur. Dans l'ordre :
+`recupererAdresse()` replaces `fetch()` for every address from outside. In order:
 
-1. seulement `http` et `https`, sans identifiant dans l'adresse, sur les ports 80 et 443, plus ceux de l'option `portsPermis` (forme de l'adresse : `adresseWeb` du squelette) ; si l'option `sitesPermis` est donnée, seulement ces sites ;
-2. le nom est résolu, **chaque** adresse obtenue est vérifiée, et la connexion se fait sur l'adresse vérifiée : pas de seconde résolution, donc pas de changement d'adresse entre la vérification et la connexion (« DNS rebinding ») ;
-3. délai de 5 secondes pour tout l'échange ;
-4. réponse lue sans dépasser 1 Mo ;
-5. 3 redirections au plus, chacune revérifiée comme la première adresse.
+1. only `http` and `https`, without credentials in the address, on ports 80 and 443, plus those of the `portsPermis` option (address form: the skeleton's `adresseWeb`); if the `sitesPermis` option is given, only these sites;
+2. the name is resolved, **every** obtained address is checked, and the connection uses the checked address: no second resolution, so no address change between check and connection ("DNS rebinding");
+3. 5-second timeout for the whole exchange;
+4. response read up to 1 MB;
+5. 3 redirects at most, each checked again like the first address.
 
-`recupererAdresse()` passe par `node:http` et `node:https`, dont l'option `lookup` décide de l'adresse de connexion ; `fetch()` ne la propose pas sans paquet de plus. Le résolveur et la règle des adresses se remplacent dans les tests.
+`recupererAdresse()` uses `node:http` and `node:https`, whose `lookup` option decides the connection address; `fetch()` does not offer it without an extra package. Tests can replace the resolver and the address rule.
 
 <!-- fichier: src/lib/securite/recuperer-adresse.ts -->
 ```ts

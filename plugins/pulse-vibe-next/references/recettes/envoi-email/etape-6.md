@@ -1,4 +1,4 @@
-### 6. Essayer en local
+### 6. Try locally
 
-`npm test` passe. Lancez `mailpit`, puis `npm run dev`, et déclenchez la fonctionnalité qui envoie : l'e-mail s'affiche sur http://localhost:8025, avec l'en-tête `X-Environment: development` (onglet « Headers »).
+`npm test` passes. Start `mailpit`, then `npm run dev`, and trigger the feature that sends: the e-mail appears on http://localhost:8025, with the header `X-Environment: development` (tab « Headers »).
 

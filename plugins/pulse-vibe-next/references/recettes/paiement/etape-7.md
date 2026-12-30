@@ -1,6 +1,6 @@
-### 7. L'offre et l'action qui ouvre le paiement
+### 7. The offer and the action that opens the payment
 
-Adaptez le libellé et le prix au projet.
+Adapt the label and the price to the project.
 
 <!-- fichier: src/features/paiement/constants/offre.ts -->
 ```ts
@@ -15,7 +15,7 @@ export const OFFRE: Offre = {
 };
 ```
 
-L'action assemble les objets (racine de composition) : elle crée `OuvrirPaiement` avec le repository et l'adapter, puis redirige vers la page de Stripe. `{SESSION_ID}` est remplacé par l'adapter avec l'identifiant de la session. Les adresses de retour partent de `BETTER_AUTH_URL`, l'adresse publique déclarée, jamais d'un en-tête de la requête. Une offre déjà payée donne un message sous le bouton.
+The action assembles the objects (composition root): it creates `OuvrirPaiement` with the repository and the adapter, then redirects to the Stripe page. The adapter replaces `{SESSION_ID}` with the session identifier. Return addresses are built from `BETTER_AUTH_URL`, the declared public address, never from a request header. An offer already paid gives a message under the button.
 
 <!-- fichier: src/features/paiement/actions/payer.action.ts -->
 ```ts

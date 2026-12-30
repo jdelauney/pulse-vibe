@@ -1,10 +1,10 @@
-### 1. Le stockage et les variables
+### 1. Storage and variables
 
-Stockage `dossier` : rien à créer ailleurs. Stockage `s3` : chez le service choisi par la personne, il faut :
+`dossier` storage: nothing to create elsewhere. `s3` storage: at the service the user chose, create:
 
-1. un **bucket privé** (aucun accès public, aucun site public), dans l'Union européenne si le service le propose ; relever son nom, l'adresse du service (`https://…`, souvent appelée « endpoint ») et le code de sa région ;
-2. une **clé d'accès limitée à ce bucket** : lire, écrire, supprimer et lister ses objets. Copier aussitôt son identifiant et son secret dans `.env` : le secret s'affiche souvent une seule fois ;
-3. une **règle CORS** sur le bucket, pour l'adresse du site (forme la plus courante ; remplacer l'adresse en ligne par celle du projet) :
+1. a **private bucket** (no public access, no public site), in the European Union if the service offers it; note its name, the service address (`https://…`, often called "endpoint") and its region code;
+2. an **access key limited to this bucket**: read, write, delete and list its objects. Copy its identifier and secret into `.env` at once: the secret is often shown only once;
+3. a **CORS rule** on the bucket, for the site address (most common form; replace the online address with the project's):
 
 ```json
 [
@@ -18,11 +18,11 @@ Stockage `dossier` : rien à créer ailleurs. Stockage `s3` : chez le service ch
 ]
 ```
 
-4. si la documentation du service demande des adresses « path-style » (le nom du bucket dans le chemin de l'adresse, et non devant l'hôte), mettre `S3_FORCE_PATH_STYLE=true`.
+4. if the service documentation requires "path-style" addresses (bucket name in the address path, not before the host), set `S3_FORCE_PATH_STYLE=true`.
 
-Puis remplir `.env`.
+Then fill in `.env`.
 
-Ajouter ces lignes dans `server: { … }` de `src/config/env.ts` :
+Add these lines in `server: { … }` of `src/config/env.ts`:
 
 <!-- ajout: src/config/env.ts après: server: { stockage: s3 -->
 ```ts
@@ -44,7 +44,7 @@ Ajouter ces lignes dans `server: { … }` de `src/config/env.ts` :
     FICHIERS_SECRET: z.string().min(32),
 ```
 
-Ajouter des valeurs de test dans `VARIABLES_VALIDES` de `tests/helpers/env-de-test.ts` (aide du squelette) :
+Add test values in `VARIABLES_VALIDES` of `tests/helpers/env-de-test.ts` (skeleton helper):
 
 <!-- ajout: tests/helpers/env-de-test.ts après: export const VARIABLES_VALIDES: Record<string, string> = { stockage: s3 -->
 ```ts
@@ -61,7 +61,7 @@ Ajouter des valeurs de test dans `VARIABLES_VALIDES` de `tests/helpers/env-de-te
   FICHIERS_SECRET: "secret-de-test-de-trente-deux-caracteres",
 ```
 
-Ajouter les noms, **sans valeur secrète**, à `.env.example` :
+Add the names, **without any secret value**, to `.env.example`:
 
 <!-- ajout: .env.example stockage: s3 -->
 ```
@@ -82,7 +82,7 @@ FICHIERS_DOSSIER=fichiers
 FICHIERS_SECRET=
 ```
 
-Vercel : saisir les variables pour Production et Preview. Serveur : les écrire dans le `.env` du serveur. Stockage `dossier` : tirer `FICHIERS_SECRET` sur le serveur (`openssl rand -hex 32`) et garder le dossier hors de Git :
+Vercel: enter the variables for Production and Preview. Server: write them in the server's `.env`. `dossier` storage: generate `FICHIERS_SECRET` on the server (`openssl rand -hex 32`) and keep the folder out of Git:
 
 <!-- ajout: .gitignore stockage: dossier -->
 ```

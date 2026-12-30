@@ -1,8 +1,8 @@
-### 2. La table et sa migration
+### 2. The table and its migration
 
-Une ligne par lien : l'empreinte du jeton (unique), la facture partagée, sa propriétaire, la date de création, la date de fin facultative et la date de révocation. Un lien révoqué garde sa ligne : la personne sait ce qu'elle a partagé et quand elle l'a fermé. La suppression d'une facture ou d'un compte supprime ses liens (`onDelete: "cascade"`).
+One row per link: token fingerprint (unique), shared invoice, its owner, creation date, optional end date and revocation date. A revoked link keeps its row: the user knows what they shared and when they closed it. Deleting an invoice or an account deletes its links (`onDelete: "cascade"`).
 
-L'identifiant est tiré par l'application (`crypto.randomUUID()`) : le même repository sert PostgreSQL et MariaDB.
+The application generates the identifier (`crypto.randomUUID()`): the same repository serves PostgreSQL and MariaDB.
 
 <!-- fichier: src/db/partages/partage.table.ts base: neon,postgres -->
 ```ts
@@ -35,7 +35,7 @@ export const partages = pgTable(
 );
 ```
 
-Base MariaDB : identifiants en `varchar(36)`, empreinte en `char(64)`, dates en `datetime` UTC à la milliseconde.
+MariaDB database: identifiers in `varchar(36)`, fingerprint in `char(64)`, dates in UTC `datetime` to the millisecond.
 
 <!-- fichier: src/db/partages/partage.table.ts base: mariadb -->
 ```ts
@@ -74,7 +74,7 @@ export const partages = mysqlTable(
 );
 ```
 
-Générer la migration, relire le fichier SQL créé dans `drizzle/`, puis appliquer la migration :
+Generate the migration, review the SQL file created in `drizzle/`, then apply the migration:
 
 <!-- commande: npm run db:generate -->
 ```bash

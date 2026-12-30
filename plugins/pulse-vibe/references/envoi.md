@@ -1,38 +1,36 @@
-# L'envoi du travail
+# Sending the work
 
-Utilisé par `/pulse:commit`, `/pulse:implement`, `/pulse:spirc` et `/pulse:annuler`. Pour relier le projet à un dépôt distant : référence « Le dépôt distant » (`depot-distant.md`).
+## 1. Choose how to send a plan's work
 
-## 1. Choisir comment envoyer le travail d'un plan
+**When**: at the start of `/pulse:implement` or `/pulse:spirc` (in the same round as their other questions), or at the first commit of a plan task, if **a remote repository exists** (`git remote -v`) and the « Envoi » line of the plan's overview is « à choisir » or absent. Without a remote repository: everything stays local, skip the question.
 
-**Quand** : au démarrage de `/pulse:implement` ou `/pulse:spirc` (dans la même ronde de questions que le mode et le worktree), ou au premier commit d'une tâche du plan, si **un dépôt distant existe** (`git remote -v`) et que la ligne « Envoi » de la vue d'ensemble du plan vaut « à choisir » (ou est absente). Une seule fois par plan : ensuite, la ligne fait foi. Sans dépôt distant : tout reste local, la question est sautée.
+Ask (AskUserQuestion) « Comment envoyer le travail de US-XXX sur le dépôt distant ? »:
+- « Une version parallèle pour l'US, publiée quand vous l'acceptez sur le site du dépôt (Recommandé) »: commits go to `feat/us-xxx-<nom>`, each one is sent and updates a draft merge request (PR); the main version, and the live site, change only at the user's merge. → line « **Envoi** : version parallèle (branche `feat/us-xxx-<nom>`) »;
+- « Directement sur la version principale »: each committed task is sent to `<principale>`; if automatic deployment is in place, **each task goes live**. → « **Envoi** : branche principale »;
+- « Ne rien envoyer pour l'instant »: everything stays local. → « **Envoi** : local ».
 
-Demander (AskUserQuestion) « Comment envoyer le travail de US-XXX sur le dépôt distant ? » :
-- « Une version parallèle pour l'US, publiée quand vous l'acceptez sur le site du dépôt (Recommandé) » : les commits vont sur `feat/us-xxx-<nom>`, chacun est envoyé et met à jour une demande de fusion (PR) en brouillon ; la version principale, et le site en ligne, changent seulement à la fusion, faite par la personne sur le site du dépôt. → ligne « **Envoi** : version parallèle (branche `feat/us-xxx-<nom>`) » ;
-- « Directement sur la version principale » : chaque tâche enregistrée est envoyée sur `<principale>` ; si le déploiement automatique est en place, **chaque tâche est mise en ligne**. → « **Envoi** : branche principale » ;
-- « Ne rien envoyer pour l'instant » : tout reste local. → « **Envoi** : local ».
+In discovery mode (Implementation rules), sending takes « Directement sur la version principale », without a question, announced in one sentence; only the starting round of `/pulse:spirc` asks, with this answer recommended. Each task then leaves after the user's test (in autonomous mode, after the grouped test). Every send still goes through Claude Code's permission request.
 
-En mode découverte (règles de réalisation), l'envoi prend « Directement sur la version principale », sans question, annoncé en une phrase ; seule la ronde de départ de `/pulse:spirc` pose la question, avec cette réponse recommandée. Chaque tâche part alors après le test par la personne (en mode autonome, après le test groupé), sans demande de fusion à accepter sur le site du dépôt. Chaque envoi passe toujours par la demande d'autorisation de Claude Code.
+Write the line in the plan's overview (it is part of the next commit). **PR mode** means « **Envoi** : version parallèle » (« **Envoi** : PR » in an older plan). To change mode later: `/pulse:refine US-XXX "changer l'envoi"`.
 
-Écrire la ligne dans la vue d'ensemble du plan (elle fait partie du commit suivant). Le **mode PR** désigne « **Envoi** : version parallèle » ; un plan plus ancien l'écrit « **Envoi** : PR », qui se lit pareil. Pour changer de mode ensuite : `/pulse:refine US-XXX "changer l'envoi"`.
+**Prepare the branch (PR mode)**, before coding the first task:
+- in a worktree: nothing to do;
+- otherwise, if the current branch is not `feat/us-xxx-<nom>`: apply step **pr** section A (`pulse-aidd etape pr --sans-communes`) with this US (if the branch already exists: return to it).
+- Each time the plan resumes (`/pulse:implement`, `/pulse:spirc`): check that this branch is the current one; if not, once all changes are committed, return to it (`git switch feat/us-xxx-<nom>`).
 
-**Préparer la branche (mode PR)**, avant de coder la première tâche :
-- dans un worktree : rien à faire, sa branche est déjà `feat/us-xxx-<nom>` ;
-- sinon, si la branche courante n'est pas `feat/us-xxx-<nom>` : appliquer l'étape **pr** section A (`pulse-aidd etape pr --sans-communes`) avec cette US (si la branche existe déjà : y revenir).
-- À chaque reprise du plan (`/pulse:implement`, `/pulse:spirc`) : vérifier que cette branche est la branche courante ; sinon, une fois toutes les modifications enregistrées, y revenir (`git switch feat/us-xxx-<nom>`).
+## 2. Send after each committed task
 
-## 2. Envoyer après chaque tâche enregistrée
+Right after a task's commit, according to the « Envoi » line of its plan (the `push` argument of `/pulse:commit` always sends):
 
-Appliqué par `/pulse:commit` juste après le commit d'une tâche, selon la ligne « Envoi » de son plan (l'argument `push` envoie toujours, quel que soit le mode) :
+- **« version parallèle »**: `git push -u origin feat/us-xxx-<nom>`. If this branch has no merge request yet (`gh pr view`, `glab mr view`): apply step **pr** section B (`pulse-aidd etape pr --sans-communes`) to open it as a draft. Otherwise, say in one line that the request is up to date, with its address.
+- **« branche principale »**: `git push`. The first time, remind the user that, if automatic deployment is in place, the task is now live.
+- **« local »**: everything stays local.
+- **After sending, move straight on.** Tracking the go-live at the host (state, log, address) belongs to `/pulse:deploy` and `/pulse:status`. At fast pace, sending comes down to one line: « Envoyé. »
+- Send refused (the remote repository has newer changes): Git conventions § 4 (absent from the conversation: `pulse-aidd reference git.md`).
 
-- **Version parallèle** (ou **PR**, dans un plan plus ancien) : `git push -u origin feat/us-xxx-<nom>`. Si la demande de fusion de cette branche reste à créer (`gh pr view`, `glab mr view`) : appliquer l'étape **pr** section B (`pulse-aidd etape pr --sans-communes`) pour l'ouvrir en brouillon. Sinon, dire en une ligne que la demande est à jour, avec son adresse.
-- **Branche principale** : `git push`. La première fois, rappeler que, si le déploiement automatique est en place, la tâche est maintenant en ligne.
-- **Local** : tout reste local.
-- **Après l'envoi, passer directement à la suite.** La mise en ligne chez l'hébergeur se fait seule ; son suivi (état, journal, adresse) appartient à `/pulse:deploy` et `/pulse:status`. En rythme rapide (règles de réalisation), l'envoi se résume à une ligne : « Envoyé. »
-- Envoi refusé (le dépôt distant a des changements plus récents) : Conventions Git § 4 (absentes de la conversation : `pulse-aidd reference git.md`).
+## 3. End of the plan, in PR mode
 
-## 3. Fin du plan, en mode PR
-
-Quand la dernière tâche du plan est enregistrée et envoyée :
-1. Proposer de passer la demande « prête » (`gh pr ready`, `glab mr update --ready`, ou le bouton sur le site), après un dernier coup d'œil à l'adresse de prévisualisation si l'hébergeur en fournit une.
-2. Rappeler que **la fusion se fait par la personne**, sur le site du dépôt (bouton « Merge ») : Pulse ne fusionne jamais une demande.
-3. Après la fusion : `git switch <principale>`, `git pull`, puis supprimer la branche locale (`git branch -d feat/us-xxx-<nom>` ; jamais `-D`). `/pulse:status` le rappelle si la branche traîne ; pour publier et vérifier la version en ligne : `/pulse:deploy`.
+When the plan's last task is committed and sent:
+1. Offer to mark the request « prête » (`gh pr ready`, `glab mr update --ready`, or the button on the site), after a last look at the preview address if the host provides one.
+2. Remind the user that **they do the merge**, on the repository's site (« Merge » button): Pulse never merges a request.
+3. After the merge: `git switch <principale>`, `git pull`, then delete the local branch (`git branch -d feat/us-xxx-<nom>`; never `-D`). `/pulse:status` mentions it if the branch lingers; to publish and check the live version: `/pulse:deploy`.

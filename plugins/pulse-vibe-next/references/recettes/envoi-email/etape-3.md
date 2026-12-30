@@ -1,6 +1,6 @@
-### 3. Le transport Nodemailer
+### 3. The Nodemailer transport
 
-La classe `NodemailerTransport` reçoit le serveur SMTP par le constructeur et crée le transport une seule fois : avec `pool`, les connexions au serveur servent à plusieurs e-mails.
+The class `NodemailerTransport` receives the SMTP server through the constructor and creates the transport once: with `pool`, the connections to the server serve several e-mails.
 
 <!-- fichier: src/adapters/email/nodemailer.adapter.ts -->
 ```ts
@@ -99,5 +99,5 @@ export class NodemailerTransport implements TransportEmail {
 }
 ```
 
-`secure: true` seulement pour le port 465 ; sur 587, Nodemailer passe en chiffré par STARTTLS, et `requireTLS` refuse d'envoyer en clair. Avec Mailpit (port 1025), ni chiffrement ni identifiant. Nodemailer ferme une connexion après 4 minutes sans envoi et rouvre celle que le serveur a coupée. Une panne du serveur d'e-mail devient une `ErreurService("email", …)` : son message ne contient ni adresse ni secret. Sa `cause` garde seulement trois champs techniques de l'erreur d'origine (`code`, `command`, `responseCode`), lus un par un ; le texte de l'erreur n'y entre pas, car un refus du serveur peut citer l'adresse du destinataire (architecture.md §8). Nodemailer prend une pièce jointe en texte ou en `Buffer` : l'adapter convertit en `Buffer` le contenu binaire du contrat (`Uint8Array`, sans dépendance à Node).
+`secure: true` only for port 465; on 587, Nodemailer switches to encryption through STARTTLS, and `requireTLS` refuses to send in clear text. With Mailpit (port 1025), no encryption or username. Nodemailer closes a connection after 4 minutes without sending and reopens one the server has cut. A mail server failure becomes an `ErreurService("email", …)`: its message contains no address or secret. Its `cause` keeps only three technical fields of the original error (`code`, `command`, `responseCode`), read one by one; the error text stays out, because a server refusal can quote the recipient's address (architecture.md §8). Nodemailer takes an attachment as text or `Buffer`: the adapter converts the contract's binary content (`Uint8Array`, without dependency on Node) to `Buffer`.
 

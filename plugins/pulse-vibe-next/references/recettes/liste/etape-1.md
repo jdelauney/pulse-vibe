@@ -1,6 +1,6 @@
-### 1. Le métier : entité, erreurs, règles
+### 1. The business core: entity, errors, rules
 
-Le métier importe seulement `src/core/`. Les statuts et les tris y vivent : la table, le repository et l'écran les lisent au même endroit. La classe `Facture` reçoit ses données en lecture seule ; `versVue()` les rend en objet simple (`FactureVue`), la forme qui passe vers la base et l'écran. La règle du montant porte sur une saisie, pas sur une facture : elle vit dans une classe de règles (`ReglesMontantFacture`).
+The core imports only `src/core/`. Statuses and sorts live there: the table, the repository and the screen read them in one place (Biome refuses an import of the feature's `constants/` in `src/db/`). The class `Facture` receives read-only data; `versVue()` returns it as a plain object (`FactureVue`), the shape passed to the database and the screen. The amount rule applies to an input, not to an invoice: it lives in a rules class (`ReglesMontantFacture`).
 
 <!-- fichier: src/core/factures/facture.entity.ts -->
 ```ts

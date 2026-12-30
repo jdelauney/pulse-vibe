@@ -1,6 +1,6 @@
-# Pack Pulse Next.js – base MariaDB, pour les contrôles automatiques
+# Pulse Next.js pack – MariaDB database, for automatic checks
 
-Les tests d'intégration ont besoin d'une MariaDB : le travail de la CI déclare un service, avec les identifiants de développement de `docker-compose.yml` (pas des secrets : le service vit le temps du contrôle), et passe son adresse à `npm test` et aux tests de bout en bout :
+Integration tests need a MariaDB: the CI job declares a service, with the development credentials of `docker-compose.yml` (not secrets: the service lives only during the check), and passes its address to `npm test` and to the end-to-end tests:
 
 ```yaml
     services:
@@ -21,4 +21,4 @@ Les tests d'intégration ont besoin d'une MariaDB : le travail de la CI déclare
       DATABASE_URL: mysql://app:app@127.0.0.1:3306/app
 ```
 
-Bout en bout : `npm run db:migrate` avant `npm run test:e2e`. Le travail tourne sous Ubuntu (`runs-on: ubuntu-latest`) : les services de GitHub Actions y sont disponibles.
+End to end: `npm run db:migrate` before `npm run test:e2e`. The job runs on Ubuntu (`runs-on: ubuntu-latest`), where GitHub Actions services are available.

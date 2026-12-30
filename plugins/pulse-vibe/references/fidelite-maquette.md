@@ -1,29 +1,29 @@
-# Fidélité à la maquette retenue
+# Fidelity to the retained mockup
 
-Utilisé par `pulse:implementer`, `pulse:verifier`, `/pulse:spirc` et `/pulse:implement` quand une tâche réalise un écran maquetté (dossier `docs/design/maquettes/US-XXX-<nom>/retenue/`). La maquette retenue est l'apparence choisie par la personne : l'écran réel la reproduit. Seuls changent la façon de l'écrire (composants de la pile retenue) et les données, réelles au lieu d'exemples.
+For a task that implements a mocked-up screen (folder `docs/design/maquettes/US-XXX-<nom>/retenue/`). The real screen reproduces the look the user picked. Only two things change: how it is written (components of the chosen stack) and the data, real instead of examples.
 
-## 1. Réaliser l'écran (implementer)
+## 1. Implement the screen (implementer)
 
-1. Avant le premier fichier de l'écran, lire **en entier** `desktop.html` et `mobile.html` de `retenue/` : le HTML et tout le CSS (balises `<style>`, attributs `style`, feuilles liées), et `note.md` (états montrés, origine).
-2. Reprendre sa **structure** : les mêmes zones, dans le même ordre, avec la même disposition (colonnes, grille, alignements, ce qui reste fixe ou défile), et le même passage de la mise en page ordinateur à celle du téléphone.
-3. Reprendre ses **valeurs** : tailles et graisses de texte, interlignes, espacements, largeurs, arrondis, bordures, ombres, couleurs. Écrire la variable de `docs/design.md` quand elle existe, sinon la valeur exacte de la maquette.
-4. Reprendre ses **textes** (titres, libellés, boutons, messages) et ses **états** montrés (vide, chargement, erreur) qui relèvent de la tâche.
-5. Les parties communes (en-tête, navigation, pied de page) suivent `docs/design/coquille.html` quand il existe : elles s'écrivent une fois, dans la mise en page commune de la pile, et chaque écran les reçoit de là.
-   Une image `data-provisoire` reste un emplacement tant que `docs/design/images/` ne la contient pas : la nommer dans le rapport, « Images à fournir ».
-6. Écrire le tout avec les composants et les classes de la pile retenue. Un composant existant sert quand son rendu correspond à la maquette ; sinon, l'adapter dans le périmètre de la tâche, ou le signaler.
-7. Si un écart est inévitable (limite de la pile, accessibilité, donnée absente) : prendre la solution la plus proche de la maquette et le nommer dans le rapport.
-8. Dans le rapport, section « Maquette » : les fichiers lus, les zones réalisées, les écarts (ou « aucun »).
+1. Before the screen's first file, read `desktop.html` and `mobile.html` of `retenue/` **in full**: the HTML and all the CSS (`<style>` tags, `style` attributes, linked sheets), and `note.md` (states shown, origin).
+2. Reproduce its **structure**: the same zones, in the same order, with the same layout (columns, grid, alignments, what stays fixed or scrolls), and the same transition from the desktop layout to the phone layout.
+3. Reproduce its **values**: text sizes and weights, line heights, spacing, widths, radii, borders, shadows, colors. Write the `docs/design.md` variable when it exists, otherwise the mockup's exact value.
+4. Reproduce its **texts** (titles, labels, buttons, messages) and the **states** shown (empty, loading, error) that belong to the task.
+5. The common parts (header, navigation, footer) follow `docs/design/coquille.html` when it exists: write them once, in the stack's shared layout.
+   A `data-provisoire` image stays a placeholder until `docs/design/images/` contains it: name it in the report, « Images à fournir ».
+6. Write everything with the components and classes of the chosen stack. Use an existing component when its rendering matches the mockup; otherwise, adapt it within the task's scope, or report it.
+7. If a deviation is unavoidable (stack limit, accessibility, missing data): take the solution closest to the mockup.
+8. In the report, « Maquette » section: the files read, the zones implemented, the deviations (or « aucun »).
 
-## 2. Comparer l'écran à la maquette (verifier)
+## 2. Compare the screen with the mockup (verifier)
 
-1. Avec un outil de navigateur : ouvrir la maquette (fichier HTML) et l'écran réel, chacun dans un onglet, à la même largeur : 1280 px (`desktop.html`), puis 390 px (`mobile.html`). Enregistrer les quatre captures dans `aidd_docs/captures/US-XXX/` : `T<n>-maquette-<ordinateur|telephone>.png` et `T<n>-ecran-<ordinateur|telephone>.png`.
-2. Comparer **zone par zone**, en partant de la maquette : pour chaque zone (en-tête, navigation, titre, chaque bloc, chaque bouton, pied de page), sa présence, sa place, sa taille, ses couleurs, sa typographie, ses textes. Écrire le tableau `| Zone | Maquette | Écran | Écart |` dans « Obtenu », ou juste après le tableau des critères.
-3. Conclure : ✅ seulement si aucune zone ne montre d'écart, hors données réelles (noms, nombres, nombre de lignes). Une zone absente, déplacée, empilée au lieu d'être côte à côte, ou d'une autre taille est ❌, même si les couleurs et les textes correspondent.
-4. Sans outil de navigateur, ou si l'outil n'enregistre pas les captures : ❓, reporté au test manuel avec le chemin de la maquette à ouvrir à côté de l'écran.
+1. With a browser tool: open the mockup (HTML file) and the real screen, each in a tab, at the same width: 1280 px (`desktop.html`), then 390 px (`mobile.html`). Save the four captures in `aidd_docs/captures/US-XXX/`: `T<n>-maquette-<ordinateur|telephone>.png` and `T<n>-ecran-<ordinateur|telephone>.png`.
+2. Compare **zone by zone**, starting from the mockup: for each zone (header, navigation, title, each block, each button, footer), its presence, position, size, colors, typography, texts. Write the table `| Zone | Maquette | Écran | Écart |` in « Obtenu », or right after the criteria table.
+3. Conclude: ✅ only if no zone shows a deviation, apart from real data (names, numbers, number of rows). A zone that is missing, moved, stacked instead of side by side, or of another size is ❌, even if colors and texts match.
+4. Without a browser tool, or if the tool does not save captures: ❓, deferred to the manual test with the path of the mockup to open next to the screen.
 
-## 3. Mener le contrôle (appelant)
+## 3. Run the check (caller)
 
-- **Déléguer** : donner à l'implementer le chemin de `retenue/`, les zones de la maquette que la tâche réalise, et la consigne « reproduire la maquette retenue : `pulse-aidd reference fidelite-maquette.md` § 1 ». « Conforme à la maquette » seul ne suffit pas.
-- **Contrôler chaque tâche maquettée avant son commit**, même en rythme rapide : `pulse:verifier`, avec le critère « L'écran reproduit la maquette retenue » (§ 2). En rythme rapide, c'est son seul critère, et la seule fois où l'application se lance pendant la tâche.
-- **Regarder soi-même les captures** avant de reprendre le verdict : ouvrir les quatre images (outil Read) et les comparer deux à deux. Un écart visible absent du tableau du verifier fait passer le critère à ❌. Sans captures enregistrées, faire soi-même la comparaison du § 2 avec l'outil de navigateur ; sans cet outil, le critère passe en ❓.
-- **Écart** : relancer l'implementer avec la liste des écarts, zone par zone, puis comparer de nouveau ; deux cycles au plus, comme pour les constats de relecture. Noter le résultat dans le journal du plan (« maquette reproduite, captures regardées » ou les écarts restants).
+- **Delegate**: give the implementer the path of `retenue/`, the mockup zones the task implements, and the instruction "reproduce the retained mockup: `pulse-aidd reference fidelite-maquette.md#1`". "Matches the mockup" alone is not enough.
+- **Check each mocked-up task before its commit**, even at fast pace: `pulse:verifier`, with the criterion « L'écran reproduit la maquette retenue » (§ 2). At fast pace, it is its only criterion.
+- **Look at the captures yourself** before adopting the verdict: open the four images (Read tool) and compare them in pairs. A visible deviation absent from the verifier's table turns the criterion to ❌. Without saved captures, do the comparison yourself with the browser tool (`pulse-aidd reference fidelite-maquette.md#2`); without that tool, the criterion becomes ❓.
+- **Deviation**: relaunch the implementer with the list of deviations, zone by zone, then compare again; two cycles at most. Note the result in the plan journal (« maquette reproduite, captures regardées » or the remaining deviations).

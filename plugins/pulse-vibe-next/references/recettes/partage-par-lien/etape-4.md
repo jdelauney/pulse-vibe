@@ -1,4 +1,4 @@
-### 4. Les constantes, les schémas, les lectures et les actions
+### 4. Constants, schemas, reads and actions
 
 <!-- fichier: src/features/partages/constants/partages.ts -->
 ```ts
@@ -20,7 +20,7 @@ export const MESSAGES_PARTAGE: Record<ErreurPartage, string> = {
 export const CHEMIN_PARTAGE = "/partage";
 ```
 
-L'identifiant reçu est vérifié avant toute requête : un texte qui n'en a pas la forme n'interroge pas la base.
+The received identifier is checked before any query: a text without the right form does not reach the database (PostgreSQL would answer with a `uuid` type error).
 
 <!-- fichier: src/features/partages/schemas/partage.schema.ts -->
 ```ts
@@ -40,7 +40,7 @@ export const revoquerPartageSchema = z.object({
 export const identifiantSchema = z.uuid();
 ```
 
-Deux lectures, sans cache : un lien fermé doit se fermer tout de suite. La lecture publique écarte d'abord un texte qui n'a pas la forme d'un jeton, puis cherche par empreinte.
+Two reads, without cache: a closed link must close at once. The public read first rejects a text that does not have the form of a token, then searches by fingerprint.
 
 <!-- fichier: src/features/partages/queries/lire-facture-partagee.query.ts -->
 ```ts
@@ -87,7 +87,7 @@ export async function partagesDeFacture(
 }
 ```
 
-L'action de création rend le lien complet, construit sur l'adresse officielle du site (`adresseDuSite()`) et jamais sur un en-tête de la requête. Le jeton n'est ni journalisé ni gardé : il part seulement dans la réponse.
+The creation action returns the full link, built on the site's official address (`adresseDuSite()`), never on a request header. The token is neither logged nor kept: it leaves only in the response.
 
 <!-- fichier: src/features/partages/actions/creer-partage.action.ts -->
 ```ts

@@ -1,7 +1,7 @@
 
-### Unitaires : use-cases
+### Unit: use cases
 
-Les use-cases s'essaient sans base ni réseau : le repository et la passerelle de paiement sont remplacés par des doublures en mémoire. Un fichier par use-case, créé avec lui.
+The use cases are tested without database or network: in-memory doubles replace the repository and the payment gateway. One file per use case, created with it.
 
 <!-- fichier: src/core/paiement/use-cases/__tests__/ouvrir-paiement.use-case.test.ts -->
 ```ts
@@ -226,9 +226,9 @@ describe("Paiement", () => {
 });
 ```
 
-### Unitaires : adapter
+### Unit: adapter
 
-Le SDK de Stripe est doublé pour la création de session : l'erreur du service est choisie par le test. L'adapter reçoit ses clés par le constructeur : aucune variable d'environnement à doubler. Les messages de webhook sont signés avec `generateTestHeaderString` de la bibliothèque Stripe, donc la vérification de signature est réelle. Le secret de test est une simple phrase, sans rapport avec une vraie clé.
+The Stripe SDK is doubled for session creation: the test chooses the service error. The adapter receives its keys through the constructor: no environment variable to double. Webhook messages are signed with `generateTestHeaderString` from the Stripe library, so the signature check is real. The test secret is a plain sentence, unrelated to a real key.
 
 <!-- fichier: src/adapters/payment/__tests__/payment.adapter.test.ts -->
 ```ts
@@ -479,9 +479,9 @@ describe("Paiement", () => {
 });
 ```
 
-### Intégration : repository (Vitest et la base de test)
+### Integration: repository (Vitest and the test database)
 
-Le repository reçoit la base de test : aucune doublure de session ni de `getDb()`.
+The repository receives the test database: no double of the session or of `getDb()`.
 
 <!-- fichier: src/db/paiement/__tests__/commande.repository.test.ts -->
 ```ts
@@ -645,9 +645,9 @@ describe("Paiement", () => {
 });
 ```
 
-### Unitaires : webhook
+### Unit: webhook
 
-Le test appelle le webhook de la feature avec de vraies signatures. La base, le journal et le use-case (sa méthode `executer`) sont doublés : le test vérifie les réponses, et que le journal ne reçoit ni le contenu du message ni sa signature.
+The test calls the feature's webhook with real signatures. The database, the log and the use case (its method `executer`) are doubled: the test checks the responses, and that the log receives neither the message content nor its signature.
 
 <!-- fichier: src/features/paiement/webhooks/__tests__/stripe-paiement.webhook.test.ts -->
 ```ts
@@ -765,5 +765,5 @@ describe("Paiement", () => {
 });
 ```
 
-Le parcours sur la page de Stripe reste un test manuel : cette page appartient à Stripe et peut changer à tout moment.
+The path on the Stripe page stays a manual test: this page belongs to Stripe and can change at any time.
 

@@ -1,4 +1,4 @@
-### 11. Les pages
+### 11. The pages
 
 <!-- fichier: app/(public)/inscription/page.tsx -->
 ```tsx
@@ -80,5 +80,5 @@ export default function PageCompte() {
 }
 ```
 
-Chaque nouvelle page connectée suit ce modèle : page synchrone, lecture de `utilisateurConnecte()` dans un container sous `<Suspense>`.
+Every new signed-in page follows this model: synchronous page, `utilisateurConnecte()` read in a container under `<Suspense>`.
 

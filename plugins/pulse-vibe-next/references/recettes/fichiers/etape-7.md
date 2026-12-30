@@ -1,6 +1,6 @@
-### 7. Les constantes et le schéma
+### 7. Constants and schema
 
-`erreur-messages.ts` donne un message à chaque code d'erreur du métier : un code sans message fait échouer `npm run typecheck`.
+`erreur-messages.ts` gives a message to each business error code: a code without a message fails `npm run typecheck`.
 
 <!-- fichier: src/features/fichiers/constants/fichiers.ts -->
 ```ts

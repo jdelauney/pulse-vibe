@@ -1,6 +1,6 @@
-### Dossier du serveur (stockage dossier)
+### Server folder (dossier storage)
 
-Stockage `dossier` (docker, serveur), à la place de l'étape 6 : la classe `StockageDisqueAdapter` implémente le même port. Les fichiers vont dans `FICHIERS_DOSSIER`, hors de `public/` : rien ne les sert sans passer par le site. Les adresses d'envoi et de lecture sont des routes du site, avec un jeton signé (HMAC-SHA256, clé `FICHIERS_SECRET`) qui expire au bout de 5 minutes. Il fige la clé d'objet, avec le type et la taille (envoi) ou le nom (lecture). La clé d'objet est contrôlée avant tout accès au disque : aucun chemin ne sort du dossier. Le type reçu est gardé à côté du fichier (`<clé>.type`).
+`dossier` storage (docker, server), instead of step 6: the `StockageDisqueAdapter` class implements the same port. Files go to `FICHIERS_DOSSIER`, outside `public/`: nothing serves them without going through the site. Upload and read addresses are site routes, with a signed token (HMAC-SHA256, key `FICHIERS_SECRET`) that expires after 5 minutes. It freezes the object key, with the type and size (upload) or the name (read). The object key is checked before any disk access: no path leaves the folder. The received type is kept next to the file (`<clé>.type`).
 
 <!-- fichier: src/adapters/storage/storage.adapter.ts stockage: dossier -->
 ```ts
@@ -246,7 +246,7 @@ export function stockageFichiers(
 }
 ```
 
-Les deux routes présentent le jeton à l'adapter. À l'envoi, la taille annoncée par le navigateur est exigée et contrôlée d'abord (5 Mo au plus) ; le corps est lu seulement pour un jeton valable, jamais au-delà de la taille signée (`lireOctetsBornes` du squelette) : un envoi sans fin ne remplit pas la mémoire du serveur. Le téléchargement part toujours en pièce jointe, jamais affiché sur le domaine du site.
+Both routes present the token to the adapter. On upload, the size announced by the browser is required and checked first (5 MB at most); the body is read only for a valid token, never beyond the signed size (`lireOctetsBornes` from the skeleton): an endless upload does not fill the server's memory. The download is always sent as an attachment, never displayed on the site's domain.
 
 <!-- fichier: app/api/fichiers/envoi/route.ts stockage: dossier -->
 ```ts
@@ -282,7 +282,7 @@ export async function PUT(requete: Request) {
 }
 ```
 
-La route d'envoi, protégée par son jeton signé, s'inscrit dans `tests/securite.test.ts` :
+Register the upload route, protected by its signed token, in `tests/securite.test.ts`:
 
 <!-- ajout: tests/securite.test.ts après: const ROUTES_SANS_ORIGINE: Record<string, string> = { stockage: dossier -->
 ```ts

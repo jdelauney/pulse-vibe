@@ -92,7 +92,7 @@ function texteDonnees(donnees) {
   return `window.PULSE_OVERVIEW = ${json};\n`;
 }
 
-/** Recopie la page et écrit donnees.js à partir des JSON du dossier. Rend { dossier, page, git, inventaire }. */
+/** Recopie la page et écrit donnees.js à partir des JSON du dossier. Rend { dossier, page, git, inventaire, vues }. */
 function construire(racine, { fini = true, ouvrir = "" } = {}) {
   const { dossier, git } = dossierVisite(racine);
   fs.mkdirSync(dossier, { recursive: true });
@@ -108,7 +108,7 @@ function construire(racine, { fini = true, ouvrir = "" } = {}) {
   if (ouvrir) inventaire.meta.ouvrir = ouvrir;
   else delete inventaire.meta.ouvrir;
   ecrireAtomique(path.join(dossier, "donnees", "donnees.js"), texteDonnees({ meta: inventaire.meta, inventaire: inventaire.elements || [], vues: vues.vues || [] }));
-  return { dossier, page: path.join(dossier, "index.html"), git, inventaire };
+  return { dossier, page: path.join(dossier, "index.html"), git, inventaire, vues: vues.vues || [] };
 }
 
 module.exports = { dossierVisite, ecrireInventaire, ecrireAtomique, lireJson, construire, texteDonnees, PAGE };

@@ -1,6 +1,6 @@
 ### 12. « Mon compte »
 
-`CompteContainer` (recette `connexion`) reçoit les deux nouvelles sections : changer d'adresse, supprimer son compte. Remplacer le fichier :
+`CompteContainer` (recipe `connexion`) receives the two new sections: change the address, delete the account. Replace the file:
 
 <!-- fichier: src/features/compte/components/containers/compte.container.tsx -->
 ```tsx

@@ -1,15 +1,15 @@
-### 10. Le renvoi vers la connexion
+### 10. The redirect to sign-in
 
-Dans `proxy.ts` (racine du projet), ajouter la page de paiement au `matcher`, à la suite de `/compte` (recette `connexion`). Conserver les pages déjà listées par d'autres recettes (par exemple `/factures/:path*` de `liste`), absentes de la ligne ci-dessous :
+In `proxy.ts` (project root), add the payment page to the `matcher`, after `/compte` (recipe `connexion`). Keep the pages already listed by other recipes (for example `/factures/:path*` from `liste`), absent from the line below:
 
 <!-- remplacer-ligne: proxy.ts début: matcher: -->
 ```ts
   matcher: ["/compte/:path*", "/paiement/:path*"],
 ```
 
-`/api/stripe/webhook` reste hors du `matcher` : Stripe n'a pas de cookie de session. Avec la recette `langues` : voir `connexion`, étape 12.
+`/api/stripe/webhook` stays out of the `matcher`: Stripe has no session cookie. With the recipe `langues` or `csp-stricte`: see `connexion`, step 12.
 
-Les réponses des pages de paiement dépendent de la session : dans `next.config.ts`, ajouter leurs adresses à `cheminsPrives` (aucun cache ne les garde) :
+The responses of the payment pages depend on the session: in `next.config.ts`, add their addresses to `cheminsPrives` (no cache keeps them):
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts

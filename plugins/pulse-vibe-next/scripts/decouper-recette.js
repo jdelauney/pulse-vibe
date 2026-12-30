@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Découpe une recette du pack en fichiers chargés à la demande (plan 4 « Coût en tokens ») :
 //   recettes/<nom>/index.md       vue d'ensemble : tout, sauf le corps des étapes et des tests
-//   recettes/<nom>/etape-<id>.md  une étape (« ### … » de « ## Étapes »), titre compris
+//   recettes/<nom>/etape-<id>.md  une étape (« ### … » de « ## Steps »), titre compris
 //   recettes/<nom>/tests.md       le corps de « ## Tests »
 // recomposer() rend le texte d'origine à l'identique : aucune ligne perdue.
 // texteRecette() est le point de lecture unique d'une recette entière (outil du pack, vérifications, tests).
@@ -14,12 +14,12 @@ const fs = require("fs");
 const path = require("path");
 
 const DOSSIER = path.join(__dirname, "..", "references", "recettes");
-const MARQUE_ETAPE = /^- Étape (\S+) – .* : `pulse-aidd pile recette ([a-z0-9-]+) etape (\S+)`$/;
-const MARQUE_TESTS = /^Le code des tests : `pulse-aidd pile recette ([a-z0-9-]+) tests`$/;
+const MARQUE_ETAPE = /^- (?:Étape|Step) (\S+) – .*? ?: `pulse-aidd pile recette ([a-z0-9-]+) etape (\S+)`$/;
+const MARQUE_TESTS = /^(?:Le code des tests :|Test code:) `pulse-aidd pile recette ([a-z0-9-]+) tests`$/;
 
 // « 3. Titre » → 3 ; « Étape 2 – Titre » → 2 ; sinon le titre avant « – », « ( » ou « , », en minuscules sans accents.
 function identifiant(titre) {
-  const numero = titre.match(/^(\d+)\.\s+(.*)$/) || titre.match(/^Étape (\d+) – (.*)$/);
+  const numero = titre.match(/^(\d+)\.\s+(.*)$/) || titre.match(/^(?:Étape|Step) (\d+) – (.*)$/);
   if (numero) return { id: numero[1], libelle: numero[2] };
   const court = titre.split(/ – | \(|,/)[0];
   const id = court
@@ -51,18 +51,18 @@ function decouper(texte, nom) {
       index.push(ligne);
       if (section === "Tests") {
         bloc = { fichier: "tests.md", lignes: [] };
-        index.push(`Le code des tests : \`pulse-aidd pile recette ${nom} tests\``);
+        index.push(`Test code: \`pulse-aidd pile recette ${nom} tests\``);
       }
       continue;
     }
-    if (titre && section === "Étapes") {
+    if (titre && (section === "Steps" || section === "Étapes")) {
       fermer();
       const { id, libelle } = identifiant(titre[2]);
       const fichier = `etape-${id}.md`;
       if (!id || vus.has(fichier)) throw new Error(`${nom} : étape « ${titre[2]} » en double ou sans identifiant`);
       vus.add(fichier);
       bloc = { fichier, lignes: [ligne] };
-      index.push(`- Étape ${id} – ${libelle} : \`pulse-aidd pile recette ${nom} etape ${id}\``);
+      index.push(`- Step ${id} – ${libelle}: \`pulse-aidd pile recette ${nom} etape ${id}\``);
       continue;
     }
     if (bloc) bloc.lignes.push(ligne);

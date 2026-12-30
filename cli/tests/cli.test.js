@@ -41,7 +41,7 @@ const agents = fs.readdirSync(path.join(COEUR, "agents")).filter((f) => f.endsWi
 
 test("réécriture : commandes, agents, questions à choix et installation par /plugin", () => {
   assert.strictEqual(reecrire("Lancer `/pulse:spec` puis `pulse:reviewer`, chaque `/pulse:*`, `/pulse:<commande>`."), "Lancer `/pulse-spec` puis `pulse-reviewer`, chaque `/pulse-*`, `/pulse-<commande>`.");
-  assert.strictEqual(reecrire("Demander (AskUserQuestion)"), "Demander (question à choix)");
+  assert.strictEqual(reecrire("Ask (AskUserQuestion)"), "Ask (choice question)");
   assert.strictEqual(reecrire("/plugin install pulse-next@pulseia, puis redémarrer Claude Code."), "npx pulseia installer --pack next, puis redémarrer votre outil d'IA.");
   assert.strictEqual(reecrire("adresse https://exemple.fr/a et mypulse:x"), "adresse https://exemple.fr/a et mypulse:x");
 });
@@ -58,7 +58,7 @@ test("skill commun : frontmatter Agent Skills, injection remplacée par une prem
     assert.doesNotMatch(corps, /\$ARGUMENTS/, `${nom} : $ARGUMENTS restant`);
     assert.doesNotMatch(corps, /CLAUDE_SESSION_ID/, `${nom} : identifiant de session de Claude Code restant`);
     assert.doesNotMatch(corps, /(?<![\w-])pulse:[a-z*<]|AskUserQuestion/, `${nom} : mention Claude Code restante`);
-    assert.match(corps, new RegExp(`Première étape\\*\\* : lancer \`pulse-aidd contexte ${nom}\``), `${nom} : première étape`);
+    assert.match(corps, new RegExp(`First step\\*\\*: run \`pulse-aidd contexte ${nom}\``), `${nom} : première étape`);
   }
 });
 
@@ -147,14 +147,14 @@ test("relais pulse-aidd : contexte réécrit, note des outils, sortie en parties
   assert.strictEqual(installer(maison, "--outil", "codex", "--pack", "next").status, 0);
   const entier = lancer(RELAIS, ["contexte", "spec"], maison, { env: { PULSE_SORTIE_MAX: "10000000" } });
   assert.strictEqual(entier.status, 0, entier.stderr);
-  assert.match(entier.stdout, /Pulse dans votre outil d'IA/);
+  assert.match(entier.stdout, /Pulse in your AI tool/);
   assert.doesNotMatch(entier.stdout, /(?<![\w-])pulse:[a-z*<]|AskUserQuestion/);
   const premiere = lancer(RELAIS, ["contexte", "spec"], maison, { env: { PULSE_SORTIE_MAX: "4000" } });
   const suite = /pulse-aidd suite ([0-9a-f]{10}) 2/.exec(premiere.stdout);
   assert.ok(suite, premiere.stdout.slice(-300));
-  const total = Number(/Partie 1\/(\d+)/.exec(premiere.stdout)[1]);
-  let recolle = premiere.stdout.replace(/\n\[Pulse\] Partie .*\n$/, "");
-  for (let n = 2; n <= total; n++) recolle += lancer(RELAIS, ["suite", suite[1], String(n)], maison).stdout.replace(/\n\[Pulse\] Partie .*\n$/, "");
+  const total = Number(/Part 1\/(\d+)/.exec(premiere.stdout)[1]);
+  let recolle = premiere.stdout.replace(/\n\[Pulse\] Part .*\n$/, "");
+  for (let n = 2; n <= total; n++) recolle += lancer(RELAIS, ["suite", suite[1], String(n)], maison).stdout.replace(/\n\[Pulse\] Part .*\n$/, "");
   assert.strictEqual(recolle, entier.stdout);
   assert.match(lancer(RELAIS, ["piles"], maison).stdout, /^- next : /m);
   const projet = tmp();
@@ -178,7 +178,7 @@ test("relais pulse-aidd : dans Claude Code, l'outil du plugin pulse répond, san
   assert.strictEqual(dansClaude.stdout.trim(), "plugin reference /pulse:spec");
   const ailleurs = lancer(RELAIS, ["reference", "tests/strategie.md"], maison, { env: { [cle]: chemin } });
   assert.strictEqual(ailleurs.status, 0, ailleurs.stderr);
-  assert.match(ailleurs.stdout, /^# Stratégie de tests/);
+  assert.match(ailleurs.stdout, /^# Test strategy/);
 });
 
 test("relais pulse-aidd : sans pack choisi, aucun pack de pile visible", { skip: !trouverBash() && "bash introuvable" }, () => {

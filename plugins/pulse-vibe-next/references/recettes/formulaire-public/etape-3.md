@@ -1,6 +1,6 @@
-### 3. Le jeton signé
+### 3. The signed token
 
-Le jeton vaut `horodatage.formulaire.signature`. La signature (HMAC) est calculée avec `FORMULAIRE_SECRET` : modifier l'heure ou le nom du formulaire la rend fausse. La comparaison se fait en temps constant (`timingSafeEqual`). La classe `JetonFormulaire` reçoit le secret par son constructeur et porte les deux règles du jeton : un délai minimal et une durée de vie.
+The token is `horodatage.formulaire.signature`. The signature (HMAC) is computed with `FORMULAIRE_SECRET`: changing the time or the form name invalidates it. The comparison runs in constant time (`timingSafeEqual`). The class `JetonFormulaire` receives the secret through its constructor and holds the token's two rules: a minimum delay and a lifetime.
 
 <!-- fichier: src/lib/helpers/formulaire-public/jeton.ts -->
 ```ts

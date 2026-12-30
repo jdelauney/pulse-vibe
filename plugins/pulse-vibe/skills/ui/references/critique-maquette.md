@@ -1,33 +1,32 @@
-# Critiquer la maquette retenue
+# Critique the retained mockup
 
-**Celui qui a fait la maquette la juge mal : la note vient de juges qui n'ont vu que les captures.** Utilisé par `/pulse:ui maquettes`, étape « Critiquer ». Le contrôle des règles reste à `pulse:ui-critic` ; l'évaluation d'ensemble (5 dimensions sur 10, `ui/heuristiques.md`) vient de deux agents `pulse:ui-juge`.
+**Whoever made the mockup judges it badly: the score comes from judges who saw only the screenshots.** `pulse:ui-critic` checks the rules; two `pulse:ui-juge` agents do the overall evaluation (5 dimensions out of 10, `ui/heuristiques.md`).
 
-## 1. Capturer
+## 1. Capture
 
-Lancer `pulse-aidd maquettes capturer docs/design/maquettes/<spec>/retenue`, seule (sans `cd`, `;` ni `&&` : ainsi elle passe hors du bac à sable de Claude Code, où le navigateur est refusé). Garder sa sortie : la liste des captures et les constats du rendu.
+Run `pulse-aidd maquettes capturer docs/design/maquettes/<spec>/retenue` alone (no `cd`, `;` or `&&`: this way it runs outside the Claude Code sandbox, where the browser is refused). Keep its output: the screenshots and the rendering findings.
 
-Code 3 (aucun navigateur, ou lancement impossible) : sauter les juges ; ui-critic fait aussi l'évaluation d'ensemble, et le rapport le dit sous son titre « Évaluation d'ensemble » : « Notée sans juge : aucune capture possible sur ce poste. »
+Code 3 (no browser, or launch impossible): skip the judges; ui-critic also does the overall evaluation, and the report says so under its « Évaluation d'ensemble » title: « Notée sans juge : aucune capture possible sur ce poste. »
 
-## 2. Lancer ui-critic et les juges, en parallèle
+## 2. Launch ui-critic and the judges, in parallel
 
-Dans le même message :
-- **`pulse:ui-critic` en mode maquette** : la cible `retenue/`, le chemin de `docs/design.md` (ou la direction provisoire), la spec de l'US, les constats du rendu de l'étape 1, et la consigne « Évaluation d'ensemble : faite par les juges ». S'il n'est pas disponible : `pulse-aidd agent ui-critic`, consignes appliquées soi-même, en lecture seule.
-- **Deux `pulse:ui-juge`**, chacun avec ce message seulement : le dossier `retenue/captures/` et le registre de l'écran (outil ou vitrine). Laisser hors du message la thèse, la spec, `docs/design.md`, l'auteur de la maquette, le temps passé et votre avis : un juge note seulement ce qu'il voit.
+In the same message:
+- **`pulse:ui-critic` in `maquette` mode**: the target `retenue/`, the path of `docs/design.md` (or the provisional direction), the US spec, the rendering findings of step 1, and the instruction « Évaluation d'ensemble : faite par les juges ». If unavailable: `pulse-aidd agent ui-critic`, and apply its instructions yourself, read-only.
+- **Two `pulse:ui-juge`**, each with only the folder `retenue/captures/` and the screen's register (`outil` or `vitrine`): a judge scores only what it sees. Leave out the thesis, the spec, `docs/design.md`, the mockup's author, the time spent and your opinion.
 
-Sans sous-agents : ui-critic fait aussi l'évaluation d'ensemble, et le rapport porte « Notée sans juge ».
+Without subagents: ui-critic also does the overall evaluation, and the report says « Notée sans juge ».
 
-## 3. Calculer la note
+## 3. Calculate the score
 
-- Chaque dimension : la moyenne des deux juges, arrondie à l'entier inférieur.
-- Si deux notes d'une même dimension s'écartent de plus de 2 points : lancer un troisième juge (même message), puis prendre la médiane des trois.
-- Le total sur 50 est la somme des cinq notes. Une note que l'auteur de la maquette se donne n'entre pas dans le calcul.
+- Each dimension: the average of the two judges, rounded down to the integer. If they differ by more than 2 points on a dimension: launch a third judge (same message), then take the median of the three.
+- Total out of 50: the sum of the five scores. A score the mockup's author gives itself does not count.
 
-## 4. Écrire le rapport
+## 4. Write the report
 
-Dans `retenue/critique.md` (ou `critique-<k>.md`), d'après la réponse d'ui-critic, à partir de sa deuxième ligne :
-- **Évaluation d'ensemble** : les notes calculées ; pour « Pourquoi », la phrase du juge dont la note est la plus proche ; sous le titre, « Notée par deux juges qui n'ont vu que les captures » (« trois juges » si un troisième a noté).
-- **Verdict** : la note sur 50 calculée, avec les nombres de constats d'ui-critic.
-- **Constats** : ajouter les écarts des juges, rubrique `Hiérarchie` ou `Usage` selon ce qu'ils décrivent, la capture en colonne « Fichier » (`captures/<fichier>.png`). Ne pas ajouter un écart déjà relevé par ui-critic.
-- **Fait par une IA** : si un juge répond « oui », ajouter un constat 🟠, rubrique `Anti-pattern`, avec les signes qu'il cite.
-- **Idée perçue** : comparer la phrase de chaque juge à la thèse et à la spec. Si les deux se trompent d'objet ou de public : ajouter un constat 🟠, rubrique `Hiérarchie`, avec leurs phrases. Si, en vitrine, aucun ne cite la signature : ajouter un constat 🟢. La note reste la même.
-- **Compositions** : une section qu'un juge relève comme « gabarit » devient un constat 🟠, rubrique `Hiérarchie`, avec la composition du catalogue (`composition.md`) qui lui conviendrait.
+In `retenue/critique.md` (or `critique-<k>.md`), from the ui-critic reply, starting at its second line:
+- **« Évaluation d'ensemble »**: the calculated scores; for « Pourquoi », the sentence of the judge whose score is closest; under the title, « Notée par deux juges qui n'ont vu que les captures » (« trois juges » if a third one scored).
+- **« Verdict »**: the calculated score out of 50, with the finding counts of ui-critic.
+- **« Constats »**: add the judges' gaps that ui-critic did not raise, category `Hiérarchie` or `Usage` depending on what they describe, the screenshot in the « Fichier » column (`captures/<fichier>.png`).
+- **« Fait par une IA »**: if a judge answers « oui », add a 🟠 finding, category `Anti-pattern`, with the signs it cites.
+- **« Idée perçue »**: compare each judge's sentence with the thesis and the spec. If both mistake the object or the audience: add a 🟠 finding, category `Hiérarchie`, with their sentences. If, in `vitrine`, neither mentions the signature: add a 🟢 finding. The score stays the same.
+- **« Compositions »**: a section a judge labels « gabarit » becomes a 🟠 finding, category `Hiérarchie`, with the catalog composition (`composition.md`) that would suit it.

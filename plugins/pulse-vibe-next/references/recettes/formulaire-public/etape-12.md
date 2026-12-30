@@ -1,8 +1,8 @@
-### 12. La vérification côté serveur
+### 12. The server-side verification
 
-Le serveur vérifie la réponse du widget auprès de Cloudflare (`siteverify`). Une réponse ne sert qu'une fois et vaut 5 minutes. Si Cloudflare ne répond pas dans les 3 secondes, l'envoi est refusé : ce choix strict convient à un formulaire visé par les robots.
+The server checks the widget's answer with Cloudflare (`siteverify`). An answer works once and is valid 5 minutes. If Cloudflare does not respond within 3 seconds, the submission is refused: this strict choice suits a form targeted by robots.
 
-L'interface `VerificationRobot` reçoit une réponse du widget et une adresse IP, et répond oui ou non. La classe `TurnstileAdapter` (patron Adapter) l'implémente avec Cloudflare ; elle reçoit la clé secrète, le nom de domaine du site (et, pour les tests, la fonction d'envoi) par son constructeur. Une réponse obtenue sur un autre site (`hostname` de Cloudflare) est refusée ; les clés de test de Cloudflare répondent toujours `example.com`, accepté pour elles seules.
+The interface `VerificationRobot` receives a widget answer and an IP address, and answers yes or no. The class `TurnstileAdapter` (Adapter pattern) implements it with Cloudflare; it receives the secret key, the site's domain name (and, for the tests, the sending function) through its constructor. An answer obtained on another site (Cloudflare's `hostname`) is refused; Cloudflare's test keys always answer `example.com`, accepted for them only.
 
 <!-- fichier: src/core/shared/verification-robot.port.ts -->
 ```ts

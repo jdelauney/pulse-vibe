@@ -1,6 +1,6 @@
-### 8. Les actions
+### 8. The actions
 
-Une action par fichier. better-auth porte les règles du compte (mots de passe, sessions) : rien à placer dans `src/core/`, donc pas de `Result` ni de `erreur-messages.ts`. Chaque action traduit elle-même l'erreur attendue de better-auth en message, avec `returnServerError("…")`. Le message d'un mot de passe compromis sert à trois actions (inscription, changement, et nouveau mot de passe avec la recette `email`) : il vit dans les constantes de la feature.
+One action per file. better-auth holds the account rules (passwords, sessions): nothing to place in `src/core/`, so no `Result` and no `erreur-messages.ts`. Each action translates better-auth's expected error into a message itself, with `returnServerError("…")`. The compromised password message serves three actions (sign-up, change, and new password with the `email` recipe): it lives in the feature's constants.
 
 <!-- fichier: src/features/compte/constants/messages.ts -->
 ```ts
@@ -58,7 +58,7 @@ export const inscrire = actionPublique
   });
 ```
 
-La connexion refusée est journalisée avec son motif et l'identifiant de la requête (le même que dans les journaux de l'hébergeur) : ni l'adresse, ni le mot de passe.
+A refused sign-in is logged with its reason and the request id (the same as in the host's logs): neither the address nor the password.
 
 <!-- fichier: src/features/compte/actions/connecter.action.ts -->
 ```ts
@@ -162,4 +162,4 @@ export const deconnecter = actionConnectee
   });
 ```
 
-Codes vérifiés avec better-auth 1.7.25 : adresse déjà prise → `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL` (422) ; mauvais mot de passe à la connexion → `UNAUTHORIZED` / `INVALID_EMAIL_OR_PASSWORD` ; mauvais mot de passe actuel → `INVALID_PASSWORD` (400) ; mot de passe compromis → `PASSWORD_COMPROMISED` (400, levé par `refuserMotDePasseCompromis`). `revokeOtherSessions: true` déconnecte les autres appareils et remplace la session en cours par une nouvelle.
+Codes checked with better-auth 1.7.25: address already taken → `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL` (422); wrong password at sign-in → `UNAUTHORIZED` / `INVALID_EMAIL_OR_PASSWORD`; wrong current password → `INVALID_PASSWORD` (400); compromised password → `PASSWORD_COMPROMISED` (400, thrown by `refuserMotDePasseCompromis`). `revokeOtherSessions: true` signs out the other devices and replaces the current session with a new one.

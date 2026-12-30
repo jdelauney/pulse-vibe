@@ -1,6 +1,6 @@
-### 5. Les actions
+### 5. The actions
 
-`connecter` (version de la recette `email`) envoie le code quand better-auth le demande, puis mène à la page du code. Le cookie `two_factor` vient d'être posé dans la réponse : `enTetesDeSession()` le lit par `cookies()`. Si la recette `limite` est appliquée, garder sa ligne `await exigerLimite("connexion");` en tête et ajouter celles des nouvelles actions (étape 7 de `limite`).
+`connecter` (`email` recipe version) sends the code when better-auth asks for it, then leads to the code page. The `two_factor` cookie has just been set in the response: `enTetesDeSession()` reads it through `cookies()`. If the `limite` recipe is applied, keep its line `await exigerLimite("connexion");` at the top and add those of the new actions (step 7 of `limite`).
 
 <!-- fichier: src/features/compte/actions/connecter.action.ts -->
 ```ts
@@ -64,7 +64,7 @@ export const connecter = actionPublique
   });
 ```
 
-Le code saisi : la session s'ouvre s'il est bon. Un code faux est journalisé comme une connexion refusée.
+The entered code: the session opens if it is right. A wrong code is logged like a refused sign-in.
 
 <!-- fichier: src/features/compte/actions/verifier-code.action.ts -->
 ```ts
@@ -146,7 +146,7 @@ export const renvoyerCode = actionPublique
   });
 ```
 
-Activer et désactiver, depuis « Mon compte » : le mot de passe est demandé dans les deux cas.
+Activate and deactivate, from « Mon compte »: both ask for the password.
 
 <!-- fichier: src/features/compte/actions/activer-double-authentification.action.ts -->
 ```ts
@@ -220,4 +220,4 @@ export const desactiverDoubleAuthentification = actionConnectee
   });
 ```
 
-Activer ou désactiver remplace la session en cours (better-auth) : la page « Mon compte » se réaffiche avec le nouvel état, lu par `enTetesDeSession()`.
+Activating or deactivating replaces the current session (better-auth): « Mon compte » re-renders with the new state, read by `enTetesDeSession()`.

@@ -1,10 +1,10 @@
-# Pack Pulse Next.js – base MariaDB, pour écrire et relire le code
+# Pulse Next.js pack – MariaDB database, to write and review code
 
-Ligne `**Base** : mariadb` de `docs/technical.md` : `pulse-aidd pile recette` montre les blocs de cette base, et `pulse-aidd pile entite` écrit leur dialecte. Pour un code de `src/db/` écrit à la main :
+`**Base** : mariadb` line of `docs/technical.md`: `pulse-aidd pile recette` shows the blocks for this database, and `pulse-aidd pile entite` writes its dialect. For `src/db/` code written by hand:
 
-- Tables : `mysqlTable` de `drizzle-orm/mysql-core`. Identifiant `varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID())` ; propriétaire `varchar("utilisateur_id", { length: 36 })` ; date `datetime({ mode: "date", fsp: 3 })` (en UTC : le client de la base règle chaque connexion en UTC) ; choix `mysqlEnum(VALEURS)` ; montant `int` en centimes. Un texte qui porte une clé, un index ou `unique()` : `varchar({ length: <n> })`.
-- Une écriture ne rend pas ses lignes : après `insert`, relire la ligne par l'identifiant tiré avant ; après `update` ou `delete`, `const [resultat] = await …` puis `resultat.affectedRows` (lignes trouvées par la condition).
-- `onDuplicateKeyUpdate` à la place de `onConflictDoUpdate` ; `.ignore()` à la place de `onConflictDoNothing` (puis `affectedRows === 0` : déjà présent). Une valeur lue juste après une écriture doit rester juste malgré deux requêtes simultanées : placer l'écriture et la lecture dans la même `db.transaction`.
-- Recherche : `like` (MariaDB ignore déjà les majuscules et les accents). Tri croissant sur une colonne facultative : les cases vides viennent en premier ; trier d'abord par ``sql`${colonne} is null` `` les envoie à la fin.
-- Migration : MariaDB applique un changement de structure aussitôt, sans retour possible si la suite échoue. Faire un seul changement par migration ; en cas d'échec, lire le journal et corriger par une nouvelle migration.
-- Tests d'intégration : la MariaDB Docker du poste (`npm run db:up` avant `npm test`) ; `creerBaseDeTest()` rend une base vide, migrations appliquées, une par processus de test.
+- Tables: `mysqlTable` from `drizzle-orm/mysql-core`. Identifier `varchar("id", { length: 36 }).primaryKey().$defaultFn(() => crypto.randomUUID())`; owner `varchar("utilisateur_id", { length: 36 })`; date `datetime({ mode: "date", fsp: 3 })` (in UTC: the database client sets each connection to UTC); choice `mysqlEnum(VALEURS)`; amount `int` in cents. A text that carries a key, an index or `unique()`: `varchar({ length: <n> })`.
+- A write does not return its rows: after `insert`, reread the row by the identifier generated beforehand; after `update` or `delete`, `const [resultat] = await …` then `resultat.affectedRows` (rows found by the condition).
+- `onDuplicateKeyUpdate` in place of `onConflictDoUpdate`; `.ignore()` in place of `onConflictDoNothing` (then `affectedRows === 0`: already present). A value read right after a write must stay correct despite two simultaneous requests: put the write and the read in the same `db.transaction`.
+- Search: `like` (MariaDB already ignores case and accents). Ascending sort on an optional column: empty cells come first; sorting first by ``sql`${colonne} is null` `` sends them to the end.
+- Migration: MariaDB applies a structure change at once, with no way back if the rest fails. Make a single change per migration; on failure, read the log and fix with a new migration.
+- Integration tests: the computer's Docker MariaDB (`npm run db:up` before `npm test`); `creerBaseDeTest()` returns an empty database, migrations applied, one per test process.

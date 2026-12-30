@@ -1,21 +1,21 @@
-# Test manuel
+# Manual test
 
-Le test manuel est fait par la personne, dans l'application, comme un utilisateur. Il reste **toujours dû**, même quand des tests automatisés existent : il vérifie ce qu'aucun test ne voit (lisibilité, confort, impression d'ensemble) et la personne constate elle-même que la fonctionnalité marche.
+The user performs the manual test in the application, as an end user. It is **always due**, even when automated tests exist.
 
-## 1. Préparer la fiche
+## 1. Prepare the sheet
 
-La personne n'est pas développeuse : la fiche se suit pas à pas, sans rien deviner.
+The sheet, written in French for a non-developer, is followed step by step, with nothing to guess.
 
-- **Une fiche par tâche**, écrite dans un fichier à côté de la spec : `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (titre de la tâche en minuscules, sans accent, mots reliés par des tirets ; ex. `SMOKE-TEST-US-003-T4-creer-une-tache.md`), selon le modèle `pulse-aidd modele smoke-test.md`. Un nouveau test après une correction réécrit la même fiche. Pour un test groupé (fin de l'US), une seule fiche complète : `SMOKE-TEST-US-XXX-<nom>.md`.
-- **Seulement des gestes dans l'application** : ouvrir une page, cliquer, taper, choisir, regarder. Les contrôles automatiques (formatage, règles du code, types, tests automatiques, construction) sont lancés par l'assistant (§ 4) : la fiche donne leur résultat en une ligne, et ne demande jamais de taper une commande.
-- **Faits observés** : les contrôles cités ont réellement tourné, avec leur résultat (sinon « aucun contrôle automatique lancé » et la raison) ; l'adresse est celle affichée au démarrage (`localhost:3000` pour Next.js, `localhost:1420` pour Tauri) ; la commande de démarrage vient de « Commandes du projet ».
-- **Chaque geste est précis** : où se trouve l'élément (« en haut à droite », « sous le titre »), son texte exact en gras (**Enregistrer**), ce qu'il faut taper, mot pour mot, avec des données fictives réalistes (« tapez : `Acheter du pain` »). Un terme technique inévitable s'explique en quelques mots.
-- **Chaque étape dit ce qu'on doit voir**, concrètement (texte, couleur, place à l'écran), avec une case à cocher : « Cliquez sur **Enregistrer** sans remplir le titre : un message rouge « Le titre est obligatoire » apparaît sous le champ. »
-- **« Avant de commencer »** dit comment ouvrir l'application : l'assistant la lance lui-même en arrière-plan (commande « lancer en local » de « Commandes du projet ») avant de donner la fiche, et la fiche donne l'adresse exacte à taper dans le navigateur ; il l'arrête après la réponse de la personne. La fiche se relit aussi plus tard : elle donne donc les gestes pour lancer l'application soi-même, avec la commande exacte, et pour l'arrêter. Puis le compte fictif à utiliser, et ce qu'il faut avoir sous la main.
-- **Tout geste technique s'explique** avec les phrases de `pulse-aidd reference gestes.md` § 4 (navigation privée, taille téléphone, console du navigateur…) : « Navigation privée » seul ne suffit pas, la fiche dit comment l'ouvrir.
-- Les cas viennent des critères d'acceptation de la tâche (les critères que l'assistant n'a pas pu prouver en premier), des quatre états (`qualite/composants.md`) et des cas refusés ; on garde les rubriques utiles parmi celles du § 2.
+- **One sheet per task**, written in a file next to the spec: `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (task title in lowercase, without accents, words joined by hyphens; ex. `SMOKE-TEST-US-003-T4-creer-une-tache.md`), from the template `pulse-aidd modele smoke-test.md`. A new test after a fix rewrites the same sheet. For a grouped test (end of the US), a single complete sheet: `SMOKE-TEST-US-XXX-<nom>.md`.
+- **Only gestures in the application**: open a page, click, type, choose, look. The assistant runs the automatic checks (§ 4): the sheet gives their result in one line, and never asks to type a command.
+- **Observed facts**: the checks cited really ran, with their result (otherwise « aucun contrôle automatique lancé » and the reason); the address is the one displayed at startup (`localhost:3000` for Next.js, `localhost:1420` for Tauri); the start command comes from « Commandes du projet ».
+- **Each gesture is precise**: where the element is (« en haut à droite », « sous le titre »), its exact text in bold (**Enregistrer**), what to type, word for word, with realistic fictitious data (« tapez : `Acheter du pain` »). Explain an unavoidable technical term in a few words.
+- **Each step says what should be seen**, concretely (text, color, place on screen), with a checkbox: « Cliquez sur **Enregistrer** sans remplir le titre : un message rouge « Le titre est obligatoire » apparaît sous le champ. »
+- **« Avant de commencer »** says how to open the application: the assistant starts it itself in the background (« lancer en local » command of « Commandes du projet ») before giving the sheet, gives the exact address to type in the browser, and stops it after the user's answer. For a later rereading, the sheet also gives the gestures to start the application oneself, with the exact command, and to stop it. Then the fictitious account to use, and what to have at hand.
+- **Explain every technical gesture** with the sentences of `pulse-aidd reference gestes.md#4` (private browsing, phone size, browser console…): « Navigation privée » alone is not enough, the sheet says how to open it.
+- The cases come from the task's acceptance criteria (those the assistant could not prove first), the four states (`qualite/composants.md`) and the refused cases; keep the useful headings among those of § 2.
 
-## 2. Exemple de fiche : créer, consulter, modifier, supprimer
+## 2. Example sheet: create, view, edit, delete
 
 ### Créer
 - [ ] Le formulaire s'ouvre.
@@ -65,28 +65,26 @@ La personne n'est pas développeuse : la fiche se suit pas à pas, sans rien dev
 - [ ] La console du navigateur ne montre ni erreur ni avertissement.
 - [ ] Les interactions sont fluides.
 
-## 3. Vérification dans le navigateur par l'assistant
+## 3. Browser check by the assistant
 
-Pour une fonctionnalité qui change beaucoup l'interface, l'assistant peut, avec un outil de pilotage du navigateur, faire une première passe avant la personne :
+For a feature that changes the interface a lot, the assistant can, with a browser automation tool, make a first pass before the user:
 
-1. Ouvrir la fonctionnalité.
-2. Suivre les parcours de la fiche.
-3. Essayer les cas limites et les cas refusés.
-4. Vérifier l'affichage sur plusieurs tailles d'écran.
-5. Vérifier l'accessibilité de base : navigation au clavier, noms des boutons et des champs.
+1. Open the feature.
+2. Follow the journeys of the sheet.
+3. Try the edge cases and refused cases.
+4. Check the display at several screen sizes.
+5. Check basic accessibility: keyboard navigation, names of buttons and fields.
 
-Cette passe prépare le test de la personne et ne le remplace pas.
+This pass does not replace the user's test.
 
-## 4. Résultat attendu avant de valider
+## 4. Expected result before validating
 
-Les contrôles automatiques sont lancés par l'assistant (implementer, verifier, test-runner), qui note leur résultat dans le rapport de relecture et en tête de la fiche. La personne, elle, fait seulement la fiche.
+The assistant (implementer, verifier, test-runner) runs the automatic checks (« Commandes du projet » of `docs/technical.md`) and notes their result in the review report and at the top of the sheet. The user only does the sheet.
 
-| Contrôle | Attendu |
+| Check | Expected |
 |---|---|
-| Formatage | Appliqué automatiquement |
-| Lint | 0 erreur |
-| Types | 0 erreur |
-| Tests automatisés | Tous au vert |
-| Fiche de test (par la personne) | Toutes les cases cochées, ou chaque écart noté et traité |
-
-Les commandes de ces contrôles sont dans « Commandes du projet » de `docs/technical.md`.
+| Formatting | Applied automatically |
+| Lint | 0 errors |
+| Types | 0 errors |
+| Automated tests | All green |
+| Test sheet (by the user) | All boxes checked, or each deviation noted and handled |

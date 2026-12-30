@@ -1,4 +1,4 @@
-### Unitaires (Vitest)
+### Unit (Vitest)
 
 <!-- fichier: src/lib/securite/__tests__/csp-stricte.test.ts -->
 ```ts
@@ -96,9 +96,9 @@ describe("Nonce des <style> créés par le code", () => {
 });
 ```
 
-### Bout en bout (Playwright)
+### End-to-end (Playwright)
 
-À lancer sur le site construit (`npm run build` puis `npm run start`, comme en CI) : en développement, la politique du nonce n'est pas servie.
+Run on the built site (`npm run build` then `npm run start`, as in CI): in development, the nonce policy is not served.
 
 <!-- fichier: e2e/csp-stricte.spec.ts -->
 ```ts

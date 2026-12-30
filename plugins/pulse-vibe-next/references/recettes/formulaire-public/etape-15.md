@@ -1,6 +1,6 @@
-### 15. Hook, section et container
+### 15. Hook, section and container
 
-Le hook attend aussi la réponse du widget. Après chaque envoi, `apresEnvoi()` relance le widget (sa `key` change) : une réponse ne sert qu'une fois. Si le widget ne peut pas se charger (bloqueur de publicités, réseau d'entreprise, erreur de Cloudflare), la section le dit et indique quoi faire.
+The hook also waits for the widget's answer. After each submission, `apresEnvoi()` restarts the widget (its `key` changes): an answer works only once. If the widget cannot load (ad blocker, company network, Cloudflare error), the button stays disabled, and the section says so and tells what to do.
 
 <!-- fichier: src/hooks/use-protection-formulaire.ts -->
 ```ts

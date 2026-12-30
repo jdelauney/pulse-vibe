@@ -5,92 +5,79 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte security) Bash(pulse-aidd agent security-auditor) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd verifier) Bash(pulse-aidd defauts*) Bash(git status *) Bash(git ls-files *) Bash(git log *) Bash(git grep -n *) Bash(git grep -l *) Bash(pulse-aidd sonder *) Bash(gitleaks detect --config .gitleaks.toml --redact*) Write(docs/securite.md) Edit(docs/securite.md) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *)
 ---
 
-# /pulse:security – La sécurité du projet
+# /pulse:security – The project's security
 
-## Objectif
+## Goal
 
-Vérifier la sécurité du projet : audit complet S1 à S13 avec le test du cambrioleur (résultat dans `docs/securite.md`), contrôle rapide, en-têtes de sécurité, ou préparation d'un audit outillé.
+Check the project's security: full audit S1 to S13 with the burglar test (result in `docs/securite.md`), quick check, security headers, or preparation of a tool-based audit.
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte security` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte security` and read its whole output, saved file included) throughout the command.
 
-## Contexte
+## Context
 
-Action demandée : `$ARGUMENTS` (vide = `audit`)
+Requested action: `$ARGUMENTS` (empty = `audit`)
 
-Fichiers de cette commande : [references/rapide.md](references/rapide.md), [references/entetes.md](references/entetes.md), [references/preparer.md](references/preparer.md), [assets/securite.md](assets/securite.md).
+### Choose the action
 
-### Choisir l'action
-
-| Action | Quand | Comment |
+| Action | When | How |
 |---|---|---|
-| `audit` (par défaut) | Avant une mise en ligne, à la fin de la première version ou d'un groupe | Section « Audit complet » ci-dessous |
-| `rapide` | En 2 minutes, à tout moment : « suis-je dans les clous ? » | Lancer `pulse-aidd reference security/rapide.md` et l'appliquer à l'identique (lecture seule) |
-| `entetes` | Configurer les en-têtes de sécurité (CSP, HSTS…) | Lancer `pulse-aidd reference security/entetes.md` et l'appliquer ; montrer la configuration avant de l'écrire |
-| `preparer` | Préparer un audit outillé (développeur, outils d'analyse) | Lancer `pulse-aidd reference security/preparer.md` et l'appliquer |
+| `audit` (default) | Before a go-live, at the end of the first version or of a group | "Full audit" section below |
+| `rapide` | In 2 minutes, at any time: « suis-je dans les clous ? » | Run `pulse-aidd reference security/rapide.md` and apply it exactly (read-only) |
+| `entetes` | Configure the security headers (CSP, HSTS…) | Run `pulse-aidd reference security/entetes.md` and apply it; show the configuration before writing it |
+| `preparer` | Prepare a tool-based audit (developer, analysis tools) | Run `pulse-aidd reference security/preparer.md` and apply it |
 
-La technologie du projet est décrite dans `docs/technical.md` (« Pile retenue », « Organisation des fichiers », « Données et contrôle d'accès », « Secrets et variables d'environnement », « Hébergement et mise en ligne ») ; chaque action s'appuie sur ces sections. Si `docs/technical.md` est absent, le signaler et proposer `/pulse:tech`. Pour la syntaxe ou la configuration propre à la technologie retenue : s'appuyer uniquement sur sa documentation officielle. Pour `rapide`, `entetes` et `preparer`, terminer avec le bloc de fin de commande.
+The project's technology is described in `docs/technical.md` (« Pile retenue », « Organisation des fichiers », « Données et contrôle d'accès », « Secrets et variables d'environnement », « Hébergement et mise en ligne »); each action relies on these sections. Absent: report it and suggest `/pulse:tech`. Syntax or configuration specific to the technology: only from its official documentation. For `rapide`, `entetes` and `preparer`, end with the end-of-command block.
 
-## Rôle
+## Process
 
-- La conversation principale orchestre : elle choisit l'action, prépare les éléments de l'audit, enregistre `docs/securite.md`, présente les résultats, déroule le test du cambrioleur avec la personne et propose les corrections.
-- L'agent **`pulse:security-auditor`** fait l'audit complet en lecture seule, selon la checklist sécurité.
+### Full audit
 
-## Processus
+#### Goal
 
-### Audit complet
+Check the whole project with the Pulse security checklist, then give the user a **manual test sheet** (« le test du cambrioleur ») adapted to their app. Sentence to recall: **« Seul ce que le serveur bloque est vraiment interdit. »**
 
-#### Objectif
+#### Prerequisites
 
-Vérifier tout le projet avec la checklist sécurité Pulse, puis donner à la personne une **fiche de tests manuels** (« le test du cambrioleur ») adaptée à son appli. Phrase à rappeler : **« Seul ce que le serveur bloque est vraiment interdit. »**
+- Code in the project (`git ls-files` and « Organisation des fichiers » of `docs/technical.md`); otherwise say the audit waits for the first code files, and stop.
+- The specs (`aidd_docs/tasks/*/SPEC-US-*.md`) say who may see what; absent: report it and do the audit anyway.
 
-#### Prérequis
+#### 1. Run the security audit
 
-- Le projet doit contenir du code (constater avec `git ls-files` et « Organisation des fichiers » de `docs/technical.md`). Sinon, dire que l'audit attendra les premiers fichiers de code, et s'arrêter.
-- Les specs (`aidd_docs/tasks/*/SPEC-US-*.md`) sont conseillées : elles décrivent qui a le droit de voir quoi. En leur absence, le signaler et faire l'audit quand même.
+Say that the audit is read-only. Run `pulse-aidd secrets historique` and `pulse-aidd secrets inventaire --sans-hebergeur`. Then call the Agent tool with **`pulse:security-auditor`**, scope `projet`, giving it the project root and the outputs of these two commands (names and types only, no value) for S1. The agent reads the documents and the checklist itself.
 
-#### 1. Lancer l'audit de sécurité
+If the subagent is unavailable, do the audit **strictly** following the method and format described by `pulse-aidd agent security-auditor`, read-only.
 
-Expliquer en une phrase que l'audit est effectué en lecture seule : les fichiers restent intacts.
+#### 2. Save
 
-Lancer d'abord `pulse-aidd secrets historique` et `pulse-aidd secrets inventaire --sans-hebergeur`. Appeler ensuite l'outil Agent avec **`pulse:security-auditor`**, portée `projet`, en lui donnant la racine du projet et les sorties de ces deux commandes (noms et types seulement, aucune valeur) pour S1. L'agent lit lui-même les documents et la checklist.
+Write `docs/securite.md` from `pulse-aidd modele security/securite.md`, shown only when writing it (replaces the previous audit; the history stays in Git).
 
-Si le sous-agent est indisponible, faire l'audit en suivant **strictement** la méthode et le format décrits par `pulse-aidd agent security-auditor`, en lecture seule.
+#### 3. Present
 
-#### 2. Enregistrer
+- The overall level (🟢 / 🟠 / 🔴) and the number of blocking points.
+- For each ⛔: what a stranger could concretely do, in one sentence, then the proposed fix.
+- The ⚠️ as a short list.
+- A ⛔ on S1 (key in the code or the history, environment file tracked by Git): apply `pulse-aidd reference secrets/fuite.md` first, before any other fix.
 
-Écrire `docs/securite.md` à partir du modèle `docs/securite.md` (remplace l'audit précédent ; l'historique reste dans Git).
+#### 4. The burglar test
 
-#### 3. Présenter
+Present the sheet adapted to the project as a checklist. Go through it together, **one test at a time**: describe the test, the user does it, then gives the result (AskUserQuestion: « Protégé ✅ » / « Faille ❌ » / « J'ai besoin d'aide pour ce test »). Copy the results into `docs/securite.md`.
 
-- Le niveau global (🟢 / 🟠 / 🔴) et le nombre de points bloquants.
-- Pour chaque ⛔ : ce qu'un inconnu pourrait faire concrètement, en une phrase, puis la correction proposée.
-- Les ⚠️ en liste courte.
-- Un ⛔ en S1 (clé dans le code ou dans l'historique, fichier d'environnement suivi par Git) : appliquer en premier, avant toute autre correction, `pulse-aidd reference secrets/fuite.md`.
+#### 5. Fix
 
-Rester factuel et rassurant : trouver des failles maintenant est le but.
+Before the first code fix: `pulse-aidd qualite securite` and, with a stack pack, `pulse-aidd pile contexte implement`; fix per their instructions. Before fixing S9: start from the template `pulse-aidd modele confidentialite.md`.
 
-#### 4. Le test du cambrioleur
+Offer to fix the points in priority order (AskUserQuestion: « Corriger les points bloquants maintenant (Recommandé) » / « Tout corriger » / « Plus tard »). Explain each fix in one line. Fix access control in the code or rules file named by « Données et contrôle d'accès »; if it must also be applied by hand in the database or at the provider (admin console), guide the user step by step, from the official documentation. After a fix, redo the manual test concerned.
 
-Présenter la fiche adaptée au projet comme une liste à cocher. Proposer de la dérouler ensemble, **un test à la fois** : décrire le test, la personne le fait, puis indique le résultat (AskUserQuestion : « Protégé ✅ » / « Faille ❌ » / « J'ai besoin d'aide pour ce test »). Reporter les résultats dans `docs/securite.md`.
+End with the end-of-command block. Next step: `/pulse:review` then `/pulse:commit` if fixes were made.
 
-#### 5. Corriger
+## Examples
 
-Avant la première correction de code : `pulse-aidd qualite securite` et, avec un pack de pile, `pulse-aidd pile contexte implement` ; corriger selon leurs consignes. Avant de corriger S9 : partir du modèle `pulse-aidd modele confidentialite.md`.
+- `/pulse:security`: a security assessment of the user's app, the blocking points explained simply, then tests for them to do, one at a time.
+- `/pulse:security rapide`: a 2-minute check, without changing anything.
+- `/pulse:security entetes`: the configuration is shown before being written.
 
-Proposer de corriger les points par ordre de priorité (AskUserQuestion : « Corriger les points bloquants maintenant (Recommandé) » / « Tout corriger » / « Plus tard »). Expliquer chaque correction en une ligne. Une correction du contrôle d'accès se fait dans le code ou le fichier de règles indiqué par « Données et contrôle d'accès » ; si elle doit aussi être appliquée à la main dans la base ou chez le fournisseur (console d'administration), guider la personne pas à pas, d'après la documentation officielle. Une clé exposée : appliquer tout de suite `pulse-aidd reference secrets/fuite.md` (révocation chez le fournisseur d'abord, puis remplacement, sans que la valeur passe par la conversation). Après correction, refaire le test manuel concerné.
-
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:review` puis `/pulse:commit` si des corrections ont été faites.
-
-## Exemples
-
-- `/pulse:security` : un bilan de sécurité de votre appli, les points bloquants expliqués simplement, puis des tests à faire vous-même, un à la fois.
-- `/pulse:security rapide` : un contrôle en 2 minutes, sans rien modifier.
-- `/pulse:security entetes` : la configuration des protections du site vous est montrée avant d'être écrite.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte security`
-
-Ce contexte contient aussi « Modèle : docs/securite.md » ; chaque action charge sa référence dans le tableau « Choisir l'action ». Si ce contexte est absent, lancer `pulse-aidd contexte security` et lire sa sortie en entier, fichier enregistré compris.

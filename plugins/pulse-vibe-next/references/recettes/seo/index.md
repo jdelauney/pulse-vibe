@@ -1,71 +1,71 @@
-# Recette : seo
+# Recipe: seo
 
-> Quand l'utiliser : le site a des pages publiques à faire trouver sur Google et par les assistants IA (titres, sitemap, robots, partage, 404).
+> When to use: the site has public pages to be found on Google and by AI assistants (titles, sitemap, robots, sharing, 404).
 
-## Prérequis
+## Prerequisites
 
-- Squelette du pack, version qui contient `src/config/site.ts` et `src/lib/seo/seo.ts`. Projet créé avec une version plus ancienne : relancer `pulse-aidd pile squelette --nom "<nom du projet>"` à la racine. La commande ajoute les fichiers manquants et garde les fichiers présents ; les étapes 1 et 2 indiquent ce qui change dans `app/layout.tsx` et `app/page.tsx`.
-- Paquet de développement `schema-dts` (types schema.org, publiés par Google) : déjà dans le squelette ; sinon `npm install -D schema-dts` (dernière version ; recette vérifiée avec 2.1.0). Il sert seulement aux types (`import type`) : rien n'est ajouté au site.
-- Les textes des pages (titres, descriptions) validés dans `docs/seo.md` (`/pulse:seo textes`). En attendant : le nom et la description du projet.
-- Étapes 5 et 6 (page de détail lue en base) : `src/db/db-client.ts` (`getDb()`, type `Db`), `drizzle.config.ts` (il lit `src/db/*/*.table.ts`) et `tests/helpers/base-de-test.ts` du squelette ; `DATABASE_URL` renseignée **au moment de la construction**, avec les migrations appliquées (`npm run db:migrate`) : `generateStaticParams` et le sitemap lisent la base pendant `npm run build`.
-- Étape 4 : la recette `connexion` est faite (groupe `app/(connecte)/` et `proxy.ts` à la racine).
-- Vérifiée par la CI du pack aux dernières versions (chaîne `connexion,seo` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration (PGlite), construction. **Sauf** la page `app/(public)/realisations/[slug]/page.tsx` et le plan du site `app/sitemap.ts` de l'étape 5, qui lisent la base pendant la construction : essayés à la main avec une base PGlite (dates dans « Sources »), pas encore avec une vraie base Neon (« Points à vérifier »). Le modèle d'accueil de l'étape 2 n'est pas posé : le squelette a déjà ces métadonnées. La place du site dans Google et chez les assistants IA se constate après la mise en ligne (Search Console).
+- Pack skeleton, a version that contains `src/config/site.ts` and `src/lib/seo/seo.ts`. Project created with an older version: run `pulse-aidd pile squelette --nom "<nom du projet>"` again at the root. The command adds missing files and keeps existing ones; steps 1 and 2 show what changes in `app/layout.tsx` and `app/page.tsx`.
+- Development package `schema-dts` (schema.org types, published by Google): already in the skeleton; otherwise `npm install -D schema-dts` (latest version; recipe verified with 2.1.0). Types only (`import type`): nothing is added to the site.
+- The page texts (titles, descriptions) validated in `docs/seo.md` (`/pulse:seo textes`). Until then: the project's name and description.
+- Steps 5 and 6 (detail page read from the database): `src/db/db-client.ts` (`getDb()`, type `Db`), `drizzle.config.ts` (it reads `src/db/*/*.table.ts`) and `tests/helpers/base-de-test.ts` from the skeleton; `DATABASE_URL` filled **at build time**, with the migrations applied (`npm run db:migrate`): `generateStaticParams` and the sitemap read the database during `npm run build`.
+- Step 4: the recipe `connexion` is applied (group `app/(connecte)/` and `proxy.ts` at the root).
+- To try by hand, since they read the database during the build: the page `app/(public)/realisations/[slug]/page.tsx` and the sitemap `app/sitemap.ts` of step 5 ("Points to check"). The site's place in Google and AI assistants is observed after go-live (Search Console).
 
-## Variables d'environnement
+## Environment variables
 
-| Nom | Où | Valeur |
+| Name | Where | Value |
 |---|---|---|
-| `SITE_URL` | Vercel : **Production** seulement ; serveur ou docker : son `.env` | L'adresse officielle, sans barre finale : `https://www.mon-site.fr`. Sans elle, sur Vercel : le domaine de production fourni par Vercel; en local : `http://localhost:3000` |
+| `SITE_URL` | Vercel: **Production** only; serveur or docker: its `.env` | The official address, without trailing slash: `https://www.mon-site.fr`. Without it, on Vercel: the production domain provided by Vercel; locally: `http://localhost:3000` |
 
-Valeur non secrète. Elle est lue pendant la construction : après l'avoir changée, redéployer.
+Not a secret. It is read during the build: after changing it, redeploy.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-Le squelette contient déjà les fichiers marqués « squelette » ; les étapes 1 à 4 montrent ce qu'ils contiennent et ce qui change d'une page à l'autre. Les étapes 5 et 6 ajoutent un domaine `realisations` (exemple de contenu publié en base, à renommer selon le glossaire du projet).
+The skeleton already contains the files marked "skeleton"; steps 1 to 4 show what they contain and what changes from page to page. Steps 5 and 6 add a domain `realisations` (example of content published from the database, to rename per the project glossary).
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/config/site.ts` (squelette) | `adresseDuSite()` |
-| `src/lib/seo/seo.ts`, `src/lib/seo/__tests__/seo.test.ts` (squelette) | `metadonneesDePage()`, `partageCommun`, `imageDePartage` |
-| `src/lib/seo/politique-robots.ts`, `src/lib/seo/__tests__/politique-robots.test.ts` (squelette) | Politique des robots IA, `reglesRobots()` |
-| `src/lib/seo/donnees-structurees.ts`, `src/lib/seo/__tests__/donnees-structurees.test.ts` (squelette) | `siteWeb()`, `organisation()`, `commerceLocal()`, `filDAriane()` |
-| `src/components/shared/elements/json-ld.tsx` (squelette) | `<JsonLd>` : données structurées échappées |
-| `app/robots.ts`, `app/sitemap.ts` (squelette) | robots.txt et sitemap.xml |
-| `app/opengraph-image.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` (squelette) | Image de partage et icônes |
-| `app/layout.tsx` (modifié) | `metadataBase`, modèle de titre, carte de partage commune |
-| `app/page.tsx` (modifié) | Métadonnées de l'accueil, nom du site (`WebSite`) |
-| `app/(connecte)/layout.tsx` | Pages connectées hors de Google (si la recette `connexion` est appliquée) |
-| `app/(public)/<page>/page.tsx` (modifiés) | Métadonnées de chaque page publique |
-| `app/(public)/tarifs/__tests__/metadonnees.test.ts` | Test des métadonnées d'une page (exemple) |
-| `src/core/realisations/realisation.entity.ts` | Type `RealisationVue` et classe `Realisation` |
-| `src/db/realisations/realisation.table.ts` | Table Drizzle `realisations` |
-| `drizzle/<numéro>_<nom>.sql` | Migration générée par `npm run db:generate` |
-| `src/db/realisations/realisation.repository.ts` | Classe `DrizzleRealisationRepository` (la base arrive par le constructeur) : `trouverPubliee`, `existePubliee`, `listerPubliees` |
-| `src/features/realisations/constants/cache-tags.ts` | Étiquette de cache `realisations` |
-| `src/features/realisations/queries/lire-realisation.query.ts` | Lecture d'une réalisation en `"use cache"` |
-| `src/features/realisations/queries/lister-realisations.query.ts` | Liste des réalisations en `"use cache"` (pages générées, sitemap) |
-| `src/features/realisations/components/sections/detail-realisation.tsx` | Affichage d'une réalisation |
-| `src/features/realisations/components/containers/detail-realisation.container.tsx` | Lit la réalisation, `notFound()` si elle manque |
-| `app/(public)/realisations/[slug]/page.tsx` | Page de détail publique |
-| `app/sitemap.ts` (modifié) | Ajoute les pages fixes et les réalisations avec leur vraie date |
-| `proxy.ts` (modifié) | Vrai 404 pour un `slug` inconnu (étape 6) |
-| `src/db/realisations/__tests__/realisation.repository.test.ts` | Tests d'intégration avec PGlite |
-| `e2e/referencement.spec.ts` (squelette) | robots.txt, sitemap, vraie 404, balises de l'accueil |
-| `e2e/realisations.spec.ts` | 404 d'un `slug` inconnu (aussi pour Googlebot) et `lastmod` d'une réalisation publiée |
+| `src/config/site.ts` (skeleton) | `adresseDuSite()` |
+| `src/lib/seo/seo.ts`, `src/lib/seo/__tests__/seo.test.ts` (skeleton) | `metadonneesDePage()`, `partageCommun`, `imageDePartage` |
+| `src/lib/seo/politique-robots.ts`, `src/lib/seo/__tests__/politique-robots.test.ts` (skeleton) | AI robots policy, `reglesRobots()` |
+| `src/lib/seo/donnees-structurees.ts`, `src/lib/seo/__tests__/donnees-structurees.test.ts` (skeleton) | `siteWeb()`, `organisation()`, `commerceLocal()`, `filDAriane()` |
+| `src/components/shared/elements/json-ld.tsx` (skeleton) | `<JsonLd>`: escaped structured data |
+| `app/robots.ts`, `app/sitemap.ts` (skeleton) | robots.txt and sitemap.xml |
+| `app/opengraph-image.tsx`, `app/icon.tsx`, `app/apple-icon.tsx` (skeleton) | Sharing image and icons |
+| `app/layout.tsx` (modified) | `metadataBase`, title template, common sharing card |
+| `app/page.tsx` (modified) | Home page metadata, site name (`WebSite`) |
+| `app/(connecte)/layout.tsx` | Signed-in pages kept out of Google (if the recipe `connexion` is applied) |
+| `app/(public)/<page>/page.tsx` (modified) | Metadata of each public page |
+| `app/(public)/tarifs/__tests__/metadonnees.test.ts` | Test of a page's metadata (example) |
+| `src/core/realisations/realisation.entity.ts` | Type `RealisationVue` and class `Realisation` |
+| `src/db/realisations/realisation.table.ts` | Drizzle table `realisations` |
+| `drizzle/<numéro>_<nom>.sql` | Migration generated by `npm run db:generate` |
+| `src/db/realisations/realisation.repository.ts` | Class `DrizzleRealisationRepository` (database received through the constructor): `trouverPubliee`, `existePubliee`, `listerPubliees` |
+| `src/features/realisations/constants/cache-tags.ts` | Cache tag `realisations` |
+| `src/features/realisations/queries/lire-realisation.query.ts` | Reads one item in `"use cache"` |
+| `src/features/realisations/queries/lister-realisations.query.ts` | List of items in `"use cache"` (generated pages, sitemap) |
+| `src/features/realisations/components/sections/detail-realisation.tsx` | Display of an item |
+| `src/features/realisations/components/containers/detail-realisation.container.tsx` | Reads the item, `notFound()` if it is missing |
+| `app/(public)/realisations/[slug]/page.tsx` | Public detail page |
+| `app/sitemap.ts` (modified) | Adds the fixed pages and the items with their real date |
+| `proxy.ts` (modified) | Real 404 for an unknown `slug` (step 6) |
+| `src/db/realisations/__tests__/realisation.repository.test.ts` | Integration tests with PGlite |
+| `e2e/referencement.spec.ts` (skeleton) | robots.txt, sitemap, real 404, home page tags |
+| `e2e/realisations.spec.ts` | 404 of an unknown `slug` (also for Googlebot) and `lastmod` of a published item |
 
-## Étapes
+## Steps
 
-- Étape 1 – Le layout racine : `pulse-aidd pile recette seo etape 1`
-- Étape 2 – L'accueil : `pulse-aidd pile recette seo etape 2`
-- Étape 3 – Chaque page publique : `pulse-aidd pile recette seo etape 3`
-- Étape 4 – Les pages connectées hors de Google : `pulse-aidd pile recette seo etape 4`
-- Étape 5 – Une page de détail publique (`[slug]`) : `pulse-aidd pile recette seo etape 5`
-- Étape 6 – Un vrai 404 pour un `slug` inconnu : `pulse-aidd pile recette seo etape 6`
-- Étape 7 – Renommer une adresse publique : `pulse-aidd pile recette seo etape 7`
-- Étape 8 – La politique des robots IA : `pulse-aidd pile recette seo etape 8`
-- Étape 9 – L'image de partage et les icônes : `pulse-aidd pile recette seo etape 9`
-- Étape 10 – Vérifier : `pulse-aidd pile recette seo etape 10`
-## Scénarios Gherkin à ajouter à la spec
+- Step 1 – The root layout: `pulse-aidd pile recette seo etape 1`
+- Step 2 – The home page: `pulse-aidd pile recette seo etape 2`
+- Step 3 – Each public page: `pulse-aidd pile recette seo etape 3`
+- Step 4 – Signed-in pages out of Google: `pulse-aidd pile recette seo etape 4`
+- Step 5 – A public detail page (`[slug]`): `pulse-aidd pile recette seo etape 5`
+- Step 6 – A real 404 for an unknown `slug`: `pulse-aidd pile recette seo etape 6`
+- Step 7 – Rename a public address: `pulse-aidd pile recette seo etape 7`
+- Step 8 – The AI robots policy: `pulse-aidd pile recette seo etape 8`
+- Step 9 – The sharing image and the icons: `pulse-aidd pile recette seo etape 9`
+- Step 10 – Verify: `pulse-aidd pile recette seo etape 10`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -122,7 +122,7 @@ Fonctionnalité: Référencement des pages publiques
       Alors l'entrée de « /realisations/table-en-chene » porte une date « lastmod »
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 - [ ] **Tn – Fondations du référencement** · US-XXX
   - Objectif : le site déclare son adresse, son plan, ses robots, son image de partage et son nom
@@ -152,42 +152,29 @@ Fonctionnalité: Référencement des pages publiques
   - Tests : « Un brouillon n'est ni trouvé ni listé » (intégration PGlite, `src/db/realisations/__tests__/realisation.repository.test.ts`) ; « Une réalisation inconnue répond « introuvable », même à Googlebot » et « Le sitemap donne la date de modification d'une réalisation publiée » (bout en bout, `e2e/realisations.spec.ts`, base avec une réalisation publiée « table-en-chene »)
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette seo tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette seo tests`
+## Security points
 
-- **S6 – Affichage** : les données structurées passent par `<JsonLd>`, qui échappe `<` ; jamais `JSON.stringify` nu dans `dangerouslySetInnerHTML`.
-- **S4 – Pages réservées** : la connexion protège une page privée et `noindex` la garde hors de Google ; robots.txt est public et ne cache rien.
-- `SITE_URL` et le jeton de vérification Search Console ne sont pas des secrets ; aucune clé n'est nécessaire au référencement.
-- Le proxy de l'étape 6 lit seulement l'existence d'un contenu publié (`existePubliee`, requête légère et paramétrée) ; la décision d'accès reste dans chaque page et chaque action. `DrizzleRealisationRepository` ne renvoie jamais un contenu non publié.
+- **S6 – Display**: structured data goes only through `<JsonLd>`, which escapes `<`.
+- **S4 – Restricted pages**: sign-in protects a private page; `noindex` only keeps it out of Google (step 4).
+- `SITE_URL` and the Search Console verification token are not secrets; SEO needs no key.
+- The proxy of step 6 reads only the existence of published content; the access decision stays in each page and each action.
 
-## Pièges connus
+## Known pitfalls
 
-- **Image de partage perdue sur une page** : un `openGraph` défini par une page remplace tout celui du layout, et l'image du layout (`opengraph-image.tsx`) ne s'applique qu'à son segment. `metadonneesDePage()` reconstruit donc la carte complète, image comprise (constaté dans le code de Next.js 16.4, `metadata-resolution-primitives.js`).
-- **Adresse officielle** : rien n'est automatique ; chaque page la déclare (`chemin`).
-- **`metadataBase` absent** : les adresses relatives retombent sur `localhost`. Dans une fonction `"use cache"`, renvoyer `metadataBase` en chaîne (`toString()`), pas en `URL`.
-- **`loading.tsx` dans un segment public** : toute adresse de ce segment répond 200 avant `notFound()`, et Googlebot reçoit une « soft 404 ».
-- **`slug` inconnu** : la page répond 200 avec `noindex`, même sans `loading.tsx` (étape 6 pour un vrai 404). Seuls les robots dits « HTML limités » (Bingbot, facebookexternalhit) reçoivent un 404.
-- **`generateStaticParams` vide** : erreur de construction avec Cache Components ; renvoyer au moins une valeur.
-- **Aucune ligne publiée pendant `npm run build`** : après les migrations la table est vide, `generateStaticParams` renvoie `[]` et la construction échoue. Insérer d'abord une réalisation publiée (`publiee = true`) par l'écran d'administration du projet ou en SQL, puis construire.
-- **Base injoignable pendant `npm run build`** : sans `DATABASE_URL` valide ou sans migrations appliquées, la construction échoue (« Failed to collect page data for /realisations/[slug] »). Appliquer les migrations avant de construire.
-- **`lastModified: new Date()`** dans le sitemap : Google et Bing ignorent alors toutes les dates. Donner une vraie date de modification.
-- **`public/robots.txt`** en plus de `app/robots.ts` : deux fichiers pour la même adresse ; garder `robots.ts`.
-- **`htmlLimitedBots`** : définir cette option remplace toute la liste par défaut de Next.js. Elle est inutile quand les métadonnées des pages publiques sont prérendables.
-- **`cookies()` ou `headers()` dans `generateMetadata`** d'une page publique : métadonnées envoyées en fin de page pour Googlebot et les robots IA.
-- **Types `schema-dts`** : un type comme `Organization` inclut aussi une chaîne ; dans un test, vérifier l'objet entier (`toMatchObject`) plutôt qu'une propriété.
+- **Metadata, 404, sitemap, robots.txt**: stack sheet, § 8 (`pulse-aidd pile reference fiche.md`).
+- **No published row during `npm run build`**: after the migrations the table is empty, `generateStaticParams` returns `[]` and the build fails. First insert a published item (`publiee = true`) through the project's administration screen or in SQL, then build.
+- **`schema-dts` types**: a type such as `Organization` also includes a string; in a test, check the whole object (`toMatchObject`) rather than a property.
 
 ## Sources
 
-- Next.js 16.4, documentation embarquée : `01-app/03-api-reference/04-functions/generate-metadata.md` (`metadataBase`, `title.template`, fusion, métadonnées en streaming) ; `03-file-conventions/01-metadata/robots.md`, `sitemap.md`, `opengraph-image.md`, `app-icons.md` ; `02-guides/json-ld.md` (échappement de `<`, `schema-dts`) ; `02-guides/streaming.md` (statuts) ; `03-file-conventions/dynamic-routes.md` (Cache Components et `generateStaticParams`) ; `03-file-conventions/loading.md` (« Status codes ») ; `05-config/01-next-config-js/htmlLimitedBots.md`
-- Code de Next.js 16.4 : `dist/lib/metadata/metadata-resolution-primitives.js` (`mergeStaticMetadata`)
-- Google Search Central (dates dans la référence du cœur « Référencement : les règles ») ; `schema-dts` 2.1.0 (npm, 2026-10-02)
-- Essais du 2026-10-07 (squelette construit, `next start`) : `/robots.txt` 200 avec `Sitemap:` complet ; `/sitemap.xml` 200 ; adresse inconnue à la racine 404 ; `/a-propos` avec titre « À propos | Nom », canonique et `og:image` complètes ; `(connecte)` : `noindex, nofollow` ; `[slug]` inconnu : 200 + `noindex` pour un navigateur, Googlebot et OAI-SearchBot, 404 pour Bingbot et facebookexternalhit ; avec le proxy de l'étape 6 : 404 pour tous ; `slug` publié après la construction (lecture asynchrone en `"use cache"`) : titre et canonique dans `<head>` pour Googlebot. `pulse-aidd seo http://localhost:3000 --ia` : aucun Critique ni Haute.
-- Essai du 2026-10-08 (version construite, base PGlite avec une réalisation publiée et un brouillon) : les 16 tests de `e2e/realisations.spec.ts` et `referencement.spec.ts` passent (ordinateur et téléphone).
-- Essai du 2026-10-08 (projet avec `connexion` et `liste`, base PGlite) : construction réussie avec `generateStaticParams` et sitemap lus en base ; `/realisations/table-en-chene` 200 (titre « Table en chêne | Essai », canonique) ; `/realisations/inconnu` et le brouillon 404, y compris avec l'en-tête Googlebot ; `/sitemap.xml` avec `lastmod` de la réalisation ; `/compte` sans session renvoyé vers `/connexion` ; `pulse-aidd pile seo-code` : aucun Critique ni Haute.
+- Next.js 16.4, bundled documentation: `01-app/03-api-reference/04-functions/generate-metadata.md` (`metadataBase`, `title.template`, merging, streaming metadata); `03-file-conventions/01-metadata/robots.md`, `sitemap.md`, `opengraph-image.md`, `app-icons.md`; `02-guides/json-ld.md` (escaping `<`, `schema-dts`); `02-guides/streaming.md` (statuses); `03-file-conventions/dynamic-routes.md` (Cache Components and `generateStaticParams`); `03-file-conventions/loading.md` ("Status codes"); `05-config/01-next-config-js/htmlLimitedBots.md`
+- Next.js 16.4 code: `dist/lib/metadata/metadata-resolution-primitives.js` (`mergeStaticMetadata`)
+- Google Search Central (dates in the core reference "SEO: the rules"); `schema-dts` 2.1.0 (npm, 2026-10-02)
 
-## Points à vérifier
+## Points to check
 
-- Les étapes 5 et 6 avec une vraie base Neon (durée de la requête d'existence dans le proxy) : essayées avec PGlite seulement.
-- `generateStaticParams` qui lit la base pendant la construction : les variables doivent exister au moment de construire (c'est le cas chez Vercel ; en CI, prévoir une base de test ou une valeur d'exemple).
-- La canonique envoyée en fin de `<body>` (métadonnées en streaming) : prise en compte par Google non tranchée ; d'où des métadonnées prérendables.
-- Le test unitaire d'une page qui importe `metadata` depuis `page.tsx` : essayé sur une page sans composant client (Vitest, Biome et types passent) ; une page qui importe un composant client n'a pas été essayée.
+- Steps 5 and 6 with a real Neon database (duration of the existence query in the proxy): tried with PGlite only.
+- `generateStaticParams` reading the database during the build: the variables must exist at build time (true on Vercel; in CI, plan a test database or an example value).
+- The canonical sent at the end of `<body>` (streaming metadata): whether Google takes it into account is unsettled; hence prerenderable metadata.
+- The unit test of a page that imports `metadata` from `page.tsx`: tried on a page without a client component (Vitest, Biome and types pass); a page that imports a client component was not tried.

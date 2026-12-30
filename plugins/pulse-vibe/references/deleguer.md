@@ -1,26 +1,41 @@
-# Déléguer une tâche à `pulse:implementer`
+# Delegate to the implementer
 
-Utilisé par `/pulse:spirc` et `/pulse:implement`. Chaque délégation passe par l'agent nommé (`pulse:implementer`, `pulse:reviewer`, `pulse:verifier`…), qui part d'un contexte neuf, plutôt que par une copie de la conversation (fork), qui en emporterait tout le contexte. L'agent lit lui-même `docs/technical.md`, `docs/design.md`, la maquette citée et les règles du plugin : le message porte seulement ce qui est propre à la tâche.
+Delegate a task to the named agent `pulse:implementer` (fresh context), never to a copy of the conversation (fork). It reads `docs/technical.md`, `docs/design.md`, the cited mockup and the plugin's rules itself: send only what is specific to the task.
 
-## Le message
+## Group each transition
 
-- la tâche (identifiant, titre, objectif), ses fichiers concernés, le fichier modèle s'il existe (son style est à suivre), les critères d'acceptation complets de la tâche, repris du fichier de l'US, et ce que la conception technique du plan dit de cette tâche ;
-- le chemin de la spec de l'US (même dossier que le plan) et, pour chaque écran de la tâche, sa ligne « Présentation » ;
-- les cas limites de la tâche (section « Cas limites et états à couvrir » du plan) ;
-- pour un écran maquetté : le chemin de `retenue/`, les zones de la maquette que la tâche réalise et la consigne de les reproduire (`pulse-aidd reference fidelite-maquette.md` § 3) ;
-- la carte de la tâche : `pulse-aidd carte <US-XXX> <Tn>`, recopiée telle quelle (une fois par tâche, reprise pour le reviewer) ;
-- les familles de qualité de la tâche : `clean-code`, plus `composants` et `experience` (interface), `securite` (point d'entrée serveur, action, route, base), `organisation` (fichier ou dossier créé) ;
-- les conventions et pièges de la mémoire du projet (`aidd_docs/memory/technical.md`) et les mots du glossaire utiles à la tâche ;
-- en rythme rapide : « tests essentiels » (référence « Tests automatiques », § 2 bis) ;
-- avec les tests d'abord : les fichiers de test, l'interface attendue et la consigne des tests figés (étape 4 de « Tests d'abord », `pulse-aidd reference tests-dabord.md`) ;
-- pour un dossier à part où la session n'est pas entrée (série) : « Dossier de travail : `<chemin absolu>` » en première ligne ;
-- pour une correction : la liste des constats ou des erreurs à corriger, et les familles de qualité qu'ils concernent.
+Send each line as **one** message, Agent included, calls in this order. Settle a failure before using the next results.
 
-## Au retour
+| Transition | One message |
+|---|---|
+| Start | `carte`, every Read the delegation needs; then plan `[~]`, `realisation etape`, first agent |
+| Red confirmed | `git add <tests>`, `tests-figes figer`, `realisation etape`, `pulse:implementer` |
+| Implementer back | `git status --short`, `pulse:test-runner` |
+| Green | `realisation etape`, `pulse:reviewer`, `pulse:verifier` |
+| Findings | every cited passage, `modele revue.md` if absent |
+| Tests to correct | `tests-figes liberer`, `pulse:test-writer`; then `git add`, `figer`, next agent |
+| Examined | report, plan, `realisation etape`, `avant-commit --sans-textes`, `menage`, `verifier-plan --apres` |
+| Committed | `tests-figes liberer`, then "Start" of the next task |
 
-- **Bloqué** sur une question de besoin : la poser à la personne, puis relancer l'agent avec la réponse.
-- **Bloqué** sur une action manuelle (schéma dans la console du fournisseur, compte à créer, variable chez l'hébergeur, clé à écrire dans le fichier local) : guider la personne pas à pas (règle commune 20), puis relancer.
-- **Bloqué – décision nécessaire** : présenter le choix en langage courant, avec ses options et leurs conséquences (AskUserQuestion) ; noter la réponse dans « Ajouts proposés par Pulse » du plan, puis relancer l'agent avec elle.
-- En mode autonome, ces trois cas suivent « Questions en attente » de `/pulse:spirc`.
-- **Terminé** : lire son rapport et la liste des fichiers changés (`git status --short`). Laisser le détail des changements au relecteur : ouvrir `git diff` seulement pour trancher un point du rapport. Une tâche maquettée passe ensuite le contrôle de la maquette (`fidelite-maquette.md` § 3), même en rythme rapide. L'appelant traite les points « À signaler » : une idée hors périmètre va dans « En attente » de `docs/prd.md` ; un secret à inventer se génère avec `pulse-aidd secrets generer <NOM>`, avec l'accord de la personne.
-- Avec un pack de pile, pour confronter un constat Basse à une règle du pack : `pulse-aidd pile reference fiche.md`.
+## The message
+
+- the task (identifier, title, goal), the files concerned, the model file if there is one (style to follow), its complete acceptance criteria, copied from the US, and what the plan's « Conception technique » says about this task;
+- the path of the US's spec and, for each screen of the task, its « Présentation » line;
+- the task's edge cases (« Cas limites et états à couvrir » section of the plan);
+- for a mocked-up screen: the path of `retenue/`, the mockup zones the task implements and the instruction to reproduce them (`pulse-aidd reference fidelite-maquette.md#3`);
+- the task's map: `pulse-aidd carte <US-XXX> <Tn>`, copied verbatim (once per task, reused for the reviewer);
+- the task's quality families: `clean-code`, plus `composants` and `experience` (interface), `securite` (server entry point, action, route, database), `organisation` (file or folder created);
+- the conventions and pitfalls from the project memory (`aidd_docs/memory/technical.md`) and the glossary words useful to the task;
+- at fast pace: the "essential tests" instruction (reference "Automated tests", § 2 bis);
+- with tests first: the test files, the expected interface and the frozen-tests instruction ("Tests first", step 4);
+- for a separate folder the session has not entered (series): « Dossier de travail : `<chemin absolu>` » as the first line;
+- for a fix: the findings or errors to fix, and the quality families they concern.
+
+## On return
+
+- **Bloqué** on a need: ask the user, then rerun with the answer.
+- **Bloqué** on a manual action (provider's console, account, host variable, key in the local file): guide the user step by step (common rule 20), then rerun.
+- **Bloqué – décision nécessaire**: present the choice in everyday French, options and consequences (AskUserQuestion); write the answer in « Ajouts proposés par Pulse » of the plan, then rerun the agent with it.
+- Autonomous mode: all three follow "Pending questions" of `/pulse:spirc`.
+- **Terminé**: read its report and the changed files (`git status --short`); open `git diff` only to settle a point of the report. A mocked-up task then passes the mockup check (`fidelite-maquette.md` § 3), even at fast pace. « À signaler »: an out-of-scope idea goes to « En attente » of `docs/prd.md`; a secret to invent is generated with `pulse-aidd secrets generer <NOM>`, with the user's agreement.
+- With a stack pack, to check a Basse finding against a pack rule: `pulse-aidd pile reference fiche.md`.

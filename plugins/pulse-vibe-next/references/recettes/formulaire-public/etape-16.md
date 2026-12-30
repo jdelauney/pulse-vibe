@@ -1,6 +1,6 @@
-### 16. La CSP autorise Turnstile
+### 16. The CSP allows Turnstile
 
-Le widget charge un script et s'affiche dans un cadre venant de `https://challenges.cloudflare.com`. Dans l'objet `sources` de `next.config.ts`, remplacer :
+The widget loads a script and displays in a frame from `https://challenges.cloudflare.com`. In the `sources` object of `next.config.ts`, replace:
 
 <!-- remplacer: next.config.ts -->
 ```ts
@@ -13,7 +13,7 @@ Le widget charge un script et s'affiche dans un cadre venant de `https://challen
   ],
 ```
 
-Puis ajouter, après `"connect-src"` :
+Then add, after `"connect-src"`:
 
 <!-- ajout: next.config.ts après: "connect-src": ["'self'"], -->
 ```ts
@@ -21,5 +21,5 @@ Puis ajouter, après `"connect-src"` :
   "frame-src": ["https://challenges.cloudflare.com"],
 ```
 
-Sans ces deux lignes, le widget reste vide et la console du navigateur affiche « Refused to load the script ».
+Without these two lines, the widget stays empty and the browser console shows « Refused to load the script ».
 

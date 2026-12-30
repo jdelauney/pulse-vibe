@@ -1,56 +1,56 @@
-# Recette : double-authentification
+# Recipe: double-authentification
 
-> Quand l'utiliser : un code à 6 chiffres reçu par e-mail s'ajoute au mot de passe ; chacun l'active dans « Mon compte ».
+> When to use: a 6-digit code received by email is added to the password; each user activates it in « Mon compte ».
 
-## Prérequis
+## Prerequisites
 
-- Recettes `connexion`, `envoi-email` et `email` appliquées : `creerAuth` avec son `envoyeur` (un `EnvoyeurEmail` de `envoi-email`), `EmailsCompte`, `utilisateurConnecte()` (avec `email`), « Mon compte » de la recette `email` (sections `aria-labelledby`), Mailpit et les aides Playwright `e2e/aides/connexion.ts` (recette `email`) et `e2e/aides/mailpit.ts` (recette `envoi-email`).
-- Aucun paquet nouveau : le plugin `twoFactor` est inclus dans `better-auth` (`better-auth/plugins/two-factor` ; recette vérifiée avec better-auth 1.7.25).
-- Recette `limite` conseillée : elle borne les essais de code et les renvois (étape 7 de `limite`).
-- Vérifiée par la CI du pack aux dernières versions (chaîne `connexion,envoi-email,email,double-authentification` de `verifier-recettes.js`) : contrôles, types, tests unitaires et d'intégration, construction. Le test de bout en bout (`e2e/double-authentification.spec.ts`, avec Mailpit) se lance à la main.
+- Recipes `connexion`, `envoi-email` and `email` applied: `creerAuth` with its `envoyeur` (an `EnvoyeurEmail` from `envoi-email`), `EmailsCompte`, `utilisateurConnecte()` (with `email`), « Mon compte » from the `email` recipe (`aria-labelledby` sections), Mailpit and the Playwright helpers `e2e/aides/connexion.ts` (`email` recipe) and `e2e/aides/mailpit.ts` (`envoi-email` recipe).
+- No new package: the `twoFactor` plugin is included in `better-auth` (`better-auth/plugins/two-factor`; recipe checked with better-auth 1.7.25).
+- Run the end-to-end test (`e2e/double-authentification.spec.ts`, with Mailpit) by hand: the pack's CI does not.
+- `limite` recipe recommended: it bounds code attempts and resends (step 7 of `limite`).
 
-## Variables d'environnement
+## Environment variables
 
-Aucune nouvelle variable : le code part par le serveur d'e-mail de la recette `envoi-email`.
+No new variable: the code goes through the `envoi-email` recipe's mail server.
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/db/compte/auth.table.ts` (modifié), `drizzle/<numéro>_<nom>.sql` | Colonne `two_factor_enabled` et table `two_factor` du plugin, et leur migration |
-| `src/adapters/auth/auth.adapter.ts` (modifié) | Plugin `twoFactor` : code à 6 chiffres par e-mail, 5 minutes, 5 essais, gardé haché ; ses chemins HTTP fermés |
-| `src/core/compte/emails-compte.rules.ts` (modifié) | `codeDeConnexion` : le code dans le corps, jamais dans l'objet |
-| `src/features/compte/queries/utilisateur-connecte.query.ts` (modifié) | `doubleAuthentification` : l'état du réglage |
-| `src/features/compte/schemas/compte.schema.ts` (modifié) | `schemaCodeConnexion`, `schemaReglageDoubleAuthentification` |
-| `src/features/compte/actions/connecter.action.ts` (modifié) | Envoie le code et mène à `/connexion/code` quand la double authentification est active |
-| `src/features/compte/actions/verifier-code.action.ts`, `renvoyer-code.action.ts` | Actions `verifierCode` et `renvoyerCode` |
-| `src/features/compte/actions/activer-double-authentification.action.ts`, `desactiver-double-authentification.action.ts` | Actions `activerDoubleAuthentification` et `desactiverDoubleAuthentification` (mot de passe demandé) |
-| `src/features/compte/components/sections/formulaire-code.tsx`, `containers/code-connexion.container.tsx` | Saisie du code et renvoi |
-| `src/features/compte/components/sections/formulaire-double-authentification.tsx`, `containers/double-authentification.container.tsx` | Le réglage dans « Mon compte » |
-| `src/features/compte/components/containers/compte.container.tsx` (modifié) | Section « Double authentification » |
-| `app/(public)/connexion/code/page.tsx` | Page « Code de connexion » |
-| `src/core/compte/__tests__/code-de-connexion.rules.test.ts`, `src/adapters/auth/__tests__/auth-double-authentification.test.ts` | Tests unitaire et d'intégration |
-| `e2e/double-authentification.spec.ts` | Parcours de bout en bout (Mailpit) |
+| `src/db/compte/auth.table.ts` (modified), `drizzle/<numéro>_<nom>.sql` | The plugin's `two_factor_enabled` column and `two_factor` table, and their migration |
+| `src/adapters/auth/auth.adapter.ts` (modified) | `twoFactor` plugin: 6-digit code by email, 5 minutes, 5 attempts, stored hashed; its HTTP paths closed |
+| `src/core/compte/emails-compte.rules.ts` (modified) | `codeDeConnexion`: the code in the body, never in the subject |
+| `src/features/compte/queries/utilisateur-connecte.query.ts` (modified) | `doubleAuthentification`: the setting's state |
+| `src/features/compte/schemas/compte.schema.ts` (modified) | `schemaCodeConnexion`, `schemaReglageDoubleAuthentification` |
+| `src/features/compte/actions/connecter.action.ts` (modified) | Sends the code and leads to `/connexion/code` when two-factor authentication is active |
+| `src/features/compte/actions/verifier-code.action.ts`, `renvoyer-code.action.ts` | Actions `verifierCode` and `renvoyerCode` |
+| `src/features/compte/actions/activer-double-authentification.action.ts`, `desactiver-double-authentification.action.ts` | Actions `activerDoubleAuthentification` and `desactiverDoubleAuthentification` (password asked) |
+| `src/features/compte/components/sections/formulaire-code.tsx`, `containers/code-connexion.container.tsx` | Code entry and resend |
+| `src/features/compte/components/sections/formulaire-double-authentification.tsx`, `containers/double-authentification.container.tsx` | The setting in « Mon compte » |
+| `src/features/compte/components/containers/compte.container.tsx` (modified) | « Double authentification » section |
+| `app/(public)/connexion/code/page.tsx` | « Code de connexion » page |
+| `src/core/compte/__tests__/code-de-connexion.rules.test.ts`, `src/adapters/auth/__tests__/auth-double-authentification.test.ts` | Unit and integration tests |
+| `e2e/double-authentification.spec.ts` | End-to-end journey (Mailpit) |
 
-## Étapes
+## Steps
 
-Le parcours une fois la recette en place :
+The journey once the recipe is in place:
 
-1. Dans « Mon compte », Camille saisit son mot de passe et active la double authentification.
-2. À sa connexion suivante, le mot de passe ne suffit plus : better-auth n'ouvre pas de session, pose un cookie `two_factor` (10 minutes) et l'action `connecter` envoie un code à 6 chiffres par e-mail. La page « Code de connexion » s'affiche.
-3. Camille saisit le code (valable 5 minutes, 5 essais) : la session s'ouvre, « Mon compte » s'affiche. Code perdu ou expiré : « Renvoyer le code ».
-4. Pour désactiver, elle saisit son mot de passe dans « Mon compte ».
+1. In « Mon compte », Camille enters her password and activates two-factor authentication.
+2. At her next sign-in, the password is no longer enough: better-auth opens no session, sets a `two_factor` cookie (10 minutes) and the `connecter` action emails a 6-digit code. The « Code de connexion » page appears.
+3. Camille enters the code (valid 5 minutes, 5 attempts): the session opens, « Mon compte » appears. Code lost or expired: « Renvoyer le code ».
+4. To deactivate, she enters her password in « Mon compte ».
 
-- Étape 1 – Les tables : `pulse-aidd pile recette double-authentification etape 1`
-- Étape 2 – better-auth : `pulse-aidd pile recette double-authentification etape 2`
-- Étape 3 – L'e-mail du code : `pulse-aidd pile recette double-authentification etape 3`
-- Étape 4 – La session et les schémas : `pulse-aidd pile recette double-authentification etape 4`
-- Étape 5 – Les actions : `pulse-aidd pile recette double-authentification etape 5`
-- Étape 6 – Les formulaires : sections et containers : `pulse-aidd pile recette double-authentification etape 6`
-- Étape 7 – La page du code et « Mon compte » : `pulse-aidd pile recette double-authentification etape 7`
-- Étape 8 – Essayer en local : `pulse-aidd pile recette double-authentification etape 8`
-- Étape 9 – Mettre en ligne : `pulse-aidd pile recette double-authentification etape 9`
-## Scénarios Gherkin à ajouter à la spec
+- Step 1 – The tables: `pulse-aidd pile recette double-authentification etape 1`
+- Step 2 – better-auth: `pulse-aidd pile recette double-authentification etape 2`
+- Step 3 – The code email: `pulse-aidd pile recette double-authentification etape 3`
+- Step 4 – The session and the schemas: `pulse-aidd pile recette double-authentification etape 4`
+- Step 5 – The actions: `pulse-aidd pile recette double-authentification etape 5`
+- Step 6 – The forms: sections and containers: `pulse-aidd pile recette double-authentification etape 6`
+- Step 7 – The code page and « Mon compte »: `pulse-aidd pile recette double-authentification etape 7`
+- Step 8 – Try locally: `pulse-aidd pile recette double-authentification etape 8`
+- Step 9 – Go live: `pulse-aidd pile recette double-authentification etape 9`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -100,7 +100,7 @@ Fonctionnalité: Double authentification
       Et la double authentification reste désactivée
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 > US terminée quand : une personne active la double authentification, se connecte avec le code reçu par e-mail, et la désactive avec son mot de passe.
 
@@ -124,29 +124,29 @@ Fonctionnalité: Double authentification
   - Tests : « Camille se connecte avec le code reçu » (bout en bout)
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette double-authentification tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette double-authentification tests`
+## Security points
 
-- **S4 – Session** : avec la double authentification active, aucune session ne s'ouvre au mot de passe seul ; le cookie `two_factor` (signé, 10 minutes) désigne seulement la connexion en attente du code.
-- **S5 – Validation des entrées** : le code passe par `schemaCodeConnexion` (6 chiffres) dans l'action ; les chemins HTTP `/two-factor/…` sont fermés (`disabledPaths`) ; le test des chemins ouverts de la recette `connexion` le vérifie.
-- **Code** : 6 chiffres tirés au hasard, valable 5 minutes, 5 essais, gardé haché dans la base (`storeOTP: "hashed"`) ; dans le corps de l'e-mail seulement, jamais dans son objet (visible sur un écran verrouillé). Activer et désactiver demandent le mot de passe.
-- **S9 – Journaux** : un code refusé est journalisé avec son motif et l'identifiant de la requête, jamais le code ni l'adresse.
-- **S10 – Abus** : sans la recette `limite`, rien ne borne les renvois de code. Avec elle : par adresse IP, 5 codes par minute et 3 renvois par 10 minutes ; par compte, 5 réglages par minute et 10 essais de code par quart d'heure. Cette dernière limite est nécessaire : better-auth ne bloque pas le compte pour un code envoyé par e-mail, et chaque renvoi redonne 5 essais.
-- **Limite connue** : le code part à l'adresse du compte. Quelqu'un qui lit déjà la boîte e-mail de la personne peut aussi changer son mot de passe (« mot de passe oublié ») ; la double authentification protège d'abord contre un mot de passe deviné ou réutilisé ailleurs.
+- **S4 – Session**: with two-factor authentication active, no session opens on the password alone; the `two_factor` cookie (signed, 10 minutes) only designates the sign-in awaiting its code.
+- **S5 – Input validation**: the code goes through `schemaCodeConnexion` (6 digits) in the action; the HTTP paths `/two-factor/…` are closed (`disabledPaths`); the open paths test of the `connexion` recipe checks it.
+- **Code**: 6 random digits, valid 5 minutes, 5 attempts, stored hashed in the database (`storeOTP: "hashed"`); in the email body only, never in its subject. Activating and deactivating ask for the password.
+- **S9 – Logs**: a refused code is logged with its reason and the request id, never the code or the address.
+- **S10 – Abuse**: without the `limite` recipe, nothing bounds code resends, each giving 5 more attempts: its per-account limit is necessary (step 2). Thresholds: `limite`.
+- **Known limit**: the code goes to the account's address. Someone who already reads the user's mailbox can also change their password (« mot de passe oublié »); two-factor authentication mainly protects against a guessed or reused password.
 
-## Pièges connus
+## Known pitfalls
 
-- **Page « Code de connexion » avec « Le temps de connexion est dépassé »** : le cookie `two_factor` dure 10 minutes. Reprendre depuis la page de connexion.
-- **Code jamais reçu** : Mailpit éteint en local, ou serveur d'e-mail en panne en ligne (better-auth journalise « Failed to send two-factor OTP »). « Renvoyer le code » en envoie un nouveau.
-- **`authClient.twoFactor.*` répond 404** : ces chemins sont fermés par `disabledPaths`. Passer par les actions `verifierCode`, `renvoyerCode`, `activerDoubleAuthentification` et `desactiverDoubleAuthentification`.
-- **Langues** : avec la recette `langues`, la page du code va sous `app/[locale]/(public)/connexion/code/`.
+- **« Code de connexion » page showing « Le temps de connexion est dépassé »**: the `two_factor` cookie lasts 10 minutes. Start again from the sign-in page.
+- **Code never received**: Mailpit stopped locally, or mail server down online (better-auth logs "Failed to send two-factor OTP"). « Renvoyer le code » sends a new one.
+- **`authClient.twoFactor.*` answers 404**: `disabledPaths` closes these paths. Use the actions `verifierCode`, `renvoyerCode`, `activerDoubleAuthentification` and `desactiverDoubleAuthentification`.
+- **Languages**: with the `langues` recipe, the code page goes under `app/[locale]/(public)/connexion/code/`.
 
 ## Sources
 
-- better-auth 1.7.25, code du paquet (lu le 2026-11-16) : `dist/plugins/two-factor/index.mjs` (`enableTwoFactor` avec `method: "otp"`, `disableTwoFactor`, crochet après `/sign-in/email` qui supprime la session et pose le cookie `two_factor`, `twoFactorCookieMaxAge`) ; `dist/plugins/two-factor/otp/index.mjs` (`otpOptions` : `period` en minutes, `digits`, `allowedAttempts`, `storeOTP`, `sendOTP` envoyé par `runInBackgroundOrAwait`) ; `dist/plugins/two-factor/verify-two-factor.mjs` ; `dist/plugins/two-factor/error-code.mjs` (codes d'erreur) ; tables : `npx auth@1.7.25 generate` avec le plugin
+- better-auth 1.7.25, package code (read on 2026-11-16): `dist/plugins/two-factor/index.mjs` (`enableTwoFactor` with `method: "otp"`, `disableTwoFactor`, hook after `/sign-in/email` that deletes the session and sets the `two_factor` cookie, `twoFactorCookieMaxAge`); `dist/plugins/two-factor/otp/index.mjs` (`otpOptions`: `period` in minutes, `digits`, `allowedAttempts`, `storeOTP`, `sendOTP` sent by `runInBackgroundOrAwait`); `dist/plugins/two-factor/verify-two-factor.mjs`; `dist/plugins/two-factor/error-code.mjs` (error codes); tables: `npx auth@1.7.25 generate` with the plugin
 - https://www.better-auth.com/docs/plugins/2fa
 
-## Points à vérifier
+## Points to check
 
-- Le parcours de bout en bout avec le vrai serveur d'e-mail d'un fournisseur : délai de réception du code.
-- La lecture du cookie `two_factor` par `enTetesDeSession()` dans l'action `connecter`, juste après sa pose : couverte par le test de bout en bout (Mailpit), à rejouer à chaque version majeure de Next.js.
+- The end-to-end journey with a provider's real mail server: delay before the code arrives.
+- Reading the `two_factor` cookie with `enTetesDeSession()` in the `connecter` action, right after it is set: replay the end-to-end test (Mailpit) at each major Next.js version.

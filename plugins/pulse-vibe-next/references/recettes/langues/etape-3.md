@@ -1,4 +1,4 @@
-### 3. Les liens et redirections qui gardent la langue
+### 3. Links and redirects that keep the language
 
 <!-- fichier: src/lib/i18n/navigation.ts -->
 ```ts

@@ -1,6 +1,6 @@
-### 12. Le renvoi rapide vers la connexion (`proxy.ts`)
+### 12. The quick redirect to sign-in (`proxy.ts`)
 
-`proxy.ts` se place à la racine du projet, à côté d'`app/`.
+`proxy.ts` goes at the project root, next to `app/`.
 
 <!-- fichier: proxy.ts -->
 ```ts
@@ -23,13 +23,13 @@ export const config = {
 };
 ```
 
-`getSessionCookie` regarde seulement si le cookie existe (il reconnaît aussi le préfixe `__Secure-` de la production). Il ne le valide pas : la vraie vérification reste dans `utilisateurConnecte()` et `actionConnectee`.
+`getSessionCookie` only checks that the cookie exists (it also recognizes the production `__Secure-` prefix). It does not validate it: the real check stays in `utilisateurConnecte()` and `actionConnectee`.
 
-Si la recette `langues` est appliquée, ajouter l'adresse d'une page connectée à `PAGES_CONNECTEES`, sans `/:path*`, et non au `matcher` (étape 10 de `langues`).
+For each signed-in page created later, add its address to the `matcher` (`"/factures/:path*"`). If the `langues` or `csp-stricte` recipe is applied: add it to `PAGES_CONNECTEES` instead, without `/:path*`.
 
-Le test `request.method === "GET"` laisse passer les actions. Une Server Action envoie un POST à l'adresse de la page : redirigée par le proxy, elle s'arrêterait sans aucun message (essai fait : réponse 307, formulaire muet).
+Keep the `request.method === "GET"` test: a Server Action sends a POST to the page address; redirected by the proxy, it would stop without any message. It thus reaches `actionConnectee`, which answers « Connexion requise ».
 
-Les réponses des pages connectées et de la route de better-auth dépendent de la session : dans `next.config.ts`, ajouter leurs adresses à `cheminsPrives` (aucun cache ne les garde) :
+The responses of signed-in pages and of the better-auth route depend on the session: in `next.config.ts`, add their addresses to `cheminsPrives` (no cache keeps them):
 
 <!-- ajout: next.config.ts après: const cheminsPrives: string[] = [ -->
 ```ts
@@ -38,5 +38,5 @@ Les réponses des pages connectées et de la route de better-auth dépendent de 
   "/api/auth/:path*",
 ```
 
-Pour chaque page connectée créée ensuite, ajouter aussi son adresse à `cheminsPrives`.
+For each signed-in page created later, also add its address to `cheminsPrives`.
 

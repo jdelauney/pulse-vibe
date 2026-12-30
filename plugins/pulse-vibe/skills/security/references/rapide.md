@@ -1,53 +1,52 @@
-# Contrôle rapide de sécurité (`/pulse:security rapide`)
+# Quick security check (`/pulse:security rapide`)
 
-Lecture seule. Durée visée : 2 minutes. C'est un aperçu : l'audit complet (`/pulse:security`) reste la référence.
+Read-only, about 2 minutes: an overview, the full audit (`/pulse:security`) remains the reference.
 
-Avant de commencer, lire « Pile retenue », « Commandes du projet », « Données et contrôle d'accès » et « Secrets et variables d'environnement » de `docs/technical.md`. Si ce fichier n'existe pas, observer le projet (fichiers de configuration, dépendances déclarées) et s'en tenir à ce qui s'y voit. Réaliser chaque contrôle avec les outils de la pile retenue, chaque commande vérifiée dans leur documentation officielle.
+Before starting, read « Pile retenue », « Commandes du projet », « Données et contrôle d'accès » and « Secrets et variables d'environnement » of `docs/technical.md`. If this file does not exist, observe the project (configuration files, declared dependencies) and keep to what is visible there. Use the tools of the chosen stack, each command verified in their official documentation.
 
-Chaque contrôle donne un statut : ✅ bon · ⚠️ à améliorer · ⛔ à corriger tout de suite · — non concerné (par exemple pas de serveur, pas de base, pas de comptes).
+Each check gives a status: ✅ good · ⚠️ to improve · ⛔ to fix right away · — not applicable (for example no server, no database, no accounts).
 
-## 1. Dépendances
+## 1. Dependencies
 
-- Intention : des bibliothèques exemptes de faille connue grave, chacune avec une version fixée.
-- Si la pile a un outil d'audit des vulnérabilités (voir sa documentation), le lancer en excluant si possible les dépendances de développement → nombre de vulnérabilités par gravité. ⛔ si critique ou élevée. Correction proposée : la mise à jour ciblée recommandée par l'outil ; une correction forcée qui change de version majeure seulement avec l'accord de la personne (elle peut casser l'appli).
-- Le fichier de verrouillage des versions, si l'outil en produit un, est versionné. ⚠️ sinon.
-- Bibliothèques chargées depuis une adresse externe : chaque adresse fixe une version. ⚠️ si « dernière version » ou sans version.
+- If the stack has a vulnerability audit tool (see its documentation), run it, excluding development dependencies if possible → number of vulnerabilities by severity. ⛔ if critical or high. Proposed fix: the targeted update recommended by the tool; a forced fix that changes the major version only with the user's approval (it can break the app).
+- The version lock file, if the tool produces one, is versioned. ⚠️ otherwise.
+- Libraries loaded from an external address: each address pins a version. ⚠️ if "latest version" or unversioned.
 
-## 2. Fichiers sensibles
+## 2. Sensitive files
 
-- `git ls-files | grep -E "(^|/)\.env($|\.)" | grep -v -E "\.env\.(example|sample|template)$"` → ⛔ si un fichier d'environnement est suivi par Git. Si la pile utilise un autre nom de fichier d'environnement (voir « Secrets et variables d'environnement »), le chercher aussi.
-- `.gitignore` contient le fichier d'environnement local et ses variantes, et idéalement `*.pem`, `*.key`. ⚠️ sinon.
-- `git ls-files | grep -E "\.(pem|key|p12|pfx)$"` → ⛔ si trouvé.
+- `git ls-files | grep -E "(^|/)\.env($|\.)" | grep -v -E "\.env\.(example|sample|template)$"` → ⛔ if an environment file is tracked by Git. If the stack uses another environment file name (see « Secrets et variables d'environnement »), look for it too.
+- `.gitignore` contains the local environment file and its variants, and ideally `*.pem`, `*.key`. ⚠️ otherwise.
+- `git ls-files | grep -E "\.(pem|key|p12|pfx)$"` → ⛔ if found.
 
-## 3. Secrets dans le code
+## 3. Secrets in the code
 
-- `pulse-aidd verifier` (formats de clés de nombreux fournisseurs, mots de passe dans une adresse de base de données…). ⛔ au moindre résultat.
-- Variables exposées au client : si la pile a une convention qui rend une variable visible côté client (préfixe, fichier de configuration publique ; voir sa documentation), chercher celles dont le nom évoque un secret, par exemple `git grep -n -o -E "<préfixe public>[A-Z_]*(SECRET|SERVICE|PRIVATE|PASSWORD)"` (`-o` : le nom seul, sans la valeur). ⛔ si trouvé.
-- Recherche de motifs dans le code client : `git grep -n -i -o -E "secret|private.?key|password\s*[:=]"` (`-o` : le mot trouvé et sa ligne, sans la valeur), puis examiner chaque ligne indiquée. ⛔ si une vraie valeur secrète part au client : la désigner par son fichier et sa ligne, sans recopier la valeur, et appliquer tout de suite `pulse-aidd reference secrets/fuite.md`.
+- `pulse-aidd verifier` (key formats of many providers, passwords in a database address…). ⛔ on any result.
+- Variables exposed to the client: if the stack has a convention that makes a variable visible client-side (prefix, public configuration file; see its documentation), look for those whose name suggests a secret, for example `git grep -n -o -E "<préfixe public>[A-Z_]*(SECRET|SERVICE|PRIVATE|PASSWORD)"` (`-o`: the name alone, without the value). ⛔ if found.
+- Pattern search in the client code: `git grep -n -i -o -E "secret|private.?key|password\s*[:=]"` (`-o`: the word found and its line, without the value), then examine each line listed. ⛔ if a real secret value goes to the client: refer to it by its file and line, without copying the value, and apply `pulse-aidd reference secrets/fuite.md` at once.
 
-## 4. Validation des saisies
+## 4. Input validation
 
-- Intention : chaque entrée est contrôlée côté serveur (types, longueurs, formats, liste blanche de champs), en plus de l'interface.
-- Sans serveur (données restées sur l'appareil) : les formulaires ont des contrôles dans l'interface (obligatoire, longueur maximale, type).
-- Avec serveur : lister chaque point d'entrée serveur réellement présent et vérifier qu'il valide son entrée ; vérifier les contraintes de la base (non nul, vérification, longueur) si le schéma est dans le dépôt. ⚠️ par point d'entrée ou table sans validation.
+- Each input is checked server-side (types, lengths, formats, field allowlist), in addition to the interface.
+- Without a server (data kept on the device): the forms have checks in the interface (required, maximum length, type).
+- With a server: list each server entry point actually present and check that it validates its input; check the database constraints (not null, check, length) if the schema is in the repository. ⚠️ per entry point or table without validation.
 
-## 5. En-têtes de sécurité
+## 5. Security headers
 
-- Trouver où la pile retenue configure les en-têtes (configuration du serveur, de l'hébergeur ou du framework, selon sa documentation et « Hébergement et mise en ligne »).
-- Attendus : `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options` (ou `frame-ancestors` dans la CSP), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. ⚠️ par en-tête manquant → proposer `/pulse:security entetes`.
-- Si le site est en ligne : `pulse-aidd sonder <adresse> --entetes` confirme ce qui est réellement envoyé.
+- Find where the chosen stack configures the headers (server, host or framework configuration, per its documentation and « Hébergement et mise en ligne »).
+- Expected: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options` (or `frame-ancestors` in the CSP), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. ⚠️ per missing header → suggest `/pulse:security entetes`.
+- If the site is online: `pulse-aidd sonder <adresse> --entetes` confirms what is actually sent.
 
-## 6. Connexion et droits
+## 6. Sign-in and rights
 
-- Sans comptes ni données partagées : —.
-- Sinon : le contrôle d'accès décrit dans « Données et contrôle d'accès » est vérifié côté serveur ou par des règles au niveau de la base, pour chaque table ou collection ; des règles restreintes sur les données privées, jamais « tout le monde peut tout faire » ; pages et actions d'administration protégées côté serveur (masquer un bouton vient seulement en complément). ⛔ sinon.
+- Without accounts or shared data: —.
+- Otherwise: the access control described in « Données et contrôle d'accès » is checked server-side or by database-level rules, for each table or collection; restricted rules on private data, never "everyone can do everything"; admin pages and actions protected server-side (hiding a button is only a complement). ⛔ otherwise.
 
-## 7. Limitation des appels (rate limiting)
+## 7. Rate limiting
 
-- Concerné seulement si un point d'entrée **coûte** ou **expose** : envoi d'email, IA, paiement, connexion, formulaire public.
-- `git grep -n -i -E "rate.?limit|ratelimit|too.?many.?requests|429"` dans le code serveur, ou réglage équivalent chez l'hébergeur ou le service. ⚠️ par point d'entrée concerné sans limitation (voir la référence de qualité « sécurité du code », `pulse-aidd qualite securite`).
+- Applies only if an entry point **costs** or **exposes**: email sending, AI, payment, sign-in, public form.
+- `git grep -n -i -E "rate.?limit|ratelimit|too.?many.?requests|429"` in the server code, or an equivalent setting at the host or service. ⚠️ per entry point concerned without limiting (see the "Code security" quality reference, `pulse-aidd qualite securite`).
 
-## Rapport (à afficher, ne pas écrire de fichier)
+## Report (display it, do not write a file)
 
 ```
 🛡️ Contrôle rapide – <projet> (pile : <résumé de « Pile retenue »>) – <date>
@@ -67,4 +66,4 @@ Score : <n>/10   (10 − 2 par ⛔ − 1 par ⚠️, minimum 0)
 ⚠️ À améliorer : …
 ```
 
-Puis proposer : corriger les ⛔ maintenant (Recommandé), `/pulse:security entetes` si des en-têtes manquent, ou l'audit complet `/pulse:security`.
+Then suggest: fixing the ⛔ now (« Recommandé »), `/pulse:security entetes` if headers are missing, or the full audit `/pulse:security`.

@@ -5,147 +5,110 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte ui) Bash(pulse-aidd etape ui --sans-communes) Bash(pulse-aidd agent designer) Bash(pulse-aidd agent ui-critic) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd comparer *) Bash(pulse-aidd identite *) Bash(pulse-aidd brandkit *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile police *) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd maquettes verifier *) Bash(pulse-aidd maquettes capturer *) Bash(pulse-aidd ecran mesurer *) Bash(pulse-aidd textes verifier *) Bash(pulse-aidd contraste *) Bash(start "" *.html) Bash(open *.html) Bash(xdg-open *.html) Read Glob Grep Bash(pulse-aidd travail-fini) Write(aidd_docs/tasks/in-progress.md) Edit(aidd_docs/tasks/in-progress.md) Write(docs/design.md) Edit(docs/design.md) Write(docs/design/**) Edit(docs/design/**) Edit(aidd_docs/tasks/**) Bash(pulse-aidd copies)
 ---
 
-# /pulse:ui – L'interface
+# /pulse:ui – The interface
 
-## Objectif
+## Goal
 
-Aider la personne à **voir** et choisir l'apparence de son outil, puis à la soigner. Phrase à dire : « On choisit une apparence en la regardant, plutôt qu'en lisant des codes couleur. »
+Help the user **see** and choose the look of their tool, then polish it. Say: « On choisit une apparence en la regardant, plutôt qu'en lisant des codes couleur. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte ui` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte ui` and read its whole output, saved file included) throughout the command. After a compaction, then run `pulse-aidd etape ui --sans-communes` (all its sections apply; each output in full, saved file included) and, before the current step, the references of the action: identite, `pulse-aidd reference ui/registres.md` with `ui/identite.md ui/regles-ui.md`; maquettes, `pulse-aidd reference ui/maquettes.md`; fixing a mockup and polish, `pulse-aidd reference ui/regles-ui.md` and `pulse-aidd reference ui/anti-patterns.md` (the "blacklist").
 
-Les références de design se chargent à l'étape qui les cite (`pulse-aidd reference ui/<fichier>`, `pulse-aidd modele ui/<fichier>`) ; la « liste noire » désigne `ui/anti-patterns.md`. Les agents `pulse:designer` et `pulse:ui-critic` chargent eux-mêmes les leurs. Après un compactage, recharger d'abord les règles avec `pulse-aidd contexte ui`, puis les consignes entières de cette commande avec `pulse-aidd etape ui --sans-communes` (toutes ses sections s'appliquent), chaque sortie lue en entier, fichier enregistré compris ; ensuite, avant l'étape en cours, les références de l'action qui ne sont plus dans la conversation : identite, `pulse-aidd reference ui/registres.md` et `pulse-aidd reference ui/regles-ui.md` ; correction d'une maquette et polish, `pulse-aidd reference ui/regles-ui.md` et `pulse-aidd reference ui/anti-patterns.md`.
+HTML mockups are a **visual reference**, independent of the stack: the code later translates them into the technology of `docs/technical.md`. The retained brandkit (`docs/design/identite/retenue/brandkit.json`, colors in OKLCH) feeds mockups and theme (`pulse-aidd brandkit css`). Design every interface for the phone, then for the desktop. `/pulse:ui` leaves the code untouched, except `polish` and, with the user's agreement, "Translate into the code" of `identite`.
 
+## Context
 
-Les maquettes HTML sont une **référence visuelle**, indépendante de la pile : le code les traduit ensuite dans la technologie de `docs/technical.md`. Le brandkit retenu (`docs/design/identite/retenue/brandkit.json`, couleurs en OKLCH) alimente maquettes et thème (`pulse-aidd brandkit css`). Concevoir toute interface pour le téléphone, puis pour l'ordinateur. `/pulse:ui` laisse le code intact, sauf `polish` et, avec l'accord de la personne, « Traduire dans le code » d'`identite`.
+Requested action: `$ARGUMENTS`
 
-**Noms des dossiers** : `d<n>-<slug>` pour une direction d'identité, `v<n>-<slug>` pour une variante de maquette (`<n>` = 1, 2, 3…). `<slug>` est tiré de la thèse : minuscules, sans accent, mots séparés par des tirets, 30 caractères au plus. `<spec>` est le nom commun de l'US et de sa spec, `US-XXX-<nom>`, tel qu'il existe réellement dans `aidd_docs/tasks/<epic>/`. `<dossier>` = `docs/design/identite` ou `docs/design/maquettes/<spec>` (les seuls que le rangement accepte). **Avant de générer un nouveau lot** : `pulse-aidd comparer <dossier> --ranger` (les dossiers `d*` ou `v*` déjà présents partent dans `alternatives/`, ignoré par la comparaison) ; numéroter les nouveaux dossiers à partir de `prochain`. **Hybride** : dossier `d<n+1>-hybride-<slug>` (identité) ou `v<n+1>-hybride-<slug>` (maquettes), thèse « Hybride : <ce qui vient de quelle proposition> » ; passer à l'agent les chemins des propositions sources, puis retenir le dossier hybride. **Retenir le choix** : `pulse-aidd comparer <dossier> --retenir <variante>` (`--mobile <variante>` pour un mobile pris d'une autre variante) : le choix est copié dans `retenue/` ; l'ancien `retenue/`, les autres variantes et `comparer.html` sont rangés.
+### Choose the action
 
-## Contexte
+| Action | When |
+|---|---|
+| `identite` | Create the visual identity, or revise it |
+| `maquettes <US-XXX>` | A US spec describes screens: see several versions and choose |
+| `audit [cible ou adresse]` | An interface exists: find what is wrong, read-only |
+| `polish [cible]` | Apply the visual and text fixes of an audit |
+| (empty) | Unsure where to start: "Without argument" |
 
-Action demandée : `$ARGUMENTS`
+## Role
 
-### Choisir l'action
+This command runs the interview, has the user choose and writes the documents. It launches two agents, which load their own references:
+- `pulse:designer`: generates an identity direction (board) or a mockup variant, one agent per proposal, and assembles a hybrid;
+- `pulse:ui-critic`: critiques the retained mockup (`maquette` mode) or audits the existing interface (`code` mode), read-only.
 
-| Action | Quand | Section |
-|---|---|---|
-| `identite` | Créer l'identité visuelle, ou la revoir | « identite » |
-| `maquettes <US-XXX>` | La spec d'une US décrit des écrans : en voir plusieurs versions et choisir | « maquettes » |
-| `audit [cible ou adresse]` | Une interface existe : relever ce qui cloche, en lecture seule | « audit » |
-| `polish [cible]` | Appliquer les corrections visuelles et de texte d'un audit | « polish » |
-| (vide) | Hésiter sur le point de départ | « Sans argument » |
+## Process
 
-## Rôle
+### Proposals: generate, compare, retain (`identite` and `maquettes`)
 
-Cette commande mène l'entretien, fait choisir la personne et écrit les documents. Elle lance deux agents :
-- `pulse:designer` : génère une direction d'identité (planche) ou une variante de maquette, un agent par proposition, et assemble un hybride ;
-- `pulse:ui-critic` : critique la maquette retenue (mode maquette) ou audite l'interface existante (mode code), en lecture seule.
+- **Folder names**: `<dossier>/d<n>-<slug>` for an identity direction, `v<n>-<slug>` for a mockup variant (`<n>` = 1, 2, 3…). `<slug>` comes from the thesis: lowercase, no accents, words separated by hyphens, 30 characters at most. `<dossier>` = `docs/design/identite` or `docs/design/maquettes/<spec>` (the only ones the filing accepts); `<spec>` = `US-XXX-<nom>`, the common name of the US and its spec as it really exists in `aidd_docs/tasks/<epic>/`.
+- **Before generating a new batch**, if Glob shows a `d*` or `v*` folder in `<dossier>` (none: number from 1): `pulse-aidd comparer <dossier> --ranger` (these folders move to `alternatives/`, ignored by the comparison); number the new folders from `prochain`.
+- **Launch the generation agents**: one `pulse:designer` subagent per variant **in parallel** (several Agent calls in the same message). Delegation message: type, thesis, axes of difference, output folder, screens to cover, paths of `docs/design.md` and the retained brandkit (or provisional direction), of `docs/design/coquille.html`, `docs/design/references/`, `docs/prd.md` and `docs/brief.md` (if they exist), of the spec and `docs/user-stories.md` (mockups; if they exist) and of `aidd_docs/memory/glossary.md`. Without available subagents: run `pulse-aidd agent designer`, read its instructions and produce the variants yourself, one by one. Each agent returns 3 lines (Thèse / Ce qui la distingue / Fichiers): keep them for the comparison.
+- **Compare**: `pulse-aidd comparer <dossier>`, then open the displayed file ("Open a page"). If the command fails (no variant), say so and rerun the missing generation.
+- **Hybrid**: assembled by a `pulse:designer` agent, folder `d<n+1>-hybride-<slug>` or `v<n+1>-hybride-<slug>`, thesis « Hybride : <ce qui vient de quelle proposition> »; pass it the paths of the source proposals, then retain the hybrid folder.
+- **Retain the choice**: `pulse-aidd comparer <dossier> --retenir <variante>` (`--mobile <variante>` for a mobile taken from another variant): the choice is copied into `retenue/`; the old `retenue/`, the other variants and `comparer.html` are filed away.
 
-**Lancer les agents de génération** (`identite` et `maquettes`) : lancer **en parallèle** un sous-agent `pulse:designer` par variante (plusieurs appels Agent dans le même message). Message de délégation : type, thèse, axes de différence, dossier de sortie, écrans à couvrir, chemins de `docs/design.md` et du brandkit retenu (ou direction provisoire), de `docs/design/coquille.html`, `docs/design/references/`, `docs/prd.md` et `docs/brief.md` (s'ils existent), de la spec et de `docs/user-stories.md` (maquettes ; s'ils existent) et de `aidd_docs/memory/glossary.md`. Sans sous-agents disponibles : lancer `pulse-aidd agent designer`, lire ses consignes et produire les variantes soi-même, une par une. Chaque agent rend 3 lignes (Thèse / Ce qui la distingue / Fichiers) : les garder pour la comparaison.
+### Without argument
 
-## Processus
-
-**Comparer** : lancer `pulse-aidd comparer <dossier>`, puis ouvrir le fichier affiché (section « Ouvrir une page »). Si la commande échoue (aucune variante), le dire et relancer la génération manquante.
-
-### Sans argument
-
-1. Lire `docs/`, `docs/design.md`, les specs (`aidd_docs/tasks/*/SPEC-US-*.md`), `docs/design/maquettes/`. Chercher du code d'interface à l'emplacement indiqué par « Organisation des fichiers » de `docs/technical.md`, sinon dans le code existant (Glob, Grep).
-2. Recommander une action (AskUserQuestion, la recommandée en premier) :
-   - pas de `docs/design.md` → `identite` ;
-   - une spec avec des écrans et sans dossier `docs/design/maquettes/<spec>/` → `maquettes <US-XXX de cette spec>` ;
-   - du code d'interface → `audit`.
-3. Attendre la réponse, puis suivre la section de l'action choisie.
+1. Read `docs/`, `docs/design.md`, the specs (`aidd_docs/tasks/*/SPEC-US-*.md`), `docs/design/maquettes/`. Look for interface code at the location given by « Organisation des fichiers » in `docs/technical.md`, otherwise in the existing code (Glob, Grep).
+2. Recommend an action (AskUserQuestion, the recommended one first):
+   - no `docs/design.md` → `identite`;
+   - a spec with screens and no `docs/design/maquettes/<spec>/` folder → `maquettes <US-XXX de cette spec>`;
+   - interface code → `audit`.
+3. Wait for the answer, then follow the section of the chosen action.
 
 ### identite
 
-#### Prérequis
+#### Prerequisites
 
-- `docs/prd.md` est nécessaire. S'il manque : proposer `/pulse:prd` et s'arrêter.
-- Lire `docs/brief.md`, `aidd_docs/memory/` et le glossaire s'ils existent.
-- Si `docs/design.md` existe : demander « Le revoir » / « Le garder ». « Le garder » termine la commande. « Le revoir » : appliquer la règle « Noms des dossiers » (`--ranger` avant le lot ; l'ancien `retenue/` est rangé par `--retenir` au moment du choix).
+- `docs/prd.md` is required. If missing: suggest `/pulse:prd` and stop.
+- Read `docs/brief.md`, `aidd_docs/memory/` and the glossary if they exist.
+- If `docs/design.md` exists: ask « Le revoir » / « Le garder ». « Le garder » ends the command.
 
-#### Déroulé
+#### Steps
 
-1. **Ce que l'on sait déjà.** Au début de cette étape, charger `pulse-aidd reference ui/registres.md ui/entretien.md ui/regles-ui.md`. Déduire des documents le public, les écrans probables et l'hypothèse de registre. Affirmer cette hypothèse puis la faire confirmer, par exemple : « Votre outil sert à *utiliser*, pas à *convaincre* : je pars sur le registre outil, d'accord ? ». Si le projet contient déjà une interface : lancer `pulse-aidd identite extraire <dossier du code d'interface>`, montrer ce qui a été relevé (couleurs, polices, rayons, avec leurs fichiers) et demander s'il faut les **garder comme base** ou **repartir de zéro**. Si une charte est déjà en ligne : en relever les valeurs avec `pulse-aidd identite site <adresse>`, puis poser la même question. Base gardée : seules les valeurs relevées, ou fournies par la personne (charte, logo), entrent dans les directions ; une valeur « non trouvée » se demande à la personne.
-2. **Entretien** · Follow `ui/entretien.md` before choosing directions. If absent after a restart, load `pulse-aidd reference ui/entretien.md` first. Keep questions and choices in French.
-3. **Directions.** Charger `pulse-aidd reference ui/directions.md`. D'après l'entretien, recommander une famille et une alternative (« Choisir une famille »), en une phrase chacune. Construire 2 ou 3 directions, chacune sur sa propre idée (« Partir d'une idée » : la proposer soi-même, sans question de plus), servie par une famille et un style cités dans sa thèse ; au moins 2 axes diffèrent parmi couleur, typographie, densité, forme, ambiance claire / sombre. Écrire chaque thèse en une phrase et la passer au « Test d'échange ». Montrer le plan en 3 lignes, puis lancer les agents de génération (type `planche`), un par direction, dossier `docs/design/identite/d<n>-<slug>/`. Chaque agent écrit `brandkit.json` et `note.md` ; `pulse-aidd brandkit planche` en tire `planche.html`.
-4. **Comparer.** Lancer `pulse-aidd comparer docs/design/identite`, ouvrir `comparer.html` (section « Ouvrir une page »), expliquer chaque thèse en une ligne. Avant de demander le choix, écrire `aidd_docs/tasks/in-progress.md` (règle commune 16) : les directions proposées et leurs dossiers ; l'effacer avec `pulse-aidd travail-fini` une fois le choix fait (étape de `/pulse:nouveau` : le réécrire plutôt pour cette commande, à son étape suivante).
-5. **Choisir dans le chat** : une direction ; un hybride (un agent `pulse:designer` assemble la planche hybride, dossier `d<n+1>-hybride-<slug>`) ; ou « aucune, … » (retour à l'étape 3 avec la nouvelle consigne). `pulse-aidd brandkit planche` a déjà mesuré les contrastes de chaque planche.
-6. **Écrire.**
-   - Retenir la planche choisie (ou l'hybride) : `pulse-aidd comparer docs/design/identite --retenir <direction>`. Son `brandkit.json` devient celui du projet.
-   - Écrire `docs/design.md` à partir du modèle, affiché au moment de l'écrire (`pulse-aidd modele ui/design.md`) : **toutes** les sections remplies ; écrire « sans objet » quand une section ne s'applique pas ; sections 6 à 8 : sortie de `pulse-aidd brandkit resume`.
-   - Montrer un résumé en 5 lignes et demander « Valider » / « Modifier quelque chose ». Pour modifier : éditer le brandkit retenu, relancer `pulse-aidd brandkit planche` sur son dossier, refaire les sections 6 à 8.
-   - **Traduire dans le code** : si le squelette de la pile est en place (« Mise en place » de `docs/technical.md` faite), proposer « Appliquer cette identité au code maintenant (Recommandé) » / « Plus tard ». Si la personne accepte : lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite composants` (chaque sortie lue en entier), écrire les valeurs de `pulse-aidd brandkit css` dans le fichier du thème de la pile retenue (consignes du pack de pile s'il y en a un, sinon documentation officielle de la technologie), remplir la section « Dans le code » de `docs/design.md`, lancer les contrôles automatiques de « Commandes du projet », puis demander à la personne de regarder la page de départ dans son navigateur. Sans squelette : écrire « à créer à la mise en place » dans « Dans le code » ; `/pulse:tech` appliquera le thème après le squelette.
-   - Si l'identité est traduite dans le code, proposer le contrôle `couleurs-variables` selon `pulse-aidd reference controles-proposes.md` ; le fichier des variables est celui que donne le contexte du pack, sinon celui où l'identité vient d'être traduite.
-   - Proposer `/pulse:memory retenir` pour le registre et la stratégie de couleur.
-
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:us` si `docs/user-stories.md` n'existe pas encore ; sinon `/pulse:spec <US-XXX>`, ou `/pulse:ui maquettes <US-XXX>` si une spec avec des écrans existe déjà.
+At the start of this step, in the same message as the documents of "Prerequisites", `docs/technical.md` and Glob `docs/design/**`, run `pulse-aidd reference ui/registres.md ui/identite.md ui/entretien.md ui/regles-ui.md ui/directions.md`, then follow the steps of "The visual identity".
 
 ### maquettes
 
-#### Prérequis
+#### Prerequisites
 
-- La spec de l'US désignée existe (`aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md`). Argument absent ou introuvable : lister les specs et demander.
-- Si `docs/design.md` manque, demander : « Définir l'identité d'abord (Recommandé) » / « Continuer avec une direction provisoire ». Avec une direction provisoire, la décrire dans le message de délégation et le signaler dans chaque `note.md`.
+- The spec of the designated US exists (`aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md`). Argument missing or not found: list the specs and ask.
+- If `docs/design.md` is missing, ask: « Définir l'identité d'abord (Recommandé) » / « Continuer avec une direction provisoire ». With a provisional direction, describe it in the delegation message and flag it in each `note.md`.
 
-#### Déroulé
+#### Steps
 
-1. **Écrans.** Lire la section « Ce que l'utilisateur voit et fait » de la spec (« Écrans » dans une spec plus ancienne). Faire choisir les écrans à maquetter (AskUserQuestion multiSelect, le parcours principal recommandé), **3 écrans au plus** par passage. En vitrine, dire à la personne qu'elle peut déposer ses images dans `docs/design/images/`, et que chaque image absente aura un emplacement à remplacer. Si `docs/design/maquettes/<spec>/` existe déjà : « Compléter avec d'autres écrans » / « Refaire » / « Garder ».
-   - « Garder » termine la commande : bloc de fin, prochaine étape `/pulse:plan <US-XXX>`.
-   - « Refaire » : l'ancien `retenue/` reste en place jusqu'au nouveau choix, que `--retenir` range.
-   - « Compléter » : à l'étape 7, ajouter les nouveaux écrans dans `retenue/` sous les noms `desktop-<k>.html` et `mobile-<k>.html` (k = 2, 3…) au lieu de `--retenir`, puis ranger les variantes avec `--ranger` ; le `note.md` de `retenue/` indique quels écrans chaque fichier couvre.
-2. **Plan des variantes.** N variantes : 3 par défaut, 2 à 4 si la personne le demande. Chacune a une thèse et une différence d'organisation ou d'interaction (navigation, ordre des informations, mode de saisie, densité). Montrer le plan en 3 lignes, puis générer aussitôt, sans demander d'accord.
-3. **Générer** : lancer les agents de génération (type `maquette`), un par variante, dossier `docs/design/maquettes/<spec>/v<n>-<slug>/`. Chacun écrit `mobile.html`, puis `desktop.html`, et `note.md`, avec les variables du brandkit, en respectant `docs/design.md` et la liste noire, avec des données fictives réalistes (glossaire, US) et les états clés de chaque écran montrés (vide, chargement, erreur).
-4. **Contrôler la différence.** Si deux variantes diffèrent seulement par le style, le dire et proposer : « Régénérer celle-ci avec une autre thèse (Recommandé) » / « Garder ainsi ».
-5. **Comparer.** Lancer `pulse-aidd comparer docs/design/maquettes/<spec>`, ouvrir la page, expliquer chaque thèse en une ligne. Dire que la page permet aussi de répondre : « Ça me va » / « À revoir », une remarque, puis « Copier ma réponse ».
-6. **Choisir dans le chat** : une variante pour les deux formats ; « desktop = a, mobile = b » ; un hybride (un agent `pulse:designer` assemble, dossier `v<n+1>-hybride-<slug>`) ; ou « aucune, … » (retour à l'étape 2). Pour un nouveau tour : générer le mélange retenu et 2 variantes proches, en gardant tel quel ce qui est validé.
-7. **Enregistrer.**
-   - Retenir le choix : `pulse-aidd comparer docs/design/maquettes/<spec> --retenir <variante>` ; pour « desktop = a, mobile = b » : `--retenir a --mobile b`.
-   - Mettre à jour le `note.md` de `retenue/` au moment de l'enregistrer, d'après le modèle `pulse-aidd modele ui/maquette-note.md` (d'où vient chaque partie).
-   - La spec reste telle quelle : le plan retrouve la maquette retenue à cet emplacement et la cite dans sa conception technique (si le plan existe déjà, y ajouter la ligne « Maquette », avec l'accord de la personne).
-   - **Coquille** : la créer ou la compléter selon `pulse-aidd reference ui/coquille.md` § 2.
-   - Laisser le commit à une étape ultérieure.
-8. **Critiquer.** Proposer « Critiquer la maquette retenue (Recommandé) » / « Passer au plan ». Pour critiquer :
-   - Suivre `pulse-aidd reference ui/critique-maquette.md` : captures, `pulse:ui-critic` en **mode maquette** et juges à l'aveugle ; rapport dans `docs/design/maquettes/<spec>/retenue/critique.md` (après « Compléter », dans `critique-<k>.md`, avec le même `<k>` que les nouveaux écrans).
-   - Montrer le verdict, la note sur 50 et les corrections rapides.
-   - Faire choisir les constats à corriger : montrer la liste numérotée, puis proposer (AskUserQuestion) « Les 🔴 et les corrections rapides (Recommandé) » / « Tous les constats » / « Je donne les numéros » (réponse libre). Proposer `/pulse:refine` pour les constats renvoyés (ils changent la spec).
-   - Avant de corriger, charger `pulse-aidd reference ui/regles-ui.md` et `pulse-aidd reference ui/anti-patterns.md`, puis corriger le HTML de `retenue/` en respectant `docs/design.md`, la liste noire et les consignes du pack pour les maquettes. Dans le rapport, marquer ✅ les constats corrigés et ↪️ laissé les autres ; noter les changements dans `note.md`.
-   - Ouvrir `retenue/mobile.html` (section « Ouvrir une page ») pour que la personne regarde le résultat.
-
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:plan <US-XXX>`.
+At the start of this step, in the same message as reading the spec, run `pulse-aidd reference ui/maquettes.md`, then follow the steps of "The mockups of a US".
 
 ### audit
 
-Cible : un écran, une adresse, un fichier, un dossier, ou toute l'interface (vide = toute l'interface, à l'emplacement indiqué par « Organisation des fichiers » de `docs/technical.md`, sinon le code existant). Vérifier d'abord que la cible existe (Glob, Grep) ; sinon, lister ce qui existe et demander.
+Target: a screen, an address, a file, a folder, or the whole interface (empty = the whole interface, at the location given by « Organisation des fichiers » in `docs/technical.md`, otherwise the existing code). Target not found (Glob, Grep): list what exists and ask.
 
-1. **Regarder l'écran réel.** Dire en une phrase que l'audit se fait en lecture seule. Charger `pulse-aidd reference ui/audit-ecran.md` et suivre ses § 1 à 5 : écrans et adresse, captures de l'application en marche, `pulse:ui-critic` et deux juges à l'aveugle, note, rapport dans `docs/design/audits/` (modèle à afficher seulement avant de l'écrire : `pulse-aidd modele ui/revue-ui.md`).
-2. **Présenter** l'essentiel en 5 lignes : le verdict, la note sur 50, les 🔴, les corrections rapides.
+1. **Look at the real screen.** Say in one sentence that the audit is read-only. Load `pulse-aidd reference ui/audit-ecran.md` and follow its § 1 to 5: screens and address, screenshots of the running application, `pulse:ui-critic` and two blind judges, score, report in `docs/design/audits/` (template to display only before writing it: `pulse-aidd modele ui/revue-ui.md`).
+2. **Present** the essentials in 5 lines: the verdict, the score out of 50, the 🔴, the quick fixes.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:ui polish` ; `/pulse:refine` pour un constat qui change le besoin ou le parcours ; `/pulse:fix` pour un comportement cassé.
+Finish with the end-of-command block. Next step: `/pulse:ui polish`; `/pulse:refine` for a finding that changes the need or the path; `/pulse:fix` for broken behavior.
 
 ### polish
 
-1. **Partir du rapport** `docs/design/audits/ui-*.md` le plus récent qui couvre la cible. S'il n'y en a pas, suivre d'abord la section « audit ».
-2. **Trier.** Retenir les constats **purement visuels ou de texte** (hors logique métier, données et contrôle d'accès). Renvoyer les autres vers `/pulse:refine` (besoin ou parcours) ou `/pulse:fix` (comportement cassé), en le disant.
-3. **Faire choisir.** Montrer la liste numérotée, puis proposer (AskUserQuestion) « Les 🔴 et les corrections rapides (Recommandé) » / « Tous les constats » / « Je donne les numéros » (réponse libre).
-4. **Appliquer** par petits lots. Avant d'écrire du code, charger `pulse-aidd reference ui/regles-ui.md` et `pulse-aidd reference ui/anti-patterns.md`, puis lancer `pulse-aidd qualite clean-code`, `pulse-aidd qualite composants` et `pulse-aidd qualite experience` (chaque sortie lue en entier), et appliquer ces règles, avec les consignes du pack de pile pour `polish` s'il y en a un. Respecter la pile retenue (`docs/technical.md`), `docs/design.md` et la maquette retenue. Lancer ensuite les contrôles automatiques de « Commandes du projet » (sauter ceux qui valent « aucune »).
-5. **Vérifier.** Si l'écran a été regardé pendant l'audit : le mesurer à nouveau (`pulse-aidd reference ui/audit-ecran.md` § 6). Demander à la personne de vérifier dans son navigateur. Marquer les constats corrigés (✅) dans le rapport.
+1. **Start from the report**: the most recent `docs/design/audits/ui-*.md` covering the target. If there is none, follow the "audit" section first.
+2. **Sort.** Keep the **purely visual or text** findings (outside business logic, data and access control). Send the others to `/pulse:refine` (need or path) or `/pulse:fix` (broken behavior), and say so.
+3. **Have the user choose** the findings to fix: show the numbered list, then offer (AskUserQuestion) « Les 🔴 et les corrections rapides (Recommandé) » / « Tous les constats » / « Je donne les numéros » (free answer).
+4. **Apply** in small batches. Before writing code, load `pulse-aidd reference ui/regles-ui.md ui/anti-patterns.md`, `pulse-aidd qualite clean-code`, `pulse-aidd qualite composants` and `pulse-aidd qualite experience` (one call each, same message, read in full), and apply them, with the stack pack's instructions for `polish` if there is one. Follow the chosen stack (`docs/technical.md`), `docs/design.md` and the retained mockup. Then run the automatic checks of « Commandes du projet ».
+5. **Verify.** If the screen was looked at during the audit: measure it again (`pulse-aidd reference ui/audit-ecran.md` § 6). Ask the user to check in their browser. Mark the fixed findings (✅) in the report.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : `/pulse:commit`.
+Finish with the end-of-command block. Next step: `/pulse:commit`.
 
-### Ouvrir une page
+### Open a page
 
-Ouvrir le fichier affiché par `pulse-aidd comparer` (« Page de comparaison : <chemin> ») selon `pulse-aidd reference ouvrir-page.md`.
+Open the displayed file (« Page de comparaison : <chemin> ») per `pulse-aidd reference ouvrir-page.md`, loaded in the message of the first `pulse-aidd comparer`.
 
-## Exemples
+## Examples
 
-- `/pulse:ui identite` : quelques questions sur votre outil, puis 2 ou 3 apparences à comparer dans votre navigateur ; vous choisissez, et `docs/design.md` est écrit.
-- `/pulse:ui maquettes US-003` : 3 versions des écrans de cette user story, téléphone et ordinateur ; vous gardez celle qui vous plaît.
-- `/pulse:ui audit` : un rapport de ce qui cloche dans l'interface, sans rien modifier ; `/pulse:ui polish` applique ensuite les corrections que vous choisissez.
+- `/pulse:ui identite`: a few questions about the tool, then 2 or 3 looks to compare in the browser; the user chooses, and `docs/design.md` is written.
+- `/pulse:ui maquettes US-003`: 3 versions of this user story's screens, phone and desktop; the user keeps the one they like.
+- `/pulse:ui audit`: a report of what is wrong in the interface, changing nothing; `/pulse:ui polish` then applies the fixes the user chooses.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte ui`
-
-Si ce contexte est absent, lancer `pulse-aidd contexte ui` et lire sa sortie en entier, fichier enregistré compris.

@@ -2,81 +2,92 @@
 description: Concevoir comment réaliser la spec d'une user story (pile, données, écrans, sécurité, fichiers), puis la découper en petites tâches ordonnées, chacune testable à l'écran (une spec = un plan, rangé à côté de sa spec), écrit une fois validé avec vous
 argument-hint: "<US-XXX [US-YYY…] | chemin de la spec>"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte plan) Bash(pulse-aidd contexte plan --partie *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd impact *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Read Glob Grep Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Write(docs/lexique.md) Edit(docs/lexique.md) Edit(docs/prd.md) Bash(pulse-aidd travail-fini)
+allowed-tools: Bash(pulse-aidd contexte plan) Bash(pulse-aidd contexte plan --partie *) Bash(pulse-aidd dossier *) Bash(pulse-aidd reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd guide) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd impact *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Read Glob Grep Write(aidd_docs/tasks/**) Edit(aidd_docs/tasks/**) Write(docs/lexique.md) Edit(docs/lexique.md) Edit(docs/prd.md) Bash(pulse-aidd travail-fini)
 ---
 
-# /pulse:plan – Le plan de réalisation
+# /pulse:plan – The implementation plan
 
-## Objectif
+## Goal
 
-Produire `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md`, à côté de la spec `SPEC-US-XXX-<nom>.md` : la **conception technique** (comment réaliser ce que la spec demande) et la liste ordonnée des tâches qui réalisent cette spec (**une spec = un plan**), qui sert aussi de **tableau de suivi des tâches** (`[ ]` à faire, `[~]` en cours, `[x]` terminé). Expliquer en une phrase : « On avance par petites tâches que vous pouvez tester une par une : l'IA se trompe moins, et vous gardez le contrôle. »
+Produce `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md`, next to the spec `SPEC-US-XXX-<nom>.md`: the **technical design** (how to build what the spec asks), then the ordered tasks that build this spec (**one spec = one plan**), which also serve as the **task tracking board** (`[ ]` to do, `[~]` in progress, `[x]` done). Explain in one sentence: « On avance par petites tâches que vous pouvez tester une par une : l'IA se trompe moins, et vous gardez le contrôle. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte plan` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte plan` and read its whole output, saved file included) throughout the command.
 
-### Règles de découpage
+### Splitting rules
 
-Appliquer les « Règles de découpage » (chargées dans « Références de la commande ») à chaque tâche.
+Apply the "Splitting rules" (loaded under "Command references") to every task.
 
-## Contexte
+## Context
 
-US (ou spec) à traiter : `$ARGUMENTS`
+US (or spec) to handle: `$ARGUMENTS`
 
-Target US or spec: `$ARGUMENTS`
+### Prerequisites
 
-- **La spec** : celle de l'US désignée en argument (règles des tâches), `aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md`. Plusieurs US : un plan par US, traités l'un après l'autre dans l'ordre du parcours. Argument vide ou introuvable : lister les specs, en premier celles qui attendent encore leur plan (dans l'ordre du parcours), et demander laquelle traiter. Spec absente pour cette US, ou encore en brouillon (`Statut : brouillon`, ou des `TBD:` restants) : proposer `/pulse:spec US-XXX` et s'arrêter. Le plan s'appuie sur une spec **verrouillée**, qu'il lit sans la modifier.
-- `docs/user-stories.md` (le référentiel : priorité de l'US, parcours) et le fichier de l'US sont nécessaires. Sinon, proposer `/pulse:us`.
-- `docs/technical.md` est nécessaire (organisation des fichiers, commandes, mise en place). Sinon, proposer `/pulse:tech`.
-- Si `PLAN-SPEC-US-XXX-<nom>.md` existe avec « Statut : à valider » : il attend la validation de la personne ; reprendre à l'étape 3 du déroulé (contrôle, puis présentation).
-- Si `PLAN-SPEC-US-XXX-<nom>.md` existe avec des tâches terminées : le conserver, et proposer d'ajouter ou de réordonner les tâches restantes.
-- Relire les autres plans (`aidd_docs/tasks/*/PLAN-SPEC-US-*.md`) : ce qui y est déjà prévu ou fait reste dans son plan (y renvoyer).
+- **The spec** of the US given as argument ("Task rules"). Several US: one plan per US, one after the other in user-journey order. Empty argument or not found: list the specs, first those still waiting for their plan (in user-journey order), and ask which one to handle. Spec missing or still in draft (`Statut : brouillon`, or remaining `TBD:`): suggest `/pulse:spec US-XXX` and stop. Read the **locked** spec without modifying it.
+- `docs/user-stories.md` and the US file are required. Otherwise suggest `/pulse:us`.
+- `docs/technical.md` is required. Otherwise suggest `/pulse:tech`.
+- `PLAN-SPEC-US-XXX-<nom>.md` exists with « Statut : à valider »: resume at step 3 of the sequence (check, then presentation).
+- It exists with completed tasks: keep it, and offer to add tasks or reorder the remaining ones.
+- What the other plans (`aidd_docs/tasks/*/PLAN-SPEC-US-*.md`) already plan or have done stays in its plan: refer to it.
 
-## Processus
+## Process
 
-### Conception technique
+### Technical design
 
-Rédiger toutes les réponses et les livrables en français. Vouvoyer la personne.
+Gather everything before writing, one command per call:
 
-Plan the work in one pass. Locate required project files first. Read related files together when possible, one command at a time. Reuse complete, current references and templates. Reload missing, changed or truncated material. Check the template’s exact labels against the draft before writing. Never skip validation or a required tool call.
+- **Message 1**: `pulse-aidd dossier US-XXX`, `pulse-aidd qualite --structure` and `pulse-aidd reference tests/cas-limites.md`. Read separately any document the dossier lists as too long.
+- **Message 2**: the source files this US touches, `pulse-aidd impact <fichiers à modifier>` (`table:<nom>` for a table) and `pulse-aidd modele in-progress.md`. Run `pulse-aidd reference ui/motifs.md` only when a screen without a retained mockup has a data table, indicators, a chart or a showcase page (`vitrine`).
+- **Message 3**: write the complete plan, then run the check (step 3).
 
-Before splitting tasks, fill in « Conception technique » in the plan template. Decide how to implement the spec. Apply common rule 4 to purely technical choices. Follow existing practice or choose the simplest option compatible with « Pile retenue ». Explain in one sentence.
+Meet every check in the first draft:
 
-1. **Pile et services** : Refer to « Pile retenue » in `docs/technical.md`. Name each external service this US needs (at most 2 for the first release) and explain its purpose here. Get approval before adding tools outside « Pile retenue ». If the stack falls short, suggest `/pulse:tech`. Integrate payments in test mode. Let the user decide on live mode at deployment.
-2. **Écrans** : pour chaque écran de la spec, son adresse, s'il est public ou réservé, et sa **présentation**, reprise de la colonne « Présentation » de la spec, mot pour mot, ici et dans les tâches de cet écran. Pour un écran public, la colonne « Référencement » (adresse lisible, titre, description, indexé ou non) d'après `docs/seo.md` et « Être trouvé » du PRD. Si `docs/design/maquettes/US-XXX-<nom>/retenue/` existe, la citer sur la ligne « Maquette » ; sinon, signaler en fin de commande que les écrans peuvent être maquettés avec `/pulse:ui maquettes US-XXX`. Pour chaque écran, nommer les motifs de `ui/motifs.md` qu'il emploie (tableau de données, panneau latéral, notification…) ; la tâche qui réalise l'écran les reprend.
-3. **Données** : For each spec data type, give storage location and fields per « Données et contrôle d'accès » in `docs/technical.md`. State where access checks enforce the spec’s « Qui peut » (server or database, « sans objet » for data kept on one person’s device). If multiple types exist, show their relations in the template’s `erDiagram`.
-4. **Où chaque règle est vérifiée** : Enforce every security and integrity rule in the database or on the server. Browser checks may only supplement them.
-5. **Sécurité** : List the secrets used per « Secrets et variables d'environnement », server-side form checks yielding the specified result and applicable security checklist items S1 through S13. For every required protection missing from the spec, enter it under « Ajouts proposés par Pulse » with decision « exigé par la sécurité ». Explain it without negotiation.
-6. **Fichiers** : renvoyer à « Organisation des fichiers » de `docs/technical.md` et lister les fichiers propres à cette US, chacun marqué « à créer » ou, s'il a été vu dans le projet, « à modifier ». D'abord lancer `pulse-aidd qualite --structure` et l'appliquer : la réalisation suit ces chemins à la lettre. **Composants** : chacun avec son niveau et son chemin (LRS), même si l'organisation du projet n'en dit rien. **Logique** : les classes, leur couche, et un patron de conception seulement si le problème qu'il résout est présent.
-7. **Cas limites et états à couvrir** : Run `pulse-aidd reference tests/cas-limites.md`. Check every family against the US. For each plausible case, record user experience, handling task and evidence in the template. Use the spec’s « Situations à prévoir » for each screen’s empty, error and waiting states. Record answers missing from the spec under « Ajouts proposés par Pulse ».
-8. **Points d'attention** : Link each real risk (shared data, tricky rule, external service, manual step) and its mitigation to its tasks. Otherwise write « aucun identifié ».
-9. **Arbitrages** : Identify potential breakage and safeguards using `pulse-aidd impact <fichiers à modifier>` (`table:<nom>` for a table). For « inconnu », search usages with Grep. Name the rejected alternative and explain why in one sentence.
+- Fill or remove every `{{…}}`. Keep the template’s exact labels.
+- Cite each acceptance criterion under « Vérification » and each automated scenario tag (`US-XXX-n`) under « Tests ».
+- Save and show new data in the same task (it survives a reload), never storage as a separate slice.
+- Count `package.json` among the 3 files per task under « Fichiers ». Test files go under « Tests ».
+- Put each component to create in its level folder (`containers/`, `sections/`, `composites/`, `elements/`).
+- Mark « à modifier » only for files seen in the project or created by an earlier task. Point « Dépend de » to existing tasks.
+
+Fill in « Conception technique » before splitting tasks. For a purely technical choice, apply common rule 4.
+
+1. « Pile et services »: Refer to « Pile retenue » in `docs/technical.md`. Name each external service this US needs (at most 2 for the first release) and its purpose here. Get approval before adding tools outside « Pile retenue ». If the stack falls short, suggest `/pulse:tech`. Integrate payments in test mode. Let the user decide on live mode at deployment.
+2. « Écrans »: for each screen of the spec, give its address, whether it is public or restricted, and its **presentation**, copied word for word from the spec's « Présentation » column, here and in that screen's tasks. For a public screen, fill the « Référencement » column (readable address, title, description, indexed or not) from `docs/seo.md` and the PRD's « Être trouvé ». If `docs/design/maquettes/US-XXX-<nom>/retenue/` exists, cite it on the « Maquette » line; otherwise, say at the end of the command that the screens can be mocked up with `/pulse:ui maquettes US-XXX`. Name each screen's patterns, here and in the task that builds it: notification, waiting, delete confirmation, choice control (2 to 6 choices: radio buttons; 7 to 15: drop-down list; more: field with search), side panel, modal window, everyday form, data table, indicators, navigation, chart.
+3. « Données »: For each spec data type, give storage location and fields per « Données et contrôle d'accès » in `docs/technical.md`. State where access checks enforce the spec’s « Qui peut » (server or database, « sans objet » for data kept on one person’s device). If multiple types exist, show their relations in the template’s `erDiagram`.
+4. « Où chaque règle est vérifiée »: Enforce every security and integrity rule in the database or on the server. Browser checks may only supplement them.
+5. « Sécurité »: List the secrets used per « Secrets et variables d'environnement », server-side form checks yielding the specified result and applicable items (S1 to S13) of the "Security checklist". Enter every required protection missing from the spec under « Ajouts proposés par Pulse » with decision « exigé par la sécurité ». Explain it without negotiation.
+6. « Fichiers »: refer to « Organisation des fichiers » in `docs/technical.md` and list the files specific to this US, each marked « à créer » or « à modifier ». Apply `pulse-aidd qualite --structure` (message 1): implementation follows these paths to the letter. **Components**: each with its level and path (LRS), even if the project's organization says nothing about it. **Logic**: the classes, their layer, and a design pattern only if the problem it solves is present.
+7. « Cas limites et états à couvrir »: Check every family of "Edge cases" (`tests/cas-limites.md`, message 1) against the US. For each plausible case, record what the user experiences, the task of this plan that handles it and its evidence. Use the spec’s « Situations à prévoir » for each screen’s empty, error and waiting states. Record answers missing from the spec under « Ajouts proposés par Pulse ».
+8. « Points d'attention »: Link each real risk (shared data, tricky rule, external service, manual step) and its mitigation to its tasks. Otherwise write « aucun identifié ».
+9. « Arbitrages »: Identify potential breakage and safeguards from `pulse-aidd impact` (message 2). For « inconnu », search usages with Grep. Name the rejected alternative and explain why in one sentence.
 
 Implement the spec scenarios and « Qui peut ». List every other visible behavior under « Ajouts proposés par Pulse ».
 
-### Déroulé
+**Test level**: the scenario's tag in the spec (`@unitaire`, `@integration`, `@bout-en-bout`, `@manuel`). Run `pulse-aidd reference tests/strategie.md` (§ 2) only when a scenario has no level tag, or an edge case needs an automated test the spec does not provide.
 
-1. Remplir la conception technique, puis construire les tâches selon les « Règles de découpage », avec le modèle de plan. Numéroter à la suite des autres plans (règles des tâches).
+### Sequence
+
+1. Fill in the technical design, then build the tasks, with the plan template. Number them after the other plans' tasks ("Task rules").
 2. Aim for 1–4 tasks per US, excluding setup and launch. If more, flag this and offer to split the US in two (`/pulse:us`, then a spec and plan for each).
-3. **Contrôler.** Write `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` with « Statut : à valider » in the overview. Run `pulse-aidd verifier-plan US-XXX`. Fix every « à corriger » finding (unassigned criterion or scenario, unknown dependency, misplaced launch…). Recheck. Limit corrections to two rounds. Show unresolved findings in the next step, one line and reason each.
-4. **Montrer, puis faire valider.** Présenter la conception technique en 5 lignes au plus (pile et services, stockage et contrôle d'accès, secrets, points de sécurité, fichiers principaux), puis la liste résumée des tâches (titres), avec la ligne « En parallèle avec » et, si d'autres plans sont mis à jour en conséquence, lesquels. **Ajouts proposés par Pulse** : un élément absent de la spec et de « Pile retenue » (bibliothèque, écran, règle, réglage), ou exigé par la checklist sécurité, se présente aussi, et se valide avec le plan. Avant la question, écrire `aidd_docs/tasks/in-progress.md` (règle commune 16 : le plan attend sa validation) ; l'effacer avec `pulse-aidd travail-fini` une fois le plan validé. Demander (AskUserQuestion) : « Valider le plan (Recommandé) » / « Je veux changer quelque chose ». Si la personne veut des changements : les appliquer au plan en respectant les « Règles de découpage », relancer le contrôle (étape 3), montrer ce qui change, puis redemander. Un changement de périmètre (une fonctionnalité en plus) se note « En attente » dans `docs/prd.md` ; il se traitera avec `/pulse:refine` une fois le plan écrit.
-5. Plan validé. Passer sa ligne « Statut » à « validé le AAAA-MM-JJ » (section « Ajouts proposés par Pulse » seulement s'il y en a), ajouter la ligne « plan validé » à son journal (règles de réalisation), et mettre à jour les lignes « En parallèle avec » des autres plans concernés.
-6. Lancer `pulse-aidd guide` : il produit le guide de réalisation `docs/guide/` (les commandes à copier, tâche par tâche). Le présenter en une phrase : « Votre carnet de route est dans `docs/guide/index.md` ; il se met à jour tout seul. »
+3. **Check.** Write `aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md` with « Statut : à valider » in the overview. Run `pulse-aidd verifier-plan US-XXX`. Fix every « à corriger » finding in one message, all edits together, then recheck. Limit corrections to two rounds. Show unresolved findings in the next step, one line and reason each.
+4. **Show, then get validation.** Present the technical design in 5 lines at most (stack and services, storage and access control, secrets, security points, main files), then the task titles, with the « En parallèle avec » line and, if other plans are updated accordingly, which ones. Also present every row of « Ajouts proposés par Pulse »: any element absent from the spec and « Pile retenue » (library, screen, rule, setting), or required by the security checklist; it is validated with the plan. Before the question, write `aidd_docs/tasks/in-progress.md` (common rule 16), in the same message as `docs/lexique.md` when it changes; delete it with `pulse-aidd travail-fini` once the plan is validated. Ask (AskUserQuestion): « Valider le plan (Recommandé) » / « Je veux changer quelque chose ». If the user wants changes: apply them to the plan, rerun the check (step 3), show what changes, then ask again. Note a scope change (an extra feature) as « En attente » in `docs/prd.md`; `/pulse:refine` will handle it once the plan is written.
+5. Plan validated. Set its « Statut » line to « validé le AAAA-MM-JJ » (« Ajouts proposés par Pulse » section only if there are any), add to its « Journal » the line with the date, task « — » and remark « plan validé », and update the « En parallèle avec » lines of the other plans concerned.
+6. Run `pulse-aidd guide`, which produces the implementation guide `docs/guide/`. Present it in one sentence: « Votre carnet de route est dans `docs/guide/index.md` ; il se met à jour tout seul. »
 
-Terminer avec le bloc de fin de commande. Prochaine étape recommandée : `/pulse:spirc US-XXX`, qui enchaîne réalisation, relecture et commit tâche par tâche ; ou, pour réaliser seulement la première tâche, `/pulse:implement US-XXX <première tâche>`.
+Finish with the end-of-command block. Recommended next step: `/pulse:spirc US-XXX`, which chains implementation, review and commit task by task; or, to build only the first task, `/pulse:implement US-XXX <première tâche>`.
 
-## Exemples
+## Examples
 
-- `/pulse:plan US-003` : la conception et 3 tâches présentées en quelques lignes ; après votre accord, le plan est écrit à côté de la spec.
-- `/pulse:plan` sans argument : la liste des specs qui attendent leur plan, et la question « laquelle traiter ? ».
-- `/pulse:plan US-005` alors que sa spec est encore en brouillon : la commande vous propose de la terminer d'abord avec `/pulse:spec US-005`.
+- `/pulse:plan US-003`: the design and 3 tasks presented in a few lines; after the user's approval, the plan is written next to the spec.
+- `/pulse:plan` without argument: the list of specs waiting for their plan, and the question « laquelle traiter ? ».
+- `/pulse:plan US-005` while its spec is still in draft: the command suggests finishing it first with `/pulse:spec US-005`.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte plan --partie 1`
 
 !`pulse-aidd contexte plan --partie 2`
 
 !`pulse-aidd contexte plan --partie 3`
-
-Ce contexte contient aussi « Règles de découpage du plan », « Checklist sécurité », « Stratégie de tests », « Motifs d'écrans » et « Modèle : aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md ». Si ce contexte est absent, lancer `pulse-aidd contexte plan` et lire sa sortie en entier, fichier enregistré compris.

@@ -1,6 +1,6 @@
-### 6. Le champ piège
+### 6. The honeypot field
 
-Le champ est placé hors de l'écran, ignoré au clavier (`tabIndex={-1}`) et par les lecteurs d'écran (`aria-hidden`). Aucun vrai champ ne porte son nom : tout contenu y trahit un robot.
+The field is placed off screen, ignored by the keyboard (`tabIndex={-1}`) and by screen readers (`aria-hidden`). Reserve its name, `champ_verification`, for it: any content in it refuses the submission.
 
 <!-- fichier: src/components/shared/elements/champ-piege.tsx -->
 ```tsx

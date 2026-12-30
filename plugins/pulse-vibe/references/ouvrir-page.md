@@ -1,8 +1,8 @@
-# Ouvrir une page dans le navigateur
+# Open a page in the browser
 
-Ouvrir le fichier affiché par l'outil (par exemple « Page de comparaison : <chemin> » ou « Page de la visite : <chemin> ») avec la commande du système, par l'outil Bash (sous PowerShell : `Start-Process "<chemin>"`) :
-- Windows : `start "" "<chemin>"` ;
-- macOS : `open "<chemin>"` ;
-- Linux : `xdg-open "<chemin>"`.
+Open the file shown by the tool (« Page … : <chemin> ») through the Bash tool (in PowerShell: `Start-Process "<chemin>"`):
+- Windows: `start "" "<chemin>"`;
+- macOS: `open "<chemin>"`;
+- Linux: `xdg-open "<chemin>"`.
 
-En cas d'échec, afficher le chemin complet et dire : « Double-cliquez sur ce fichier pour l'ouvrir dans votre navigateur. »
+On failure, show the full path and say: « Double-cliquez sur ce fichier pour l'ouvrir dans votre navigateur. »

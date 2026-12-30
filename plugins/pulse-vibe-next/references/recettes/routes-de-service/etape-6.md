@@ -1,8 +1,8 @@
-### 6. La tâche planifiée
+### 6. The scheduled task
 
-Une tâche planifiée appelle une route du site à heure fixe (ici, chaque nuit, l'effacement des événements reçus il y a plus de 30 jours). Sur Vercel, l'appel est un **GET** avec l'en-tête `Authorization: Bearer <CRON_SECRET>`, ajouté par Vercel. La route compare ce secret en temps constant (`porteurValide`) : un lien, un robot ou une image qui l'appellent reçoivent 401, et rien n'est effacé.
+A scheduled task calls a site route at a fixed time (here, each night, deleting events received over 30 days ago). On Vercel, the call is a **GET** with the header `Authorization: Bearer <CRON_SECRET>`, added by Vercel. The route compares this secret in constant time (`porteurValide`): a link, robot or image calling it gets 401, and nothing is deleted.
 
-La route vérifie seulement l'appel ; l'effacement passe par le use-case.
+The route only checks the call; the deletion goes through the use-case.
 
 <!-- fichier: app/api/taches/purge/route.ts -->
 ```ts
@@ -30,7 +30,7 @@ export async function GET(requete: Request) {
 }
 ```
 
-**Sur Vercel**, déclarez la tâche dans `vercel.json` (heure UTC). L'offre gratuite accepte une tâche par jour au plus, déclenchée dans l'heure prévue ; elle ne tourne qu'en production.
+**On Vercel**, declare the task in `vercel.json` (UTC time). The free plan accepts one task per day at most (a more frequent expression makes the go-live fail), triggered within the planned hour; Vercel runs tasks only in production.
 
 <!-- remplacer-ligne: vercel.json début: "buildCommand" hebergement: vercel -->
 ```json
@@ -38,7 +38,7 @@ export async function GET(requete: Request) {
   "crons": [{ "path": "/api/taches/purge", "schedule": "0 3 * * *" }]
 ```
 
-**Sur un serveur** (hébergement `serveur` ou `docker`), une minuterie du serveur appelle la route. Le script lit `CRON_SECRET` et le port dans le `.env` du dossier où il est lancé, et passe le secret à `curl` par son entrée : il n'apparaît pas dans la liste des programmes du serveur.
+**On a server** (`serveur` or `docker` hosting), a server timer calls the route. The script reads `CRON_SECRET` and the port in the `.env` of the folder where it is run, and passes the secret to `curl` through its input: it does not appear in the server's process list.
 
 <!-- fichier: scripts/tache.sh hebergement: docker,serveur -->
 ```bash
@@ -67,7 +67,7 @@ printf 'header = "Authorization: Bearer %s"\n' "$secret" |
 echo
 ```
 
-Hébergement `serveur` : une minuterie systemd du compte du site, à côté de son service (`~/.config/systemd/user/`). Remplacez `<dossier>` par le dossier du site sur le serveur (celui de `scripts/deployer.sh` et du `.env`) :
+`serveur` hosting: a systemd timer of the site's account, next to its service (`~/.config/systemd/user/`). Replace `<dossier>` with the site's folder on the server (the one of `scripts/deployer.sh` and `.env`):
 
 ```ini
 # ~/.config/systemd/user/site-purge.service
@@ -100,7 +100,7 @@ systemctl --user list-timers          # prochaine exécution
 journalctl --user -u site-purge -n 20 # dernières exécutions
 ```
 
-Hébergement `docker` : une ligne dans la table `cron` du compte qui lance le site (`crontab -e`), depuis le dossier du `compose.production.yml` :
+`docker` hosting: a line in the `cron` table of the account that runs the site (`crontab -e`), from the folder of `compose.production.yml`:
 
 ```bash
 0 3 * * * cd <dossier> && bash scripts/tache.sh purge >> taches.log 2>&1

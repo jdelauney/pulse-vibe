@@ -5,71 +5,65 @@ disable-model-invocation: true
 allowed-tools: Bash(pulse-aidd contexte rediger) Bash(pulse-aidd textes *) Bash(pulse-aidd qualite *) Bash(pulse-aidd reference *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd modele *) Bash(pulse-aidd agent redacteur) Read Glob Grep Write(docs/voix.md) Edit(docs/voix.md) Write(docs/textes/**) Edit(docs/textes/**)
 ---
 
-# /pulse:rediger – Écrire les textes des pages
+# /pulse:rediger – Write the page copy
 
-## Objectif
+## Goal
 
-Donner à chaque page un texte qui parle au public du site, dans la voix du projet, avec des faits vrais, sans les tics d'écriture des IA. Phrase à dire : « On fixe d'abord la voix du site, puis on écrit la page avec vos faits ; le contrôle me signale les répétitions et les tournures à relire, puis je reprends le texte dans la voix du site. »
+Give each page a French text in the site's voice, with true facts, without AI writing tics. Sentence to say: « On fixe d'abord la voix du site, puis on écrit la page avec vos faits ; le contrôle me signale les répétitions et les tournures à relire, puis je reprends le texte dans la voix du site. »
 
-## Règles
+## Rules
 
-Appliquer les « Règles communes Pulse » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte rediger` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande.
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte rediger` and read its whole output, saved file included) throughout the command, with "Write the page copy" (same place).
 
-Appliquer de même « Rédiger les textes des pages », chargé au même endroit.
+## Context
 
-## Contexte
+Request: `$ARGUMENTS` (a page, then `--humaniser` to rewrite its current text)
 
-Demande : `$ARGUMENTS` (une page, puis `--humaniser` pour réécrire son texte actuel)
+## Role
 
-Fichiers de cette commande : [references/regles.md](references/regles.md), [references/detecteur-tics-llm.json](references/detecteur-tics-llm.json) (lu par le script seul), [assets/voix.md](assets/voix.md), [assets/texte-page.md](assets/texte-page.md), [scripts/textes.js](scripts/textes.js).
+The main conversation sets the site's voice, prepares the page sheet with the user, reviews the text and integrates it if the user wishes. The `pulse:redacteur` agent writes the text in `docs/textes/<page>.md`.
 
-## Rôle
+## Process
 
-La conversation principale fixe la voix du site, prépare la fiche de la page avec la personne, relit le texte et l'intègre si la personne le souhaite. L'agent `pulse:redacteur` écrit le texte dans `docs/textes/<page>.md`.
+### 1. The voice
 
-## Processus
+If `docs/voix.md` exists, read it and go to step 2.
 
-### 1. La voix
+Otherwise, prepare it from the template `voix.md`:
+1. Prefill it from `docs/brief.md`, the glossary (`aidd_docs/memory/glossary.md`) and the three personality words of `docs/design.md`, if they exist.
+2. Ask the remaining questions, one at a time: « vous » or « tu », and the three tone traits (AskUserQuestion, suggested answers); the site's promise in one sentence and the words to avoid (free answer, as text).
+3. Show the file; write it to `docs/voix.md` after the user's approval.
 
-Si `docs/voix.md` existe, le lire et passer à l'étape 2.
+### 2. The page
 
-Sinon, le préparer d'après le modèle `voix.md` :
-1. Le préremplir depuis `docs/brief.md`, le glossaire (`aidd_docs/memory/glossary.md`) et les trois mots de personnalité de `docs/design.md`, s'ils existent.
-2. Poser les questions qui restent, une à la fois : vous ou tu, et les trois traits de ton (AskUserQuestion, réponses proposées) ; la promesse du site en une phrase et les mots à éviter (réponse libre, en texte).
-3. Montrer le fichier ; l'écrire dans `docs/voix.md` après l'accord de la personne.
+1. The target page: the argument, otherwise a question (AskUserQuestion) with the project's known pages (specs, page code).
+2. With `--humaniser`: read the page's current text (or the given file) and go to step 3.
+3. Otherwise, one question at a time: the page's goal; its audience; the expected action (the targeted button or gesture); the available facts (figures, names, places, examples). An unknown fact will be marked « [à compléter] » in the text.
 
-### 2. La page
+### 3. The writing
 
-1. La page visée : l'argument, sinon une question (AskUserQuestion) avec les pages connues du projet (specs, code des pages).
-2. Avec `--humaniser` : lire le texte actuel de la page (ou le fichier indiqué) et passer à l'étape 3.
-3. Sinon, une question à la fois : l'objectif de la page ; son public ; l'action attendue (le bouton ou le geste visé) ; les faits disponibles (chiffres, noms, lieux, exemples). Un fait inconnu sera marqué « [à compléter] » dans le texte.
+Launch the `pulse:redacteur` subagent with the page sheet (goal, audience, expected action, facts), the path `docs/textes/<page>.md` and, for `--humaniser`, the original text. Without subagents available: run `pulse-aidd agent redacteur`, read its instructions and write the text yourself.
 
-### 3. La rédaction
+### 4. The review
 
-Lancer le sous-agent `pulse:redacteur` avec la fiche de la page (objectif, public, action attendue, faits), le chemin `docs/textes/<page>.md` et, pour `--humaniser`, le texte d'origine. Sans sous-agents disponibles : lancer `pulse-aidd agent redacteur`, lire ses consignes et écrire le texte soi-même.
+1. Rerun `pulse-aidd textes verifier docs/textes/<page>.md`. If errors remain after the writer's three rounds, show them to the user (sentence and instruction): they choose to fix, or to keep the finding with its reason.
+2. Review the rules listed under « À relire » per the "Manual review" section of the writing rules; fix each sentence that does not meet them; record what was checked in the file's « Contrôle » section.
+3. Present the text, its measurements (sentence length, short sentences, connectors), the kept warnings and the « [à compléter] » marks. Offer to adjust a sentence or a section.
 
-### 4. La relecture
+### 5. The choice
 
-1. Relancer `pulse-aidd textes verifier docs/textes/<page>.md`. S'il reste des erreurs après les trois tours du rédacteur, les montrer à la personne (phrase et consigne) : elle choisit de corriger, ou de garder le constat avec sa raison.
-2. Relire les règles listées « À relire » d'après la section « La relecture à la main » des règles de rédaction ; corriger chaque phrase qui n'y répond pas ; noter ce qui a été vérifié dans la section « Contrôle » du fichier.
-3. Présenter le texte, ses mesures (longueur des phrases, phrases courtes, connecteurs), les avertissements gardés et les « [à compléter] ». Proposer d'ajuster une phrase ou une section.
+Ask (AskUserQuestion):
+- **« Garder le document »**: the text stays in `docs/textes/<page>.md`, ready for later.
+- **« Intégrer dans la page »**: before writing the code, run and apply `pulse-aidd qualite clean-code` and `pulse-aidd qualite composants` (one call each, same message, read in full). With a stack pack, also apply the context's "Stack pack" section, including the stack sheet to load before writing code; without a pack, follow the page organization described in `docs/technical.md`. Then run the project's checks (« Commandes du projet » of `docs/technical.md`) and show the page to the user.
 
-### 5. Le choix
+End with the end-of-command block. Next step: another page with `/pulse:rediger <page>`, otherwise `/pulse:commit`.
 
-Demander (AskUserQuestion) :
-- **Garder le document** : le texte reste dans `docs/textes/<page>.md`, prêt pour plus tard.
-- **Intégrer dans la page** : avant d'écrire le code, lancer `pulse-aidd qualite clean-code`, puis `pulse-aidd qualite composants` (chaque sortie lue en entier), et appliquer ces règles. Avec un pack de pile, appliquer aussi la section « Pack de pile » du contexte, dont la fiche de la pile à charger avant d'écrire du code ; sans pack, suivre l'organisation des pages décrite dans `docs/technical.md`. Ensuite, lancer les vérifications du projet (« Commandes du projet » de `docs/technical.md`) et montrer la page à la personne.
+## Examples
 
-Terminer avec le bloc de fin de commande. Prochaine étape : une autre page avec `/pulse:rediger <page>`, sinon `/pulse:commit`.
+- `/pulse:rediger accueil`: a few questions about the page (for whom, which button, which facts), then a text to review; the user then chooses to set it aside or put it in the page.
+- `/pulse:rediger a-propos --humaniser`: the page's current text is rewritten in the site's voice, without typical AI phrasing.
+- `/pulse:rediger services` the first time: the site's voice (« vous » or « tu », tone, promise) is set with the user before writing the page.
 
-## Exemples
-
-- `/pulse:rediger accueil` : quelques questions sur la page (pour qui, quel bouton, quels faits), puis un texte à relire ; ensuite, vous choisissez de le garder de côté ou de le mettre dans la page.
-- `/pulse:rediger a-propos --humaniser` : le texte actuel de la page est réécrit dans la voix du site, sans les tournures typiques des IA.
-- `/pulse:rediger services` la première fois : la voix du site (vous ou tu, ton, promesse) est fixée avec vous avant d'écrire la page.
-
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte rediger`
-
-Ce contexte contient aussi « Rédiger les textes des pages », « Modèle : docs/voix.md » et « Modèle : docs/lexique.md » ; l'agent `pulse:redacteur` charge lui-même le modèle du texte de page. Si ce contexte est absent, lancer `pulse-aidd contexte rediger` et lire sa sortie en entier, fichier enregistré compris.

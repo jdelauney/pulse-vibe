@@ -1,4 +1,4 @@
-### 14. Le widget
+### 14. The widget
 
 <!-- fichier: src/components/shared/elements/widget-turnstile.tsx -->
 ```tsx

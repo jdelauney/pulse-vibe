@@ -1,8 +1,8 @@
-### 6. La gestion des liens par la propriétaire
+### 6. Link management by the owner
 
-La page `/factures/<id>/partage` est connectée : `proxy.ts` et `cheminsPrives` la couvrent déjà par `/factures/:path*` (recette `liste`). Elle montre la facture, le formulaire de création et les liens encore ouverts, chacun avec son bouton « Fermer ce lien ».
+The `/factures/<id>/partage` page requires sign-in: `proxy.ts` and `cheminsPrives` already cover it with `/factures/:path*` (`liste` recipe). It shows the invoice, the creation form and the links still open, each with its « Fermer ce lien » button.
 
-Le lien créé s'affiche **une seule fois**, dans un champ à copier : la base ne garde que son empreinte et ne peut pas redonner le lien. Un lien perdu se ferme, et la personne en crée un autre.
+The created link appears **only once**, in a field to copy: the database keeps only its fingerprint and cannot give it back. A lost link is closed, and the user creates another.
 
 <!-- fichier: src/features/partages/components/containers/creation-partage.container.tsx -->
 ```tsx
@@ -238,7 +238,7 @@ export default function PagePartageFacture(
 }
 ```
 
-Dans le tableau des factures, ajouter un lien « Partager » sous le nom du client : une colonne de plus déborderait de l'écran d'un téléphone.
+In the invoice table, add a « Partager » link under the client name: one more column would overflow a phone screen.
 
 <!-- remplacer-ligne: src/features/factures/components/sections/tableau-factures.tsx début: <TableCell className="font-medium">{facture.client}</TableCell> -->
 ```tsx

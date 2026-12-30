@@ -1,6 +1,6 @@
-### 2. Le métier : entité, erreurs, règles et ports
+### 2. Business logic: entity, errors, rules and ports
 
-Le métier ne dépend que de `src/core/`. L'entité `Fichier` porte la règle qui la concerne seule : l'envoi reçu correspond-il à l'annonce ? La clé d'objet, calculée à partir de simples valeurs, vit dans une classe de règles. Les deux ports (des `interface`) décrivent ce dont les use-cases ont besoin ; le repository de l'étape 5 et l'adapter de l'étape 6 les implémentent, des doublures en mémoire les remplacent dans les tests.
+Business logic depends only on `src/core/`. The `Fichier` entity holds the rule that concerns it alone: does the received upload match the announcement? The object key, computed from plain values, lives in a rules class. The two ports (`interface`) describe what the use-cases need; the repository (step 5) and the adapter (step 6) implement them, in-memory doubles replace them in tests.
 
 <!-- fichier: src/core/fichiers/fichier.entity.ts -->
 ```ts

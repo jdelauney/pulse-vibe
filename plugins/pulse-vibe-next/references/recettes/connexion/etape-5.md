@@ -1,4 +1,4 @@
-### 5. Le client d'action « connecté »
+### 5. The signed-in action client
 
 <!-- fichier: src/lib/safe-action.ts -->
 ```ts
@@ -73,5 +73,5 @@ export const actionConnectee = actionPublique.use(async ({ next }) => {
 });
 ```
 
-`returnServerError` renvoie « Connexion requise » tel quel dans `result.serverError`, sans passer par `handleServerError`.
+`returnServerError` returns « Connexion requise » as is in `result.serverError`, without going through `handleServerError`.
 

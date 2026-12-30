@@ -1,8 +1,8 @@
-### 6. L'adapter S3
+### 6. The S3 adapter
 
-Cette étape vaut pour le stockage `s3` (toujours sur Vercel). Stockage `dossier` (docker, serveur) : suivre l'étape « Dossier du serveur » à la place.
+For `s3` storage (always on Vercel). `dossier` storage (docker, server): follow the "Server folder" step instead.
 
-Dans `src/adapters/storage/`, la classe `StockageS3Adapter` implémente le port `StockageFichiers` (patron Adapter) et reçoit sa configuration par le constructeur (les actions et le Route Handler lui passent l'objet `env`). Elle parle à tout service compatible S3 : l'adresse du service (`S3_ENDPOINT`), la région et le style d'adresse viennent des variables. Toute panne du SDK devient une `ErreurService("stockage", …)`. Son message ne contient ni secret ni clé d'objet (la clé commence par l'identifiant d'une personne). Sa `cause` garde seulement trois champs techniques (`name`, `Code`, code HTTP), lus un par un, jamais le texte de l'erreur d'origine (architecture.md §8). `safe-action` journalise et affiche un message générique ; le Route Handler de l'étape 9 utilise `reponseErreur()`.
+In `src/adapters/storage/`, the `StockageS3Adapter` class implements the `StockageFichiers` port (Adapter pattern) and receives its configuration through the constructor (the actions and the Route Handler pass it the `env` object). It talks to any S3-compatible service: service address (`S3_ENDPOINT`), region and address style come from the variables. Any SDK failure becomes an `ErreurService("stockage", …)`. Its message contains neither secret nor object key (the key starts with a person's identifier). Its `cause` keeps only three technical fields (`name`, `Code`, HTTP code), read one by one, never the original error text (architecture.md §8). `safe-action` logs and shows a generic message; the Route Handler of step 9 uses `reponseErreur()`.
 
 <!-- fichier: src/adapters/storage/storage.adapter.ts stockage: s3 -->
 ```ts
@@ -169,4 +169,4 @@ export function stockageFichiers(config: ConfigurationS3): StockageFichiers {
 }
 ```
 
-Vérifié avec `@aws-sdk/client-s3` 3.1176.0 : sans `requestChecksumCalculation: "WHEN_REQUIRED"`, l'adresse PUT contient une somme de contrôle de fichier vide (`x-amz-checksum-crc32=AAAAAA==`) ; avec `signableHeaders`, `content-type` et `content-length` font partie de la signature (`X-Amz-SignedHeaders=content-length;content-type;host`). Les deux formes de l'adresse signée : étape 12.
+Verified with `@aws-sdk/client-s3` 3.1176.0: without `requestChecksumCalculation: "WHEN_REQUIRED"`, the PUT address contains an empty-file checksum (`x-amz-checksum-crc32=AAAAAA==`); with `signableHeaders`, `content-type` and `content-length` are part of the signature (`X-Amz-SignedHeaders=content-length;content-type;host`). Both forms of the signed address: step 12.

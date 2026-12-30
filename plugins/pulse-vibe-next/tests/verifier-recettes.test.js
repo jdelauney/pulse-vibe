@@ -210,7 +210,7 @@ test("fichiers modifiés : lus par Git depuis la base commune ; référence inco
 });
 
 test("recettes des chaînes : chaque bloc « // chemin » porte sa balise ou dit pourquoi il n'est pas vérifié", () => {
-  const sansBalise = { liste: "### 12. Quand utiliser TanStack Query ou Zustand" };
+  const sansBalise = { liste: "### 12. When to use TanStack Query or Zustand" };
   for (const nom of [...new Set(CHAINES.flat())]) {
     const texte = texteRecette(nom);
     const etapes = extraireEtapes(texte);

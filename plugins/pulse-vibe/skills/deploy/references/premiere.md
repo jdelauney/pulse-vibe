@@ -1,31 +1,29 @@
-# Première mise en ligne
+# First go-live
 
-Utilisé par `/pulse:deploy`, en première mise en ligne (§ 2), après les contrôles du § 1. Avec un pack de pile, ses consignes de première mise en ligne (`pulse-aidd pile contexte deploy-premiere`) s'appliquent à chaque étape.
+For a first go-live (§ 2 of `/pulse:deploy`), after the checks of § 1. With a stack pack, its instructions (`pulse-aidd pile contexte deploy-premiere`) apply at each step.
 
-Chaque envoi déclenche une demande d'accord de Claude Code : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. Le dire en une phrase avant le premier envoi (3a), puis avant chacun des suivants.
+## 3a. The remote repository
 
-## 3a. Le dépôt distant
+A remote repository is already linked (`git remote -v`): announce « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. », run `git push` and go to 3b. Otherwise, apply "1. Link the project to a remote repository" (`pulse-aidd reference depot-distant.md`); the provider is that of « Hébergement et mise en ligne ». If the user answers « Non, plus tard », explain that a go-live requires a remote repository, and stop.
 
-Un dépôt distant est déjà relié (`git remote -v`, par exemple depuis `/pulse:init`) : annoncer « Claude Code va vous demander l'accord pour envoyer : c'est ce qui met votre travail sur le dépôt distant, d'où l'hébergeur le publie. », lancer `git push` et passer à 3b. Sinon, appliquer « 1. Relier le projet à un dépôt distant » (`pulse-aidd reference depot-distant.md`) ; le fournisseur est celui de « Hébergement et mise en ligne ». Si la personne répond « Non, plus tard », expliquer qu'une mise en ligne passe par un dépôt distant, et s'arrêter.
+## 3b. Link the repository to the host (done by the user, guided)
 
-## 3b. Relier le dépôt à l'hébergeur (à faire par la personne, guidé)
+Turn the host's official documentation into simple steps, one at a time:
+1. Sign in to the host, with the remote repository's account if the host offers it.
+2. Create a new site or project from an existing repository, authorize access to the repository, choose the repository.
+3. Check the build and publication settings from « Commandes du projet » (« construire » command, or none) and « Organisation des fichiers » (published folder or entry point). If a host configuration file is needed, propose it from its documentation, show it before writing it, then commit it with the **commit** step: `pulse-aidd etape commit --sans-communes` and `pulse-aidd reference regles-taches.md regles-realisation.md` (two calls, same message).
+4. If the app needs environment variables (« Secrets et variables d'environnement », `.env.example`): apply `pulse-aidd reference deploy/variables.md` **before** the first deployment, otherwise the build or the app fails.
+5. Start the first deployment, wait for it to finish, then rename the site if the user wishes.
+6. Paste the site address into the conversation.
 
-Suivre la documentation officielle de l'hébergeur retenu, et la traduire en étapes simples, une à la fois :
-1. Se connecter à l'hébergeur, avec le compte du dépôt distant si l'hébergeur le propose.
-2. Créer un nouveau site ou projet à partir d'un dépôt existant, autoriser l'accès au dépôt, choisir le dépôt.
-3. Vérifier les réglages de construction et de publication d'après « Commandes du projet » (commande « construire », ou aucune) et « Organisation des fichiers » (dossier publié ou point d'entrée). Si un fichier de configuration de l'hébergeur est nécessaire, le proposer d'après sa documentation, le montrer avant de l'écrire, puis l'enregistrer en appliquant l'étape **commit** : `pulse-aidd etape commit --sans-communes`, `pulse-aidd reference regles-taches.md`, `pulse-aidd reference regles-realisation.md` (trois appels séparés, chaque sortie lue en entier).
-4. Si l'appli a besoin de variables d'environnement (« Secrets et variables d'environnement », `.env.example`) : appliquer `pulse-aidd reference deploy/variables.md` **avant** le premier déploiement, sinon la construction ou l'appli échoue.
-5. Lancer le premier déploiement, attendre la fin, puis renommer le site si la personne le souhaite.
-6. Coller l'adresse du site dans la conversation.
+Next: write the repository's and the site's addresses in the « Adresses » section of `CLAUDE.md` and in the « Site en ligne » line of « Hébergement et mise en ligne » (`docs/technical.md`). Then **prove** that the site responds: `pulse-aidd sonder <adresse du site> --texte "<un texte visible de la page, ex. le nom du projet>"`. On failure, explain the cause it gives, fix it with the user (build settings, missing variable), then rerun the probe.
 
-Ensuite : inscrire l'adresse du dépôt et celle du site dans la section « Adresses » de `CLAUDE.md` et dans la ligne « Site en ligne » de « Hébergement et mise en ligne » (`docs/technical.md`). Puis **prouver** que le site répond : `pulse-aidd sonder <adresse du site> --texte "<un texte visible de la page, ex. le nom du projet>"`. En cas d'échec, lire la cause qu'il donne, l'expliquer simplement, corriger avec la personne (réglages de construction, variable manquante), puis relancer la sonde.
+Next, **SEO guardrail**: `pulse-aidd seo <adresse du site> --essentiel` (add `--previsualisation` for a preview address). If it shows ❌ (Critique finding: `noindex` on a public page, `Disallow: /`, canonical address pointing to localhost or another domain, redirect loop, private page served to a stranger), the go-live has not succeeded: explain the finding and its consequence, fix, put online again, rerun it.
 
-Ensuite, **garde-fou de référencement** : `pulse-aidd seo <adresse du site> --essentiel` (ajouter `--previsualisation` pour une adresse de prévisualisation). Il lit `docs/seo.md` (site privé, pages privées). S'il affiche ❌ (constat Critique : `noindex` sur une page publique, `Disallow: /`, adresse officielle vers localhost ou un autre domaine, boucle de redirections, page privée servie à un inconnu), la mise en ligne n'est pas réussie : expliquer le constat et sa conséquence, corriger, remettre en ligne, relancer le garde-fou.
+When the site responds and the guardrail passes: offer a **first speed measurement** (AskUserQuestion): « Mesurer la vitesse de la page d'accueil maintenant (2 minutes, point de départ) (Recommandé) » / « Plus tard ». If the user accepts: run `pulse-aidd perf cle` (key missing: add `--source local` to the measurement), then `pulse-aidd perf mesurer <adresse du site> --passages 3 --json docs/performance/mesures/<AAAA-MM-JJ>.json`; give the home page line (traffic light and median); write `docs/performance.md` (template `pulse-aidd modele perf/performance.md`: « Pages suivies » = the home page, « Dernière mesure », one line of « Historique »); priorities will come with `/pulse:perf`.
 
-Quand le site répond et que le garde-fou passe : proposer une **première mesure de vitesse** (AskUserQuestion) : « Mesurer la vitesse de la page d'accueil maintenant (2 minutes, point de départ) (Recommandé) » / « Plus tard ». Si la personne accepte : lancer `pulse-aidd perf cle` (clé absente : ajouter `--source local` à la mesure), puis `pulse-aidd perf mesurer <adresse du site> --passages 3 --json docs/performance/mesures/<AAAA-MM-JJ>.json` ; donner la ligne de l'accueil (feu et médiane) ; écrire `docs/performance.md` (modèle `pulse-aidd modele perf/performance.md` : « Pages suivies » = l'accueil, « Dernière mesure », une ligne d'« Historique ») ; les priorités viendront avec `/pulse:perf`.
+**The repository's presentation page**: run `pulse-aidd reference readme-projet.md` and apply "First go-live" of its § 5 to `README.md` (link to the application, « Mise en ligne »), then offer an image: `pulse-aidd reference readme-images.md`. This change goes with the commit of 3c.
 
-**La page de présentation du dépôt** : lancer `pulse-aidd reference readme-projet.md` et appliquer « Première mise en ligne » de son § 5 à `README.md` (lien vers l'application, « Mise en ligne »), puis proposer une image : `pulse-aidd reference readme-images.md`. Ce changement part avec le commit de 3c.
+## 3c. See automatic deployment in action
 
-## 3c. Voir le déploiement automatique en action
-
-Proposer une petite modification visible (par exemple le texte du titre), puis appliquer l'étape **commit** avec l'argument `push` (les trois appels de 3b, point 3), et suivre l'avancement dans la liste des déploiements de l'hébergeur. Quand le déploiement est terminé, faire rafraîchir le site : la nouvelle version est en ligne sans autre action. C'est le moment « waouh ».
+Propose a small visible change (for example the title text), then apply the **commit** step with the `push` argument (3b, point 3), and follow progress in the host's list of deployments. Once deployed, have the user refresh the site: the new version is online with no other action.

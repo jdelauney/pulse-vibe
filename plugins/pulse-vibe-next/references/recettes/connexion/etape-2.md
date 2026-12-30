@@ -1,6 +1,6 @@
-### 2. Les tables de better-auth et leur migration
+### 2. The better-auth tables and their migration
 
-Le domaine s'appelle `compte` : ses tables vont dans `src/db/compte/`. Copier tel quel le fichier ci-dessous, noms de tables et de colonnes compris : l'adaptateur les attend. C'est la sortie de la CLI better-auth 1.7.7 (`npx auth@1.7.7 generate --adapter drizzle --dialect postgresql`, e-mail et mot de passe, sans plugin ; base MariaDB : 1.7.27 et `--dialect mysql`, identifiants en `varchar(36)`), mise en forme par Biome (`npm run format`), sans les `relations` que la CLI ajoute à la fin : l'application lit avec `db.select().from(table)`, qui s'en passe. La recette fournit cette sortie, car la CLI refuse un fichier de configuration qui importe `server-only`.
+The domain is named `compte`: its tables go in `src/db/compte/`. Copy the file below as is, table and column names included: the adapter expects them. It is the output of the better-auth 1.7.7 CLI (`npx auth@1.7.7 generate --adapter drizzle --dialect postgresql`, email and password, no plugin; MariaDB database: 1.7.27 and `--dialect mysql`, ids in `varchar(36)`), formatted by Biome (`npm run format`), without the `relations` the CLI appends: the application reads with `db.select().from(table)`, which does not need them. Use this file instead of running the CLI, which refuses a configuration file that imports `server-only`.
 
 <!-- fichier: src/db/compte/auth.table.ts base: neon,postgres -->
 ```ts
@@ -165,9 +165,9 @@ export const verification = mysqlTable(
 );
 ```
 
-Dans une table métier dont chaque ligne appartient à une personne, importer `user` de `@src/db/compte/auth.table` et le référencer : `text("utilisateur_id").notNull().references(() => user.id, { onDelete: "cascade" })` (MariaDB : `varchar("utilisateur_id", { length: 36 })` à la place de `text`).
+In a business table whose rows each belong to a user, import `user` from `@src/db/compte/auth.table` and reference it: `text("utilisateur_id").notNull().references(() => user.id, { onDelete: "cascade" })` (MariaDB: `varchar("utilisateur_id", { length: 36 })` instead of `text`).
 
-`drizzle.config.ts` lit déjà `src/db/*/*.table.ts` : rien à déclarer ailleurs. Générez la migration, relisez le SQL créé dans `drizzle/` (quatre `CREATE TABLE`), puis appliquez-la :
+`drizzle.config.ts` already reads `src/db/*/*.table.ts`: nothing to declare elsewhere. Generate the migration, review the SQL created in `drizzle/` (four `CREATE TABLE`), then apply it:
 
 <!-- commande: npm run db:generate -->
 ```bash

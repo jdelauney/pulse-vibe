@@ -1,6 +1,6 @@
-### 10. Changer d'adresse e-mail
+### 10. Change the e-mail address
 
-La nouvelle adresse reçoit un lien ; l'adresse du compte change seulement au clic. L'ancienne adresse reçoit une alerte (crochet `hooks.after` de l'étape 4). Une adresse déjà prise reçoit la même réponse à l'écran, et aucun e-mail ne part vers elle.
+The new address receives a link; the account's address changes only on the click. The old address receives an alert (hook `hooks.after` of step 4). An address already taken gets the same answer on screen, and no e-mail is sent to it.
 
 <!-- fichier: src/features/compte/actions/changer-adresse-email.action.ts -->
 ```ts
@@ -34,7 +34,7 @@ export const changerAdresseEmail = actionConnectee
   });
 ```
 
-La section affiche l'adresse actuelle et le champ de la nouvelle ; le formulaire se vide après une demande réussie.
+The section shows the current address and the field for the new one; the form empties after a successful request.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-adresse.tsx -->
 ```tsx

@@ -1,10 +1,10 @@
-### 9. Les formulaires : sections (TanStack Form + Field)
+### 9. The forms: sections (TanStack Form + Field)
 
-Chaque formulaire est une section :
+Each form is a section:
 
-- un `form.Field` par champ, son `id` préfixé par `useId()` : Next.js garde les pages déjà visitées, cachées, dans la page, et deux formulaires y auraient les mêmes `id` ;
-- le **même** schéma Zod que l'action en `validators.onDynamic`, validé à la sortie du champ, puis à chaque frappe après le premier envoi (`revalidateLogic`) ; un envoi refusé place le focus sur le premier champ en erreur ;
-- tout le reste par props : `envoyer(valeurs)` (répond `true` si l'action a réussi, `false` sinon : architecture.md §4), `erreurServeur` (affiché sous les champs) et `enCours` (bouton désactivé pendant l'envoi).
+- one `form.Field` per field, its `id` prefixed with `useId()`: Next.js keeps visited pages hidden in the page, where two forms would share the same `id`;
+- the **same** Zod schema as the action in `validators.onDynamic`, validated on blur, then on every keystroke after the first submit (`revalidateLogic`); a refused submit focuses the first field in error;
+- everything else through props: `envoyer(valeurs)` (answers `true` if the action succeeded, `false` otherwise: architecture.md §4), `erreurServeur` (shown under the fields) and `enCours` (button disabled while sending).
 
 <!-- fichier: src/features/compte/components/sections/formulaire-inscription.tsx -->
 ```tsx
@@ -134,7 +134,7 @@ export function FormulaireInscription({
 }
 ```
 
-`formulaire-connexion.tsx` suit la même structure, avec deux champs.
+`formulaire-connexion.tsx` follows the same structure, with two fields.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-connexion.tsx -->
 ```tsx
@@ -261,7 +261,7 @@ export function FormulaireConnexion({
 }
 ```
 
-Le formulaire de mot de passe se vide après un changement réussi : `envoyer` répond `true` dans ce cas. Les deux autres formulaires ignorent cette réponse.
+The password form empties after a successful change: `envoyer` then answers `true`. The other two forms ignore this answer.
 
 <!-- fichier: src/features/compte/components/sections/formulaire-mot-de-passe.tsx -->
 ```tsx

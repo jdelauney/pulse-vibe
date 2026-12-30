@@ -1,10 +1,10 @@
-# Pack Pulse Next.js – pour mettre en ligne sur un serveur
+# Pulse Next.js pack – to go live on a server
 
-Hébergement `docker` ou `serveur` (ligne « **Hébergement** » de `docs/technical.md`), **GitHub** (dépôt), base sur le serveur ou **Neon** :
+`docker` or `serveur` hosting (« **Hébergement** » line of `docs/technical.md`), **GitHub** (repository), database on the server or **Neon**:
 
-- La mise en ligne se lance sur le serveur, après l'envoi sur `main` : `./scripts/deployer.sh` dans le dossier du site, tapé par la personne dans sa session SSH. Il récupère `main`, lance les tests, copie la base si elle est sur le serveur, applique les migrations, construit, puis remplace le site. Une étape qui échoue arrête la suite : la version en ligne reste celle d'avant. L'envoi sur `main` seul ne met rien en ligne.
-- **Migrations** : lancées par `./scripts/deployer.sh` (`scripts/migrer.mjs`), juste avant que la nouvelle version remplace l'ancienne : le code de la version précédente sert encore pendant la mise en ligne. Retirer ou renommer une colonne ou une table, ou changer son type, se fait en deux mises en ligne (d'abord le code qui ne l'emploie plus ou accepte les deux formes, puis la migration).
-- Pas de prévisualisation : une version de travail s'essaie en local (`npm run build`, puis `npm run start`).
-- Pas à pas, commandes du serveur et retour arrière : la fiche de l'hébergement, `pulse-aidd pile reference hebergement-docker.md` ou `hebergement-serveur.md`.
-- Preuve : `pulse-aidd sonder <adresse> --texte "<nom du projet>"`, puis `pulse-aidd seo <adresse> --essentiel`.
-- IndexNow, seulement si `public/<clé>.txt` existe : envoyer après les preuves, d'après « IndexNow » des consignes Search Console du pack (`pulse-aidd pile reference contexte/search-console.md`).
+- Sending to `main` alone puts nothing live. After it, the user types `./scripts/deployer.sh` in the site folder, in their SSH session on the server. It fetches `main`, runs the tests, copies the database if it is on the server, applies the migrations, builds, then replaces the site. A failing step stops the rest: the live version stays the previous one.
+- **Migrations**: run by `./scripts/deployer.sh` (`scripts/migrer.mjs`), just before the new version replaces the old one: the previous version's code still serves during the go-live. Removing or renaming a column or table, or changing its type, takes two go-lives (first the code that no longer uses it or accepts both forms, then the migration).
+- No preview: try a working version locally (`npm run build`, then `npm run start`).
+- Step by step, server commands and rollback: the hosting sheet, `pulse-aidd pile reference hebergement-docker.md` or `hebergement-serveur.md`.
+- Proof: `pulse-aidd sonder <adresse> --texte "<nom du projet>"`, then `pulse-aidd seo <adresse> --essentiel`.
+- IndexNow, only if `public/<clé>.txt` exists: send after the proofs, following "IndexNow" in the pack's Search Console instructions (`pulse-aidd pile reference contexte/search-console.md`).

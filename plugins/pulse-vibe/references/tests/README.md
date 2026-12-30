@@ -1,23 +1,23 @@
-# Stratégie de tests
+# Test strategy
 
-Ces références décrivent **quoi tester, comment écrire un test et dans quel ordre**, quelle que soit **la technologie**. Les exemples sont en pseudo-code : la syntaxe réelle vient de l'outil de test retenu dans `docs/technical.md` et de sa documentation officielle.
+Examples are pseudo-code: the real syntax comes from the test tool chosen in `docs/technical.md` and its official documentation.
 
-1. **Outil et commandes** : l'outil de test, la commande qui lance les tests et celle de la couverture se trouvent dans « Commandes du projet » de `docs/technical.md`. Tests automatisés seulement si un outil de test y figure ; le test manuel reste toujours dû (`tests/test-manuel.md`).
-2. **Emplacement et nommage des fichiers de test** : `qualite/organisation.md` §7.
-3. **Code testable** (décider / agir séparés, dépendances injectées, règles métier pures) : `qualite/clean-code.md` §5. Un code difficile à tester se redécoupe d'abord.
-4. **Dans Pulse** : les scénarios Gherkin de la spec décrivent le comportement attendu ; avec les tests d'abord (option `-t` de `/pulse:implement` et `/pulse:spirc`), les agents `pulse:test-writer` et `pulse:test-runner` appliquent ces références (procédure : `tests-automatiques.md`).
-5. **Priorité** en cas de conflit : code et conventions de test existants → `CLAUDE.md` et mémoire du projet → règles communes → ces références.
+1. **Tool and commands**: the test tool, the command that runs the tests and the coverage command are in « Commandes du projet » of `docs/technical.md`. Write automated tests only if a test tool is listed there; the manual test is always due (`tests/test-manuel.md`).
+2. **Location and naming of test files**: `qualite/organisation.md` §7.
+3. **Testable code** (deciding / acting separated, injected dependencies, pure business rules): `qualite/clean-code.md` §5. Split hard-to-test code first.
+4. **In Pulse**: the spec's Gherkin scenarios describe the expected behavior; with tests first (option `-t` of `/pulse:implement` and `/pulse:spirc`), the agents `pulse:test-writer` and `pulse:test-runner` apply these references (procedure: `tests-automatiques.md`).
+5. **Priority** in a conflict: existing code and test conventions → `CLAUDE.md` and project memory → common rules → these references.
 
-| Fichier | Contenu |
+| File | Content |
 |---|---|
-| `tests/strategie.md` | Pyramide, choix du niveau de test, couverture, quand lancer quoi |
-| `tests/ecrire-un-test.md` | Commun à tous les types : F.I.R.S.T, Fonctionnalité / Règle / Exemple, Étant donné / Quand / Alors, objet SUT, cas Z.O.M.B.I.E.S, données, assertions, doublures, signaux d'alerte |
-| `tests/unitaires.md` | Règles métier, cas d'usage, conversions, logique d'interface |
-| `tests/integration.md` | Accès aux données, services externes, points d'entrée serveur, base de test, pannes |
-| `tests/bout-en-bout.md` | Parcours critiques, repérage des éléments, objets page, stabilité, tests après déploiement |
-| `tests/gherkin.md` | Scénarios de la spec au format Gherkin : mots-clés français, écriture, étiquettes, passage au test |
-| `tests/tdd.md` | Cycle rouge / vert / remaniement, les 5 étapes pour écrire un exemple, ordre des exemples |
-| `tests/cas-limites.md` | Les familles de cas limites à passer pour une US, ce que vit la personne, la preuve de chaque cas (`/pulse:plan`) |
-| `tests/test-manuel.md` | Fiche de test manuel à adapter à chaque fonctionnalité, passe préalable dans le navigateur |
+| `tests/strategie.md` | Pyramid, choice of test level, coverage, when to run what |
+| `tests/ecrire-un-test.md` | Common to all types: F.I.R.S.T, « Fonctionnalité / Règle / Exemple », « Étant donné / Quand / Alors », SUT object, Z.O.M.B.I.E.S cases, data, assertions, test doubles, warning signs |
+| `tests/unitaires.md` | Business rules, use cases, conversions, interface logic |
+| `tests/integration.md` | Data access, external services, server entry points, test database, outages |
+| `tests/bout-en-bout.md` | Critical journeys, locating elements, page objects, stability, tests after deployment |
+| `tests/gherkin.md` | Spec scenarios in Gherkin format: French keywords, writing, tags, turning them into tests |
+| `tests/tdd.md` | Red / green / refactor cycle, the 5 steps to write an example, order of examples |
+| `tests/cas-limites.md` | Edge case families to go through for a US, what the user experiences, the proof of each case (`/pulse:plan`) |
+| `tests/test-manuel.md` | Manual test sheet to adapt to each feature, preliminary pass in the browser |
 
-`pulse-aidd tests <morceau>…` affiche seulement les morceaux nommés (sans morceau : ce sommaire seul ; `--tout` : toute la méthode, sans le test manuel ; `<morceaux> --checklists` : leurs listes de contrôle et signaux d'alerte seuls) : `strategie`, `ecrire`, `unitaire`, `integration`, `bout-en-bout`, `tdd`, `gherkin` (les niveaux portent le nom des étiquettes des scénarios, sans `@`).
+`pulse-aidd tests <morceau>…` shows only the named parts (no part: this summary alone; `--tout`: the whole method, without the manual test; `<morceaux> --checklists`: only their checklists and warning signs): `strategie`, `ecrire`, `unitaire`, `integration`, `bout-en-bout`, `tdd`, `gherkin` (levels are named after the scenario tags, without `@`).

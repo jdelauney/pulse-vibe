@@ -1,8 +1,8 @@
-# Variables d'environnement chez l'hébergeur
+# Environment variables at the host
 
-Utilisé par `/pulse:deploy` : en première mise en ligne avant le premier déploiement (3b.4), et en mode production (point 2). Avec un pack de pile, lancer d'abord `pulse-aidd pile contexte deploy-variables` : le détail propre à l'hébergeur de la pile.
+Before the first deployment of a first go-live, and in production mode. With a stack pack, first run `pulse-aidd pile contexte deploy-variables`.
 
-1. `pulse-aidd secrets inventaire` : noms, présence dans `.env` et chez l'hébergeur, type Secret ou Config, sans aucune valeur.
-2. Pour chaque variable absente de la production : appliquer « Garder la valeur d'un secret hors de la conversation » (`pulse-aidd reference secrets/sans-conversation.md`) : envoi par le pack de pile, ou saisie par la personne dans les réglages de l'hébergeur, en type Secret pour les secrets. Chaque envoi change la production : Claude Code demande l'accord de la personne à chaque fois.
-3. Une variable modifiée sert au déploiement suivant : `pulse-aidd secrets redeployer --env production` (ou le bouton de l'hébergeur).
-4. Proposer ensuite `/pulse:secrets` pour tenir `docs/secrets.md` à jour.
+1. `pulse-aidd secrets inventaire`: names, presence in `.env` and at the host, type Secret or Config, without any value.
+2. For each variable missing from production: apply "Keep a secret's value out of the conversation" (`pulse-aidd reference secrets/sans-conversation.md`): sent by the stack pack, or entered by the user in the host's settings, as type Secret for secrets. Each send changes production: Claude Code asks for the user's approval every time.
+3. A changed variable takes effect at the next deployment: `pulse-aidd secrets redeployer --env production` (or the host's button).
+4. Then suggest `/pulse:secrets` to keep `docs/secrets.md` up to date.

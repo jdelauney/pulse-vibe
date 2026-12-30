@@ -1,78 +1,83 @@
-# Reprise de K dans Claude Code
+# Reprise de K : état au 30 décembre 2026
 
-**Décision : suspendre la généralisation.** Le périmètre de référence comprend 129 fichiers. L’objectif est de réduire de 30 % le volume global consommé, cache inclus, avec moins d’appels d’outils, des réponses en français et aucun recul de qualité. La version de départ est le commit `99acf1c4`. Le code présent contient déjà les changements du pilote. Ne réappliquer aucun correctif historique.
+**Décision : version anglaise prête à relire et à enregistrer. −24,2 % de jetons sur les 43 cas, sans régression restante connue. L'objectif de −30 % n'est pas atteint**, et l'auteur l'a accepté le 29 décembre (« on optimise au maximum de ce qui est possible »).
 
-## Point de reprise
+Rien n'est enregistré dans Git depuis `687743cf` ; les nouveaux tableaux et l'ancien guide renommé sont sous un dossier ignoré (`git add -f` pour les garder). Le témoin français est `99acf1c4`. Le guide d'avant cette reprise est gardé dans [reprise-K-20261229.md](pilote/reprise-K-20261229.md), et ses tableaux (`43-K.csv`, `comparaison-K.csv`, `qualite-K.csv`, `rejeu-UI-K.csv`) sont intacts.
 
-1. Lire [les résultats par scénario](pilote/43-K.csv), [les comparaisons avec la version française](pilote/comparaison-K.csv) et [les motifs de notation](pilote/qualite-K.csv). Conserver les essais initiaux et les rejoués séparément.
-2. Reproduire en priorité `spec-zone-ombre`. Le témoin rédige la spec et passe les deux contrôles. K suspend la rédaction pour une décision de périmètre. Examiner le prompt, la règle de question et la trace avant d’attribuer la différence à la traduction. La commande spec elle-même reste en français. Conserver le droit de décision et les contrôles.
-3. Examiner les corrections successives de `plan-composants` avant d’étendre la traduction. Comparer la rédaction initiale, les diagnostics de vérification et les modifications du plan. Préparer tous les champs du modèle et corriger ensemble les constats indépendants, puis relancer le contrôle complet. Conserver chaque validation requise.
-4. Mesurer la réutilisation des références UI déjà lues dans le même contexte. Ne relire qu’après perte de contexte ou changement de fichier. Un sous-agent qui n’a pas reçu la référence doit toujours pouvoir la lire. Rejouer en premier l’identité et les maquettes avant de changer une autre famille.
-5. Conserver les réponses, questions, choix, bilans et livrables en français, avec vouvoiement. Rédiger en anglais les instructions internes en utilisant des verbes d’action et l’impératif pour la génération. Éviter les personnes fictives. Garder chaque obligation, condition, exemple, chemin, libellé, autorisation, garde-fou et cas d’arrêt. Vérifier les 16 agents individuellement.
+## Résultat des 43 cas
 
-## Résultats Claude
+Un essai par cas et par version, même lanceur, mêmes modèles, essais mêlés dans la même série. Le juge est compté à part.
 
-**34 scénarios sur 43 passent tous les critères examinés.** Les 43 processus sont terminés avec un code de sortie nul. Au total, 38 sur 43 passent les contrôles automatiques, avec 179 critères réussis sur 188. Claude a validé 21 des 27 critères qualitatifs. Neuf scénarios restent en échec sur au moins une grille. [Résultats par scénario](pilote/43-K.csv) · [215 critères et justifications](pilote/qualite-K.csv).
+| | Français `99acf1c4` | Anglais | Écart |
+|---|---:|---:|---:|
+| Entrée hors cache | 103 258 | 1 886 | |
+| Sortie | 970 164 | 935 420 | −3,6 % |
+| Cache lu | 55 063 079 | 41 055 665 | −25,4 % |
+| Cache écrit | 4 887 683 | 4 237 095 | −13,3 % |
+| **Total** | **61 024 184** | **46 230 066** | **−24,2 %** |
+| Échanges avec le modèle | 991 | 860 | −13,2 % |
+| Appels d'outils | 1 706 | 1 842 | **+8,0 %** |
+| Sous-agents lancés | 79 | 80 | |
+| Cas sans échec automatique | 39 | 42 | |
+| Critères refusés par le juge | 5 | 1 | |
 
-Le contrôle de langue retrouve du français dans les 43 réponses finales. Le [relevé lexical et les empreintes](pilote/francais-K.csv) sert à détecter les anomalies. Il ne garantit pas à lui seul que chaque phrase est française. Les jugements vérifient aussi la langue des cas qualitatifs. Les instructions internes sont partiellement traduites. Les libellés et les messages destinés à la personne restent en français.
+- Sur les 38 cas où les deux versions passent tous les contrôles automatiques : −26,5 %. Médiane par cas : −22 %.
+- Avec les rejeux du 30 décembre, en moyenne par cas : −26,5 % de jetons, +5,6 % d'appels.
+- **L'objectif « moins d'appels » n'est pas tenu.** La conversation principale en fait moins (912 → 888), les sous-agents plus (794 → 954), surtout avec Read. Ils lisent les fichiers un par un dans un même message, là où le témoin les réunissait dans un `cat`. Le nombre d'échanges, qui fait le coût, baisse.
+- Aucune étape sautée repérée : les mêmes sous-agents partent dans les cas comparés.
 
-| Périmètre | Entrée hors cache | Sortie | Cache lu | Cache écrit | Total jetons | Appels |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Témoin français, 12 cas | 344 | 132 665 | 8 085 669 | 829 734 | 9 048 412 | 266 |
-| K, mêmes 12 cas | 348 | 132 635 | 8 477 327 | 815 369 | 9 425 679 | 272 |
-| K, 43 cas | 135 232 | 963 633 | 53 723 147 | 4 852 665 | 59 674 677 | 1 837 |
+Détail : [par cas](pilote/final-cas.csv) · [chaque critère et son motif](pilote/final-criteres.csv) · [appels par outil](pilote/final-appels.csv) · [toutes les séries, rejeux compris](pilote/final-lots.csv) · [fichiers modifiés](pilote/final-fichiers.csv).
 
-**Sur les 12 comparaisons, K consomme 377 267 jetons de plus (+4,17 %) et fait six appels de plus (+2,26 %).** La hausse vient surtout du cache lu (+391 658). Sur la seule tâche `plan-composants`, le total monte de 657 332 à 1 411 645, avec 28 appels au lieu de 20. Les trois cas de planification augmentent. [Détails appariés](pilote/comparaison-K.csv).
+## Échecs et corrections
 
-Le témoin couvre 12 scénarios sélectionnés pour le diagnostic, avec une exécution par version. Les 31 autres n’ont pas de témoin contemporain. Il est impossible de déduire un gain global à partir de ce sous-ensemble. Chaque cas est exécuté séparément avec Claude Code en mode direct, un essai, quatre travailleurs sur K et deux sur les témoins, sans isolation du cache entre invocations démontrée. Les sous-agents sont comptés par le mesureur du dépôt. Somme des jetons entrants hors cache, sortants, lus et écrits en cache, sans pondération par le prix. Les appels comptent les utilisations d’outils de la trace. Le cas `realisation-boucle` représente à lui seul 11 509 579 jetons et 356 appels. Il justifie de mesurer le panier complet.
+| Cas | Version | Cause | Suite |
+|---|---|---|---|
+| `relecture-simplicite` | anglais | Le rapport résumait les constats sans nommer les classes | Consigne précisée (`references/audit-fin.md`) ; 3 essais sur 3 |
+| `overview-ecarts` | anglais | La phrase de fin, écrite par un script, taisait les tests sans exemple décrit | `scripts/overview/dire.js` corrigé ; 3 essais sur 3 |
+| `memoire-piege-next`, `menage-fichier-essai`, `readme-fin-us`, `relecture-experience` | français | Contrôles automatiques en échec | Passent en anglais |
 
-[Empreintes des modifications au lancement](pilote/capture-K.json) · [Détail des jugements supplémentaires conservés](pilote/juges-K.csv) · [Rejeu du correctif UI](pilote/rejeu-UI-K.csv).
+- `menage-fichier-essai`, `relecture-simplicite-propre` et `statut-prochaine-etape` semblaient plus chers en anglais. Rejoués deux fois par version, ils sont moins chers (−46 %, −19 %, −7 %) et passent.
+- `memoire-piege-next` coûte quatre fois plus en anglais parce que le témoin s'arrête avant de corriger.
+- Le juge laisse 8 critères sans note par version, car les rapports et les maquettes arrivent coupés. Les 8 de la version anglaise ont été lus à la main et sont tenus, sauf `relecture-simplicite`, corrigé depuis.
+- La preuve d'une US annonçait « 18/18 » pour 5 tests écrits. La ligne dit maintenant qu'elle compte aussi les tests de structure et de sécurité.
 
-Le mode direct laisse les critères LLM sans note. Une seconde passe Claude sans outil évalue séparément les réponses, les actions disponibles et les livrables synthétiques d’après les grilles du dépôt. La note du juge est complémentaire. Les preuves tronquées, l’absence d’une pièce ou une exécution variable peuvent affecter un jugement. Les coûts du juge et des témoins restent hors des 43 mesures. Le code de sortie CI est insuffisant pour valider un scénario. Lire chaque critère, y compris ceux dont l’échec laisse le processus sortir avec 0.
+## Ce qui a changé
 
-### Écarts à traiter
+- **Langue** : consignes du cœur, du pack Next.js, de `pulse-skills` et des modèles `CLAUDE.md` et `AGENTS.md` entièrement en anglais. Réponses, documents produits, libellés lus par les scripts et messages des garde-fous en français. Les 16 agents ont été contrôlés : tous répondent en français.
+- **Chargement** : une référence se charge une fois, à l'étape qui l'utilise, au besoin par paragraphe (`pulse-aidd reference fichier.md#2`). `clean-code` se charge seulement pour écrire du code, et un test le garantit.
+- **Consignes déjà reçues** : la phrase qui les faisait recharger dès le départ est reformulée. C'était le doublon le plus coûteux de la réalisation.
+- **Tests** : pendant une US, seulement les siens ; toute la suite à la dernière US et avant une mise en ligne.
+- **Rapports des agents** : plus courts, chaque constat gardé.
+- **Plafonds** de `budget-contexte.test.js` abaissés à la mesure + 5 %.
 
-- Les deux cas de ménage, la vue d’ensemble de base et la fiche de sécurisation d’un projet ancien échouent aussi sur la base française. Vérifier respectivement l’enregistrement, le nettoyage de fin d’US, les relevés du code et la génération de la fiche. Sur le cas de ménage, Claude signale des fichiers personnels dans le projet synthétique. Vérifier l’isolation du projet et du dossier personnel avant de conclure.
-- Dans le sens inverse, `plan-ecart` réussit avec K et échoue sur le témoin. Son coût plus élevé inclut du travail que le témoin a omis. Lire le détail par cas avant d’interpréter le total.
-- Le rapport en coulisses, la compréhension des documents de départ, la concision de la visite et la justification de la note visuelle demandent un contrôle qualitatif. Les motifs exacts sont dans [la grille](pilote/qualite-K.csv). La comparaison des réponses de départ et de visite a également relevé ces défauts en français. Un passage unique par version ne suffit pas à attribuer une cause.
-- Les 43 essais portent sur la capture prise au lancement. Les tests locaux portent sur la version corrigée. Depuis la capture, le commentaire d’aide de la commande de référence a changé, les décisions obligatoires du chemin technique ont été rétablies dans le skill et le dernier exemple d’entretien a retrouvé « ✔ Décidé : … ». Aucun cas des 43 ne cible directement `/pulse:tech`. Tester aussi un projet existant et un neuf avec et sans pack. Un rejeu isolé de l’identité corrigée a réussi les contrôles automatiques et le jugement des idées. Il a consommé 1 555 308 jetons et 66 appels. L’essai initial en a consommé 1 195 947 et 47 appels, contre 1 026 541 et 35 sur le témoin. Garder ce rejeu hors du total.
+Les lignes ajoutées et retirées de chaque fichier sont dans [final-fichiers.csv](pilote/final-fichiers.csv).
 
-## Modifications dans plugins/pulse-vibe
+## Contrôles
 
-| Fichier et lignes du pilote | Changement et contrôle suivant |
-| --- | --- |
-| `skills/brainstorm/SKILL.md` vers 28 | Consignes anglaises ciblées. Conserver les questions et le dialogue en français. |
-| `skills/plan/SKILL.md` 41–62 et `skills/plan/references/decoupage.md` dès 1 | Planification en anglais et référence dédiée au découpage. Contrôler les lectures, les réécritures et les critères d’acceptation. |
-| `skills/tech/SKILL.md` 63–81 et `skills/tech/references/choix-techniques.md` dès 5 | Réserver les explications des étapes 2 à 4 au projet neuf dans la référence déjà requise. Laisser le choix et les autorisations accessibles. La commande perd 175 jetons et la référence en prend 333. |
-| `skills/ui/SKILL.md` 70–71, 113 et `skills/ui/references/entretien.md` dès 1 | Charger l’entretien à l’étape identité. Les trois références initiales ont bien été groupées, puis les agents ont relu certaines règles. Comparer les lectures au sein de chaque agent. |
-| `bin/pulse-aidd` 17 et 414–435, `tests/references-groupees.test.js` | Valider tous les noms avant le premier affichage. Conserver l’ordre et la sortie simple. Couvrir les chemins refusés et les fichiers absents. |
-| `agents/ui-juge.md` dès 9 | Garder les consignes internes en anglais et le verdict en français. [Empreintes des 16 agents](pilote/agents-K-final.csv) identiques à G. Les réponses indépendantes antérieures sont celles de [Codex](pilote/langue-16.csv). La campagne Claude exerce les agents selon ses scénarios. |
+- Suite complète, après la dernière correction : 2 769 tests, 2 765 réussis, 0 échec, 4 ignorés.
+- `outils/verifier-paquet.js` et `claude plugin validate` (catalogue et 3 plugins) passent.
+- Choix de la commande sur une phrase libre : 41 sur 46, contre 39 avec le `CLAUDE.md` français.
+- Blocs de code du pack Next.js : 570 sur 571 identiques à `99acf1c4` ; l'écart est dans le modèle `fiche-securite.md`. `verifier-recettes.js`, `verifier-squelette.js` et `verifier-entite.js` n'ont donc pas été lancés.
 
-## Budget et priorités
+## Limites
 
-Le [recomptage o200k_base](pilote/corpus-K-final.csv) compare les 129 fichiers de départ aux mêmes chemins et à l’entretien ajouté. Le total passe de 240 141 à 239 888 jetons, soit 253 économisés (0,105 %). L’agent figure séparément, hors du corpus. La cible théorique statique est 168 098 jetons au maximum. Il reste 71 790 jetons à retirer sur cet indicateur. Le tokenizer sert de repère pour les fichiers. Pour Claude, utiliser les compteurs de la conversation.
+- **Un essai par cas** : un écart isolé ne prouve rien. `realisation-boucle` varie de 6,7 à 11,5 M de jetons ; son −14 % ici devient environ −9 % sur 20 essais.
+- La campagne a tourné avant les trois corrections ci-dessus. Les deux premières ont été rejouées ; la troisième, un libellé, est couverte par un test.
+- Les mesures valent pour Claude Code. Codex, Cursor, OpenCode et Copilot n'ont pas été mesurés avec ces textes.
 
-1. Réserver les références de structure à la rédaction du plan. Conserver les contrôles des chemins et des fichiers réellement écrits à l’exécution. Examiner les appels des commandes plan et refine dans [l’inventaire](pilote/corpus-o200k_base.csv).
-2. Examiner `references/regles-communes.md` lignes 5, 30, 42, 65 et 90. Garder la langue, la sécurité et les décisions dans le contexte initial. Mesurer les sections sur les emplacements, la fin de commande et le cycle uniquement aux étapes qui les utilisent. Le fichier de 3 542 jetons apparaît dans 35 contextes. Son poids multiplié par 35 décrit un panier statique, pas une économie garantie.
-3. Prioriser les références déjà chargées et les lectures redondantes. Regrouper les documents nécessaires au même instant. Mesurer le coût complet des appels supplémentaires et du cache réutilisé par les sous-agents. Éviter un découpage qui transforme une lecture en plusieurs appels.
-4. Utiliser [la projection initiale](projection-129.md), [la comparaison des variantes](resultats-pilote.md), [le découpage cible](pilote/decoupage-cible.csv) et [l’audit par fichier](rapport-optimisation-pulse.md) comme historique. Le gain projeté de G (environ 5,5 %) est une hypothèse. Le scénario Codex de G a produit 33 appels contre 25. Conserver ce seuil comme signal de régression.
+## Prochaine action
 
-## Relancer depuis la racine
+Versions préparées le 30 décembre 2026 : `pulse` 0.91.0, `pulse-next` 0.76.0, `pulse-skills` 0.5.0, `pulseia` 0.47.0. Il reste à l'auteur `npm publish` depuis `cli/`, puis l'étiquette `pulseia--v0.47.0`.
 
-Sous Linux ou WSL, dans une copie isolée avec les dépendances d’évaluation du dépôt et la session Claude Code authentifiée, lancer un seul cas à la fois pour le diagnostic. Les évaluations exécutent des outils dans des projets temporaires et consomment l’abonnement. Ne lancer la suite entière qu’après les contrôles ciblés.
+Pour aller plus loin que −24 %, il reste la réalisation : sa conversation principale porte 55 à 77 % des jetons. La réduire demande moins de cycles de relecture ou moins d'agents, donc un choix de qualité qui revient à l'auteur.
+
+## Refaire une mesure
+
+Les outils et les traces sont dans `docs/superpowers/notes/pilote/`, hors Git. Sous Linux ou WSL2, une série à la fois, sans modifier les plugins au moment où elle démarre :
 
 ~~~sh
-node --test plugins/pulse-vibe/tests/references-groupees.test.js plugins/pulse-vibe/tests/evals-codex.test.js
-node --test --test-concurrency=10 plugins/*/tests/*.test.js cli/tests/*.test.js
-node outils/verifier-paquet.js
-RUNS=1 node outils/evals/lancer.js --direct --case spec-zone-ombre --ci
-RUNS=1 node outils/evals/lancer.js --direct --case plan-composants --ci
-RUNS=1 node outils/evals/lancer.js --direct --case ui-identite-sans-reference --ci
-RUNS=1 node outils/evals/lancer.js --direct --ci
+python3 serie.py <étiquette> <essais> 4 99acf1c4,local <cas,cas>
+python3 juger.py <étiquette>
+python3 bilan.py <étiquette>/99acf1c4 <étiquette>/local
+python3 tableaux-final.py
 ~~~
-
-Exécuter les mêmes cas dans une copie du commit de départ, avec les mêmes modèles, versions, environnement et paramètres. Mesurer avec `node outils/evals/mesurer.js <dossier-de-resultats>`. Garder les traces hors Git et contrôler la réponse, le document final, les règles critiques et les motifs de chaque échec. Comparer les sommes sur les mêmes scénarios. Répéter les écarts douteux. Pour conclure sur 30 %, exiger un témoin complet sur les 43 cas, un total K au plus égal à 70 % du témoin et moins d’appels, sans dégradation de qualité.
-
-Depuis Claude Code, le terminal peut également lancer Codex avec la session ChatGPT locale. Vérifier `codex login status` puis lancer `node outils/evals/lancer.js --codex --case plan-controle --ci`. Ajouter `--precharger` pour mesurer séparément le préchargement. Garder les mesures et les juges des deux moteurs séparés.
-
-Les tests Linux ont donné 2 739 réussites et 9 tests ignorés sur 2 748. Les neuf contrôles spécifiques ont été couverts sous Windows, où les 15 tests ciblés passent. Le paquet, l’installation, les hooks, les relais et la désinstallation ont passé la vérification locale. Les échecs de qualité empêchent la généralisation même avec une suite locale verte.

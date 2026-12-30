@@ -1,7 +1,7 @@
 // Relais de pulse-aidd (bin/pulse-aidd.js, placé dans le PATH par npm). Dans Claude Code, il passe la main à l'outil du plugin pulse (outilClaudeCode) ; ailleurs, il :
 //  - lance l'outil bash du plugin pulse (Git for Windows sous Windows), le bin/ des packs choisis en tête du PATH ;
 //  - réécrit les mentions propres à Claude Code dans la sortie (textes.reecrire) ;
-//  - contexte et etape : ajoute la note « Pulse dans votre outil d'IA » ;
+//  - contexte et etape : ajoute la note « Pulse in your AI tool » ;
 //  - une sortie d'affichage trop longue pour l'outil se lit en parties : pulse-aidd suite <id> <n>.
 "use strict";
 
@@ -82,8 +82,8 @@ function decouper(texte, taille) {
 
 const piedDePartie = (id, n, total) =>
   n < total
-    ? `\n[Pulse] Partie ${n}/${total} de cette sortie. Lancer maintenant \`pulse-aidd suite ${id} ${n + 1}\`, puis chaque partie suivante jusqu'à la ${total}e, et tout lire avant de continuer.\n`
-    : `\n[Pulse] Partie ${n}/${total} : fin de la sortie.\n`;
+    ? `\n[Pulse] Part ${n}/${total} of this output. Now run \`pulse-aidd suite ${id} ${n + 1}\`, then each next part up to part ${total}, and read everything before continuing.\n`
+    : `\n[Pulse] Part ${n}/${total}: end of the output.\n`;
 
 /** Écrit une sortie d'affichage : entière si elle tient, sinon sa première partie et la commande des suivantes. */
 function afficher(texte) {

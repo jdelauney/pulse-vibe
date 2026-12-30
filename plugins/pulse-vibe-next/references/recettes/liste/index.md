@@ -1,83 +1,78 @@
-# Recette : liste
+# Recipe: liste
 
-> Quand l'utiliser : la personne connectée consulte ses propres éléments (ici ses factures) dans une liste filtrable, triable et paginée, et en ajoute.
+> When to use: the signed-in user views their own items (here, their invoices) in a filterable, sortable, paginated list, and adds some.
 
-## Prérequis
+## Prerequisites
 
-- Le squelette du pack est en place (`pulse-aidd pile squelette`) : `next.config.ts` contient `cacheComponents: true`, `partialPrefetching: true` et `reactCompiler: true` ; `src/db/db-client.ts` exporte `getDb()` et le type `Db` ; `src/core/shared/result.ts` fournit `Result`, `ok()` et `echec()` ; `tests/helpers/base-de-test.ts` fournit `creerBaseDeTest()` ; `vitest.config.ts` tourne en environnement `node`, avec les alias `@src` et `@app`, et remplace `server-only` par un module vide.
-- La recette `connexion` est faite (`pulse-aidd pile recette connexion`). Elle fournit :
-  - `utilisateurConnecte()` dans `src/features/compte/queries/utilisateur-connecte.query.ts` (`server-only`, `React.cache`) : renvoie `{ id, nom, email }`, ou redirige vers `/connexion` sans session ; à appeler dans un container placé sous `<Suspense>` ;
-  - `actionConnectee` dans `src/lib/safe-action.ts`, qui fournit `ctx.utilisateur` = `{ id, nom, email }` et garde la forme par défaut des erreurs de validation de next-safe-action (forme « formatée » : `{ champ: { _errors: [...] } }`) ;
-  - `getAuth()` dans `src/adapters/auth/auth.adapter.ts` et la table `user` dans `src/db/compte/auth.table.ts` ;
-  - le groupe de routes `app/(connecte)/` et le renvoi rapide `proxy.ts` (racine du projet) ;
-  - l'aide de test `e2e/aides/connexion.ts` (fonctions `connecterNouvelUtilisateur(page)` et `champ(page, libellé)`).
-- Paquets du squelette : `next`, `react`, `next-safe-action`, `zod`, `@tanstack/react-form`, `nuqs`, `drizzle-orm`, `sonner` (recette vérifiée avec les versions du squelette du 2026-10-08). Pour les tests : `vitest`, `@electric-sql/pglite`, `@playwright/test`. Si un paquet manque : `npm install <paquet>` (dernière version).
-- Composants shadcn (Base UI) : le squelette fournit `button`, `card`, `field`, `input`, `label`, `separator`, `skeleton`, `sonner`. Ajouter ceux de la recette : `npx shadcn@latest add native-select table badge`.
-- Le layout racine (`app/layout.tsx`) contient `NuqsAdapter` (`nuqs/adapters/next/app`) et `<Toaster />` (`@src/components/ui/sonner`). Si `<Toaster />` manque : l'ajouter après `{children}`.
+- The pack skeleton is in place (`pulse-aidd pile squelette`): `next.config.ts` contains `cacheComponents: true`, `partialPrefetching: true` and `reactCompiler: true`; `src/db/db-client.ts` exports `getDb()` and the type `Db`; `src/core/shared/result.ts` provides `Result`, `ok()` and `echec()`; `tests/helpers/base-de-test.ts` provides `creerBaseDeTest()`; `vitest.config.ts` runs in the `node` environment, with the aliases `@src` and `@app`, and replaces `server-only` with an empty module.
+- The recipe `connexion` is applied (`pulse-aidd pile recette connexion`): `utilisateurConnecte()`, `actionConnectee` (`ctx.utilisateur` = `{ id, nom, email }`; default "formatted" shape of next-safe-action validation errors, `{ champ: { _errors: [...] } }`), `getAuth()`, the table `user`, the group `app/(connecte)/`, `proxy.ts` and the test helper `e2e/aides/connexion.ts` (`connecterNouvelUtilisateur(page)`, `champ(page, libellé)`).
+- Skeleton packages: `next`, `react`, `next-safe-action`, `zod`, `@tanstack/react-form`, `nuqs`, `drizzle-orm`, `sonner`. For the tests: `vitest`, `@electric-sql/pglite`, `@playwright/test`. If a package is missing: `npm install <paquet>` (latest version).
+- shadcn components (Base UI): the skeleton provides `button`, `card`, `field`, `input`, `label`, `separator`, `skeleton`, `sonner`. Add those of the recipe: `npx shadcn@latest add native-select table badge`.
+- The root layout (`app/layout.tsx`) contains `NuqsAdapter` (`nuqs/adapters/next/app`) and `<Toaster />` (`@src/components/ui/sonner`). If `<Toaster />` is missing: add it after `{children}`.
 
-## Variables d'environnement
+## Environment variables
 
-Aucune nouvelle variable : la recette utilise la base du squelette (`DATABASE_URL`).
+No new variable: the recipe uses the skeleton database (`DATABASE_URL`).
 
-## Fichiers créés ou modifiés
+## Created or modified files
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `src/core/factures/facture.entity.ts` | Classe `Facture`, type `FactureVue`, statuts et tris possibles |
-| `src/core/factures/facture.errors.ts` | Codes des erreurs attendues |
-| `src/core/factures/facture.rules.ts` | `ReglesMontantFacture` : format, conversion en centimes, montant positif |
-| `src/core/factures/facture-repository.port.ts` | Interface `FactureRepository` : ce dont le use-case a besoin |
-| `src/core/factures/use-cases/creer-facture.use-case.ts` | Use-case `CreerFacture` |
-| `src/lib/helpers/pagination/pagination.ts` | Page valide, décalage, nombre de pages |
-| `src/lib/helpers/format/format.ts` | Montant en euros et date à l'heure de Paris |
-| `src/lib/helpers/formulaire/erreurs-de-champs.ts` | Erreurs de validation du serveur → erreurs de champ |
-| `src/db/factures/facture.table.ts` | Table Drizzle `factures` |
-| `drizzle/<numéro>_<nom>.sql` | Migration générée par `npm run db:generate` |
-| `src/db/factures/facture.repository.ts` | `DrizzleFactureRepository` : `lister`, `inserer`, condition de propriété |
-| `src/features/factures/constants/factures.ts` | Libellés des statuts et des tris, filtres de statut, taille de page, noms des champs |
-| `src/features/factures/constants/erreur-messages.ts` | Message affiché pour chaque code d'erreur |
-| `src/features/factures/schemas/facture.schema.ts` | Schéma Zod partagé par le formulaire et l'action |
-| `src/features/factures/schemas/filtres.schema.ts` | Paramètres d'adresse (nuqs), lus côté serveur et côté client |
-| `src/features/factures/queries/lister-factures.query.ts` | Lecture de la liste filtrée (`server-only`) |
+| `src/core/factures/facture.entity.ts` | Class `Facture`, type `FactureVue`, possible statuses and sorts |
+| `src/core/factures/facture.errors.ts` | Codes of the expected errors |
+| `src/core/factures/facture.rules.ts` | `ReglesMontantFacture`: format, conversion to cents, positive amount |
+| `src/core/factures/facture-repository.port.ts` | Interface `FactureRepository`: what the use case needs |
+| `src/core/factures/use-cases/creer-facture.use-case.ts` | Use case `CreerFacture` |
+| `src/lib/helpers/pagination/pagination.ts` | Valid page, offset, number of pages |
+| `src/lib/helpers/format/format.ts` | Amount in euros and date in Paris time |
+| `src/lib/helpers/formulaire/erreurs-de-champs.ts` | Server validation errors → field errors |
+| `src/db/factures/facture.table.ts` | Drizzle table `factures` |
+| `drizzle/<numéro>_<nom>.sql` | Migration generated by `npm run db:generate` |
+| `src/db/factures/facture.repository.ts` | `DrizzleFactureRepository`: `lister`, `inserer`, ownership condition |
+| `src/features/factures/constants/factures.ts` | Status and sort labels, status filters, page size, field names |
+| `src/features/factures/constants/erreur-messages.ts` | Message shown for each error code |
+| `src/features/factures/schemas/facture.schema.ts` | Zod schema shared by the form and the action |
+| `src/features/factures/schemas/filtres.schema.ts` | URL parameters (nuqs), read on the server and the client |
+| `src/features/factures/queries/lister-factures.query.ts` | Reads the filtered list (`server-only`) |
 | `src/features/factures/actions/creer-facture.action.ts` | Action « créer une facture » (next-safe-action) |
-| `src/features/factures/components/sections/formulaire-facture.tsx` | Champs et validation du formulaire (TanStack Form + Field) |
-| `src/features/factures/components/sections/tableau-factures.tsx` | Tableau des factures et états vides |
-| `src/features/factures/components/containers/creation-facture.container.tsx` | Branche l'action sur le formulaire |
-| `src/features/factures/components/containers/filtres-factures.container.tsx` | Contrôles client : statut, recherche, tri |
-| `src/features/factures/components/containers/pagination-factures.container.tsx` | Contrôles client : page précédente, page suivante |
-| `src/features/factures/components/containers/liste-factures.container.tsx` | Container serveur : lit la session, les filtres et la liste |
-| `app/(connecte)/factures/page.tsx` | La page, avec ses zones `<Suspense>` |
-| `app/(connecte)/factures/error.tsx` | État d'erreur de la page |
-| `proxy.ts` (modifié) | Ajoute `/factures` au renvoi rapide vers `/connexion` |
-| `next.config.ts` (modifié) | Ajoute `/factures` à `cheminsPrives` : aucun cache |
-| `src/core/factures/__tests__/facture.rules.test.ts` | Tests unitaires des règles du montant |
-| `src/core/factures/__tests__/creer-facture.use-case.test.ts` | Tests unitaires du use-case (doublure en mémoire) |
-| `src/lib/helpers/pagination/__tests__/pagination.test.ts` | Tests unitaires de la pagination |
-| `src/lib/helpers/format/__tests__/format.test.ts` | Tests unitaires de l'affichage des montants et des dates |
-| `src/lib/helpers/formulaire/__tests__/erreurs-de-champs.test.ts` | Tests unitaires des erreurs de champ |
-| `src/features/factures/schemas/__tests__/facture.schema.test.ts` | Tests unitaires du schéma |
-| `src/db/factures/__tests__/facture.repository.test.ts` | Tests d'intégration avec PGlite |
-| `e2e/factures.spec.ts` | Test de bout en bout Playwright |
+| `src/features/factures/components/sections/formulaire-facture.tsx` | Form fields and validation (TanStack Form + Field) |
+| `src/features/factures/components/sections/tableau-factures.tsx` | Invoice table and empty states |
+| `src/features/factures/components/containers/creation-facture.container.tsx` | Connects the action to the form |
+| `src/features/factures/components/containers/filtres-factures.container.tsx` | Client controls: status, search, sort |
+| `src/features/factures/components/containers/pagination-factures.container.tsx` | Client controls: previous page, next page |
+| `src/features/factures/components/containers/liste-factures.container.tsx` | Server container: reads the session, the filters and the list |
+| `app/(connecte)/factures/page.tsx` | The page, with its `<Suspense>` zones |
+| `app/(connecte)/factures/error.tsx` | Error state of the page |
+| `proxy.ts` (modified) | Adds `/factures` to the quick redirect to `/connexion` |
+| `next.config.ts` (modified) | Adds `/factures` to `cheminsPrives`: no cache |
+| `src/core/factures/__tests__/facture.rules.test.ts` | Unit tests of the amount rules |
+| `src/core/factures/__tests__/creer-facture.use-case.test.ts` | Unit tests of the use case (in-memory double) |
+| `src/lib/helpers/pagination/__tests__/pagination.test.ts` | Unit tests of pagination |
+| `src/lib/helpers/format/__tests__/format.test.ts` | Unit tests of amount and date display |
+| `src/lib/helpers/formulaire/__tests__/erreurs-de-champs.test.ts` | Unit tests of field errors |
+| `src/features/factures/schemas/__tests__/facture.schema.test.ts` | Unit tests of the schema |
+| `src/db/factures/__tests__/facture.repository.test.ts` | Integration tests with PGlite |
+| `e2e/factures.spec.ts` | Playwright end-to-end test |
 
-## Étapes
+## Steps
 
 <!-- commande: npx shadcn@latest add native-select table badge -->
 
-Exemple : les **factures** d'une personne connectée. Remplacer `factures` par le mot du glossaire du projet, et `US-XXX` par le numéro de l'US. Le domaine `factures` a ses trois dossiers miroirs : `src/core/factures/` (les règles), `src/db/factures/` (le stockage), `src/features/factures/` (l'écran, l'action, la lecture).
+Example: the **invoices** (`factures`) of a signed-in user. Replace `factures` with the word from the project glossary, and `US-XXX` with the US number. The domain `factures` has three mirror folders: `src/core/factures/` (rules), `src/db/factures/` (storage), `src/features/factures/` (screen, action, read).
 
-- Étape 1 – Le métier : entité, erreurs, règles : `pulse-aidd pile recette liste etape 1`
-- Étape 2 – Le use-case « créer une facture » : `pulse-aidd pile recette liste etape 2`
-- Étape 3 – Les aides techniques génériques : `pulse-aidd pile recette liste etape 3`
-- Étape 4 – La table et sa migration : `pulse-aidd pile recette liste etape 4`
-- Étape 5 – Le repository : `pulse-aidd pile recette liste etape 5`
-- Étape 6 – Les constantes, le schéma Zod et les filtres : `pulse-aidd pile recette liste etape 6`
-- Étape 7 – La lecture et l'action : `pulse-aidd pile recette liste etape 7`
-- Étape 8 – Le formulaire : section et container : `pulse-aidd pile recette liste etape 8`
-- Étape 9 – Les contrôles de filtre et de pagination (containers client) : `pulse-aidd pile recette liste etape 9`
-- Étape 10 – La liste : container serveur et tableau : `pulse-aidd pile recette liste etape 10`
-- Étape 11 – La page, le chargement et l'erreur : `pulse-aidd pile recette liste etape 11`
-- Étape 12 – Quand utiliser TanStack Query ou Zustand : `pulse-aidd pile recette liste etape 12`
-## Scénarios Gherkin à ajouter à la spec
+- Step 1 – The business core: entity, errors, rules: `pulse-aidd pile recette liste etape 1`
+- Step 2 – The use case « créer une facture »: `pulse-aidd pile recette liste etape 2`
+- Step 3 – Generic technical helpers: `pulse-aidd pile recette liste etape 3`
+- Step 4 – The table and its migration: `pulse-aidd pile recette liste etape 4`
+- Step 5 – The repository: `pulse-aidd pile recette liste etape 5`
+- Step 6 – The constants, the Zod schema and the filters: `pulse-aidd pile recette liste etape 6`
+- Step 7 – The read and the action: `pulse-aidd pile recette liste etape 7`
+- Step 8 – The form: section and container: `pulse-aidd pile recette liste etape 8`
+- Step 9 – The filter and pagination controls (client containers): `pulse-aidd pile recette liste etape 9`
+- Step 10 – The list: server container and table: `pulse-aidd pile recette liste etape 10`
+- Step 11 – The page, loading and error: `pulse-aidd pile recette liste etape 11`
+- Step 12 – When to use TanStack Query or Zustand: `pulse-aidd pile recette liste etape 12`
+## Gherkin scenarios to add to the spec
 
 ```gherkin
 # language: fr
@@ -219,7 +214,7 @@ Fonctionnalité: Consulter et créer mes factures
       Et un bouton « Réessayer » est proposé
 ```
 
-## Tâches de plan prêtes
+## Ready plan tasks
 
 > US terminée quand : la personne connectée crée une facture, la voit dans sa liste, et filtre, trie et pagine cette liste, avec des filtres conservés dans l'adresse.
 
@@ -258,70 +253,54 @@ Fonctionnalité: Consulter et créer mes factures
   - Tests : « Création d'une facture de 120,50 € pour « Atelier Dupont » » (bout en bout) ; « Après un rechargement, la recherche est conservée » (bout en bout)
 
 ## Tests
-Le code des tests : `pulse-aidd pile recette liste tests`
-## Points de sécurité
+Test code: `pulse-aidd pile recette liste tests`
+## Security points
 
-- **S3 – Contrôle d'accès aux données** : chaque requête de `DrizzleFactureRepository` commence par la condition `utilisateurId`. L'identifiant vient de la session : `ctx.utilisateur.id` dans l'action, `utilisateurConnecte()` dans `ListeFacturesContainer`. Le test « Camille ne voit pas les factures de Léo » le prouve.
-- **S4 – Pages et actions réservées** : l'action utilise `actionConnectee`, car une Server Action est joignable par une requête directe. La liste appelle `utilisateurConnecte()`, qui renvoie vers `/connexion` sans session. La route API du mini-exemple répond 401 sans session.
-- **S5 – Validation des entrées** : l'action revalide avec le schéma Zod, même après la validation du formulaire, et le use-case `CreerFacture` applique encore la règle du montant. Les filtres de l'adresse passent par les parseurs nuqs : un statut ou un tri inconnu revient à sa valeur par défaut, une page invalide revient à 1. La recherche reste un paramètre de requête Drizzle, avec `%`, `_` et `\` échappés.
-- **S6 – Affichage sans injection** : les textes s'affichent par JSX, en texte simple.
-- **S9 – Données personnelles** : `error.tsx` journalise l'erreur dans le navigateur ; les journaux serveur gardent le nom du client hors des messages.
-- **S11 – Messages d'erreur** : la personne voit un message en français, sans détail technique (`erreur-messages.ts` pour une erreur attendue, message générique de `safe-action` sinon). En production, Next.js remplace le message d'une erreur serveur par un identifiant (`digest`).
-- `facture.repository.ts` et `lister-factures.query.ts` commencent par `import "server-only"` : un import depuis un composant client casse la construction au lieu d'exposer la base.
+- **S3 – Data access control**: every query of `DrizzleFactureRepository` starts with the `utilisateurId` condition. The identifier comes from the session: `ctx.utilisateur.id` in the action, `utilisateurConnecte()` in `ListeFacturesContainer`. The test « Camille ne voit pas les factures de Léo » proves it.
+- **S4 – Restricted pages and actions**: the action uses `actionConnectee`, because a Server Action is reachable by a direct request. The list calls `utilisateurConnecte()`, which redirects to `/connexion` without a session. The API route of the mini-example answers 401 without a session.
+- **S5 – Input validation**: the action revalidates with the Zod schema, even after form validation, and the use case `CreerFacture` applies the amount rule again. URL filters go through the nuqs parsers: an unknown status or sort returns to its default, an invalid page returns to 1. The search stays a Drizzle query parameter, with `%`, `_` and `\` escaped.
+- **S6 – Display without injection**: texts are rendered by JSX, as plain text.
+- **S9 – Personal data**: `error.tsx` logs the error in the browser; server logs keep the client's name out of messages.
+- **S11 – Error messages**: the user sees a message in French, without technical detail (`erreur-messages.ts` for an expected error, otherwise the generic message of `safe-action`). In production, Next.js replaces a server error message with an identifier (`digest`).
 
-## Pièges connus
+## Known pitfalls
 
-- **Composant client avec nuqs hors de `<Suspense>`** : la construction échoue (« URL data in a Client Component outside of Suspense »). Gardez `FiltresFacturesContainer` et `PaginationFacturesContainer` sous un `<Suspense>` (la pagination l'est par `ListeFacturesContainer`).
-- **Adresse qui change mais liste figée** : ajoutez `shallow: false` aux options de `useQueryStates`, sinon le serveur ne refait pas la liste.
-- **Parseurs importés depuis `nuqs` dans `filtres.schema.ts`** : la construction casse côté serveur. Importez-les depuis `nuqs/server` dans tout fichier partagé.
-- **Écran pas à jour après la création** : la liste est lue sans cache, donc l'action appelle `refresh()`. Si la lecture passe en `"use cache"` avec `cacheTag` : remplacer `refresh()` par `updateTag(<étiquette>)` (étiquette rangée dans `constants/cache-tags.ts`). `revalidateTag(…, "max")` ne met pas l'écran à jour dans la même réponse.
-- **Fonction utilitaire exportée depuis un fichier d'`actions/`** : chaque fonction exportée d'un fichier `"use server"` devient une adresse publique. Garder l'accès à la base dans le repository ; exporter de `creer-facture.action.ts` la seule action next-safe-action.
-- **Statuts ou tris importés depuis `constants/` dans la table ou le repository** : Biome refuse l'import (`src/db/` ignore les features). Les listes partagées par la base et l'écran vivent dans `src/core/factures/facture.entity.ts`.
-- **Pagination rendue par le tableau** : Biome refuse l'import d'un container dans une section. Le container de la liste compose le tableau et la pagination.
-- **`loading.tsx` à la place de `<Suspense>`** : il ne couvre pas une lecture faite dans un `layout.tsx`. Placer `<Suspense>` au plus près de la lecture, comme à l'étape 11.
-- **`error.tsx` en Next.js 16.4** : utiliser la prop `retry()`, qui relit les données ; `reset()` réaffiche sans relire.
-- **Montants** : calculez en centimes entiers ; `eurosEnCentimes` découpe la saisie au lieu de multiplier un nombre à virgule (`0.29 * 100` donne `28.999999999999996`).
-- **Dates** : formatez avec `timeZone: "Europe/Paris"` ; le serveur Vercel tourne en UTC.
-- **Pagination instable** : finir chaque tri par une colonne unique (`id`), sinon deux factures de même montant peuvent changer de page.
-- **Filtre changé sur la page 3** : remettez `page: 1` avec chaque changement de filtre, sinon la page affichée peut être vide.
-- **Biome signale `children=` sur `form.Field`** (règle `noChildrenProp`) : passer la fonction entre les balises, comme à l'étape 8.
-- **`FieldError` vide** : il attend des objets `{ message }`. Les erreurs du serveur passent par `erreursDeChamps`, qui les met sous cette forme.
-- **Deux messages pour un montant « abc »** : un `refine` Zod s'exécute même après l'échec du `regex`. Le `refine` du schéma ignore donc les saisies hors format.
-- **Test qui échoue sur « 120,50 € »** : `Intl` insère une espace insécable avant « € ». Comparez après `replace(/\s/g, " ")`, ou avec `/120,50\s€/` dans Playwright.
-- **Test d'intégration qui plante sur `server-only`** : rétablir l'alias `server-only` de `vitest.config.ts` (squelette), ou ajouter `vi.mock("server-only", () => ({}))` en tête du fichier de test.
-- **Test d'intégration refusé par `tsc` (« not assignable to type 'Db' »)** : utilisez la base de `creerBaseDeTest()` du squelette, déjà typée `Db`.
-- **`next build` échoue sur une route API pendant le pré-rendu** : lisez `request.headers` sur sa propre ligne, avant `getAuth()`, comme dans `total-impaye/route.ts`. La lecture de la requête arrête le pré-rendu.
-- **Construction qui signale une lecture de l'heure courante** : placer sous `<Suspense>` le composant qui utilise `useQuery`.
-- **Zustand** : créez le magasin dans un fournisseur (`useState(() => creer…())`) ; un magasin global serait partagé entre les visiteurs côté serveur.
+- **Amounts**: compute in whole cents; `eurosEnCentimes` splits the input instead of multiplying a decimal number (`0.29 * 100` gives `28.999999999999996`).
+- **Dates**: format with `timeZone: "Europe/Paris"`; the Vercel server runs in UTC.
+- **Unstable pagination**: end every sort with a unique column (`id`), otherwise two invoices of the same amount can switch pages.
+- **Biome reports `children=` on `form.Field`** (rule `noChildrenProp`): pass the function between the tags, as in step 8.
+- **Empty `FieldError`**: it expects `{ message }` objects. Server errors go through `erreursDeChamps`, which gives them this shape.
+- **Two messages for an amount "abc"**: a Zod `refine` runs even after the `regex` fails. The schema's `refine` therefore ignores badly formatted input.
+- **Test failing on « 120,50 € »**: `Intl` inserts a non-breaking space before "€". Compare after `replace(/\s/g, " ")`, or with `/120,50\s€/` in Playwright.
+- **Integration test crashing on `server-only`**: restore the `server-only` alias of `vitest.config.ts` (skeleton), or add `vi.mock("server-only", () => ({}))` at the top of the test file.
+- **Integration test refused by `tsc` ("not assignable to type 'Db'")**: use the database from the skeleton's `creerBaseDeTest()`, already typed `Db`.
 
 ## Sources
 
-- Lecture serveur, `<Suspense>`, `loading.js` et ses limites avec les layouts : `node_modules/next/dist/docs/01-app/01-getting-started/06-fetching-data.md` (Next.js 16.4.0).
-- Cache Components, lecture de `searchParams` sous `<Suspense>`, `partialPrefetching`, promesse `searchParams` passée sans l'attendre : `01-app/01-getting-started/08-caching.md`.
-- `refresh()` après une écriture, vérification de la session dans chaque Server Action : `01-app/01-getting-started/07-mutating-data.md`, `01-app/03-api-reference/04-functions/refresh.md`.
-- `updateTag`, `revalidateTag`, `revalidatePath` : `01-app/01-getting-started/09-revalidating.md`.
-- Re-rendu inclus dans la réponse de l'action (`refresh`, `updateTag`) mais pas avec `revalidateTag(…, "max")` : `01-app/02-guides/server-actions.md` (« A single response carries data and UI », « Choosing a cache update »).
-- « Une lecture sans cache n'a pas d'étiquette à invalider » : `01-app/02-guides/client-side-data-fetching/tanstack-query.md` et `client-side-data-fetching/index.md` (« Coordinate mutations »).
-- Formulaires, validation Zod côté serveur, erreurs affichées : `01-app/02-guides/forms.md`.
-- Fournisseur TanStack Query, `useQuery`, `<Suspense>` avec Cache Components : `01-app/02-guides/client-side-data-fetching/tanstack-query.md`.
-- `error.js` et `retry()` : `01-app/03-api-reference/03-file-conventions/error.md`.
-- `useSearchParams` sous `<Suspense>` : `01-app/03-api-reference/04-functions/use-search-params.md`.
-- `PageProps` global, `searchParams` asynchrone : `01-app/03-api-reference/03-file-conventions/page.md`.
-- Route Handler `GET` dynamique dès qu'il lit `request.headers` : `01-app/01-getting-started/15-route-handlers.md`.
-- Session better-auth côté serveur : https://www.better-auth.com/docs/integrations/next
-- nuqs, adaptateur App Router : https://nuqs.dev/docs/adapters ; lecture serveur `createLoader` / `createSearchParamsCache` : https://nuqs.dev/docs/server-side ; `useQueryStates` : https://nuqs.dev/docs/batching ; `shallow`, `startTransition`, `debounce`, `clearOnDefault` : https://nuqs.dev/docs/options ; parseurs et import `nuqs/server` : https://nuqs.dev/docs/parsers/built-in. Vérifié dans le paquet `nuqs@2.10.1` : l'adaptateur n'appelle `useSearchParams` que dans les hooks ; `debounce` et `inferParserType` sont exportés par `nuqs/server`.
-- next-safe-action : client et `.use()` : https://next-safe-action.dev/docs/define-actions/create-the-client ; erreurs de validation : https://next-safe-action.dev/docs/define-actions/validation-errors ; `useAction` et `executeAsync` : https://next-safe-action.dev/docs/execute-actions/hooks/useaction ; `returnServerError` : https://next-safe-action.dev/docs/concepts/error-handling. Vérifié dans le paquet `next-safe-action@8.7.3` : forme formatée `{ champ: { _errors } }`.
-- TanStack Form, `onSubmit` du formulaire et `formApi.reset()` après un envoi réussi : https://tanstack.com/form/latest/docs/framework/react/guides/submission-handling. Vérifié dans `@tanstack/form-core@1.33.5` : l'envoi marque tous les champs comme touchés et n'appelle `onSubmit` que si la validation Zod passe. L'erreur de champ du serveur disparaît à la modification du champ (essai avec jsdom et Testing Library).
-- shadcn + TanStack Form : https://ui.shadcn.com/docs/forms/tanstack-form ; Field : https://ui.shadcn.com/docs/components/field ; Native Select : https://ui.shadcn.com/docs/components/native-select
-- Zod 4 (messages, `z.input`) : https://zod.dev/api
-- Drizzle : types de colonnes https://orm.drizzle.team/docs/column-types/pg ; `$count` https://orm.drizzle.team/docs/query-utils ; PGlite https://orm.drizzle.team/docs/connect-pglite ; migrations https://orm.drizzle.team/docs/migrations
-- Zustand avec Next.js (magasin par fournisseur) : https://zustand.docs.pmnd.rs/learn/guides/nextjs
-- Essai réel le 2026-10-06 sur le squelette du pack (Next.js 16.4.0, nuqs 2.10.1, shadcn 4.21.3 « base-nova », Biome 2.5.15, PGlite 0.5.8, Playwright 1.63.0, TanStack Query 5.104.1, Zustand 5.0.15) : `npm run check`, `npm run typecheck`, `npm test`, `npm run build` sans variables, puis Playwright sur ordinateur et téléphone (filtres, tri, recherche, création, route 401, action refusée sans session).
-- Rejoué le 2026-10-08 dans l'architecture du pack (`app/` à la racine, alias `@src/`, règles de couches de Biome, shadcn 4.21.4), après la recette `connexion` : `npm run db:generate`, `npm run check`, `npm run typecheck`, `npm test`, `npm run build` avec des valeurs factices.
+- Server reads, `<Suspense>`, `loading.js` and its limits with layouts: `node_modules/next/dist/docs/01-app/01-getting-started/06-fetching-data.md` (Next.js 16.4.0).
+- Cache Components, reading `searchParams` under `<Suspense>`, `partialPrefetching`, `searchParams` promise passed without awaiting: `01-app/01-getting-started/08-caching.md`.
+- `refresh()` after a write, session check in each Server Action: `01-app/01-getting-started/07-mutating-data.md`, `01-app/03-api-reference/04-functions/refresh.md`.
+- `updateTag`, `revalidateTag`, `revalidatePath`: `01-app/01-getting-started/09-revalidating.md`.
+- Re-render included in the action response (`refresh`, `updateTag`) but not with `revalidateTag(…, "max")`: `01-app/02-guides/server-actions.md` ("A single response carries data and UI", "Choosing a cache update").
+- An uncached read has no tag to invalidate: `01-app/02-guides/client-side-data-fetching/tanstack-query.md` and `client-side-data-fetching/index.md` ("Coordinate mutations").
+- Forms, server-side Zod validation, displayed errors: `01-app/02-guides/forms.md`.
+- TanStack Query provider, `useQuery`, `<Suspense>` with Cache Components: `01-app/02-guides/client-side-data-fetching/tanstack-query.md`.
+- `error.js` and `retry()`: `01-app/03-api-reference/03-file-conventions/error.md`.
+- `useSearchParams` under `<Suspense>`: `01-app/03-api-reference/04-functions/use-search-params.md`.
+- Global `PageProps`, asynchronous `searchParams`: `01-app/03-api-reference/03-file-conventions/page.md`.
+- Route Handler `GET` dynamic as soon as it reads `request.headers`: `01-app/01-getting-started/15-route-handlers.md`.
+- better-auth session on the server: https://www.better-auth.com/docs/integrations/next
+- nuqs, App Router adapter: https://nuqs.dev/docs/adapters; server reads `createLoader` / `createSearchParamsCache`: https://nuqs.dev/docs/server-side; `useQueryStates`: https://nuqs.dev/docs/batching; `shallow`, `startTransition`, `debounce`, `clearOnDefault`: https://nuqs.dev/docs/options; parsers and `nuqs/server` import: https://nuqs.dev/docs/parsers/built-in. Verified in the package `nuqs@2.10.1`: the adapter calls `useSearchParams` only in the hooks; `debounce` and `inferParserType` are exported by `nuqs/server`.
+- next-safe-action: client and `.use()`: https://next-safe-action.dev/docs/define-actions/create-the-client; validation errors: https://next-safe-action.dev/docs/define-actions/validation-errors; `useAction` and `executeAsync`: https://next-safe-action.dev/docs/execute-actions/hooks/useaction; `returnServerError`: https://next-safe-action.dev/docs/concepts/error-handling. Verified in the package `next-safe-action@8.7.3`: formatted shape `{ champ: { _errors } }`.
+- TanStack Form, form `onSubmit` and `formApi.reset()` after a successful submission: https://tanstack.com/form/latest/docs/framework/react/guides/submission-handling. Verified in `@tanstack/form-core@1.33.5`: submitting marks all fields as touched and calls `onSubmit` only if Zod validation passes. The server field error disappears when the field changes (tried with jsdom and Testing Library).
+- shadcn + TanStack Form: https://ui.shadcn.com/docs/forms/tanstack-form; Field: https://ui.shadcn.com/docs/components/field; Native Select: https://ui.shadcn.com/docs/components/native-select
+- Zod 4 (messages, `z.input`): https://zod.dev/api
+- Drizzle: column types https://orm.drizzle.team/docs/column-types/pg; `$count` https://orm.drizzle.team/docs/query-utils; PGlite https://orm.drizzle.team/docs/connect-pglite; migrations https://orm.drizzle.team/docs/migrations
+- Zustand with Next.js (store per provider): https://zustand.docs.pmnd.rs/learn/guides/nextjs
 
-## Points à vérifier
+## Points to check
 
-- **Connexion réelle à Neon** : la recette a été essayée de bout en bout sur PGlite (`npm test`, puis `next start` et `next dev` branchés sur PGlite pour les tests Playwright). À rejouer une fois sur Neon.
-- **Erreurs de validation renvoyées par le serveur** : le formulaire valide avant l'envoi, donc l'essai n'a pas déclenché `validationErrors` côté serveur. `erreursDeChamps` est couverte par son test unitaire seulement.
-- **Scénario « Base indisponible »** (`error.tsx` et `retry()`) : non essayé.
-- **Parcours Playwright dans l'architecture du pack** (`e2e/factures.spec.ts`, avec `champ()`) : à rejouer.
+- **Real Neon connection**: tried on PGlite only. Replay once on Neon.
+- **Validation errors returned by the server**: the form validates before sending, so the trial did not trigger server-side `validationErrors`. Only the unit test covers `erreursDeChamps`.
+- **Scenario « Base indisponible »** (`error.tsx` and `retry()`): not tried.
+- **Playwright path in the pack architecture** (`e2e/factures.spec.ts`, with `champ()`): to replay.

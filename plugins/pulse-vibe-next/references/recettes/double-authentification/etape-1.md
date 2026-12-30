@@ -1,8 +1,8 @@
-### 1. Les tables
+### 1. The tables
 
-Le plugin `twoFactor` de better-auth ajoute une colonne au compte (`two_factor_enabled`) et une table `two_factor`. Le code envoyé par e-mail n'a pas besoin de cette table, mais better-auth la lit à chaque code vérifié : elle doit exister. Les blocs suivants reprennent la sortie de la CLI better-auth 1.7.25 (`npx auth@1.7.25 generate`, plugin `twoFactor`), ajoutée à `src/db/compte/auth.table.ts` (base MariaDB : 1.7.27, `--dialect mysql`).
+better-auth's `twoFactor` plugin adds a column to the account (`two_factor_enabled`) and a `two_factor` table. The emailed code does not need this table, but better-auth reads it at each verified code: it must exist. The blocks below come from the better-auth 1.7.25 CLI (`npx auth@1.7.25 generate`, `twoFactor` plugin), added to `src/db/compte/auth.table.ts` (MariaDB database: 1.7.27, `--dialect mysql`).
 
-L'import gagne `integer` (MariaDB : `int`) :
+The import gains `integer` (MariaDB: `int`):
 
 <!-- remplacer-ligne: src/db/compte/auth.table.ts début: import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core"; base: neon,postgres -->
 ```ts
@@ -29,14 +29,14 @@ import {
 } from "drizzle-orm/mysql-core";
 ```
 
-La table `user` gagne sa colonne, après `image` :
+The `user` table gains its column, after `image`:
 
 <!-- ajout: src/db/compte/auth.table.ts après: image: text("image"), -->
 ```ts
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
 ```
 
-La table du plugin, à la fin du fichier :
+The plugin's table, at the end of the file:
 
 <!-- ajout: src/db/compte/auth.table.ts base: neon,postgres -->
 ```ts
@@ -86,7 +86,7 @@ export const twoFactor = mysqlTable(
 );
 ```
 
-Générer la migration, relire le SQL créé dans `drizzle/` (un `ALTER TABLE "user" ADD COLUMN` et un `CREATE TABLE "two_factor"` ; MariaDB : noms entre accents graves), puis appliquer la migration :
+Generate the migration, review the SQL created in `drizzle/` (one `ALTER TABLE "user" ADD COLUMN` and one `CREATE TABLE "two_factor"`; MariaDB: names between backticks), then apply it:
 
 <!-- commande: npm run db:generate -->
 ```bash

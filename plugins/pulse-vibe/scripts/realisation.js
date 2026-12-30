@@ -148,8 +148,12 @@ function main(args, racine) {
     });
     try { require("./menage").noterDepart(racine, us); } catch { /* sans relevé, le ménage ne propose rien */ }
   } else if (action === "etape") {
+    const avant = lire(racine);
     if (reste[0]) mettreAJour(racine, { tache: reste[0], etape: reste[1] || "" });
     const e = lire(racine);
+    // Informer : en rythme complet, une tâche qui entre en réalisation sans être passée par « test » a peut-être sauté les tests d'abord.
+    if (avant && reste[1] === "realisation" && avant.rythme === "complet" && !(avant.tache === reste[0] && avant.etape))
+      console.log(`Tests first: step "test" not recorded for ${reste[0]}. Before any code, apply "Red: write the tests" (\`pulse-aidd reference tests-dabord.md\`), unless the red is already confirmed, the task has no automated test, or the user chose « Sans tests automatiques ».`);
     if (e && reste[0]) require("./tests-figes").raviver(racine, e.us, reste[0]);
     if (e && reste[1] === "commit" && e.autonome) console.log(`Mode autonome : ${reste[0]} enregistrée, enchaînez dans ce même tour avec la tâche suivante du plan ou, après la dernière, le test groupé. Le bloc de fin, /clear et la pause attendent le test groupé.`);
   } else if (action === "questions") {

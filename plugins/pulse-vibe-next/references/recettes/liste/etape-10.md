@@ -1,6 +1,6 @@
-### 10. La liste : container serveur et tableau
+### 10. The list: server container and table
 
-Le tableau est une section : il affiche ce qu'il reçoit, dont les deux états vides (aucune facture, aucune facture pour ces filtres) et la page vide.
+The table is a section: it shows what it receives, including the two empty states (no invoice, no invoice for these filters) and the empty page.
 
 <!-- fichier: src/features/factures/components/sections/tableau-factures.tsx -->
 ```tsx
@@ -107,7 +107,7 @@ export function TableauFactures({ factures, total, filtresActifs }: Props) {
 }
 ```
 
-Le container serveur lit la session, les filtres et la liste, puis compose le tableau et le container de pagination (un container peut rendre d'autres containers de sa feature, architecture.md §4).
+The server container reads the session, the filters and the list, then composes the table and the pagination container (Biome refuses a container in a section; a container can render other containers of its feature, architecture.md §4).
 
 <!-- fichier: src/features/factures/components/containers/liste-factures.container.tsx -->
 ```tsx

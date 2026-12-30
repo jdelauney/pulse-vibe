@@ -2,7 +2,9 @@
 // Pulse – la preuve des tests et contrôles (`pulse-aidd preuve`), produite par le verifier ou le test-runner et relue
 // par les autres (relecture, commit, mise en ligne) : un lancement réel, valable pour un contenu précis des fichiers.
 //
-//   lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]
+//   lancer [--portee suite | --portee us <US-XXX> | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]
+//     --portee us : les tests de l'US en cours seulement (scripts/tests-us.js) ; toute la suite quand cette US est la dernière
+//     à finaliser, ou quand l'outil de test ne prend pas de fichiers en arguments (la réponse le dit).
 //     lance, lus dans « Commandes du projet » de docs/technical.md (lignesCommandes d'autorisations.js) : les
 //     « Contrôles automatiques » (sauf ceux qui réécrivent les fichiers, motif REECRIT de fin-de-tour.js), « Tester »
 //     (libellé exact : jamais « Tester de bout en bout » ; toute la suite, ou les fichiers donnés) et « Construire »
@@ -23,7 +25,8 @@
 //     1 sinon, 2 sans preuve à jour et verte ou délai refusé (rien n'est lancé). L'empreinte reste celle de la preuve : un fichier
 //     compté écrit par la construction est signalé, et la preuve devient périmée. Pendant la construction, etat répond « en cours » ; arrêtée en
 //     route, elle laisse la preuve d'avant, et etat dit « construction interrompue ».
-//   etat [--exiger suite] [--exiger construction]
+//   etat [--exiger suite | --exiger us <US-XXX>] [--exiger construction]
+//     --exiger us : une preuve de portée us pour cette US, ou de toute la suite ; toute la suite quand elle est due.
 //     à jour et verte : la ligne de la preuve, code 0 ; à jour et rouge (❌, avec ses lignes d'échec), « périmée
 //     (fichiers modifiés depuis : …) », « aucune » ou « portée insuffisante » : code 1. --exiger suite est satisfaite
 //     quand « Tester » vaut « aucune » (choix du projet) ; les contrôles, et la construction si elle est exigée, comptent.
@@ -58,6 +61,8 @@ const { spawnSync } = require("child_process");
 const { Worker } = require("worker_threads");
 const { commandesDe, REECRIT, DEPASSE } = require("./fin-de-tour");
 const { lignesCommandes, celluleNue, raisonRefus } = require("./autorisations");
+const { normaliserUs } = require("./constats");
+const { testsDeUs, suiteDue, suiteSeule, CONTROLE_DU_CODE } = require("./tests-us");
 
 const VERSION = 4; // 4 : lancement interrompu, aucun test écrit, durée des tests
 const LANCEUR = path.join(__dirname, "fin-de-tour.js");
@@ -70,6 +75,7 @@ const CITES_MAX = 10;
 const HORS = /^(docs|aidd_docs)\//;
 const COMMANDES = "docs/technical.md"; // compté malgré HORS : ses commandes font la preuve
 const FICHIER_TEST_SUR = /^[\w@%+=,./][\w@%+=,./-]*$/;
+const FICHIER_CITABLE = /^[\w@+=,./()[\] -]+$/; // portée us : noms relevés dans Git, sûrs entre guillemets
 // Un fichier de test du projet : *.test.*, *.spec.*, *_test.*, *-test.*, *_spec.*, test_*.py, ou rangé dans un dossier test/, tests/, spec/ ou __tests__/ (src/test/ des projets Java et Kotlin compris).
 const FICHIER_DE_TEST = /(^|\/)(tests?|spec|__tests__)\/|\.(test|spec)\.[^/]+$|[_-](test|spec)\.[^/]+$|(^|\/)test_[^/]*\.py$/;
 // Ce qu'écrit un outil de test qui s'arrête en échec faute de test (Vitest, Jest, pytest).
@@ -86,9 +92,9 @@ const ABSENTE = {
   construction: "aucune construction (ligne « Construire » sans commande dans docs/technical.md)",
 };
 const USAGE =
-  "Usage : pulse-aidd preuve lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]\n" +
+  "Usage : pulse-aidd preuve lancer [--portee suite | --portee us <US-XXX> | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]\n" +
   "        pulse-aidd preuve construire [--delai <secondes>]\n" +
-  "        pulse-aidd preuve etat [--exiger suite] [--exiger construction]\n" +
+  "        pulse-aidd preuve etat [--exiger suite | --exiger us <US-XXX>] [--exiger construction]\n" +
   "        pulse-aidd preuve criteres <US-XXX> [--tache Tn]\n" +
   "        pulse-aidd preuve capture <fichiers…>\n" +
   `Délai de chaque commande : --delai, sinon la variable ${VARIABLE_DELAI}, sinon ${DELAI_S} s (entier de 1 à ${DELAI_MAX_S}).`;
@@ -251,7 +257,10 @@ function commandesParFamille(racine) {
 }
 
 /** Les fichiers de test ajoutés à une commande de test (`npm test -- <fichiers>`). */
-const avecFichiers = (commande, fichiers) => (/^npm\s/.test(commande) ? `${commande} -- ${fichiers.join(" ")}` : `${commande} ${fichiers.join(" ")}`);
+const avecFichiers = (commande, fichiers) => {
+  const noms = fichiers.map((f) => (FICHIER_TEST_SUR.test(f) ? f : `"${f}"`)).join(" "); // « app/(site)/[id]/… » : FICHIER_CITABLE
+  return /^npm\s/.test(commande) ? `${commande} -- ${noms}` : `${commande} ${noms}`;
+};
 
 const sansCouleurs = (texte) => texte.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
 
@@ -325,7 +334,7 @@ const sansTestEcrit = (preuve, c) => Boolean(preuve.aucunTestEcrit && c.famille 
 
 /** La commande qui relance la même preuve : même portée, mêmes fichiers de test, construction et --delai gardés. */
 const memeLancement = (preuve) =>
-  `pulse-aidd preuve lancer ${preuve.portee === "tache" ? ["--portee tache", ...preuve.fichiersTest].join(" ") : "--portee suite"}${preuve.construire ? " --construire" : ""}${optionDelai(preuve.delaiOption)}`;
+  `pulse-aidd preuve lancer ${preuve.portee === "tache" ? ["--portee tache", ...preuve.fichiersTest].join(" ") : preuve.us ? `--portee us ${preuve.us}` : "--portee suite"}${preuve.construire ? " --construire" : ""}${optionDelai(preuve.delaiOption)}`;
 
 /** Vrai quand une famille a une commande en échec ou non lancée (ou, pour les tests, aucun test trouvé ou ligne « Tester » absente). */
 function enEchec(preuve, famille) {
@@ -338,12 +347,13 @@ function resume(preuve) {
   const faits = { ...preuve, interrompu: false }; // un lancement interrompu montre ce qui a déjà tourné
   const signe = (famille) => (enEchec(faits, famille) ? "❌" : "✅");
   const testsLances = preuve.resultats.filter((c) => c.famille === "tests" && typeof c.duree === "number");
-  const portee = `(${preuve.portee === "suite" ? "suite" : "tâche"}${testsLances.length ? `, ${duree(testsLances.reduce((t, c) => t + c.duree, 0))}` : ""})`;
+  const avecControles = testsLances.some((c) => CONTROLE_DU_CODE.test(c.commande)); // sinon le compte paraît faux à qui a écrit 5 tests
+  const portee = `(${{ suite: "suite", us: `${preuve.us}${avecControles ? " et tests de structure et de sécurité" : ""}` }[preuve.portee] || "tâche"}${testsLances.length ? `, ${duree(testsLances.reduce((t, c) => t + c.duree, 0))}` : ""})`;
   const morceaux = [preuve.resultats.some((c) => c.famille === "controles") ? `contrôles ${signe("controles")}` : "aucun contrôle"];
   if (preuve.interrompu) morceaux.push("lancement interrompu");
   else if (preuve.absentes.includes("tests")) morceaux.push(ABSENTE.tests);
   else if (preuve.testerAbsente) morceaux.push("tests ❌ (ligne « Tester » absente de docs/technical.md)");
-  else if (preuve.sansFichierTest) morceaux.push("tests : aucun fichier de test pour cette tâche");
+  else if (preuve.sansFichierTest) morceaux.push(`tests : aucun fichier de test pour cette ${preuve.portee === "us" ? "US" : "tâche"}`);
   else if (preuve.aucunTestEcrit) morceaux.push("tests : aucun test écrit pour l'instant");
   else morceaux.push(`tests${preuve.tests ? ` ${preuve.tests.passes}/${preuve.tests.total}` : ""} ${signe("tests")} ${portee}${aucunTest(preuve) ? " (aucun test trouvé)" : ""}`);
   if (preuve.construire && !preuve.interrompu) morceaux.push(preuve.absentes.includes("construction") ? ABSENTE.construction : `construction ${signe("construction")}`);
@@ -402,7 +412,7 @@ const texteEnCours = (preuve) => {
 /** Les commandes à lancer, dans l'ordre : [{ famille, commande }]. */
 function aLancer(familles, retenues, options) {
   return retenues
-    .filter((famille) => !(famille === "tests" && options.portee === "tache" && !options.fichiers.length)) // tâche sans test
+    .filter((famille) => !(famille === "tests" && options.portee !== "suite" && !options.fichiers.length)) // tâche ou US sans test
     .flatMap((famille) => familles[famille].map((commande) => ({ famille, commande })));
 }
 
@@ -420,7 +430,7 @@ function lancerFamilles(racine, familles, retenues, options, apresChaque = () =>
     else {
       const rapport = famille === "tests" ? fichierRapport(racine) : null;
       if (rapport) effacer(rapport);
-      const r = executer(racine, famille === "tests" && options.portee === "tache" ? avecFichiers(c, options.fichiers) : c, options.delai, rapport ? { [VARIABLE_RAPPORT]: rapport } : null);
+      const r = executer(racine, famille === "tests" && options.portee !== "suite" ? avecFichiers(c, options.fichiers) : c, options.delai, rapport ? { [VARIABLE_RAPPORT]: rapport } : null);
       if (famille === "tests") {
         sortiesTests.push(r);
         rapports.push(lireRapport(rapport));
@@ -473,7 +483,7 @@ function construire(racine, { delai, delaiOption }) {
   }
   const avant = etatFichiers(racine);
   if (!preuve || empreinte(avant) !== preuve.empreinte) {
-    console.log(`preuve: ${preuve ? "périmée" : "aucune"} : rien n'a été lancé ; lancez : pulse-aidd preuve lancer --portee suite --construire${finRelance({ delaiOption: delaiOption || (preuve && preuve.delaiOption) })}`);
+    console.log(`preuve: ${preuve ? "périmée" : "aucune"} : rien n'a été lancé ; lancez : pulse-aidd preuve lancer ${preuve && preuve.us ? `--portee us ${preuve.us}` : "--portee suite"} --construire${finRelance({ delaiOption: delaiOption || (preuve && preuve.delaiOption) })}`);
     return 2;
   }
   if (!preuve.ok) {
@@ -506,21 +516,35 @@ function construire(racine, { delai, delaiOption }) {
   return preuve.ok ? 0 : 1;
 }
 
-function lancer(racine, options) {
+/** Les options d'un lancement de portée us : les tests de l'US, ou toute la suite, avec la raison. */
+function pourUs(racine, options, familles) {
+  const suite = (raison) => ({ ...options, portee: "suite", raison });
+  if (suiteDue(racine, options.us)) return suite(`${options.us} est la dernière US à finaliser`);
+  if (familles.tests.some(suiteSeule)) return suite("l'outil de test ne prend pas de fichiers en arguments");
+  const projetTests = fichiersDeTest(racine);
+  const fichiers = testsDeUs(racine, options.us, projetTests);
+  if (fichiers.some((f) => !FICHIER_CITABLE.test(f) || f.startsWith("-"))) return suite("un nom de fichier de test ne se donne pas à une commande");
+  return { ...options, fichiers, projetSansTest: !projetTests.length };
+}
+
+function lancer(racine, demandees) {
   const familles = commandesParFamille(racine);
   if (!familles) {
     console.log("preuve: aucune commande (section « Commandes du projet » de docs/technical.md introuvable)");
     return 1;
   }
+  const options = demandees.portee === "us" ? pourUs(racine, demandees, familles) : demandees;
+  if (options.raison) console.log(`toute la suite : ${options.raison}`);
   const retenues = ["controles", "tests", ...(options.construire ? ["construction"] : [])];
   const absentes = retenues.filter((f) => (f === "tests" ? familles.aucune.has(f) : f !== "controles" && !familles[f].length));
   const testerAbsente = !familles.tests.length && !familles.aucune.has("tests");
-  const sansFichierTest = options.portee === "tache" && !options.fichiers.length;
+  const sansFichierTest = options.portee !== "suite" && !options.fichiers.length;
   const avant = etatFichiers(racine);
   const base = {
     version: VERSION,
     portee: options.portee,
-    fichiersTest: options.portee === "tache" ? options.fichiers : [],
+    us: options.us || null,
+    fichiersTest: options.portee === "suite" ? [] : options.fichiers,
     construire: options.construire,
     delai: options.delai,
     delaiOption: options.delaiOption,
@@ -547,7 +571,7 @@ function lancer(racine, options) {
     ...base,
     date: new Date().toISOString(),
     empreinte: empreinte(apres),
-    aucunTestEcrit: vide && options.portee === "suite" && !projetTests.length,
+    aucunTestEcrit: Boolean(options.projetSansTest) || (vide && options.portee === "suite" && !projetTests.length),
     exemplesTest: projetTests.slice(0, 3),
     tests,
     rapport,
@@ -570,10 +594,14 @@ function lancer(racine, options) {
  * preuve) ; construction et --delai gardés.
  */
 function relance(exigences, preuve) {
-  const tache = !exigences.includes("suite") && preuve && preuve.portee === "tache";
+  const us = usExigee(exigences) || (!exigences.includes("suite") && preuve && preuve.us);
+  const tache = !us && !exigences.includes("suite") && preuve && preuve.portee === "tache";
   const construire = exigences.includes("construction") || Boolean(preuve && preuve.construire);
-  return `relancez : pulse-aidd preuve lancer ${tache ? "--portee tache <fichiers de test de la tâche>" : "--portee suite"}${construire ? " --construire" : ""}${finRelance(preuve)}`;
+  return `relancez : pulse-aidd preuve lancer ${tache ? "--portee tache <fichiers de test de la tâche>" : us ? `--portee us ${us}` : "--portee suite"}${construire ? " --construire" : ""}${finRelance(preuve)}`;
 }
+
+/** L'US d'une exigence « us:US-003 », ou undefined. */
+const usExigee = (exigences) => (exigences.find((e) => e.startsWith("us:")) || "").slice(3) || undefined;
 
 /** Le jugement de la preuve pour ces exigences, sans rien lancer : { code: 0 | 1, texte } (lu aussi par garde-preuve.js). */
 function juger(racine, exigences) {
@@ -589,7 +617,12 @@ function juger(racine, exigences) {
   if (!preuve.ok) return refus(resume(preuve));
   // « Tester » vaut « aucune » : pas de suite, choix du projet ; --exiger suite est satisfaite par les contrôles.
   if (exigences.includes("suite") && preuve.portee !== "suite" && !preuve.absentes.includes("tests"))
-    return refus(`preuve: portée insuffisante (tests des fichiers de la tâche seulement ; demandée : toute la suite) ; ${relance(exigences, preuve)}`);
+    return refus(`preuve: portée insuffisante (tests ${preuve.portee === "us" ? `de ${preuve.us}` : "des fichiers de la tâche"} seulement ; demandée : toute la suite) ; ${relance(exigences, preuve)}`);
+  const us = usExigee(exigences);
+  if (us && preuve.portee !== "suite" && !preuve.absentes.includes("tests")) {
+    if (suiteDue(racine, us)) return refus(`preuve: portée insuffisante (${us} est la dernière US à finaliser : toute la suite est due) ; ${relance(exigences, preuve)}`);
+    if (preuve.us !== us || preuve.portee !== "us") return refus(`preuve: portée insuffisante (demandée : les tests de ${us}) ; ${relance(exigences, preuve)}`);
+  }
   if (exigences.includes("construction") && (!preuve.construire || preuve.absentes.includes("construction")))
     return refus(
       preuve.construire
@@ -608,6 +641,12 @@ function etat(racine, exigences) {
 /** Vrai quand le projet a une section « Commandes du projet » : il y a quelque chose à prouver. */
 const aDesCommandes = (racine) => Boolean(commandesParFamille(racine));
 
+/** « US-003 » d'après l'argument donné (« us-3 » compris), ou null. */
+function lireUsDonnee(texte) {
+  const us = /^(US-)?\d+$/i.test(texte || "") ? normaliserUs(texte) : "";
+  return /^US-\d{3,}$/.test(us) ? us : null;
+}
+
 /** Les options de la ligne de commande, ou { usage } / { refus } (message). */
 function lireOptions(args) {
   const [action, ...reste] = args;
@@ -618,7 +657,11 @@ function lireOptions(args) {
       if (reste[i] === "--construire") options.construire = true;
       else if (reste[i] === "--delai") delai = reste[++i] || "";
       else if (reste[i] === "--portee" && reste[i + 1] === "suite") options.portee = reste[++i];
-      else if (reste[i] === "--portee" && reste[i + 1] === "tache") {
+      else if (reste[i] === "--portee" && reste[i + 1] === "us") {
+        options.portee = reste[++i];
+        options.us = lireUsDonnee(reste[++i]);
+        if (!options.us) return { usage: "--portee us attend une US, par exemple : --portee us US-003" };
+      } else if (reste[i] === "--portee" && reste[i + 1] === "tache") {
         options.portee = reste[++i];
         while (i + 1 < reste.length && !reste[i + 1].startsWith("--")) options.fichiers.push(reste[++i].replace(/\\/g, "/")); // aucun fichier : tâche sans test ; « \ » de Windows lus « / »
       } else return { usage: `Option inconnue : ${reste[i]}` };
@@ -643,6 +686,10 @@ function lireOptions(args) {
     const exigences = [];
     for (let i = 0; i < reste.length; i++) {
       if (reste[i] === "--exiger" && ["suite", "construction"].includes(reste[i + 1])) exigences.push(reste[++i]);
+      else if (reste[i] === "--exiger" && reste[i + 1] === "us" && lireUsDonnee(reste[i + 2])) {
+        exigences.push(`us:${lireUsDonnee(reste[i + 2])}`);
+        i += 2;
+      }
       else return { usage: `Option inconnue : ${reste[i]}${reste[i] === "--exiger" ? ` ${reste[i + 1] || ""}`.trimEnd() : ""}` };
     }
     return { action, exigences };

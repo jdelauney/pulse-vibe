@@ -1,8 +1,8 @@
-### 6. Les messages
+### 6. The messages
 
-Écrire les mêmes clés dans les deux langues, avec un espace de noms par écran ou par composant.
+Write the same keys in both languages, with one namespace per screen or component.
 
-`src/lib/i18n/messages/fr.json` :
+`src/lib/i18n/messages/fr.json`:
 
 <!-- fichier: src/lib/i18n/messages/fr.json -->
 ```json
@@ -24,7 +24,7 @@
 }
 ```
 
-`src/lib/i18n/messages/en.json` :
+`src/lib/i18n/messages/en.json`:
 
 <!-- fichier: src/lib/i18n/messages/en.json -->
 ```json

@@ -1,35 +1,35 @@
-# Écrire un test
+# Write a test
 
-Un bon test **raconte une histoire métier** : une situation de départ, un événement, un résultat observable. Il se lit comme une spécification et change seulement quand l'histoire change. Ces règles valent pour tous les types de tests ; le propre de chaque niveau est dans `tests/unitaires.md`, `tests/integration.md` et `tests/bout-en-bout.md`.
+A good test **tells a business story** and changes only when the story changes. These rules apply to all types of tests; each level's own rules: `tests/unitaires.md`, `tests/integration.md`, `tests/bout-en-bout.md`.
 
-## 1. F.I.R.S.T : les cinq qualités d'un test
+## 1. F.I.R.S.T: the five qualities of a test
 
-| Qualité | Ce que cela demande |
+| Quality | What it requires |
 |---|---|
-| **F – Rapide** (*Fast*) | Unitaire en millisecondes, intégration en secondes, bout en bout en minutes pour l'ensemble. Les frontières lentes (réseau, service tiers) sont doublées en unitaire |
-| **I – Indépendant** (*Independent*) | Aucun état partagé entre deux tests : chaque test prépare sa situation et nettoie ce qu'il a créé. N'importe quel ordre, et l'exécution en parallèle, donnent le même résultat |
-| **R – Reproductible** (*Repeatable*) | Même résultat sur toute machine, à toute heure. Date du jour, hasard, identifiants générés et fuseau horaire sont fixés par le test (passés en paramètre, `qualite/clean-code.md` §5). Données de test écrites en dur plutôt que tirées au hasard. Système de fichiers et base remis dans leur état de départ |
-| **S – Auto-vérifiant** (*Self-validating*) | Le test passe ou échoue tout seul, par ses assertions (message d'échec : §7) ; les affichages en console servent seulement au débogage |
-| **T – Complet** (*Thorough*) | Cas nominal, limites, cas refusés et erreurs : la liste Z.O.M.B.I.E.S (§5). Variante courante : *Timely*, écrit avant ou avec le code (`tests/tdd.md`) |
+| **F – Fast** | Unit in milliseconds, integration in seconds, end-to-end in minutes for the whole set |
+| **I – Independent** | No state shared between two tests: any order, and parallel execution, give the same result |
+| **R – Repeatable** | Same result on any machine, at any time: the test fixes today's date, randomness, generated identifiers and time zone (passed as parameters, `qualite/clean-code.md` §5) |
+| **S – Self-validating** | The test passes or fails on its own, through its assertions, never through console output |
+| **T – Thorough** | Nominal case, limits, refused cases and errors: the Z.O.M.B.I.E.S list (§5) |
 
-## 2. Structure : Fonctionnalité / Règle / Exemple
+## 2. Structure: « Fonctionnalité / Règle / Exemple »
 
-Les tests se regroupent comme une spécification métier, avec les mots du glossaire du projet ; fonctionnalité et règle deviennent des groupes de tests imbriqués, l'exemple devient le test (forme complète au §4).
+Feature and rule become nested test groups, the example becomes the test (full form in §4), with the words of the project's glossary.
 
-- **Fonctionnalité** : le sujet, tel que la personne le nomme (« Relance des factures »). **Règle** : une règle métier, formulée comme une phrase vraie (« Une facture non payée après son échéance est en retard »). **Exemple** : un cas concret, avec ses valeurs ; son titre dit la situation et le résultat attendu (« Facture échue hier mais payée : elle n'est pas en retard »). Une règle a plusieurs exemples.
-- Les titres sont écrits dans la langue des textes du projet (français par défaut) ; les noms de fonctions et de méthodes suivent `qualite/clean-code.md` §2 (anglais).
+- **« Fonctionnalité »**: the subject, as the user names it. **« Règle »**: a business rule, phrased as a true sentence. **« Exemple »**: a concrete case, with its values; its title gives the situation and the expected result (« Facture échue hier mais payée : elle n'est pas en retard »). A rule has several examples.
+- Titles in the language of the project's texts (French by default); function and method names in English (`qualite/clean-code.md` §2).
 
-## 3. Le corps du test : Étant donné / Quand / Alors
+## 3. The test body: « Étant donné / Quand / Alors »
 
-Trois parties, dans cet ordre, séparées visuellement : **Étant donné** (*Given*, *Arrange*) la situation de départ, observable ; **Quand** (*When*, *Act*) l'action déclenchée, une seule ; **Alors** (*Then*, *Assert*) le résultat observable attendu.
+Three parts, in this order, visually separated: **« Étant donné »** the starting situation, observable; **« Quand »** the action triggered; **« Alors »** the expected observable result.
 
-- **Un comportement par test.** Plusieurs assertions sont permises si elles vérifient le même résultat (les champs d'un même objet, le message et le code d'une même erreur). Deux comportements différents font deux tests.
-- **Une seule action** dans « Quand ». Deux actions successives racontent deux histoires, ou une histoire dont la première action fait partie de la situation de départ.
-- Chaque cas a son propre exemple : le test reste sans condition ni boucle.
+- **One behavior per test.** Several assertions are allowed if they check the same result (the fields of one object, the message and code of one error).
+- **A single action** in « Quand »: a first of two actions belongs to the starting situation, or makes another test.
+- Each case has its own example: no conditions or loops in the test.
 
-## 4. L'objet SUT : un test qui se lit comme une phrase
+## 4. The SUT object: a test that reads like a sentence
 
-Les détails techniques d'un test vont dans un **objet de test** (SUT) créé à neuf pour chaque test. Ses méthodes se lisent comme des phrases : `given…` installe la situation de départ, `when…` déclenche l'action testée, `then…` vérifie le résultat attendu.
+Put a test's technical details in a **test object** (SUT) created anew for each test, whose methods read like sentences:
 
 ```
 fonctionnalité "Relance des factures"
@@ -46,39 +46,39 @@ fonctionnalité "Relance des factures"
       sut.thenInvoiceIsOverdue()
 
 fonction createSut() :
-  today, invoice, result          // l'état du test vit ici, et nulle part ailleurs
+  today, invoice, result          // the test's state lives here, and nowhere else
 
   RETOURNER {
     givenToday(date)       : today = date
     givenInvoice(i)        : invoice = i
-    whenOverdueStatusIsChecked() : result = isOverdue(invoice, today)   // code de production
+    whenOverdueStatusIsChecked() : result = isOverdue(invoice, today)   // production code
     thenInvoiceIsOverdue() : VÉRIFIER result ÉGAL vrai
   }
 ```
 
-- **Tout l'état du test dans le SUT**, **un SUT neuf par test** (créé avant chaque test) : rien de global, rien de partagé entre deux tests.
-- **Règle d'exhaustivité** : une méthode `given…` ou `when…` utilise **tous** ses paramètres, et les objets passés le sont **en entier**. Un paramètre ignoré tromperait la personne qui lit le test.
-- Les méthodes sont **asynchrones** quand le code testé l'est : le test attend chaque étape.
-- Le SUT est utile dès qu'un test demande de la préparation. Pour une fonction pure à une ligne, un test direct (appel puis assertion) reste plus clair.
-- Pour un test d'intégration, le SUT prépare aussi les ressources réelles et les nettoie : `tests/integration.md` §3.
+- **All the test's state in the SUT**, nothing global.
+- **Exhaustiveness rule**: a `given…` or `when…` method uses **all** its parameters, and passes objects **whole**.
+- Methods are **asynchronous** when the tested code is: the test awaits each step.
+- Use a SUT as soon as a test needs setup; for a one-line pure function, a direct test (call then assertion).
+- For an integration test, the SUT also prepares the real resources and cleans them up: `tests/integration.md` §3.
 
-## 5. Z.O.M.B.I.E.S : la liste des cas à couvrir
+## 5. Z.O.M.B.I.E.S: the list of cases to cover
 
-Pour chaque règle, parcourir la liste et écrire un exemple pour chaque cas pertinent. C'est aussi l'ordre conseillé en TDD (`tests/tdd.md` §4).
+For each rule, write an example for each relevant case. It is also the order in TDD (`tests/tdd.md` §4).
 
-| Lettre | Cas | Exemples |
+| Letter | Case | Examples |
 |---|---|---|
-| **Z** – Zéro | Rien, vide, absent | Liste vide, valeur absente, zéro, chaîne vide, paramètre obligatoire manquant |
-| **O** – Un (*One*) | Le plus petit cas non vide | Un seul élément, la plus petite entrée valide |
-| **M** – Plusieurs (*Many*) | Le cas réaliste | Plusieurs éléments, plusieurs conditions combinées, un volume réaliste |
-| **B** – Limites (*Boundary*) | Les bords | Seuil exact, juste en dessous, juste au-dessus, longueur maximale, premier et dernier jour |
-| **I** – Interface | Le contrat | Forme du résultat, format des erreurs, ce que la fonction promet à ses appelants |
-| **E** – Exceptions | Ce qui doit échouer | Entrée invalide ou malformée, droit refusé, service indisponible, délai dépassé, ressource épuisée |
-| **S** – Simple | La façon de l'écrire | Scénarios simples, préparation minimale, un comportement par test |
+| **Z** – Zero | Nothing, empty, absent | Empty list, missing value, zero, empty string, missing required parameter |
+| **O** – One | The smallest non-empty case | A single element, the smallest valid input |
+| **M** – Many | The realistic case | Several elements, several combined conditions, a realistic volume |
+| **B** – Boundary | The edges | Exact threshold, just below, just above, maximum length, first and last day |
+| **I** – Interface | The contract | Shape of the result, error format, what the function promises its callers |
+| **E** – Exceptions | What must fail | Invalid or malformed input, permission denied, service unavailable, timeout, exhausted resource |
+| **S** – Simple | The way to write it | Simple scenarios, minimal setup |
 
-## 6. Données de test
+## 6. Test data
 
-**Ce qui compte pour l'exemple apparaît dans le test ; le reste vient des valeurs par défaut.** Un **constructeur de données** produit un objet complet et valide, et chaque méthode `with…` change un seul champ :
+**What matters for the example appears in the test; the rest comes from default values.** A **data builder** produces a new complete, valid object at each call, and each `with…` method changes a single field:
 
 ```
 // invoice.fixtures
@@ -90,60 +90,59 @@ fonction anInvoice() :
     build()        : RETOURNER copie(data)
   }
 
-// Dans le test : seul le détail utile à l'histoire est visible
+// In the test: only the detail useful to the story is visible
 sut.givenInvoice(anInvoice().withStatus(PAID).build())
 ```
 
-- Chaque appel produit **un objet neuf** : un test qui modifie ses données n'affecte pas les autres.
-- Valeurs **réalistes mais simples**, écrites en dur, sans donnée personnelle réelle.
-- **DAMP plutôt que DRY** : dans un test, la clarté prime sur la factorisation. On factorise la mécanique (constructeurs, SUT), et l'histoire reste écrite en entier dans chaque test.
-- Emplacement des données partagées : `qualite/organisation.md` §7.
+- **Realistic but simple** values, hard-coded rather than random, with no real personal data.
+- **DAMP over DRY**: factor out the mechanics (builders, SUT), and keep the story written in full in each test.
+- Location of shared data: `qualite/organisation.md` §7.
 
 ## 7. Assertions
 
-- **Vérifier le résultat observable** : valeur retournée, état enregistré, message affiché, appel fait à une frontière. L'état interne et les fonctions privées restent hors du test.
-- **Comparer l'objet entier** quand le résultat est un objet : l'objet attendu, construit avec le même constructeur de données, révèle aussi les champs inattendus. Pour une valeur imprévisible (identifiant généré), la fixer par injection, ou utiliser le comparateur « n'importe quelle valeur de ce type » de l'outil.
-- **Comparateur adapté** : égalité stricte pour une valeur simple, égalité de contenu pour un objet ou une liste, comparateur dédié pour une erreur attendue.
-- **Message d'échec utile** : il dit ce qui était attendu et ce qui a été obtenu ; le nom du test et l'assertion suffisent pour comprendre ce qui est cassé, sans relancer en mode débogage.
+- **Check the observable result**: returned value, saved state, displayed message, call made at a boundary. Internal state and private functions stay out of the test.
+- **Compare the whole object** when the result is an object, with an expected object built by the same data builder. Unpredictable value (generated identifier): fix it by injection, or use the tool's "any value of this type" matcher.
+- **Suitable matcher**: strict equality for a simple value, content equality for an object or a list, dedicated matcher for an expected error.
+- **Useful failure message**: the test name and the assertion (expected, obtained) are enough to understand what is broken.
 
-## 8. Doublures
+## 8. Test doubles
 
-### Où doubler
+### Where to double
 
-**Aux frontières, et seulement là.** Le code du projet tourne réellement ; ce qui sort du projet est remplacé.
+**At the boundaries, and only there.**
 
-| Doubler | Garder réel |
+| Double | Keep real |
 |---|---|
-| Réseau, services tiers, envoi d'e-mails, paiement | Les règles métier et calculs du projet |
-| Horloge, hasard, identifiants générés | Les modules du projet qui collaborent entre eux |
-| Base de données et fichiers, **en test unitaire** | La base de test et les fichiers temporaires, **en test d'intégration** |
-| Un service qui permet de provoquer une erreur rare (panne, délai dépassé) | Une dépendance simple et rapide, déjà fiable |
+| Network, third-party services, email sending, payment | The project's business rules and calculations |
+| Clock, randomness, generated identifiers | Project modules that collaborate |
+| Database and files, **in unit tests** | The test database and temporary files, **in integration tests** |
+| A service that lets you trigger a rare error (outage, timeout) | A simple, fast, reliable dependency |
 
-Trop de doublures rendent les tests fragiles : ils vérifient alors comment le code est écrit plutôt que ce qu'il fait. Un test qui a besoin de nombreuses doublures signale un couplage (`qualite/clean-code.md` §5).
+A test that needs many doubles signals coupling in the code (`qualite/clean-code.md` §5).
 
-### Les cinq sortes
+### The five kinds
 
-| Sorte | Ce qu'elle fait | Usage typique |
+Prefer, in this order:
+
+| Kind | What it does | Typical use |
 |---|---|---|
-| **Factice** (*dummy*) | Remplit un paramètre, jamais utilisée | Un paramètre obligatoire sans rapport avec l'histoire |
-| **Bouchon** (*stub*) | Renvoie une réponse préparée | « Le service de taux de change renvoie 1,08 » |
-| **Espion** (*spy*) | Enregistre les appels reçus | Vérifier qu'un e-mail a été demandé, avec quels arguments, combien de fois |
-| **Simulacre** (*mock*) | Programmé avec des attentes, échoue si elles ne sont pas remplies | Un échange précis avec une frontière, quand l'ordre ou le détail des appels fait partie du contrat |
-| **Faux** (*fake*) | Implémentation simplifiée qui fonctionne vraiment | Dépôt en mémoire à la place de la base |
+| **Fake** | Simplified implementation that really works | In-memory repository instead of the database |
+| **Stub** | Returns a prepared response | « Le service de taux de change renvoie 1,08 » |
+| **Spy** | Records the calls received | Check an effect: an email was requested, with which arguments, how many times |
+| **Mock** | Programmed with expectations, fails if they are not met | A precise exchange with a boundary, when the order or detail of calls is part of the contract |
 
-- Préférer, dans cet ordre : **faux** et **bouchon** (on vérifie le résultat), puis **espion** (on vérifie un effet), puis **simulacre** (on vérifie un échange précis).
-- La doublure entre par la porte : le code reçoit sa dépendance en paramètre ou à la construction (`qualite/clean-code.md` §5), ce qui évite de remplacer des modules entiers par l'outil de test.
+A **dummy** fills a required parameter unrelated to the story. The code receives the double as a parameter or at construction, rather than by replacing whole modules through the test tool.
 
-## 9. Préparation et nettoyage
+## 9. Setup and cleanup
 
-- **Avant chaque test** : SUT neuf, données neuves, doublures remises à zéro (ou recréées par le SUT).
-- **Une seule fois pour le groupe** : seulement une ressource coûteuse à démarrer et que les tests ne modifient pas (conteneur de base de données, serveur de test). Chaque test nettoie quand même ses propres données (transaction annulée, tables vidées).
-- **Après chaque test** : supprimer fichiers temporaires, connexions ouvertes, minuteries, données créées. La base de test est remise à zéro ou la transaction annulée, et chaque scénario installe ses propres données de départ.
-- **Code asynchrone** : le test attend la fin de chaque opération. Pour un état qui arrive plus tard, attendre une condition observable avec un délai maximal, plutôt qu'une pause de durée fixe, qui rend le test lent et instable.
+- **Before each test**: new SUT, new data, doubles reset (or recreated by the SUT).
+- **Once for the group**: only a resource that is costly to start and that the tests do not change (database container, test server).
+- **After each test**: remove temporary files, open connections, timers, created data (test database reset, or transaction rolled back).
+- **A state that arrives later**: wait for an observable condition with a maximum delay, never a fixed pause.
 
-## 10. Erreurs attendues
+## 10. Expected errors
 
-« Quand » déclenche l'action ; « Alors » vérifie le type ou le code de l'erreur et son message. Si l'erreur doit être journalisée, un espion sur le journal le vérifie.
+« Alors » checks the error's type or code and its message; if the error must be logged, a spy on the log.
 
 ```
 exemple "Adresse e-mail sans arobase : la création est refusée"
@@ -153,47 +152,44 @@ exemple "Adresse e-mail sans arobase : la création est refusée"
   sut.thenNoUserIsSaved()
 ```
 
-## 11. Signaux d'alerte
+## 11. Warning signs
 
-| Signal | À faire |
+| Sign | What to do |
 |---|---|
-| Le test lit une variable interne ou appelle une fonction privée | Vérifier le résultat visible : valeur retournée, texte affiché, effet à la frontière |
-| Le test casse quand on renomme ou réorganise le code sans changer le comportement | Remonter l'assertion au niveau du comportement métier |
-| Cinquante lignes de préparation | Déplacer la mécanique dans le SUT et les constructeurs de données ; si elle reste lourde, redécouper le code testé |
-| Un test utilise ce qu'un autre a créé | Chaque test prépare ses propres données |
-| Le test passe ou échoue selon l'heure, la machine ou l'ordre | Fixer horloge, hasard et fuseau ; isoler l'état ; remplacer les pauses fixes par l'attente d'une condition |
-| Le test n'a jamais été vu échouer | Le faire échouer une fois (assertion inversée ou code cassé exprès) pour prouver qu'il vérifie quelque chose |
-| Le titre dit « devrait fonctionner » | Titre qui dit la situation et le résultat : « Facture échue hier et non payée : elle est en retard » |
-| Doublures partout, même sur le code du projet | Doubler seulement aux frontières (§8) |
+| The test reads an internal variable or calls a private function | Check the visible result: returned value, displayed text, effect at the boundary |
+| The test breaks when the code is renamed or reorganized without a behavior change | Raise the assertion to the level of the business behavior |
+| Fifty lines of setup | Move the mechanics into the SUT and data builders; if it stays heavy, split the tested code |
+| A test uses what another one created | Each test prepares its own data |
+| The test passes or fails depending on the time, machine or order | Fix clock, randomness and time zone; isolate state; replace fixed pauses with waiting for a condition |
+| The test was never seen failing | Make it fail once (inverted assertion or code broken on purpose) |
+| The title says « devrait fonctionner » | Situation and result: « Facture échue hier et non payée : elle est en retard » |
+| Doubles on the project's code | Double only at the boundaries (§8) |
 
-## 12. Liste de contrôle
+## 12. Checklist
 
-Avant d'écrire :
-- [ ] Le comportement à prouver est formulé en une phrase métier.
-- [ ] Le niveau de test est choisi : le plus bas qui suffit à le prouver (`tests/strategie.md` §2).
-- [ ] Les cas Z.O.M.B.I.E.S pertinents sont listés.
-- [ ] Les données et doublures nécessaires sont identifiées.
+Before writing:
+- [ ] The behavior to prove is phrased in one business sentence.
+- [ ] The test level is chosen: the lowest one sufficient to prove it (`tests/strategie.md` §2).
+- [ ] The relevant Z.O.M.B.I.E.S cases are listed.
+- [ ] The necessary data and doubles are identified.
 
-En écrivant :
-- [ ] Fonctionnalité / Règle / Exemple, titres en langage métier.
-- [ ] Étant donné / Quand / Alors, une seule action, un comportement par test.
-- [ ] SUT neuf par test dès qu'il y a de la préparation ; tous les paramètres utilisés.
-- [ ] Doublures aux frontières seulement.
-- [ ] Cas nominal **et** cas refusés.
+While writing:
+- [ ] « Fonctionnalité / Règle / Exemple », titles in business language.
+- [ ] « Étant donné / Quand / Alors », a single action, one behavior per test.
+- [ ] New SUT per test as soon as there is setup; all parameters used.
+- [ ] Doubles at the boundaries only.
+- [ ] Nominal case **and** refused cases.
 
-Après :
-- [ ] Chaque test a été vu échouer pour la bonne raison.
-- [ ] La suite passe, dans n'importe quel ordre, et reste rapide.
-- [ ] Les règles métier et parcours critiques sont couverts (`tests/strategie.md` §3).
-- [ ] Un scénario de test inhabituel porte un commentaire qui explique pourquoi.
+After:
+- [ ] Each test was seen failing for the right reason.
+- [ ] The suite passes, in any order, and stays fast.
+- [ ] Business rules and critical journeys are covered (`tests/strategie.md` §3).
+- [ ] An unusual test scenario carries a comment explaining why.
 
-## 13. Vocabulaire
+## 13. Vocabulary
 
-| Terme | Sens |
+| Term | Meaning |
 |---|---|
-| **SUT** (*System Under Test*) | Ce qu'on teste ; par extension, l'objet de test qui l'enveloppe (§4) |
-| **Doublure** | Remplaçant contrôlé d'une dépendance (§8) |
-| **Jeu de données** (*fixture*) | Données de test prêtes à l'emploi, souvent produites par un constructeur avec valeurs par défaut (§6) |
-| **Frontière** | Point où le code du projet parle à l'extérieur : réseau, base, fichiers, horloge, hasard, service tiers |
-| **Test instable** (*flaky*) | Test qui passe ou échoue sans changement du code (`tests/strategie.md` §4) |
-| **DAMP** | *Descriptive And Meaningful Phrases* : un test se lit comme une phrase métier, quitte à répéter un peu |
+| **Boundary** | Point where the project's code talks to the outside: network, database, files, clock, randomness, third-party service |
+| **Flaky test** | Test that passes or fails without a code change (`tests/strategie.md` §4) |
+| **DAMP** | *Descriptive And Meaningful Phrases*: a test reads like a business sentence, even if it repeats a little |

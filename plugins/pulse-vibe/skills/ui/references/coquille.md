@@ -1,24 +1,24 @@
-# La coquille des écrans
+# The screen shell
 
-La coquille, `docs/design/coquille.html`, réunit l'en-tête, la navigation et le pied de page de l'outil. Chaque maquette la reprend telle quelle ; seul le contenu de l'écran change d'une US à l'autre.
+`docs/design/coquille.html` gathers the tool's header, navigation and footer. Each mockup reuses it as is; only the screen content changes from one US to another.
 
-## 1. La produire (designer, type `coquille`)
+## 1. Produce it (designer, type `coquille`)
 
-- Un seul fichier, qui s'adapte à la largeur : la navigation du téléphone (onglets en bas ou menu) et celle de l'ordinateur (barre en haut ou barre latérale), d'après la maquette retenue reçue.
-- Les parties communes de cette maquette, mêmes structures, mêmes textes, mêmes icônes, autour d'une zone `<main>` qui contient seulement la phrase « Contenu de l'écran ».
-- Un commentaire en tête du fichier : sa source (`retenue/` et date), le jeu d'icônes, le logo, les entrées de navigation.
-- Le `<head>` reprend la sortie de `pulse-aidd brandkit css` : les valeurs viennent toujours du brandkit retenu.
-- Si la coquille existe déjà : la compléter (une entrée de navigation de plus) et garder le reste tel quel.
-- Contrôles : `pulse-aidd maquettes verifier docs/design/coquille.html`, puis `pulse-aidd maquettes capturer docs/design/coquille.html` (captures dans `docs/design/captures/`).
+- A single file that adapts to the width: phone navigation (bottom tabs or menu) and desktop navigation (top bar or sidebar).
+- The common parts of the received retained mockup, same structures, texts and icons, around a `<main>` area containing only the sentence « Contenu de l'écran ».
+- A comment at the top of the file: its source (`retenue/` and date), icon set, logo, navigation entries.
+- The `<head>` takes the output of `pulse-aidd brandkit css` for the retained brandkit.
+- If the shell already exists: complete it (one more navigation entry) and keep the rest as is.
+- Checks: `pulse-aidd maquettes verifier docs/design/coquille.html`, then `pulse-aidd maquettes capturer docs/design/coquille.html` (screenshots in `docs/design/captures/`).
 
-## 2. La créer ou la compléter (`/pulse:ui maquettes`)
+## 2. Create or complete it (`/pulse:ui maquettes`)
 
-Après `--retenir`, lancer un agent `pulse:designer` de type `coquille`, avec le dossier `retenue/`, quand :
-- `docs/design/coquille.html` n'existe pas encore et la maquette retenue montre des parties communes (navigation, en-tête) ;
-- la maquette retenue change ces parties (une entrée de navigation de plus, un autre en-tête).
+After `--retenir`, launch a `pulse:designer` agent of type `coquille`, with the `retenue/` folder, when the retained mockup:
+- shows common parts (navigation, header) and `docs/design/coquille.html` does not exist yet;
+- or changes those parts (one more navigation entry, another header).
 
-Avec une coquille, les variantes d'un lot diffèrent par le contenu de l'écran. La navigation devient un axe de différence seulement à la demande de la personne : refaire alors la coquille depuis la variante retenue.
+With a shell, the variants of a batch differ by the screen content. Navigation becomes an axis of difference only at the user's request: then redo the shell from the retained variant.
 
-## 3. Dans le code
+## 3. In the code
 
-Les parties communes s'écrivent une fois, dans la mise en page commune de la pile retenue, d'après la coquille ; chaque écran les reçoit de là.
+Write the common parts once, in the shared layout of the chosen stack, from the shell; each screen receives them from there.

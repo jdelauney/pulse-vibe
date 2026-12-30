@@ -2,138 +2,134 @@
 description: Choisir la pile technique à partir du besoin (ou documenter celle d'un projet existant), comparer 2 à 3 options vérifiées sur la documentation officielle, et produire docs/technical.md, le bloc Pile technique de CLAUDE.md, la mémoire technique et la mise en place
 argument-hint: "[contrainte ou préférence technique (facultatif)]"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd contexte cicd) Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte deploy) Bash(pulse-aidd contexte tech) Bash(pulse-aidd etape tech --sans-communes) Bash(pulse-aidd etape cicd --sans-communes) Bash(pulse-aidd etape commit --sans-communes) Bash(pulse-aidd etape deploy --sans-communes) Bash(pulse-aidd reference *) Bash(pulse-aidd autorisations) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd installer-ci) Bash(pulse-aidd installer-hook) Bash(pulse-aidd memoire) Bash(pulse-aidd perf *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile police *) Bash(pulse-aidd pile squelette *) Bash(pulse-aidd piles) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd seo *) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(pulse-aidd guide) Bash(pulse-aidd etape pr --sans-noyau) Bash(pulse-aidd etape pr --sans-communes) Read Glob Grep Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git remote -v) Bash(git remote get-url *) Bash(pulse-aidd revue *) Bash(pulse-aidd travail-fini) Write(aidd_docs/tasks/in-progress.md) Edit(aidd_docs/tasks/in-progress.md) Write(docs/technical.md) Edit(docs/technical.md) Edit(./CLAUDE.md) Edit(./README.md) Write(aidd_docs/memory/**) Edit(aidd_docs/memory/**) Bash(pulse-aidd pile contexte tech) Bash(pulse-aidd etape auto-fix --sans-noyau) Bash(pulse-aidd etape fix --sans-noyau) Bash(pulse-aidd contexte auto-fix) Bash(pulse-aidd agent fixer) Bash(pulse-aidd contexte fix) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd menage) Bash(pulse-aidd menage ecarter *) Bash(pulse-aidd menage garder *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd tests-figes *) Bash(pulse-aidd agent test-writer) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd pret-production) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd autorisations --bac-a-sable)
+allowed-tools: Bash(pulse-aidd impact *) Bash(pulse-aidd avant-commit) Bash(pulse-aidd contexte cicd) Bash(pulse-aidd contexte commit) Bash(pulse-aidd contexte deploy) Bash(pulse-aidd contexte tech) Bash(pulse-aidd etape tech --sans-communes) Bash(pulse-aidd etape cicd --sans-communes) Bash(pulse-aidd etape commit --sans-communes) Bash(pulse-aidd etape deploy --sans-communes) Bash(pulse-aidd reference *) Bash(pulse-aidd autorisations) Bash(pulse-aidd modele *) Bash(pulse-aidd qualite *) Bash(pulse-aidd tests *) Bash(pulse-aidd scenarios *) Bash(pulse-aidd installer-ci) Bash(pulse-aidd installer-hook) Bash(pulse-aidd memoire) Bash(pulse-aidd perf *) Bash(pulse-aidd pile recette *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile police *) Bash(pulse-aidd pile squelette *) Bash(pulse-aidd piles) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd secrets preparer *) Bash(pulse-aidd seo *) Bash(pulse-aidd sessions *) Bash(pulse-aidd copier-env *) Bash(pulse-aidd sonder *) Bash(pulse-aidd verifier) Bash(pulse-aidd guide) Bash(pulse-aidd etape pr --sans-noyau) Bash(pulse-aidd etape pr --sans-communes) Read Glob Grep Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git remote -v) Bash(git remote get-url *) Bash(pulse-aidd revue *) Bash(pulse-aidd travail-fini) Write(aidd_docs/tasks/in-progress.md) Edit(aidd_docs/tasks/in-progress.md) Write(docs/technical.md) Edit(docs/technical.md) Edit(./CLAUDE.md) Edit(./README.md) Write(aidd_docs/memory/**) Edit(aidd_docs/memory/**) Bash(pulse-aidd pile contexte tech) Bash(pulse-aidd etape auto-fix --sans-noyau) Bash(pulse-aidd etape fix --sans-noyau) Bash(pulse-aidd contexte auto-fix) Bash(pulse-aidd agent fixer) Bash(pulse-aidd contexte fix) Bash(pulse-aidd pile contexte *) Bash(pulse-aidd preuve *) Bash(pulse-aidd verifier --index) Bash(pulse-aidd menage) Bash(pulse-aidd menage ecarter *) Bash(pulse-aidd menage garder *) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd tests-figes *) Bash(pulse-aidd agent test-writer) Bash(pulse-aidd agent test-runner) Bash(pulse-aidd pret-production) Bash(pulse-aidd verifier-plan *) Bash(pulse-aidd autorisations --bac-a-sable)
 ---
 
-# /pulse:tech – Les choix techniques
+# /pulse:tech – Technical choices
 
-## Objectif
+## Goal
 
-#### 5. Choisir
+Build the stack **from the need** (brief, PRD), or **observe** it in an existing project's code, in simple language. The decision belongs to the user. Then write:
 
-Présenter chaque option en carte (« Présenter une option » de la démarche), le tableau comparatif sur demande, et **recommander** une option en une phrase. Avant la question, écrire `aidd_docs/tasks/in-progress.md` (règle commune 16) : les options (une ligne chacune) et la recommandation. Une fois le choix fait, effacer ce fichier avec `pulse-aidd travail-fini` (étape de `/pulse:nouveau` ou de `/pulse:spirc` : le réécrire plutôt pour cette commande, à son étape suivante). Demander (AskUserQuestion) : « Option A (Recommandé) » / « Option B » / (« Option C ») / « Revoir un besoin ». Voie directe : « Cette pile (Recommandé) » / « Voir d'autres options » / « Revoir un besoin » ; « Voir d'autres options » reprend l'étape 3 avec 2 ou 3 options, vérifiées à l'étape 4. La décision appartient à la personne.
+- `docs/technical.md`, **all** the sections of its template;
+- the block of the « Stack technique » section of `CLAUDE.md` (between `<!-- pulse_pile:debut -->` and `<!-- pulse_pile:fin -->`);
+- `aidd_docs/memory/technical.md` and the hard-to-undo decisions;
+- the **setup** of the skeleton, with the user's agreement.
 
-- `docs/technical.md`, **toutes** les sections de son modèle ;
-- le bloc de la section **Stack technique** de `CLAUDE.md` (entre `<!-- pulse_pile:debut -->` et `<!-- pulse_pile:fin -->`) ;
-- `aidd_docs/memory/technical.md` et les décisions difficiles à défaire ;
-- la **mise en place** du squelette, avec l'accord de la personne.
+Say: « On comprend d'abord le besoin, et on choisit les outils **après**. Le plus simple qui répond au besoin est le meilleur choix. »
 
-Phrase à dire : « On comprend d'abord le besoin, et on choisit les outils **après**. Le plus simple qui répond au besoin est le meilleur choix. »
+## Rules
 
-## Règles
+Apply the "Pulse common rules" (already loaded, at the end of this file; only if a compaction summary replaced them: run `pulse-aidd contexte tech` and read its whole output, saved file included) throughout the command. After a compaction, then run `pulse-aidd etape tech --sans-communes` (all its sections apply; each output in full, saved file included), and the references of the current step: path B up to step 6, `pulse-aidd reference tech/choix-techniques.md`.
 
-Appliquer les « Règles communes Pulse » et les « Règles de la mémoire projet » (chargées en fin de fichier, dans « Références de la commande » ; absentes de la conversation : lancer `pulse-aidd contexte tech` et lire sa sortie en entier, fichier enregistré compris) pendant toute la commande. Projet neuf : appliquer la démarche « Choisir la pile technique », chargée en tête du chemin B, pendant tout ce chemin.
+New project: apply the "Choose the tech stack" method, loaded at the top of path B, throughout that path.
 
-Après une compaction, lancer `pulse-aidd contexte tech`, puis `pulse-aidd etape tech --sans-communes` (toutes ses sections s'appliquent), chaque sortie lue en entier, fichier enregistré compris.
+## Context
 
-## Contexte
+Stated constraint or preference (optional): `$ARGUMENTS`
 
-Contrainte ou préférence exprimée (facultative) : `$ARGUMENTS`
+### Prerequisites
 
-Fichiers de cette commande : [references/choix-techniques.md](references/choix-techniques.md), [assets/technical.md](assets/technical.md).
+- `CLAUDE.md` is required. Otherwise, propose `/pulse:init`.
+- `docs/prd.md` is strongly advised (the MVP scope guides the choice). If missing: propose `/pulse:prd`; if the user prefers to continue, accept and point out the gap.
+- If `docs/technical.md` exists: ask whether to **revise** it (a need changed) or **keep** it.
+- **Code already exists** (source files, dependency manifest, tool configuration, in any language): **existing project**, path A. Otherwise, **new project**, path B.
 
-### Prérequis
+## Role
 
-- `CLAUDE.md` est nécessaire. Sinon, proposer `/pulse:init`.
-- `docs/prd.md` est fortement conseillé (le périmètre MVP guide le choix). S'il manque : proposer `/pulse:prd` ; si la personne préfère continuer, l'accepter et signaler ce manque.
-- Si `docs/technical.md` existe : demander s'il faut le **revoir** (un besoin a changé) ou le **garder**.
-- **Du code existe déjà** (fichiers source, manifeste de dépendances, configuration d'outils, quel que soit le langage) : c'est un **projet existant**, suivre le chemin A. Sinon, **projet neuf** : chemin B.
+The main conversation asks the questions, builds the options, writes the documents and prepares the setup. `general-purpose` agents (step 4), with `model: "sonnet"`, verify the options, one each, in parallel.
 
-## Rôle
+## Process
 
-La conversation principale orchestre : elle pose les questions, construit les options, écrit les documents et prépare la mise en place.
+### 1. What is already known
 
-- Agents `general-purpose` (étape 4), avec `model: "sonnet"` : un par option, lancés en parallèle, pour la vérifier.
+Read `docs/brief.md`, `docs/prd.md`, `aidd_docs/memory/`, the `pulse_profil` block of `CLAUDE.md` (technical experience) and the code if any. Note **yourself** what they already say about the need: users and volume, data sharing, accounts and roles, sensitive data, external services, platform, SEO, budget if given, experience, constraints. Ask only for what is missing.
 
-## Processus
+### A. Existing project: document the observed stack
 
-### 1. Ce que l'on sait déjà
+1. **Observe** (Glob, Grep, Read): languages, dependency manifests and their versions, frameworks, data storage and its schema, sign-in mechanism, server code, hosting and CI configuration, declared scripts, example environment files, folder organization and naming conventions. Back each stack element with a real file, cited.
+2. **Project commands**: list only those the project declares (install, run locally, test, automatic checks: lint / format / types, build, audit dependencies, deploy); « aucune » for an absent one.
+3. **Code in service, old or never wired**: apply `pulse-aidd reference tech/code-existant.md`.
+4. **Verify the uncertain points** in the official documentation of the observed technologies: version maintained or not, access control mechanism, secrets management.
+5. **Present** the observed stack in 5 to 8 lines, with the gaps found (no automatic check, access control only in the browser, secret in the code…). Propose a technology change only if the need requires it, explaining the cost (rewrite). Ask « C'est bien ça » / « Corriger quelque chose ».
+6. Go to step 6 ("Write"): under the title « Pile retenue », write the line « Projet existant : pile observée » (progress tracking marker); if a change was decided: « Projet existant : pile observée, changement décidé ».
 
-Lire `docs/brief.md`, `docs/prd.md`, `aidd_docs/memory/`, le bloc `pulse_profil` de `CLAUDE.md` (l'expérience technique) et le code s'il y en a. Relever **soi-même** ce qu'ils disent déjà du besoin : utilisateurs et volume, partage des données, comptes et rôles, données sensibles, services externes, plateforme, référencement, budget s'il a été donné, expérience, contraintes. Demander seulement ce qui manque.
+### B. New project: build and compare the options
 
-### A. Projet existant : documenter la pile observée
+Before the first question: run `pulse-aidd reference tech/choix-techniques.md` and apply it throughout path B.
 
-1. **Observer** (Glob, Grep, Read) : langages, manifestes de dépendances et leurs versions, frameworks, stockage des données et leur schéma, mécanisme de connexion, code serveur, configuration d'hébergement et de CI, scripts déclarés, fichiers d'environnement d'exemple, organisation des dossiers et conventions de nommage. Chaque élément de la pile s'appuie sur un fichier réel, cité.
-2. **Commandes du projet** : relever celles que le projet déclare (installer, lancer en local, tester, contrôles automatiques : lint / format / types, construire, auditer les dépendances, déployer). Noter uniquement les commandes déclarées ; écrire « aucune » pour une commande absente.
-3. **Code en service, ancien ou jamais branché** : appliquer `pulse-aidd reference tech/code-existant.md`.
-4. **Vérifier les points incertains** sur la documentation officielle des technologies observées (outil de documentation comme context7 s'il est disponible, sinon WebFetch) : version maintenue ou non, mécanisme de contrôle d'accès, gestion des secrets.
-5. **Présenter** la pile observée en 5 à 8 lignes, avec les manques constatés (pas de contrôle automatique, contrôle d'accès seulement dans le navigateur, secret dans le code…). Proposer un changement de technologie seulement si le besoin l'exige, en expliquant le coût (réécriture). Demander « C'est bien ça » / « Corriger quelque chose ».
-6. Passer à l'étape 6 (« Écrire ») : sous le titre « Pile retenue », écrire la ligne « Projet existant : pile observée » (repère du suivi d'avancement) ; si un changement a été décidé : « Projet existant : pile observée, changement décidé ».
+#### 2. The remaining questions (in rounds)
 
-### B. Projet neuf : construire et comparer les options
+Apply "Questions to ask" of the method.
 
-Avant la première question : lancer `pulse-aidd reference tech/choix-techniques.md` et l'appliquer pendant tout le chemin B.
+**Level « Jamais programmé »**: for volume, platform and offline use, take the most common answer according to the brief and PRD (about a hundred users, phone and computer, connected browser) and announce it in one sentence: « J'ai supposé … Dites-le si c'est différent. » Still ask the constraints question.
 
-#### 2. Les questions qui restent (par rondes)
+#### 3. Build 2 or 3 options
 
-Use steps 2–4 in the reference loaded above. If missing after compaction, reload `pulse-aidd reference tech/choix-techniques.md` before continuing. Preserve the user’s decision and all validation gates. Apply the pack rules below at step 3. Continue here at step 5 after verification.
+**Stack packs**: run `pulse-aidd piles`, which also shows, for each pack, what to verify and say before the choice: apply it at steps 3 and 4. An installed pack whose stack covers the needs becomes a full option, verified like the others: « Pile Pulse <nom> : code de départ vérifié, recettes prêtes et pièges connus déjà traités ; c'est l'option qui demande le moins d'essais pour obtenir un code juste. » No pack installed and a web application with accounts and shared data needed: add a line saying that the `pulse-next` plugin (ready-to-use Next.js stack) exists, installable with `/plugin install pulse-next@pulseia`.
 
-**Niveau « Jamais programmé »** : pour le volume, la plateforme et le hors-ligne, retenir la réponse la plus courante d'après le brief et le PRD (une centaine d'utilisateurs, téléphone et ordinateur, navigateur connecté) et l'annoncer en une phrase : « J'ai supposé … Dites-le si c'est différent. » Poser quand même la question des contraintes.
+**Direct route**: an installed pack covers the needs, and its stack contradicts no imposed or refused technology: build only that option, and state its cost before the choice (over budget: say so and let the user decide). In other cases: 2 or 3 options per "Build 2 to 3 options", the pack among them if it fits.
 
-#### 3. Construire 2 ou 3 options
+#### 4. Verify
 
-- **Packs de pile** : lancer `pulse-aidd piles`, qui affiche aussi, pour chaque pack, ce qu'il faut vérifier et dire avant le choix : l'appliquer aux étapes 3 et 4. Un pack installé dont la pile couvre les besoins devient une option à part entière, vérifiée comme les autres à l'étape 4 : « Pile Pulse <nom> : code de départ vérifié, recettes prêtes et pièges connus déjà traités ; c'est l'option qui demande le moins d'essais pour obtenir un code juste. » Aucun pack installé et besoin d'une application web avec comptes et données partagées : ajouter une ligne pour dire que le plugin `pulse-next` (pile Next.js prête à l'emploi) existe, installable avec `/plugin install pulse-next@pulseia`.
+Apply "Verify the options" of the method.
 
-**Voie directe** : un pack installé couvre les besoins, sans technologie imposée ou refusée que sa pile contredit : construire seulement cette option, et dire son coût avant le choix (si le budget est dépassé, le dire et laisser la personne trancher). Dans les autres cas : 2 ou 3 options, le pack parmi elles s'il convient.
+#### 5. Choose
 
-#### 5. Choisir
+Present each option as a card ("Present an option"), the comparison table on request, and **recommend** one in one sentence. Before the question, write `aidd_docs/tasks/in-progress.md` (common rule 16): the options (one line each) and the recommendation. Once the choice is made, clear this file with `pulse-aidd travail-fini` (as a step of `/pulse:nouveau` or `/pulse:spirc`: rewrite it instead for that command, at its next step). Ask (AskUserQuestion): « Option A (Recommandé) » / « Option B » / (« Option C ») / « Revoir un besoin ». Direct route: « Cette pile (Recommandé) » / « Voir d'autres options » / « Revoir un besoin »; « Voir d'autres options » resumes step 3 with 2 or 3 options, verified at step 4. The decision belongs to the user.
 
-Présenter chaque option en carte (« Présenter une option » de la démarche), le tableau comparatif sur demande, et **recommander** une option en une phrase. Avant la question, écrire `aidd_docs/tasks/in-progress.md` (règle commune 16) : les options (une ligne chacune) et la recommandation. Une fois le choix fait, effacer ce fichier avec `pulse-aidd travail-fini` (étape de `/pulse:nouveau` ou de `/pulse:spirc` : le réécrire plutôt pour cette commande, à son étape suivante). Demander (AskUserQuestion) : « Option A (Recommandé) » / « Option B » / (« Option C ») / « Revoir un besoin ». Voie directe : « Cette pile (Recommandé) » / « Voir d'autres options » / « Revoir un besoin » ; « Voir d'autres options » reprend l'étape 3 avec 2 ou 3 options, vérifiées à l'étape 4. La décision appartient à la personne.
+### 6. Write (existing or new project)
 
-### 6. Écrire (projet existant ou neuf)
+At the start of this step, in the message of the first call made after the choice: `pulse-aidd modele tech/technical.md` and `pulse-aidd reference memoire.md` ("Project memory rules").
 
-1. **`docs/technical.md`** à partir du modèle, toutes sections remplies (« aucune » ou « sans objet » quand rien ne s'applique). Il dit ce qui est retenu ; les besoins, les options comparées et les raisons du choix restent dans la conversation et dans la mémoire (point 3) :
-   - « Pile retenue » : langage, framework éventuel, données, connexion, code serveur, hébergement, services, **versions**. **Pack de pile choisi** (ou déjà déclaré) : écrire (ou garder) la ligne `**Pack de pile Pulse** : <id>`, puis lancer `pulse-aidd pile contexte tech` (un appel à part, sortie lue en entier) : les consignes du pack donnent les valeurs de la pile (versions, organisation, commandes, mise en place), qui remplissent les sections suivantes ;
-   - « Organisation des fichiers » : **la référence unique** que suivront la spec, le plan et le code. Projet existant : l'organisation **observée** (dossiers réels, conventions de nommage, où vivent l'interface, l'accès aux données, le code serveur, le schéma). Projet neuf sans pack : lancer `pulse-aidd reference qualite/organisation.md` au moment d'écrire cette section, puis décider l'organisation selon elle, adaptée aux conventions de la documentation officielle de la technologie retenue (qui priment) : **palier** retenu et sa raison, arborescence, convention de nommage et exceptions imposées par le langage, **suffixes** utilisés, emplacement des tests. Projet neuf qui reprend le code d'un autre projet : décider l'organisation de la même façon, puis y ranger et convertir le code repris (classes, dossiers par niveau de composant). Projet neuf avec pack : les valeurs du pack ;
-   - « Commandes du projet » : installer, lancer en local, tester, contrôles automatiques (lint / format / types), construire, « Auditer les dépendances », déployer ; une commande absente s'écrit « aucune ». Projet neuf : les commandes que fournira le squelette selon la documentation officielle, ou « aucune » ;
-   - « Tests automatiques » de « Pile retenue » : projet existant : l'outil observé, ou « aucun » ; pack de pile : celui de ses valeurs ; sinon, selon « Choisir l'outil de test » de la démarche. Son installation fait partie de « Mise en place » ; sa commande remplit « Tester » (sans les tests qui ouvrent un navigateur) et « Tester de bout en bout (navigateur) » ;
-   - « Données et contrôle d'accès » : où sont les données, qui peut lire, créer, modifier, supprimer quoi, et **où c'est vérifié côté serveur** (ou « données sur l'appareil, sans partage » si c'est le cas) ;
-   - « Secrets et variables d'environnement » : le fichier local non versionné, les **noms** des variables (jamais leurs valeurs), où les saisir en production ;
-   - « Hébergement et mise en ligne » : hébergeur, dépôt distant, CI éventuelle ;
-   - « Mise en place » : les étapes pas à pas avant la première tâche (comptes à créer, initialisation du squelette selon la documentation officielle, compléments à `.gitignore` et `.env.example`) ;
-   - un schéma Mermaid simple de l'assemblage des pièces.
-2. **`CLAUDE.md`** (marqueurs absents : ajouter d'abord la section « Stack technique » du modèle, avec ses marqueurs (`pulse-aidd modele CLAUDE.md`, seulement à ce moment), le reste du fichier intact) : remplacer **uniquement** le contenu entre `<!-- pulse_pile:debut -->` et `<!-- pulse_pile:fin -->` (y compris la phrase « Pile non choisie… ») par : un résumé court de « Pile retenue » (5 lignes au plus), les commandes de « Commandes du projet » (une par ligne, « aucune » si absente), puis la ligne « Détails : `docs/technical.md` ».
-3. **`aidd_docs/memory/technical.md`** : une ligne datée par décision dans « Décisions techniques » (le choix et sa raison après « Pourquoi : », options écartées comprises, puis la source : format des décisions des règles de la mémoire). La pile reste dans `docs/technical.md` et le bloc « Stack technique ».
-4. **Décisions difficiles à défaire** (langage ou framework, stockage des données, mécanisme de connexion, hébergement de données personnelles) : proposer un fichier de décision seulement si les 3 conditions des règles de la mémoire sont réunies. Montrer avant d'écrire.
-5. Lancer `pulse-aidd memoire`.
+1. **`docs/technical.md`** from the template, all sections filled in (« aucune » or « sans objet » when nothing applies). It states what is retained; needs, compared options and reasons stay in the conversation and in the memory (point 3):
+   - « Pile retenue », with **versions**. **Stack pack chosen** (or already declared): write (or keep) the line `**Pack de pile Pulse** : <id>`, then run `pulse-aidd pile contexte tech` (a separate call, output read in full): its stack values (versions, organization, commands, setup) fill the following sections;
+   - « Organisation des fichiers »: **the single reference** that the spec, plan and code will follow. Existing project: the **observed** organization (real folders, naming conventions, where the interface, data access, server code and schema live). New project with a pack: the pack's values. New project without a pack: run `pulse-aidd reference qualite/organisation.md` when writing this section, then decide the organization from it, adapted to the conventions in the retained technology's official documentation (which prevail): retained **tier** and its reason, folder tree, naming convention and exceptions imposed by the language, **suffixes** used, test location. Code reused from another project: decide the organization the same way, then file and convert the reused code into it (classes, folders by component level);
+   - « Commandes du projet »: new project, the commands the skeleton will provide according to the official documentation; « aucune » for an absent one;
+   - « Tests automatiques » in « Pile retenue »: existing project: the observed tool, or « aucun »; stack pack: the one in its values; otherwise, per "Choose the test tool" in the method. Its installation is part of « Mise en place »; its command fills « Tester » (without the tests that open a browser) and « Tester de bout en bout (navigateur) »;
+   - « Données et contrôle d'accès »: say **where access is verified server-side** (or « données sur l'appareil, sans partage » if so);
+   - « Secrets et variables d'environnement »: the variable **names**, never their values;
+   - « Mise en place »: the step-by-step actions before the first task (accounts to create, skeleton initialization per the official documentation, additions to `.gitignore` and `.env.example`).
+2. **`CLAUDE.md`** (markers absent: first add the template's « Stack technique » section with its markers (`pulse-aidd modele CLAUDE.md`, only at that point), rest of the file intact): replace **only** the content between the two `pulse_pile` markers (including the sentence « Pile non choisie… ») with: a short summary of « Pile retenue » (5 lines at most), the commands of « Commandes du projet » (one per line, « aucune » if absent), then the line « Détails : `docs/technical.md` ».
+3. **`aidd_docs/memory/technical.md`**: one dated line per decision in « Décisions techniques » (the choice and its reason after « Pourquoi : », rejected options included, then the source: decision format of the memory rules). The stack stays in `docs/technical.md` and the « Stack technique » block.
+4. **Hard-to-undo decisions** (language or framework, data storage, sign-in mechanism, hosting of personal data): propose a decision file (`pulse-aidd modele aidd-memory-decision.md`, only then) if the 3 conditions of the memory rules are met. Show before writing.
+5. Run `pulse-aidd memoire`.
 
-### 7. Mise en place
+### 7. Setup
 
-D'abord les autorisations (celles des commandes de « Commandes du projet », et la règle qui empêche de lire les fichiers de clés) : lancer `pulse-aidd reference autorisations.md` et l'appliquer.
+First the permissions (those for the commands of « Commandes du projet », and the rule that prevents reading key files): run `pulse-aidd reference autorisations.md` and apply it.
 
-Projet existant : seulement compléter `.gitignore`, `.env.example` et `README.md` (`pulse-aidd reference readme-projet.md`, § 5) si des manques ont été constatés (avec accord), puis passer à l'étape 8.
+Existing project: only complete `.gitignore`, `.env.example` and `README.md` (`pulse-aidd reference readme-projet.md#5`) if gaps were found (with agreement), then go to step 8.
 
-Projet neuf : présenter la « Mise en place » en 3 à 5 lignes, puis demander (AskUserQuestion) : « Préparer le code de départ maintenant (Recommandé) » / « Plus tard, avec la première tâche ».
+New project: present « Mise en place » in 3 to 5 lines, then ask (AskUserQuestion): « Préparer le code de départ maintenant (Recommandé) » / « Plus tard, avec la première tâche ».
 
-- **Maintenant** :
-  1. Appliquer les étapes de « Mise en place » de `docs/technical.md`.
-  2. Compléter `.gitignore` selon la pile (dépendances installées, fichiers construits, caches, fichiers d'environnement locaux) et `.env.example` avec les **noms** des variables de « Secrets et variables d'environnement », sans valeurs.
-  3. Vérifier que la commande « lancer en local » de « Commandes du projet » fonctionne ; corriger « Commandes du projet » et le bloc `pulse_pile` si le squelette en fournit d'autres.
-  4. **Le thème** : si `docs/design.md` existe, traduire son identité en valeurs de thème dans le code (section « Dans le code » de `docs/design.md`), avec accord.
-  5. Compléter `README.md` (`pulse-aidd reference readme-projet.md`, § 5), puis expliquer en quelques lignes ce qui a été ajouté. Guider pas à pas les actions qui relèvent de la personne (créer un compte, saisir une clé secrète) ; la personne écrit une clé secrète directement dans le fichier local, **jamais** dans la conversation.
-  6. **En ligne dès le premier jour** : si l'hébergeur retenu publie depuis un dépôt distant, proposer (AskUserQuestion) « Mettre en ligne la page de départ maintenant (Recommandé) » / « Plus tard ». Expliquer : « Mettre en ligne une page presque vide, c'est découvrir aujourd'hui les réglages de l'hébergeur, plutôt qu'à la fin, avec tout le projet en jeu. » Si la personne accepte : enregistrer le squelette avec la section « Processus » de l'étape commit : `pulse-aidd etape commit --sans-communes`, `pulse-aidd reference regles-taches.md`, `pulse-aidd reference regles-realisation.md` (trois appels séparés, chaque sortie lue en entier) ; message `chore: squelette du projet` ; aucune tâche de plan, donc rien à relire ni à cocher. Puis appliquer la section « 3. Première mise en ligne » de `pulse-aidd etape deploy --sans-communes` ; elle se termine par `pulse-aidd sonder`.
-- **Plus tard** : l'indiquer dans « Mise en place » (« À réaliser avec la première tâche du premier plan ») : l'installation se fera avec cette tâche.
+- **Now**:
+  1. Apply the steps of « Mise en place » in `docs/technical.md`.
+  2. Complete `.gitignore` for the stack (installed dependencies, built files, caches, local environment files) and `.env.example` with the variable **names**, without values. Display their templates only when the file is missing: `pulse-aidd modele gitignore.template`, `pulse-aidd modele env.example.template`.
+  3. Verify that the "run locally" command works; correct « Commandes du projet » and the `pulse_pile` block if the skeleton provides others.
+  4. **The theme**: if `docs/design.md` exists, turn its identity into theme values in the code (its section « Dans le code »), with agreement.
+  5. Complete `README.md` (`pulse-aidd reference readme-projet.md#5`), then explain in a few lines what was added. Guide step by step the actions that fall to the user (create an account, enter a secret key in the local file).
+  6. **Online from day one**: if the retained host publishes from a remote repository, propose (AskUserQuestion) « Mettre en ligne la page de départ maintenant (Recommandé) » / « Plus tard ». Explain: « Mettre en ligne une page presque vide, c'est découvrir aujourd'hui les réglages de l'hébergeur, plutôt qu'à la fin, avec tout le projet en jeu. » If the user accepts: commit the skeleton with the "Process" section of the commit step: `pulse-aidd etape commit --sans-communes`, `pulse-aidd reference regles-taches.md`, `pulse-aidd reference regles-realisation.md` (three separate calls, each output read in full); message `chore: squelette du projet`; no plan task, so nothing to review or tick. Then apply the section "3. First go-live" of `pulse-aidd etape deploy --sans-communes`; it ends with `pulse-aidd sonder`.
+- **Later**: state it in « Mise en place » (« À réaliser avec la première tâche du premier plan »): installation will happen with that task.
 
-### 8. Valider
+### 8. Validate
 
-Résumé en 6 lignes : pile retenue (et pack de pile éventuel), hébergement, services, coût estimé, mise en place faite ou restant à faire par la personne (avec l'adresse du site s'il est déjà en ligne), et « Déjà actif » : les seuls contrôles réellement en place (par exemple le contrôle des secrets avant chaque enregistrement). Demander « Valider » / « Modifier quelque chose ».
+Summary in 6 lines: retained stack (and stack pack if any), hosting, services, estimated cost, setup done or left for the user to do (with the site address if already online), and « Déjà actif »: only the checks really in place (for example the secrets check before each commit). Ask « Valider » / « Modifier quelque chose ».
 
-« Commandes du projet » a changé pendant la mise en place : relancer `pulse-aidd autorisations` et proposer les règles qui manquent.
+« Commandes du projet » changed during setup: rerun `pulse-aidd autorisations` and propose the missing rules.
 
-Terminer avec le bloc de fin de commande. Prochaine étape : projet existant : `/pulse:memory creer` (les conventions et les pièges propres au code). Projet neuf :
-- `docs/design.md` absent : proposer `/pulse:ui identite` en précisant qu'elle est **facultative** (« Définir l'apparence de votre outil maintenant permet aux user stories, specs et plans de s'y conformer ») ;
-- `docs/design.md` présent, ou identité refusée : `/pulse:us` (puis `/pulse:spec`, qui s'appuie sur ces choix), ou `/pulse:spirc` pour enchaîner.
+Finish with the end-of-command block. Next step: existing project: `/pulse:memory creer` (the conventions and pitfalls specific to the code). New project:
+- `docs/design.md` absent: propose `/pulse:ui identite`, specifying that it is **optional** (« Définir l'apparence de votre outil maintenant permet aux user stories, specs et plans de s'y conformer »);
+- `docs/design.md` present, or identity declined: `/pulse:us` (then `/pulse:spec`, which builds on these choices), or `/pulse:spirc` to chain the steps.
 
-Si un dépôt distant est relié (`git remote -v`), que le squelette est en place et qu'aucune CI n'existe : mentionner aussi `/pulse:cicd` (facultatif) pour vérifier automatiquement chaque envoi.
+If a remote repository is linked (`git remote -v`), the skeleton is in place and no CI exists: also mention `/pulse:cicd` (optional) to check each push automatically.
 
-## Exemples
+## Examples
 
-- `/pulse:tech` dans un projet neuf : quelques questions sur votre besoin, puis 2 ou 3 options comparées avec une recommandation (ou la pile d'un pack installé qui convient, d'autres options à votre demande) ; vous choisissez, et `docs/technical.md` est écrit.
-- `/pulse:tech` dans un projet qui a déjà du code : les outils utilisés, résumés en quelques lignes, à confirmer ou à corriger avant l'écriture.
-- `/pulse:tech "données hébergées en France"` : cette contrainte guide les options proposées.
+- `/pulse:tech` in a new project: a few questions about the need, then 2 or 3 options compared with a recommendation (or the stack of a suitable installed pack, other options on request); the user chooses, and `docs/technical.md` is written.
+- `/pulse:tech` in a project that already has code: the tools in use, summarized in a few lines, to confirm or correct before writing.
+- `/pulse:tech "données hébergées en France"`: this constraint guides the proposed options.
 
-## Références de la commande
+## Command references
 
 !`pulse-aidd contexte tech`
-
-Ce contexte contient aussi « Règles de la mémoire projet », « Modèle : docs/technical.md », « Modèle : .gitignore », « Modèle : .env.example » et « Modèle : décision (ADR) » ; la démarche de choix (projet neuf), l'organisation des fichiers et les valeurs du pack de pile se chargent à l'étape qui les cite. Si ce contexte est absent, lancer `pulse-aidd contexte tech` et lire sa sortie en entier, fichier enregistré compris ; chemin B : relancer aussi `pulse-aidd reference tech/choix-techniques.md` si la démarche n'est plus dans la conversation.

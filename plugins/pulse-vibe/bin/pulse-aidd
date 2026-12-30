@@ -15,6 +15,7 @@
 #   pulse-aidd qualite <famille…> [--tout] [--checklists]  affiche les familles nommées des règles de qualité du code (clean-code, organisation, composants, experience, securite) ; sans nom : la règle de choix ; --tout : toutes ; --checklists : leurs checklists seules
 #   pulse-aidd tests <morceau…> [--tout] [--checklists]  affiche les morceaux nommés de la méthode de tests (strategie, ecrire, unitaire, integration, bout-en-bout, tdd, gherkin) ; sans nom : le sommaire ; --tout : toute ; --checklists : leurs listes de contrôle seules
 #   pulse-aidd reference <chemin>... affiche les références communes ou propres aux skills dans l'ordre demandé (ex. ui/registres.md ui/regles-ui.md)
+#                                    <chemin>.md#<n> : l'introduction et le seul paragraphe « ## <n>. … » (ex. fidelite-maquette.md#2)
 #   pulse-aidd nouveau [options]     crée ou prépare un projet Pulse (voir pulse-aidd nouveau --aide)
 #   pulse-aidd guide                 régénère le guide de réalisation docs/guide/ à partir des plans de aidd_docs/tasks/
 #   pulse-aidd comparer <dossier> [--ranger | --retenir <variante> [--mobile <variante>]]   écrit <dossier>/comparer.html pour comparer des variantes ; range les variantes avant un lot ou après le choix (/pulse:ui)
@@ -23,11 +24,13 @@
 #   pulse-aidd annuler <etat|apercu|defaire|mettre-de-cote|recuperer>  les gestes Git de /pulse:annuler (état, aperçu, défaire une tâche, une US ou une version, mettre de côté, récupérer) ; l'état d'avant est remis si un geste échoue
 #   pulse-aidd deplacer-commits <nouvelle-branche> [--principale <nom>]  range les commits pas encore envoyés de la branche principale sur une nouvelle branche, puis remet la principale à l'état du dépôt distant, avec contrôles avant et après (/pulse:pr) ; toujours après l'accord de la personne
 #   pulse-aidd verifier [--index]    contrôle les secrets, les fichiers d'environnement suivis par Git, les règles du projet et les scénarios sans test ; --index : les seuls fichiers préparés (avant commit), sans les scénarios
-#   pulse-aidd preuve lancer [--portee suite | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]  lance les contrôles automatiques, les tests (toute la suite ou les fichiers donnés) et, avec --construire, la construction ; garde la preuve, liée au contenu des fichiers ; délai de chaque commande : --delai, sinon la variable PULSE_PREUVE_DELAI_S, sinon 600 s (1 à 14400)
+#   pulse-aidd preuve lancer [--portee suite | --portee us <US-XXX> | --portee tache [<fichiers de test…>]] [--construire] [--delai <secondes>]  lance les contrôles automatiques, les tests (toute la suite, ceux de l'US (toute la suite à la dernière US à finaliser) ou les fichiers donnés) et, avec --construire, la construction ; garde la preuve, liée au contenu des fichiers ; délai de chaque commande : --delai, sinon la variable PULSE_PREUVE_DELAI_S, sinon 600 s (1 à 14400)
 #   pulse-aidd preuve construire [--delai <secondes>]  ajoute la construction à la preuve à jour, sans relancer contrôles ni tests (code 2 sans preuve à jour : rien n'est lancé)
-#   pulse-aidd preuve etat [--exiger suite] [--exiger construction]  la preuve est à jour et verte (code 0), ou rouge, périmée, absente, de portée insuffisante (code 1) ; « Tester » à « aucune » (choix du projet) satisfait --exiger suite
+#   pulse-aidd preuve etat [--exiger suite | --exiger us <US-XXX>] [--exiger construction]  la preuve est à jour et verte (code 0), ou rouge, périmée, absente, de portée insuffisante (code 1) ; « Tester » à « aucune » (choix du projet) satisfait --exiger suite
 #   pulse-aidd overview [collecter | construire [--fini | --redaction]] [--us US-XXX]   la visite de l'application (/pulse:overview) : faits relevés, page dans le dossier Git
 #   pulse-aidd impact <fichier | table:<nom> | US-XXX>… | --changements [--depuis <commit>] [--us US-XXX] [--phrase]  ce qu'un changement (ou le travail pas encore enregistré, ou tout depuis un commit) touche, calculé depuis le code : fichiers, écrans, actions, US et tests concernés, pages à réessayer, voisins hors du changement (/pulse:plan, /pulse:fix, /pulse:implement, /pulse:spirc) ; « bilan: inconnu » sans pack de pile
+#   pulse-aidd dossier <US-XXX>     les documents d'une US en un seul appel (US, spec, plan, documents du projet, autres specs et plans, fichiers du projet), sous la limite d'affichage ; un document trop long est nommé, à lire avec Read (/pulse:spec, /pulse:plan)
+#   pulse-aidd avant-commit [--sans-textes]          l'état du dépôt avant un commit en un seul appel : branche, dépôt distant, modifications, .gitignore, README, tâches en cours avec leur relecture, textes utiles à la suite (/pulse:commit)
 #   pulse-aidd carte <US-XXX> <Tn>  la carte d'une tâche pour la déléguer : fichiers à modifier et ce qui les importe, fichiers à créer et le voisin dont suivre le style, tests existants, US voisines, décisions de la mémoire qui les citent ; bilan comme impact
 #   pulse-aidd scenarios [US-XXX …]  état de couverture des scénarios des specs (testés, sans test, manuels) ; sans US, un projet de plus de 40 scénarios est résumé, une ligne par US
 #   pulse-aidd etat [--sans-git] [--tableau]  état du projet et prochaine étape conseillée (lignes « clé: valeur », pour /pulse:init et /pulse:status) ; --tableau : le tableau de bord de /pulse:status (tâches, Git, dossiers à part, référencement, revue, mémoire)
@@ -51,7 +54,7 @@
 #   pulse-aidd verifier-brief        contrôle le brief et le PRD (sections vides, modèle resté à remplir, première version), sans bloquer, pour /pulse:brainstorm, /pulse:prd et /pulse:nouveau
 #   pulse-aidd verifier-spec <US-XXX>  contrôle la spec d'une US avant son verrouillage (critères illustrés, niveaux des scénarios, sections, TBD), pour /pulse:spec
 #   pulse-aidd verifier-plan <US-XXX> [--apres <Tn> | --spec-a-valider]  contrôle le plan d'une US avant la réalisation (critères, scénarios, dépendances, fichiers, taille, arbitrages), pour /pulse:plan et /pulse:spirc ; --apres <Tn> : les fichiers modifiés confrontés à la ligne « Fichiers » de la tâche, avant son commit ; --spec-a-valider : une spec prête, sans « TBD: », pas encore verrouillée (série de /pulse:spirc, spec et plan validés dans le même tour)
-#   pulse-aidd skill mesurer|verifier <chemin>  mesure une skill Claude Code, un agent ou un dossier de skills (tailles, jetons estimés, fin du Processus, références, injections et commandes pulse-aidd d'affichage citées, recoupements), ou contrôle ses règles vérifiables par script (K1 à K14 de references/skills/regles-skills.md : une ligne par constat, code 1 si un constat bloque), en lecture seule ; au-delà de 30 000 caractères, mesurer et verifier donnent un résumé (mode: resume) qui reste sous cette limite ; --detail après le chemin donne tout
+#   pulse-aidd skill mesurer|verifier <chemin>  mesure une skill Claude Code, un agent ou un dossier de skills (tailles, jetons estimés, fin du Processus, références, injections et commandes pulse-aidd d'affichage citées, recoupements), ou contrôle ses règles vérifiables par script (K1 à K14 de references/regles-skills.md du plugin pulse-skills : une ligne par constat, code 1 si un constat bloque), en lecture seule ; au-delà de 30 000 caractères, mesurer et verifier donnent un résumé (mode: resume) qui reste sous cette limite ; --detail après le chemin donne tout
 #   pulse-aidd skill empreinte <chemin>  l'empreinte (celle de git hash-object, sans Git), la taille et la date de chaque fichier d'une skill ou d'un agent, puis suivi-git: oui|non|ignore (enregistrée par Git, pas encore, ou exclue) ; au-delà de 30 000 caractères, un résumé skill par skill (mode: resume) ; --detail après le chemin donne tout
 #   pulse-aidd skill usage [--depuis AAAA-MM-JJ] [--projets <dossier>]  compte, par skill, les lancements par la personne et par le modèle dans l'historique des sessions de Claude Code (par défaut ~/.claude/projects, 90 derniers jours), sans rien envoyer ailleurs ; toujours après l'accord de la personne
 #   pulse-aidd installer-ci [--forcer]  copie le contrôle des secrets et un exemple de CI à adapter dans le projet (garde un verifier.js adapté, sauf --forcer)
@@ -103,10 +106,14 @@ nom_sur() { # nom_sur <nom> : vrai si le nom reste dans son dossier (ni .., ni c
   return 0
 }
 
-afficher() { # afficher <titre> <chemin>
+afficher() { # afficher <titre> <chemin> [début de titre ou de ligne à laisser de côté...]
   if [ -f "$2" ]; then
-    printf '\n===== %s =====\n\n' "$1"
-    cat "$2"
+    # Une référence affichée donne aussi le nom qui la recharge : sans lui, le modèle en devine un d'après le titre.
+    local source=""
+    case "$2" in "$REF"/*.md) source="${2#"$REF"/}" ;; "$SK"/*/references/*.md) source="${2#"$SK"/}"; source="${source/\/references\///}" ;; esac
+    printf '\n===== %s =====\n%s\n' "$1" "${source:+[$source]
+}"
+    if [ "$#" -gt 2 ]; then sauter "${@:3}" <"$2"; else cat "$2"; fi
     printf '\n'
   fi
 }
@@ -126,7 +133,27 @@ tests() { # tests <morceau…> [--tout] [--checklists] : précédé de la règle
   node "$RACINE/scripts/charger-regles.js" tests "$@"
 }
 
-lexique() { afficher "Modèle : docs/lexique.md" "$TPL/lexique.md"; }
+
+sauter() { # sauter <début>... : l'entrée sans ces sections (« ## … », jusqu'au titre suivant de même niveau ou au-dessus) ni les lignes qui commencent ainsi (tout autre début)
+  awk -v titres="$(printf '%s\n' "$@")" 'BEGIN{n=split(titres,t,"\n")} /^#+ /{niv=index($0," "); if(s&&niv<=s)s=0; for(i=1;i<=n;i++)if(t[i]!=""&&index($0,t[i])==1)s=niv} {for(i=1;i<=n;i++)if(t[i]!=""&&t[i]!~/^#/&&index($0,t[i])==1)next} !s'
+}
+
+paragraphe() { # paragraphe <fichier> <n> : l'introduction du fichier, puis le seul paragraphe « ## <n>. … » (code 1 s'il n'existe pas) ; un titre dans un bloc de code n'en est pas un
+  awk -v n="$2" 'BEGIN{sub(/[ ]*bis$/," bis",n)} /^[ \t]*```/{f=!f}
+    !f&&/^#+ /{niv=index($0," ")-1; t=substr($0,niv+2); if(niv>1)intro=0; else if(!vu++)intro=1; if(s&&niv<=s)s=0; if(!trouve&&niv>1&&(index(t,n". ")==1||index(t,n" ")==1)){s=niv;trouve=1}}
+    intro||s{print} END{exit !trouve}' "$1"
+}
+
+reference_proche() { # reference_proche <nom> : les références (3 au plus) dont le nom ou le titre commence comme ce nom ; rien si aucune ne s'en approche
+  local cherche="${1##*/}"; cherche="${cherche%.md}"
+  lister_references | grep '\.md$' | while IFS= read -r ref; do
+    printf '%s\t%s\n' "$ref" "$(grep -m1 '^# ' "$(trouver references "$ref")")"
+  done | awk -F'\t' -v c="$cherche" '
+    function commun(a,b, i){for(i=1;i<=length(a)&&i<=length(b)&&substr(a,i,1)==substr(b,i,1);i++);return i-1}
+    {b=$1; sub(/.*\//,"",b); sub(/\.md$/,"",b); t=tolower($2); sub(/^# /,"",t); gsub(/[^a-z0-9]+/,"-",t)
+     n=commun(c,b); m=commun(c,t); if(m>n)n=m; if(n<4||n<max)next; if(n>max){max=n;k=0} l[++k]=$1}
+    END{if(k<=3)for(i=1;i<=k;i++)print l[i]}'
+}
 
 lister_references() { # partagées (references/), puis propres à une skill : <skill>/<fichier> (skills/<skill>/references/)
   (cd "$REF" && find . -type f | sed 's|^\./||' | sort)
@@ -231,7 +258,7 @@ contexte_pack() { # contexte_pack <commande>
     local sortie; sortie="$("pulse-pile-$id" contexte "$1" 2>/dev/null)"
     [ -n "$sortie" ] || return 0
     printf '
-===== Pack de pile : %s =====
+===== Stack pack: %s =====
 
 ' "$(pack_info "$id" nom)"
     printf '%s
@@ -246,29 +273,29 @@ contexte_pack() { # contexte_pack <commande>
 pack_absent() { # pack_absent <id> : le bloc « non installé » (le pack déclaré manque sur cette machine)
   local id="$1"
   printf '
-===== Pack de pile : %s (non installé) =====
+===== Stack pack: %s (not installed) =====
 
 ' "$id"
-  printf 'Le projet déclare le pack de pile « %s » (docs/technical.md), mais il manque sur cette machine. ' "$id"
-  printf "Proposer à la personne d'installer son plugin : /plugin install pulse-%s@pulseia, puis de redémarrer Claude Code. " "$id"
-  printf 'En attendant, suivre docs/technical.md et la documentation officielle de la pile retenue.
+  printf 'The project declares the stack pack « %s » (docs/technical.md), but it is missing on this machine. ' "$id"
+  printf 'Suggest that the user install its plugin: /plugin install pulse-%s@pulseia, then restart Claude Code. ' "$id"
+  printf 'Meanwhile, follow docs/technical.md and the official documentation of the chosen stack.
 '
 }
 
 modules() { # modules <commande> : les modules des règles communes que la commande utilise (T tâches, C relecture, R réalisation)
   case "$1" in
-    us|spec|guide|get-help|pr|nouveau|init) afficher "Règles des tâches" "$REF/regles-taches.md" ;;
-    security|seo) afficher "Règles de relecture" "$REF/regles-relecture.md" ;;
+    us|spec|plan|refine|guide|get-help|pr|init) afficher "Task rules" "$REF/regles-taches.md" ;;
+    security|seo) afficher "Review rules" "$REF/regles-relecture.md" ;;
     ui)
-      afficher "Règles des tâches" "$REF/regles-taches.md"
-      afficher "Règles de relecture" "$REF/regles-relecture.md" ;;
-    status|plan|refine|commit|annuler|fix|auto-fix)
-      afficher "Règles des tâches" "$REF/regles-taches.md"
-      afficher "Règles de réalisation" "$REF/regles-realisation.md" ;;
+      afficher "Task rules" "$REF/regles-taches.md"
+      afficher "Review rules" "$REF/regles-relecture.md" ;;
+    status|commit|annuler|fix|auto-fix)
+      afficher "Task rules" "$REF/regles-taches.md"
+      afficher "Implementation rules" "$REF/regles-realisation.md" ;;
     test|review|implement|spirc)
-      afficher "Règles des tâches" "$REF/regles-taches.md"
-      afficher "Règles de relecture" "$REF/regles-relecture.md"
-      afficher "Règles de réalisation" "$REF/regles-realisation.md" ;;
+      afficher "Task rules" "$REF/regles-taches.md"
+      afficher "Review rules" "$REF/regles-relecture.md"
+      afficher "Implementation rules" "$REF/regles-realisation.md" ;;
   esac
 }
 
@@ -278,104 +305,68 @@ contexte() { # contexte <commande> [--sans-communes | --sans-noyau]
     return 0
   fi
   noter_controles
-  [ "$2" = "--sans-communes" ] || [ "$2" = "--sans-noyau" ] || afficher "Règles communes Pulse" "$REF/regles-communes.md"
+  [ "$2" = "--sans-communes" ] || [ "$2" = "--sans-noyau" ] || afficher "Pulse common rules" "$REF/regles-communes.md"
   [ "$2" = "--sans-communes" ] || modules "$1"
   case "$1" in
     init) # dépôt distant, cycle et modèle CLAUDE.md : chargés à l'action qui les cite
-      afficher "Bannière" "$SK/init/assets/banniere.txt" ;;
+      afficher "Banner" "$SK/init/assets/banniere.txt" ;;
     brainstorm)
-      afficher "Penser avant d'écrire" "$REF/raisonnement.md"
-      afficher "Règles de la mémoire projet" "$REF/memoire.md"
-      afficher "Modèle : docs/brief.md" "$TPL/brief.md"
-      afficher "Modèle : aidd_docs/memory/glossary.md" "$TPL/aidd-memory-glossary.md"
-      afficher "Modèle : décision (ADR)" "$TPL/aidd-memory-decision.md" ;;
-    tech) # la démarche de choix (projet neuf) et l'organisation (étape 6.1, projet neuf sans pack) se chargent à l'étape qui les cite ; les valeurs du pack aussi (pulse-aidd pile contexte tech, étape 6.1)
-      afficher "Règles de la mémoire projet" "$REF/memoire.md"
-      afficher "Modèle : docs/technical.md" "$SK/tech/assets/technical.md"
-      afficher "Modèle : .gitignore" "$TPL/gitignore.template"
-      afficher "Modèle : .env.example" "$TPL/env.example.template"
-      afficher "Modèle : décision (ADR)" "$TPL/aidd-memory-decision.md" ;;
+      afficher "Think before writing" "$REF/raisonnement.md"
+      afficher "Project memory rules" "$REF/memoire.md" "## How it loads" ;; # les modèles : lancés au moment d'écrire (glossaire, décision, brief)
+    tech) ;; # la démarche de choix (projet neuf), les règles de la mémoire, les modèles, l'organisation et les valeurs du pack : chargés à l'étape qui les cite (skills/tech/SKILL.md)
     memory) # les modèles s'affichent à l'action qui les cite (pulse-aidd modele)
-      afficher "Règles de la mémoire projet" "$REF/memoire.md" ;;
-    spirc)
-      afficher "Examiner une tâche" "$REF/examen.md"
-      afficher "Déléguer à l'implementer" "$REF/deleguer.md"
-      lexique ;;
-    nouveau)
-      afficher "Penser avant d'écrire" "$REF/raisonnement.md"
-      afficher "Règles de la mémoire projet" "$REF/memoire.md"
-      afficher "Modèle : docs/brief.md" "$TPL/brief.md"
-      afficher "Modèle : docs/prd.md" "$TPL/prd.md"
-      afficher "Les règles des user stories" "$SK/us/references/regles-us.md"
-      afficher "Modèle : aidd_docs/tasks/<epic>/US-XXX-<nom>.md" "$TPL/us.md" # le référentiel user-stories.md se charge à l'écriture (étape 5), pour rester sous la limite de lecture
-      afficher "Modèle : aidd_docs/memory/glossary.md" "$TPL/aidd-memory-glossary.md"
-      afficher "Modèle : travail en cours" "$TPL/in-progress.md" ;;
-    prd)
-      afficher "Penser avant d'écrire" "$REF/raisonnement.md"
-      afficher "Modèle : docs/prd.md" "$TPL/prd.md" ;;
-    us)
-      afficher "Penser avant d'écrire" "$REF/raisonnement.md"
-      afficher "Les règles des user stories" "$SK/us/references/regles-us.md"
-      afficher "Modèle : docs/user-stories.md (référentiel)" "$TPL/user-stories.md"
-      afficher "Modèle : aidd_docs/tasks/<epic>/US-XXX-<nom>.md" "$TPL/us.md" ;;
+      afficher "Project memory rules" "$REF/memoire.md" ;;
+    spirc) ;; # la boucle, la délégation et l'examen : chargés à l'étape qui les cite (skills/spirc/SKILL.md)
+    nouveau) # règles des US et des tâches : à la fin des quatre blocs (étape 2) ; règles de la mémoire et modèles : à l'écriture (étape 5)
+      afficher "Think before writing" "$REF/raisonnement.md"
+      afficher "Template: work in progress" "$TPL/in-progress.md" ;;
+    prd) # le modèle : lancé à l'étape 3
+      afficher "Think before writing" "$REF/raisonnement.md" ;;
+    us) # les modèles : lancés avant la validation (étape 6)
+      afficher "Think before writing" "$REF/raisonnement.md"
+      afficher "User story rules" "$SK/us/references/regles-us.md" ;;
     spec) # règles et modèle d'US : chargés avant d'écrire une US créée (pulse-aidd reference us/regles-us.md, pulse-aidd modele us.md)
-      afficher "Présentation des écrans" "$SK/spec/references/presentation.md"
-      afficher "Scénarios Gherkin" "$REF/tests/gherkin.md"
-      afficher "Modèle : aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md" "$SK/spec/assets/spec.md" ;;
+      afficher "Screen presentation" "$SK/spec/references/presentation.md"
+      afficher "Gherkin scenarios" "$REF/tests/gherkin.md" "## 6. " # du scénario au test : pour le test-writer
+      afficher "Test strategy" "$REF/tests/strategie.md" "## 1. " "## 3. " "## 4. " # § 2, le niveau de chaque scénario
+      afficher "Template: aidd_docs/tasks/<epic>/SPEC-US-XXX-<nom>.md" "$SK/spec/assets/spec.md" ;;
     plan)
-      afficher "Règles de découpage du plan" "$SK/plan/references/decoupage.md"
-      afficher "Checklist sécurité" "$REF/checklist-securite.md"
-      afficher "Stratégie de tests" "$REF/tests/strategie.md"
-      afficher "Motifs d'écrans" "$SK/ui/references/motifs.md"
-      afficher "Modèle : aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md" "$TPL/plan.md" ;;
+      afficher "Splitting rules" "$SK/plan/references/decoupage.md"
+      afficher "Security checklist" "$REF/checklist-securite.md" "## Burglar sheet" "- Test:" "- Burglar test:" # les exigences ; leurs essais servent à l'audit
+      afficher "Template: aidd_docs/tasks/<epic>/PLAN-SPEC-US-XXX-<nom>.md" "$TPL/plan.md" ;;
     implement)
-      afficher "Tests automatiques" "$REF/tests-automatiques.md"
-      afficher "Travailler dans un worktree" "$REF/worktree.md"
-      afficher "Déléguer à l'implementer" "$REF/deleguer.md"
-      lexique ;;
-    fix) lexique ;;
-    review) afficher "Examiner une tâche" "$REF/examen.md" ;;
+      afficher "Automated tests" "$REF/tests-automatiques.md"
+      afficher "Work in a worktree" "$REF/worktree.md"
+      afficher "Delegate to the implementer" "$REF/deleguer.md" ;;
+    fix) ;;
+    review) afficher "Examine a task" "$REF/examen.md" ;;
     commit)
-      afficher "Conventions Git" "$REF/git.md"
-      afficher "L'envoi du travail" "$REF/envoi.md" ;; # le modèle .gitignore : lancé seulement s'il manque (étape 1)
+      afficher "Git conventions" "$REF/git.md" "## 5. " "## 6. " "## 7. " # branches et demandes de fusion : avec l'étape pr
+      afficher "Sending the work" "$REF/envoi.md" ;; # le modèle .gitignore : lancé seulement s'il manque (étape 1)
     pr)
-      afficher "Conventions Git" "$REF/git.md" ;; # le modèle de description : lancé au moment de rédiger (B.3)
+      afficher "Git conventions" "$REF/git.md" ;; # le modèle de description : lancé au moment de rédiger (B.3)
     annuler) ;; # ni conventions Git ni dépôt distant : les gestes sont dans pulse-aidd annuler, l'envoi se lit à l'étape 6
-    get-help) afficher "Modèle : demande d'aide" "$SK/get-help/assets/demande-aide.md" ;;
+    get-help) afficher "Template: help request" "$SK/get-help/assets/demande-aide.md" ;;
     cicd) ;; # relier, le refus d'un commit ou d'un envoi : lancés seulement dans ce cas ; l'exemple de CI : copié dans le projet par installer-ci
     deploy) ;; # chaque mode lance sa référence (deploy/premiere.md, deploy/production.md, deploy/variables.md) et, avec un pack, pulse-aidd pile contexte deploy-<mode>
-    security) afficher "Modèle : docs/securite.md" "$SK/security/assets/securite.md" ;; # la checklist : chargée par l'auditeur
-    secrets)
-      afficher "Garder la valeur d'un secret hors de la conversation" "$REF/secrets/sans-conversation.md"
-      afficher "Modèle : docs/secrets.md" "$SK/secrets/assets/secrets.md"
-      lexique ;;
+    security) ;; # la checklist : chargée par l'auditeur ; le modèle de docs/securite.md : à l'écriture (étape 2)
+    secrets) ;; # la saisie hors conversation : lancée par renouveler et fuite ; le modèle de docs/secrets.md : à l'écriture
     refine) # le plan modifié montre le format des tâches ; son modèle se lance seulement quand une section manque
-      afficher "Règles de découpage du plan" "$SK/plan/references/decoupage.md" ;;
+      afficher "Splitting rules" "$SK/plan/references/decoupage.md" ;;
     ui) ;; # références et modèles chargés à l'étape qui les cite (skills/ui/SKILL.md) ; les agents designer et ui-critic chargent les leurs
     rediger)
-      afficher "Rédiger les textes des pages" "$SK/rediger/references/regles.md"
-      afficher "Modèle : docs/voix.md" "$SK/rediger/assets/voix.md"
-      lexique ;; # le modèle du texte de page : chargé par le redacteur (et par le repli, qui suit ses consignes)
-    seo)
-      afficher "Référencement : les règles" "$SK/seo/references/regles.md"
-      afficher "Modèle : docs/seo.md" "$SK/seo/assets/seo.md"
-      lexique ;; # la politique IA (ia.md) et le modèle d'audit : chargés à l'étape qui les cite (skills/seo/SKILL.md)
-    perf)
-      afficher "La vitesse vécue par les visiteurs" "$SK/perf/references/performance.md"
-      afficher "Modèle : docs/performance.md" "$SK/perf/assets/performance.md"
-      lexique ;;
-    search-console)
-      afficher "Search Console : relier, lire, suivre" "$SK/search-console/references/search-console.md"
-      afficher "Modèle : docs/referencement/search-console-<date>.md" "$SK/search-console/assets/rapport-search-console.md"
-      lexique ;; # relier.md et le modèle du travail en cours : chargés à l'étape qui les cite (skills/search-console/SKILL.md)
+      afficher "Write the page copy" "$SK/rediger/references/regles.md"
+      afficher "Template: docs/voix.md" "$SK/rediger/assets/voix.md" ;; # le modèle du texte de page : chargé par le redacteur (et par le repli, qui suit ses consignes)
+    seo) ;; # les règles (regles.md) : audit et bases seulement ; textes, politique IA, lancement et modèles : chargés à l'étape qui les cite (skills/seo/SKILL.md)
+    perf) ;; # les règles (performance.md) : mesurer et corriger seulement ; budget, code et modèle : chargés par l'action qui les cite (skills/perf/SKILL.md)
+    search-console) ;; # la référence : lire, suivre et inspecter ; relier.md et les modèles : chargés à l'étape qui les cite (skills/search-console/SKILL.md)
     learn)
-      afficher "Pédagogie du professeur" "$SK/learn/references/pedagogie.md"
-      afficher "Modèle : docs/apprentissage.md" "$SK/learn/assets/apprentissage.md"
-      lexique ;;
-    explain) lexique ;;
-    test) lexique ;;
-    guide) afficher "Le cycle Pulse" "$REF/cycle.md" ;; # les fichiers du projet : pulse-aidd reference fichiers-projet.md
-    overview) afficher "Ouvrir une page" "$REF/ouvrir-page.md" ;;
+      afficher "Teaching method" "$SK/learn/references/pedagogie.md"
+      afficher "Template: docs/apprentissage.md" "$SK/learn/assets/apprentissage.md" ;;
+    explain) ;;
+    test) ;;
+    guide) afficher "The Pulse cycle" "$REF/cycle.md" ;; # les fichiers du projet : pulse-aidd reference fichiers-projet.md
+    overview) afficher "Open a page" "$REF/ouvrir-page.md" ;;
     status) ;; # le cycle Pulse : dans le contexte de /pulse:guide ; le tableau vient de pulse-aidd etat --tableau
     audit-website) ;; # le rapport et ses conseils viennent de pulse-aidd audit-website
     auto-fix) ;;
@@ -394,16 +385,21 @@ case "$1" in
   etape)
     if ! nom_sur "$2" || [ ! -f "$RACINE/skills/$2/SKILL.md" ]; then echo "Commande inconnue : $2. Commandes : $(ls "$RACINE/skills" | tr '\n' ' ')"; exit 0; fi
     case "$3" in
-      --sans-communes) echo "(Règles communes, noyau et modules : déjà chargés. Enchaînée : son Processus ; rechargée après compaction : toutes ses sections.)" ;;
-      --sans-noyau) echo "(Règles communes (noyau) : déjà chargées par la commande en cours ; les modules de cette étape suivent ; appliquer le Processus ci-dessous.)" ;;
+      --sans-communes) echo "(Common rules, core and modules: already loaded. Chained: its Process; reloaded after compaction: all its sections.)" ;;
+      --tache) echo "(Common rules: already loaded. Commit of one task of /pulse:spirc: apply the Process and the Git conventions below. \"Sending the work\": already loaded if a remote repository exists, otherwise pulse-aidd reference envoi.md. New branch, merge request: pulse-aidd reference git.md.)" ;;
+      --sans-noyau) echo "(Common rules (core): already loaded by the current command; this step's modules follow; apply the Process below.)" ;;
     esac
     printf '
-===== Instructions de l'"'"'étape /pulse:%s =====
+===== Instructions of the /pulse:%s step =====
 
 ' "$2"
-    awk 'n<2&&/^---$/{n++;next} n>=2' "$RACINE/skills/$2/SKILL.md" | awk '/^## (Exemples|Références de la commande)/{s=1;next} /^## /{s=0} !s'
+    awk 'n<2&&/^---$/{n++;next} n>=2' "$RACINE/skills/$2/SKILL.md" | { if [ "$3" = "--tache" ]; then sauter "## Rules" "## Context" "### 3. " "### 8. " "### Next"; else cat; fi; } | awk '/^## (Examples|Command references|Exemples|Références de la commande)/{s=1;next} /^## /{s=0} !s'
     printf '
 '
+    if [ "$3" = "--tache" ]; then # commit d'une tâche par /pulse:spirc : sans le tri par sujet, les branches, les demandes de fusion ni la suite ; envoi.md : chargé au départ de spirc
+      printf '\n===== Git conventions =====\n\n'; sauter "## 5. " "## 6. " "## 7. " <"$REF/git.md"
+      exit 0
+    fi
     contexte "$2" "$3"; exit 0 ;;
   modele)
     if nom_sur "$2" && chemin="$(trouver assets "$2")"; then cat "$chemin"; else echo "Modèle introuvable : $2. Disponibles :"; lister_modeles; exit 1; fi ;;
@@ -415,18 +411,26 @@ case "$1" in
     # Regrouper les références d'une même étape. Tout vérifier avant la première sortie.
     shift
     [ "$#" -gt 0 ] || { echo "Indiquez un chemin dans references/, par exemple qualite/code-concepts.md. Disponibles :"; lister_references; exit 1; }
-    chemins=()
+    chemins=(); parts=()
     for nom in "$@"; do
+      # <fichier>.md#<n> : un seul paragraphe, pour l'étape qui n'utilise que lui.
+      part=""; case "$nom" in *.md#*) part="${nom##*#}"; nom="${nom%#*}" ;; esac
       case "$nom" in
         ""|*..*) echo "Indiquez un chemin dans references/, par exemple qualite/code-concepts.md. Disponibles :"; lister_references; exit 1 ;;
       esac
       if ! nom_sur "$nom" || ! chemin="$(trouver references "$nom")"; then
+        # Nom deviné d'après un titre (« Examiner une tâche » → examiner.md) : proposer le bon fichier plutôt que toute la liste.
+        proche=""; nom_sur "$nom" && proche="$(reference_proche "$nom" | sed 's/^/pulse-aidd reference /')"
+        if [ -n "$proche" ]; then echo "Référence introuvable : $nom. Lancez plutôt :"; echo "$proche"; exit 1; fi
         echo "Référence introuvable : $nom. Disponibles :"; lister_references; exit 1
       fi
-      chemins+=("$chemin")
+      if [ -n "$part" ] && ! paragraphe "$chemin" "$part" >/dev/null; then
+        echo "Paragraphe introuvable : $nom#$part. Titres :"; grep -E '^#+ ' "$chemin"; exit 1
+      fi
+      chemins+=("$chemin"); parts+=("$part")
     done
-    for chemin in "${chemins[@]}"; do
-      cat "$chemin" || exit 1
+    for i in "${!chemins[@]}"; do
+      if [ -n "${parts[$i]}" ]; then paragraphe "${chemins[$i]}" "${parts[$i]}"; else cat "${chemins[$i]}"; fi || exit 1
       if [ "${#chemins[@]}" -gt 1 ]; then echo; fi
     done ;;
   nouveau)
@@ -554,6 +558,10 @@ case "$1" in
     shift; exec node "$RACINE/skills/search-console/scripts/search-console.js" "$@" ;;
   etat)
     shift; exec node "$RACINE/scripts/etat.js" "$@" ;;
+  avant-commit)
+    shift; exec node "$RACINE/scripts/avant-commit.js" "$@" ;;
+  dossier)
+    shift; exec node "$RACINE/scripts/dossier.js" "$@" ;;
   revue)
     shift; exec node "$RACINE/scripts/etat.js" --revue "$@" ;;
   copier-env)

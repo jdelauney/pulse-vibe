@@ -11,7 +11,8 @@
 //                                           donnees/refus.json, et efface le brouillon dans tous les cas
 //   pulse-aidd overview construire [--fini | --redaction]
 //                                           recopie la page et écrit donnees/donnees.js (« redaction » : la page se
-//                                           relit toutes les 3 secondes jusqu'à « fini »)
+//                                           relit toutes les 3 secondes jusqu'à « fini » ; « --fini » donne aussi les
+//                                           phrases à dire à la personne, dire.js)
 //   --us US-XXX (avec ou sans action) : la page s'ouvre sur la fiche de cette fonctionnalité (meta.ouvrir).
 //   --pack <chemin> : le module de visite du pack de pile déclaré (ligne overview: de son info, passée par pulse-aidd) ;
 //                     ce qu'il relève dans le code rejoint la visite (pack.js). Sans lui, le lecteur commun
@@ -29,6 +30,7 @@ const { Collecte } = require("./collecter");
 const { dossierVisite, ecrireInventaire, ecrireAtomique, lireJson, construire } = require("./construire");
 const { valider, verifierGardees } = require("./vues");
 const { lot } = require("./resume");
+const { phrasesDeFin } = require("./dire");
 const { normaliserUs } = require("../constats");
 const { Impact, impactDesChangements } = require("../impact");
 const { travailEnCours, dernierEnregistrement } = require("../changements-git");
@@ -212,6 +214,7 @@ function principal(args, racine = process.cwd()) {
     const r = construire(racine, { fini: !args.includes("--redaction"), ouvrir: us ? `us:${us}` : "" });
     lignes.unshift(`Page de la visite : ${r.page}`);
     if (!r.git) lignes.push("Ce dossier n'est pas un dépôt Git : la page est rangée dans le dossier temporaire de l'ordinateur.");
+    if (args.includes("--fini")) lignes.push("À dire, tel quel :", phrasesDeFin({ elements: r.inventaire.elements, vues: r.vues }).join(" "));
   }
   console.log(lignes.join("\n"));
   return 0;

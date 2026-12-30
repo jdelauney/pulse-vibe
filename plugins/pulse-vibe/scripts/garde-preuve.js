@@ -66,11 +66,11 @@ function filetLimite(racine, us) {
   return false;
 }
 
-/** « --exiger suite » : seulement pour une US connue, sans filet limité. */
+/** « --exiger us » : les tests de l'US (toute la suite à la dernière US, preuve.js), pour une US connue, sans filet limité. */
 function exigencesDe(racine, us) {
   if (!us) return [];
   try {
-    return filetLimite(racine, us) ? [] : ["suite"];
+    return filetLimite(racine, us) ? [] : [`us:${us}`];
   } catch (e) {
     return [];
   }

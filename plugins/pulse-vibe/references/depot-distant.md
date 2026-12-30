@@ -1,33 +1,31 @@
-# Le dépôt distant
+# The remote repository
 
-Utilisé par `/pulse:init`, `/pulse:deploy` et `/pulse:cicd`. L'envoi du travail d'un plan (après chaque tâche, en mode PR) est dans la référence « L'envoi du travail » (`envoi.md`).
+Explain in two sentences, the first time: « Le dépôt distant est une copie de votre projet en ligne (GitHub, GitLab…) : une sauvegarde, et le point de départ de la mise en ligne. Chaque envoi (push) y recopie vos nouvelles versions. »
 
-À expliquer en deux phrases, la première fois : « Le dépôt distant est une copie de votre projet en ligne (GitHub, GitLab…) : une sauvegarde, et le point de départ de la mise en ligne. Chaque envoi (push) y recopie vos nouvelles versions. »
+## 1. Link the project to a remote repository
 
-## 1. Relier le projet à un dépôt distant
+**When**: `/pulse:init`, once the stack is chosen, if `git remote -v` is empty and the « Adresses » section of `CLAUDE.md` does not say « Dépôt distant : aucun pour l'instant »; `/pulse:deploy`, if the remote repository is still missing.
 
-**Quand** : `/pulse:init`, une fois la pile choisie, si `git remote -v` est vide et que la section « Adresses » de `CLAUDE.md` n'indique pas « Dépôt distant : aucun pour l'instant » ; `/pulse:deploy`, si le dépôt distant manque toujours.
+Ask (AskUserQuestion) « Relier le projet à un dépôt distant ? »:
+- « Oui, en créer un nouveau (Recommandé) » → § 1a;
+- « Oui, j'en ai déjà un » → § 1b;
+- « Non, plus tard » → write « Dépôt distant : aucun pour l'instant » in « Adresses » of `CLAUDE.md` (`/pulse:init` then treats the question as settled; `/pulse:deploy` will ask it again), and stop.
 
-Demander (AskUserQuestion) « Relier le projet à un dépôt distant ? » :
-- « Oui, en créer un nouveau (Recommandé) » → § 1a ;
-- « Oui, j'en ai déjà un » → § 1b ;
-- « Non, plus tard » → écrire « Dépôt distant : aucun pour l'instant » dans « Adresses » de `CLAUDE.md` (`/pulse:init` considère alors la question réglée ; `/pulse:deploy` la reposera), et s'arrêter.
+**Provider**: the one in « Hébergement et mise en ligne » of `docs/technical.md` if already chosen; otherwise ask (« GitHub (Recommandé) » / « GitLab » / « Autre »), in one sentence: « C'est là que sera rangée la copie en ligne ; GitHub est le plus répandu et la plupart des hébergeurs s'y relient en un clic. »
 
-**Fournisseur** : celui de « Hébergement et mise en ligne » de `docs/technical.md` s'il est déjà choisi ; sinon le demander (« GitHub (Recommandé) » / « GitLab » / « Autre »), en une phrase : « C'est là que sera rangée la copie en ligne ; GitHub est le plus répandu et la plupart des hébergeurs s'y relient en un clic. »
+### 1a. Create one
 
-### 1a. En créer un
+Always **private**, named after the project (lowercase, hyphens), and **empty**: the project already has its README and its ignore file.
 
-Toujours **privé**, au nom du projet (minuscules, tirets), et **vide** : le projet a déjà son README et son fichier d'exclusion.
+- **Command-line tool installed and signed in** (`gh auth status` for GitHub, `glab auth status` for GitLab): offer the command that creates a private repository linked to this folder under the name `origin`, with the first send, following the tool's official documentation (GitHub: `gh repo create <nom> --private --source . --remote origin --push`; GitLab: `glab repo create <nom> --private`, then § 1b, step 2, if the tool did not link the folder). Always spell out the `--private` option: a public repository exposes its history forever. Show the command, explain each part, then run it: Claude Code asks for the user's approval.
+- **Otherwise**: guide step by step on the provider's site (new repository, name, **private** visibility, repository left empty), have the user paste the repository address, then § 1b, step 2.
 
-- **Outil en ligne de commande installé et connecté** (`gh auth status` pour GitHub, `glab auth status` pour GitLab) : proposer la commande de création d'un dépôt privé relié à ce dossier sous le nom `origin`, avec le premier envoi, d'après la documentation officielle de l'outil (GitHub : `gh repo create <nom> --private --source . --remote origin --push` ; GitLab : `glab repo create <nom> --private`, puis § 1b, étape 2, si l'outil n'a pas relié le dossier). L'option `--private` figure toujours en toutes lettres dans la commande : un dépôt public expose pour toujours son historique. La montrer, expliquer chaque partie, puis la lancer : Claude Code demande l'accord de la personne.
-- **Sinon** : guider pas à pas sur le site du fournisseur (nouveau dépôt, nom, visibilité **privée**, dépôt laissé vide), faire coller l'adresse du dépôt, puis § 1b, étape 2.
+### 1b. Link an existing repository
 
-### 1b. Relier un dépôt existant
+1. Have the user paste the repository address (HTTPS or SSH).
+2. Announce: « Claude Code va vous demander deux fois votre accord : d'abord pour relier ce projet au dépôt en ligne (un réglage de Git, fait une seule fois), puis pour y envoyer votre travail. » Then `git remote add origin <adresse>`, then `git push -u origin <branche courante>`. A provider sign-in window may open at the first send: the user accepts it.
+3. **Send refused because the repository already contains files** (a README created on the site, for example): explain, then, with the user's approval: `git pull origin <branche> --allow-unrelated-histories`, settle each conflict with the user (keep both contents when in doubt), commit, and send again. Never force a push.
 
-1. Faire coller l'adresse du dépôt (HTTPS ou SSH).
-2. Annoncer : « Claude Code va vous demander deux fois votre accord : d'abord pour relier ce projet au dépôt en ligne (un réglage de Git, fait une seule fois), puis pour y envoyer votre travail. » Puis `git remote add origin <adresse>`, puis `git push -u origin <branche courante>`. Une fenêtre de connexion au fournisseur peut s'ouvrir au premier envoi : c'est normal, il faut l'accepter.
-3. **Envoi refusé parce que le dépôt contient déjà des fichiers** (un README créé sur le site, par exemple) : expliquer, puis, avec l'accord de la personne : `git pull origin <branche> --allow-unrelated-histories`, régler avec elle chaque conflit (garder les deux contenus en cas de doute), commiter, et renvoyer. Jamais d'envoi forcé.
+### 1c. Record
 
-### 1c. Noter
-
-Inscrire l'adresse dans « Adresses » de `CLAUDE.md` (« Dépôt distant : <adresse> ») et dans la commande `git clone` de `README.md`, si elle y figure ; enregistrer ce changement (`chore: dépôt distant relié`) et l'envoyer. Si `docs/technical.md` existe et que « Dépôt distant » y est vide, le compléter. Si la pile est déjà choisie et que le projet est encore sans CI, mentionner `/pulse:cicd` (facultatif) : des contrôles automatiques à chaque envoi et sur chaque demande de fusion.
+Write the address in « Adresses » of `CLAUDE.md` (« Dépôt distant : <adresse> ») and in the `git clone` command of `README.md`, if it is there; commit this change (`chore: dépôt distant relié`) and send it. If `docs/technical.md` exists and its « Dépôt distant » is empty, fill it in. If the stack is already chosen and the project still has no CI, mention `/pulse:cicd` (optional): automatic checks at each send and on each merge request.

@@ -1,50 +1,51 @@
-# Examiner une tâche : relecture et vérification
+# Examine a task: review and verification
 
-Utilisé par `/pulse:review` et `/pulse:spirc`. Un assistant relit le code, un autre l'essaie en marche ; aucun des deux ne l'a écrit.
+One assistant reads the code, another tries it running; neither wrote it. Explain in one sentence, the first time: « Un regard extérieur repère les oublis, et un essai en marche prouve que ça fonctionne ; votre test manuel le confirme ensuite. »
 
-À expliquer en une phrase, la première fois : « Un regard extérieur repère les oublis, et un essai en marche prouve que ça fonctionne ; votre test manuel le confirme ensuite. »
+## 1. Reference documents
 
-## 1. Les documents de référence
+For task `Tn`, in `aidd_docs/tasks/<epic>/`: its plan (`PLAN-SPEC-US-XXX-<nom>.md`), spec (`SPEC-US-XXX-<nom>.md`) and US (`US-XXX-<nom>.md`); plus `docs/user-stories.md`.
 
-Pour la tâche `Tn`, dans le dossier de son epic `aidd_docs/tasks/<epic>/` : le plan qui la contient (`PLAN-SPEC-US-XXX-<nom>.md`), la spec et l'US du même dossier (`SPEC-US-XXX-<nom>.md`, `US-XXX-<nom>.md`), et le référentiel `docs/user-stories.md`.
+## 2. Run the examination
 
-## 2. Lancer l'examen
+Run **in parallel** (several Agent calls in the same message):
 
-Lancer **en parallèle** (plusieurs appels Agent dans le même message) :
+- **`pulse:reviewer`**: the task (identifier and title), the project root, the mode, the paths of the reference documents (§ 1), the task's map; if they exist, the path of `docs/design.md` and that of the mockup cited by the spec or the task (`docs/design/maquettes/US-XXX-<nom>/retenue/`); with tests first, the test files and the test-runner's last report; without verifier (fast pace), the instruction to write the « Test manuel » section and run the checks. The agent reads `docs/technical.md`, `docs/brief.md`, the glossary and the quality rules itself.
+- **`pulse:verifier`**: the task, the **original request** (the user's sentence, or the task's goal), its complete acceptance criteria, the modified files (`git status`, `git diff --stat`); with the limited net (plan journal), its test files. The agent reads « Commandes du projet » itself and produces the proof (`pulse-aidd preuve`) if it is missing.
+  The verifier starts the application itself, notes the address, then stops it at the end. Claude Code then asks the user's agreement to start the application: announce it beforehand in one sentence (« Claude Code va vous demander l'accord pour lancer l'application et l'essayer : c'est ainsi que je prouve que chaque critère fonctionne. »).
 
-- **`pulse:reviewer`** : la tâche (identifiant et titre), la racine du projet, le mode, les chemins des documents de référence (§ 1), la carte de la tâche ; s'ils existent, le chemin de `docs/design.md` et celui de la maquette citée par la spec ou la tâche (`docs/design/maquettes/US-XXX-<nom>/retenue/`) ; avec les tests d'abord, les fichiers de test et le dernier rapport du test-runner ; sans verifier (rythme rapide), la consigne d'écrire la section « Test manuel » et de lancer les contrôles. L'agent lit lui-même `docs/technical.md`, `docs/brief.md`, le glossaire et les règles de qualité.
-- **`pulse:verifier`** : la tâche, la **demande d'origine** (la phrase de la personne, ou l'objectif de la tâche), ses critères d'acceptation complets, les fichiers modifiés (`git status`, `git diff --stat`) ; avec le filet limité (journal du plan), ses fichiers de test. L'agent lit lui-même « Commandes du projet » et produit la preuve (`pulse-aidd preuve`) si elle manque.
-  Le verifier démarre lui-même l'application (commande « Lancer en local » de « Commandes du projet »), note l'adresse, puis l'arrête à la fin. Claude Code demande alors l'accord de la personne pour démarrer l'application : l'annoncer d'avance en une phrase (« Claude Code va vous demander l'accord pour lancer l'application et l'essayer : c'est ainsi que je prouve que chaque critère fonctionne. »).
+Security is checked once, at the end of the implementation, by **`pulse:security-auditor`** (`/pulse:spirc`: `pulse-aidd reference audit-fin.md`; outside `/pulse:spirc`: `/pulse:security`); so are the interface experience and the code's simplicity, per the same reference.
 
-La sécurité se contrôle une seule fois, à la fin de la réalisation, par **`pulse:security-auditor`** (`/pulse:spirc` : `pulse-aidd reference audit-fin.md` ; hors `/pulse:spirc` : `/pulse:security`) ; l'expérience de l'interface et la simplicité du code aussi, une fois, selon la même référence.
+**Fast pace** (Implementation rules): with `/pulse:spirc`, no examination per task: the whole US is examined once, at the end (`spirc/examen-us.md`). Otherwise: `pulse:reviewer` alone, on the task's code; no verifier, no application started or queried, no interface test during the tasks, except the check of a mocked-up task (`pulse-aidd reference fidelite-maquette.md#3`). The task's tests are those run at the end of its implementation. Each criterion visible on screen becomes ❓, for the end-of-US test sheet; the report's « Vérification » section reads « — (rythme rapide) ».
 
-**Rythme rapide** (règles de réalisation) : avec `/pulse:spirc`, aucun examen par tâche : toute l'US s'examine une fois, à la fin (`spirc/examen-us.md`). Sinon : `pulse:reviewer` seul, sur le code de la tâche ; ni verifier, ni application lancée ou interrogée, ni test de l'interface pendant les tâches, sauf le contrôle d'une tâche maquettée (`pulse-aidd reference fidelite-maquette.md` § 3). Les tests de la tâche sont ceux lancés à la fin de sa réalisation. Chaque critère qui se voit à l'écran passe en ❓, vers la fiche de test de fin d'US ; la section « Vérification » du rapport porte « — (rythme rapide) ».
+Agent unavailable: do its work yourself, **strictly** following `pulse-aidd agent <nom>`, read-only, and say so. Prefer a context other than the one that wrote the code; otherwise tell the user.
 
-Si un agent est indisponible : faire son travail soi-même en suivant **strictement** ses consignes (`pulse-aidd agent <nom>`), en lecture seule, et le signaler. Relire de préférence dans un autre contexte que celui qui a écrit le code ; sinon, le dire à la personne.
+## 3. Write the report
 
-## 3. Écrire le rapport
+First compare the reviewer's findings with those of the same US's previous reports. If the same remark recurs on two tasks and a reliable pattern expresses it: propose a checked rule (`pulse-aidd reference controles-proposes.md`); in autonomous mode, it joins the memory agreement of the grouped test.
 
-Comparer d'abord les constats du reviewer à ceux des rapports précédents de la même US. Si la même remarque revient sur deux tâches et qu'un motif sûr la traduit : proposer une règle contrôlée (`pulse-aidd reference controles-proposes.md`) ; en autonome, elle rejoint l'accord sur la mémoire du test groupé.
+One report per task: `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/<Tâche>-<AAAA-MM-JJ>.md` (template: `pulse-aidd modele revue.md`, run when writing the report; create the folder if missing; suffix `-2`, `-3` if a report of the same day exists). It contains, in order:
 
-Un rapport par tâche, à côté du plan : `aidd_docs/tasks/<epic>/revues/PLAN-SPEC-US-XXX-<nom>/<Tâche>-<AAAA-MM-JJ>.md` (modèle : `pulse-aidd modele revue.md`, lancé au moment d'écrire le rapport ; créer le dossier s'il manque ; suffixe `-2`, `-3` si un rapport du même jour existe). Il contient, dans l'ordre :
+- the `Mode` line (the command);
+- the reviewer's report;
+- the `## Vérification` section: the verdict, the verifier's table (captures of the « Preuve » column displayed as images, as the template says; for the mockup, captures viewed yourself first: `fidelite-maquette.md` § 3) and its proof per criterion (« critere N · … » lines, verbatim), then the « Filet anti-régression » line;
+- with tests first, the `## Tests automatiques` section (the test-runner's verdicts and tables, red then green).
 
-- la ligne `Mode` (la commande) ;
-- le rapport du reviewer ;
-- la section `## Vérification` : le verdict, le tableau du verifier (captures de la colonne « Preuve » affichées en images, comme le dit le modèle ; pour la maquette, captures regardées soi-même d'abord : `fidelite-maquette.md` § 3) et sa preuve par critère (lignes « critere N · … », telles quelles), puis la ligne « Filet anti-régression », tirée de la preuve (« Lire la preuve » ci-dessous) ;
-- avec les tests d'abord, la section `## Tests automatiques` (verdicts et tableaux du test-runner, rouge puis vert) ;
+The **Verdict** line at the top sums it all up: ✅ Validé when the reviewer validates **and** no verifier criterion is ❌, nor marked « ⚠️ » or « ❌ » by the proof per criterion; at full pace, this verdict also requires a proof « à jour » and ✅ (code 0): a ❌, outdated or absent proof is never a proof.
 
-La ligne **Verdict** en tête résume l'ensemble : ✅ Validé quand le reviewer valide **et** qu'aucun critère du verifier n'est ❌, ni marqué « ⚠️ » ou « ❌ » par la preuve par critère ; en rythme complet, ce verdict demande aussi une preuve « à jour » et ✅ (code 0) : une preuve ❌, périmée ou absente n'est jamais une preuve.
+**Read the proof**: `pulse-aidd preuve etat --exiger us <US-XXX>` (limited net: task-scope proof, read without `--exiger us`; `--exiger construction` when « Construire » exists and the task touches a page, a route or the configuration).
+- « à jour » ✅: write `Filet anti-régression : N tests, tous verts`, or « — (aucun test automatique) » if « Tester » is « aucune », « — (aucun test écrit pour l'instant) » if the proof says so.
+- « à jour » ❌: each failure is a 🟠 Haute finding, to fix, without a rerun, unless a cause outside the files was repaired (rerun given by the proof).
+- Outdated, none or insufficient scope: the rerun given by its line, once (Bash tool: `timeout` 600000, or in the background if it says so; limited net: this task's test files).
 
-**Lire la preuve** : `pulse-aidd preuve etat --exiger suite` (filet limité : preuve de portée tâche, lue sans `--exiger suite` ; `--exiger construction` quand « Construire » existe et que la tâche touche une page, une route ou la configuration). « à jour » ✅ : « N tests, tous verts », ou « — (aucun test automatique) » si « Tester » vaut « aucune », « — (aucun test écrit pour l'instant) » si la preuve le dit. « à jour » ❌ : chaque échec est un constat 🟠 Haute, à corriger, sans relance, sauf cause hors des fichiers réparée (relance indiquée par la preuve). Périmée, aucune ou portée insuffisante : la relance indiquée par sa ligne, une fois (outil Bash : `timeout` 600000, ou en arrière-plan si elle le dit ; filet limité : fichiers de test de cette tâche).
+## 3 bis. Write the user's test sheet
 
-## 3 bis. Écrire la fiche de test de la personne
+From the verifier's « Test manuel » section, write the sheet `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (template: `pulse-aidd modele smoke-test.md`; rules: `pulse-aidd reference tests/test-manuel.md` § 1): steps detailed action by action, the verifier's ❓ criteria first, automatic check results at the top, the verifier's captures as images where the sheet describes the expected screen. In the report, the « Test manuel à faire par vous » section gives only the link to the sheet.
 
-À partir de la section « Test manuel » du verifier, écrire la fiche `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<Tâche>-<titre-de-la-tache>.md` (modèle : `pulse-aidd modele smoke-test.md` ; règles : `pulse-aidd reference tests/test-manuel.md` § 1) : étapes détaillées geste par geste, critères ❓ du verifier en premier, résultat des contrôles automatiques en tête. Si le verifier a gardé des captures, la fiche les montre en images là où elle décrit l'écran attendu, comme le dit le modèle. Dans le rapport, la section « Test manuel à faire par vous » donne seulement le lien vers la fiche.
+At test time: start the application in the background (Bash tool: `run_in_background`; if it is not offered, `<commande> > .pulse/essais/dev.log 2>&1 &` without parentheses or variable; « lancer en local » command of « Commandes du projet »), check that the address responds, then give the user the clickable link to the sheet, its duration and its first step. Run the automatic checks yourself: the user types no command. Stop the application after their answer.
 
-Au moment du test : lancer l'application en arrière-plan (commande « lancer en local » de « Commandes du projet »), vérifier que l'adresse répond, puis donner à la personne le lien cliquable vers la fiche, sa durée et sa première étape. Lancer soi-même les contrôles automatiques : la personne n'a aucune commande à taper. Arrêter l'application après sa réponse.
+**Grouped test** (autonomous mode, fast pace): a single, complete sheet for the whole US: `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<nom>.md`, which takes, in plan order, each task's steps, kept in their reports (at fast pace, from the « Test manuel » section of the US's verifier). Criteria proven by the verifier fit in one line; ❓ criteria come first.
 
-**Test groupé** (mode autonome, rythme rapide) : une seule fiche, complète, pour toute l'US : `aidd_docs/tasks/<epic>/SMOKE-TEST-US-XXX-<nom>.md`, qui reprend dans l'ordre du plan les étapes de chaque tâche, gardées dans leurs rapports (en rythme rapide, tirées de la section « Test manuel » du verifier de l'US). Les critères prouvés par le verifier y tiennent en une ligne ; les critères ❓ viennent d'abord.
+## 4. Control review, after a fix
 
-## 4. Relecture de contrôle, après une correction
-
-Après la correction (l'agent a reçu les constats et les familles de qualité qu'ils concernent), relancer un examen court, limité aux constats corrigés : avec les tests d'abord, le test-runner en phase « vert attendu » d'abord (sa preuve sert au verifier) ; puis reviewer et verifier en parallèle. Ajouter son résultat à la fin du même rapport, dans `## Relecture de contrôle` (date, verdict, points restants), puis mettre à jour la ligne **Verdict**. Si la correction suit un test par la personne « ❌ non concluant » : remettre la ligne **Résultat** de `## Test par la personne` à la valeur du modèle (`✅ concluant | ❌ non concluant | ⏳ reporté au test groupé de fin de plan (mode autonome)`), et garder dans **Remarque** ce qui n'allait pas. `pulse-aidd revue <Tn>` donne alors `test`, même le jour du premier test : la personne refait le test.
+The fixing agent receives the findings and the quality families they concern. Then rerun a short examination, limited to the fixed findings: with tests first, the test-runner in « vert attendu » phase first (its proof serves the verifier); then reviewer and verifier in parallel. Append its result to the same report, under `## Relecture de contrôle` (date, verdict, remaining points), then update the **Verdict** line. If the fix follows a « ❌ non concluant » user test: reset the **Résultat** line of `## Test par la personne` to the template's value (`✅ concluant | ❌ non concluant | ⏳ reporté au test groupé de fin de plan (mode autonome)`), and keep in **Remarque** what went wrong. `pulse-aidd revue <Tn>` then gives `test`: the user redoes the test.

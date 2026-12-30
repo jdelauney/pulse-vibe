@@ -1,6 +1,6 @@
-# Pack Pulse Next.js – base MariaDB, variables d'environnement
+# Pulse Next.js pack – MariaDB database, environment variables
 
-- **La base** : `DATABASE_URL` seule (`mysql://<compte>:<mot de passe>@<hôte>:<port>/<base>`), pour l'application et les migrations ; ni `DATABASE_URL_DIRECT`, ni variable Neon. Un caractère spécial du mot de passe s'écrit en `%XX` dans l'adresse (un mot de passe tiré par `openssl rand -hex 32` n'en a pas).
-- **Vercel** : `DATABASE_URL` en Production (type Secret), depuis `.env.envoi`. En Preview, seulement s'il existe une seconde base pour les prévisualisations : l'adresse de cette seconde base.
-- **Docker** : `MARIADB_PASSWORD` dans le `.env` du serveur, tiré sur le serveur ; `DATABASE_URL` s'en déduit.
-- **Renouveler le mot de passe** : le changer dans la base (`alter user 'app'@'localhost' identified by '<nouveau>'`, tapé par la personne dans `sudo mariadb` ; service en ligne : son interface), puis dans `DATABASE_URL`, puis redémarrer le site (`pulse-aidd secrets redeployer`). Docker : `docker compose -f compose.production.yml exec db mariadb -u app -p app` (l'ancien mot de passe est demandé), puis `alter user current_user() identified by '<nouveau>';`, puis `MARIADB_PASSWORD` dans `.env` et `./scripts/deployer.sh`.
+- **The database**: `DATABASE_URL` alone (`mysql://<compte>:<mot de passe>@<hôte>:<port>/<base>`), for the application and the migrations; no `DATABASE_URL_DIRECT`, no Neon variable. Write a special character of the password as `%XX` in the address (a password from `openssl rand -hex 32` has none).
+- **Vercel**: `DATABASE_URL` in Production (type Secret), from `.env.envoi`. In Preview, only if a second database exists for previews: that second database's address.
+- **Docker**: `MARIADB_PASSWORD` in the server's `.env`, generated on the server; `DATABASE_URL` is derived from it.
+- **Renew the password**: change it in the database (`alter user 'app'@'localhost' identified by '<nouveau>'`, typed by the user in `sudo mariadb`; online service: its interface), then in `DATABASE_URL`, then restart the site (`pulse-aidd secrets redeployer`). Docker: `docker compose -f compose.production.yml exec db mariadb -u app -p app` (asks for the old password), then `alter user current_user() identified by '<nouveau>';`, then `MARIADB_PASSWORD` in `.env` and `./scripts/deployer.sh`.

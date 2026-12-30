@@ -1,14 +1,14 @@
-### Option : Redis (Upstash), pour un site à fort trafic
+### Option: Redis (Upstash), for a high-traffic site
 
-La base suffit à la plupart des sites. Redis répond plus vite sous une forte charge et compte sur une fenêtre glissante.
+The database is enough for most sites. Redis answers faster under heavy load and counts on a sliding window.
 
-1. Créer un compte Upstash (https://console.upstash.com). Offre gratuite : une base, 500 000 commandes par mois, 256 Mo de données, 10 Go de trafic par mois.
-2. Dans la console Upstash : créer une base Redis **régionale**, région **eu-central-1 (Francfort)**, proche de Vercel `fra1` et de Neon, offre gratuite. Sur la page de la base, section **REST API**, copier l'adresse et le jeton dans `.env`.
-3. Installer les paquets : `npm install @upstash/ratelimit @upstash/redis` (dernières versions ; recette vérifiée avec 2.2.0 et 1.39.0).
+1. Create an Upstash account (https://console.upstash.com). Free plan: one database, 500,000 commands per month, 256 MB of data, 10 GB of traffic per month.
+2. In the Upstash console: create a **regional** Redis database, region **eu-central-1 (Frankfurt)**, close to Vercel `fra1` and Neon, free plan. On the database page, **REST API** section, copy the address and the token into `.env`.
+3. Install the packages: `npm install @upstash/ratelimit @upstash/redis` (latest versions; recipe verified with 2.2.0 and 1.39.0).
 
 <!-- commande: npm install @upstash/ratelimit @upstash/redis -->
 
-4. Dans `.env` :
+4. In `.env`:
 
    ```
    LIMITE_STOCKAGE=redis
@@ -16,7 +16,7 @@ La base suffit à la plupart des sites. Redis répond plus vite sous une forte c
    UPSTASH_REDIS_REST_TOKEN=VOTRE_CLE_ICI
    ```
 
-   et dans `.env.example`, les trois noms.
+   and in `.env.example`, the three names.
 
 <!-- ajout: .env.example -->
 ```
@@ -25,7 +25,7 @@ UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 ```
 
-5. Dans `src/config/env.ts`, dans `server: { … }` : `LIMITE_STOCKAGE` accepte `redis` et les deux variables Upstash s'ajoutent :
+5. In `src/config/env.ts`, in `server: { … }`: `LIMITE_STOCKAGE` accepts `redis` and the two Upstash variables are added:
 
 <!-- remplacer-ligne: src/config/env.ts début: LIMITE_STOCKAGE: -->
 ```ts
@@ -34,7 +34,7 @@ UPSTASH_REDIS_REST_TOKEN=
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
 ```
 
-   puis une vérification qui les exige ensemble avec `redis`, ajoutée à la liste `verificationsCroisees` du squelette, juste après sa déclaration (d'autres recettes y ajoutent la leur) :
+   then a check that requires them together with `redis`, added to the skeleton's `verificationsCroisees` list, right after its declaration (other recipes add theirs there):
 
 <!-- ajout: src/config/env.ts après: const verificationsCroisees: VerificationCroisee[] = []; -->
 ```ts
@@ -56,8 +56,8 @@ verificationsCroisees.push((valeurs, ctx) => {
 });
 ```
 
-   Avec `LIMITE_STOCKAGE=redis` sans les deux variables Upstash, le site s'arrête au chargement avec un message qui les nomme.
-6. Créer l'adapter, une classe qui implémente `Limiteur` comme les deux autres :
+   With `LIMITE_STOCKAGE=redis` and without the two Upstash variables, the site stops on load with a message naming them.
+6. Create the adapter, a class implementing `Limiteur` like the other two:
 
 <!-- fichier: src/adapters/limite/upstash.adapter.ts -->
 ```ts
@@ -107,7 +107,7 @@ export class UpstashLimiteurAdapter implements Limiteur {
 }
 ```
 
-7. La garde complète : `src/lib/limite.ts` choisit aussi Upstash quand `LIMITE_STOCKAGE` vaut `redis`.
+7. The full guard: `src/lib/limite.ts` also picks Upstash when `LIMITE_STOCKAGE` is `redis`.
 
 <!-- fichier: src/lib/limite.ts -->
 ```ts
@@ -271,15 +271,15 @@ export async function exigerLimiteParAdresse(
 }
 ```
 
-8. Ajouter le test de panne d'Upstash et le test des variables (section « Tests »), puis lancer `npm test`.
-9. Dans Vercel, saisir les trois variables pour Production et Preview, puis redéployer. Une même base peut servir en local et en ligne : les compteurs sont alors partagés.
+8. Add the Upstash failure test and the variables test ("Tests" section), then run `npm test`.
+9. In Vercel, enter the three variables for Production and Preview, then redeploy. One database can serve locally and online: the counters are then shared.
 
-#### Si Upstash est indisponible
+#### If Upstash is unavailable
 
-La recette **laisse passer** la requête et écrit une erreur dans le journal. Deux cas, vérifiés dans le code de `@upstash/ratelimit` 2.2.0 :
+The recipe **lets the request through** and writes an error in the log. Two cases, verified in the code of `@upstash/ratelimit` 2.2.0:
 
-- Upstash répond trop lentement : au bout de `timeout` (2 secondes), la bibliothèque répond elle-même `success: true` (raison `timeout`).
-- Upstash est injoignable (erreur réseau) : `verifierLimite` attrape l'erreur, la journalise et autorise.
+- Upstash answers too slowly: after `timeout` (2 seconds), the library itself answers `success: true` (reason `timeout`).
+- Upstash is unreachable (network error): `verifierLimite` catches the error, logs it and allows.
 
-La base se comporte de la même façon. Si la personne décide de refuser les envois pendant une panne (formulaire très exposé), remplacer le `return { autorise: true }` du `catch` de `verifierLimite` par un refus.
+The database behaves the same way. If the user decides to refuse submissions during a failure (very exposed form), replace the `return { autorise: true }` in the `catch` of `verifierLimite` with a refusal.
 
