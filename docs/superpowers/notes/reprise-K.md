@@ -67,7 +67,7 @@ Les lignes ajoutées et retirées de chaque fichier sont dans [final-fichiers.cs
 
 ## Prochaine action
 
-Versions préparées le 30 décembre 2026 : `pulse` 0.91.0, `pulse-next` 0.76.0, `pulse-skills` 0.5.0, `pulseia` 0.47.0. Il reste à l'auteur `npm publish` depuis `cli/`, puis l'étiquette `pulseia--v0.47.0`.
+Publié le 30 décembre 2026 : `pulse` 0.91.0, `pulse-next` 0.76.0, `pulse-skills` 0.5.0, `pulseia` 0.47.0, étiquettes posées. Rien ne reste à faire pour cette livraison.
 
 Pour aller plus loin que −24 %, il reste la réalisation : sa conversation principale porte 55 à 77 % des jetons. La réduire demande moins de cycles de relecture ou moins d'agents, donc un choix de qualité qui revient à l'auteur.
 
