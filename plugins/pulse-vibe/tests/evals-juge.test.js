@@ -212,6 +212,8 @@ require("fs").appendFileSync(${JSON.stringify(journal)}, m + "\\n");
 console.log(JSON.stringify({ type: "assistant", parent_tool_use_id: null, message: { id: "m1", model: m, content: [{ type: "text", text: "ok" }], usage: { input_tokens: 1, output_tokens: 1 } } }));
 console.log(JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "ok", modelUsage: { [m]: { inputTokens: 1, outputTokens: 1 } }, total_cost_usd: m.includes("opus") ? 2 : 1 }));
 `, { mode: 0o755 });
+  // Le faux claude n'ouvre aucun bac à sable : le lanceur demande seulement que ces outils existent, absents des machines de la CI.
+  for (const outil of ["bwrap", "socat"]) fs.writeFileSync(path.join(faux, outil), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   const depart = path.join(dossier("depot"), "d");
   suites.preparerVariante(DEPOT, VARIANTE, depart);
   const evals = path.join(depart, "outils", "evals");
