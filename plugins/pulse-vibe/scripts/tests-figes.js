@@ -20,7 +20,7 @@
 //   pulse-aidd tests-figes                      affiche « fichier: <chemin> » par fichier figé (rien sans liste vivante)
 //
 // Module : lire(racine), figer(racine, fichiers), liberer(racine, fichiers), estFige(racine, chemin), vider(racine), raviver(racine, us, tache), evaluer(entree).
-// Désactivation ponctuelle du garde-fou : PULSE_GARDE_TESTS_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
+// Désactivation ponctuelle du garde-fou : PULSE_GARDE_TESTS_OFF=1. En panne, l'outil passe et la personne est prévenue (panne.js).
 // Sort avec le code 0.
 "use strict";
 
@@ -205,7 +205,7 @@ function evaluer(entree) {
     const fige = touches.find((f) => f && estFige(liste, f, cwd));
     return fige ? { decision: "deny", raison: message(relatif(liste.racine, fige, cwd)) } : null;
   } catch (e) {
-    return null;
+    return require("./panne").panne("tests-figes", e);
   }
 }
 

@@ -20,7 +20,7 @@
 //
 // Module : nomsInstalles(commande, dialecte, cwd) → [{ nom, registre }], verdicts(paquets, options) → [{ nom, verdict, raison }],
 // evaluer(entree) → { decision, raison } | null. Désactivation ponctuelle : PULSE_GARDE_PAQUETS_OFF=1.
-// Fail-open : une erreur du contrôle laisse passer ; un registre injoignable demande l'accord.
+// En panne, l'installation passe et la personne est prévenue (panne.js) ; un registre injoignable demande l'accord.
 "use strict";
 
 const fs = require("fs");
@@ -327,7 +327,7 @@ function evaluer(entree, options = {}) {
       };
     return null;
   } catch (e) {
-    return null;
+    return require("./panne").panne("paquets", e);
   }
 }
 

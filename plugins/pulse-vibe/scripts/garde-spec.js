@@ -14,7 +14,7 @@
 // (décision de l'auteur, 2026-12-21). Le contrôle est celui de `pulse-aidd verifier-spec`, sur le texte après l'écriture.
 //
 // Module : evaluer(entree) → { decision: "ask", raison } ou null ; apres(entree, texte) ; seulStatutRemplace(avant, apres).
-// Désactivation ponctuelle : PULSE_GARDE_SPEC_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
+// Désactivation ponctuelle : PULSE_GARDE_SPEC_OFF=1. En panne, l'outil passe et la personne est prévenue (panne.js).
 "use strict";
 
 const fs = require("fs");
@@ -115,7 +115,7 @@ function evaluer(entree) {
     if (nouveau === null || nouveau === normaliser(texte) || seulStatutRemplace(texte, nouveau)) return null;
     return { decision: "ask", raison: message(path.basename(absolu)) };
   } catch (e) {
-    return null;
+    return require("./panne").panne("garde-spec", e);
   }
 }
 

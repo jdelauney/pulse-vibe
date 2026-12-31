@@ -10,9 +10,10 @@
 // touchés (lignes du journal du plan), la durée du journal (premier et dernier jour) :
 //   US-001 · 4/4 tâches · 5 relectures · 3 du premier coup · 2 corrections · … · constats 0/1/3/2 · 1 écart au plan · 6 jours · spirc rapide
 // Puis la fiabilité des « terminé » : les tâches terminées dont /pulse:fix a corrigé une erreur après coup (ligne du journal
-// du plan « démenti : <problème> », sur une tâche [x]) ; une tâche compte une fois, le pourcentage vient à partir de
+// du plan « démenti : <problème> », sur une tâche [x]) ; seules comptent les tâches suivies : au journal du plan depuis que
+// les démentis se relèvent (SUIVI_DEPUIS). Sans démenti, aucun pourcentage : zéro relevé ne prouve rien. Il vient à partir de
 // 10 tâches terminées. Seules les erreurs passées par /pulse:fix sont connues :
-//   fiabilite: 18 tâches terminées · 2 démenties ensuite (US-001 T3, US-002 T5) · 89 % ont tenu
+//   fiabilite: 18 tâches suivies · 2 démenties ensuite (US-001 T3, US-002 T5) · 88 % ont tenu
 // `pulse-aidd bilan --repetes` : les familles de constats (`clean-code` § 5, S3…) vues dans au moins deux relectures,
 // tous plans confondus, avec où : « repete: clean-code § 5 · 3 relectures · US-001 T2, US-002 T1, US-002 T3 ».
 // `pulse-aidd bilan <US-XXX>` : le résumé de fin de l'US, en Markdown, calculé (montré tel quel par /pulse:spirc) : tableau
@@ -34,6 +35,7 @@ const lireSi = (f) => {
   }
 };
 const dossiers = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
+const SUIVI_DEPUIS = "2026-12-25"; // pulse 0.89.0 : première version qui note les démentis
 const SEUIL_FIABILITE = 10; // en dessous, un pourcentage ne dit rien
 const DEMENTI = /\|\s*d[ée]menti\s*:/i;
 const GRAVITES = ["🔴", "🟠", "🟡", "🔵"];
@@ -70,11 +72,15 @@ function famillesDe(lignes) {
 function lireJournal(plan) {
   const journal = (plan.split(/^##[ \t]+Journal\b/m)[1] || "").split(/^##[ \t]/m)[0];
   const lignes = journal.split(/\r?\n/).filter((l) => /^\|\s*\d{4}-\d{2}-\d{2}/.test(l));
+  const tacheDe = (l) => (/\bT\d+\b/i.exec(l.split("|")[2] || "") || [""])[0].toUpperCase();
+  const dementies = [...new Set(lignes.filter((l) => DEMENTI.test(l)).map(tacheDe).filter(Boolean))];
   const dates = lignes.filter((l) => !DEMENTI.test(l)).map((l) => Date.parse(/\d{4}-\d{2}-\d{2}/.exec(l)[0])).filter((t) => !Number.isNaN(t));
   return {
     ecarts: lignes.filter((l) => /[ée]cart/i.test(l)).length,
     figesTouches: lignes.filter((l) => /tests fig[ée]s modifi[ée]s/i.test(l)).length,
-    dementies: [...new Set(lignes.filter((l) => DEMENTI.test(l)).map((l) => (/\bT\d+\b/i.exec(l.split("|")[2] || "") || [""])[0].toUpperCase()).filter(Boolean))],
+    dementies,
+    // Un démenti prouve à lui seul que sa tâche est suivie.
+    suivies: [...new Set([...lignes.filter((l) => /\d{4}-\d{2}-\d{2}/.exec(l)[0] >= SUIVI_DEPUIS).map(tacheDe).filter(Boolean), ...dementies])],
     jours: dates.length ? Math.round((Math.max(...dates) - Math.min(...dates)) / 86400000) + 1 : 0,
   };
 }
@@ -108,6 +114,7 @@ function bilan(racine) {
         modes: [...new Set(rapports.map((r) => r.mode).filter(Boolean))],
         ...journal,
         dementies: journal.dementies.filter((t) => finies.has(t)),
+        suivies: journal.suivies.filter((t) => finies.has(t)),
         familles: rapports.map((r) => ({ ou: `${/^PLAN-SPEC-(US-\d+)/i.exec(f)[1].toUpperCase()}${r.tache ? ` ${r.tache.toUpperCase()}` : ""}`, familles: r.familles })),
       });
     }
@@ -131,14 +138,17 @@ const formaterLigne = (nom, l) =>
     ...(l.modes && l.modes.length ? [l.modes.join(", ")] : []),
   ].join(" · ");
 
-/** La ligne « fiabilite » : les tâches terminées, et celles qu'une erreur a démenties ensuite ; [] sans tâche terminée. */
+/** La ligne « fiabilite » : les tâches suivies, et celles qu'une erreur a démenties ensuite ; [] sans tâche terminée. */
 function fiabilite(lignes) {
   const faites = lignes.reduce((n, l) => n + l.faites, 0);
   if (!faites) return [];
+  const suivies = lignes.reduce((n, l) => n + l.suivies.length, 0);
+  if (!suivies) return [`fiabilite: non mesurée · ${pluriel(faites, "tâche terminée", "tâches terminées")} avant le suivi`];
   const dementies = lignes.flatMap((l) => l.dementies.map((t) => `${l.us} ${t}`));
   const n = dementies.length;
-  const taux = faites >= SEUIL_FIABILITE ? [`${Math.floor(((faites - n) / faites) * 100)} % ont tenu`] : [];
-  return [`fiabilite: ${[pluriel(faites, "tâche terminée", "tâches terminées"), n ? `${pluriel(n, "démentie", "démenties")} ensuite (${dementies.join(", ")})` : "aucune démentie ensuite", ...taux].join(" · ")}`];
+  if (!n) return [`fiabilite: ${pluriel(suivies, "tâche suivie", "tâches suivies")} · aucune erreur signalée par /pulse:fix (ne prouve pas qu'il n'y en a pas)`];
+  const taux = suivies >= SEUIL_FIABILITE ? [`${Math.floor(((suivies - n) / suivies) * 100)} % ont tenu`] : [];
+  return [`fiabilite: ${[pluriel(suivies, "tâche suivie", "tâches suivies"), `${pluriel(n, "démentie", "démenties")} ensuite (${dementies.join(", ")})`, ...taux].join(" · ")}`];
 }
 
 function formater(lignes) {

@@ -6,11 +6,13 @@
 //   node outils/evals/lancer.js [options de claude plugin eval]     ex. --case plan-controle, --runs 3
 //   node outils/evals/lancer.js --codex --case plan-controle [--model <nom>] [--precharger] [--ci]  session ChatGPT locale
 //   node outils/evals/lancer.js --direct [--case <motif>]           chaque cas avec claude -p (direct.js)
+//   node outils/evals/lancer.js --direct --juger [--modele-juge <modèle>]   et note les vérifications par juge IA (juger.js)
+//   node outils/evals/lancer.js --suite <nom> [--paralleles <n>] [--reprendre <dossier>]   comparaison déclarée d'avance (suites.js)
 //   outils/evals/lancer.sh …   (Linux, macOS, WSL2)    outils\evals\lancer.cmd …   (Windows)
 //
 // Le mode direct est celui qui marche aujourd'hui : dans claude plugin eval (2.1.309), chaque commande `!` d'un skill
 // est déclarée en échec (fichier de suivi du shell en lecture seule dans le bac à sable), et aucune commande Pulse n'y
-// démarre. Il note les vérifications automatiques et signale les juges IA comme non notés.
+// démarre. Il note les vérifications automatiques, et les juges IA avec --juger.
 //
 // Variables : RUNS (essais par cas, 1 par défaut), PLAFOND (coût maximal en dollars, 25 par défaut),
 // PACK (next : ajoute le pack de pile Next.js à côté du cœur, et accorde npm et npx aux essais).
@@ -118,6 +120,11 @@ function direct(extra) {
     console.error("(ou décocher cette distribution dans Docker Desktop → Settings → Resources → WSL integration).");
     return 1;
   }
+  if (extra.includes("--suite"))
+    return require("./suites").lancer(extra, { depot: RACINE, resultats: RESULTATS }).catch((e) => {
+      console.error(e.message);
+      return 1;
+    });
   const mode = lireMode(extra);
   if (mode.direct) return modeDirect.lancer(mode.extra, process.env, { depot: RACINE, dossierCas: CAS, resultats: RESULTATS });
   const dossierPlugin = assembler(RACINE, CAS, fs.mkdtempSync(path.join(os.tmpdir(), "pulse-evals-")), { pack: process.env.PACK });
@@ -267,6 +274,6 @@ function principal(extra) {
   return strategie(process.platform) === "wsl" ? viaWsl(extra) : direct(extra);
 }
 
-if (require.main === module) process.exitCode = principal(process.argv.slice(2));
+if (require.main === module) Promise.resolve(principal(process.argv.slice(2))).then((code) => (process.exitCode = code));
 
 module.exports = { argumentsEval, assembler, envEval, lireMode, conserverTraces, rapatrier, liensDocker, comparerVersions, premiereVersion, strategie, outilsRequis, distributions, pourBash, OUTILS_ACCORDES };

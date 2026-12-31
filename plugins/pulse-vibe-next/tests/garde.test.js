@@ -60,6 +60,28 @@ test("une migration non suivie, la lecture et la génération passent", () => {
     assert.strictEqual(lancer(bash(d, c)), null, c);
 });
 
+test("annuler une migration générée depuis le dernier commit : la voie par Git passe, le refus la donne", () => {
+  const d = projet("annuler");
+  const registre = "drizzle/meta/_journal.json";
+  execFileSync("git", ["add", "drizzle/0001_nouvelle.sql"], { cwd: d, stdio: "ignore" });
+  for (const c of [
+    "rm drizzle/0001_nouvelle.sql",
+    `git checkout -- ${registre} && rm drizzle/0001_nouvelle.sql && npm run db:generate 2>&1 | tail -5`,
+    `git restore ${registre}; rm drizzle/0001_nouvelle.sql`,
+    `npm run typecheck 2>&1 | tail -2; git diff ${registre} 2>/dev/null`,
+  ])
+    assert.strictEqual(lancer(bash(d, c)), null, c);
+  for (const c of [
+    `cp /tmp/copie.json ${registre}`,
+    `git checkout -- ${registre} && rm drizzle/0000_debut.sql`,
+    `git checkout -- ${registre} && echo x > ${registre}`,
+    "cat x 2>&1 > drizzle/0000_debut.sql",
+    "ls drizzle/0000_debut.sql 2>/dev/null | xargs rm",
+  ])
+    assert.strictEqual((lancer(bash(d, c)) || {}).permissionDecision, "deny", c);
+  assert.match(lancer(editer(d, registre)).permissionDecisionReason, /git checkout -- drizzle\/meta\/_journal\.json/);
+});
+
 test("hors projet Pulse, avec un autre pack, ou désactivé : l'outil passe", () => {
   assert.strictEqual(lancer(ecrire(projet("sans-pulse", { pulse: false }), "drizzle/0000_debut.sql")), null);
   assert.strictEqual(lancer(ecrire(projet("autre-pack", { pack: "autre" }), "drizzle/0000_debut.sql")), null);

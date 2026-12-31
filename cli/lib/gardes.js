@@ -3,7 +3,8 @@
 // aux scripts du cœur (garde.js avant un appel d'outil, apres-ecriture.js après une écriture, fin-de-tour.js
 // quand l'agent rend la main) et, avant un appel d'outil, au garde-fou de chaque pack qui en a un (scripts/garde.js du pack,
 // qui ne s'active que dans un projet qui le déclare), puis leur réponse, la plus stricte, est traduite pour l'outil (sortieHook).
-// Fail-open, comme le cœur : une erreur ici laisse passer l'appel.
+// Un script du cœur ou d'un pack qui plante ou dépasse son délai est une panne (panne.js du cœur) : notée au journal, dite au début de
+// la session suivante, et accord demandé avant un appel à risque. Une erreur de ce module laisse passer l'appel.
 "use strict";
 
 const fs = require("fs");
@@ -50,13 +51,35 @@ function lireResultat(texte) {
   };
 }
 
+const modulePanne = () => require(path.join(racineContenu(), COEUR, "scripts", "panne.js"));
+
+/** La sortie d'un script lancé ; s'il a planté ou dépassé son délai, la demande d'accord au format Claude Code (appel à risque), ou rien. */
+function sortieOuPanne(r, garde, entree) {
+  if (!r.error && !r.signal && r.status === 0) return r.stdout || "";
+  const { reponse } = modulePanne();
+  const erreur = (r.error && r.error.code) || r.signal || `code ${r.status}`;
+  const dite = reponse(entree, [{ garde, erreur, lieu: "script arrêté" }], entree.cwd || process.cwd());
+  return dite && dite.decision ? JSON.stringify({ hookSpecificOutput: { permissionDecision: dite.decision, permissionDecisionReason: dite.raison } }) : "";
+}
+
+/** Les pannes récentes, en une phrase pour le contexte d'une nouvelle session ; "" sans panne. */
+function rappelPannes(cwd) {
+  let liste = [];
+  try {
+    liste = modulePanne().recentes(cwd || process.cwd());
+  } catch {
+    // le rappel ne retient jamais la mémoire du projet, qui part avec lui
+  }
+  return liste.length ? `Pulse – ${liste.length} panne(s) de ses contrôles ces 7 derniers jours (\`pulse-aidd pannes\`). Dites-le à la personne en une phrase et proposez /pulse:get-help.` : "";
+}
+
 /** Lance un script du cœur avec une entrée au format Claude Code ; rend sa sortie (texte). */
 function lancerScript(etape, entree, outil) {
   const script = path.join(racineContenu(), COEUR, "scripts", SCRIPTS[etape]);
   const env = { ...process.env, PULSE_OUTIL: outil };
   if (entree.cwd) env.CLAUDE_PROJECT_DIR = entree.cwd;
   const r = spawnSync(process.execPath, [script], { input: JSON.stringify(entree), encoding: "utf8", env, cwd: entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : undefined, timeout: DELAI_MS[etape], windowsHide: true });
-  return r.stdout || "";
+  return sortieOuPanne(r, etape === "avant" ? "garde" : etape === "fin" ? "fin-de-tour" : SCRIPTS[etape].replace(/\.js$/, ""), entree);
 }
 
 /** Avant un appel d'outil : la sortie du garde-fou de chaque pack embarqué qui en a un (scripts/garde.js). */
@@ -67,7 +90,7 @@ function lancerPacks(entree, outil) {
     if (!fs.existsSync(script)) continue;
     const env = { ...process.env, PULSE_OUTIL: outil };
     const r = spawnSync(process.execPath, [script], { input: JSON.stringify(entree), encoding: "utf8", env, cwd: entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : undefined, timeout: DELAI_MS.avant, windowsHide: true });
-    sorties.push(r.stdout || "");
+    sorties.push(sortieOuPanne(r, `garde-${path.basename(dossier).replace(/^pulse-(vibe-)?/, "")}`, entree));
   }
   return sorties;
 }
@@ -178,7 +201,7 @@ function hook(outil, evenement, texte) {
     const traduite = c.entreeHook(evenement, brut);
     if (!traduite || !traduite.entrees.length) return c.sortieHook(evenement, lireResultat(""), brut);
     // Début de session : memoire.js écrit du texte (et non du JSON), à ajouter au contexte de l'agent.
-    if (traduite.etape === "debut") return c.sortieHook(evenement, { ...lireResultat(""), contexte: reecrire(lancerScript("debut", traduite.entrees[0], outil).trim()) }, brut);
+    if (traduite.etape === "debut") return c.sortieHook(evenement, { ...lireResultat(""), contexte: reecrire([lancerScript("debut", traduite.entrees[0], outil).trim(), rappelPannes(traduite.entrees[0].cwd)].filter(Boolean).join("\n\n")) }, brut);
     const resultats = traduite.entrees.flatMap((e) => [lancerScript(traduite.etape, e, outil), ...(traduite.etape === "avant" ? lancerPacks(e, outil) : [])].map(lireResultat));
     return c.sortieHook(evenement, combiner(resultats), brut);
   } catch {
@@ -186,4 +209,4 @@ function hook(outil, evenement, texte) {
   }
 }
 
-module.exports = { hook, lireResultat, lancerScript, lancerPacks, refusReecriture, refusAccord, idSur, combiner, lirePatch, entreesPatch, SCRIPTS };
+module.exports = { hook, lireResultat, sortieOuPanne, rappelPannes, lancerScript, lancerPacks, refusReecriture, refusAccord, idSur, combiner, lirePatch, entreesPatch, SCRIPTS };

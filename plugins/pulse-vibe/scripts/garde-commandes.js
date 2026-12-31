@@ -39,7 +39,7 @@
 // La commande est lue par lecture-commande.js (bash, PowerShell, cmd ; lanceurs dépliés).
 // Un texte cité (message de commit, echo, heredoc écrit dans un fichier) ne déclenche rien.
 //
-// Fail-open : en cas d'erreur du garde-fou, la commande passe.
+// En panne : accord demandé pour une commande à risque, sinon la personne est prévenue (panne.js).
 // Désactivation : PULSE_GARDE_COMMANDES_OFF=1 dans l'environnement où Claude Code est lancé
 // (jamais dans la commande elle-même).
 "use strict";
@@ -1083,8 +1083,8 @@ function analyser(commande, cwd, dialecte) {
 /** Décision du garde-fou des commandes pour une entrée de hook : { decision, raison }, ou null pour laisser passer. */
 function evaluer(entree) {
   if (process.env.PULSE_GARDE_COMMANDES_OFF === "1") return null;
-  if (!entree || !["Bash", "PowerShell"].includes(entree.tool_name) || !entree.tool_input || typeof entree.tool_input.command !== "string") return null;
   try {
+    if (!entree || !["Bash", "PowerShell"].includes(entree.tool_name) || !entree.tool_input || typeof entree.tool_input.command !== "string") return null;
     const cwd = entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
     const constats = analyser(entree.tool_input.command, cwd, entree.tool_name === "PowerShell" ? "powershell" : "bash");
     if (!constats.length) return null;
@@ -1097,7 +1097,7 @@ function evaluer(entree) {
       raison: `🔒 ${raisons.join("\n\n")}${refus.length ? "\n\nExpliquez simplement la raison à la personne, puis utilisez l'alternative." : ""}`,
     };
   } catch (e) {
-    return null; // Fail-open : une erreur du garde-fou ne bloque jamais une séance.
+    return require("./panne").panne("garde-commandes", e); // jamais de refus : garde.js prévient, ou demande l'accord
   }
 }
 
@@ -1121,6 +1121,6 @@ if (require.main === module) {
     // entrée illisible : rien à décider
   }
   const r = evaluer(entree);
-  if (r) fs.writeSync(1, sortieHook(r, entree));
+  if (r && r.decision) fs.writeSync(1, sortieHook(r, entree));
   process.exit(0);
 }

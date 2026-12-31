@@ -3,7 +3,8 @@
 // tourne avec claude -p, dans un dossier temporaire et le bac à sable de Claude Code, avec les plugins du dépôt ; ses
 // vérifications automatiques (tool_used, tool_not_used, tool_order, regex, file_exists) sont notées sur la trace de
 // l'essai, command (« run: '<commande bash>' », réussie si elle sort avec le code 0) dans le dossier du projet une fois
-// l'essai fini, et les vérifications par juge IA (llm) sont signalées « non notées ».
+// l'essai fini. Les vérifications par juge IA (llm) sont signalées « non notées », puis notées avec `--juger` (juger.js), d'après les
+// pièces de chaque essai (pieces/<cas>-<n>.json : réponse, appels, fichiers changés).
 //
 // Pourquoi : dans claude plugin eval (2.1.309), chaque commande `!` d'un skill est déclarée en échec, même réussie
 // (le shell ne peut pas écrire son fichier de suivi, …/tmp/claude-<uid>/cwd-…, monté en lecture seule) : aucune
@@ -12,7 +13,8 @@
 // il saute des assistants ou s'arrête avant la fin), PACK (next : ajoute le pack),
 // MODELES_AGENTS (« reviewer=sonnet,ux-reviewer=sonnet » : les essais tournent sur une copie des plugins où ces agents
 // changent de modèle, pour comparer deux séries avec mesurer.js --comparer), MODELE_PARENT (opus, sonnet, haiku ou fable :
-// le modèle de la session principale, passé à claude -p par --model ; sans elle, celui du poste).
+// le modèle de la session principale, passé à claude -p par --model ; sans elle, celui du poste). Les deux acceptent aussi un
+// modèle exact (claude-opus-5-6). Comparaison déclarée d'avance, à essais alternés : suites.js (--suite).
 //
 // Chaque essai a un état (ETATS) : « termine » quand claude a rendu un résultat final réussi ; sinon timeout, signal,
 // claude-erreur, sans-resultat, tours-epuises, budget-epuise ou preparation. Un essai qui n'est pas « termine » vaut 0 et
@@ -32,6 +34,7 @@ const { LECTURE, HORS_BAC } = require("../../plugins/pulse-vibe/scripts/bac-a-sa
 const OUTILS_ACCORDES = ["Write", "Edit", "Bash(pulse-aidd *)", "Bash(git *)", "Bash(node *)"];
 const OUTILS_PACK = ["Bash(npm *)", "Bash(npx *)"];
 const PLAFOND_DEFAUT = "25";
+const MODELE = "opus|sonnet|haiku|fable|claude-[a-z0-9-]+";
 
 /** L'environnement des essais : sous-agents au premier plan, sinon une session claude -p se termine avant leur réponse ;
  * PATH : les bin/ des plugins essayés en tête, sans les plugins pulseia installés sur le poste (sous WSL, le PATH de Windows
@@ -177,7 +180,7 @@ const bacAEssai = (projet) => ({ sandbox: { enabled: true, filesystem: { allowRe
 /** --model pour la session principale, d'après MODELE_PARENT ; rien sans elle. */
 function modeleParent(env) {
   if (!env.MODELE_PARENT) return [];
-  if (!/^(opus|sonnet|haiku|fable)$/.test(env.MODELE_PARENT)) throw new Error(`MODELE_PARENT : « ${env.MODELE_PARENT} » vaut opus, sonnet, haiku ou fable`);
+  if (!new RegExp(`^(${MODELE})$`).test(env.MODELE_PARENT)) throw new Error(`MODELE_PARENT : « ${env.MODELE_PARENT} » vaut opus, sonnet, haiku ou fable, ou un modèle exact`);
   return ["--model", env.MODELE_PARENT];
 }
 
@@ -202,7 +205,7 @@ function argumentsDirect(cas, depot, env, projet = process.cwd()) {
 function lireModeles(texte) {
   const modeles = {};
   for (const paire of String(texte || "").split(",").map((x) => x.trim()).filter(Boolean)) {
-    const m = /^([a-z][a-z-]*)=(opus|sonnet|haiku|fable)$/.exec(paire);
+    const m = new RegExp(`^([a-z][a-z-]*)=(${MODELE})$`).exec(paire);
     if (!m) throw new Error(`MODELES_AGENTS : « ${paire} » n'a pas la forme agent=opus|sonnet|haiku|fable`);
     modeles[m[1]] = m[2];
   }
@@ -231,7 +234,7 @@ function ecrireRapport(dossier, resultats, modeles = null, mode = "direct") {
     arms: {
       with: essais.map((e, i) => {
         fs.copyFileSync(e.trace, path.join(dossier, "traces", nomTrace(cas, "with", i)));
-        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details, ...(e.prechargements != null ? { prechargements: e.prechargements } : {}) };
+        return { score: e.notes.score, etat: e.etat || "termine", durationSeconds: e.duree, tracePath: e.trace, graders: e.notes.details, ...(e.ecarts ? { ecarts: e.ecarts } : {}), ...(e.prechargements != null ? { prechargements: e.prechargements } : {}) };
       }),
     },
   }));
@@ -276,10 +279,57 @@ function verdictCi(bilan, essaisParCas) {
     if (essais.length < essaisParCas) raisons.push(`${cas} : ${essaisParCas - essais.length} essai(s) manquant(s)`);
     essais.forEach((e, i) => {
       if (e.etat !== "termine") raisons.push(`${cas} essai ${i + 1} : ${e.etat}`);
-      for (const d of e.notes.details.filter((x) => x.critique && x.reussi === false)) raisons.push(`${cas} essai ${i + 1} : vérification critique « ${d.nom} » en échec`);
+      for (const d of e.notes.details.filter((x) => x.critique && (x.reussi === false || x.verdict === "piece-manquante"))) raisons.push(`${cas} essai ${i + 1} : vérification critique « ${d.nom} » ${d.reussi === false ? "en échec" : "sans pièce pour la juger"}`);
     });
   }
   return raisons;
+}
+
+/** Vrai quand la préparation d'un cas demande le pack (projet.sh le dit, ou part d’un projet Next commun). */
+function demandePack(dossierCas) {
+  const f = path.join(dossierCas, "projet.sh");
+  return fs.existsSync(f) && /PACK=next|projet-(next|reservation)\.sh/.test(fs.readFileSync(f, "utf8"));
+}
+
+/** Un essai : dossier temporaire préparé, appel au CLI choisi, notes, trace et pièces gardées dans `sortie`. */
+function essayer(cas, n, { essai, env, sortie, codex = false }) {
+  const juger = require("./juger");
+  const nom = cas.nom;
+  fs.mkdirSync(sortie, { recursive: true });
+  const projet = fs.mkdtempSync(path.join(os.tmpdir(), `pulse-direct-${nom}-`));
+  const trace = path.join(sortie, `${nom}-${n}.jsonl`);
+  const envProjet = envEval(env, binsDepot(essai, env));
+  if (cas.preparation) {
+    const p = spawnSync("bash", [cas.preparation], { cwd: projet, encoding: "utf8", env: envProjet });
+    if (p.status !== 0) {
+      console.error(`${nom} essai ${n} : préparation en échec\n${(p.stderr || "").slice(-800)}`);
+      fs.writeFileSync(trace, "");
+      return { trace, projet, duree: 0, etat: "preparation", notes: { score: 0, details: [] } };
+    }
+  }
+  const commit = juger.depart(projet);
+  const debut = Date.now();
+  const r = codex
+    ? modeCodex.executer(cas, essai, envProjet, projet)
+    : spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
+        cwd: projet, env: envProjet, encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
+      });
+  fs.writeFileSync(trace, r.stdout || "");
+  const duree = Math.round((Date.now() - debut) / 1000);
+  const etat = codex ? r.etat : etatEssai(r, trace);
+  const notes = codex && etat !== "termine"
+    ? { score: 0, details: [] }
+    : noter(trace, cas.verifications, projet, envProjet);
+  if (etat !== "termine") notes.score = 0;
+  if (!codex && etat === "termine" && cas.verifications.some((v) => v.type === "llm")) {
+    fs.mkdirSync(path.join(sortie, "pieces"), { recursive: true });
+    fs.writeFileSync(path.join(sortie, "pieces", `${nom}-${n}.json`), JSON.stringify(juger.reunir(projet, r.stdout || "", lireTrace(trace).reponse, commit), null, 1));
+  }
+  const echecs = notes.details.filter((d) => d.reussi === false).map((d) => d.nom);
+  const nonNotees = notes.details.filter((d) => d.reussi === null).map((d) => d.nom);
+  console.log(`${nom} essai ${n} : ${etat === "termine" ? "" : `${etat} · `}score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
+    (echecs.length ? ` · échoue : ${echecs.join(", ")}` : "") + (nonNotees.length ? ` · non notées (juge IA) : ${nonNotees.join(", ")}` : ""));
+  return { trace, projet, duree, etat, notes, ...(codex ? { prechargements: r.prechargements || 0 } : {}) };
 }
 
 /** Lance les cas : un dossier temporaire et un appel au CLI choisi par essai ; renvoie le code de sortie. */
@@ -304,36 +354,7 @@ function lancer(extra, env, { depot, dossierCas, resultats, codex = false }) {
     const cas = lireCas(path.join(dossierCas, nom));
     const essais = [];
     for (let n = 1; n <= essaisParCas; n++) {
-      const projet = fs.mkdtempSync(path.join(os.tmpdir(), `pulse-direct-${nom}-`));
-      const trace = path.join(sortie, `${nom}-${n}.jsonl`);
-      if (cas.preparation) {
-        const p = spawnSync("bash", [cas.preparation], { cwd: projet, encoding: "utf8", env: envEval(env, binsDepot(essai, env)) });
-        if (p.status !== 0) {
-          console.error(`${nom} essai ${n} : préparation en échec\n${(p.stderr || "").slice(-800)}`);
-          fs.writeFileSync(trace, "");
-          essais.push({ trace, duree: 0, etat: "preparation", notes: { score: 0, details: [] } });
-          continue;
-        }
-      }
-      const debut = Date.now();
-      const envProjet = envEval(env, binsDepot(essai, env));
-      const r = codex
-        ? modeCodex.executer(cas, essai, envProjet, projet)
-        : spawnSync("claude", argumentsDirect(cas, essai, env, projet), {
-            cwd: projet, env: envProjet, encoding: "utf8", maxBuffer: 1 << 30, timeout: cas.delai * 1000,
-          });
-      fs.writeFileSync(trace, r.stdout || "");
-      const duree = Math.round((Date.now() - debut) / 1000);
-      const etat = codex ? r.etat : etatEssai(r, trace);
-      const notes = codex && etat !== "termine"
-        ? { score: 0, details: [] }
-        : noter(trace, cas.verifications, projet, envProjet);
-      if (etat !== "termine") notes.score = 0;
-      const echecs = notes.details.filter((d) => d.reussi === false).map((d) => d.nom);
-      const nonNotees = notes.details.filter((d) => d.reussi === null).map((d) => d.nom);
-      console.log(`${nom} essai ${n} : ${etat === "termine" ? "" : `${etat} · `}score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
-        (echecs.length ? ` · échoue : ${echecs.join(", ")}` : "") + (nonNotees.length ? ` · non notées (juge IA) : ${nonNotees.join(", ")}` : ""));
-      essais.push({ trace, duree, etat, notes, ...(codex ? { prechargements: r.prechargements || 0 } : {}) });
+      essais.push(essayer(cas, n, { essai, env, sortie, codex }));
     }
     bilan.push({ cas: nom, essais });
   }
@@ -341,6 +362,15 @@ function lancer(extra, env, { depot, dossierCas, resultats, codex = false }) {
     : [env.MODELE_PARENT && `parent=${env.MODELE_PARENT}`, env.MODELES_AGENTS].filter(Boolean).join(",") || null;
   ecrireRapport(sortie, bilan, modeles, codex ? "codex" : "direct");
   if (essai !== depot) fs.rmSync(essai, { recursive: true, force: true });
+  if (extra.includes("--juger") && !codex) {
+    const m = extra.indexOf("--modele-juge");
+    const r = spawnSync(process.execPath, [path.join(__dirname, "juger.js"), sortie, ...(m >= 0 ? extra.slice(m, m + 2) : [])], { encoding: "utf8", env });
+    console.log(`\nJuge :\n${(r.stdout || "").trim()}${r.status ? `\nJugement en échec : ${(r.stderr || "").trim()}` : ""}`);
+    if (r.status) return 1;
+    // Les verdicts, pour --ci.
+    for (const c of JSON.parse(fs.readFileSync(path.join(sortie, "aggregate-result.json"), "utf8")).cases)
+      c.arms.with.forEach((e, k) => (bilan.find((b) => b.cas === c.name).essais[k].notes.details = e.graders));
+  }
   const mesurer = require("./mesurer");
   console.log(`\n${mesurer.tableau(mesurer.lireResultats(sortie))}\n\nRapport : ${path.relative(depot, sortie)}`);
   if (codex && bilan.some((b) => b.essais.some((e) => e.etat !== "termine"))) return 1;
@@ -354,4 +384,4 @@ function lancer(extra, env, { depot, dossierCas, resultats, codex = false }) {
   return raisons.length ? 1 : 0;
 }
 
-module.exports = { ETATS, etatEssai, verdictCi, OUTILS_ACCORDES, OUTILS_PACK, PLAFOND_DEFAUT, envEval, binsDepot, valeur, entete, lireCas, lireTrace, noter, argumentsDirect, ecrireRapport, choisirCas, lancer, lireModeles, depotEssai };
+module.exports = { ETATS, etatEssai, verdictCi, OUTILS_ACCORDES, OUTILS_PACK, PLAFOND_DEFAUT, envEval, binsDepot, valeur, entete, lireCas, lireTrace, noter, argumentsDirect, demandePack, essayer, ecrireRapport, choisirCas, lancer, lireModeles, depotEssai };
