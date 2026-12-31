@@ -62,7 +62,7 @@ A project created before this organization keeps its own (« Organisation des fi
 
 23. **Repositories receive the database through their constructor**: `new DrizzleFactureRepository(db)`. The application passes `getDb()` (Neon, or Docker locally); tests pass the database of `creerBaseDeTest()` (PGlite).
 24. **Two Neon addresses**: `DATABASE_URL` ("pooled", with `-pooler`) for the application, `DATABASE_URL_DIRECT` for drizzle-kit.
-25. **Changing the schema, fixes included**: modify `src/db/<domaine>/<sujet>.table.ts`, then `npm run db:generate` (without a running database; keep the columns' SQL names: a changed name opens a question), review the migration; the user runs `npm run db:migrate`. `drizzle-kit push`: disposable database, with confirmation.
+25. **Changing the schema, fixes included**: modify `src/db/<domaine>/<sujet>.table.ts`, then `npm run db:generate` (without a running database; keep the columns' SQL names: a changed name opens a question), review the migration. **Migration to redo before its commit** (table fixed again, faulty registry): `pulse-aidd pile migration annuler`, then `npm run db:generate`; the user runs `npm run db:migrate`. `drizzle-kit push`: disposable database, with confirmation.
 26. **Types**: amounts in cents (`integer`), dates in `timestamp("…", { withTimezone: true })`, identifiers in `uuid` or `text` depending on the table, `utilisateurId` column on each table that belongs to a user.
 
 ## 6. Interface

@@ -9,7 +9,8 @@
 //    rm, mv, cp vers lui, Set-Content, Add-Content, Out-File, Clear-Content, Remove-Item, Move-Item, Rename-Item).
 // Une migration qui vient d'être générée (absente du dernier commit, même préparée par git add) reste modifiable ;
 // `npm run db:generate` passe. Pour l'annuler, le registre drizzle/meta/_journal.json, toujours enregistré, revient à sa
-// version de Git : `git checkout -- drizzle/meta/_journal.json` passe, seul ou avec la suppression des fichiers générés.
+// version de Git : `pulse-aidd pile migration annuler` (migration.js) fait les deux, sans demande d'accord ; les mêmes gestes à la main
+// passent ici, mais le garde-fou du cœur demande l'accord pour `git checkout --`.
 // Il refuse aussi une écriture (Write, Edit, MultiEdit) de docs/technical.md qui pose une valeur inconnue sur la ligne
 // « **Hébergement** » ou « **Base** » (scripts/lignes-technique.js : liste fermée), avec les valeurs possibles ; une
 // valeur inconnue déjà présente avant l'écriture ne bloque pas les autres modifications du fichier.
@@ -71,8 +72,7 @@ function message(rel) {
   if (rel === REGISTRE)
     return (
       `🔒 Pulse a bloqué la modification de « ${rel} » : ce registre dit quelles migrations la base a reçues, il se change seulement par Drizzle ou par Git.\n` +
-      `À faire, pour annuler des migrations générées depuis le dernier commit : \`git checkout -- ${REGISTRE}\`, supprimez leurs fichiers ` +
-      `(\`drizzle/<numéro>_*.sql\` et \`drizzle/meta/<numéro>_snapshot.json\`), toutes, puis lancez \`npm run db:generate\` : une seule migration propre les remplace. ` +
+      `À faire, pour annuler des migrations générées depuis le dernier commit : \`pulse-aidd pile migration annuler\`, puis \`npm run db:generate\` : une seule migration propre les remplace. ` +
       `Une migration déjà enregistrée dans Git, ou déjà appliquée à une base (\`npm run db:migrate\`), reste telle quelle : une nouvelle migration la corrige.`
     );
   return (

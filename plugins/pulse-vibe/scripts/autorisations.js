@@ -31,7 +31,7 @@ const GIT = ["Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(
 const PULSE = [
   "qualite *", "tests *", "scenarios *", "verifier", "verifier --index", "preuve *", "verifier-spec *", "bilan", "memoire", "memoire --controle", "memoire --a-revoir", "guide", "travail-fini",
   "reference *", "modele *", "agent *", "contexte *", "etape *", "etat *", "revue *", "verifier-plan *", "impact *", "sessions *", "copier-env *",
-  "pile contexte *", "pile reference *", "pile recette *",
+  "pile contexte *", "pile reference *", "pile recette *", "pile migration *",
   "defauts", "defauts *", "maquettes verifier *", "maquettes capturer *", "ecran mesurer *", "textes verifier *", "contraste *", "brandkit *", "comparer *", "seo *", "sonder *",
   "secrets inventaire *", "secrets historique *", "secrets preparer *", "skill mesurer *", "skill verifier *", "paquets verifier *", "tests-figes *", "tache *", "realisation *",
 ].map((s) => `Bash(pulse-aidd ${s})`);
