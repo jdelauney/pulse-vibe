@@ -67,6 +67,14 @@
 |---|---|---|
 | {{n°}} | corrigé / écarté / reporté (« En attente » du PRD) / laissé à la demande de la personne | {{pour un constat Basse : ce que le code montre}} |
 
+## Relecture de contrôle
+
+<!-- Dès qu'un constat Critique, Haute ou Moyenne est corrigé ; sinon supprimer cette section. Les relecteurs repassent sur les corrections. -->
+
+- **Date** : {{AAAA-MM-JJ}}
+- **Verdict** : {{✅ Validé | ⚠️ À corriger}}
+- **Points restants** : {{aucun | …}}
+
 ## Test manuel à faire par vous
 
 Fiche de test : [SMOKE-TEST-US-{{XXX}}-{{Tâche}}-{{titre}}.md](../../SMOKE-TEST-US-{{XXX}}-{{Tâche}}-{{titre}}.md)

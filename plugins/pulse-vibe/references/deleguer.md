@@ -14,6 +14,7 @@ Send each line as **one** message, Agent included, calls in this order. Settle a
 | Implementer back | `git status --short`, `pulse:test-runner` |
 | Green | `realisation etape`, `pulse:reviewer`, `pulse:verifier` |
 | Findings | every cited passage, `modele revue.md` if absent |
+| Fix back | `pulse:test-runner`; once green, `pulse:reviewer` and `pulse:verifier` for the control review (`examen.md` § 4) |
 | Tests to correct | `tests-figes liberer <tests>`, `pulse:test-writer`; then `tests-figes figer <tests>`, next agent |
 | Examined (`/pulse:spirc`) | the report, then one command: `tache terminer … && git commit … && tache commencer <US> <next>` (`spirc/commit.md`) |
 

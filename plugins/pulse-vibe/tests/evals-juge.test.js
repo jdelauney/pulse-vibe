@@ -53,6 +53,15 @@ test("déroulé : les appels, les messages de la conversation principale et la r
   assert.deepStrictEqual(d.split("\n"), ["MESSAGE Je relis.", "Agent pulse:reviewer", "sous-agent · Read x.ts", "RÉPONSE DU SOUS-AGENT Note : 3"]);
 });
 
+test("déroulé : la réponse d'un assistant lancé par un sous-agent est jointe, plus courte", () => {
+  const ligne = (type, parent, content) => JSON.stringify({ type, parent_tool_use_id: parent, message: { content } });
+  const d = juger.deroule([
+    ligne("assistant", "a1", [{ type: "tool_use", id: "b1", name: "Agent", input: { subagent_type: "pulse:reviewer" } }]),
+    ligne("user", "a1", [{ type: "tool_result", tool_use_id: "b1", content: "x".repeat(3000) }]),
+  ].join("\n"));
+  assert.strictEqual(d, `sous-agent · Agent pulse:reviewer\nsous-agent · RÉPONSE DU SOUS-AGENT ${"x".repeat(2000)} (suite non jointe)`);
+});
+
 test("envoi : les pièces nommées d'abord et en entier, celles qui n'entrent pas sont nommées, jamais coupées", () => {
   const pieces = { ...PIECES, fichiers: { "a/long.md": "x".repeat(500), "aidd_docs/tasks/t/simplicite-US-001.md": "y".repeat(300) } };
   const e = juger.envoi([{ nom: "c", texte: "critère", pieces: ["aidd_docs/tasks/**/simplicite-*.md"] }], pieces, 100);

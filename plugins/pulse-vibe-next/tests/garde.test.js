@@ -79,7 +79,7 @@ test("annuler une migration générée depuis le dernier commit : la voie par Gi
     "ls drizzle/0000_debut.sql 2>/dev/null | xargs rm",
   ])
     assert.strictEqual((lancer(bash(d, c)) || {}).permissionDecision, "deny", c);
-  assert.match(lancer(editer(d, registre)).permissionDecisionReason, /git checkout -- drizzle\/meta\/_journal\.json/);
+  assert.match(lancer(editer(d, registre)).permissionDecisionReason, /pulse-aidd pile migration annuler/);
 });
 
 test("hors projet Pulse, avec un autre pack, ou désactivé : l'outil passe", () => {

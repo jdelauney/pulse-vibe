@@ -33,7 +33,7 @@ At the end of the preparation, announce: « Tout est prêt : <n> user stories, <
 
 ## 4. Build, without the user
 
-For each ready US, in order: the loop per task in autonomous mode, with its marker (`pulse-aidd realisation debut <US-XXX> … --autonome` at each new US, then `pulse-aidd realisation questions <n>` with the open questions of the whole series); then, at fast pace, the examination of the whole US (`pulse-aidd reference spirc/examen-us.md`), without the security audit. The grouped test and the sending of each US wait for the user's return (§ 5).
+For each ready US, in order: the loop per task in autonomous mode, with its marker (`pulse-aidd realisation debut <US-XXX> … --autonome --serie` at each new US, then `pulse-aidd realisation questions <n>` with the open questions of the whole series); then, at fast pace, the examination of the whole US (`pulse-aidd reference spirc/examen-us.md`), without the security audit. The grouped test and the sending of each US wait for the user's return (§ 5).
 
 - **A decision belongs to the user** on a task (persistent Critique finding included): it waits in the plan ("Pending questions") and the US's other tasks continue. When no task of the US can move forward any more, note the US in the « Série » section (« US-002 : en attente : <n> questions dans le plan »), then **move on to the next US that does not depend on it** (« Dépend de » of the US index, « S'appuie sur » of the plans, « Dépend de » of the tasks). The stop for questions happens in § 5, for the whole series.
 - **Between two US**, and at any resume: reread `in-progress.md`, `pulse-aidd realisation` and the US's documents (spec, plan and `pulse-aidd revue`, `docs/technical.md`) instead of the conversation.

@@ -172,6 +172,20 @@ test("mesurer : la trace d'un essai (stream-json), usage de tous les modèles, s
   });
 });
 
+test("mesurer --agents : la part de chaque agent, second niveau compris, et l'écart avec le total facturé", () => {
+  const f = path.join(fs.mkdtempSync(path.join(require("os").tmpdir(), "pulse-agents-")), "t.jsonl");
+  const m = (id, parent, entree, content = []) => JSON.stringify({ type: "assistant", parent_tool_use_id: parent, message: { id, content, usage: { input_tokens: entree, cache_read_input_tokens: 0, output_tokens: 1 } } });
+  const agent = (id, type) => [{ type: "tool_use", id, name: "Agent", input: { subagent_type: type } }];
+  fs.writeFileSync(f, [
+    m("m1", null, 100, agent("a", "pulse:task-lead")), m("m1", null, 100),
+    m("m2", "a", 60, agent("b", "pulse:implementer")), m("m3", "b", 30), m("m4", "b", 10),
+    JSON.stringify({ type: "result", modelUsage: { x: { inputTokens: 200, cacheReadInputTokens: 50 } } }),
+  ].join("\n"));
+  const r = mesure.parAgent(f);
+  assert.deepStrictEqual([r.total, r.attendu], [200, 250]);
+  assert.deepStrictEqual(r.parts.map((p) => [p.agent, p.entree, p.messages, p.plusGros, p.part]), [["conversation", 100, 1, 100, 0.5], ["task-lead", 60, 1, 60, 0.3], ["implementer", 40, 2, 30, 0.2]]);
+});
+
 test("mesurer : coût par réussite, échecs compris dans le coût ; comparaison avant / après", () => {
   const e = (score, etat, coutUSD) => ({ cas: "c", score, etat, duree: 1, coutUSD });
   assert.deepStrictEqual(mesure.coutParReussite([e(1, "termine", 2), e(0.5, "termine", 1), e(1, "timeout", 3)]), { reussites: 1, essais: 3, coutTotal: 6, parReussite: 6 });

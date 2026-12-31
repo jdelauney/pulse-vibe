@@ -195,7 +195,8 @@ function argumentsDirect(cas, depot, env, projet = process.cwd()) {
     ...modeleParent(env),
     "--max-turns", String(cas.maxTours),
     "--max-budget-usd", env.PLAFOND || PLAFOND_DEFAUT,
-    "--output-format", "stream-json", "--verbose",
+    // Sans --forward-subagent-text, la trace tait les messages des sous-agents lancés par un sous-agent.
+    "--output-format", "stream-json", "--verbose", "--forward-subagent-text",
     "--settings", JSON.stringify(bacAEssai(projet)),
     "--allowedTools", ...outils,
   ];

@@ -7,7 +7,7 @@
 //                                               (test, ou realisation quand « Tests » vaut « aucun »), puis la carte de la tâche
 //   pulse-aidd tache terminer <US> <Tn> --message "<sujet>" [--remarque "<texte>"] [--ecart "<raison>"] [--avec <f,f>]
 //                                       [--laisser <f,f>] [--construction] [--readme-ok]
-//       vérifie la relecture (`revue`), les écarts avec le plan, .env, le README de la dernière tâche et la preuve ; puis « [x] »,
+//       vérifie la relecture (`revue`), celle de contrôle après un constat corrigé, les écarts avec le plan, .env, le README de la dernière tâche et la preuve ; puis « [x] »,
 //       ligne au journal, fichiers du sujet préparés, clés et règles (`verifier --index`). Le commit reste à lancer
 //       (`&& git commit …`) : ses garde-fous s'y appliquent.
 //   pulse-aidd tache relire <US>                avant les relectures de fin : in-progress.md, commit de départ, fichiers changés,
@@ -90,6 +90,19 @@ function refusDePreuve(racine, us, { rapide, construction }) {
   return code === 0 ? "" : texte;
 }
 
+/**
+ * Les constats Critique, Haute ou Moyenne notés « corrigé » dans un rapport sans section « ## Relecture de contrôle » remplie.
+ * Un verdict passé à « ✅ Validé » par qui a fait corriger ne dit pas que la correction a été relue.
+ */
+function corrigesSansControle(rapport) {
+  const texte = rapport.replace(/<!--[\s\S]*?-->/g, "");
+  const section = (titre) => (new RegExp(`^## ${titre}[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "mi").exec(texte) || [])[1] || "";
+  if (/✅|⚠️|⛔|validé|corriger/i.test(section("Relecture de contrôle").replace(/\{\{[^}]*\}\}/g, ""))) return [];
+  const graves = new Set([...section("Constats").matchAll(/^\s*(\d+)[.)]\s*(?:\*\*)?(?:🔴|🟠|🟡)/gmu)].map((m) => m[1]));
+  const corriges = [...section("Suite donnée aux constats").matchAll(/^\|([^|]*)\|\s*\**corrigé/gimu)].flatMap((m) => m[1].match(/\d+/g) || []);
+  return [...new Set(corriges)].filter((n) => graves.has(n));
+}
+
 function terminer(racine, us, id, { message = "", remarque = "", ecart = "", avec = [], laisser = [], construction = false, readmeOk = false } = {}) {
   const p = lirePlan(racine, us, id || "");
   if (p.erreur) return refus(`a-faire: ${p.erreur}`);
@@ -107,6 +120,11 @@ function terminer(racine, us, id, { message = "", remarque = "", ecart = "", ave
   const memePlan = revue.plan === rel(racine, p.fichier);
   if (!memePlan) manques.push(`${t.id} existe aussi dans ${revue.plan} : suivez l'étape commit (pulse-aidd etape commit --tache)`);
   else if (revue.reprendre !== "commit" && !(rapide && revue.reprendre === "examen")) manques.push(`relecture : reprendre à « ${revue.reprendre} » (rapport : ${revue.rapport})`);
+
+  if (memePlan && !rapide && revue.rapport !== "aucun") {
+    const sans = corrigesSansControle(fs.readFileSync(path.join(racine, revue.rapport), "utf8"));
+    if (sans.length) manques.push(`relecture de contrôle absente de ${revue.rapport} : constat${sans.length > 1 ? "s" : ""} ${sans.join(", ")} corrigé${sans.length > 1 ? "s" : ""} sans que les relecteurs soient repassés (pulse-aidd reference examen.md, § 4)`);
+  }
 
   const modifies = [...new Set([...lignesGit(racine, "diff", "--name-only", "HEAD"), ...lignesGit(racine, "ls-files", "--others", "--exclude-standard")])]
     .filter((f) => !horsFichier(path.join(racine, f)));
@@ -241,7 +259,7 @@ function principal(args, racine) {
   return { code: 1, texte: USAGE };
 }
 
-module.exports = { commencer, terminer, relire, noter, ajouterAuJournal, departDe };
+module.exports = { commencer, terminer, relire, noter, corrigesSansControle, ajouterAuJournal, departDe };
 
 if (require.main === module) {
   let r;

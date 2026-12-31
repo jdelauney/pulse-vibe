@@ -67,12 +67,13 @@ function deroule(trace) {
     for (const b of o.message.content) {
       if (b.type === "tool_result" && agents.has(b.tool_use_id)) {
         const texte = Array.isArray(b.content) ? b.content.map((c) => c.text || "").join("\n") : String(b.content || "");
-        lignes.push(`RÉPONSE DU SOUS-AGENT ${texte.slice(0, 6000)}${texte.length > 6000 ? " (suite non jointe)" : ""}`);
+        const place = sous ? 2000 : 6000; // un sous-agent lancé par un autre : l'essentiel, son rapport complet va à celui qui l'a lancé
+        lignes.push(`${sous ? "sous-agent · " : ""}RÉPONSE DU SOUS-AGENT ${texte.slice(0, place)}${texte.length > place ? " (suite non jointe)" : ""}`);
       }
       if (o.type !== "assistant") continue;
       if (b.type === "tool_use") {
         const i = b.input || {};
-        if (b.name === "Agent" && !sous) agents.add(b.id);
+        if (b.name === "Agent") agents.add(b.id);
         lignes.push(`${sous ? "sous-agent · " : ""}${b.name} ${String(i.command || i.file_path || i.subagent_type || i.pattern || (i.questions ? JSON.stringify(i.questions) : "")).slice(0, i.questions ? 1500 : 200)}`);
       } else if (b.type === "text" && !sous) lignes.push(`MESSAGE ${b.text.slice(0, 1500)}`);
     }

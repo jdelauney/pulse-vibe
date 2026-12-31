@@ -73,7 +73,8 @@ function planifier(outils, { gardes = false } = {}) {
   };
   if (outils.length === 0) return plan;
   const commandes = lireCommandes();
-  const agents = lireAgents(path.join(racineContenu(), COEUR));
+  // task-lead lance d'autres sous-agents : essayé dans Claude Code seulement (`pulse-aidd realisation debut` répond « directe » ailleurs).
+  const agents = lireAgents(path.join(racineContenu(), COEUR)).filter((a) => a.nom !== "task-lead");
   for (const id of outils) {
     const c = cible(id);
     if (!c) throw new Error(`outil inconnu : ${id}`);

@@ -37,7 +37,7 @@ const installer = (maison, ...args) => lancer(PULSEIA, ["installer", "--oui", "-
 const fichiers = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).filter((f) => fs.statSync(path.join(d, f)).isFile()) : []);
 const lire = (...p) => fs.readFileSync(path.join(...p), "utf8");
 const commandes = fs.readdirSync(path.join(COEUR, "skills")).filter((n) => fs.existsSync(path.join(COEUR, "skills", n, "SKILL.md")));
-const agents = fs.readdirSync(path.join(COEUR, "agents")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
+const agents = fs.readdirSync(path.join(COEUR, "agents")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).filter((a) => a !== "task-lead"); // le chef de tâche reste dans Claude Code
 
 test("réécriture : commandes, agents, questions à choix et installation par /plugin", () => {
   assert.strictEqual(reecrire("Lancer `/pulse:spec` puis `pulse:reviewer`, chaque `/pulse:*`, `/pulse:<commande>`."), "Lancer `/pulse-spec` puis `pulse-reviewer`, chaque `/pulse-*`, `/pulse-<commande>`.");
@@ -101,6 +101,7 @@ test("installation pour les 4 outils : skills communs, agents et fichiers propre
       assert.match(copilot, /'edit'/);
     }
   }
+  assert.ok(!fs.existsSync(path.join(maison, ".codex", "agents", "pulse-task-lead.toml")), "imbrication essayée dans Claude Code seulement");
 });
 
 test("registre : réinstaller ne change rien, un fichier modifié est gardé, la désinstallation retire le reste", () => {
