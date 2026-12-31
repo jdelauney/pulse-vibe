@@ -1,0 +1,11 @@
+{
+  "question": "Le code et la simplicité relus par Sonnet, l'expérience restant à Opus : aussi bien, pour moins cher ?",
+  "cas": ["relecture-defaut", "relecture-fabrique", "relecture-simplicite", "relecture-simplicite-propre"],
+  "essais": 3,
+  "juger": true,
+  "variantes": [
+    { "nom": "opus", "ref": "pulse--v0.92.0", "commandes": "claude-sonnet-5-6", "agents": { "reviewer": "claude-opus-5-6", "ux-reviewer": "claude-opus-5-6", "simplicity-reviewer": "claude-opus-5-6" } },
+    { "nom": "partage", "ref": "pulse--v0.92.0", "commandes": "claude-sonnet-5-6", "agents": { "reviewer": "claude-sonnet-5-6", "ux-reviewer": "claude-opus-5-6", "simplicity-reviewer": "claude-sonnet-5-6" } }
+  ],
+  "regle": { "temoin": "opus" }
+}
