@@ -8,3 +8,4 @@
 - Fix a Next.js error related to Cache Components (blocking route, uncached data read outside `Suspense`, request data in `"use cache"`) as the message suggests: `[stream]` → wrap in `Suspense`; `[cache]` → `"use cache"` for data common to everyone; never `export const dynamic`.
 - Security: use the tools of `src/lib/securite/` from the first draft (`pulse-aidd pile contexte security`).
 - Before handing back: `npm run format`, then `npm run check`, `npm run typecheck` and `npm test -- <fichiers de test de la tâche> tests/structure.test.ts tests/securite.test.ts` pass (whole suite: at the last US and before the go-live).
+- **Migration to redo before its commit** (table fixed again, faulty registry): `pulse-aidd pile migration annuler`, then `npm run db:generate`: one clean migration replaces them.
