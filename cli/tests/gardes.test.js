@@ -143,7 +143,6 @@ test("avant un appel d'outil : le garde-fou du pack déclaré s'ajoute à celui 
   fs.writeFileSync(path.join(p, "drizzle", "0000_debut.sql"), "CREATE TABLE a (id int);\n");
   const git = (...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: p, encoding: "utf8" });
   git("add", "drizzle/0000_debut.sql");
-  git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "migration");
   git("commit", "-q", "--no-verify", "-m", "migration");
   const patch = "*** Begin Patch\n*** Update File: drizzle/0000_debut.sql\n@@\n-CREATE TABLE a (id int);\n+CREATE TABLE a (id bigint);\n*** End Patch";
   assert.match(hook(maison, "codex", "PreToolUse", { session_id: "s", cwd: p, tool_name: "apply_patch", tool_input: { command: patch } }).hookSpecificOutput.permissionDecisionReason, /db:generate/);
