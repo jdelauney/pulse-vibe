@@ -11,7 +11,7 @@
 // production), projet sans « Commandes du projet » (rien à prouver), --dry-run.
 //
 // Module : evaluer(entree) → { decision: "ask", raison } ou null.
-// Désactivation ponctuelle : PULSE_GARDE_PREUVE_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
+// Désactivation ponctuelle : PULSE_GARDE_PREUVE_OFF=1. En panne, l'outil passe et la personne est prévenue (panne.js).
 "use strict";
 
 const fs = require("fs");
@@ -96,7 +96,7 @@ function evaluer(entree) {
     const { code, texte } = juger(racine, exigencesDe(racine, rythme.us));
     return code === 0 ? null : { decision: "ask", raison: message(commit.tache, texte) };
   } catch (e) {
-    return null;
+    return require("./panne").panne("garde-preuve", e);
   }
 }
 

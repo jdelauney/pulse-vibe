@@ -278,3 +278,21 @@ test("plugin OpenCode : refuse la lecture de .env (V2 et V1), laisse passer le r
     else process.env.PULSEIA_MAISON = avant.PULSEIA_MAISON;
   }
 });
+
+test("script du cœur tué ou en échec : panne traduite pour chaque outil, notée, et dite à la session suivante", () => {
+  const dossier = projet();
+  const { sortieOuPanne, lireResultat, rappelPannes } = require("../lib/gardes");
+  const { cible } = require("../lib/cibles");
+  const entree = (command) => ({ tool_name: "Bash", tool_input: { command }, cwd: dossier, session_id: "s" });
+  const tue = { status: null, signal: "SIGTERM", stdout: "", error: { code: "ETIMEDOUT" } };
+  for (const [outil, evenement] of [["codex", "PreToolUse"], ["cursor", "beforeShellExecution"], ["opencode", "execute.before"], ["copilot", "PreToolUse"]]) {
+    const c = cible(outil);
+    const { sortie } = c.sortieHook(evenement, lireResultat(sortieOuPanne(tue, "garde", entree("git push"))), {});
+    assert.match(sortie, /n'a pas pu vérifier cette action/, outil);
+    assert.ok(!/n'a pas pu/.test(c.sortieHook(evenement, lireResultat(sortieOuPanne(tue, "garde", entree("ls"))), {}).sortie), outil);
+  }
+  assert.strictEqual(sortieOuPanne({ status: 0, stdout: "ok" }, "garde", entree("git push")), "ok");
+  assert.match(rappelPannes(dossier), /1 panne\(s\)/);
+  assert.strictEqual(rappelPannes(tmp()), "");
+  assert.strictEqual(sortieOuPanne(tue, "garde", { ...entree("git push"), cwd: tmp() }), "", "hors d'un projet Pulse, rien");
+});

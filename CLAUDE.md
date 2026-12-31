@@ -54,6 +54,8 @@ Chaque contrôle d'un hook (`garde.js`, `fin-de-tour.js` et ceux qu'ils appellen
 
 Un contrôle de fin de tour juge les seuls fichiers du tour et ne signale que le nouveau (constats d'avant le tour écartés) ; 10 constats au plus par message. Le message pour la personne (« Expliquez simplement… ») reste séparé de ce que Claude doit corriger.
 
+Un contrôle en panne se dit (`panne.js`) : « je n'ai pas pu vérifier » ne vaut pas « rien à signaler ». Son dernier `catch` rend `panne("<garde>", e)`, jamais `null`. L'accord est demandé quand les secrets ou les commandes n'ont pas pu être vérifiés sur un appel à risque ; sinon la personne est prévenue une fois par session ; jamais de refus. Le journal (`pulse-pannes.jsonl` du dossier Git, `pulse-aidd pannes`) ne garde ni commande, ni contenu, ni message d'erreur. Le pack a sa copie identique de `panne.js`.
+
 ## Avant de rendre la main
 
 - `node --test --test-concurrency=20 plugins/*/tests/*.test.js cli/tests/*.test.js` passe (depuis la racine du dépôt ; 20 tests en parallèle au plus, au-delà le poste plante). `node outils/temoin.js` la lance seulement si l'arbre a changé depuis sa dernière réussite (`--forcer` pour la relancer, `--bilan` pour le temps gagné sur 7 jours). Chaque fichier de tests commence par `require("…/outils/dossier-jetable")` : son dossier temporaire est à lui, et s'efface à la fin. Elle comprend :

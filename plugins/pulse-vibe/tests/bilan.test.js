@@ -85,11 +85,13 @@ test("fiabilité : une tâche terminée puis corrigée compte une fois, sans all
   const d = projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": plan.replace("| 2026-11-27 | — | — | rien à voir avec un démenti : note |\n", "") });
   const [l] = bilan(d);
   assert.deepStrictEqual([l.dementies, l.jours], [["T1"], 2]);
-  assert.match(lancer(d), /^fiabilite: 2 tâches terminées · 1 démentie ensuite \(US-001 T1\)$/m);
+  assert.match(lancer(d), /^fiabilite: 1 tâche suivie · 1 démentie ensuite \(US-001 T1\)$/m);
   assert.deepStrictEqual(bilan(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": plan }))[0].dementies, ["T1"], "« démenti : » en tête de la remarque seulement");
-  const dix = `# Plan\n\n${Array.from({ length: 12 }, (_, i) => `- [x] **T${i + 1} – A** · US-002\n`).join("")}\n## Journal\n\n| 2026-11-20 | T12 | — | démenti : x |\n`;
-  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-002-b.md": dix })), /^fiabilite: 12 tâches terminées · 1 démentie ensuite \(US-002 T12\) · 91 % ont tenu$/m);
-  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": PLAN })), /^fiabilite: 2 tâches terminées · aucune démentie ensuite$/m);
+  const dix = `# Plan\n\n${Array.from({ length: 12 }, (_, i) => `- [x] **T${i + 1} – A** · US-002\n`).join("")}\n## Journal\n\n${Array.from({ length: 11 }, (_, i) => `| 2026-12-26 | T${i + 1} | abc | — |\n`).join("")}| 2026-12-28 | T12 | — | démenti : x |\n`;
+  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-002-b.md": dix })), /^fiabilite: 12 tâches suivies · 1 démentie ensuite \(US-002 T12\) · 91 % ont tenu$/m);
+  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": PLAN })), /^fiabilite: non mesurée · 2 tâches terminées avant le suivi$/m);
+  const sansDementi = `${PLAN}\n## Journal\n\n| 2026-12-24 | T1 | abc | — |\n| 2026-12-25 | T2 | def | — |\n| — | T1 | ghi | sans date |\n`;
+  assert.match(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": sansDementi })), /^fiabilite: 1 tâche suivie · aucune erreur signalée par \/pulse:fix \(ne prouve pas qu'il n'y en a pas\)$/m);
   assert.doesNotMatch(lancer(projet({ "aidd_docs/tasks/g/PLAN-SPEC-US-001-a.md": "- [ ] **T1 – A** · US-001\n" })), /fiabilite/);
 });
 

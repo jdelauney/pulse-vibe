@@ -2,7 +2,7 @@
 description: Préparer une demande d'aide claire et sans secret, à transmettre à une personne qui programme (forum, communauté de la technologie, freelance) quand Pulse n'arrive pas à débloquer la situation
 argument-hint: "[\"ce qui bloque\"] (facultatif)"
 disable-model-invocation: true
-allowed-tools: Bash(pulse-aidd contexte get-help) Bash(pulse-aidd reference *) Bash(pulse-aidd revue *) Bash(pulse-aidd modele *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile contexte *) Read Glob Grep Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git remote -v) Bash(git remote get-url *) Bash(git rev-parse *) Write(docs/aide/**) Edit(docs/aide/**) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd sonder *)
+allowed-tools: Bash(pulse-aidd contexte get-help) Bash(pulse-aidd reference *) Bash(pulse-aidd revue *) Bash(pulse-aidd pannes) Bash(pulse-aidd modele *) Bash(pulse-aidd pile reference *) Bash(pulse-aidd pile contexte *) Read Glob Grep Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git remote -v) Bash(git remote get-url *) Bash(git rev-parse *) Write(docs/aide/**) Edit(docs/aide/**) Bash(pulse-aidd secrets historique *) Bash(pulse-aidd secrets verifier *) Bash(pulse-aidd secrets journal *) Bash(pulse-aidd pile secrets fiche *) Bash(pulse-aidd secrets inventaire *) Bash(pulse-aidd sonder *)
 ---
 
 # /pulse:get-help – Prepare a help request
@@ -33,7 +33,7 @@ Reuse what the conversation, the description received and the project already sa
 
 ### 2. Gather
 
-First collect the **decisive line** of the error (message, console or log) and the fixes already attempted in the conversation, which a subagent does not see, then the last review of the current task (`pulse-aidd revue <Tn>`). If there is code, pass these to the **`pulse:explorer`** subagent and give it the following searches (without code, do them yourself):
+First collect the **decisive line** of the error (message, console or log) and the fixes already attempted in the conversation, which a subagent does not see, then the last review of the current task (`pulse-aidd revue <Tn>`) and Pulse's own failures (`pulse-aidd pannes`: copy its `panne` lines into the sheet when the blockage comes from Pulse). If there is code, pass these to the **`pulse:explorer`** subagent and give it the following searches (without code, do them yourself):
 - the stack and its versions (« Pile retenue » of `docs/technical.md`, dependency file);
 - the US and task concerned (`[~]` plan, US file);
 - the plan's « Journal » and `git log --oneline -10`;

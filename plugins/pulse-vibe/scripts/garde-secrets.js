@@ -23,6 +23,8 @@ const { trouverSecrets, estFichierEnv, nomReel } = require("./motifs");
 const { commandesSimples, optionsGlobalesGit } = require("./lecture-commande");
 const { globCouvreEnv, estControleAvantCommit, MESSAGE_CONTROLE } = require("./chemins-sensibles");
 
+const { panne } = require("./panne");
+
 const TAILLE_MAX = 512 * 1024; // on ne lit pas les gros fichiers
 
 function lireEntree() {
@@ -433,7 +435,7 @@ function evaluer(entree) {
     verifier(entree);
   } catch (e) {
     if (e instanceof Decision) return { decision: e.decision, raison: e.raison, regles: e.regles };
-    // Ne jamais bloquer une séance à cause d'une erreur du garde-fou lui-même.
+    return panne("garde-secrets", e); // une erreur du garde-fou ne vaut pas « rien à signaler » (panne.js)
   }
   return null;
 }
@@ -443,6 +445,6 @@ module.exports = { evaluer, REGLES };
 if (require.main === module) {
   const r = evaluer(lireEntree());
   // Écriture synchrone : garantit que la réponse part avant la fin du processus (Windows compris).
-  if (r) fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: r.decision, permissionDecisionReason: r.raison } }));
+  if (r && r.decision) fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: r.decision, permissionDecisionReason: r.raison } }));
   process.exit(0);
 }

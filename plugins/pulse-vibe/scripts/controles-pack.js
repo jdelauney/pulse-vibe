@@ -8,7 +8,7 @@
 //
 // Les hooks ne voient pas le bin/ des autres plugins : fin-de-tour.js relit ce chemin noté ; sans lui, il essaie
 // `pulse-pile-<id> info` (outil dans le PATH, cas de pulseia). Pack absent, module illisible ou en erreur : aucun
-// contrôle de pack (fail-open, comme les autres hooks).
+// contrôle de pack ; `enPanne` reçoit l'erreur d'un contrôle qui plante (fin-de-tour.js la dit).
 // Niveau des constats : celui que le pack donne à chaque règle (🔴 exiger, 🟠 informer), cité dans l'en-tête de son module.
 // Module : moduleDuPack(racine), constatsDuPack(racine, fichier, contenu, { graves, nouveaux }), noter(racine, chemin).
 "use strict";
@@ -86,7 +86,7 @@ function versionCommitee(racine, fichier) {
  * Les constats du pack sur un fichier. { nouveaux: true } : sans ceux que la version du dernier commit avait déjà
  * (même règle, même texte de ligne) ; la fin de tour ne signale que ce que le tour a apporté.
  */
-function constatsDuPack(racine, fichier, contenu, { graves = false, nouveaux = false } = {}) {
+function constatsDuPack(racine, fichier, contenu, { graves = false, nouveaux = false, enPanne = null } = {}) {
   const module = moduleDuPack(racine);
   if (!module) return [];
   try {
@@ -100,7 +100,8 @@ function constatsDuPack(racine, fichier, contenu, { graves = false, nouveaux = f
       }
     }
     return res;
-  } catch {
+  } catch (e) {
+    if (enPanne) enPanne(e);
     return [];
   }
 }

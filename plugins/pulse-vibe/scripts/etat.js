@@ -652,6 +652,8 @@ if (require.main === module) {
       }
       const lignes = [formater(faits, decider(faits), process.cwd()), ...pannes];
       if (options.tableau) {
+        const n = require("./panne").recentes(process.cwd()).length;
+        if (n) lignes.push(`pannes: ${n}`);
         try {
           lignes.push(...tableau(process.cwd(), faits, { ...options, derniereRevue }));
         } catch (e) {

@@ -56,6 +56,7 @@ Référencement : relié le … · dernier rapport le … · prochain conseillé
 Contrôles: ✅ automatiques à chaque envoi (GitHub) · dernier passage ✅ (ou ⬜ pas encore en place · ❌ dernier passage en échec)
 Revue    : T2 – ✅ Validé (date)
 Sécurité : dernier audit le … (ou « pas encore »)   (ligne `securite`)
+Contrôles: 2 pannes de Pulse ces 7 derniers jours – `/pulse:get-help` prépare une demande d'aide   (ligne `pannes` ; absente sans elle)
 Mémoire  : ✅ branchée · glossaire 8 mots · 1 décision (ou « ⚠️ non branchée »)
 
 ➡️ Prochaine étape conseillée : <prochaine> — <raison>
@@ -80,7 +81,7 @@ A merge request still open for a completed plan (`gh pr view`, `glab mr view`): 
 
 The format above replaces the end-of-command block.
 
-On request (« où perd-on du temps ? », « le bilan des US », « peut-on se fier aux tâches terminées ? »): `pulse-aidd bilan`, presented in one line per US, then what it shows (the US that needed the most corrections, inconclusive tests). Give its `fiabilite` line in one sentence: « 18 tâches terminées, 2 où une erreur est apparue ensuite », specifying that only errors that went through `/pulse:fix` count.
+On request (« où perd-on du temps ? », « le bilan des US », « peut-on se fier aux tâches terminées ? »): `pulse-aidd bilan`, presented in one line per US, then what it shows (the US that needed the most corrections, inconclusive tests). Give its `fiabilite` line in one sentence, with its own reservation: « 18 tâches suivies, 2 où une erreur est apparue ensuite » ; « non mesurée » or no reported error is said as such, never as a success. Specify that only errors that went through `/pulse:fix` count.
 
 ### The status line (argument `ligne`)
 

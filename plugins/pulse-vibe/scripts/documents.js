@@ -13,7 +13,7 @@
 // Le brief et le PRD n'ont que des avertissements (verifier-brief.js ne bloque jamais) : ils restent hors de ce contrôle.
 //
 // Module : document(rel), constats(racine, rel), noterAvant(entree), nouveaux(racine, fichiers), evaluer(entree).
-// Fail-open : en cas d'erreur, rien n'est signalé.
+// En panne, l'écriture passe et la personne est prévenue (panne.js).
 "use strict";
 
 const fs = require("fs");
@@ -112,14 +112,13 @@ function noterAvant(entree) {
     if (!p) return;
     ecrireReleve(abs, fs.existsSync(abs) ? constats(p.racine, p.rel).map((c) => c.cle) : []);
   } catch (e) {
-    // le relevé n'empêche jamais l'écriture
+    return require("./panne").panne("documents", e); // le relevé n'empêche jamais l'écriture
   }
 }
 
-/** Ne décide rien (garde.js lit une décision) : relève seulement, avant l'écriture. */
+/** Ne décide rien (garde.js lit une décision) : relève seulement, avant l'écriture ; rend une panne du relevé (panne.js). */
 function evaluer(entree) {
-  noterAvant(entree);
-  return null;
+  return noterAvant(entree) || null;
 }
 
 /**

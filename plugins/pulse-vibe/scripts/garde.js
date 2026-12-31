@@ -11,7 +11,8 @@
 // réécrite par le garde-fou des commandes (sortie de règles coupée par un tube) passe, tube retiré (updatedInput).
 // Les garde-fous servent les projets Pulse seulement : ailleurs (un CLAUDE.md sans bloc « <!-- pulse_ » du modèle,
 // du dossier courant jusqu'à la racine du dépôt), l'outil passe sans contrôle.
-// Fail-open : en cas d'erreur, l'outil passe. Désactivation de chaque garde-fou : voir son en-tête.
+// Garde-fou en panne (panne.js) : jamais de refus ; accord demandé si les secrets ou les commandes n'ont pas pu être vérifiés sur
+// un appel à risque, sinon un message, une fois par session. Désactivation de chaque garde-fou : voir son en-tête.
 // Niveaux (doctrine des hooks, CLAUDE.md du dépôt) : refuser l'irréversible (envoi forcé, secret écrit ou lu, suppression
 // totale, test figé) ; exiger l'accord de la personne (spec validée, tâche enregistrée sans preuve verte, commande qui supprime, envoie ou publie, paquet
 // douteux) ; silencieux pour documents.js. Chaque règle a ses exemples dans tests/regles/ (chaque-regle.test.js).
@@ -19,6 +20,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { panne, reponse, projetPulse } = require("./panne");
 
 const RANG = { deny: 2, ask: 1 };
 
@@ -29,18 +31,6 @@ function combiner(decisions) {
   const rang = Math.max(...presentes.map((d) => RANG[d.decision]));
   const retenues = presentes.filter((d) => RANG[d.decision] === rang);
   return { decision: retenues[0].decision, raison: [...new Set(retenues.map((d) => d.raison))].join("\n\n") };
-}
-
-/** Vrai quand le dossier est dans un projet Pulse : un CLAUDE.md du modèle Pulse entre ce dossier et la racine du dépôt (ou du disque, hors dépôt). */
-function projetPulse(dossier) {
-  for (let d = path.resolve(dossier); ; d = path.dirname(d)) {
-    try {
-      if (fs.readFileSync(path.join(d, "CLAUDE.md"), "utf8").includes("<!-- pulse_")) return true;
-    } catch (e) {
-      // pas de CLAUDE.md ici
-    }
-    if (fs.existsSync(path.join(d, ".git")) || path.dirname(d) === d) return false;
-  }
 }
 
 /** Le dossier le plus proche qui contient `.git` (dossier ou fichier), ou null. */
@@ -70,42 +60,63 @@ function instantaneAuPremierAppel(entree, cwd) {
   }
 }
 
-function principal() {
-  let entree;
-  try {
-    entree = JSON.parse(fs.readFileSync(0, "utf8"));
-  } catch (e) {
-    return;
-  }
-  const cwd = entree && entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
-  if (!projetPulse(cwd)) return;
+const GARDES = ["./garde-commandes", "./tests-figes", "./garde-spec", "./garde-preuve", "./garde-secrets", "./paquets", "./documents"];
+
+const demande = (d) => ({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.raison } });
+const annonce = (r) => ({ systemMessage: r.message, hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: r.contexte } });
+
+/** La sortie du hook pour une entrée, ou null : la décision la plus stricte, sinon ce qu'il faut dire d'une panne, sinon une commande réécrite. */
+function decider(entree, cwd, gardes = GARDES.map((m) => [m.slice(2), () => require(m).evaluer(entree)])) {
   const decisions = [];
+  const pannes = [];
   // Les commandes d'abord (rapide) : un refus est la décision la plus stricte, on s'arrête là.
   // documents.noterAvant ne décide rien : il relève les constats d'une spec ou d'un plan avant leur écriture (fin-de-tour.js).
-  for (const module of ["./garde-commandes", "./tests-figes", "./garde-spec", "./garde-preuve", "./garde-secrets", "./paquets", "./documents"]) {
+  for (const [nom, evaluer] of gardes) {
+    let d;
     try {
-      const d = require(module).evaluer(entree);
-      decisions.push(d);
-      if (d && d.decision === "deny") break;
+      d = evaluer();
     } catch (e) {
-      // Un garde-fou en erreur laisse passer ; l'autre décide quand même.
+      d = panne(nom, e); // module illisible : les autres garde-fous décident quand même
     }
+    if (d && d.panne) pannes.push(d.panne);
+    else decisions.push(d);
+    if (d && d.decision === "deny") break;
   }
-  instantaneAuPremierAppel(entree, cwd);
-  const d = combiner(decisions);
-  if (d) return fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.raison } }));
+  const dite = reponse(entree, pannes, cwd);
+  const d = combiner([...decisions, dite]);
+  if (d) return demande(d);
   // Aucun refus ni demande d'accord : une commande réécrite (accord limité à elle) est transmise telle quelle.
   const reecrite = decisions.find((x) => x && x.decision === "allow");
-  if (reecrite) fs.writeSync(1, require("./garde-commandes").sortieHook(reecrite, entree));
+  if (!reecrite) return dite && annonce(dite);
+  const sortie = JSON.parse(require("./garde-commandes").sortieHook(reecrite, entree));
+  if (!dite) return sortie;
+  sortie.hookSpecificOutput.additionalContext += `\n\n${dite.contexte}`;
+  return { systemMessage: dite.message, ...sortie };
 }
 
-module.exports = { combiner, projetPulse };
+function principal() {
+  let entree = null;
+  try {
+    entree = JSON.parse(fs.readFileSync(0, "utf8"));
+    const cwd = entree && entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
+    if (!projetPulse(cwd)) return;
+    const sortie = decider(entree, cwd);
+    instantaneAuPremierAppel(entree, cwd);
+    if (sortie) fs.writeSync(1, JSON.stringify(sortie));
+  } catch (e) {
+    // Entrée illisible, ou panne hors d'un garde-fou : même règle, dans un projet Pulse seulement.
+    const r = reponse(entree, [panne("garde", e).panne], process.cwd());
+    if (r) fs.writeSync(1, JSON.stringify(r.decision ? demande(r) : annonce(r)));
+  }
+}
+
+module.exports = { combiner, projetPulse, decider, GARDES };
 
 if (require.main === module) {
   try {
     principal();
   } catch (e) {
-    // Fail-open.
+    // Dire la panne a échoué aussi : l'outil passe.
   }
   process.exit(0);
 }

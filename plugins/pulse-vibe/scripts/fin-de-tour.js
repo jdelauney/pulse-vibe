@@ -9,13 +9,14 @@
 // Bloque au plus deux fois de suite, puis demande de dire à la personne ce qui reste à corriger.
 // Niveaux (doctrine des hooks, CLAUDE.md du dépôt) : exiger pour un constat sur un fichier du tour (fin bloquée,
 // deux fois au plus) ; informer ensuite, et pour le rappel d'une erreur corrigée.
-// Silencieux en cas d'erreur interne.
+// Un contrôle en panne n'arrête ni les autres ni la fin du tour : la personne est prévenue, une fois par session (panne.js).
 "use strict";
 
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { panne, reponse } = require("./panne");
 
 // Agents qui écrivent (avec ou sans préfixe « pulse: ») ; test-writer écrit des tests d'abord, qui
 // échouent par conception : ses fichiers passent les règles et les secrets, pas les contrôles rapides.
@@ -29,6 +30,18 @@ const CONSTATS_MAX = 10; // doctrine des hooks (CLAUDE.md du dépôt)
 const LIGNES_SORTIE = 40;
 const DEPASSE = 124; // code du lanceur quand le délai est dépassé
 const INTROUVABLE = /Missing script|command not found|n'est pas reconnu|not recognized as an internal or external command/i;
+
+// Pannes des contrôles de ce tour, dites avec la réponse du hook.
+const pannes = [];
+/** Le résultat d'un contrôle, ou `defaut` s'il plante (panne relevée). */
+function essayer(controle, defaut = []) {
+  try {
+    return controle();
+  } catch (e) {
+    pannes.push(panne("fin-de-tour", e).panne);
+    return defaut;
+  }
+}
 
 /** Contenu texte d'un fichier relevé, ou null : disparu, dossier, trop gros ou binaire. */
 function lireTexte(racine, fichier) {
@@ -59,28 +72,28 @@ const nouveauFichier = (racine, fichier) =>
 function constatsFichiers(racine, fichiers) {
   const { lireRegles, enfreintes } = require("./regles");
   const { trouverSecrets, estFichierEnv } = require("./motifs");
-  const regles = lireRegles(racine);
+  const regles = essayer(() => lireRegles(racine));
   const structure = require("./structure");
-  const lrs = structure.lrsAttendue(racine);
+  const lrs = essayer(() => structure.lrsAttendue(racine), null);
   const constats = [];
   for (const fichier of fichiers) {
     const contenu = lireTexte(racine, fichier);
     if (contenu === null) continue;
     // Nouveau composant hors du dossier de son niveau (structure.js) ; l'existant garde sa place.
-    if (lrs && structure.sansNiveau(fichier) && nouveauFichier(racine, fichier)) constats.push(structure.message(fichier));
+    if (lrs && essayer(() => structure.sansNiveau(fichier), false) && nouveauFichier(racine, fichier)) constats.push(structure.message(fichier));
     for (const r of regles)
-      for (const m of enfreintes([r], [{ fichier, contenu }])) {
+      for (const m of essayer(() => enfreintes([r], [{ fichier, contenu }]))) {
         const ligne = ligneDe(r, contenu);
         constats.push(ligne ? m.replace(`${fichier} : `, `${fichier}, ligne ${ligne} : `) : m);
       }
     if (!estFichierEnv(fichier)) {
-      const secrets = trouverSecrets(contenu);
+      const secrets = essayer(() => trouverSecrets(contenu));
       if (secrets.length) constats.push(`${fichier} : contient une ${secrets.join(", ")} (une clé secrète se range dans .env, jamais dans le code).`);
     }
     // Défauts « IA » sûrs (defauts.js) : les 🔴 seulement ; les 🟠 vont au reviewer.
-    for (const d of require("./defauts").constats(racine, fichier, contenu, { graves: true })) constats.push(d.message);
+    for (const d of essayer(() => require("./defauts").constats(racine, fichier, contenu, { graves: true }))) constats.push(d.message);
     // Contrôles du pack de pile déclaré (controles-pack.js) : ses 🔴, seulement ceux que le tour a apportés.
-    for (const d of require("./controles-pack").constatsDuPack(racine, fichier, contenu, { graves: true, nouveaux: true })) constats.push(d.message);
+    for (const d of require("./controles-pack").constatsDuPack(racine, fichier, contenu, { graves: true, nouveaux: true, enPanne: (e) => pannes.push(panne("fin-de-tour", e).panne) })) constats.push(d.message);
   }
   return constats;
 }
@@ -255,9 +268,10 @@ const liste = (constats) => {
   return vus.join("\n");
 };
 
+let sortie = null;
 /** Ajoute un texte au contexte de l'agent, sans bloquer la fin du tour. */
 function informer(evenement, texte) {
-  fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: evenement, additionalContext: texte } }));
+  sortie = { hookSpecificOutput: { hookEventName: evenement, additionalContext: texte } };
 }
 
 /**
@@ -278,8 +292,7 @@ function rappelCorrection(cleEntree, racine) {
   );
 }
 
-function principal() {
-  const entree = JSON.parse(fs.readFileSync(0, "utf8"));
+function principal(entree) {
   if (!entree || typeof entree !== "object") return;
   const evenement = entree.hook_event_name === "SubagentStop" ? "SubagentStop" : "Stop";
   const agent = typeAgent(entree.agent_type);
@@ -320,8 +333,8 @@ function principal() {
   for (const groupe of tour.parRacine(racine, fichiers)) {
     constats.push(...constatsFichiers(groupe.racine, groupe.fichiers));
     // Spec et plan écrits pendant le tour : leurs nouveaux constats « à corriger » (documents.js).
-    constats.push(...require("./documents").nouveaux(groupe.racine, groupe.fichiers));
-    if (rapides && pendantUneTache(groupe, racine)) constats.push(...lancerControles(groupe.racine, controlesRapides(groupe.racine), groupe.fichiers));
+    constats.push(...essayer(() => require("./documents").nouveaux(groupe.racine, groupe.fichiers)));
+    if (rapides && pendantUneTache(groupe, racine)) constats.push(...essayer(() => lancerControles(groupe.racine, controlesRapides(groupe.racine), groupe.fichiers)));
   }
   // Le relevé n'est jamais réécrit (des écritures en parallèle s'y ajoutent) : seule la part lue est marquée contrôlée.
   if (!constats.length) {
@@ -336,15 +349,14 @@ function principal() {
     const contexte =
       `Pulse a déjà bloqué ${RELANCES_MAX} fois la fin de ce tour. Ces points restent à corriger :\n${liste(constats)}\n` +
       "Dites simplement à la personne ce qui reste à corriger, sans annoncer que le travail est terminé.";
-    fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: evenement, additionalContext: contexte } }));
-    return;
+    return informer(evenement, contexte);
   }
   tour.ecrireRelances(cleEntree, racine, relances + 1);
   const raison =
     `Pulse a contrôlé les fichiers écrits pendant ce tour et trouvé des points à corriger :\n${liste(constats)}\n` +
     "Corrigez ces points, puis relancez le contrôle cité (ou `pulse-aidd verifier` pour une clé). Expliquez ensuite le blocage à la personne en une phrase simple." +
     (rappel ? `\n${rappel}` : "");
-  fs.writeSync(1, JSON.stringify({ decision: "block", reason: raison }));
+  sortie = { decision: "block", reason: raison };
 }
 
 /** Lanceur d'un contrôle (`--lancer <commande> <délai ms>`) : au délai, arrête la commande et tout ce qu'elle a lancé. */
@@ -373,10 +385,25 @@ module.exports = { commandesDe, REECRIT, DEPASSE, AGENTS_QUI_ECRIVENT, typeAgent
 if (require.main === module) {
   if (process.argv[2] === "--lancer") lanceur(process.argv[3], Number(process.argv[4]) || DELAI_S * 1000);
   else {
+    let entree = null;
     try {
-      principal();
+      try {
+        entree = JSON.parse(fs.readFileSync(0, "utf8"));
+      } catch (e) {
+        return; // entrée illisible : aucun tour à contrôler
+      }
+      principal(entree);
     } catch (e) {
-      // silencieux
+      pannes.push(panne("fin-de-tour", e).panne);
     }
+    try {
+      const cwd = entree && entree.cwd && fs.existsSync(entree.cwd) ? entree.cwd : process.cwd();
+      // Au message seul : un texte pour Claude relancerait un tour. reponse() ne demande rien ici (aucun appel d'outil).
+      const dite = reponse(entree, pannes, cwd);
+      if (dite) sortie = { ...sortie, systemMessage: dite.message };
+    } catch (e) {
+      // dire la panne a échoué aussi
+    }
+    if (sortie) fs.writeSync(1, JSON.stringify(sortie));
   }
 }

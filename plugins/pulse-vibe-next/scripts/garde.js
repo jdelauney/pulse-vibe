@@ -15,7 +15,8 @@
 // de `npm ci` dans la mise en ligne, HSTS élargi, 'unsafe-eval' en ligne (accord demandé) ; secret en NEXT_PUBLIC_ (refusé).
 // Actif seulement dans un projet Pulse (CLAUDE.md du modèle) qui déclare ce pack (« **Pack de pile Pulse** : next »
 // dans docs/technical.md) ; ailleurs, l'outil passe sans contrôle.
-// Désactivation ponctuelle : PULSE_GARDE_MIGRATIONS_OFF=1, PULSE_GARDE_TECHNIQUE_OFF=1, PULSE_GARDE_SECURITE_OFF=1. Fail-open : en cas d'erreur, l'outil passe.
+// Désactivation ponctuelle : PULSE_GARDE_MIGRATIONS_OFF=1, PULSE_GARDE_TECHNIQUE_OFF=1, PULSE_GARDE_SECURITE_OFF=1.
+// En panne, l'outil passe, et la personne est prévenue une fois par session (panne.js, copie de celui du cœur).
 "use strict";
 
 const fs = require("fs");
@@ -168,7 +169,7 @@ function evaluer(entree) {
     const touchees = migrationsTouchees(entree, racine, cwd);
     return touchees.length ? { decision: "deny", raison: message(touchees[0]) } : null;
   } catch (e) {
-    return null;
+    return require("./panne").panne("garde-next", e);
   }
 }
 
@@ -176,10 +177,13 @@ module.exports = { evaluer, projetNext };
 
 if (require.main === module) {
   try {
-    const d = evaluer(JSON.parse(fs.readFileSync(0, "utf8")));
-    if (d) fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.raison } }));
+    const entree = JSON.parse(fs.readFileSync(0, "utf8"));
+    const d = evaluer(entree);
+    const dite = d && d.panne ? require("./panne").reponse(entree, [d.panne], entree.cwd || process.cwd()) : null;
+    if (dite) fs.writeSync(1, JSON.stringify({ systemMessage: dite.message, hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: dite.contexte } }));
+    else if (d && d.decision) fs.writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.raison } }));
   } catch (e) {
-    // Fail-open.
+    // Entrée illisible : garde.js du cœur le dit déjà.
   }
   process.exit(0);
 }
