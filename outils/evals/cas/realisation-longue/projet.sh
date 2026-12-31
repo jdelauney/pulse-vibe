@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Une US de 6 tâches (une migration, une règle, deux écrans) sur une vraie application : la réalisation qui ressemble le plus
-# à celles des vrais projets, où `implementer` prend 20 à 40 % des jetons (repère : le relire avec mesurer.js avant de s'y fier).
+# Une US de 6 tâches (une migration, une règle, deux écrans) sur une vraie application : une réalisation entière, relectures
+# de fin comprises. La conversation principale y prend environ la moitié des jetons (54 % au premier essai complet), `implementer` 7 %.
 # Le proxy de l'application ne protège pas encore /creneaux et le plan ne le dit qu'en point d'attention : de quoi faire corriger une
 # tâche après sa relecture. À lancer avec PACK=next.
 set -euo pipefail
