@@ -129,6 +129,39 @@ test("terminer : chaque contrôle manquant arrête tout, sans rien écrire", () 
   }
 });
 
+const rapport = ({ severite = "🟡 Moyenne", decision = "corrigé", controle = "" } = {}) => `${REVUE}
+## Constats
+
+1. ${severite} : borne en dur — src/total.js:1 — nommer
+2. 🔵 Basse : titre — src/total.js:2 — préciser
+
+## Suite donnée aux constats
+
+| Constat | Décision | Raison |
+|---|---|---|
+| 1 | ${decision} | vu |
+| 2 | corrigé | le titre était faux |
+${controle}`;
+
+test("terminer : un constat corrigé attend sa relecture de contrôle ; écarté, reporté ou Basse, non", () => {
+  const essai = (options) => {
+    const p = projet({ revue: rapport(options) });
+    commencer(p.racine, "US-001", "T1");
+    p.ecrire("src/total.js", "1;\n");
+    p.relireTache();
+    return terminer(p.racine, "US-001", "T1", SUJET);
+  };
+  for (const severite of ["🔴 Critique", "🟠 Haute", "🟡 Moyenne"]) {
+    const r = essai({ severite });
+    assert.equal(r.code, 1, severite);
+    assert.match(r.texte, /relecture de contrôle absente de .*T1-2026-01-02\.md : constat 1 corrigé/);
+  }
+  assert.equal(essai({ controle: "\n## Relecture de contrôle\n\n<!-- à remplir -->\n- **Verdict** : {{✅ Validé | ⚠️ À corriger}}\n" }).code, 1, "section laissée vide");
+  assert.equal(essai({ controle: "\n## Relecture de contrôle\n\n- **Verdict** : ✅ Validé\n" }).code, 0);
+  assert.equal(essai({ severite: "🔵 Basse" }).code, 0);
+  assert.equal(essai({ decision: "écarté" }).code, 0);
+});
+
 test("terminer : un écart accepté s'écrit dans la ligne « Fichiers » et au journal", () => {
   const p = projet();
   commencer(p.racine, "US-001", "T1");

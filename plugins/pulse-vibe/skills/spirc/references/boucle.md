@@ -26,7 +26,7 @@ Apply "Red: write the tests". A task whose `Tests` line is « aucun » goes stra
 2. **Write the report**: § 3 of the same reference (`pulse-aidd modele revue.md` when writing the report).
 3. **Sort the findings**:
    - **need gap** (« écart de besoin »): present it simply and ask the user (in autonomous mode: "Pending questions"); if they change the contract, update the task in the plan (and the US file), then resume at [I];
-   - **implementation defects** (reviewer's findings, verifier's ❌ criteria): treat them per the "Review rules"; rerun `pulse:implementer` with the list to fix and the quality families concerned (with `-d`, fix here: `pulse-aidd pile contexte implement`, then `pulse-aidd qualite <famille>` for each family of the findings), then the control review (§ 4 of `examen.md`);
+   - **implementation defects** (reviewer's findings, verifier's ❌ criteria): treat them per the "Review rules"; rerun `pulse:implementer` with the list to fix and the quality families concerned (with `-d`, fix here: `pulse-aidd pile contexte implement`, then `pulse-aidd qualite <famille>` for each family of the findings), then the control review (§ 4 of `examen.md`), **before** the report's final verdict: `tache terminer` refuses a corrected 🔴, 🟠 or 🟡 finding without it;
    - **Two fix cycles at most.** If a Critique finding persists, leave the task `[~]`. Step by step: stop the loop, explain the blocker simply and suggest typing `/pulse:get-help`. In autonomous mode: "Pending questions", and the loop continues with the tasks that do not depend on it.
 4. **The user's test** (always).
    - Autonomous mode: note « ⏳ reporté au test groupé » in « Test par la personne » of the report, keep its steps in the report, and go to the commit without stopping.

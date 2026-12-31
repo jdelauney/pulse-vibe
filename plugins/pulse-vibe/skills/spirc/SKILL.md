@@ -98,8 +98,9 @@ The spec's validation counts as agreement to move to the plan: continue to [P] w
 
 **Load once** (again after a compaction or `/clear`), several paths per call, in the message of a call you make anyway:
 - before the starting-round questions: `pulse-aidd reference worktree.md`, plus `envoi.md` if a remote repository exists, plus `tests-automatiques.md#2` if the **Tests** question is asked, or `tests-automatiques.md#2bis` at fast pace;
-- with the implementation marker (resume: before the first task, the grouped test or the end): `pulse-aidd reference spirc/boucle.md deleguer.md`; in the call above if the plan is already validated. **Autonomous mode at full pace, one US**: start the marker first; if it answers `boucle: chef`, load `pulse-aidd reference spirc/boucle-chef.md` in their place, and leave `tests-dabord.md` to the task lead;
-- as soon as chosen: tests first, `pulse-aidd reference tests-dabord.md`; separate folder, `pulse-aidd reference worktree-dossier.md`;
+- **autonomous mode at full pace, one US**: start the marker **before** loading any loop reference. `boucle: chef`: `pulse-aidd reference spirc/boucle-chef.md` replaces `spirc/boucle.md`, `deleguer.md` and `tests-dabord.md`;
+- otherwise, with the implementation marker (resume: before the first task, the grouped test or the end): `pulse-aidd reference spirc/boucle.md deleguer.md`; in the call above if the plan is already validated;
+- as soon as chosen: tests first (outside `boucle: chef`), `pulse-aidd reference tests-dabord.md`; separate folder, `pulse-aidd reference worktree-dossier.md`;
 - in autonomous mode, at the first choice to make or question to note, or if the plan has open ones: `pulse-aidd reference spirc/questions.md`, before settling it.
 
 Once the plan is validated, apply the choices. With at least one shortcut, ask in **a single round** the starting-round questions left unanswered, never the pace: **Tests** (without `-t` or fast pace), **Sending** (even when autonomous: it is the user's decision), **Separate folder** ("1. Is a worktree needed?"). A ✋ 2 already passed is not replayed.

@@ -15,6 +15,7 @@ Last task: without `tache commencer`; `pulse-aidd tests-figes liberer` in its pl
 | Line | Do |
 |---|---|
 | `relecture : reprendre à …` | the step it names in [R]; `test` outside autonomous mode: the user's test |
+| `relecture de contrôle` absente | § 4 of `pulse-aidd reference examen.md`, then its section in the report |
 | hors du plan, `n'a pas changé` | justified: `--avec <fichiers>` and `--ecart "<raison>"`. A leftover: `--laisser <fichiers>`, asked at the end with `pulse-aidd menage`. Without a reason: tell the user before committing (autonomous mode: "Pending questions") |
 | `preuve: …` | the rerun it gives, once (Bash tool: `timeout` 600000, or in the background if it says so); ❌: back to [R] step 3 |
 | README | `pulse-aidd reference readme-projet.md` § 5, then rerun the proof; already accurate: `--readme-ok` |

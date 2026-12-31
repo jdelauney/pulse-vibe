@@ -48,6 +48,14 @@ test("le chef lance des assistants, n'écrit pas de code et ne commite pas ; le 
   assert.ok(!require(path.join(RACINE, "scripts", "fin-de-tour.js")).AGENTS_QUI_ECRIVENT.includes("task-lead"));
 });
 
+test("le chef garde un contexte court : une étape par message, les références au besoin seulement, chaque contrôle présent", () => {
+  assert.ok(CHEF.length < 8000, `${CHEF.length} caractères`);
+  assert.match(CHEF, /as \*\*one\*\* message/);
+  assert.doesNotMatch(CHEF, /pulse-aidd reference [^`]*(boucle|deleguer|regles-taches|regles-relecture|examen|filet)\.md/, "ces règles tiennent dans ses étapes");
+  for (const controle of ["rouge attendu", "vert attendu", "tests-figes figer", "pulse:reviewer", "pulse:verifier", "Control review", "tache terminer"]) assert.ok(CHEF.includes(controle), controle);
+  assert.match(BOUCLE, /commit of a task and the launch of the next task lead leave in \*\*one\*\* message/);
+});
+
 test("bilan : chaque résultat du chef a sa suite, et chaque ligne citée par la boucle existe dans le bilan", () => {
   const forme = CHEF.slice(CHEF.lastIndexOf("```\nRESULTAT"));
   const resultats = /RESULTAT: ([^\n]+)/.exec(forme)[1].split("|").map((r) => r.trim());

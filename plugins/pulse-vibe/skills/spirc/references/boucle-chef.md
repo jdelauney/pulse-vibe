@@ -6,7 +6,7 @@ Every task in scope already `[x]`: go to "Final security audit". A task « Mettr
 
 ## For each task, in plan order
 
-1. **Launch** `pulse:task-lead` (Agent tool, `run_in_background: false`), a new one for every task, with only: the US and the task, tests first or not, the working folder if the session has not entered it, the user's answer if the task resumes, and the `A-RETENIR` lines collected so far. Started in the background anyway: wait for its report before anything else.
+1. **Launch** `pulse:task-lead` (Agent tool, `run_in_background: false`), a new one for every task, with only: the US and the task, the path of the plan, tests first or not, the working folder if the session has not entered it, the user's answer if the task resumes, and the `A-RETENIR` lines the coming task needs. It runs `tache commencer` itself. Started in the background anyway: wait for its report before anything else.
 2. **Read its report** and act on `RESULTAT`:
 
 | Result | Do |
@@ -21,6 +21,6 @@ Every task in scope already `[x]`: go to "Final security audit". A task « Mettr
 3. **Commit** what it staged, with its lines: `git commit -m "<COMMIT>" -m "<POURQUOI>" -m "Réf. : US-003"`. Never `--no-verify`, never `git add -A`. A refused commit is settled before the next task starts.
 4. **Announce** in one line: « `T3 ✅ terminée · US-XXX : 3/6` », plus its `CHOIX` or `A-SIGNALER` when the user should know. Keep `A-RETENIR` for the next launch and for the memory question of the grouped test. An out-of-scope idea goes to « En attente » of `docs/prd.md`.
 
-Start the next task at once, in the same turn. After the last commit: `pulse-aidd tests-figes liberer`, then "Final security audit", loading `deleguer.md` with it: you delegate its fixes yourself.
+**Group**: the commit of a task and the launch of the next task lead leave in **one** message, commit first, the announcement as its text; a lead that finds files still staged stops by itself. After the last commit: `pulse-aidd tests-figes liberer`, then "Final security audit", loading `deleguer.md` with it: you delegate its fixes yourself.
 
 **Resume** (after `/clear`, an automatic summary or the usage limit): the plan, `pulse-aidd revue <Tn>` and `pulse-aidd realisation` are authoritative. A `[~]` task gets a new task lead, which resumes where it stood; a task `[x]` whose files are still staged only needs its commit.
