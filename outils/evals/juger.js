@@ -51,9 +51,10 @@ const git = (projet, ...args) => spawnSync("git", ["-c", "safe.directory=*", "-c
 /** Le commit d'un projet, pour retrouver ensuite ce que l'essai a changé ; "" sans dépôt. */
 const depart = (projet) => git(projet, "rev-parse", "-q", "--verify", "HEAD").trim();
 
-/** Le déroulé d'une trace : chaque appel d'outil sur une ligne, et les messages de la conversation principale. */
+/** Le déroulé d'une trace : chaque appel d'outil sur une ligne, les messages de la conversation principale et ce que lui rendent ses sous-agents. */
 function deroule(trace) {
   const lignes = [];
+  const agents = new Set();
   for (const ligne of trace.split("\n")) {
     let o;
     try {
@@ -61,11 +62,17 @@ function deroule(trace) {
     } catch {
       continue;
     }
-    if (o.type !== "assistant" || !o.message || !Array.isArray(o.message.content)) continue;
+    if (!o.message || !Array.isArray(o.message.content)) continue;
     const sous = Boolean(o.parent_tool_use_id);
     for (const b of o.message.content) {
+      if (b.type === "tool_result" && agents.has(b.tool_use_id)) {
+        const texte = Array.isArray(b.content) ? b.content.map((c) => c.text || "").join("\n") : String(b.content || "");
+        lignes.push(`RÉPONSE DU SOUS-AGENT ${texte.slice(0, 6000)}${texte.length > 6000 ? " (suite non jointe)" : ""}`);
+      }
+      if (o.type !== "assistant") continue;
       if (b.type === "tool_use") {
         const i = b.input || {};
+        if (b.name === "Agent" && !sous) agents.add(b.id);
         lignes.push(`${sous ? "sous-agent · " : ""}${b.name} ${String(i.command || i.file_path || i.subagent_type || i.pattern || (i.questions ? JSON.stringify(i.questions) : "")).slice(0, i.questions ? 1500 : 200)}`);
       } else if (b.type === "text" && !sous) lignes.push(`MESSAGE ${b.text.slice(0, 1500)}`);
     }

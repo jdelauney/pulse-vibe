@@ -42,6 +42,17 @@ test("pièces : ce que l'essai a changé, commits compris, jamais un .env ni un 
   assert.ok(!JSON.stringify(r).includes("valeur-secrete"));
 });
 
+test("déroulé : les appels, les messages de la conversation principale et la réponse de ses sous-agents", () => {
+  const ligne = (type, parent, content) => JSON.stringify({ type, parent_tool_use_id: parent, message: { content } });
+  const d = juger.deroule([
+    ligne("assistant", null, [{ type: "text", text: "Je relis." }, { type: "tool_use", id: "a1", name: "Agent", input: { subagent_type: "pulse:reviewer" } }]),
+    ligne("assistant", "a1", [{ type: "text", text: "caché" }, { type: "tool_use", id: "b1", name: "Read", input: { file_path: "x.ts" } }]),
+    ligne("user", "a1", [{ type: "tool_result", tool_use_id: "b1", content: "contenu lu" }]),
+    ligne("user", null, [{ type: "tool_result", tool_use_id: "a1", content: [{ type: "text", text: "Note : 3" }] }]),
+  ].join("\n"));
+  assert.deepStrictEqual(d.split("\n"), ["MESSAGE Je relis.", "Agent pulse:reviewer", "sous-agent · Read x.ts", "RÉPONSE DU SOUS-AGENT Note : 3"]);
+});
+
 test("envoi : les pièces nommées d'abord et en entier, celles qui n'entrent pas sont nommées, jamais coupées", () => {
   const pieces = { ...PIECES, fichiers: { "a/long.md": "x".repeat(500), "aidd_docs/tasks/t/simplicite-US-001.md": "y".repeat(300) } };
   const e = juger.envoi([{ nom: "c", texte: "critère", pieces: ["aidd_docs/tasks/**/simplicite-*.md"] }], pieces, 100);
