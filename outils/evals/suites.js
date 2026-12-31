@@ -208,6 +208,9 @@ function essayer({ sortie, copie, variante, cas, n }) {
   let essai;
   for (let i = 0; i < 2; i++) {
     essai = direct.essayer(direct.lireCas(path.join(dossierCas, cas)), n, { essai: copie, env, sortie: dossier });
+    // Près d'un gigaoctet par projet Next : la trace et les pièces, gardées dans le rapport, suffisent pour le rejuger.
+    fs.rmSync(essai.projet, { recursive: true, force: true });
+    delete essai.projet;
     const ecarts = essai.etat === "preparation" ? [] : ecartsModeles(modelesVus(fs.readFileSync(essai.trace, "utf8")), variante);
     if (!ecarts.length) break;
     Object.assign(essai, { etat: "invalide", ecarts });

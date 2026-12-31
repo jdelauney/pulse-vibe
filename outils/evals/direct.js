@@ -304,7 +304,7 @@ function essayer(cas, n, { essai, env, sortie, codex = false }) {
     if (p.status !== 0) {
       console.error(`${nom} essai ${n} : préparation en échec\n${(p.stderr || "").slice(-800)}`);
       fs.writeFileSync(trace, "");
-      return { trace, duree: 0, etat: "preparation", notes: { score: 0, details: [] } };
+      return { trace, projet, duree: 0, etat: "preparation", notes: { score: 0, details: [] } };
     }
   }
   const commit = juger.depart(projet);
@@ -329,7 +329,7 @@ function essayer(cas, n, { essai, env, sortie, codex = false }) {
   const nonNotees = notes.details.filter((d) => d.reussi === null).map((d) => d.nom);
   console.log(`${nom} essai ${n} : ${etat === "termine" ? "" : `${etat} · `}score ${notes.score === null ? "—" : notes.score.toFixed(2)} · ${duree} s` +
     (echecs.length ? ` · échoue : ${echecs.join(", ")}` : "") + (nonNotees.length ? ` · non notées (juge IA) : ${nonNotees.join(", ")}` : ""));
-  return { trace, duree, etat, notes, ...(codex ? { prechargements: r.prechargements || 0 } : {}) };
+  return { trace, projet, duree, etat, notes, ...(codex ? { prechargements: r.prechargements || 0 } : {}) };
 }
 
 /** Lance les cas : un dossier temporaire et un appel au CLI choisi par essai ; renvoie le code de sortie. */
