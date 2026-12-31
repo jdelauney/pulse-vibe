@@ -7,7 +7,9 @@
 //  - par Write, Edit, MultiEdit ;
 //  - par une commande qui nomme ce fichier et l'écrit, le déplace ou le supprime (redirection, tee, sed -i, perl -i,
 //    rm, mv, cp vers lui, Set-Content, Add-Content, Out-File, Clear-Content, Remove-Item, Move-Item, Rename-Item).
-// Une migration qui vient d'être générée (pas encore suivie par Git) reste modifiable ; `npm run db:generate` passe.
+// Une migration qui vient d'être générée (absente du dernier commit, même préparée par git add) reste modifiable ;
+// `npm run db:generate` passe. Pour l'annuler, le registre drizzle/meta/_journal.json, toujours enregistré, revient à sa
+// version de Git : `git checkout -- drizzle/meta/_journal.json` passe, seul ou avec la suppression des fichiers générés.
 // Il refuse aussi une écriture (Write, Edit, MultiEdit) de docs/technical.md qui pose une valeur inconnue sur la ligne
 // « **Hébergement** » ou « **Base** » (scripts/lignes-technique.js : liste fermée), avec les valeurs possibles ; une
 // valeur inconnue déjà présente avant l'écriture ne bloque pas les autres modifications du fichier.
@@ -27,6 +29,10 @@ const OUTILS_ECRITURE = new Set(["Write", "Edit", "MultiEdit"]);
 const MIGRATION = /(^|\/)drizzle\/(meta\/[^/]+\.json|[^/]+\.sql)$/i;
 // Verbes d'écriture, de déplacement ou de suppression, pour une commande qui nomme une migration.
 const ECRIT = /(>>?|\btee\b|\bsed\b[^|;&]*\s-[a-z]*i|\bperl\b[^|;&]*\s-[a-z]*i|\brm\b|\bunlink\b|\bmv\b|\bcp\b|\bset-content\b|\badd-content\b|\bout-file\b|\bclear-content\b|\bremove-item\b|\bmove-item\b|\brename-item\b|\bcopy-item\b|\bdel\b|\btruncate\b)/i;
+
+const REGISTRE = "drizzle/meta/_journal.json";
+// Ce qui n'écrit aucune migration, retiré avant de juger : sorties jetées ou réunies, registre remis à sa version de Git.
+const SANS_EFFET = [/\d?>&\d|&?\d?>>?\s*(?:\/dev\/null|\$null)(?![\w./\\-])/gi, /\bgit\s+(?:checkout|restore)\s+(?:--\s+)?(?:\.\/)?drizzle\/meta\/_journal\.json(?=\s*(?:$|&&|;|\n))/g];
 
 /** La racine du projet Pulse qui déclare le pack next, en remontant depuis `cwd` jusqu'à la racine du dépôt ; ou null. */
 function projetNext(cwd) {
@@ -55,13 +61,20 @@ function relatif(racine, chemin, cwd) {
   return !r || r.startsWith("..") || path.isAbsolute(r) ? null : r.split(path.sep).join("/");
 }
 
-/** Vrai si Git suit ce fichier (déjà enregistré ou ajouté à l'index). */
-function suivi(racine, rel) {
-  const r = spawnSync("git", ["ls-files", "--error-unmatch", "--", rel], { cwd: racine, encoding: "utf8", windowsHide: true, timeout: 5000 });
+/** Vrai si le dernier commit contient ce fichier. */
+function enregistre(racine, rel) {
+  const r = spawnSync("git", ["cat-file", "-e", `HEAD:./${rel}`], { cwd: racine, windowsHide: true, timeout: 5000 });
   return r.status === 0;
 }
 
 function message(rel) {
+  if (rel === REGISTRE)
+    return (
+      `🔒 Pulse a bloqué la modification de « ${rel} » : ce registre dit quelles migrations la base a reçues, il se change seulement par Drizzle ou par Git.\n` +
+      `À faire, pour annuler des migrations générées depuis le dernier commit : \`git checkout -- ${REGISTRE}\`, supprimez leurs fichiers ` +
+      `(\`drizzle/<numéro>_*.sql\` et \`drizzle/meta/<numéro>_snapshot.json\`), toutes, puis lancez \`npm run db:generate\` : une seule migration propre les remplace. ` +
+      `Une migration déjà enregistrée dans Git, ou déjà appliquée à une base (\`npm run db:migrate\`), reste telle quelle : une nouvelle migration la corrige.`
+    );
   return (
     `🔒 Pulse a bloqué la modification de « ${rel} » : cette migration est déjà enregistrée, elle a peut-être été appliquée à la base, en local ou en ligne. ` +
     `La modifier ne la rejouerait pas : la base et le code ne correspondraient plus, sans erreur visible.\n` +
@@ -70,20 +83,21 @@ function message(rel) {
   );
 }
 
-/** Les migrations suivies qu'une entrée de hook modifierait (chemins relatifs à la racine). */
+/** Les migrations enregistrées qu'une entrée de hook modifierait (chemins relatifs à la racine). */
 function migrationsTouchees(entree, racine, cwd) {
   const ti = entree.tool_input || {};
   const candidats = [];
   if (OUTILS_ECRITURE.has(entree.tool_name)) candidats.push(ti.file_path);
-  else if ((entree.tool_name === "Bash" || entree.tool_name === "PowerShell") && typeof ti.command === "string" && ECRIT.test(ti.command)) {
+  const commande = typeof ti.command === "string" ? SANS_EFFET.reduce((c, re) => c.replace(re, " "), ti.command) : "";
+  if ((entree.tool_name === "Bash" || entree.tool_name === "PowerShell") && ECRIT.test(commande)) {
     // PowerShell prend « \ » pour séparateur sous Linux et macOS aussi : le chemin se relit en « / ».
     const ps = entree.tool_name === "PowerShell";
-    for (const mot of ti.command.split(/[\s;&|()<>"'`]+/))
+    for (const mot of commande.split(/[\s;&|()<>"'`]+/))
       if (/drizzle[\\/]/i.test(mot)) candidats.push((ps ? mot.replace(/\\/g, "/") : mot).replace(/^[^\w.\\/~-]+/, ""));
   }
   return candidats
     .map((c) => relatif(racine, c, cwd))
-    .filter((rel) => rel && MIGRATION.test(rel) && suivi(racine, rel));
+    .filter((rel) => rel && MIGRATION.test(rel) && enregistre(racine, rel));
 }
 
 /** Le contenu de `fichier` après l'écriture décrite par l'entrée (Write, Edit, MultiEdit), ou null si on ne sait pas. */
