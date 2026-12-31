@@ -13,7 +13,9 @@
 // Coût : `total_cost_usd` de la ligne « result » (coutUSD, vide pour une transcription), au tarif public : avec un
 // forfait, il sert à comparer deux séries, pas à lire une facture. Un essai réussi = état « termine » (direct.js) et
 // toutes ses vérifications notées réussies ; `--comparer` donne, par cas, les réussites et le coût total divisé par
-// le nombre de réussites (échecs compris dans le coût).
+// le nombre de réussites (échecs compris dans le coût). Une série jugée (juger.js) a deux colonnes de plus : « juge » (tenus / refusés /
+// sans pièce) et « jetonsJuge », hors du total de l'essai. Un refus du juge compte comme un échec dans --comparer seulement si les deux
+// séries sont jugées par le même modèle.
 "use strict";
 
 const fs = require("fs");
@@ -123,7 +125,7 @@ function lireResultats(dossier) {
       const trace = path.join(dossier, "traces", nomTrace(c.name, "with", i));
       const conso = fs.existsSync(trace) ? lireEssai(trace) : Object.fromEntries([...CHAMPS, "coutUSD"].map((k) => [k, null]));
       if (r.prechargements && conso.outils != null) conso.outils += r.prechargements;
-      essais.push({ cas: c.name, score: r.score, etat: r.etat || "termine", duree: r.durationSeconds, ...conso });
+      essais.push({ cas: c.name, score: r.score, etat: r.etat || "termine", duree: r.durationSeconds, ...conso, ...((r.graders || []).some((g) => g.type === "llm") ? { aJuger: true } : {}), ...(r.juge ? { juge: r.juge } : {}) });
     }
   }
   return essais;
@@ -135,25 +137,38 @@ const nomTrace = (cas, bras, i) => `${cas}-${bras}-${i + 1}.jsonl`;
 const NUMERIQUES = ["score", "duree", ...CHAMPS, "coutUSD"];
 const COLONNES = ["score", "etat", "duree", ...CHAMPS, "coutUSD"];
 
-/** Un essai réussi : terminé, et toutes ses vérifications notées réussies. */
-const reussi = (e) => e.etat === "termine" && e.score === 1;
+/** Un essai réussi : terminé, et toutes ses vérifications notées réussies ; `avecJuge` : aucun refus du juge non plus. */
+const reussi = (e, avecJuge = false) => {
+  const juge = avecJuge && e.juge;
+  return e.etat === "termine" && (e.score === 1 || Boolean(juge && e.score === null && juge.tenus)) && !(juge && juge.refuses);
+};
+
+/** Le modèle qui a jugé tous les essais à juger de ces listes, ou null (série non jugée, ou jugée par plusieurs modèles). */
+function jugeCommun(...listes) {
+  const modeles = new Set(listes.flat().filter((e) => e.aJuger && e.etat === "termine").map((e) => (e.juge ? e.juge.modele : null)));
+  return modeles.size === 1 ? [...modeles][0] : null;
+}
 
 /** Réussites et coût par réussite d'une liste d'essais (coût total, échecs compris, divisé par les réussites). */
-function coutParReussite(essais) {
-  const n = essais.filter(reussi).length;
+function coutParReussite(essais, avecJuge = false) {
+  const n = essais.filter((e) => reussi(e, avecJuge)).length;
   const couts = essais.map((e) => e.coutUSD).filter((c) => typeof c === "number");
   const total = couts.reduce((a, b) => a + b, 0);
   return { reussites: n, essais: essais.length, coutTotal: couts.length ? Number(total.toFixed(4)) : null, parReussite: couts.length && n ? Number((total / n).toFixed(4)) : null };
 }
 
 function tableau(essais) {
-  const lignes = [`| cas | ${COLONNES.join(" | ")} |`, `|---|${COLONNES.map(() => "---").join("|")}|`];
-  for (const e of essais) lignes.push(`| ${e.cas} | ${COLONNES.map((k) => (e[k] === null ? "—" : e[k])).join(" | ")} |`);
+  const juges = essais.some((e) => e.juge);
+  const juge = (e) => (!juges ? "" : e.juge ? ` ${e.juge.tenus}/${e.juge.refuses}/${e.juge.manquants} | ${e.juge.jetons} |` : " — | — |");
+  const lignes = [`| cas | ${COLONNES.join(" | ")} |${juges ? " juge | jetonsJuge |" : ""}`, `|---|${COLONNES.map(() => "---").join("|")}|${juges ? "---|---|" : ""}`];
+  for (const e of essais) lignes.push(`| ${e.cas} | ${COLONNES.map((k) => (e[k] === null ? "—" : e[k])).join(" | ")} |${juge(e)}`);
   return lignes.join("\n");
 }
 
 function comparer(avant, apres) {
   const lignes = ["| cas | mesure | avant (médiane) | après (médiane) | écart |", "|---|---|---|---|---|"];
+  const avecJuge = Boolean(jugeCommun(avant, apres));
+  if (!avecJuge && [...avant, ...apres].some((e) => e.juge)) lignes.unshift("Juge non compté : les deux séries ne sont pas jugées par le même modèle.", "");
   for (const cas of [...new Set([...avant, ...apres].map((e) => e.cas))]) {
     for (const k of NUMERIQUES) {
       const valeurs = (liste) => liste.filter((e) => e.cas === cas && e[k] !== null).map((e) => e[k]);
@@ -165,8 +180,8 @@ function comparer(avant, apres) {
       const ecart = ma ? `${(((mb - ma) / ma) * 100).toFixed(1)} %` : "—";
       lignes.push(`| ${cas} | ${k} | ${ma} | ${mb} | ${ecart} |`);
     }
-    const ca = coutParReussite(avant.filter((e) => e.cas === cas));
-    const cb = coutParReussite(apres.filter((e) => e.cas === cas));
+    const ca = coutParReussite(avant.filter((e) => e.cas === cas), avecJuge);
+    const cb = coutParReussite(apres.filter((e) => e.cas === cas), avecJuge);
     lignes.push(`| ${cas} | réussites | ${ca.reussites}/${ca.essais} | ${cb.reussites}/${cb.essais} | — |`);
     if (ca.parReussite !== null || cb.parReussite !== null) {
       const ecart = ca.parReussite && cb.parReussite !== null ? `${(((cb.parReussite - ca.parReussite) / ca.parReussite) * 100).toFixed(1)} %` : "—";
@@ -197,4 +212,4 @@ function principal(args) {
 
 if (require.main === module) process.exitCode = principal(process.argv.slice(2));
 
-module.exports = { nomTrace, mediane, reussi, coutParReussite, lireEssai, lireResultats, comparer, tableau };
+module.exports = { nomTrace, mediane, reussi, jugeCommun, coutParReussite, lireEssai, lireResultats, comparer, tableau };

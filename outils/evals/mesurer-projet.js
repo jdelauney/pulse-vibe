@@ -12,7 +12,9 @@
 // - par session : messages du parent, contexte médian et maximal, entrée cumulée, sortie, compactions, sous-agents ;
 // - le parent : modèles, contexte au premier message de chaque session (le plancher : prompt système, outils, CLAUDE.md) ;
 // - par commande /pulse:* : les messages du parent qui la suivent, jusqu'à la commande suivante ;
-// - par type de sous-agent : lancements, messages, contexte au premier message, taille du prompt de délégation, sortie ;
+// - le modèle de la conversation principale selon ce qui a ouvert le tour (commande, phrase, notification d'un sous-agent, résumé) :
+//   le « model: » d'une commande ne vaut que pour son premier tour ;
+// - par type de sous-agent : part de l'entrée totale, lancements, messages, contexte au premier message, taille du prompt de délégation, sortie ;
 // - les résultats d'outils lus par le parent (en caractères), la nature des fichiers qu'il lit, les résultats de plus
 //   de 15 000 caractères ;
 // - les écritures de fichiers faites par le shell (heredoc, sed -i, script Python ou Node, Set-Content), que le relevé
@@ -138,6 +140,17 @@ function compterShell(appelsOutils, total) {
   for (const a of appelsOutils.values()) if (["Write", "Edit", "MultiEdit"].includes(a.name)) total.outilsEcriture++;
 }
 
+/** Ce qui ouvre un tour, d'après un message d'utilisateur, ou null quand il n'en ouvre pas (résultat d'outil, texte ajouté par Claude Code). */
+function ouverture(o) {
+  if (o.type !== "user" || !o.message) return null;
+  if (o.isCompactSummary) return "résumé";
+  const t = texte(Array.isArray(o.message.content) ? o.message.content.filter((c) => c.type === "text") : o.message.content);
+  if (!t.trim()) return null;
+  if (/<command-name>/.test(t)) return "commande";
+  if (/<task-notification>/.test(t)) return "notification";
+  return o.isMeta ? null : "phrase";
+}
+
 function lireSession(fichier, rapport) {
   const objets = lireJsonl(fichier);
   const msgs = messages(objets);
@@ -147,8 +160,15 @@ function lireSession(fichier, rapport) {
 
   // Commande en cours : la dernière /commande tapée ; chaque message du parent lui revient une fois.
   let courante = "(avant toute commande)";
+  let ouvert = "phrase";
+  const vus = new Set();
   const commandeDe = new Map();
   for (const o of objets) {
+    ouvert = ouverture(o) || ouvert;
+    if (o.type === "assistant" && o.message && o.message.usage && o.message.model !== "<synthetic>" && !vus.has(o.message.id)) {
+      vus.add(o.message.id);
+      ajouter(rapport.ouvertures, `${ouvert}\0${o.message.model}`, { messages: 1 });
+    }
     if (o.type === "user") {
       const m = texte(o.message && o.message.content).match(/<command-name>\/?([\w:-]+)<\/command-name>/);
       if (m) courante = m[1];
@@ -235,7 +255,7 @@ function dossierTranscriptions(cible, configuration = process.env.CLAUDE_CONFIG_
 /** Lit toutes les sessions d'un dossier de transcriptions et rend les comptes. */
 function analyser(dossier) {
   const rapport = {
-    sessions: [], parent: [], planchers: [], commandes: new Map(), agents: new Map(), outilsParent: new Map(),
+    sessions: [], parent: [], planchers: [], ouvertures: new Map(), commandes: new Map(), agents: new Map(), outilsParent: new Map(),
     lectures: new Map(), grandsResultats: [], ecrituresParent: { appels: 0, ecritures: 0, ecrituresCode: 0, outilsEcriture: 0 },
   };
   for (const f of fs.readdirSync(dossier).filter((x) => x.endsWith(".jsonl")).sort()) lireSession(path.join(dossier, f), rapport);
@@ -268,9 +288,14 @@ function resume(r) {
     premierContexteMedian: quantile(a.premiers, 0.5), promptMedian: quantile(a.prompts, 0.5), modeles: [...a.modeles],
     shell: a.shell, outils: Object.fromEntries([...a.outils].sort((x, y) => y[1] - x[1])),
   }));
+  const entree = somme(r.parent, "contexte") + agents.reduce((a, x) => a + x.contexte, 0);
+  const part = (n) => (entree ? Number(((100 * n) / entree).toFixed(1)) : 0);
+  for (const a of agents) a.part = part(a.contexte);
   return {
     sessions: r.sessions,
+    ouvertures: [...r.ouvertures].map(([k, v]) => ({ ouverture: k.split("\0")[0], modele: k.split("\0")[1], messages: v.messages })).sort((a, b) => a.ouverture.localeCompare(b.ouverture) || b.messages - a.messages),
     parent: {
+      part: part(somme(r.parent, "contexte")),
       messages: r.parent.length, contexteMedian: quantile(contextes, 0.5), contexteP90: quantile(contextes, 0.9), contexteMax: quantile(contextes, 1),
       entreeCumulee: somme(r.parent, "contexte"), cacheLu: somme(r.parent, "cacheLu"), cacheEcrit: somme(r.parent, "cacheEcrit"), sortie: somme(r.parent, "sortie"),
       compactions: r.sessions.reduce((a, s) => a + s.compactions, 0), planchers: r.planchers, modeles, shell: r.ecrituresParent,
@@ -293,8 +318,10 @@ function afficher(s) {
   t += `Plancher (contexte au 1er message de chaque session) : ${p.planchers.map(K).join(", ") || "—"}\n`;
   t += `Parent / sous-agents : entrée ${M(p.entreeCumulee)} / ${M(entreeAgents)} · sortie ${M(p.sortie)} / ${M(sortieAgents)} (sous-agents : ${pct(sortieAgents, p.sortie + sortieAgents)} de la sortie)\n\n`;
   t += tableau(Object.entries(p.modeles).map(([m, v]) => ({ modèle: m, messages: v.messages, "entrée cumulée": M(v.contexte), sortie: K(v.sortie) })));
+  t += `\nPart de l'entrée totale : conversation principale ${p.part} %, sous-agents ${(100 - p.part).toFixed(1)} %\n`;
+  t += "\n## Modèle du parent selon ce qui a ouvert le tour\n\n" + tableau(s.ouvertures.map((o) => ({ ouverture: o.ouverture, modèle: o.modele, messages: o.messages })));
   t += "\n## Par commande (messages du parent)\n\n" + tableau(Object.entries(s.commandes).map(([c, v]) => ({ commande: c, messages: v.messages, "entrée cumulée": M(v.contexte), "contexte moyen": K(v.contexte / v.messages), "cache écrit": M(v.cacheEcrit), sortie: K(v.sortie) })));
-  t += "\n## Sous-agents par type\n\n" + tableau(s.agents.map((a) => ({ type: a.type, lancements: a.lancements, "messages/lancement": (a.messages / a.lancements).toFixed(1), "entrée cumulée": M(a.contexte), "1er contexte (médiane)": K(a.premierContexteMedian), "prompt de délégation (car.)": a.promptMedian, "cache écrit": M(a.cacheEcrit), sortie: K(a.sortie), modèles: a.modeles.join(" ") })));
+  t += "\n## Sous-agents par type\n\n" + tableau(s.agents.map((a) => ({ type: a.type, part: `${a.part} %`, lancements: a.lancements, "messages/lancement": (a.messages / a.lancements).toFixed(1), "entrée cumulée": M(a.contexte), "1er contexte (médiane)": K(a.premierContexteMedian), "prompt de délégation (car.)": a.promptMedian, "cache écrit": M(a.cacheEcrit), sortie: K(a.sortie), modèles: a.modeles.join(" ") })));
   t += "\n## Écritures de fichiers par le shell (hors relevé de fin de tour)\n\n" + tableau([
     { qui: "parent", "appels shell": p.shell.appels, "dont écritures": `${p.shell.ecritures} (${pct(p.shell.ecritures, p.shell.appels)})`, "dans le code": p.shell.ecrituresCode, "Write/Edit": p.shell.outilsEcriture },
     ...s.agents.filter((a) => a.shell.appels).map((a) => ({ qui: a.type, "appels shell": a.shell.appels, "dont écritures": `${a.shell.ecritures} (${pct(a.shell.ecritures, a.shell.appels)})`, "dans le code": a.shell.ecrituresCode, "Write/Edit": a.shell.outilsEcriture })),

@@ -1,0 +1,11 @@
+{
+  "question": "Que coûte une réalisation menée en Opus plutôt qu'en Sonnet ?",
+  "cas": ["realisation-longue"],
+  "essais": 3,
+  "juger": true,
+  "variantes": [
+    { "nom": "opus", "ref": "pulse--v0.92.0", "commandes": "claude-opus-5-6" },
+    { "nom": "sonnet", "ref": "pulse--v0.92.0", "commandes": "claude-sonnet-5-6" }
+  ],
+  "regle": { "temoin": "opus" }
+}
