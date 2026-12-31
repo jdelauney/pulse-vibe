@@ -33,7 +33,7 @@ const PULSE = [
   "reference *", "modele *", "agent *", "contexte *", "etape *", "etat *", "revue *", "verifier-plan *", "impact *", "sessions *", "copier-env *",
   "pile contexte *", "pile reference *", "pile recette *",
   "defauts", "defauts *", "maquettes verifier *", "maquettes capturer *", "ecran mesurer *", "textes verifier *", "contraste *", "brandkit *", "comparer *", "seo *", "sonder *",
-  "secrets inventaire *", "secrets historique *", "secrets preparer *", "skill mesurer *", "skill verifier *", "paquets verifier *", "tests-figes *",
+  "secrets inventaire *", "secrets historique *", "secrets preparer *", "skill mesurer *", "skill verifier *", "paquets verifier *", "tests-figes *", "tache *", "realisation *",
 ].map((s) => `Bash(pulse-aidd ${s})`);
 // Réglages qui retirent du texte relu à chaque étape, sans rien changer de ce que voit la personne (relevés par Fewer dans
 // Claude Code 2.1.287, présents en 2.1.326) : la note sur les lignes de signature des commits sort du texte de l'outil Bash

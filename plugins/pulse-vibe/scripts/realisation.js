@@ -9,7 +9,10 @@
 // interrompue sans « fin ». Les hooks l'ignorent ; `pulse-aidd etat` le signale (realisation: perimee) et
 // la commande nue affiche « perime: oui » ; etape et questions le rafraîchissent, fin le retire.
 //
-//   pulse-aidd realisation debut <US-XXX> --commande <spirc|implement> --rythme <complet|rapide> [--autonome] [--devant]
+//   pulse-aidd realisation debut <US-XXX> --commande <spirc|implement> --rythme <complet|rapide> [--autonome] [--devant] [--serie]
+//     Pour une US de /pulse:spirc en mode autonome et en rythme complet, répond « boucle: chef » dans Claude Code (un sous-agent
+//     pulse:task-lead mène chaque tâche, skills/spirc/references/boucle-chef.md), ou « boucle: directe » ailleurs : Codex, Cursor,
+//     OpenCode et Copilot n'ont pas été essayés avec un sous-agent qui en lance d'autres. PULSE_CHEF_OFF=1 garde la boucle directe.
 //   pulse-aidd realisation etape <Tn> <etape>   la tâche et l'étape en cours (test, realisation, examen, commit, questions, test-groupe…)
 //     Avec --devant (la conversation code elle-même), bin/pulse-aidd affiche ensuite, pour realisation, le contexte
 //     du pack de pile déclaré (pulse-pile-<id> contexte implement), ou le bloc « non installé » : la fiche avant le code.
@@ -29,7 +32,7 @@ const fs = require("fs");
 const path = require("path");
 
 const CHEMIN = ["aidd_docs", "tasks", "realisation.json"];
-const CLES = ["us", "commande", "rythme", "autonome", "devant", "tache", "etape", "questions", "debut", "maj"];
+const CLES = ["us", "commande", "rythme", "autonome", "devant", "boucle", "tache", "etape", "questions", "debut", "maj"];
 const PERIME_H = 6; // au-delà, la réalisation a été interrompue sans « fin » : les hooks se taisent
 
 const fichier = (racine) => path.join(racine, ...CHEMIN);
@@ -112,12 +115,19 @@ function rappel(racine) {
   if (n > 0) lignes.push(n === 1 ? "1 question vous attend." : `${n} questions vous attendent.`);
   // Une compaction ne garde que le début d'un skill : la commande se recharge par son étape.
   if (e.commande === "spirc" || e.commande === "implement") lignes.push(`Rechargez vos instructions : lancez \`pulse-aidd etape ${e.commande}\` et lisez toute la sortie, y compris dans le fichier enregistré quand Claude Code ne l'affiche pas en entier (elle dépasse 30 000 caractères).`);
+  if (e.boucle === "chef") lignes.push("Chaque tâche est menée par un sous-agent `pulse:task-lead` : relancez aussi `pulse-aidd reference spirc/boucle-chef.md`.");
   // Devant vous, tant que le code de la tâche reste à écrire (étape test ou realisation) : la fiche du pack se recharge
   // par l'étape de réalisation, avant d'écrire. Aux étapes suivantes, rien à relancer.
   if (e.devant && e.tache && (e.etape === "test" || e.etape === "realisation")) {
     lignes.push(`Avant d'écrire du code, relancez \`pulse-aidd realisation etape ${e.tache} realisation\` et lisez toute sa sortie : elle recharge la fiche du pack de pile.`);
   }
   return lignes.join("\n");
+}
+
+/** Qui mène les tâches : « chef » (pulse:task-lead), « directe » (la conversation), ou "" quand la question ne se pose pas. */
+function boucleDe({ commande, rythme, autonome, devant, serie }, env = process.env) {
+  if (commande !== "spirc" || rythme !== "complet" || !autonome || devant || serie) return "";
+  return env.CLAUDECODE === "1" && env.PULSE_CHEF_OFF !== "1" ? "chef" : "directe";
 }
 
 function valeurOption(args, nom) {
@@ -134,12 +144,17 @@ function main(args, racine) {
       return 1;
     }
     const maintenant = new Date().toISOString();
-    ecrire(racine, {
-      us,
+    const choix = {
       commande: valeurOption(reste, "--commande") || "",
       rythme: valeurOption(reste, "--rythme") || "",
       autonome: reste.includes("--autonome"),
       devant: reste.includes("--devant"),
+    };
+    const boucle = boucleDe({ ...choix, serie: reste.includes("--serie") });
+    ecrire(racine, {
+      us,
+      ...choix,
+      ...(boucle ? { boucle } : {}),
       tache: "",
       etape: "",
       questions: 0,
@@ -147,6 +162,7 @@ function main(args, racine) {
       maj: maintenant,
     });
     try { require("./menage").noterDepart(racine, us); } catch { /* sans relevé, le ménage ne propose rien */ }
+    if (boucle) console.log(`boucle: ${boucle}`);
   } else if (action === "etape") {
     const avant = lire(racine);
     if (reste[0]) mettreAJour(racine, { tache: reste[0], etape: reste[1] || "" });
@@ -189,7 +205,7 @@ function repriseActuelle(commande) {
   return ["/pulse:spirc", ...options, m[2]].join(" ");
 }
 
-module.exports = { repriseActuelle, ecrire, lire, lireBrut, perime, trouver, rappel, PERIME_H };
+module.exports = { boucleDe, repriseActuelle, ecrire, lire, lireBrut, perime, trouver, rappel, PERIME_H };
 
 if (require.main === module) {
   let code = 0;

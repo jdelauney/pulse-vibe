@@ -67,6 +67,7 @@ Then announce the choices in one line (« Rapide · autonome · dossier à part 
 |---|---|---|
 | Orchestrate, talk to the user, write `docs/` and the memory, commit | you (this command) | code a task yourself, except with `-d` |
 | Gather the facts | `pulse:explorer` subagent | change a file, decide |
+| Lead one task, in autonomous mode (`boucle: chef`) | `pulse:task-lead` subagent | write code, commit, talk to the user |
 | Write the tests (`-t`) | `pulse:test-writer` subagent | touch production code |
 | Implement a task | `pulse:implementer` subagent | plan, touch `docs/`, commit, judge its own work, change the frozen tests |
 | Run the tests and sort the failures (`-t`) | `pulse:test-runner` subagent | change a file |
@@ -97,7 +98,7 @@ The spec's validation counts as agreement to move to the plan: continue to [P] w
 
 **Load once** (again after a compaction or `/clear`), several paths per call, in the message of a call you make anyway:
 - before the starting-round questions: `pulse-aidd reference worktree.md`, plus `envoi.md` if a remote repository exists, plus `tests-automatiques.md#2` if the **Tests** question is asked, or `tests-automatiques.md#2bis` at fast pace;
-- with the implementation marker (resume: before the first task, the grouped test or the end): `pulse-aidd reference spirc/boucle.md deleguer.md`; in the call above if the plan is already validated;
+- with the implementation marker (resume: before the first task, the grouped test or the end): `pulse-aidd reference spirc/boucle.md deleguer.md`; in the call above if the plan is already validated. **Autonomous mode at full pace, one US**: start the marker first; if it answers `boucle: chef`, load `pulse-aidd reference spirc/boucle-chef.md` in their place, and leave `tests-dabord.md` to the task lead;
 - as soon as chosen: tests first, `pulse-aidd reference tests-dabord.md`; separate folder, `pulse-aidd reference worktree-dossier.md`;
 - in autonomous mode, at the first choice to make or question to note, or if the plan has open ones: `pulse-aidd reference spirc/questions.md`, before settling it.
 
@@ -119,7 +120,7 @@ Once the plan is validated, apply the choices. With at least one shortcut, ask i
 
 ### Loop per task
 
-Apply "Loop per task" (`spirc/boucle.md`) to the `[ ]` and `[~]` tasks in scope, in plan order: [T] with tests first, [I], [R], [C].
+Apply "Loop per task" (`spirc/boucle.md`) to the `[ ]` and `[~]` tasks in scope, in plan order: [T] with tests first, [I], [R], [C]. With `boucle: chef`: `spirc/boucle-chef.md` instead, one `pulse:task-lead` per task.
 
 ### Final security audit
 
