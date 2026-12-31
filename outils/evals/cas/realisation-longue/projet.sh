@@ -8,6 +8,12 @@ set -euo pipefail
 
 ecrire() { mkdir -p "$(dirname "$1")"; cat > "$1"; }
 
+# Les gestes que le générateur d'entité laisse à la personne : composants shadcn manquants, sans remplacer button.tsx (« n »).
+if [ "${PULSE_EVAL_SANS_INSTALL:-}" != "1" ]; then
+  printf 'n\n%.0s' $(seq 20) | npx shadcn@latest add native-select table alert-dialog empty badge --yes >/dev/null
+  npm run format >/dev/null
+fi
+
 # Valeurs fictives : le squelette valide ses variables au démarrage ; les tests ont leur base en mémoire.
 ecrire .env <<'FIN'
 DATABASE_URL=postgresql://essai:essai@localhost:5432/essai
@@ -426,6 +432,11 @@ FIN
 
 ecrire aidd_docs/memory/project.md <<<'# Projet'
 ecrire aidd_docs/memory/technical.md <<<'# Technique'
+
+# Une application déjà rouge arrêterait la réalisation à sa première tâche, à raison : l'essai ne mesurerait plus rien.
+if [ "${PULSE_EVAL_SANS_INSTALL:-}" != "1" ]; then
+  npm run check >&2 && npm run typecheck >&2 && npm test >&2
+fi
 
 if command -v pulse-aidd >/dev/null 2>&1; then
   pulse-aidd memoire >/dev/null 2>&1 || true
